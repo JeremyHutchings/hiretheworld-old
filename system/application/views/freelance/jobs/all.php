@@ -1,0 +1,24 @@
+<div class="portalBlock span-24 prepend-top">
+  <div class="portalHeader span-24">
+    <h3>All Job Postings</h3>
+  </div>
+  <div class="portalContent span-24">
+    <table class="span-23 last">
+      <thead><tr><th>Title</th><th>Status</th><th>Provider</th><th>Terms</th></tr></thead>
+      <tbody>
+      <? foreach($jobs as $job): ?>
+      <? 
+        $job = $jobObject->load($job);
+      ?>
+        <tr>
+          <td><a href="<?= HTW.'freelance/jobs/candidates/'.$job->id ?>" title="view candidates"><?= $job->title ?></a></td>
+          <td><?= $job->status() ?></td>
+          <td><a href="<?= HTW.'freelance/jobs/candidates/'.$job->id ?>" title="view candidates"><?= $job->numberOfCandidates() ?></a></td>
+          <td><?= $job->type() ?></td>
+          <td><?= $job->visibility() ?></td>
+        </tr>
+      <? endforeach ?>
+      </tbody>
+    </table>
+  </div>
+</div>

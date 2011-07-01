@@ -1,0 +1,33 @@
+label
+{
+  vertical-align: middle;
+}
+.align-right
+{
+  text-align: right;
+}
+.align-left
+{
+  text-align: left;
+}
+.hint
+{
+  color: #787878;
+  font-size: 11px;
+}
+.inactive-option
+{
+  color: #aaaaaa;
+}
+.header-lg
+{
+  font-size: 14px;
+}
+.header-sm
+{
+  font-size: 12px;
+}
+.long-field input
+{
+  width: 100%;
+}

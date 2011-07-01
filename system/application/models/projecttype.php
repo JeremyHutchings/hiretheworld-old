@@ -1,0 +1,100 @@
+<?
+/**
+ * the projecttype model
+ *
+ * This class manages the table for dt_project_types.
+ *
+ * @package application
+ * @subpackage models
+ */
+class ProjectType extends BaseModel
+{
+  // db attributes;
+  /** @var integer dt_project_types id */
+  var $id;
+  /** @var integer */
+  var $category_id;
+  /** @var string */
+  var $name;
+  /** @var string */
+  var $description;
+  /** @var float */
+  var $minimum_price;
+
+  // Any NON-DB Attribute MUST start with _
+  /** @var string table name */
+  var $_table;
+
+  /** dt_project_types constructor */
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'dt_project_types';
+  }
+
+  /**
+   * Returns the category of the project.
+   *
+   * @return Category object
+   */
+  function category()
+  {
+    $index = '_category_'.$this->category_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $CI = & get_instance();
+      $CI->load->model('category',$name,true);
+      $CI->$name->read( $this->category_id );
+      $this->_custom_vars[$index] = true;
+      $this->$index = $CI->$name;
+    }
+    return $this->$index;
+  }
+
+  /**
+   * Returns the number of projects, filtered by $status if set.
+   *
+   * @param string $status
+   *
+   * @return integer
+   */
+  function numberOfProjects($status = NULL)
+  {
+    $index = '_number_of_projects_'.$this->id.'_'.$status;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $conditions['project_type_id'] = $this->id;
+      $conditions['start_date !='] = 'NULL';
+      if( $status == 'open' )
+        $conditions['ADDDATE(dt_projects.start_date,dt_projects.length) >'] = date('Y-m-d H:i:s');
+      $this->$index = $this->db->from('dt_projects')->where( $conditions )->count_all_results();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  /**
+   * Returns projects, filtered by $status if set.
+   *
+   * @param string $status
+   *
+   * @return array : stdClass (fr_projects)
+   */
+  function projects($status = NULL)
+  {
+    $index = '_projects_'.$this->id.'_'.$status;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $conditions['project_type_id'] = $this->id;
+      $conditions['start_date !='] = 'NULL';
+      if( $status == 'open' )
+        $conditions['ADDDATE(dt_projects.start_date,dt_projects.length) >'] = date('Y-m-d H:i:s');
+      $this->$index = $this->db->from('dt_projects')->where( $conditions )->get()->result();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+}
+?>

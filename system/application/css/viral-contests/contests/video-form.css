@@ -1,0 +1,42 @@
+#submit-video span
+{
+	color: red;
+}
+#submit-video h1
+{
+	font-size: 25px;
+}
+#submit-video label
+{
+	text-align: right;
+	font-size: 17px;
+}
+#submit-video .counter
+{
+  font-size: 12px;
+  text-align: right;
+}
+#submit-video #video-form label.error, #submit-video #push2
+{
+  font-size: 13px; 
+  margin-left: 10px;
+}
+#submit-video textarea
+{
+	height: 100px;
+}
+#submit-video input[type="checkbox"] 
+{
+  vertical-align: middle; 
+  margin-left: 0;
+}
+#submit-video input[type="checkbox"], #submit-video input[type="file"], #submit-video textarea
+{
+  vertical-align: middle; 
+  margin-left: 0;
+}
+#submit-video label.small
+{
+	font-weight: normal;
+	font-size: 15px;
+}

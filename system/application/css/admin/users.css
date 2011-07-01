@@ -1,0 +1,49 @@
+#users td
+{
+  border-bottom: 1px solid;  
+  padding: 10px 0;
+}
+#users th
+{
+  padding: 0; 
+}
+#users .first
+{
+  padding-left: 5px; 
+}
+#users table th
+{
+  background: url("/system/application/images/menu-bg.png") repeat-x scroll left top transparent;  
+  color: #000000;
+  height:37px;
+  font-weight: bold;
+  vertical-align: middle;
+}
+#users table th.first
+{
+  padding-left: 15px; 
+}
+#users table
+{
+  border-collapse:collapse; 
+}
+
+#users tr.clickable
+{ 
+  cursor: pointer; 
+}
+
+#users a.action
+{
+  padding:2px 4px;
+  margin: 5px 0 5px 0;
+}
+
+#users a
+{
+	text-decoration: none;
+}
+.export-buttons 
+{
+	float: right;
+}

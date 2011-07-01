@@ -1,0 +1,156 @@
+#brief table
+{
+	border-collapse: collapse;
+	text-align: center;
+	border: 1px solid #0090DA;
+}
+#brief .portalHeader
+{
+	padding-left: 13px;
+}
+#brief .red-text
+{
+	color: red;
+	font-weight: bold;
+}
+#brief .portion-title
+{
+	font-size: 20px;
+	font-weight: bold;
+	padding-bottom: 10px;
+}
+#brief .listFilter
+{
+	padding-bottom: 10px;
+}
+#brief .back-to-top
+{
+	font-size: 13px;
+	margin-bottom: 10px;
+	text-align: right;
+}
+#brief .css-arrow
+{
+  border-style: dashed;
+  border-color: transparent;
+  border-width: 0.8em;
+  display: -moz-inline-box;
+  display: inline-block;
+  font-size: 15px;
+  height: 0;
+  line-height: 0;
+  position: relative;
+  vertical-align: top;
+  width: 0;
+	border-bottom-width: 1em;
+  border-bottom-style: solid;
+  border-bottom-color: #0987BE;
+  bottom: 0.25em;
+	margin-left: 5px;
+	margin-top: -8px;
+}
+#brief .prize-black-bg
+{
+	background: black;
+	color: white;
+	padding-left: 7px;
+}
+#brief .prize-white-bg
+{
+	background: transparent;
+	color: black;
+	padding-left: 7px;
+}
+#brief .client-color
+{
+	background: #FF2E2D;
+	width: 13px;
+	margin-right:0;
+}
+#brief .viral-color
+{
+	background: #0090DA;
+	width: 13px;
+	margin-right: 0;
+}
+#brief .sharing-color
+{
+	background: #00C129;
+	width: 13px;
+	margin-right: 0;
+}
+#brief .total-color
+{
+	background: transparent;
+	width: 13px;
+	margin-right: 0;
+}
+#brief .prize-label
+{
+	padding-bottom: 3px;
+	font-size: 16px;
+}
+#brief .money
+{
+	text-align: right;
+	padding-right: 5px;
+}
+#brief .add-border-top
+{
+	border-top: 1px solid black;
+}
+#brief .center
+{
+	margin: 0 auto;
+}
+#brief .extra-padding
+{
+	padding: 5px 0;
+}
+#brief .more-details
+{
+	padding-left: 10px;
+	padding-right: 10px;
+	display: inline;
+	margin-left: 5px;
+}
+#brief .points-details
+{
+	display: none;
+}
+#brief .promote-advice
+{
+	text-align: center;
+	text-decoration: underline;
+	font-weight: bold;
+	font-size: 20px;
+}
+#brief .bonus-table tr
+{
+	font-size: 11px;
+}
+#brief .bonus-table tr:first-child td, #brief .timeline-table tr:first-child td
+{
+	background-color: #0090DA !important;
+	color: white;
+	font-weight: bold;
+}
+#brief .bonus-table td, #brief .timeline-table td
+{
+	padding:0;
+	border-bottom: 1px solid #0090DA;
+}
+#brief .bonus-table td
+{
+	text-align: center;
+}
+#brief .bonus-table tr td:first-child, #brief .timeline-table tr td:first-child
+{
+	padding-left: 5px;
+	font-weight: bold;
+	text-align: left;
+}
+#brief .share-rank-toggler
+{
+	background: #00C129 url('/system/application/images/header-CTA-green.png') repeat-x;
+}

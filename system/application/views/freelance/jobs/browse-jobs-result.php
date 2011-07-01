@@ -1,0 +1,59 @@
+<? // RESULT LIST ?>
+<div class="span-17 last">
+  <? if( isset( $error ) ): ?>
+  <div class="span-17 last">
+    <div class="error text-center">
+      <?= $error ?>
+    </div>
+  </div>
+  <? endif ?>
+  <? foreach($jobs as $job): $job = $jobObject->load($job) ?>
+  <div class="box span-17">
+    <div class="span-17 last">
+      <div class="span-12 header-lg">
+        <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="view job summary"><strong><?= $job->title ?></strong></a>
+      </div>
+      <div class="span-5 align-right append-bottom last">
+        <?
+          if (
+              ((!$job->applicationStatus($this->auth_user)) or ($job->applicationStatus($this->auth_user) == 6)) &&
+              ($this->auth_user->id != $job->owner_id)
+             )
+          {
+        ?>
+            <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="apply action">Apply</a>
+        <?
+          }
+        ?>
+      </div>
+    </div>
+    <div class="span-12">
+      <div class="span-4"><strong>Fixed Price:</strong></div>
+      <div class="span-8 last">&nbsp;<?= money($job->budget,true) ?></div>
+      <div class="span-4"><strong>Estimated End Date:</strong></div>
+      <div class="span-8 last">&nbsp;<?= dateShort($job->estimated_end_date) ?></div>
+      <div class="span-4"><strong>Listed In:</strong></div>
+      <div class="span-8 last">&nbsp;<?= $job->subcategory()->category()->name ?> &raquo; <?= $job->subcategory()->name ?></div>
+      <div class="span-4"><strong>Skills:</strong></div>
+      <div class="span-8 last">&nbsp;<?= commaDelimit( $job->skills(),'name' ) ?></div>
+      <div class="span-12 prepend-top"><?= nl2br($job->description) ?></div>
+    </div>
+    <div class="span-5 last ">
+      <div class="span-5 last">
+        <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->user_name ?>" ><?= $job->owner()->displayName() ?></a></strong>
+      </div>
+      <div class="span-5 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
+      <div class="span-5 last">Spent:&nbsp;<strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
+      <div class="span-5 last">
+        <strong>
+        <? if( $job->owner()->hasVerifiedPaymentMethod() ): ?>
+          <span class="verified">Verified Payment method</span>
+        <? else: ?>
+          <span class="non-verified">No payment method</span>
+        <? endif ?>
+        </strong>
+      </div>
+    </div>
+  </div>
+  <? endforeach ?>
+</div>

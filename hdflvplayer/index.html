@@ -1,0 +1,30 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+	<head>
+		<title>SWFObject 2 dynamic publishing example page</title>
+		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+		<script type="text/javascript" src="swfobject.js"></script>
+	</head>
+	<body>
+	  <div name='mediaspace' id='mediaspace'>
+    	  <script type="text/javascript">
+          var s1 = new SWFObject('hdflvplayer/hdplayer.swf','player','40','30','9');
+          s1.addParam('allowfullscreen','true');
+          s1.addParam('allowscriptaccess','always');
+          s1.addParam('wmode','transparent');
+          s1.addVariable('file', 'www.youtube.com/watch?v=q5c1ig6aV6M');
+          s1.write('mediaspace');
+         </script>
+  </div>
+  <div name='mediaspace' id='md'>
+    	  <script type="text/javascript">
+          var s1 = new SWFObject('hdflvplayer/hdplayer.swf','player','640','360','9');
+          s1.addParam('allowfullscreen','true');
+          s1.addParam('allowscriptaccess','always');
+          s1.addParam('wmode','transparent');
+          s1.addVariable('file', 'www.youtube.com/watch?v=q5c1ig6aV6M');
+          s1.write('md');
+         </script>
+  </div>
+	</body>
+</html>

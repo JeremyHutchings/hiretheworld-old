@@ -1,0 +1,20 @@
+<h3>Assignment Started</h3>
+<p>Hello <?= $user->first_name ?>,</p>
+<p>
+<? if ($user->owns($assignment->job())): ?>
+  Congratulations! You have hired <?= $assignment->provider()->displayName() ?> as a "<?= $assignment->provider_title ?>".
+  View the contract summary to view the terms of the contract or send <?= $assignment->provider()->displayName() ?> a message. 
+<? else: ?>
+  Congratulations! You've just been hired by <?= $assignment->job()->owner()->displayName() ?> for "<?= $assignment->job()->title ?>". The contract has been titled "<?= $assignment->provider_title ?>". Visit the <a href="<?= site_url('freelance/assignments/view/'.$assignment->id,true) ?>">contract summary</a> to view the terms of the contract or send <?= $assignment->job()->owner()->displayName() ?> a message.
+<? endif ?>
+</p>
+<p>
+  Remember that future employability is always dependent on your current quality of work. Good luck!
+</p>
+<p>
+<? if ($user->owns($assignment->job())): ?>
+  You can view the contract details here: <a href="<?= site_url('freelance/assignments/view/'.$assignment->id,true) ?>"><?= site_url('freelance/assignments/view/'.$assignment->id,true) ?></a>.
+<? else: ?>
+  You can view your assignment here: <a href="<?= site_url('freelance/assignments/view/'.$assignment->id,true) ?>"><?= site_url('freelance/assignments/view/'.$assignment->id,true) ?></a>.
+<? endif ?>
+</p>

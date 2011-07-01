@@ -1,0 +1,1578 @@
+<?
+
+class Projects extends Controller {
+
+  function __construct()
+  {
+		parent::__construct();	
+    $this->config->setSite('designtourney');
+    $this->load->helper( array('form','date','s3_auth','number','string') );
+    $this->load->library('form_validation');
+    $this->load->model('project','project',true);
+    $this->load->model('paymentmethod','paymentMethod',true);
+    $this->load->model('category','category',true);
+  }
+
+  function index()
+  {
+      $this->all();
+    /*if( $this->auth_user->loggedIn() )
+    {
+      $this->all();
+    }
+    else
+    {
+      $this->featured();
+    }*/
+  }
+
+  /**
+   * get all the available styles, a blank project and load the form.
+   *
+   * @param numeric $project_type_id Project Type Id
+   * @param numeric $budget_type_id Budget Type Id
+   * @param numeric $project_id Project Id
+   * @access public
+   * @return null
+   */
+
+  public function checkType()
+  {
+    if( $this->project->getContestType()->type != category::$_TYPES['dt_project'] )
+    {
+      show_404();
+    }
+  }
+
+  public function create($project_type_id,$budget_type_id,$project_id = NULL)
+  {
+    $this->project->initializeProject($project_type_id, $budget_type_id);
+    if (
+        is_null($this->project->projectTypeMinimumPrice($project_type_id)) ||
+        !$this->project->budgetTypeExists($budget_type_id)
+       )
+    {
+      $this->session->set_usermsg(4,'You have chosen an invalid contest type.');
+      redirect(HTW . 'home');
+    }
+    elseif( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9,'Please log in before starting a contest.');
+      redirect(HTW.'users/login');  // checked message and aware of problems
+    }
+    else
+    {
+      if( is_numeric($project_id) )
+        $this->project->read($project_id);
+      if( $this->project->exists() and !$this->auth_user->owns($this->project) )
+      {
+        $this->session->set_usermsg(4,'Sorry, you do not have access to start this contest.');
+        redirect(HTW.'users/login');
+      }
+      if( !is_numeric($this->project->owner_id) )
+        $this->project->owner_id = $this->auth_user->id;
+      $this->project->project_type_id = $project_type_id;
+      $this->project->budget_type_id = $budget_type_id;
+      $data['budgetType'] = $this->project->budgetType();
+      $data['project'] = $this->project;
+
+      $data['mandatory_questions'] = $this->project->getMandatoryQuestions();
+      $data['optional_questions'] = $this->project->getOptionalQuestions();
+      $data['view'] = 'projects/default-form';
+      $data['styles'] = $this->getStyles();
+      $data['page'] = 'create';
+
+      $data['assets'] = get_assets('projects/create');
+      $data['page_title'] ='Contests &raquo; New Contest &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name;
+      $data['page_description'] = 'Fill out the design brief to start a new project and receive designs for your logo, website, stationery or any other design within hours.';
+      $this->load->view('includes/main',$data);
+    }
+  }
+
+  function vote($id,$code)
+  {
+    $this->project->read($id);
+    $this->checkType();
+    if( $this->project->valid($code) )
+      $this->session->set_userdata('canVote'.$id,'1');
+    redirect('project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+  }
+
+
+  /*
+    process:
+    Run the validation, if it passes, then
+    save the project in the database, along
+    with the styles associated with it. If
+    validation fails, go back to the create function.
+   */
+
+  function process()
+  {
+    if( $this->input->post('id') )
+      $this->project->read( $this->input->post('id') );
+    $this->project->initializeProject($this->input->post('project_type_id'), $this->input->post('budget_type_id'));
+
+    $this->load->model('budget_types');
+    $budgetType = $this->budget_types->get($this->input->post('budget_type_id'));
+    $projectMinPrice = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+    $projectMinLength = $budgetType['min_length'];
+    $projectMaxLength = $budgetType['max_length'];
+
+    $this->form_validation->set_rules('name', 'Contest Name', "required");
+    $this->form_validation->set_rules('budget_type_id', 'Budget Type', "required");
+    $this->form_validation->set_rules('project_type_id', 'Project Type', "required");
+
+    $this->form_validation->set_rules('length', 'Length', "required|abs|clamp_range[$projectMinLength,$projectMaxLength]");
+    $this->form_validation->set_rules('prize[]', 'Prizes', 'abs|zeroToNull');
+    $this->form_validation->clamp_min($_POST['prize'][1], $projectMinPrice);
+    if (
+         ($this->input->post('draft') == 1) ||
+         (
+           $this->form_validation->run() &&
+           !is_null($this->project->projectTypeMinimumPrice($this->input->post('project_type_id'))) &&
+           $this->project->budgetTypeExists($this->input->post('budget_type_id'))
+         )
+       )
+    {
+      $this->project->populate( $this->input );
+      $this->_uploaded = array();
+      $errors = false;
+      $files = $_FILES;
+      if($files['file_1']['name'] != '')
+      {
+        $config['upload_path'] = './system/application/files/';
+        $config['max_size'] = '5120';
+        $config['encrypt_name'] = TRUE;
+        $config['allowed_types'] = '*';
+        $this->load->library('upload',$config);
+        if( !$this->upload->do_upload('file_1') )
+          $errors = $this->upload->display_errors();
+        else
+          $this->_uploaded = $this->upload->data();
+      }
+      if( !$errors )
+      {
+        // Adding client view to the user if it is not activated
+        $this->auth_user->addType('Client');
+        
+        $paid_features = array();
+        $free_features = array();
+        foreach( $this->project->features('existing') as $feature )
+        {
+          if( in_array($feature['id'],$this->input->post('features')) )
+            $free_features[] = $feature['id'];
+        }
+        foreach( $this->project->features('not-existing') as $feature )
+        {
+          if( in_array($feature['id'],$this->input->post('features')) )
+            $paid_features[] = $feature['id'];
+        }
+        $this->project->code = $this->project->getCode();
+        $this->project->saved = date('Y-m-d H:i:s');
+        $this->project->status = project::$_STATUS['Draft'];
+        $this->project->save();
+        $this->project->saveAnswers();
+        if( count( $this->_uploaded) > 0 )
+          $this->project->saveFiles($this->_uploaded);
+        $this->project->saveStyles($this->input->post('style_id'));
+        $this->project->savePrizes($this->input->post('prize'));
+        $this->project->saveFileFormats($this->input->post('file_formats'));
+        $this->project->saveFeatures($paid_features,$free_features);
+        $budgetType = $this->project->budgetType();
+
+        if( $this->input->post('draft') )
+        {
+          $this->session->set_usermsg(2,'Your contest brief has been successfully saved. Once you\'re ready, go ahead and continue to the next step.');
+          $this->history->push(HTW . 'designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+          $this->load->model('notification','notification',true);
+          $this->notification->savedContestDraft($this->project);          
+          $ci = &get_instance();
+          $ci->load->helper('email');
+          $admins = $this->db->query("SELECT * FROM users WHERE user_type_id =".htw_user::$_USER_TYPES['Administrator'])->result();
+          foreach( $admins as $admin ) {
+            $data['user'] = $admin;
+            $data['project'] = $this->project;
+            $data['source_id'] = $this->project->id;
+            $data['subject'] = 'Saved contest draft';
+            $data['view'] = 'emails/contest-draft-lead';
+            $data['body'] = 'You have saved '.$this->project->name.' as a draft.';
+            sendEmail($data);
+          }
+        }
+        else
+        {
+          $this->history->push(HTW . 'designtourney/project/' . url_title($this->project->name) . '/preview/' . $this->project->id);
+          if (!$this->auth_user->hasCompleted('company'))
+          {
+            $this->session->set_usermsg(1,'Your contest brief is looking great! Please fill in your contact info so that you can be notified when freelancers enter your contest!');
+            $this->history->push(HTW . 'users/contactInformation/');
+          }
+        }
+        redirect();
+      }
+      else
+      {
+        $this->session->set_usermsg(4,'There was a problem uploading your file. Please make sure your file is less than 5MB in size and try again.');
+        redirect(HTW . 'designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+      }
+
+    }
+    else
+    {
+      // shouldn't get to here
+      $this->session->set_usermsg(4,'You have supplied an invalid prize amount or contest length.');
+      redirect(HTW . 'designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+    }
+  }
+
+  function delete($id)
+  {
+    $this->project->read($id);
+    $this->checkType();
+    if( $this->auth_user->owns($this->project) and !$this->project->published() )
+    {
+      $this->project->delete();
+      $this->session->set_usermsg(2,'Your contest brief has been successfully deleted.');
+    }
+    elseif( $this->project->published() )
+    {
+      $this->session->set_usermsg(4,'Sorry, you cannot delete a contest that has already started.');
+    }
+    else
+      $this->session->set_usermsg(4,'Only the employer of this contest can delete this posting.');
+
+    if( $this->auth_user->isAdministrator() )
+      redirect(HTW.'admin/unpaidProjects');
+    else
+      redirect('projects');
+  }
+
+  function update()
+  {
+    $this->project->read( $this->input->post('id') );
+    if( $this->auth_user->owns($this->project) )
+    {
+      $field = $this->input->post('field');
+      $this->project->$field = $this->input->post('value');
+      $this->project->save();
+      $data['data'] = $this->project->$field;
+      $this->load->view('ajax-response',$data);
+    }
+  }
+
+  function nda($project_id)
+  {
+    $this->project->read($project_id);
+    $this->checkType();
+    if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+    {
+      $data['view'] = 'projects/nda';
+      $data['project']= $this->project;
+      $data['assets'] = get_assets('projects/nda');
+      $data['page_title'] = 'Contests &raquo; '.$this->project->name.' &raquo; Non-Disclosure Agreement';
+      $data['page_description'] = 'This is a professional designtourney and requires the designer to sign the Non Disclosure Agreement to compete for the prize.';
+      $this->load->view('includes/main',$data);
+    }
+    else
+      redirect('project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+  }
+
+  function viewNDA($project_id)
+  {
+    $this->project->read($project_id);
+    $this->checkType();
+    $data['project'] = $this->project;
+    $data['designer'] = $this->auth_user;
+    $html = $this->load->view('projects/nda-pdf', $data, true);
+    $this->load->plugin('pdf');
+    pdf_create($html, 'nda-'.$this->project->id,true);
+  }
+
+  function signNDA()
+  {
+    $this->project->read($this->input->post('id'));
+    $this->project->signNDA($this->auth_user);
+    redirect('project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+  }
+
+  function viewEntries($id,$filter='all',$page_number=1,$rating=false)
+  {
+    $this->history->push(HTW.'designtourney/'.$this->uri->uri_string());
+    $this->project->read( $id );
+    $this->checkType();
+    if( !$this->auth_user->owns($this->project) && $rating )
+    {
+      $this->session->set_usermsg(9,'Please log in as this contest\'s employer before rating its entries.');
+      redirect(HTW.'users/login'); // checked message and aware of problems
+    }
+    else
+    {
+      if( !$this->auth_user->canView($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+      {
+        $this->session->set_usermsg(9,'You must be logged in to view the brief. If you have not registered, please sign up.');
+        redirect(HTW.'users/login');  // checked message and aware of problems
+      }
+      elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+        redirect('projects/nda/'.$this->project->id);
+      else
+      {
+        if( $this->project->ended() and $this->project->status('Open') )
+        {
+          $this->project->status = project::$_STATUS['Wrap Up'];
+          $this->project->save();
+        }
+        $this->load->model('paymentmethod','paymentMethod',true);
+        $this->load->library('pagination');
+        $config['per_page'] = 1;
+        $config['uri_segment'] = 6;
+        $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
+        $config['base_url'] = site_url('project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
+        $this->pagination->initialize($config);
+
+        $this->load->model('comment','comment',true);
+        $this->comment->project_id = $this->project->id;
+
+        $this->load->model('entry','entry',true);
+
+        $data['entryObject'] = $this->entry;
+        $filterOptions = array("all"=>"Show all",'rated'=>'Show rated','unrated'=>'Show unrated');
+
+        $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+        $data['years'] = array();
+        for( $i = 0; $i <= 10; $i++ )
+        {
+          $year = date('y') + $i;
+          $data['years'][$year] = date('Y') + $i;
+        }
+        $this->load->model('country','country',true);
+        $data['paymentMethodObject'] = $this->paymentMethod;
+        $data['countries'] = prepare_for_dropdown( $this->country->all(),'name','code' );
+        $data['commentObject'] = $this->comment;
+        $data['comments'] = $this->project->comments();
+        $data['project'] = $this->project;
+        $data['page_number'] = $page_number;
+        $data['filter'] = $filter;
+        $data['rating'] = $rating;
+        if( $rating )
+          $data['page'] = 'rating';
+        else
+          $data['page'] = 'entries';
+        $data['content_file'] = 'projects/entriesList';
+        $data['project_discussion'] = $this->load->view('projects/discussion', $data, TRUE);
+        $data['view'] = 'projects/view';
+
+        $data['assets'] = get_assets('projects/viewEntries');
+        $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Design Entries page '.$page_number;
+        $data['page_description'] = 'View design entries for &quot;'.$this->project->name.'&quot;. The entries are listed under &quot;'.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.'.';
+        $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
+        if( $numberOfComments > 0 )
+        {
+          $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+        }
+        $this->auth_user->setVisit($this->project);
+        $this->load->view('includes/main',$data);
+      }
+    }
+  }
+
+  function preview($id)
+  {
+    $this->project->read( $id );
+    $this->checkType();
+    if( !$this->auth_user->owns($this->project) )
+    {
+      $this->session->set_usermsg(9,'Please log in as this contest\'s employer before previewing it.');
+      redirect(HTW.'users/login'); // checked message and aware of problems
+    }
+    else
+    {
+      $data['budgetType'] = $this->project->budgetType();
+      $data['project'] = $this->project;
+      $data['page'] = 'preview';
+      $data['view'] = 'projects/default-preview';
+
+      $data['assets'] = get_assets('projects/preview');
+      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Preview';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
+    }
+  }
+
+  function addOns($id)
+  {
+    $this->project->read($id);
+    $this->checkType();
+    if( $this->auth_user->owns($this->project) )
+    {
+      $this->load->model('comment','comment',true);
+      $data['budgetType'] = $this->project->budgetType();
+      $data['project'] = $this->project;
+      $data['commentObject'] = $this->comment;
+      $data['comments'] = $this->project->comments();
+      $data['page'] = 'addons';
+      $data['content_file'] = 'projects/add-ons';
+      $data['view'] = 'projects/view';
+
+      $data['assets'] = get_assets('projects/addOns');
+      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Add-Ons';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
+
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'Please log in as this contest\'s employer before adding features to it.');
+      redirect(HTW.'users/login');  // checked message and aware of problems
+    }
+  }
+
+  function payment($id,$addons = false)
+  {
+    $this->project->read( $id );
+    $this->checkType();
+    if( !$this->auth_user->owns($this->project) )
+    {
+      $this->session->set_usermsg(9,'Please log in as this contest\'s employer before making a payment for it.');
+      redirect(HTW.'users/login'); // checked message and aware of problems
+    }
+    else
+    {
+      $this->load->model('paymentmethod','paymentMethod',true);
+      $this->load->model('country','country',true);
+      if( $addons )
+      {
+        $budgetType = $this->project->budgetType();
+        $data['features'] = $this->input->post('features');
+        $data['extend'] = $this->input->post('extend');
+        $data['prizes'] = $this->input->post('prize');
+
+        $amount = 0;
+        $tax = 0;
+        $newPrize = 0;
+        $addOns = '';
+        if( $data['features'] )
+        {
+          foreach( $data['features'] as $feature_id )
+          {
+            $feature = $this->project->feature($feature_id);
+            if( !in_array($feature_id,$budgetType['features']) )
+            {
+              $amount += $feature['price'];
+              $tax += $this->project->taxRate() * $feature['price'];
+              $addOns['features'][] = $feature_id;
+            }
+            else
+            {
+              $free_features[] = $feature_id; 
+            }
+          }
+          $this->project->save();
+          $this->project->saveFeatures(NULL,$free_features);
+        }
+        if( $data['extend'] )
+        {
+          $amount += project::$_EXTENSION_FEE;
+          $tax += project::$_EXTENSION_FEE * $this->project->taxRate();
+          $addOns['extend'] = 1;
+        }
+        if( $data['prizes'] )
+        {
+          $prize_amount = 0;
+          foreach( $data['prizes'] as $prize )
+          {
+            $newPrize += $prize;
+            $addOns['prizes'][] = $prize;
+          }
+          $newPrize -= $this->project->combinedPrizeAmounts();
+          $amount += $newPrize;
+          $tax += $newPrize * project::$_TOURNEY_PERCENT * $this->project->taxRate();
+        }
+        if( $amount > 0 )
+        {
+          $data['amount'] = $amount;
+          $data['tax'] = $tax;
+          $data['newPrize'] = $newPrize;
+          $data['addOns'] = json_encode($addOns);
+          $data['paypal_form'] = $this->setupPayPal('features',$data);
+        }
+        else
+        {
+          $this->session->set_usermsg(2,'Success! Your changes have been applied to your contest.');
+          redirect('project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+        }
+      }
+      else
+        $data['paypal_form'] = $this->setupPayPal('initial');
+
+      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+      $data['years'] = array();
+      for( $i = 0; $i <= 10; $i++ )
+      {
+        $year = date('y') + $i;
+        $data['years'][$year] = date('Y') + $i;
+      }
+
+      $data['budgetType'] = $this->project->budgetType();
+      $data['paymentMethodObject'] = $this->paymentMethod;
+      $data['countries'] = prepare_for_dropdown( $this->country->all(),'name','code' );
+      $data['project'] = $this->project;
+      $data['page'] = 'preview';
+      $data['view'] = 'projects/payment';
+
+      $data['assets'] = get_assets('projects/payment');
+      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Payment';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
+    }
+  }
+
+  function viewBrief($id)
+  {
+    $this->project->read( $id );
+    $this->checkType();
+    if( !$this->auth_user->canView($this->project) )
+    {
+      $this->session->set_usermsg(9,'You must be logged in to view the brief. If you have not registered, please sign up.');
+      redirect(HTW.'users/login');
+    }
+    elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+    {
+      $this->session->set_usermsg(4,'You must sign the Non-Disclosure Agreement before viewing this contest.');
+      redirect('projects/nda/'.$this->project->id);
+    }
+    else
+    {
+      $this->load->model('comment','comment',true);
+      $this->load->model('dt_user','author',true);
+      $this->comment->project_id = $this->project->id;
+
+      $data['budgetType'] = $this->project->budgetType();
+      $data['commentObject'] = $this->comment;
+      $data['comments'] = $this->project->comments();
+      $data['project'] = $this->project;
+      $data['page'] = 'brief';
+      $data['content_file'] = 'projects/default-brief';
+      $data['view'] = 'projects/view';
+
+      $data['assets'] = get_assets('projects/viewBrief');
+      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
+      $data['page_description'] = 'Browse the design brief for &quot;'.$this->project->name.'&quot; at hiretheworld.com, listed under '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.'.';
+      $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
+      if( $numberOfComments > 0 )
+      {
+        $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+      }
+      $this->auth_user->setVisit($this->project);
+      $this->load->view('includes/main',$data);
+    }
+  }
+  function statistics($project_id)
+  {
+    $this->project->read($project_id);
+    $this->checkType();
+    $data['rated_5'] = $this->project->numberOfEntries(5);
+    $data['rated_4'] = $this->project->numberOfEntries(4);
+    $data['rated_3'] = $this->project->numberOfEntries(3);
+    $data['rated_2'] = $this->project->numberOfEntries(2);
+    $data['rated_1'] = $this->project->numberOfEntries(1);
+    $data['not_interested_count'] = $this->project->numberOfEntries(-1);
+    $data['total_rated'] = $data['rated_5']+$data['rated_4']+$data['rated_3']+$data['rated_2']+$data['rated_1'];
+    $data['project_comments'] = $this->project->commentsCount();
+    $data['average_comments'] = $this->project->averageComments();
+    $data['project_entries'] = $this->project->numberOfEntries();
+    $data['average_entries'] = $this->project->averageEntryCount();
+    $data['project_designers'] = $this->project->designersCount();
+    $data['average_designers'] = $this->project->averageDesignerCount();
+    $data['project_awards'] = $this->project->combinedPrizeAmounts();
+    $data['average_awards'] = $this->project->averageAwardAmount();
+    $this->load->view('projects/statistics',$data);
+  }
+
+  function waitEmailConfirmation($project_id)
+  {
+    $this->auth_user->saveLastProject($project_id, 2);
+    $this->session->set_usermsg(2,'Your contest was saved successfully. Please confirm your email, in order to launch your contest.');
+    redirect();
+  }
+
+  function pay($id,$type = "credit card",$purpose = 'publish')
+  {
+    $this->project->read($id);
+    if( $this->auth_user->owns($this->project) or $type == "paypal" )
+    {
+      $paymentMethodExists = false;
+
+      $paymentMethodAdded = false;
+      $paymentReceived = false;
+      switch( $type )
+      {
+        case 'credit card':
+          $this->load->library('beanstream');
+          $amount = $this->input->post('amount');
+          if( is_numeric($this->input->post('payment_method_id')) )
+          {
+            $this->paymentMethod->read($this->input->post('payment_method_id'));
+            $paymentMethodExists = $this->paymentMethod->exists();
+          }
+          else
+          {
+            foreach($_POST as $key=>$value)
+              $params[$key] = $this->input->post($key);
+            if( !$this->paymentMethod = $this->auth_user->addPaymentMethod($params) )
+            {
+              $this->session->set_usermsg(4,'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+              redirect(HTW.'designtourney/projects/payment/'.$this->project->id);
+            }
+            else
+            {
+              $paymentMethodExists = true;
+              $paymentMethodAdded = true;
+              $this->load->model('notification','notification',true);
+              $this->notification->newPaymentMethod($this->paymentMethod);
+            }
+          }
+          if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount ) )
+          {
+            $paymentReceived = true;
+          }
+        break;
+        case 'paypal':
+          $this->load->library('paypal_lib');
+          if( $this->paypal_lib->validate_ipn() )
+          {
+            $amount = $this->paypal_lib->ipn_data['mc_gross'];
+            $this->auth_user->read($this->project->owner()->id);
+            if( !$this->auth_user->paypalPaymentMethod()->exists() )
+              $this->paymentMethod = $this->auth_user->addPaymentMethod('paypal');
+            else
+              $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+            $paymentReceived = true;
+          }
+        break;
+        case 'manual':
+          if( $this->auth_user->isAdministrator() )
+          {
+            $this->auth_user->read($this->project->owner()->id);
+            if( !$this->auth_user->unknownPaymentMethod()->exists() )
+              $this->paymentMethod = $this->auth_user->addPaymentMethod('unknown');
+            else
+              $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
+            $amount = $this->project->amount();
+            $paymentReceived = true;
+          }
+        break;
+      }
+      if( $paymentReceived )
+      {
+        $this->load->model('payment','payment',true);
+
+        $this->payment->source_id = $this->project->id;
+        $this->payment->site = payment::$_SITES['designtourney'];
+        $this->payment->amount = $amount;
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->type = payment::$_TYPES['design contest fee'];
+        $this->payment->note = 'Credit transfer to HiretheWorld for design contest "'.$this->project->name.'"';
+        $this->funded = 1;
+        $this->payment->save();
+        $date = $this->payment->date;
+        $this->payment->clear();
+
+        $this->payment->source_id = $this->paymentMethod->id;
+        $this->payment->site = payment::$_SITES['designtourney'];
+        $this->payment->amount = $amount;
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->type = payment::$_TYPES['payment method'];
+        $this->payment->funded = 1;
+        switch( $purpose )
+        {
+          case 'publish':
+            if( !$this->project->published() )
+            {
+              $this->project->start_date = date('Y-m-d H:i:s');
+              $this->project->status = project::$_STATUS['Open'];
+              $this->project->save();
+              $this->project->saveFeatures(NULL,NULL,$date);
+              $this->project->savePrizes(NULL,$date);
+              $this->payment->note = 'Payment to start design contest "'.$this->project->name.'"';
+
+              $this->load->model('notification','notification',true);
+              $this->notification->published($this->project);
+
+              $this->session->set_usermsg(2,'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
+            }
+          break;
+          case 'features':
+            $this->payment->note = 'Payment to add features, prizes or extend Design Contest "'.$this->project->name.'"';
+
+            if( $type == 'credit card' )
+              $addOns = $this->input->post('addOns');
+            elseif( $type == 'paypal' )
+              $addOns = $this->paypal_lib->ipn_data['custom'];
+            $addOns = json_decode($addOns,true);
+
+            foreach( $addOns as $key => $collection )
+            {
+              if( $key == 'features' )
+                $this->project->saveFeatures($collection,NULL,$date);
+              elseif( $key == 'prizes' )
+                $this->project->savePrizes($collection,$date);
+              elseif( $key == 'extend' )
+              {
+                $this->project->extended = $date;
+                $this->project->length += project::$_EXTENSION_LENGTH;
+              }
+            }
+            $this->project->save();
+            $this->session->set_usermsg(2,'Thank you. Your payment has been received and the changes have been applied to your contest.');
+          break;
+        }
+        $this->payment->save();
+
+        if( $this->project->is('tp') and $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+        {
+          $this->load->library('twitter');
+          $tokens = $this->config->item('twitter_tokens');
+          $auth = $this->twitter->oauth($tokens['consumer_key'], $tokens['consumer_key_secret'], $tokens['access_token'], $tokens['access_token_secret']);
+          $this->load->library('bitly');
+          $message = money($this->project->combinedPrizeAmounts(),true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('project/'.url_title($this->project->name).'/brief/'.$this->project->id));
+          $this->twitter->call('statuses/update', array('status' => $message));
+        }
+
+        if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+        {
+          $data['user']->email_address = 'payments@hiretheworld.com';
+          $data['payment'] = $this->payment;
+          $this->sendEmail('payment_received_admin',$data);
+        }
+        redirect(HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+      }
+      else
+      {
+        $this->session->set_usermsg(4,'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        redirect(HTW.'designtourney/projects/payment/'.$this->project->id);
+      }
+    }
+  }
+
+
+  function refundStart($id)
+  {
+    $this->project->read($id);
+    $this->checkType();
+    if(
+      $this->auth_user->isAdministrator()
+      and $this->project->published()
+      and $this->project->status == project::$_STATUS['Open']
+      and $this->project->ended()
+    )
+    {
+      $this->project->refundStart();
+      $this->session->set_usermsg(2,'The contest\'s refund process has started.');
+    }
+    else {
+      $this->session->set_usermsg(4,'Only administrators and Yoda are eligible to refund contests.');
+    }
+
+    if( $this->auth_user->isAdministrator() ) {
+      redirect(HTW.'admin/refunds');
+    }
+    else {
+      redirect('projects');
+    }
+  }
+
+  function refundComplete($id) {
+    # change the refunded flag to true and change the projects status to Completed
+    $this->project->read($id);
+    $this->checkType();
+    if(
+      $this->auth_user->isAdministrator()
+      and $this->project->published()
+      and $this->project->status == project::$_STATUS['Refund']
+      and $this->project->ended()
+    )
+    {
+      $this->project->refundComplete();
+      $this->session->show_usermsg( 2 ,'The projects refund process has been completed.');
+    }
+
+    if( $this->auth_user->isAdministrator() ) {
+      redirect(HTW.'admin/refunds');
+    }
+    else {
+      redirect('projects');
+    }
+  }
+
+  function paid()
+  {
+    $data['info'] = $_POST;
+    $data['view'] = 'projects/paid';
+    $this->load->view('includes/main', $data);
+  }
+
+  function extend($id,$type=NULL)
+  {
+    $this->project->read( $id );
+    if( is_null($type) )
+    {
+      if( !$this->auth_user->owns($this->project) )
+      {
+        $this->session->set_usermsg(9,'Please log in as this contest\'s employer before extending it.');
+        redirect(HTW.'users/login');
+      }
+      elseif( $this->project->extendable(project::$_EXTEND_FREE_CHAR) )
+      {
+        $this->project->length += project::$_EXTEND_FREE_LENGTH;
+        $this->project->extend_type .= project::$_EXTEND_FREE_CHAR;
+
+        $this->project->save();
+        $this->session->set_usermsg(2,'Your contest has been extended by 1 day!');
+        redirect('projects/mine');
+      }
+      else
+      {
+        $this->session->set_usermsg(4,'Sorry, you are no longer eligible for a free extension.');
+        redirect('projects/mine');
+      }
+    }
+    elseif( $type == 'paid' )
+    {
+      $this->load->library('paypal_lib');
+      if ($this->paypal_lib->validate_ipn())
+      {
+        $this->project->read( $id );
+        $this->project->extend_type .= project::$_EXTEND_PAID_CHAR;
+        $this->project->length +=project::$_EXTEND_PAID_LENGTH;
+        $this->project->save();
+      }
+    }
+  }
+
+  /*
+    mine:
+    get a list of my projects,
+    both active and non-active.
+   */
+
+  function mine()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9,'Please log in before viewing your contests.');
+      redirect(HTW.'users/login');
+    }
+    elseif( $this->auth_user->isClient() )
+    {
+      $data['user'] = $this->auth_user;
+      $this->project->setOwner($this->auth_user);
+      $data['projects'] = $this->project->get( array(), array('end_date'=>'desc') );
+      if( $this->auth_user->isAdministrator() )
+        $data['projects'] += $this->project->recent();
+    }
+    elseif( $this->auth_user->isProvider() )
+    {
+      $data['user'] = $this->auth_user;
+      $this->project->setWatcher($this->auth_user);
+      $projects = $this->project->paidProjects();
+      $data['projects'] = array();
+      foreach( $projects as $project)
+      {
+        $this->project->load($project);
+        $data['projects'][] = $project;
+      }
+    }
+    $data['projectObject'] = $this->project;
+    $data['view'] = 'projects/mine';
+    $data['page'] = 'mine';
+    $data['assets'] = get_assets('projects/mine');
+    $data['page_title'] = 'My Contests';
+    $data['page_description'] = '';
+    $this->load->view('includes/main',$data);
+  }
+
+  function all($project_type_id = NULL,$page_number = 1, $status = NULL)
+  {
+    $this->load->library('pagination');
+    $config['per_page'] = 1;
+
+    $this->load->model('projecttype','projectType',true);
+    $this->load->model('category','category',true);
+    if( is_numeric($project_type_id) )
+      $this->projectType->read($project_type_id);
+    $data['projects'] = $this->project->paidProjects( $page_number, $project_type_id , $status, category::$_TYPES['dt_project'] );
+		$data['category_type'] = category::$_TYPES['dt_project'];	
+    $data['view'] = 'projects/list';
+    $data['page'] = 'list';
+    $data['projectObject'] = $this->project;
+    $data['assets'] = get_assets('projects/all');
+    $data['page_title'] = 'Browse Design Contests';
+    $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
+    $data['categoryObject'] = $this->category;
+    $data['projectTypeObject'] = $this->projectType;
+    $data['project_type_id'] = $this->projectType->id;
+    $data['status'] = $status;
+    if( $this->projectType->exists() )
+    {
+      $config['uri_segment'] = 6;
+      $category = strtolower(url_title($this->projectType->category()->name));
+      $projectType = strtolower(url_title($this->projectType->name));
+
+      $config['base_url'] = site_url('projects/list/'.$category.'/'.$projectType.'/'.$this->projectType->id);
+
+      $data['page_title'] .=' &raquo; '.$this->projectType->category()->name.' &raquo; '.$this->projectType->name;
+    }
+    else
+    {
+      $config['base_url'] = site_url('projects/list/all-categories');
+      $config['uri_segment'] = 4;
+    }
+
+    $config['total_rows'] = floor($this->project->numberOfPaidProjects($this->projectType->id, $status, $data['category_type']) / 15 + 1);
+    $this->pagination->initialize($config);
+
+    $data['page_description'] = 'Browse active, recent and archived design contests at hiretheworld.com. Design contests are listed under logo design, website design, stationery design, T-shirt and many other categories.';
+
+    $this->load->view('includes/main',$data);
+  }
+
+  function featured()
+  {
+    $this->load->model('entry','entry',true);
+    $data['project']  = $this->project;
+    $data['projects'] = $this->project->featured();
+
+    $data['view'] = 'projects/list-featured';
+    $data['page'] = 'list';
+    $data['projectObject'] = $this->project;
+    $data['entryObject'] = $this->entry;
+    $data['assets'] = get_assets('projects/featured');
+    $data['page_title'] = 'Browse Design Contests';
+
+    $data['page_description'] = 'Browse active, recent and archived design contests at hiretheworld.com. Design contests are listed under logo design, website design, stationery design, T-shirt and many other categories.';
+
+    $this->load->view('includes/main',$data);
+  }
+
+  function watch($project_id)
+  {
+    if( ! $this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9,'Please log before watching this contest.');
+      redirect(HTW.'users/login');
+    }    
+    $this->project->read( $project_id );
+    $this->auth_user->watch($this->project);
+
+    $this->session->set_usermsg(2,'You are now watching this contest!');
+    redirect('project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+  }
+
+  function addCommentToDesign()
+  {
+    $designer_id = $this->input->post('designer_id');
+    $project_id = $this->input->post('project_id');
+    $entry_id = $this->input->post('entry_id');
+    $this->load->model('dt_user','designer',true);
+    $this->load->model('entry','entry',true);
+    $this->entry->read($entry_id);
+    $this->designer->read($designer_id);
+
+    $this->project->read( $project_id );
+
+    if( !($this->auth_user->owns($this->project) or $this->auth_user->id == $designer_id) )
+      redirect(HTW.'users/login');
+    $this->load->model('comment','comment',true);
+    $this->comment->populate( $this->input );
+    $this->comment->toDesigns($designer_id,$project_id);
+
+    $this->load->model('notification','notification',true);
+    if ($designer_id != $this->comment->user_id)
+      $this->notification->commentForDesigner($this->entry);
+    elseif( $this->project->owner()->id != $this->comment->user_id)
+      $this->notification->commentForOwner($this->entry);
+
+    $this->session->set_usermsg(2,'Your comment has been sent.');
+    redirect('entries/view/'.$entry_id);
+  }
+
+  function addComment()
+  {
+    $project_id = $this->input->post('project_id');
+
+    if( !$this->auth_user->loggedIn())
+      redirect(HTW.'users/login');
+    $this->load->model('comment','comment',true);
+
+    $this->comment->populate( $this->input );
+    $this->project->read($project_id);
+    $this->comment->toProject($this->project);
+    $this->session->set_usermsg(2,'Your comment has been sent.');
+    $this->auth_user->setVisit($this->project);
+    redirect('project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+  }
+
+  function addWinnerComment()
+  {
+    $entry_id = $this->input->post('entry_id');
+    $this->load->model('entry','entry',true);
+    if( !$this->auth_user->loggedIn())
+      redirect(HTW.'users/login');
+    $this->load->model('comment','comment',true);
+
+    $this->comment->populate( $this->input );
+    $this->entry->read($entry_id);
+
+    $this->comment->toWinner($this->entry);
+
+    $this->load->model('notification','notification',true);
+    if ($this->entry->designer_id != $this->comment->user_id)
+      $this->notification->wrapupCommentForDesigner($this->entry);
+    elseif ($this->comment->user_id != $this->entry->project()->owner()->id)
+      $this->notification->wrapupCommentForOwner($this->entry);
+
+    $this->session->set_usermsg(2,'Your comment has been sent.');
+    redirect('projects/wrap-up/'.$this->entry->project_id);
+  }
+
+  function processUpload()
+  {
+    $this->load->helper('path');
+    $this->load->library('upload');
+    $config['upload_path'] = './system/application/files/';
+    $config['allowed_types'] = '*';
+    $config['max_size'] = '20480';
+    $config['encrypt_name'] = TRUE;
+
+    $this->load->model('entry','entry',true);
+    $this->entry->read($this->input->post('entry_id'));
+
+    $this->upload->initialize($config) ;
+    if ( $this->upload->do_upload('file') )
+    {
+      $data = $this->upload->data();
+
+      $this->entry->project()->uploadWinningFile($data, $this->entry);
+
+      $this->load->model('notification','notification',true);
+      $this->notification->filesUploaded($this->entry);
+
+      $this->session->set_usermsg(2,'Great! Your file has been uploaded, and the employer has been notified.');
+      redirect('projects/wrap-up/'.$this->entry->project()->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(4,$this->upload->display_errors('',''));
+      redirect('projects/wrap-up/'.$this->entry->project()->id);
+    }
+
+  }
+
+  function wrapUp($id)
+  {
+    $this->project->read($id);
+    $this->checkType();
+    $this->load->model('projectWinner','projectWinner',true);
+    if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project))
+    {
+      if( !$this->auth_user->hasCompleted('contact') )
+      {
+        $this->session->set_usermsg(4,'Please complete the required contact information before continuing to the wrap up.');
+        redirect(HTW.'users/contactInformation');
+      }
+      elseif( !$this->auth_user->hasCompleted('email') )
+      {
+        $this->session->set_usermsg(4,'Please confirm your email address before continuing to the wrap up.');
+        redirect(HTW);
+      }
+      else
+      {
+        $this->load->model('comment','comment',true);
+        $this->load->model('rating','rating',true);
+        $data['commentObject'] = $this->comment;
+        if( $this->auth_user->owns($this->project) )
+          $data['provider_ratings'] = $this->rating->provider();
+        elseif( $this->auth_user->wins($this->project) )
+          $data['client_ratings'] = $this->rating->client();
+        $data['site_ratings'] = $this->rating->site();
+        $data['project'] = $this->project;
+        $data['winners'] = $this->project->winners();
+        $this->load->model('entry','entry',true);
+        $data['projectWinnerObject'] = $this->projectWinner;
+        $data['page'] = 'wrapup';
+        $data['user'] = $this->auth_user;
+        $data['view'] = 'projects/wrap-up';
+        $data['assets'] = get_assets('projects/wrapUp');
+        $data['page_title'] = 'Download Files';
+        $data['page_description'] = '';
+        $this->load->view('includes/main',$data);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'Please log in as this contest\'s employer or winning freelancer before continuing to the wrap up.');
+      redirect(HTW.'users/login'); // checked message and aware of problems
+    }
+  }
+
+  function changePrizes($id)
+  {
+    $this->project->read($id);
+    $this->load->model('entry','entry',true);
+    if( !$this->auth_user->owns($this->project) )
+    {
+      $this->session->set_usermsg(9,'Please log in as the employer before modifying your prizes.');
+      redirect(HTW.'users/login');
+    }
+    else
+    {
+      $data['prizes'] = $this->project->prizes();
+      $data['entryObject'] = $this->entry;
+      $data['user'] = $this->user;
+      $data['view'] = 'projects/change_prizes';
+      $data['assets'] = get_assets('projects/wrapUp');
+      $data['page_title'] = 'Change Prizes';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
+    }
+
+  }
+
+  function confirm($id, $prize_rank)
+  {
+    $this->project->read( $id );
+    $this->checkType();
+    if($this->auth_user->owns($this->project) and !$this->project->isConfirmed($prize_rank))
+    {
+      $this->project->setConfirmed($prize_rank);
+      $winner = $this->project->winners($prize_rank);
+
+      $this->load->model('projectwinner','projectWinner',true);
+      $this->projectWinner->load($winner);
+
+      $this->dt_user->read($this->projectWinner->entry()->designer()->id);
+
+      $this->load->model('notification','notification',true);
+      $this->notification->filesConfirmDesigner($this->projectWinner);
+
+      if( !$this->projectWinner->requiresRating() )
+      {
+        $this->project->payWinner($prize_rank);
+        $this->notification->filesConfirmOwner($this->projectWinner);
+      }
+      redirect('projects/wrap-up/'.$id.'/#prize-'.$prize_rank,true);
+    }
+    elseif( $this->project->isConfirmed($prize_rank) )
+    {
+      $this->session->set_usermsg(4,'This entry has already been confirmed!');
+      redirect('projects/wrap-up/'.$id.'/#prize-'.$prize_rank,true);
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'Please log in as the employer before confirming the freelancer\'s files.');
+      redirect(HTW.'users/login');
+    }
+  }
+
+  function saveRating()
+  {
+    $this->load->model('projectwinner','projectWinner',true);
+    $this->projectWinner->read( $this->input->post('project_winner_id') );
+
+    $this->project = $this->projectWinner->project();
+
+    if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
+    {
+      $this->load->model('rating','rating',true);
+      if( $provider_rating = $this->input->post('provider_rating') )
+        $this->rating->rateProvider( $this->projectWinner->id, $this->projectWinner->entry()->designer_id, 2, $provider_rating );
+      elseif( $client_rating = $this->input->post('client_rating') )
+        $this->rating->rateClient( $this->projectWinner->id, $this->projectWinner->project()->owner_id, 2, $client_rating );
+      if( $site_rating = $this->input->post('site_rating') )
+        $this->rating->rateSite($this->projectWinner,$site_rating, $this->config->item('sites')->designtourney);
+
+      $this->load->model('comment','comment',true);
+      if( trim( $this->input->post('comments_for_provider') ) != '' )
+      {
+        $this->comment->body = trim( $this->input->post('comments_for_provider') );
+        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->user_id = $this->auth_user->id;
+        $this->comment->toProvider($this->projectWinner->id,$this->config->item('sites')->designtourney);
+      }
+      elseif( trim( $this->input->post('comments_for_client') ) != '' )
+      {
+        $this->comment->body = trim( $this->input->post('comments_for_client') );
+        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->user_id = $this->auth_user->id;
+        $this->comment->toClient($this->projectWinner->id,$this->config->item('sites')->designtourney);
+      }
+      if( trim( $this->input->post('site_comments') ) != '' )
+      {
+        $this->comment->clear();
+        $this->comment->body = trim( $this->input->post('site_comments') );
+        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->user_id = $this->auth_user->id;
+        $this->comment->toSite($this->projectWinner->id,$this->config->item('sites')->designtourney);
+      }
+      if( $provider_rating )
+      {
+        $this->load->model('notification','notification',true);
+        $this->notification->filesConfirmOwner($this->projectWinner);
+      }
+      elseif( $client_rating )
+        $this->project->payWinner($this->projectWinner->prize_rank);
+
+      foreach( $this->project->winners() as $winner )
+      {
+        $this->projectWinner->load($winner);
+        if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner) or !$this->projectWinner->requiresRating() ) )
+        {
+          $this->project->status  = project::$_STATUS['Wrap Up'];
+          break;
+        }
+        else
+          $this->project->status = project::$_STATUS['Complete'];
+      }
+      $this->project->last_rated = date('Y-m-d H:i:s');
+      $this->project->save();
+
+      redirect('projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank,true);
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'Please log in before saving the rating.');
+      redirect(HTW.'users/login');
+    }
+  }
+
+  function removeFile($project_id,$file_id = NULL)
+  {
+    $this->project->read($project_id);
+    $data['data'] = true;
+    if( !$this->auth_user->owns($this->project) and is_null($file_id) )
+      $data['data'] = false;
+    elseif( $this->auth_user->owns($this->project) )
+    {
+      if( !$this->project->deleteFile() )
+        $data['data'] = false;
+    }
+    elseif( is_numeric($file_id) and $this->project->file($file_id) and $this->project->file($file_id)->designer_id == $this->auth_user->id )
+    {
+      if( !$this->project->deleteFile('winning_file',$file_id) )
+        $data['data'] = false;
+    }
+    else
+      $data['data'] = false;
+
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response',$data);
+  }
+
+  /**
+   * Renders the appropriate New Contest Budget choice Box, for a given project_type_id and returns the HTML. Intended to be used via AJAX on the new contest page.
+   *
+   * @param integer new_project_type_id The project_type_id for the new project
+   * @access public
+   * @return string
+   */
+  public function getBudgetBox($new_project_type_id) {
+    $this->project->project_type_id = $new_project_type_id;
+    $this->project->initializeProject($new_project_type_id);
+    $data['project'] = $this->project;
+    $this->load->view('projects/budget_box', $data);
+  }
+
+  function newProject()
+  {
+    if( $this->auth_user->loggedIn())
+    {
+      $data['project'] = $this->project;
+      $this->load->model('category','category',true);
+      $this->load->model('projectType','projectType',true);
+      $data['projectTypeObject'] = $this->projectType;
+      $data['categoryObject'] = $this->category;
+      $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
+      $data['view'] = 'projects/new';
+      $data['assets'] = get_assets('projects/newProject');
+      $data['page_title'] = 'Start a New Contest';
+      $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'Please log in before starting a contest.');
+      redirect(HTW.'users/login'); // checked message and aware of problems
+    }
+  }
+
+  /*function pdf($project_id)
+  {
+    $this->project->read($project_id);
+
+    if( !( $this->project->professional and $this->auth_user->owns($this->project) ) )
+    {
+      $this->session->set_usermsg(4,'Please log in as the project holder to generate the PDF file.');
+      redirect(HTW.'users/login');
+    }
+    else
+    {
+      $this->load->model('paymentmethod','paymentMethod',true);
+      $this->load->model('comment','comment',true);
+      $this->comment->project_id = $this->project->id;
+      $data['project'] = $this->project;
+      $data['comments'] = $this->project->comments();
+      $data['commentObject'] = $this->comment;
+      $data['firm_logos'] = $this->auth_user->firmLogos();
+      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+      $data['years'] = array();
+      for( $i = 0; $i <= 10; $i++ )
+      {
+        $year = date('y') + $i;
+        $data['years'][$year] = date('Y') + $i;
+      }
+      $this->load->model('country','country',true);
+      $data['paymentMethodObject'] = $this->paymentMethod;
+      $data['countries'] = prepare_for_dropdown( $this->country->all(),'name','code' );
+      $data['page'] = 'pdf';
+      $data['content_file'] = 'projects/pdf';
+      $data['project_discussion'] = $this->load->view('projects/discussion', $data, TRUE);
+      $data['view'] = 'projects/view';
+      $data['assets'] = get_assets('projects/pdf');
+      $data['page_title'] = 'Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Generate PDF';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
+    }
+  }
+
+  function removeLogo($id,$image)
+  {
+    $this->project->read($id);
+    if( !( $this->project->professional and $this->auth_user->owns($this->project) ) )
+    {
+      $this->session->set_usermsg(4,'Please log in to remove your firm logo.');
+      redirect(HTW.'users/login');
+    }
+    $this->auth_user->deleteLogo($image);
+    unlink('./system/application/firmlogos/'.$image);
+
+    $this->session->set_usermsg(2,'Firm logo deleted!');
+    redirect('projects/pdf/'.$this->project->id);
+  }*/
+
+  function entries_ajax($project_id,$filter='all',$page_number=1,$designer_id=NULL)
+  {
+    $data['canViewRatings'] = false;
+    $this->history->exclude();
+    $this->load->model('entry','entry',true);
+    $this->project->read($project_id);
+    $this->checkType();
+    $conditions = NULL;
+    if( $page_number == 'NULL' )
+    {
+      unset($page_number);
+      $conditions = array('dt_entries.deleted'=>0);
+    }
+    $data['page'] ='entries';
+    if( !is_null($designer_id) )
+    {
+      $conditions = array('dt_entries.designer_id'=>$designer_id);
+      $data['page'] = 'designer_entries';
+    }
+    if($this->input->get('rating')=='yes')
+      $data['rating'] = 'yes';
+    else
+    {
+      if( $this->auth_user->canViewRatings($this->project) or $this->session->userdata('canVote'.$this->project->id) )
+      {
+        $data['entries'] = $this->project->entries($filter,$page_number,$conditions, NULL);
+        $data['canViewRatings'] = true;
+      }
+      else
+        $data['entries'] = $this->project->entries($filter,$page_number,$conditions, NULL, $this->auth_user);
+      $data['rating'] = 'no';
+    }
+    $data['prizes'] = prepare_for_dropdown($this->project->prizes(true),array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
+    $data['entryObject'] = $this->entry;
+    $data['project'] = $this->project;
+
+    $this->load->view('projects/entries_ajax',$data);
+  }
+  
+  function closeContest($project_id)
+	{
+		$this->project->read($project_id);
+		if( $this->auth_user->owns($this->project) )
+		{
+			$this->project->endContest();
+			$this->load->model('notification','notification',true);
+			$this->notification->contestEnded($this->project);
+      $all = $this->project->listParticipants();
+      $this->load->model('HTW_user', 'user', true);
+			foreach($all as $guy)
+			{
+        $user = $this->user->load($guy);
+				$this->notification->contestEnded($this->project);
+			}
+		}
+    redirect(HTW.'designtourney/project/'.$this->project->name.'/entries/'.$project_id);
+	}
+
+
+
+/**********************************************************
+      PRIVATE FUNCTIONS
+***********************************************************/
+
+  /*
+    getStyles:
+    performs a query of the db to get all styles, then puts
+    them in a value=>label format for the dropdown function
+    in the view page.
+   */
+
+  private function getStyles()
+  {
+    $this->load->model('style','style',true);
+    return $this->style->all();
+  }
+
+  private function guaranteeEntries()
+  {
+    $this->load->library('s3');
+    $container = $this->config->item('container_bucket');
+    $bucket = $this->project->bucket();
+
+    $this->load->model('entry','entryObject',true);
+    foreach($this->project->entries(NULL,NULL) as $entry)
+    {
+      $entry = $this->entryObject->load($entry);
+      $image = $this->s3->getObject($entry->name(),$bucket);
+      file_put_contents('./system/application/files/'.$entry->name(),$image);
+      $image = str_replace("\\", "/", realpath('./system/application/files/'.$entry->name()));
+      $entry->createThumb($image);
+      if( $entry->deleted )
+        $entry->waterMark('withdrawn');
+      if( file_exists($image) )
+        unlink($image);
+    }
+  }
+
+
+  private function setDirections($list,$order_by,$direction)
+  {
+    $directions['active'] = array('start_date'=>'asc','end_date'=>'desc','number_of_entries'=>'desc','category'=>'asc');
+    $directions['recent'] = array('start_date'=>'asc','end_date'=>'asc','number_of_entries'=>'desc','category'=>'asc');
+    $directions['old'] = array('start_date'=>'asc','end_date'=>'asc','number_of_entries'=>'desc','category'=>'asc');
+    if( $order_by == 'start_date')
+    {
+      if( $direction == 'asc' )
+        $directions[$list]['start_date'] = 'desc';
+      else
+        $directions[$list]['start_date'] = 'asc';
+    }
+
+    if( $order_by == 'end_date')
+    {
+      if( $direction == 'asc' )
+        $directions[$list]['end_date'] = 'desc';
+      else
+        $directions[$list]['end_date'] = 'asc';
+    }
+
+    if( $order_by == 'number_of_entries')
+    {
+      if( $direction == 'asc' )
+        $directions[$list]['number_of_entries'] = 'desc';
+      else
+        $directions[$list]['number_of_entries'] = 'asc';
+    }
+
+    if( $order_by == 'category')
+    {
+      if( $direction == 'asc' )
+        $directions[$list]['category'] = 'desc';
+      else
+        $directions[$list]['category'] = 'asc';
+    }
+
+    return $directions;
+  }
+
+  private function setupPayPal($type,$data = NULL)
+  {
+    $this->load->library('paypal_lib');
+    if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com')
+      $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
+    else
+      $this->paypal_lib->add_field('business', 'arash@designtourney.com');
+    $this->paypal_lib->add_field('return',site_url('project/'.url_title($this->project->name).'/brief/'.$this->project->id) );
+    $this->paypal_lib->add_field('cancel_return', site_url('projects/payment/'.$this->project->id));
+    if( $type == 'initial' )
+    {
+      $this->paypal_lib->add_field('notify_url', site_url('projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
+      $this->paypal_lib->add_field('custom', '1234567890'); // <-- Verify return
+
+      $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
+      $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
+      $this->paypal_lib->add_field('amount', number_format($this->project->amount(),2));
+    }
+    elseif( $type == 'features')
+    {
+      $this->paypal_lib->add_field('notify_url', site_url('projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
+      $this->paypal_lib->add_field('custom', $data['addOns']); // <-- Verify return
+
+      $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
+      $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');
+      $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'],2));
+    }
+    $this->paypal_lib->add_field('noshipping', '1');
+    $this->paypal_lib->add_field('nonote', '1');
+
+    return $this->paypal_lib->paypal_form();
+  }
+
+  private function getReferrals()
+  {
+    $this->load->model('referral','referral','true');
+    $referrals = $this->referral->all();
+    $temp[''] = 'Select One';
+
+    foreach($referrals as $referral)
+      $temp[$referral->id] = $referral->name;
+
+    return $temp;
+  }
+
+  private function sendEmail($type, $data = NULL)
+  {
+    if( isset($this->email) )
+      $this->email->clear();
+    $config = array(
+      'protocol' => 'smtp',
+      'smtp_host' => 'ssl://edge27.inmotionhosting.com',
+      'smtp_port' => 465,
+      'smtp_user' => 'sendmail@hiretheworld.com',
+      'smtp_pass' => 'i~Vd=d{tJWgS',
+      'mailtype'=>'html',
+      'newline' => "\r\n"
+    );
+    $this->load->library('email');
+    $this->email->clear(true);
+    $this->email->initialize($config);
+    $this->email->from('noreply@hiretheworld.com','HiretheWorld Team');
+    $this->email->to($data['user']->email_address);
+    $this->email->bcc('noreply@hiretheworld.com');
+    $this->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
+
+    if( $type == 'payment_received_admin')
+    {
+      $this->email->subject('WOOT. Payment Received.');
+      $data['view'] = 'emails/admin/payment-received-admin';
+      $this->email->message( $this->load->view('email',$data,true) );
+    }
+    $this->email->send();
+  }
+
+}
+?>

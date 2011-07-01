@@ -1,0 +1,66 @@
+.portalBlock .portalHeaderEdit div
+{
+  float: right;
+}
+
+div.portfolioBox
+{
+  width: 285px;
+  float: left;
+  margin: 10px;
+  text-align: center;
+}
+
+div.portfolioItem
+{
+  height: 176px;
+}
+
+div.portfolioItem img
+{
+  max-width: 283px;
+  max-height: 174px;
+  border: 1px solid #666666;
+}
+
+div#portfolioGrid .tooltip
+{
+  max-width: none;
+}
+
+div#portfolioGrid .tooltip img
+{
+  max-width: 800px;
+  max-height: 600px;
+  float: left;
+}
+
+div#portfolioGrid .tooltip div
+{
+  margin-left: 10px;
+}
+
+img.portfolioFeatured
+{
+  max-width: 240px;
+  max-height: 160px;
+}
+
+div.portfolioPlaceholder
+{
+  background: #edb405;
+  border: 1px solid black;
+  width: 283px;
+  height: 174px;
+  float: left;
+}
+
+div.portfolioBox a.edit-portfolio-item, div.portfolioBox a.delete-portfolio-item
+{
+  margin: 8px;
+}
+
+div.portfolioBox a img
+{
+  vertical-align: middle;
+}

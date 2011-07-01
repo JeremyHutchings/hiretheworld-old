@@ -1,0 +1,43 @@
+div.stats-score-container
+{
+	height: 20px;
+	margin-bottom: 5px;
+	
+}
+.stats-score-container span.star-container
+{
+	float: left;
+}
+.stats-score-container span.bar-container
+{
+	float: left;
+	background:#FFCC00;
+	margin: 0 2px 0 2px;
+	height: 20px;
+}
+.stats-amount-container
+{
+	width: 400px;
+	height: 20px;
+	border: 1px solid #CCC;
+	margin-bottom:1px;
+}
+
+.stats-amount-container span.bar-container
+{
+	position: absolute;
+	background:#FFCC00;
+	height: 20px; 
+}
+.stats-amount-container span.project-container
+{
+	position: absolute;
+	z-index:5;
+}
+
+.stats-amount-container span.quantity-container
+{
+	position: absolute;
+	right: 13px;
+	z-index:5;
+}

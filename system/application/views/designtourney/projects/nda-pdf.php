@@ -1,0 +1,26 @@
+<p>
+This Non-Disclosure and Confidentiality Agreement ("Agreement") is made and entered into this <?= date('l, F j, Y, H:i A') ?>, by and between <?= $project->owner()->user_name ?> on the one hand ("Buyer"), and <?= $designer->user_name ?>("Party").
+</p>
+<p>
+WHEREAS, Party will be provided certain written, electronic, printed and/or oral information regarding the other, including but not limited to: information relating to business records and plans, financials, marketing, research, trade secrets and technical information, inventions, designs, product requirements, pricing structure, costs, profitability analysis and other information, which information is proprietary and confidential to the Buyer and not generally ascertainable to the public ("Confidential Information"), for the purpose of work by Party in "<?= $project->name ?>", posted on <?= format($project->start_date,'l, F j, Y, H:i A') ?> by <?= $project->owner()->user_name ?> on designtourney.com; and
+</p>
+<p>
+WHEREAS, both parties acknowledge that the information has been or will be developed by Buyer at significant effort and expense and is sufficiently secret to derive economic value from not being generally known to other persons. Party also acknowledges that each component of the information constitutes a valuable and protectable trade secret of Buyer;
+</p>
+<p>
+NOW, THEREFORE, Party will occupy a position of trust and confidence with the Buyer, and in consideration of the recitals and other good and valuable consideration, the receipt and sufficiency of which hereby are acknowledged, Buyer and Party agree as follows:
+</p>
+<ol>
+	<li><strong>Confidential Information</strong>. Party agrees that it shall not (except as required to carry out its duties and responsibilities) at any time, directly or indirectly, disclose to any person or entity, use for its own benefit or for the benefit of any third party, any Confidential Information or material provided to it by the Buyer or third-parties engaged by Buyer, whether written or oral. The term "Confidential Information" shall not include information which, by clear and convincing written evidence: (i) was part of the public record at the time of execution of this Agreement; (ii) hereafter becomes part of the public record by publication or otherwise through no action of Party; (iii) was already known to Party, as evidenced by written records; (iv) was received by Party through a source which is not under an obligation of confidentiality to Buyer; or (v) was independently developed without the use of Buyer's Confidential Information.</li>
+	<li><strong>Additional Covenants</strong>. Party agrees that, following the receipt of Confidential Information , it shall: (i) undertake all reasonable and appropriate steps to ensure that the secrecy and confidentiality of Confidential Information is maintained; and (ii) if requested pursuant to, or required by, applicable law or regulation or by legal process to disclose any Confidential Information, provide Buyer with prompt notice of such request(s) to enable Buyer to seek an appropriate protective order.</li>
+	<li><strong>No Liability</strong>. Party agrees that no covenants, warranties or representations are made by Buyer or any of Buyer's representatives with respect to the accuracy or completeness of any Confidential Information, and none of them shall have any liability to Party arising out of the use of Confidential Information.</li>
+	<li><strong>Remedy</strong>. Party hereby acknowledges that a violation of the provisions of this Agreement may cause irreparable damage to Buyer, the amount of which may be impossible to quantify, and it is therefore agreed and understood that in the event of such a violation of this Agreement, Buyer shall be entitled to injunctive relief against such violation, in addition to such other remedies Buyer may have.</li>
+	<li><strong>Waiver</strong>. The waiver by Buyer of any breach of any provision of this Agreement shall not be construed as a waiver of any subsequent breach, whether of the same or of a different character.</li>
+	<li><strong>Entire Agreement</strong>. This agreement, solely with respect to confidentiality of information, sets forth the entire agreement and understanding of the parties and merges all prior discussions between them as to Confidential Information. The Recitals set forth above are hereby incorporated into and made a part of this Agreement by this reference.</li>
+	<li><strong>Governing Law/Venue</strong>. This Agreement shall be governed by and construed in accordance with the internal laws of Canada, without regard to choice or conflict of law rules.</li>
+	<li><strong>Severability</strong>. In the event that any provision of this Agreement is determined to be invalid or unenforceable for any reason, such provision shall be deemed modified to the extent required to render it valid, enforceable and binding, and such determination shall not affect the validity or enforceability of any other provision of this Agreement.</li>
+	<li><strong>Successors</strong>. This Agreement shall be binding upon and inure to the benefit of the parties hereto and their respective heirs, administrators, executors, successors and assigns.</li>
+</ol>
+<p>
+IN WITNESS WHEREOF, Buyer and Party have executed this Agreement as of the day and year first above written.
+</p>

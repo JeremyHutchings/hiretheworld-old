@@ -1,0 +1,91 @@
+table th
+{
+  background: url("/system/application/images/menu-bg.png") repeat-x scroll left top transparent !important;  
+  color: #000000 !important;
+  height:37px !important;
+  font-weight: bold !important;
+  vertical-align: middle !important;
+}
+table th.first
+{
+  padding-left: 15px !important; 
+}
+table
+{
+  border-collapse:collapse !important; 
+}
+p#please-login
+{
+  background: #2D2625;
+  border: #2D2625 1px solid;
+  color: white;
+  font-size: 20px;
+  text-align: center;
+  font-weight: bold;
+  padding: 20px;
+}
+
+div.featured
+{
+  border: #C8C8C8 1px solid;
+  padding: 20px;
+  border-radius: 5px 5px 5px 5px;
+}
+
+div.images
+{
+  padding-left: 30px;
+  width: 466px;
+}
+
+div.featured-image
+{
+  border: #C8C8C8 3px solid;
+  float: left;
+  width: 118px;
+  height: 118px;
+  margin: 2px;
+  position: relative;
+  display: block;
+}
+
+div.featured-image img
+{
+  width: 118px;
+  height: 118px;
+}
+
+div.featured-image span.ribbon
+{
+  position: absolute;
+  left: -15%;
+  top: 40%;
+}
+
+div.featured-image span.ribbon img
+{
+  width: auto;
+  height: auto;
+}
+
+li.random-image
+{
+  list-style: none;
+  border: #C8C8C8 1px solid;
+  float: left;
+  display: block;
+  width: 58px;
+  height: 58px;
+  margin: 2px;
+}
+
+li.random-image img
+{
+  width: 58px;
+  height: 58px;
+}
+
+.contest-open
+{
+  color: red;
+}

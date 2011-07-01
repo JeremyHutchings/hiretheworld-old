@@ -1,0 +1,9 @@
+$(function()
+{
+  $('form#interview').validate();
+  $('a.btn-submit').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#interview').ajaxSubmit();
+  });
+});

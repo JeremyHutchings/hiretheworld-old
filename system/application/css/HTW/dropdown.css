@@ -1,0 +1,104 @@
+ul.dropdown {
+  position: relative;
+  list-style-type: none;
+}
+ul.dropdown li:last-child a {
+  border-right: none;
+} /* Doesn't work in IE */
+ul.dropdown li:hover {
+  position: relative;
+}
+
+/* LEVEL TWO */
+ul.dropdown ul {
+  width: 215px;
+  visibility: hidden;
+  position: absolute;
+  list-style-type: none;
+  padding: 0;
+  z-index: 999;
+}
+ul.dropdown ul li {
+  font-weight: normal;
+  background: url('/system/application/images/header-background.png') repeat-x;
+  width: 100%;
+  height: 43px;
+  padding: 0 0 0 0 !important;
+}
+
+/* IE 6 & 7 Needs Inline Block */
+ul.dropdown ul li a {
+  background: none;
+  border-right: none;
+  width: 100%;
+  height: 36px;
+  display: inline-block;
+  padding-top: 12px;
+  text-align: center;
+  text-decoration: none;
+  color: #EEEEEE !important;
+}
+ul.dropdown ul li a:hover {
+  text-decoration: none;
+  color: #FFFFFF !important;
+  font-weight: bold;
+}
+
+
+/* Above are hover drop down menus for the Navigation sections in the header */
+/* Below are click drop down menus for the Help and Community sections in the header */
+
+
+ul.dropdownClick {
+  float: right;
+  position: relative;
+  list-style-type: none;
+}
+ul.dropdownClick li:last-child a {
+  /*float: right;*/
+  /*border-right: none;*/
+} /* Doesn't work in IE */
+ul.dropdownClick li:hover {
+  /*float: right;*/
+  position: relative;
+}
+
+/* LEVEL TWO */
+ul.dropdownClick ul {
+  width: 150px;
+  visibility: hidden;
+  position: absolute;
+  list-style-type: none;
+  z-index: 999;
+}
+ul.dropdownClick ul li {
+  background: url('/system/application/images/nav-dropdown-bg.png') repeat-x;
+  background-color: #E6E6E6;
+  width: 100%;
+  height: 19px;
+  border-top: none;
+  border-right: 1px solid #474747;
+  border-bottom: 1px solid #474747;
+  border-left: 1px solid #474747;
+}
+
+/* IE 6 & 7 Needs Inline Block */
+ul.dropdownClick ul li a {
+  background: none;
+  width: 100%;
+  display: block;
+  padding: 2px 0 2px 0 !important;
+  text-align: center;
+  text-decoration: none;
+  font: 11px Arial, Helvetica, sans-serif;
+  color: #000000 !important;
+  font-weight: bold;
+}
+ul.dropdownClick ul li a:hover {
+  background: url('/system/application/images/nav-dropdown-blue-bg.png') repeat-x;
+  width: 100%;
+  height: 19px;
+  text-decoration: none;
+  color: #FFFFFF !important;
+  font-weight: bold;
+}

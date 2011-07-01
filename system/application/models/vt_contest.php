@@ -1,0 +1,598 @@
+<?
+/**
+ * the vt_contest model
+ *
+ * This class manages the table for vt_contests.
+ *
+ * @package application
+ * @subpackage models
+ */
+class VT_Contest extends BaseModel
+{
+  // db attributes;
+  var $id;
+  var $user_id;
+  var $name;
+  var $public_description;
+  var $logo;
+  var $start_date;
+  var $end_date;
+  var $prep_period;
+  var $upload_period;
+  var $tracking_period;
+  var $prize_period;
+
+  // Any NON-DB Attribute MUST start with _
+  var $_table;
+  static $_PRIZES = array(
+                      array('id'=>1,'name'=>'Final Prizes'),
+                      array('id'=>2,'name'=>'Early Entry')
+                      );
+  static $_LOGOS_BUCKET = 'vt-contests-logos';
+
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'vt_contests';
+  }
+
+  public function periodStart($period, $format='M j')
+  {
+    $index = '_period_start_'.$period.'_'.$format.'_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      switch($period)
+      {
+        case 'prep_period':
+          $this->$index = date($format,strtotime($this->start_date));
+        break;
+        case 'upload_period':
+          $this->$index = date($format,strtotime($this->start_date.' + '.$this->prep_period.' days'));
+        break;
+        case 'tracking_period':
+          $this->$index = date($format,strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period).' days'));
+        break;
+        case 'prize_period':
+          $this->$index = date($format,strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period + $this->tracking_period).' days'));
+        break;
+      }
+    }
+    return $this->$index;
+  }
+
+  public function owner()
+  {
+    $index = '_owner_'.$this->user_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('vt_user',$name,true);
+      $ci->$name->read($this->user_id);
+      $this->$index = $ci->$name;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function period($period)
+  {
+    $ci = &get_instance();
+    $ci->load->helper('date');
+    $today = date('Y-m-d H:i:s');
+    $index = '_current_period_'.$this->id.'_'.$period;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      if( $today < $this->periodStart($period,'Y-m-d H:i:s')):
+        $this->$index = $this->$period.' Days';
+      else:
+        $time_left = diff($this->periodEnd($period),$today);
+        $this->$index = ceil( ($time_left->days * 24 + $time_left->hours) / 24 ).' Days Left';
+        if ($this->$index == 0)
+          $this->$index = 'Period Ended';
+      endif;
+    }
+    return $this->$index;
+  }
+
+  public function prizes($total_width=950, $unit='px')
+  {
+    $index = '_prize_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      $result = $this->db->where( array('contest_id'=>$this->id) )->get('vt_prizes')->result();
+      $this->$index = array();
+      foreach($result as $prize)
+      {
+        $prize->width = (diff($prize->date,$this->start_date)->days)*($total_width/$this->duration('day')).$unit;
+        $prize->date = date('F j, Y',strtotime($prize->date));
+        $prize->name = $this->prizeName($prize->type)->name;
+        array_push($this->$index, $prize);
+      }
+      $this->$index = (object)$this->$index;
+    }
+    return $this->$index;
+  }
+
+  private static function prizeName($id)
+  {
+    foreach( self::$_PRIZES as $prize )
+    {
+      $prize = (object) $prize;
+      if( $prize->id == $id )
+        return $prize;
+    }
+    return NULL;
+  }
+
+  public function periodWidth($period, $total_width=950, $unit='px')
+  {
+    $index = '_period_width_'.$period.'_'.$total_width.'_'.$unit.'_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      $this->$index = ($this->$period)*($total_width/$this->duration('day')).$unit;
+    }
+    return $this->$index;
+  }
+
+  public function periodEnd($period, $format='Y-m-d H:i:s')
+  {
+    $index = '_period_end_'.$period.'_'.$format.'_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      $this->load->helper('date');
+      switch($period)
+      {
+        case 'prep_period':
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->start_date.'+'.$this->prep_period.' days'));
+        break;
+        case 'upload_period':
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('prep_period').'+'.$this->upload_period.' days'));
+        break;
+        case 'tracking_period':
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('upload_period').'+'.$this->tracking_period.' days'));
+        break;
+        case 'prize_period':
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
+        break;
+      }
+    }
+    return $this->$index;
+  }
+
+  public function progressBar($total_width=950, $unit='px')
+  {
+    $index = '_progress_bar_'.$total_width.'_'.$unit.'_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      $progress = ($this->contestProgress())*($total_width/$this->duration('day'));
+      $remaining = $total_width - $progress;
+      $this->$index = (object)array('progress'=>$progress.$unit,'remaining'=>$remaining.$unit);
+    }
+    return $this->$index;
+  }
+
+  public function contestProgress()
+  {
+    $index = '_period_progress_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $today = date('Y-m-d H:i:s');
+      $ci->load->helper('date');
+      $this->_custom_vars[$index] = true;
+      $this->$index = diff($today,$this->start_date)->days;
+    }
+    return $this->$index;
+  }
+
+  public function logo()
+  {
+    $ci = &get_instance();
+    $ci->load->helper('s3_auth');
+    $container = $this->config->item('container_bucket');
+    $bucket = self::$_LOGOS_BUCKET;
+    return get_link($container,$bucket.'/'.$this->logo);
+  }
+
+  public function prizeAmount()
+  {
+    $index = '_prize_amount_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      $this->$index = $this->db->select_sum('amount')->where( array('contest_id'=>$this->id) )->get('vt_prizes')->row()->amount;
+    }
+
+    return $this->$index;
+  }
+
+  public function duration($unit='week',$periods = NULL)
+  {
+    if( is_null($periods) )
+    {
+      $end_date = $this->end_date;
+      $start_date = $this->start_date;
+    }
+    else
+    {
+      $start_date = $this->periodStart($periods[0]);
+      $end_date = $this->periodEnd($periods[1]);
+    }
+    switch ($unit)
+    {
+      case 'week':
+        return round((strtotime($end_date) - strtotime($start_date))/60/60/24/7);
+        break;
+      case 'day':
+        return round((strtotime($end_date) - strtotime($start_date))/60/60/24);
+        break;
+      case 'hour':
+        return round((strtotime($end_date) - strtotime($start_date))/60/60);
+        break;
+      case 'minute':
+        return round((strtotime($end_date) - strtotime($start_date))/60);
+        break;
+      case 'second':
+        return round((strtotime($end_date) - strtotime($start_date)));
+        break;
+    }
+  }
+
+  public function bonusPerWeek()
+  {
+    return ( 100/round(($this->upload_period+$this->tracking_period)/7,0) )/100;
+  }
+
+  public function bonusCalculated($date)
+  {
+    return $this->db->join('vt_entries','vt_entries.id=vt_entries_bonuses.entry_id')->where( array('vt_entries.contest_id'=>$this->id,'vt_entries_bonuses.date'=>$date) )->get('vt_entries_bonuses')->num_rows() >= 1;
+  }
+
+  public function pitches()
+  {
+    $index = '_pitches_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('pitch',$index,true);
+      $this->$index = $this->db->where( array('contest_id'=>$this->id,'status'=>pitch::$_STATUS['0']['id']) )->order_by('id','asc')->get('vt_pitches')->result();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function numberOfPitches()
+  {
+    return count( $this->pitches() );
+  }
+
+  public function videos($status = 'queued',$start = NULL,$count = NULL)
+  {
+    $index = '_videos_'.$this->id.'_'.$status.'_'.$start.'_'.$count;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      $ci = &get_instance();
+      $ci->load->model('vt_entry',$index,true);
+      if( is_numeric($start) and is_numeric($count) )
+        $this->db->limit($count,$start);
+      $this->$index = $this->db->where( array('contest_id'=>$this->id,'status'=>$ci->$index->statusId($status)) )->order_by('date','desc')->get('vt_entries')->result();
+    }
+    return $this->$index;
+  }
+
+  public function numberOfVideos($status = 'queued',$start_date = NULL, $end_date = NULL)
+  {
+    $index = '_number_of_videos_'.$this->id.'_'.$status.'_'.$start_date.'_'.$end_date;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      $ci = &get_instance();
+      $ci->load->model('vt_entry',$index,true);
+      if( is_null($start_date) )
+        $this->$index = count( $this->videos( $status ) );
+      else
+        $this->$index = $this->db->select('count(`id`) as total',false)
+          ->where( array('contest_id'=>$this->id,'status'=>$ci->$index->statusId($status),'date >='=>$start_date,'date <'=>$end_date) )
+          ->get('vt_entries')
+          ->row()->total;
+    }
+    return intval($this->$index);
+  }
+
+  public function numberOfParticipants( $start_date = NULL, $end_date = NULL )
+  {
+    $index = '_number_of_participants_'.$this->id.'_'.$start_date.'_'.$end_date;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = true;
+      $ci = &get_instance();
+      $ci->load->model('vt_entry',$index,true);
+      if( !is_null($start_date) )
+        $this->db->where( array('date >='=>$start_date) );
+      if( !is_null($end_date) )
+        $this->db->where( array('date <'=>$end_date) );
+      $this->$index = $this->db->select('user_id')
+        ->where( array('contest_id'=>$this->id,'status'=>$ci->$index->statusId('approved')) )
+        ->group_by('user_id')
+        ->get('vt_entries')
+        ->num_rows();
+    }
+    return intval($this->$index);
+  }
+
+  public function saveSharingPoints($user)
+  {
+    $ci = &get_instance();
+    $ip = $ci->session->userdata('ip_address');
+    $user_agent = $ci->session->userdata('user_agent');
+    $this->db->insert('vt_contests_shares',array('contest_id'=>$this->id,'user_id'=>$user->id,'ip'=>$ip,'user_agent'=>$user_agent) );
+  }
+
+  public function clientBonuses()
+  {
+    $index = '_client_bonuses_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->where( array('contest_id'=>$this->id) )->get('vt_client_bonuses')->result();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function topCountries()
+  {
+    $index = '_top_countries_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $data = array();
+      $results = $this->db->join('vt_entries','vt_entries_views.entry_id=vt_entries.id')->where( array('vt_entries.contest_id'=>$this->id))->get('vt_entries_views')->result();
+      foreach($results as $result)
+      {
+        $country_id = $result->country_id;
+        $country = $this->db->where(array('id'=>$country_id))->get('countries')->row();
+        if (!isset($data[$country->name]))
+          $data[$country->name] = 0;
+        $data[$country->name] += $result->views;
+      }
+      $this->$index = $data;
+      arsort($this->$index);
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function mostCommentedVideos()
+  {
+    $index = '_most_commented_videos_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $data = array();
+      $entries = $this->videos('approved');
+      foreach( $entries as $entry )
+      {
+        $ci->$name->load( $entry );
+        $entries_array[ $ci->$name->numberOfComments() ][] = $entry;
+      }
+      $this->$index = $entries_array;
+      krsort($this->$index);
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function topClientRating()
+  {
+    $index = '_top_client_rating_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $data = array();
+      $entries = $this->videos('approved');
+      foreach($entries as $entry)
+      {
+        $ci->$name->load( $entry );
+        $entries_array[ $ci->$name->rating ][] = $entry;
+      }
+      $this->$index = $entries_array;
+      krsort($this->$index);
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function topViews()
+  {
+    $index = '_top_views_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $data = array();
+      $entries = $this->videos('approved');
+      foreach($entries as $entry)
+      {
+        $ci->$name->load( $entry );
+        $entries_array[ $ci->$name->numberOfViews() ][] = $entry;
+      }
+      $this->$index = $entries_array;
+      krsort($this->$index);
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function topSocial( $source = 'total')
+  {
+    $index = '_top_social_points'.$this->id.'_'.$source;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $data = array();
+      $entries = $this->videos('approved');
+      foreach($entries as $entry)
+      {
+        $ci->$name->load( $entry );
+        $entries_array[ $ci->$name->socialPoints($ci->$name->date, $today, $source) ][] = $entry;
+      }
+      $this->$index = $entries_array;
+      krsort($this->$index);
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function topFeedback($source = 'total')
+  {
+    $index = '_top_diggs_'.$this->id.'_'.$source;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $data = array();
+      $entries = $this->videos('approved');
+      $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
+      foreach($entries as $entry)
+      {
+        $ci->$name->load( $entry );
+        $entries_array[ $ci->$name->feedbackPoints($ci->$name->date, $today, $source) ][] = $entry;
+      }
+      $this->$index = $entries_array;
+      krsort($this->$index);
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function weeklyWinner($week_number)
+  {
+    $index = '_weekly_winner_'.$this->id.'_'.$week_number;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = & get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $start_date = strtotime( $this->periodStart('upload_period','Y-m-d H:i:s') );
+      $date = date('Y-m-d H:i:s',strtotime('+ '.$week_number.' weeks',$start_date));
+      $query = '
+        SELECT vt_entries.*,SUM(vt_entries_bonuses.points) as points
+        FROM vt_entries
+        JOIN vt_entries_bonuses ON vt_entries_bonuses.entry_id = vt_entries.id
+        WHERE vt_entries.contest_id = '.$this->id.'
+        AND vt_entries_bonuses.date = \''.$date.'\'
+        GROUP BY vt_entries.id
+        ORDER BY points DESC
+      ';
+      $result = $this->db->query($query);
+      if( $result->num_rows() )
+        $ci->$name->load($result->row());
+      $this->$index = $ci->$name;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function leader($date)
+  {
+    $index = '_contest_leader_'.$this->id.'_'.$date;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $highest_points = $index.'_model_highest_points';
+      $ci = & get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $ci->load->model('vt_entry',$highest_points,true);
+      foreach( $this->videos('approved') as $entry )
+      {
+        $ci->$name->load( $entry );
+        if( !$ci->$highest_points->exists() or $ci->$name->points('total',$ci->$name->date,$date) > $ci->$highest_points->points('total',$ci->$highest_points->date,$date) )
+          $ci->$highest_points->load( $ci->$name );
+      }
+      $this->$index = $ci->$highest_points;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function entries($status, $start_date, $end_date)
+  {
+    $index = '_entries_'.$this->id.'_'.$status.'_'.$start_date.'_'.$end_date;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = & get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $this->$index = $this->db->where( array('contest_id'=>$this->id,'status'=>vt_entry::statusId($status),'date >='=>$start_date,'date <'=>$end_date) )->get('vt_entries')->result();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function views($type,$start_date,$end_date)
+  {
+    $index = '_views_'.$this->id.'_'.$type.'_'.$start_date.'_'.$end_date;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = & get_instance();
+      $ci->load->model('vt_entry',$name,true);
+      $entries = $this->entries('approved',$start_date,$end_date);
+      $this->$index = 0;
+      if ( $type == 'total' )
+      {
+        foreach( $entries as $entry )
+        {
+          $ci->$name->load( $entry );
+          $this->$index += $ci->$name->numberOfViews($start_date,$end_date);
+        }
+      }
+      elseif ( $type == 'youtube' )
+      {
+        foreach( $entries as $entry )
+        {
+          $ci->$name->load( $entry );
+          $this->$index += $ci->$name->viewsByType('WATCH', $start_date, $end_date);
+        }
+      }
+      elseif ( $type == 'hiretheworld' )
+      {
+        foreach( $entries as $entry )
+        {
+          $ci->$name->load( $entry );
+          $this->$index += $ci->$name->referrals($start_date, $end_date, vt_entry::sourceType('hiretheworld.com'));
+        }
+      }
+      elseif ( $type == 'other' )
+      {
+        foreach( $entries as $entry )
+        {
+          $ci->$name->load( $entry );
+          $this->$index =
+            $ci->$name->viewsByType('EMBEDDED', $start_date, $end_date)
+            - $this->views('hiretheworld', $start_date, $end_date);
+        }
+      }
+      $this->_custom_vars[$index] = true;
+    }
+    return intval($this->$index);
+  }
+
+}
+?>

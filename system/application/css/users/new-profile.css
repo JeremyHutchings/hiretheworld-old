@@ -1,0 +1,44 @@
+a.filter
+{
+  background:#ffffff;
+  text-decoration:none; 
+  color: #29678C;
+  font-size: 1.5em;
+  display:block;
+  text-align:center;
+  -moz-border-radius:5px;
+}
+a.active
+{
+  background:#29678C;
+  color: #ffffff;
+}
+a.filter:hover
+{
+  text-decoration:underline;
+  color: #000000;
+}
+div.done
+{
+  background: url('/freelance/system/application/images/check.png') no-repeat 0px 3px;
+  font-size: 1.5em;
+  color: #29678C;
+  text-align:center;
+}
+
+#objective_caption
+{
+  font-size: 12px;
+  font-weight: bold;
+  width: 150px;
+  position: relative;
+  top: -270px;
+  height: 1px; /* To prevent the bottom from having a big empty space */
+  text-align: right;
+  left: 120px;
+}
+
+#objective_caption.char-count-error
+{
+  color: #8A1F11;
+}

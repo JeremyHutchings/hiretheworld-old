@@ -1,0 +1,72 @@
+$(function()
+{
+  $('form#message-form').validate(
+  {
+    submitHandler: function(form)
+    {
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      $(form).ajaxSubmit(
+      {
+        success: function(data)
+        {
+          if( data == true )
+          {
+            $(form).clearForm();
+            $.modal.close();
+            location.reload();
+          }
+          else
+          {
+            $.modal.close();
+            alert(data); 
+          }
+        }
+      });
+    }
+  });
+	$('div.full-message').not(':last').hide();
+  $('div.sender:even').css('color','#688A32');
+  $('div.sender:odd').css('color','#D5C036');
+  $('div.excerpt:last').hide();
+  $('div.filler:last').show();
+//	var top = $('div.full-message:last').offset().top - 100;
+//	$('html,body').animate({'scrollTop' :top}, 1000);
+	$('div.short-message:last').hide();
+	$('div.clickable').click(function(ev)
+	{
+    ev.preventDefault();
+    if( $(this).hasClass('excerpt') || $(this).hasClass('filler') )
+      $(this).prevAll('div.sender').click();
+    else
+    {
+    
+      var excerpt = $(this).nextAll('div.excerpt');
+      var filler = $(this).nextAll('div.filler');
+      var full_message = $(this).nextAll('div.full-message');
+      if( excerpt.is(':visible') )
+      {
+		    excerpt.hide();
+        filler.show();
+        full_message.show();
+      }
+      else
+      {
+        full_message.hide();
+        filler.hide();
+        excerpt.show();
+      }
+    }
+	});
+  $('a.reply').click(function(ev)
+  {
+    ev.preventDefault();
+    $('textarea[name="body"]').focus(); 
+    var top = $('textarea[name="body"]').offset().top;
+	  $('html,body').animate({'scrollTop' :top}, 500);
+  })
+  $('a.btn-send').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#message-form').submit();
+  }); 
+});

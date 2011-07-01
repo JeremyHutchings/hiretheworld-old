@@ -1,0 +1,73 @@
+#project-header .notice
+{
+  padding-left: 0;
+  padding-right: 0; 
+}
+#project-header .big-text {
+  color: #666666;
+  font-family:  Arial, Helvetica, sans-serif;
+  font-size: 32.5px;
+}
+#project-header .small-font {
+  color: #666666;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 10px;
+  padding: 0;
+  margin: 0;
+}
+#project-header #header-yellow ul.project-info {
+  list-style: none;
+  margin: 0;
+  margin: -15px 0 10px 0;
+}
+#project-header #header-yellow ul.project-info li {
+  margin-right: 25px;
+  color: #362e2d;
+  display: inline;
+}
+#project-header #header-yellow ul.project-info li a {
+  color: #362e2d;
+  font-weight: bold;
+}
+#project-header #header-yellow ul.links {
+  list-style: none;
+  margin: -70px 0 0 0;
+  padding: 0;
+  float: left;
+}
+#project-header #header-yellow ul.links li {
+  margin: 0 10px 5px 0;  
+  padding: 0;
+  float: left;
+  width: auto;
+}
+#project-header #header-yellow ul.links li a {
+  padding-left: 35px;
+  text-decoration: none;
+  color: #3a3130;
+  font-weight: bold;
+}
+#project-header #header-yellow ul.links li a.mail {
+  background: url("/system/application/images/icon/mail.png") no-repeat; 
+}
+#project-header #header-yellow ul.links li a.close {
+  padding-left: 25px;
+  background: url("/system/application/images/icon/black-x.png") no-repeat;
+}
+#project-header #header-yellow ul.links li a.question {
+  background: url("/system/application/images/icon/question.png") no-repeat; 
+}
+#project-header #header-yellow ul.links li a.update {
+  background: url("/system/application/images/icon/pencil.png") no-repeat; 
+}
+#project-header #header-yellow ul.links li a.pdf {
+  background: url("/system/application/images/icon/pdf.png") no-repeat; 
+}
+#project-header #header-yellow ul.links li a.statistics {
+  background: url("/system/application/images/icon/statistics.png") left center no-repeat;
+	padding-left: 25px;
+}
+#project-header .tooltip a {
+	word-wrap: break-word;
+}
