@@ -1,4 +1,0 @@
-0 0 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/projectsStartedLastDay/
-0 0,12 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/auto_reminder/
-0,30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/contestEnded/
-0 1 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processTransactions/
