@@ -4,7 +4,7 @@ class HTW_Input extends CI_Input {
 
   function HTW_Input()
   {
-    parent::CI_Input();
+    parent::__construct();
   }
 
   /**

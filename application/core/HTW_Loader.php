@@ -38,7 +38,7 @@ class HTW_Loader extends CI_Loader {
 	 */
 	function HTW_Loader()
 	{	
-		parent::CI_Loader();
+		parent::__construct();
 
 	}
 	

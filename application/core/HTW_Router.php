@@ -48,7 +48,7 @@ class HTW_Router extends CI_Router {
 	{
     require_once(BASEPATH.'database/DB.php');
     $this->db = &DB();
-    parent::CI_Router();
+    parent::__construct();
 	}
 	
 	// --------------------------------------------------------------------
