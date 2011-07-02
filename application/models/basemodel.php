@@ -8,7 +8,7 @@
  * @subpackage models
  * @todo verification of documentation
  */
-class BaseModel extends Model
+class BaseModel extends CI_Model
 {
   /**
    * These are the encoding helpers objects.  Use as e.g.
