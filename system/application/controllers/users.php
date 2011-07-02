@@ -317,7 +317,7 @@ class Users extends Controller {
       elseif ($site_id == 3) // Freelance Job Posting
       {
         $this->session->set_usermsg(2,'Your email address has been confirmed. Double check your job posting and publish it when you\'re ready!');
-        $path = H'freelance/jobs/edit/'.$project_id;
+        $path = 'freelance/jobs/edit/'.$project_id;
         $this->history->push($path);
       }
       //$this->auth_user->saveLastProject(); // Clean up
