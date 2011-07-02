@@ -15,11 +15,11 @@ class Jobs extends Controller {
   {
     if( $this->auth_user->isProvider() ) // Redirect to the applications tab for freelancers
     {
-      redirect(HTW.'freelance/applications/');
+      redirect('freelance/applications/');
     }
     else if( $this->auth_user->isClient() ) // Redirect to the jobs tab for employers
     {
-      $this->history->push(HTW.'freelance/jobs/'.$tab.'/');
+      $this->history->push('freelance/jobs/'.$tab.'/');
 
       $data['jobObject'] = $this->job;
       $data['jobs'] = $this->job->all($this->auth_user, $tab);
@@ -39,7 +39,7 @@ class Jobs extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log as an employer before viewing your jobs.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -99,12 +99,12 @@ class Jobs extends Controller {
     elseif ($this->auth_user->loggedIn())
     {
       $this->session->set_usermsg(4,'Sorry, you don\'t have permission to access this private job posting.');
-      redirect(HTW.'home');
+      redirect('home');
     }
     else
     {
       $this->session->set_usermsg(9,'Please log in first.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -140,9 +140,9 @@ class Jobs extends Controller {
     }
     else
     {
-      $this->history->push(HTW.'freelance/jobs/create/');
+      $this->history->push('freelance/jobs/create/');
       $this->session->set_usermsg(9,'Please log in before posting a job.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -268,12 +268,12 @@ class Jobs extends Controller {
             if ($draft)
             { // not allowed to save as a draft
               $this->session->set_usermsg(4,'Your job has been posted and cannot be saved as a draft. Please repost the job if changes must be made.');
-              $this->history->push(HTW.'freelance/jobs/open');
+              $this->history->push('freelance/jobs/open');
             }
             else
             {
               $this->session->set_usermsg(2,'Your job has been saved as a draft.');
-              $this->history->push(HTW.'freelance/jobs/draft');
+              $this->history->push('freelance/jobs/draft');
             }
           }
           else
@@ -288,11 +288,11 @@ class Jobs extends Controller {
             if (!$this->auth_user->hasCompleted('company'))
             {
               $this->session->set_usermsg(1,'Your job posting is looking great! Please fill in your contact info so that applicants can know who you are.');
-              $this->history->push(HTW.'users/contactInformation/');
+              $this->history->push('users/contactInformation/');
             }
             else
             {
-              $this->history->push(HTW.'freelance/jobs/'.$this->job->id.'/');
+              $this->history->push('freelance/jobs/'.$this->job->id.'/');
               /** @todo: this method should be invoked from the job model after a successful save if the status == open*/
               if (!$edit)
               {
@@ -323,7 +323,7 @@ class Jobs extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log in first.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -393,9 +393,9 @@ class Jobs extends Controller {
     $this->job->save();
     $this->session->set_usermsg(2,'You have successfully changed the visibility of your job posting.');
     if ( is_null($path) )
-      redirect('jobs/'.$this->job->id);
+      redirect('freelance/jobs/'.$this->job->id);
     else
-      redirect('jobs/'.$path.'/'.$this->job->id);
+      redirect('freelance/jobs/'.$path.'/'.$this->job->id);
   }
 
   public function close($id)
@@ -405,12 +405,12 @@ class Jobs extends Controller {
     {
       $this->job->close();
       $this->session->set_usermsg(2,'Your job has now been closed.');
-      redirect('jobs/closed');
+      redirect('freelance/jobs/closed');
     }
     else
     {
       $this->session->set_usermsg(9,'Please log in as this job\'s employer before closing it.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -422,12 +422,12 @@ class Jobs extends Controller {
       $tab = array_search($this->job->status, job::$_STATUS);
       $this->job->delete();
       $this->session->set_usermsg(2,'You have successfully deleted your job posting.');
-      redirect('jobs/'.$tab);
+      redirect('freelance/jobs/'.$tab);
     }
     else
     {
       $this->session->set_usermsg(9,'Only this job\'s employer can delete the posting!');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
   
@@ -452,7 +452,7 @@ class Jobs extends Controller {
     else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -479,7 +479,7 @@ class Jobs extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log in as this job\'s employer before viewing its applicants.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -583,7 +583,7 @@ class Jobs extends Controller {
           $data['filter_parameters']['categories'] = array($id);
           $conditions[] = '`categories`.`id` = '.$id;
         }
-        $pagination['base_url'] = site_url('jobs/browse-by-category/categories/'.$id);
+        $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/categories/'.$id);
       break;
       case 'subcategories':
         $this->load->model('subcategory','subcategory',true);
@@ -594,7 +594,7 @@ class Jobs extends Controller {
         $data['filter_parameters']['categories'] = array($subcategory->category_id);
         $data['filter_parameters']['subcategories'] = $id;
         $conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
-        $pagination['base_url'] = site_url('jobs/browse-by-category/subcategories/'.$id[0]);
+        $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/subcategories/'.$id[0]);
       break;
     }
     if( !isNull($this->input->post('search'),true) or $type == 'search' )
@@ -664,7 +664,7 @@ class Jobs extends Controller {
     $data['assets'] = get_assets('freelance/jobs/browse');
     $data['view'] = 'jobs/search';
 
-    $pagination['base_url'] = site_url('jobs/search/'.$keyword);
+    $pagination['base_url'] = site_url('freelance/jobs/search/'.$keyword);
     $pagination['uri_segment'] = 4;
     $pagination['total_rows'] = floor( $this->job->numberOfJobs($keyword) / 20 + 1);
     $pagination['per_page'] = 1;

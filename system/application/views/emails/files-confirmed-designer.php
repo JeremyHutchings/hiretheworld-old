@@ -5,7 +5,7 @@
 </p>
 <? if( $projectWinner->requiresRating() ): ?>
   <p>
-    There is one more step before you get paid. All you have to do is take 30 seconds to provide feedback for the employer. You can do so by going back to the <a href="<?= site_url('projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank) ?>">wrap up section</a>: <a href="<?= site_url('projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank) ?>"><?= site_url('projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank) ?></a>.
+    There is one more step before you get paid. All you have to do is take 30 seconds to provide feedback for the employer. You can do so by going back to the <a href="<?= site_url(contestPath($project).'projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank) ?>">wrap up section</a>: <a href="<?= site_url(contestPath($project).'projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank) ?>"><?= site_url(contestPath($project).'projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank) ?></a>.
   </p>
 <? else: ?>
   <p>

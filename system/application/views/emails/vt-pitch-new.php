@@ -6,6 +6,6 @@
 		Hello <?= $user->first_name ?>,
 	</p>
 	<p>
-		A new pitch titled <a href="<?= site_url('contests/approve-pitches/'.$pitch->contest_id) ?>"><?= $pitch->title ?></a> has been submitted to your viral contest. Please review <a href="<?= site_url('contests/approve-pitches/'.$pitch->contest_id) ?>"><?= $pitch->title ?></a> and give appropriate feedback so that <a href="<?= HTW.'freelancer-profile/'.$pitch->user()->user_name ?>"><?= $pitch->user()->user_name ?></a> can start filming his video!
+		A new pitch titled <a href="<?= site_url('viral-contests/contests/approve-pitches/'.$pitch->contest_id) ?>"><?= $pitch->title ?></a> has been submitted to your viral contest. Please review <a href="<?= site_url('viral-contests/contests/approve-pitches/'.$pitch->contest_id) ?>"><?= $pitch->title ?></a> and give appropriate feedback so that <a href="<?= HTW.'freelancer-profile/'.$pitch->user()->user_name ?>"><?= $pitch->user()->user_name ?></a> can start filming his video!
 	</p>
 </div>

@@ -22,7 +22,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 	}	
 	
@@ -70,7 +70,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 	}
 	
@@ -101,7 +101,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 	}
 	function updated()
@@ -130,7 +130,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 	}
 	
@@ -155,7 +155,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 	}
 	
@@ -179,7 +179,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 	}
 	
@@ -206,7 +206,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 	}
 	
@@ -225,7 +225,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 	}
  
@@ -266,7 +266,7 @@ class Admin extends Controller {
 		else
 		{
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
 		}
 
   }

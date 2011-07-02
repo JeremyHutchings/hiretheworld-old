@@ -23,7 +23,7 @@ class Comments extends Controller {
 		{
 			$this->session->set_usermsg(4,'Sorry, you cannot delete this comment.');
 			//redirect( $this->history->pop() ); // use redirect below because this one won't show if user is not on the comment's page
-			redirect(HTW.'users/login'); // checked message and aware of problems
+			redirect('users/login'); // checked message and aware of problems
 		}
 	}
   

@@ -17,7 +17,7 @@ class Applications extends Controller {
     {
       if( $this->auth_user->isClient() ) // Redirect to the job tab for employers
       {
-        redirect(HTW.'freelance/jobs/');
+        redirect('freelance/jobs/');
       }
       $this->history->push('freelance/applications/'.$tab.'/');
       
@@ -39,7 +39,7 @@ class Applications extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log in to continue.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -97,21 +97,21 @@ class Applications extends Controller {
         else
         {
           $this->session->set_usermsg(4,'You cannot apply to a job you have created.');
-          redirect(HTW.'freelance/jobs/view/'.$jobID);
+          redirect('freelance/jobs/view/'.$jobID);
         }
 
       }
       else
       {
         $this->session->set_usermsg(3,'You\'ve already applied to this job!');
-        redirect(HTW.'freelance/jobs/view/'.$jobID);
+        redirect('freelance/jobs/view/'.$jobID);
       }
     }
     else
     {
-      $this->history->push(HTW.'freelance/applications/create/'.$jobID);
+      $this->history->push('freelance/applications/create/'.$jobID);
       $this->session->set_usermsg(9,'Please log in or register a HiretheWorld account to apply to a job.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
 
   }
@@ -129,7 +129,7 @@ class Applications extends Controller {
     if ($this->auth_user->id == $this->job->owner_id)
     {
       $this->session->set_usermsg(4,'You cannot apply to a job you have created.');
-      redirect(HTW.'freelance/jobs/view/'.$this->input->post('job_id'));
+      redirect('freelance/jobs/view/'.$this->input->post('job_id'));
       return;
     }
 
@@ -144,7 +144,7 @@ class Applications extends Controller {
     if( !$this->auth_user->hasCompleted('contact') )
     {
       $msg_addendum = ' However, before you can be hired, please fill out your contact information so the employer can know who you are.';
-      $this->history->push(HTW.'users/contactInformation');
+      $this->history->push('users/contactInformation');
     }
 
     $this->form_validation->set_rules('bid', 'Your Bid', 'required|abs|round[2]');
@@ -189,7 +189,7 @@ class Applications extends Controller {
       else
       {
         $this->session->set_usermsg(2,'There was an error submitting your application.'); //@todo
-        redirect(HTW.'freelance/applications/create/'.$this->job->id);
+        redirect('freelance/applications/create/'.$this->job->id);
       }
 
       $msg = 'Success! You have submitted your application.'.$msg_addendum;
@@ -251,11 +251,11 @@ class Applications extends Controller {
         $this->session->set_usermsg(4,'You have supplied invalid bid amounts.');
       }
 
-      redirect(HTW.'freelance/jobs/view/'.$this->candidate->job()->id);
+      redirect('freelance/jobs/view/'.$this->candidate->job()->id);
     }
     else {
       $this->session->set_usermsg(4,'Sorry, you may not change your bid after a job offer has been made to you.');
-      redirect(HTW.'freelance/jobs/view/'.$this->candidate->job()->id);
+      redirect('freelance/jobs/view/'.$this->candidate->job()->id);
     }
   }
 
@@ -291,7 +291,7 @@ class Applications extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log in as a freelancer before withdrawing your application for this job.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -321,7 +321,7 @@ class Applications extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log in as this job\'s employer before viewing the freelancer\'s application.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -356,13 +356,13 @@ class Applications extends Controller {
       {
         $a = '<a href="'.HTW.'/financials/payments/'.'">';
         $this->session->set_usermsg(9,'Please add a '.$a.'payment method</a> and start a '.$a.'payment method verification</a> process before hiring the freelancer.');
-        redirect(HTW.'freelance/applications/view/'.$job_id.'/'.$provider_id);
+        redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
       }
     }
     else
     {
       $this->session->set_usermsg(9,'Please log in as this job\'s employer before hiring the freelancer.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -403,7 +403,7 @@ class Applications extends Controller {
     else
       $data['data'] = false;
 
-    redirect(HTW."freelance/applications/view/$job_id/$provider_id");
+    redirect("freelance/applications/view/$job_id/$provider_id");
   }
 
   public function hireConfirm($job_id) {
@@ -450,7 +450,7 @@ $this->db->update('fr_candidates',array('job_id'=>$job_id,'provider_id'=>$provid
     else
       $data['data'] = false;
     $this->session->set_usermsg(2,'Success! You are now hired for the job!');
-    redirect(HTW.'freelance/assignments/active');
+    redirect('freelance/assignments/active');
   }
 
   public function interview()
@@ -526,7 +526,7 @@ $this->db->update('fr_candidates',array('job_id'=>$job_id,'provider_id'=>$provid
     else
     {
       $this->session->set_usermsg(9,'Please log in as the employer of this job or a freelancer who applied for this job to continue.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -540,12 +540,12 @@ $this->db->update('fr_candidates',array('job_id'=>$job_id,'provider_id'=>$provid
       $this->load->model('notification','notification',true);
       $this->notification->rejectApplication($this->candidate, $this->auth_user);
       $this->session->set_usermsg(2,'You have successfully rejected the freelancer\'s application.');
-      redirect(HTW.'freelance/jobs/candidates/'.$this->job->id);
+      redirect('freelance/jobs/candidates/'.$this->job->id);
     }
     else
     {
       $this->session->set_usermsg(9,'Please log in as this job\'s employer before rejecting the freelancer\'s application.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 }

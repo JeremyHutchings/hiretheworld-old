@@ -113,7 +113,7 @@ class Messages extends Controller {
         {
           $this->load->model('job','job',true);
           $this->job->read($this->input->post('job_id'));
-          $this->message->body .= '<br /><a href="'.site_url('jobs/view/'.$this->job->id).'">View job posting here</a>';
+          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->job->id).'">View job posting here</a>';
         }
     		if(! isset($this->message->thread_id) )
     			$this->message->thread_id = $this->message->thread_id();

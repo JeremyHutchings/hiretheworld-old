@@ -14,7 +14,7 @@ class Scripts extends Controller {
     $params['secret'] = $tokens['consumer_key_secret'];
     $this->load->library('google_oauth', $params); 
 
-    $service_url = $this->google_oauth->get_request_token(site_url("/scripts/printYoutubeCreds"));
+    $service_url = $this->google_oauth->get_request_token(site_url("viral-contests/scripts/printYoutubeCreds"));
     redirect($service_url); 
 
   }

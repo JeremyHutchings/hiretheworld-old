@@ -12,7 +12,7 @@ class Redirect extends Controller {
   function toPage($name,$campaign_code = NULL)
   {
     if( $name == 'bassano' )
-      redirect(HTW.'viral-contests/'.$name.'/'.$campaign_code);
+      redirect('viral-contests/'.$name.'/'.$campaign_code);
   }
 }
 ?>

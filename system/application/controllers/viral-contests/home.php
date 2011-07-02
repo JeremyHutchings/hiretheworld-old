@@ -10,13 +10,13 @@ class Home extends Controller {
 	
 	function index($user=NULL)
 	{
-    redirect('bassano'); 
+    redirect('viral-contests/bassano'); 
 	}
 
   function intro($contest_name,$campaign_code=NULL)
   {
     if( $this->auth_user->loggedIn() )
-      redirect('contests/entries/1');
+      redirect('viral-contests/contests/entries/1');
     else
     {
       if( isset($campaign_code) )

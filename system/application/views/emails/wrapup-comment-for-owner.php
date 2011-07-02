@@ -3,7 +3,7 @@
 <p>
   There has been a comment by <?= $designer->displayName() ?> in the wrap up section of your "<?= $project->name ?>" contest.</p>
 <p>
-  You can view the <a href="<?= site_url('projects/wrap-up/'.$project->id.'/#prize-'.$entry->isWinner(),true) ?>">comments</a> here:
+  You can view the <a href="<?= site_url(contestPath($project).'projects/wrap-up/'.$project->id.'/#prize-'.$entry->isWinner(),true) ?>">comments</a> here:
   <br />
-  <a href="<?= site_url('projects/wrap-up/'.$project->id.'/#prize-'.$entry->isWinner(),true) ?>"><?= site_url('projects/wrap-up/'.$project->id.'/#prize-'.$entry->isWinner(),true) ?></a>
+  <a href="<?= site_url(contestPath($project).'projects/wrap-up/'.$project->id.'/#prize-'.$entry->isWinner(),true) ?>"><?= site_url(contestPath($project).'projects/wrap-up/'.$project->id.'/#prize-'.$entry->isWinner(),true) ?></a>
 </p>

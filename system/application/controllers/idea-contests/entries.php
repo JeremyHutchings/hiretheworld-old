@@ -19,12 +19,12 @@ class Entries extends Controller {
     if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
     {
       $this->session->set_usermsg(4,'You must sign the Non-Disclosure Agreement before submitting your entry.');
-      redirect('projects/nda/'.$this->project->id);
+      redirect('idea-contests/projects/nda/'.$this->project->id);
     }
     elseif( $this->project->ended() )
     {
       $this->session->set_usermsg(4,'Sorry, you can no longer submit entries because this contest is now closed.');
-      redirect('project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
     }
     $this->load->model('comment','comment',true);
     $this->load->model('dt_user','designer',true);
@@ -80,18 +80,18 @@ class Entries extends Controller {
 
         $this->auth_user->watch($this->project);
         $this->session->set_usermsg(2,'Your entry has been successfully submitted. Good luck!');
-        redirect(HTW.'idea-contests/project/' . $this->project->name . '/entries/' . $this->project->id);
+        redirect('idea-contests/project/' . $this->project->name . '/entries/' . $this->project->id);
       }
       else
       {
         $this->session->set_usermsg(4,'There was a problem with the file you tried to upload. Please make sure that your file is a GIF, JPG, or PNG image file, is less than 4MB in file size, and does not exceed 1280x1280 pixels.');
-        redirect('entries/add/'.$this->input->post('project_id'));
+        redirect('idea-contests/entries/add/'.$this->input->post('project_id'));
       }
     }
     else
     {
       $this->session->set_usermsg(0, 'Please log in to submit an entry.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -102,7 +102,7 @@ class Entries extends Controller {
     if( !$this->auth_user->canView($this->entry) )
     {
       $this->session->set_usermsg(9,'Sorry, you do not have access to view this entry.');
-      redirect(HTW.'users/login'); // checked message and aware of problems
+      redirect('users/login'); // checked message and aware of problems
     }
     else
     {
@@ -215,7 +215,7 @@ class Entries extends Controller {
     if( !$this->auth_user->owns($this->entry->project()) )
     {
       $this->session->set_usermsg(9,'Please log in as this contest\'s employer before picking a contest winner.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
     else
     {
@@ -241,9 +241,9 @@ class Entries extends Controller {
 
       $this->session->set_usermsg(2,'Congratulations! The contest winner has now been notified via email.');
       if( $this->project->winnersSelected() )
-        redirect('projects/wrap-up/'.$this->project->id);
+        redirect('idea-contests/projects/wrap-up/'.$this->project->id);
       else
-        redirect('entries/rate/'.$this->project->id);
+        redirect('idea-contests/entries/rate/'.$this->project->id);
     }
   }
 
@@ -259,7 +259,7 @@ class Entries extends Controller {
     if( !$this->auth_user->owns($this->entry) )
     {
       $this->session->set_usermsg(9,'Please log in as this entry\'s freelancer before deleting it.');
-      redirect(HTW.'users/login'); // checked message and aware of problems
+      redirect('users/login'); // checked message and aware of problems
     }
     else
     {

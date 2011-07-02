@@ -8,7 +8,7 @@
     <div class="span-24 last prepend-top">
       Please enter your email. If we find the record in our database, we will reset your password and send you a confirmation email.
     </div>
-    <form action="<?= site_url('/users/reset') ?>" method="post" id="forgot-form">
+    <form action="<?= site_url('users/reset') ?>" method="post" id="forgot-form">
       <div class="span-24 prepend-top last">
         <div class="span-2">
           <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>

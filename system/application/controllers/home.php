@@ -7,59 +7,6 @@ class Home extends Controller {
     $this->config->setSite('hiretheworld');
 		$this->load->helper( array('form','date') );
 	}
-  
-  function facebook()
-  {
-    $this->load->library('facebook');
-    $opengraph = 	array(
-								'type'				=> 'website',
-								'title'				=> 'My Awesome Site',
-								'url'				=> site_url(),
-								'image'				=> '',
-								'description'		=> 'The best site in the whole world'
-							);
-
-			$this->load->vars('opengraph', $opengraph);
-			$this->load->view('facebook');
-    
-  }
-  function facebook_login()
-		{
-			// This is the easiest way to keep your code up-to-date. Use git to checkout the 
-			// codeigniter-facebook repo to a location outside of your site directory.
-			// 
-			// Add the 'application' directory from the repo as a package path:
-			// $this->load->add_package_path('/var/www/haughin.com/codeigniter-facebook/application/');
-			// 
-			// Then when you want to grab a fresh copy of the code, you can just run a git pull 
-			// on your codeigniter-facebook directory.
-
-			if ( !$this->facebook->logged_in() )
-			{
-				// From now on, when we call login() or login_url(), the auth
-				// will redirect back to this url.
-
-				$this->facebook->set_callback(site_url('facebook_test'));
-
-				// Header redirection to auth.
-
-				$this->facebook->login();
-
-				// You can alternatively create links in your HTML using
-				// $this->facebook->login_url(); as the href parameter.
-			}
-			else
-			{
-				redirect('facebook_test');
-			}
-		}
-		
-		function facebook_logout()
-		{
-			$this->facebook->logout();
-			redirect('facebook_test');
-		}
-
 	function index($user=NULL)
 	{
     $this->history->clear();
@@ -208,12 +155,12 @@ class Home extends Controller {
     if (isset($status->error))
     {
       $this->session->set_usermsg(4,'Sorry, something went wrong and your question has not been submitted. Please try again.');
-      redirect(HTW.'contact-us'); 
+      redirect('contact-us'); 
     }
     else
     {
       $this->session->set_usermsg(2,'Thank you, your question has been submitted and we will get back to you shortly.');
-      redirect(HTW.'contact-us');
+      redirect('contact-us');
     }
   }
 	

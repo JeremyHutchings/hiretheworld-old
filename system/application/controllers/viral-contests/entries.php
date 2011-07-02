@@ -7,7 +7,7 @@ class Entries extends Controller {
 		parent::__construct();	
     $this->config->setSite('viral_contests');
 		if (HTW != 'http://localhost/')
-			redirect('bassano/',302);
+			redirect('viral-contests/bassano/',302);
     $this->load->model('vt_entry','entry',true);
 	}
 	
@@ -69,7 +69,7 @@ class Entries extends Controller {
 					</entry>';
 			$response = $this->youtube->getFormUploadToken($metadata);
 			$response = $this->simplexml->xml_parse($response);
-			$data['action'] = $response['url'].'?nexturl='.site_url('entries/setIdentifier/'.$this->entry->id);
+			$data['action'] = $response['url'].'?nexturl='.site_url('viral-contests/entries/setIdentifier/'.$this->entry->id);
 			$data['token'] = $response['token'];
 			$data['data'] = json_encode($data);
 			$this->load->view('ajax-response',$data);
@@ -120,7 +120,7 @@ class Entries extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before uploading your video.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
   }
 
@@ -133,7 +133,7 @@ class Entries extends Controller {
     $this->load->model('notification','notification',true);
     $this->notification->entrySubmitted($this->entry);
 		$this->session->set_usermsg(2,'Success! Your video entry was submitted!');
-    redirect('contests/my-pitches/'.$this->entry->contest_id);
+    redirect('viral-contests/contests/my-pitches/'.$this->entry->contest_id);
   }
 
   function approve()
@@ -181,7 +181,7 @@ class Entries extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before approving the video.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
   } 
 
@@ -202,7 +202,7 @@ class Entries extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before declining the video.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
   }
 	
@@ -220,7 +220,7 @@ class Entries extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before commenting.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 	}
 	
@@ -249,7 +249,7 @@ class Entries extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before rating the video.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 	}
 

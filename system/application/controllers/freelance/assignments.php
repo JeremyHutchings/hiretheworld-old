@@ -38,7 +38,7 @@ class Assignments extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log in before viewing your assignments.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -78,7 +78,7 @@ class Assignments extends Controller {
 
       if ($this->candidate->isPending($this->job))
       {
-        redirect(HTW.'freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/'.$this->job->id);
       }
       else {
         $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(),'name','id' );
@@ -103,7 +103,7 @@ class Assignments extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -138,13 +138,13 @@ class Assignments extends Controller {
       else
       {
         $this->session->set_usermsg(4,'Sorry, you cannot end the contract because you are not the employer who created this job.');
-        redirect(HTW);
+        redirect('home');
       }
     }
     else
     {
       $this->session->set_usermsg(9,'Please log in as the employer before ending this contract.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
 
   }
@@ -214,7 +214,7 @@ class Assignments extends Controller {
       $this->session->set_usermsg(4,'Sorry, you cannot leave feedback because you are not the freelancer hired for this assignment.');
     }
 
-    redirect(HTW.'freelance/assignments/view/'.$this->assignment->id);
+    redirect('freelance/assignments/view/'.$this->assignment->id);
   }
 
   public function makePayment($id)
@@ -232,7 +232,7 @@ class Assignments extends Controller {
     else
     {
       $this->session->set_usermsg(9,'Please log in as this job\'s employer before making a payment.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -265,19 +265,19 @@ class Assignments extends Controller {
         else
         {
           $this->session->set_usermsg(4,'You have already provided your feedback for this assignment.');
-          redirect(HTW.'freelance/assignments/view/'.$this->assignment->id);
+          redirect('freelance/assignments/view/'.$this->assignment->id);
         }
       }
       else
       {
         $this->session->set_usermsg(4,'Sorry, you cannot leave feedback because you are not the freelancer hired for this assignment.');
-        redirect(HTW);
+        redirect('home');
       }
     }
     else
     {
       $this->session->set_usermsg(9,'Please log in before leaving feedback for this employer.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -324,12 +324,12 @@ class Assignments extends Controller {
       else
       {
         $this->session->set_usermsg(4,'You have already provided your feedback for this assignment.');
-        redirect(HTW.'freelance/assignments/view/'.$this->assignment->id);
+        redirect('freelance/assignments/view/'.$this->assignment->id);
       }
     }
     else
       $data['data'] = false;
-    redirect(HTW.'freelance/assignments/ended');
+    redirect('freelance/assignments/ended');
   }
 
   public function pay()
@@ -373,7 +373,7 @@ class Assignments extends Controller {
       $this->session->set_usermsg(4,'You may not make a payment for this job.');
     }
 
-    redirect(HTW.'freelance/assignments/view/'.$this->assignment->id);
+    redirect('freelance/assignments/view/'.$this->assignment->id);
   }
 
   public function refund()

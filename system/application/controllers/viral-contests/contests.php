@@ -7,7 +7,7 @@ class Contests extends Controller {
 		parent::__construct();	
     $this->config->setSite('viral_contests');
 		if (HTW != 'http://localhost/')
-			redirect('bassano/',302);
+			redirect('viral-contests/bassano/',302);
     $this->load->model('vt_contest','contest',true);
 		$this->load->helper('form');
 	}
@@ -28,7 +28,7 @@ class Contests extends Controller {
         $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
         $this->contest->saveSharingPoints( $this->user );
       }
-      redirect('contests/brief/'.$this->contest->id);
+      redirect('viral-contests/contests/brief/'.$this->contest->id);
     }
     else
     {
@@ -102,7 +102,7 @@ class Contests extends Controller {
         $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
         $this->contest->saveSharingPoints( $this->user );
       }
-      redirect('contests/entries/'.$this->contest->id);
+      redirect('viral-contests/contests/entries/'.$this->contest->id);
     }
 		if( $this->input->get('share') and $this->input->get('video'))
 		{
@@ -120,7 +120,7 @@ class Contests extends Controller {
     {
       $this->contest->read($id);
       $this->load->library('pagination');
-      $config['base_url'] = site_url('contests/getEntryList/'.$this->contest->id);
+      $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
       $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
       $config['per_page'] = 1;
       $config['num_links'] = 1;
@@ -145,7 +145,7 @@ class Contests extends Controller {
 		$this->contest->read($id);
 		$this->load->model('vt_entry','entry',true);
 		$this->load->library('pagination');
-		$config['base_url'] = site_url('contests/getEntryList/'.$this->contest->id);
+		$config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
 		$config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
 		$config['cur_page'] = $page;
 		$config['num_links'] = 1;
@@ -164,7 +164,7 @@ class Contests extends Controller {
     $this->auth_user->joinContest($this->contest);
     $this->auth_user->addInterest();
     $this->session->set_usermsg(2,'Success. You are now part of this contest.');
-    redirect('contests/entries/'.$this->contest->id);
+    redirect('viral-contests/contests/entries/'.$this->contest->id);
   }
 
   function submitPitch($id)
@@ -188,24 +188,23 @@ class Contests extends Controller {
 		elseif ( !$this->auth_user->loggedIn() )
 		{
 			$this->session->set_usermsg(9,'Please log in before submitting your pitch.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 		else
 		{
 			if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
 			{
 				$this->session->set_usermsg(9,'Please switch to freelancer view before submitting your pitch.');
-				redirect(HTW.'users/setType/Provider/');
 			}
 			else if ( $this->auth_user->isClient() )
 			{
 				$this->session->set_usermsg(9,'Please activate your freelancer account before submitting your pitch.');
-				redirect(HTW.'profile/'.$this->auth_user->user_name.'/');
+				redirect('profile/'.$this->auth_user->user_name.'/');
 			}
 			else
 			{
 				$this->session->set_usermsg(9,'Please fill out your personal information and preferences before submitting your pitch.');
-				redirect(HTW.'users/contact-information/home/');
+				redirect('users/contact-information/home/');
 			}
 		}
   }
@@ -232,7 +231,7 @@ class Contests extends Controller {
 		elseif ( !$this->auth_user->loggedIn() )
 		{
 			$this->session->set_usermsg(9,'Please log in before uploading your entry.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 
 		}
 		else
@@ -240,17 +239,16 @@ class Contests extends Controller {
 			if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
 			{
 				$this->session->set_usermsg(9,'Please switch to freelancer view before uploading your entry.');
-				redirect(HTW.'users/setType/Provider/');
 			}
 			else if ( $this->auth_user->isClient() )
 			{
 				$this->session->set_usermsg(9,'Please activate your freelancer account before uploading your entry.');
-				redirect(HTW.'profile/'.$this->auth_user->user_name.'/');
+				redirect('profile/'.$this->auth_user->user_name.'/');
 			}
 			else
 			{
 				$this->session->set_usermsg(9,'Please fill out your personal information and preferences before uploading your entry.');
-				redirect(HTW.'users/contact-information/home/');
+				redirect('users/contact-information/home/');
 			}
 		}
   }
@@ -296,18 +294,18 @@ class Contests extends Controller {
 				$this->pitch->saveSpecs($video_specs); 
 				$this->pitch->saveFile($file_data);
         $this->session->set_usermsg(2,'Your pitch was successfully submitted!');
-				redirect('contests/entries/'.$this->contest->id);
+				redirect('viral-contests/contests/entries/'.$this->contest->id);
 			}
 			else
 			{
 				$this->session->set_flashdata('global_message',$upload_errors);
-				redirect('contests/submit-pitch/'.$this->contest->id); 
+				redirect('viral-contests/contests/submit-pitch/'.$this->contest->id); 
 			}
 		}
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before uploading your pitch.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
   }
 
@@ -330,12 +328,12 @@ class Contests extends Controller {
 		elseif ( !$this->auth_user->loggedIn() )
 		{
 			$this->session->set_usermsg(9,'Please log in before approving pitches.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 		else
 		{
 			$this->session->set_usermsg(9,'Please fill out your contact information before approving pitches.');
-			redirect(HTW.'users/contact-information/home');
+			redirect('users/contact-information/home');
 		}
 	}
 	
@@ -357,7 +355,7 @@ class Contests extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before replying to the pitch.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 	}
 
@@ -380,12 +378,12 @@ class Contests extends Controller {
 		elseif ( !$this->auth_user->loggedIn() )
 		{
 			$this->session->set_usermsg(9,'Please log in before approving your videos.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 		else
 		{			
 			$this->session->set_usermsg(9,'Please fill out your contact information before approving your videos.');
-			redirect(HTW.'users/contact-information/home');
+			redirect('users/contact-information/home');
 		}
 	}
 	function myPitches($id)
@@ -415,7 +413,7 @@ class Contests extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before viewing your pitches.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 	}
 	function withdrawPitch()
@@ -432,7 +430,7 @@ class Contests extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before withdrawing your pitch.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 	}
 	function withdrawEntry()
@@ -449,7 +447,7 @@ class Contests extends Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before withdrawing your entry.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 	}
 	function clientAnalytics($id)
@@ -472,12 +470,12 @@ class Contests extends Controller {
 		elseif ( !$this->auth_user->loggedIn() )
 		{
 			$this->session->set_usermsg(9,'Please log in before viewing the contest analytics.');
-			redirect(HTW.'users/login/');
+			redirect('users/login/');
 		}
 		else
 		{
 			$this->session->set_usermsg(9,'Please fill out your contact information before viewing the contest analytics.');
-			redirect(HTW.'users/contact-information/home');
+			redirect('users/contact-information/home');
 		}
 	}
 }

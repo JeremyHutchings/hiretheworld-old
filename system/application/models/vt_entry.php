@@ -433,7 +433,7 @@ class VT_Entry extends BaseModel {
       $type = (object) $type;
 			if ($type->hasURL)
 			{
-				$url = site_url('contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier,true);
+				$url = site_url('viral-contests/contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier,true);
 				$this->db->insert('vt_entries_urls',array('entry_id'=>$this->id,'url'=>$url,'type'=>$type->id));
 			}
     }
@@ -718,7 +718,7 @@ class VT_Entry extends BaseModel {
 		{
 			$this->db->insert('vt_entry_url_shares',array('url_id'=>$url->id,'count'=>1,'type'=>$type->id,'date'=>$today));
 		}
-		return site_url('contests/entries/'.$this->contest_id.'/#'.$this->identifier,true);
+		return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier,true);
   }
 	
    /**

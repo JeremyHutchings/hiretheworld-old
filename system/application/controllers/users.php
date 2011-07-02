@@ -72,25 +72,25 @@ class Users extends Controller {
 
     if ($this->input->get('register_action') == 'start-a-contest')
     {
-      $this->history->push(HTW.'designtourney/projects/new');
+      $this->history->push('designtourney/projects/new');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Client'];
       $data['hide_user_type'] = true;
     }
     elseif ($this->input->get('register_action') == 'post-a-job')
     {
-      $this->history->push(HTW.'freelance/jobs/create');
+      $this->history->push('freelance/jobs/create');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Client'];
       $data['hide_user_type'] = true;
     }
     elseif ($this->input->get('register_action') == 'find-work')
     {
-      $this->history->push(HTW.'freelance/jobs/browse-by-category');
+      $this->history->push('freelance/jobs/browse-by-category');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }
     elseif ($this->input->get('register_action') == 'start-an-idea-contest')
     {
-      $this->history->push(HTW.'idea-contests/projects/new');
+      $this->history->push('idea-contests/projects/new');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Client'];
       $data['hide_user_type'] = true;
     }
@@ -311,13 +311,13 @@ class Users extends Controller {
         $this->session->set_usermsg(2,'Your email address has been confirmed. You may now proceed with your payment information.');
         $this->load->model('project','project',true);
         $this->project->read($project_id);
-        $path = HTW.'designtourney/project/' . url_title($this->project->name) . '/preview/' . $project_id;
+        $path = 'designtourney/project/' . url_title($this->project->name) . '/preview/' . $project_id;
         $this->history->push($path);
       }
       elseif ($site_id == 3) // Freelance Job Posting
       {
         $this->session->set_usermsg(2,'Your email address has been confirmed. Double check your job posting and publish it when you\'re ready!');
-        $path = HTW.'freelance/jobs/edit/'.$project_id;
+        $path = H'freelance/jobs/edit/'.$project_id;
         $this->history->push($path);
       }
       //$this->auth_user->saveLastProject(); // Clean up
@@ -1023,13 +1023,13 @@ class Users extends Controller {
   {
     if ( ($username == $this->auth_user->user_name) and ($page == 'overview') ) 
     {
-      redirect( HTW.'profile' ); // if going to the (shared) overview page, it will go to profile overview page of the current view type
+      redirect( 'profile' ); // if going to the (shared) overview page, it will go to profile overview page of the current view type
       return;
     }
     if ($username == $this->auth_user->user_name)
     {
       $this->history->clear();
-      $this->history->push(HTW.$this->uri->uri_string());
+      $this->history->push($this->uri->uri_string());
     }
     if (!$username) $username = $this->auth_user->user_name;
     if( $this->user->readFromUsername($username) )

@@ -22,7 +22,7 @@ class Comments extends Controller {
 		else
 		{
 			$this->session->set_usermsg(4,'Sorry, you cannot delete this comment.');
-			redirect(HTW.'users/login'); // checked message and aware of problems
+			redirect('users/login'); // checked message and aware of problems
 		}
 	}
   

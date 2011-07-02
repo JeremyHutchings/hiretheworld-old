@@ -50,12 +50,12 @@ class Projects extends Controller
        )
     {
       $this->session->set_usermsg(4,'You have chosen an invalid contest type.');
-      redirect(HTW . 'home');
+      redirect('home');
     }
     elseif( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9,'Please log in before starting a contest.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
     else
     {
@@ -64,7 +64,7 @@ class Projects extends Controller
       if( $this->project->exists() and !$this->auth_user->owns($this->project) )
       {
         $this->session->set_usermsg(4,'Sorry, you do not have access to start this contest.');
-        redirect(HTW.'users/login');
+        redirect('users/login');
       }
       if( !is_numeric($this->project->owner_id) )
         $this->project->owner_id = $this->auth_user->id;
@@ -92,7 +92,7 @@ class Projects extends Controller
     $this->checkType();
     if( $this->project->valid($code) )
       $this->session->set_userdata('canVote'.$id,'1');
-    redirect('project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+    redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
   }
 
   /*
@@ -178,15 +178,15 @@ class Projects extends Controller
       if( $this->input->post('draft') )
       {
         $this->session->set_usermsg(2,'Your contest brief has been successfully saved. Once you\'re ready, go ahead and continue to the next step.');
-        $this->history->push(HTW . 'idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+        $this->history->push( 'idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
       }
       else
       {
-        $this->history->push(HTW . 'idea-contests/project/' . url_title($this->project->name) . '/preview/' . $this->project->id);
+        $this->history->push( 'idea-contests/project/' . url_title($this->project->name) . '/preview/' . $this->project->id);
         if (!$this->auth_user->hasCompleted('company'))
         {
           $this->session->set_usermsg(1,'Your contest brief is looking great! Please fill in your contact info so that you can be notified when freelancers enter your contest!');
-          $this->history->push(HTW . 'users/contactInformation/');
+          $this->history->push( 'users/contactInformation/');
         }
       }
         redirect();
@@ -194,7 +194,7 @@ class Projects extends Controller
       else
       {
         $this->session->set_usermsg(4,'There was a problem uploading your file. Please make sure your file is less than 5MB in size and try again.');
-        redirect(HTW . 'idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+        redirect('idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
       }
 
     }
@@ -202,7 +202,7 @@ class Projects extends Controller
     {
       // shouldn't get to here
       $this->session->set_usermsg(4,'You have supplied an invalid prize amount or contest length.');
-      redirect(HTW . 'designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+      redirect('designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
     }
   }
 
@@ -223,9 +223,9 @@ class Projects extends Controller
       $this->session->set_usermsg(4,'Only the employer of this contest can delete this posting.');
 
     if( $this->auth_user->isAdministrator() )
-      redirect(HTW.'admin/unpaidProjects');
+      redirect('admin/unpaidProjects');
     else
-      redirect('projects');
+      redirect('idea-contests/projects');
   }
 
   function update()
@@ -255,7 +255,7 @@ class Projects extends Controller
       $this->load->view('includes/main',$data);
     }
     else
-      redirect('project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+      redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
   }
 
   function viewNDA($project_id)
@@ -274,29 +274,29 @@ class Projects extends Controller
     $this->project->read($this->input->post('id'));
     $this->checkType();
     $this->project->signNDA($this->auth_user);
-    redirect('project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
   }
 
   function viewEntries($id, $filter='all', $page_number=1, $rating=false)
   {
-    $this->history->push(HTW.'idea-contests/'.$this->uri->uri_string());
+    $this->history->push($this->uri->uri_string());
     $this->project->read( $id );
     $this->checkType();
     $this->load->model('projectWinner','projectWinner',true);
     if( !$this->auth_user->owns($this->project) && $rating )
     {
       $this->session->set_usermsg(9,'Please log in as this contest\'s employer before rating its entries.');
-      redirect(HTW.'users/login'); // checked message and aware of problems
+      redirect('users/login'); // checked message and aware of problems
     }
     else
     {
       if( !$this->auth_user->canView($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
       {
         $this->session->set_usermsg(9,'You must be logged in as a freelancer or this contest\'s employer to view the entries. If you have not registered, please sign up.');
-        redirect(HTW.'users/login');  // checked message and aware of problems
+        redirect('users/login');  // checked message and aware of problems
       }
       elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
-        redirect('projects/nda/'.$this->project->id);
+        redirect('idea-contests/projects/nda/'.$this->project->id);
       else
       {
         $this->load->model('paymentmethod','paymentMethod',true);
@@ -304,7 +304,7 @@ class Projects extends Controller
         $config['per_page'] = 1;
         $config['uri_segment'] = 6;
         $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
-        $config['base_url'] = site_url('project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
+        $config['base_url'] = site_url('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
         $this->pagination->initialize($config);
 
         $this->load->model('comment','comment',true);
@@ -369,7 +369,7 @@ class Projects extends Controller
     if( !$this->auth_user->owns($this->project) )
     {
       $this->session->set_usermsg(9,'Please log in as this contest\'s employer before previewing it.');
-      redirect(HTW.'users/login'); // checked message and aware of problems
+      redirect('users/login'); // checked message and aware of problems
     }
     else
     {
@@ -409,7 +409,7 @@ class Projects extends Controller
     else
     {
       $this->session->set_usermsg(9,'Please log in as this contest\'s employer before adding features to it.');
-      redirect(HTW.'users/login');  // checked message and aware of problems
+      redirect('users/login');  // checked message and aware of problems
     }
   }
 
@@ -421,7 +421,7 @@ class Projects extends Controller
     if( !$this->auth_user->owns($this->project) )
     {
       $this->session->set_usermsg(9,'Please log in as this contest\'s employer before making a payment for it.');
-      redirect(HTW.'users/login'); // checked message and aware of problems
+      redirect('users/login'); // checked message and aware of problems
     }
     else
     {
@@ -483,12 +483,12 @@ class Projects extends Controller
         else
         {
           $this->session->set_usermsg(2,'Success! Your changes have been applied to your contest.');
-          redirect('project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+          redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
         }
       }
       elseif( $this->project->published() )
       {
-        redirect('project/'.url_title($this->project->name).'/brief/'.$this->project->id); exit;
+        redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id); exit;
       }
       else
         $data['paypal_form'] = $this->setupPayPal('initial');
@@ -522,12 +522,12 @@ class Projects extends Controller
     if( !$this->auth_user->canView($this->project) )
     {
       $this->session->set_usermsg(9,'You must be logged in as a freelancer or this contest\'s employer to view the brief. If you have not registered, please sign up.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
     elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
     {
       $this->session->set_usermsg(4,'You must sign the Non-Disclosure Agreement before viewing this contest.');
-      redirect('projects/nda/'.$this->project->id);
+      redirect('idea-contests/projects/nda/'.$this->project->id);
     }
     else
     {
@@ -611,7 +611,7 @@ class Projects extends Controller
           if( !$this->paymentMethod = $this->auth_user->addPaymentMethod($params) )
           {
             $this->session->set_usermsg(4,'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-            redirect(HTW.'idea-contests/projects/payment/'.$this->project->id);
+            redirect('idea-contests/projects/payment/'.$this->project->id);
           }
           else
           {
@@ -718,7 +718,7 @@ class Projects extends Controller
           $tokens = $this->config->item('twitter_tokens');
           $auth = $this->twitter->oauth($tokens['consumer_key'], $tokens['consumer_key_secret'], $tokens['access_token'], $tokens['access_token_secret']);
           $this->load->library('bitly');
-          $message = money($this->project->combinedPrizeAmounts(),true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('project/'.url_title($this->project->name).'/brief/'.$this->project->id));
+          $message = money($this->project->combinedPrizeAmounts(),true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id));
           $this->twitter->call('statuses/update', array('status' => $message));
         }
 
@@ -728,12 +728,12 @@ class Projects extends Controller
           $data['payment'] = $this->payment;
           $this->sendEmail('payment_received_admin',$data);
         }
-        redirect(HTW.'idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+        redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
       }
       else
       {
         $this->session->set_usermsg(4,'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect(HTW.'idea-contests/projects/payment/'.$this->project->id.'/');
+        redirect('idea-contests/projects/payment/'.$this->project->id.'/');
       }
     }
   }
@@ -757,10 +757,10 @@ class Projects extends Controller
     }
 
     if( $this->auth_user->isAdministrator() ) {
-      redirect(HTW.'admin/refunds');
+      redirect('admin/refunds');
     }
     else {
-      redirect('projects');
+      redirect('idea-contests/projects');
     }
   }
 
@@ -780,10 +780,10 @@ class Projects extends Controller
     }
 
     if( $this->auth_user->isAdministrator() ) {
-      redirect(HTW.'admin/refunds');
+      redirect('admin/refunds');
     }
     else {
-      redirect('projects');
+      redirect('idea-contests/projects');
     }
   }
 
@@ -802,7 +802,7 @@ class Projects extends Controller
       if( !$this->auth_user->owns($this->project) )
       {
         $this->session->set_usermsg(9,'Please log in as this contest\'s employer before extending it.');
-        redirect(HTW.'users/login');
+        redirect('users/login');
       }
       elseif( $this->project->extendable(project::$_EXTEND_FREE_CHAR) )
       {
@@ -811,12 +811,12 @@ class Projects extends Controller
 
         $this->project->save();
         $this->session->set_usermsg(2,'Your contest has been extended by 1 day!');
-        redirect('projects/mine');
+        redirect('idea-contests/projects/mine');
       }
       else
       {
         $this->session->set_usermsg(4,'Sorry, you are no longer eligible for a free extension.');
-        redirect('projects/mine');
+        redirect('idea-contests/projects/mine');
       }
     }
     elseif( $type == 'paid' )
@@ -842,7 +842,7 @@ class Projects extends Controller
     if( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9,'Please log in before viewing your contests.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
     elseif( $this->auth_user->isClient() )
     {
@@ -900,13 +900,13 @@ class Projects extends Controller
       $category = strtolower(url_title($this->projectType->category()->name));
       $projectType = strtolower(url_title($this->projectType->name));
 
-      $config['base_url'] = site_url('projects/list/'.$category.'/'.$projectType.'/'.$this->projectType->id);
+      $config['base_url'] = site_url('idea-contests/projects/list/'.$category.'/'.$projectType.'/'.$this->projectType->id);
 
       $data['page_title'] .=' &raquo; '.$this->projectType->category()->name.' &raquo; '.$this->projectType->name;
     }
     else
     {
-      $config['base_url'] = site_url('projects/list/all-categories');
+      $config['base_url'] = site_url('idea-contests/projects/list/all-categories');
       $config['uri_segment'] = 4;
     }
 
@@ -941,13 +941,13 @@ class Projects extends Controller
     if( ! $this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9,'Please log before watching this contest.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
     $this->project->read( $project_id );
     $this->auth_user->watch($this->project);
 
     $this->session->set_usermsg(2,'You are now watching this contest!');
-    redirect('project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+    redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
   }
 
   function addCommentToDesign()
@@ -963,7 +963,7 @@ class Projects extends Controller
     $this->project->read( $project_id );
 
     if( !($this->auth_user->owns($this->project) or $this->auth_user->id == $designer_id) )
-      redirect(HTW.'users/login');
+      redirect('users/login');
     $this->load->model('comment','comment',true);
     $this->comment->populate( $this->input );
     $this->comment->toDesigns($designer_id,$project_id);
@@ -975,7 +975,7 @@ class Projects extends Controller
       $this->notification->commentForOwner($this->entry);
 
     $this->session->set_usermsg(2,'Your comment has been sent.');
-    redirect('entries/view/'.$entry_id);
+    redirect('idea-contests/entries/view/'.$entry_id);
   }
 
   function addComment()
@@ -983,7 +983,7 @@ class Projects extends Controller
     $project_id = $this->input->post('project_id');
 
     if( !$this->auth_user->loggedIn())
-      redirect(HTW.'users/login');
+      redirect('users/login');
     $this->load->model('comment','comment',true);
 
     $this->comment->populate( $this->input );
@@ -991,7 +991,7 @@ class Projects extends Controller
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2,'Your comment has been sent.');
     $this->auth_user->setVisit($this->project);
-    redirect('project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+    redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
   }
 
   function addWinnerComment()
@@ -999,7 +999,7 @@ class Projects extends Controller
     $entry_id = $this->input->post('entry_id');
     $this->load->model('entry','entry',true);
     if( !$this->auth_user->loggedIn())
-      redirect(HTW.'users/login');
+      redirect('users/login');
     $this->load->model('comment','comment',true);
 
     $this->comment->populate( $this->input );
@@ -1014,7 +1014,7 @@ class Projects extends Controller
       $this->notification->wrapupCommentForOwner($this->entry);
 
     $this->session->set_usermsg(2,'Your comment has been sent.');
-    redirect('projects/wrap-up/'.$this->entry->project_id);
+    redirect('idea-contests/projects/wrap-up/'.$this->entry->project_id);
   }
 
   function processUpload()
@@ -1040,12 +1040,12 @@ class Projects extends Controller
       $this->notification->filesUploaded($this->entry);
 
       $this->session->set_usermsg(2,'Great! Your file has been uploaded, and the employer has been notified.');
-      redirect('projects/wrap-up/'.$this->entry->project()->id);
+      redirect('idea-contests/projects/wrap-up/'.$this->entry->project()->id);
     }
     else
     {
       $this->session->set_usermsg(4,$this->upload->display_errors('',''));
-      redirect('projects/wrap-up/'.$this->entry->project()->id);
+      redirect('idea-contests/projects/wrap-up/'.$this->entry->project()->id);
     }
 
   }
@@ -1055,7 +1055,7 @@ class Projects extends Controller
     //deprecated, redirect! cleaning this up later would be good
     $this->project->read($id);
     $this->checkType();
-    redirect(HTW. 'idea-contests/project/' . $this->project->name . '/entries/' . $this->project->id);
+    redirect( 'idea-contests/project/' . $this->project->name . '/entries/' . $this->project->id);
   }
 
   function changePrizes($id)
@@ -1066,7 +1066,7 @@ class Projects extends Controller
     if( !$this->auth_user->owns($this->project) )
     {
       $this->session->set_usermsg(9,'Please log in as the employer before modifying your prizes.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
     else
     {
@@ -1104,17 +1104,17 @@ class Projects extends Controller
         $this->project->payWinner($prize_rank);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
-      redirect('projects/wrap-up/'.$id.'/#prize-'.$prize_rank,true);
+      redirect('idea-contests/projects/wrap-up/'.$id.'/#prize-'.$prize_rank,true);
     }
     elseif( $this->project->isConfirmed($prize_rank) )
     {
       $this->session->set_usermsg(4,'This entry has already been confirmed!');
-      redirect('projects/wrap-up/'.$id.'/#prize-'.$prize_rank,true);
+      redirect('idea-contests/projects/wrap-up/'.$id.'/#prize-'.$prize_rank,true);
     }
     else
     {
       $this->session->set_usermsg(9,'Please log in as the employer before confirming the freelancer\'s files.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -1128,7 +1128,7 @@ class Projects extends Controller
     if( !$this->auth_user->owns($this->entry->project()) )
     {
       $this->session->set_usermsg(0,'You need to log in to pick winners!');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
     else {
       $this->project->read($this->entry->project_id);
@@ -1145,7 +1145,7 @@ class Projects extends Controller
       $this->saveRating( $this->projectWinner );
 
       $this->session->set_usermsg(2,'You have picked a winner!');
-      redirect(HTW.'idea-contests/entries/rate/'.$this->project->id.'/');
+      redirect('idea-contests/entries/rate/'.$this->project->id.'/');
     }
   }
 
@@ -1227,12 +1227,12 @@ class Projects extends Controller
 
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
-      redirect('projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank,true);
+      redirect('idea-contests/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank,true);
     }
     else
     {
       $this->session->set_usermsg(9,'Please log in before saving the rating.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
   }
 
@@ -1292,7 +1292,7 @@ class Projects extends Controller
     else
     {
       $this->session->set_usermsg(9,'Please log in before starting a contest.');
-      redirect(HTW.'users/login'); // checked message and aware of problems
+      redirect('users/login'); // checked message and aware of problems
     }
   }
 
@@ -1303,7 +1303,7 @@ class Projects extends Controller
     if( !( $this->project->professional and $this->auth_user->owns($this->project) ) )
     {
       $this->session->set_usermsg(4,'Please log in as the project holder to generate the PDF file.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
     else
     {
@@ -1341,13 +1341,13 @@ class Projects extends Controller
     if( !( $this->project->professional and $this->auth_user->owns($this->project) ) )
     {
       $this->session->set_usermsg(4,'Please log in to remove your firm logo.');
-      redirect(HTW.'users/login');
+      redirect('users/login');
     }
     $this->auth_user->deleteLogo($image);
     unlink('./system/application/firmlogos/'.$image);
 
     $this->session->set_usermsg(2,'Firm logo deleted!');
-    redirect('projects/pdf/'.$this->project->id);
+    redirect('idea-contests/projects/pdf/'.$this->project->id);
   }*/
 
   function entries_ajax($project_id,$filter='all',$page_number=1,$designer_id=NULL)
@@ -1475,11 +1475,11 @@ class Projects extends Controller
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return',site_url('project/'.url_title($this->project->name).'/brief/'.$this->project->id) );
-    $this->paypal_lib->add_field('cancel_return', site_url('projects/payment/'.$this->project->id));
+    $this->paypal_lib->add_field('return',site_url('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id) );
+    $this->paypal_lib->add_field('cancel_return', site_url('idea-contests/projects/payment/'.$this->project->id));
     if( $type == 'initial' )
     {
-      $this->paypal_lib->add_field('notify_url', site_url('projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
+      $this->paypal_lib->add_field('notify_url', site_url('idea-contests/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
       $this->paypal_lib->add_field('custom', '1234567890'); // <-- Verify return
 
       $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
@@ -1488,7 +1488,7 @@ class Projects extends Controller
     }
     elseif( $type == 'features')
     {
-      $this->paypal_lib->add_field('notify_url', site_url('projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
+      $this->paypal_lib->add_field('notify_url', site_url('idea-contests/projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
       $this->paypal_lib->add_field('custom', $data['addOns']); // <-- Verify return
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
