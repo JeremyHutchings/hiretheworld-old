@@ -1,0 +1,948 @@
+<?
+class VT_Entry extends BaseModel {
+	// db attributes;
+	var $id;
+	var $user_id;
+	var $contest_id;
+	var $number;
+	var $title;
+	var $description;
+	var $image;
+	var $identifier;
+	var $genre_id;
+	var $rating_id;
+	var $response_id;
+	var $status;
+	var $reason;
+	var $rating;
+	var $social_cap;
+	var $date;
+	
+	// Any NON-DB Attribute MUST start with _
+	var $_table;
+	static $_FILES_BUCKET = 'vt-entries-thumbnails';
+	static $_POINT_TYPES = array(
+		array(
+			'id'=>1,
+			'name'=>'view',
+			'multiplier'=>10,
+			'hasRank'=>true
+		),
+		array(
+			'id'=>2,
+			'name'=>'social',
+			'multiplier'=>2,
+			'hasRank'=>true
+		),
+		array(
+			'id'=>3,
+			'name'=>'feedback',
+			'multiplier'=>2,
+			'hasRank'=>true
+		),
+		array(
+			'id'=>4,
+			'name'=>'voter',
+			'multiplier'=>NULL,
+			'hasRank'=>false
+		),
+		array(
+			'id'=>5,
+			'name'=>'client_bonus',
+			'multiplier'=>NULL,
+			'hasRank'=>true
+		),
+		array(
+			'id'=>6,
+			'name'=>'total',
+			'multiplier'=>NULL,
+			'hasRank'=>true)
+	);
+	static $_STATUS = array(
+		array(
+			'id'=>1,
+			'name'=>'queued',
+			'message'=>'This entry is in the queue for approval. Once the client has approved the video, it will go live and the analytics will begin tracking. Good luck!'),
+		array(
+			'id'=>2,
+			'name'=>'approved',
+			'message'=>'Your entry has been approved by the employer!'),
+		array(
+			'id'=>3,
+			'name'=>'rejected',
+			'message'=>'This entry has been disapproved for the following reason:'),
+		array(
+			'id'=>4,
+			'name'=>'withdrawn',
+			'message'=>'This entry has been withdrawn from the contest and the anlaytics have stopped tracking.')
+		);
+	static $_RESPONSE = array(
+		array(
+			'id'=>1,
+			'title'=>'Contest Brief Noncompliance',
+			'body'=>'Specific instructions mentioned in the contest brief were not followed.'),
+		array(
+			'id'=>2,
+			'title'=>'Misleading Information',
+			'body'=>'Information within the video is incorrect, confusing, or misleading.'),
+		array(
+			'id'=>3,
+			'title'=>'Inappropriate Content',
+			'body'=>'')
+		);
+	static $_BONUS_TYPE = array('view'=>1,'social'=>2,'feedback'=>3);
+	static $_SOURCE_TYPES = array(
+		array('id'=>1,'source'=>'other','action'=>'saveClickThru','parents'=>array(),'view_multiplier'=>0,'hasURL'=>true),
+		array('id'=>2,'source'=>'facebook.com','action'=>'toYoutube','parents'=>array('social','view'),'view_multiplier'=>1.5,'hasURL'=>true),
+		array('id'=>3,'source'=>'hiretheworld.com','action'=>NULL,'parents'=>array('view'),'view_multiplier'=>1.5,'hasURL'=>false),
+		array('id'=>4,'source'=>'twitter.com','action'=>NULL,'parents'=>array('social'),'view_multiplier'=>0,'hasURL'=>false),
+		array('id'=>5,'source'=>'linkedin.com','action'=>NULL,'parents'=>array('social'),'view_multiplier'=>0,'hasURL'=>false),
+		array('id'=>6,'source'=>'digg.com','action'=>NULL,'parents'=>array('feedback'),'view_multiplier'=>0,'hasURL'=>false),
+		array('id'=>7,'source'=>'reddit.com','action'=>NULL,'parents'=>array('feedback'),'view_multiplier'=>0,'hasURL'=>false),
+		array('id'=>8,'source'=>'stumbleupon.com','action'=>NULL,'parents'=>array('feedback'),'view_multiplier'=>0,'hasURL'=>false),
+		array('id'=>9,'source'=>'email','action'=>'saveClickThru','parents'=>array('social'),'view_multiplier'=>0,'hasURL'=>true),
+		array('id'=>10,'source'=>'votes','action'=>NULL,'parents'=>array('feedback'),'view_multiplier'=>0,'hasURL'=>false)
+	);
+	
+	function __construct()
+	{
+		parent::__construct();	
+		$this->_table = 'vt_entries';
+	}
+	
+	public function points($type, $start_date, $end_date, $source='total')
+	{
+		if( $source != 'total' )
+			$source_id = $source->id;
+		else
+			$source_id = $source;
+		$index = '_analytics_'.$type.'_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			switch($type)
+			{
+				case 'total':
+					$this->$index = $this->points('view',$start_date,$end_date,$source);
+					$this->$index += $this->points('social',$start_date,$end_date,$source);
+					$this->$index += $this->points('feedback',$start_date,$end_date,$source);
+					$this->$index += $this->points('client_bonus',$start_date,$end_date,$source);
+				break;
+				case 'view':
+					$this->$index = $this->viewPoints($start_date, $end_date, $source);
+				break;
+				case 'social':
+					$this->$index = $this->socialPoints($start_date, $end_date, $source);
+				break;
+				case 'feedback':
+					$this->$index = $this->feedbackPoints($start_date, $end_date, $source);
+				break;
+				case 'client_bonus':
+					$this->$index = $this->clientBonusPoints($start_date, $end_date, $source);
+				break;
+			}
+			$this->_custom_vars[$index] = true;
+		}
+		return $this->$index;
+	}
+	
+	public function saveImage($file)
+	{
+		if( count($file) > 0 )
+    {
+      $ci = &get_instance();
+      $ci->load->library('image_lib');
+
+      $config['image_library'] = 'gd2';
+      $config['source_image'] = $file['full_path'];
+      $config['maintain_ratio'] = true;
+      $width = $file['image_width'];
+      $height = $file['image_height'];
+      if ( $width > $height )
+        $config['master_dim'] = 'width';
+      else
+        $config['master_dim'] = 'height';
+      $config['width'] = 272;
+      $config['height'] = 204;
+      $ci->image_lib->initialize($config);
+      $ci->image_lib->resize();
+      
+      $ci->image_lib->clear();
+
+      $config['image_library'] = 'gd2'; 
+      $config['wm_overlay_path'] = $file['full_path'];
+      $config['source_image'] = './system/application/files/black.jpg';
+      $config['wm_type'] = 'overlay';
+      $config['wm_opacity'] = '100';
+      $config['wm_vrt_alignment'] = 'middle';
+      $config['wm_hor_alignment'] = 'center';
+      $config['quality'] = 100;
+		
+      $ci->image_lib->initialize($config);
+      $ci->image_lib->watermark();
+
+			$ci->load->library('s3');
+			$ci->load->helper('file');
+			$contents = file_get_contents($file['full_path']);
+			if( $ci->s3->putObject($file['file_name'],$contents, self::$_FILES_BUCKET, 'public-read', get_mime_by_extension($file['full_path']), NULL, true) )
+			{
+				unlink($file['full_path']);
+			}
+			$this->image = strtolower( $file['file_name'] );
+			$this->save();
+		}
+  }
+
+  public function saveTags( $tags )
+  {
+    $index = time();
+    $ci = &get_instance();
+    $ci->load->model('tag',$index,true);
+    foreach( $tags as $tag )
+    {
+      $ci->$index->clear();
+      if( ($tag = ucfirst( trim($tag) ) ) != '' )
+      {
+        $ci->$index->name = $tag;
+        $ci->$index->save();
+        $this->db->insert('vt_entries_tags',array('tag_id'=>$ci->$index->id,'entry_id'=>$this->id)); 
+      }
+    }
+  }
+
+  public function user()
+	{
+		$index = '_user_'.$this->user_id;
+		if( !isset($this->_custom_vars[$index]) )
+		{	
+			$ci = &get_instance();
+			$ci->load->model('vt_user',$index,true);
+			$ci->$index->read( $this->user_id );
+			$this->$index = $ci->$index;
+			$this->_custom_vars[$index] = true;
+		}
+		return $this->$index;
+	}
+
+  public function thumbnail()
+  {
+    $ci = &get_instance();
+    $ci->load->helper('s3_auth');
+    $container = $this->config->item('container_bucket');
+    $bucket = self::$_FILES_BUCKET;
+    return get_link($container,$bucket.'/'.$this->image,false);
+  }
+
+	public function statusId($name)
+	{
+		foreach (self::$_STATUS as $status):
+			if ($name == $status['name'])
+			{
+				return $status['id'];
+			}
+		endforeach;
+	}
+	
+	public function numberOfComments()
+	{
+		return count($this->db->where(array('entry_id'=>$this->id))->get('vt_entries_comments')->result());
+	}
+	
+	public function numberOfVotes()
+	{
+		return count($this->db->where(array('entry_id'=>$this->id))->get('vt_entries_votes')->result());
+	}	
+	public function tags()
+	{
+    $index = '_tags_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->select('tags.*')->join('tags','vt_entries_tags.tag_id = tags.id')->where( array('entry_id'=>$this->id) )->get('vt_entries_tags')->result();
+      $this->_custom_vars[$index] = true;
+    }
+		return $this->$index;
+	}
+	public function viralRank($date = NULL, $type = 'total', $source=NULL)
+	{
+		if (is_string($type))
+			$type = self::pointType($type);
+		if (!is_null($source))
+			$type = self::sourceType($source);
+		$source = $type->id;
+    $index = '_viral_rank_'.$this->id.'_'.$date.'_'.$type->id.'_'.$source;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( is_null($date) )
+        $this->db->where( '`date` IN ( SELECT MAX(`date`) FROM vt_entries_ranks WHERE entry_id = '.$this->id.')');
+      else
+        $this->db->where( array('date'=>$date) );
+      $this->$index = $this->db->where (array('entry_id'=>$this->id, 'type'=>$type->id) )->get('vt_entries_ranks')->row();
+			if ( !$this->$index )
+				$this->$index = 0;
+			else
+				$this->$index = $this->$index->rank;
+      $this->_custom_vars[$index] = true;
+    }
+		return $this->$index;
+	}
+	
+	public function savePublicVote($rating, $user, $ip)
+	{
+		$this->db->insert('vt_entries_votes',array('entry_id'=>$this->id,'rating'=>$rating,'user_id'=>$user->id,'ip'=>$ip,'voter_type'=>$user->voterType()));
+	}
+	
+	public function publicVote($user, $ip)
+	{
+		$index = '_public_votes_'.$this->id.'_'.$user->id.'_'.$ip;		
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			if ( $user->exists() )
+			{
+				$this->$index = $this->db->where( array('entry_id'=>$this->id,'user_id'=>$user->id) )->get('vt_entries_votes');
+				if( $this->$index->num_rows() == 0 )
+					$this->$index->rating = NULL;
+				else
+					$this->$index = $this->$index->row();
+			}
+			else
+			{
+				$this->$index = $this->db->where( array('entry_id'=>$this->id,'ip'=>$ip,'user_id IS NULL'=>NULL) )->get('vt_entries_votes');
+				if( $this->$index->num_rows() == 0 )
+					$this->$index->rating = NULL;
+				else
+					$this->$index = $this->$index->row();
+			}
+			$this->_custom_vars[$index] = true;
+		}
+		return $this->$index;
+	}
+	
+	public function votes($start_date, $end_date)
+	{
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+		$index = '_votes_'.$start_date.'_'.$end_date.'_'.$this->id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			$this->$index = $this->db->where( array('entry_id'=>$this->id,'date <'=>$end_date,'date >='=>$start_date) )->get('vt_entries_votes')->result();		
+			$this->_custom_vars[$index] = true;
+		}
+		return $this->$index;
+	}
+
+	public function feedbackPoints($start_date, $end_date, $source='total')
+	{
+		if (is_string($source))
+			$source_name = $source;
+		else
+			$source_name = $source->source;
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+		$ci = & get_instance();
+		$index = '_feedback_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			switch($source_name)
+			{
+				case 'total':
+          $this->$index += $this->feedbackPoints($start_date,$end_date,'votes');
+          $this->$index += $this->feedbackPoints($start_date,$end_date,'stumbleupon.com');
+          $this->$index += $this->feedbackPoints($start_date,$end_date,'reddit.com');
+          $this->$index += $this->feedbackPoints($start_date,$end_date,'digg.com');
+          $weekly_bonus_points = $this->db->select('SUM(`points`) as points',false)->where( array('entry_id'=>$this->id,'date >='=>$start_date,'date <'=>$end_date,'type'=>self::$_BONUS_TYPE['feedback']) )->get('vt_entries_bonuses')->row()->points;
+          if( is_numeric($weekly_bonus_points) )
+            $this->$index += $weekly_bonus_points;
+        break;
+				case 'votes':
+          $name = $index.'_model';
+          $ci->load->model('vt_entry_vote',$name,true);
+          $votes = $this->votes($start_date, $end_date);
+          $vote_points=0;
+          foreach( $votes as $vote ):
+            $ci->$name->load($vote);
+            $vote_points+=$ci->$name->points();
+          endforeach;
+          $this->$index = $vote_points;
+        break;
+				case 'stumbleupon.com':
+          $stumbles = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares','vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date,'vt_entry_url_shares.date <'=>$end_date,'vt_entry_url_shares.type'=>self::sourceType('stumbleupon.com')->id,'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $this->$index = $stumbles * self::pointType('feedback')->multiplier;
+        break;
+				case 'reddit.com':
+          $reddits = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares','vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date,'vt_entry_url_shares.date <'=>$end_date,'vt_entry_url_shares.type'=>self::sourceType('reddit.com')->id,'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $this->$index = $reddits * self::pointType('feedback')->multiplier;
+        break;
+				case 'digg.com':
+          $diggs = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares','vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date,'vt_entry_url_shares.date <'=>$end_date,'vt_entry_url_shares.type'=>self::sourceType('digg.com')->id,'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $this->$index = $diggs * self::pointType('feedback')->multiplier;
+        break;
+			}
+			
+			$this->_custom_vars[$index] = true;
+		}
+		return $this->$index;
+	}
+	
+	public function saveBonus($bonus,$type,$date)
+	{
+		$this->db->insert('vt_entries_bonuses',array('entry_id'=>$this->id,'points'=>$bonus,'type'=>self::$_BONUS_TYPE[$type],'date'=>$date));
+	}
+	
+	public function bonus($type)
+	{
+		$bonuses = $this->db->get_where('vt_entries_bonuses',array('entry_id'=>$this->id,'type'=>self::$_BONUS_TYPE[$type]))->result();
+		foreach($bonuses as $bonus)
+		{
+			$points += $bonus->points;
+		}
+		return $points;
+	}
+	
+	public function saveClientRating($rating)
+	{
+		$this->db->update('vt_entries',array('rating'=>$rating),array('id'=>$this->id));
+	}
+		
+	public function contest()
+	{
+		$index = '_entry_contest_'.$this->contest_id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			$ci = &get_instance();
+			$ci->load->model('vt_contest',$index,true);
+			$ci->$index->read( $this->contest_id );
+			$this->_custom_vars[$index] = true;
+			$this->$index = $ci->$index;
+		}
+		return $this->$index;
+	}
+	
+	public function readByIdentifier($identifier)
+	{
+		$this->load( $this->db->where( array('identifier'=>$identifier) )->get($this->_table)->row() );
+	}
+	
+	public function numberOfRecordsPreceding()
+	{
+		return $this->db->select('count(id) as records')->where( array('contest_id'=>$this->contest_id,'status'=>$this->entry->statusId('approved'),'id >='=>$this->id) )->order_by('date','desc')->get('vt_entries')->row()->records;
+	}
+
+	public function saveShareLinks()
+	{
+    foreach( self::$_SOURCE_TYPES as $type )
+    {
+      $type = (object) $type;
+			if ($type->hasURL)
+			{
+				$url = site_url('viral-contests/contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier,true);
+				$this->db->insert('vt_entries_urls',array('entry_id'=>$this->id,'url'=>$url,'type'=>$type->id));
+			}
+    }
+	}
+
+  /**
+   * Saves the views from youtube into the database.
+   * 
+   * @param array $data : An array of arrays that contains youtube stats
+   * 
+   */
+	public function saveViews($data)
+	{
+    $ci = &get_instance();
+    $ci->load->model('country','country',true);
+    foreach( $data as $row )
+    {
+      if( $row['Views'] > 0 )
+      {
+        $ci->country->readByCode( $row['Region'] );
+        $values = array('entry_id'=>$this->id,'country_id'=>$ci->country->id,'views'=>$row['Views'],'unique_users'=>$row['Unique users'],'comments'=>$row['Comments'],'date'=>$row['Date']);
+        $this->db->insert('vt_entries_views',$values);
+      }
+    }
+	}
+	
+	public function numberOfViews($start_date = NULL, $end_date = NULL,$client_bonus = NULL)
+	{	
+    $client_bonus_id = NULL;
+    if( isset($start_date) )
+      $start_date = date('Y-m-d', strtotime($start_date));
+    if( isset($end_date) )
+      $end_date = date('Y-m-d', strtotime($end_date));
+    if( isset($client_bonus) )
+      $client_bonus_id = $client_bonus->id;
+		$index = '_views_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$client_bonus_id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			if( isset($start_date) )
+				$this->db->where( array('date >='=>$start_date) );
+			if( isset($end_date) )
+				$this->db->where( array('date <'=>$end_date) );
+			if( isset($client_bonus) )
+				$this->db->where( array('country_id'=>$client_bonus->source) );
+			$this->$index = $this->db->select('SUM(views) as total_views',false)->where( array('entry_id'=>$this->id) )->get('vt_entries_views')->row()->total_views;
+			if ( !is_numeric($this->$index) )
+				$this->$index = 0;
+			$this->_custom_vars[$index] = true;
+		}
+		return intval($this->$index);
+	}
+	
+	public function referrals($start_date = NULL, $end_date = NULL, $source_type = NULL, $client_bonus = NULL)
+	{
+    $source_type_id = NULL;
+    $client_bonus_id = NULL;
+    if( isset($start_date) )
+      $start_date = date('Y-m-d', strtotime($start_date));
+    if( isset($end_date) )
+      $end_date = date('Y-m-d', strtotime($end_date));
+    if( isset($source_type) )
+      $source_type_id = $source_type->id;
+    if( isset($client_bonus) )
+      $client_bonus_id = $client_bonus->id;
+		$index = '_referrals_'.$start_date.'_'.$end_date.'_'.$source_type_id.'_'.$this->id.'_'.$client_bonus_id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			if( isset($start_date) )
+				$this->db->where( array('date >='=>$start_date) );
+			if( isset($end_date) )
+				$this->db->where( array('date <'=>$end_date) );
+			if( isset($source_type) )
+			{
+				$this->db->where( '(`type` = '.self::referralType('NO_LINK_EMBEDDED')->id.' OR `type` = '.self::referralType('EXT_URL')->id.')' );
+				$this->db->where( array('source'=>$source_type->id) );
+			}
+			if( isset($client_bonus) )
+				$this->db->where( array('country_id'=>$client_bonus->source) );
+			$this->$index = $this->db->select('SUM(views) as total_views',false)->where( array('entry_id'=>$this->id) )->get('vt_entries_referrers')->row()->total_views;
+      if( !is_numeric( $this->$index ) )
+        $this->$index = 0;
+			$this->_custom_vars[$index] = true;
+		}
+		return $this->$index;
+	}
+	
+	public function clientBonusPoints($start_date, $end_date, $source = 'total')
+	{
+		$client_bonus = $this->contest()->clientBonuses();
+		return $this->viewPoints($start_date, $end_date, $source, $client_bonus);
+	}
+	
+	public function viewPoints($start_date, $end_date, $source = 'total', $client_bonus = NULL)
+	{
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+		$ci = &get_instance();
+		if ( !is_string($source) )
+			$source_name = $source->source;
+		else
+			$source_name = $source;
+		if( isset($client_bonus) )
+		{
+			$client_bonus_only = true;
+			$client_bonus_id = '';
+			foreach( $client_bonus as $cl )
+				$client_bonus_id .= $cl->id.'_';
+		}
+		else
+		{
+			$client_bonus_only = false;
+			$client_bonus_id = null;
+		}
+		$index = '_view_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name.'_'.$client_bonus_id;			
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			$this->_custom_vars[$index] = true;
+			$name = $index.'_model';
+			$ci->load->model('vt_contest',$name,true);
+      $ci->$name->read( $this->contest_id );
+			if( !isset($client_bonus) )
+				$client_bonus = $ci->$name->clientBonuses();
+      $points = 0;
+      $total_bonus_views= 0;
+      $total_source_views = 0;
+			if( !$client_bonus_only )
+				$total_views = $this->numberOfViews($start_date, $end_date);
+      if( $source == 'total' )
+			{
+				$source_only = false;
+        $sources = self::children('view');
+			}
+      else
+			{
+				$source_only = true;
+        $sources = array( $source );
+			}
+			$total_combo_views = 0;
+      foreach( $client_bonus as $client_bonus )
+      {
+				if( !$source_only )
+				{
+					$bonus_views = $this->numberOfViews($start_date, $end_date, $client_bonus);
+					$total_bonus_views += $bonus_views;
+				}
+        
+        foreach( $sources as $source_type )
+        {
+          $combo_views = $this->referrals($start_date, $end_date, $source_type, $client_bonus);
+					if( !$client_bonus_only )
+					{
+						$source_views = $this->referrals($start_date, $end_date, $source_type);
+						$points += ( $source_views - $combo_views ) * $source_type->view_multiplier * self::pointType('view')->multiplier;
+						$total_source_views += $source_views;
+					}
+          $points += $combo_views * $source_type->view_multiplier * self::pointType('view')->multiplier * $client_bonus->multiplier;
+          $total_combo_views += $combo_views;
+        }
+				if( !$source_only )
+					$points += ( $bonus_views - $total_combo_views ) * $client_bonus->multiplier * self::pointType('view')->multiplier;
+      }
+			if( !$client_bonus_only and !$source_only )
+      {
+				$points += ( $total_views - $total_bonus_views - $total_source_views + $total_combo_views ) * self::pointType('view')->multiplier;
+        $weekly_bonus_points = $this->db->select('SUM(`points`) as points',false)->where( array('entry_id'=>$this->id,'date >='=>$start_date,'date <'=>$end_date,'type'=>self::$_BONUS_TYPE['view']) )->get('vt_entries_bonuses')->row()->points;
+        if( is_numeric($weekly_bonus_points) )
+          $points += $weekly_bonus_points;
+      }
+      $this->$index = $points;
+		}
+		return $this->$index;
+	}
+
+  public function bonusPoints($start_date, $end_date,$type = NULL)
+  {
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+    $index = '_bonus_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$type;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+      if( isset($type) )
+        $this->db->where( array('type'=>$type) );
+      $this->$index = $this->db->select('SUM(points) as total',false)->where( array('date >='=>$start_date,'date <'=>$end_date,'entry_id'=>$this->id) )->get('vt_entries_bonuses')->row()->total;
+			if ( !is_numeric($this->$index) )
+				$this->$index = 0;
+      $this->_custom_vars[$index] = true;
+    }
+    return intval($this->$index);
+  }
+
+  public function shareUrls()
+  {
+    $index = '_share_urls_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+			$this->$index = $this->db->where( array('entry_id'=>$this->id) )->get('vt_entries_urls')->result();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function shareUrl($type)
+  {
+    $type = self::sourceType($type)->id;
+    foreach( $this->shareUrls() as $url )
+    {
+      if( $type == $url->type )
+        return $url; 
+    }
+    return false;
+  }
+	
+	public function socialPoints($start_date, $end_date, $source='total')
+	{
+		if (is_string($source))
+			$source_name = $source;
+		else
+			$source_name = $source->source;
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+		$index = '_social_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			switch($source_name)
+			{
+				case 'total':
+					$faces = $this->socialPoints($start_date, $end_date, $source='email');
+					$tweets = $this->socialPoints($start_date, $end_date, $source='linkedin.com');
+					$links = $this->socialPoints($start_date, $end_date, $source='twitter.com');
+					$emails = $this->socialPoints($start_date, $end_date, $source='facebook.com');
+					$others = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares','vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date,'vt_entry_url_shares.date <'=>$end_date,'vt_entry_url_shares.type'=>self::sourceType('other')->id,'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+					$this->$index = ($faces + $tweets + $links + $emails + $others) * self::pointType('social')->multiplier;
+          $weekly_bonus_points = $this->db->select('SUM(`points`) as points',false)->where( array('entry_id'=>$this->id,'date >='=>$start_date,'date <'=>$end_date,'type'=>self::$_BONUS_TYPE['social']) )->get('vt_entries_bonuses')->row()->points;
+          if( is_numeric($weekly_bonus_points) )
+            $this->$index += $weekly_bonus_points;
+				break;
+				case 'email':
+					$emails = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares','vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date,'vt_entry_url_shares.date <'=>$end_date,'vt_entry_url_shares.type'=>self::sourceType('email')->id,'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+					$this->$index = $emails * self::pointType('social')->multiplier;
+				break;
+				case 'linkedin.com':
+					$links = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares','vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date,'vt_entry_url_shares.date <'=>$end_date,'vt_entry_url_shares.type'=>self::sourceType('linkedin.com')->id,'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+					$this->$index = $links * self::pointType('social')->multiplier;
+				break;
+				case 'twitter.com':
+					$tweets = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares','vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date,'vt_entry_url_shares.date <'=>$end_date,'vt_entry_url_shares.type'=>self::sourceType('twitter.com')->id,'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+					$this->$index = $tweets * self::pointType('social')->multiplier;
+				break;
+				case 'facebook.com':
+					$faces = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares','vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date,'vt_entry_url_shares.date <'=>$end_date,'vt_entry_url_shares.type'=>self::sourceType('facebook.com')->id,'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+					$this->$index = $faces * self::pointType('social')->multiplier;
+				break;
+			}
+      
+      if( $this->$index > $this->social_cap )
+        $this->$index = $this->social_cap * 1;
+			$this->_custom_vars[$index] = true;
+		}
+		return $this->$index;
+	}
+
+  public function savePoints( $url, $count, $date, $type )
+  {
+    if( $count > 0 )
+    {
+      $type = self::sourceType($type);
+      $previous_count = $this->db->select('SUM(count) as total',false)->where( array('url_id'=>$url->id,'date <='=>$date,'type'=>$type->id) )->get('vt_entry_url_shares')->row()->total;
+      if( $count - $previous_count > 0)
+        $this->db->insert('vt_entry_url_shares',array('url_id'=>$url->id,'count'=>$count - $previous_count,'type'=>$type->id,'date'=>$date));
+    }
+  }
+
+  public function saveClickThru($type, $url)
+  {
+		$today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
+    $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
+		if ($todays_count)
+		{
+			$this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares',array('count'=>($todays_count->count+1)));
+		}
+		else
+		{
+			$this->db->insert('vt_entry_url_shares',array('url_id'=>$url->id,'count'=>1,'type'=>$type->id,'date'=>$today));
+		}
+		return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier,true);
+  }
+	
+   /**
+   * Saves the referring sites from youtube into the database.
+   * 
+   * @param array $data : An array of arrays that contains youtube stats
+   * 
+   */
+	public function saveReferrers($data)
+	{
+    $ci = &get_instance();
+    $ci->load->model('country','country',true);
+    foreach( $data as $row )
+    {
+      $source = url_cleanup($row['Detail']);
+      if( $row['Referred views'] > 0 )
+      {
+        $ci->country->readByCode( $row['Region'] );
+        $values = array('entry_id'=>$this->id,'country_id'=>$ci->country->id,'type'=>self::referralType($row['Source type'])->id,'source'=>self::sourceType($source)->id,'views'=>$row['Referred views'],'date'=>$row['Date']);
+        $this->db->insert('vt_entries_referrers',$values);
+      }
+    }
+	}
+
+  /**
+   * Saves the referring sites from youtube into the database.
+   * 
+   * @param array $data : An array of arrays that contains youtube stats
+   * 
+   */
+	public function saveViewTypes($data)
+	{
+    $ci = &get_instance();
+    $ci->load->model('country','country',true);
+    foreach( $data as $row )
+    {
+      if( $row['Views'] > 0 )
+      {
+        $ci->country->readByCode( $row['Region'] );
+        $values = array('entry_id'=>$this->id,'country_id'=>$ci->country->id,'type'=>self::viewType($row['Player location'])->id,'views'=>$row['Views'],'date'=>$row['Date']);
+        $this->db->insert('vt_entries_view_types',$values);
+      }
+    }
+	}
+
+  /**
+   * Saves the referring sites from youtube into the database.
+   * 
+   * @param array $data : An array of arrays that contains youtube stats
+   * 
+   */
+	public function saveDemographics($data,$date)
+	{
+    foreach( $data as $row )
+    {
+      $percentage = (float)$row['Percentage'];
+      if( $percentage > 0 )
+      {
+        $values = array('entry_id'=>$this->id,'gender'=>$row['Gender'],'age_group'=>$row['Age group'],'percentage'=>$percentage,'date'=>$date);
+        $this->db->insert('vt_entries_demographics',$values);
+      }
+    }
+	}
+
+  public function saveRank($type, $source, $rank, $date)
+  {
+    $this->db->insert( 'vt_entries_ranks',array('entry_id'=>$this->id,'rank'=>$rank,'date'=>$date,'type'=>$type->id,'source'=>$source->id) );
+  }
+	
+	public function is($status)
+	{
+    foreach( self::$_STATUS as $type )
+    {
+      $type = (object) $type;
+      if( $type->name == $status )
+        return ($this->status == $type->id);
+    }
+    return NULL;
+	}
+	
+	public function status()
+	{
+		$index = '_status_'.$this->status;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+			$this->_custom_vars[$index] = true;
+			foreach( self::$_STATUS as $type )
+			{
+				$type = (object) $type;
+				if( $type->id == $this->status )
+					$this->$index = $type;
+			}
+		}
+		return $this->$index;
+	}
+	
+	public function response()
+	{
+		$index = '_response_'.$this->status;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+			$this->_custom_vars[$index] = true;
+			foreach( self::$_RESPONSE as $type )
+			{
+				$type = (object) $type;
+				if( $type->id == $this->response_id )
+					$this->$index = $type;
+			}
+		}
+		return $this->$index;
+	}
+	
+	public function viewsByType($type, $start_date, $end_date)
+	{
+		$index = '_views_by_type_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+			$this->_custom_vars[$index] = true;
+			$this->$index = 
+				$this->db
+					->select('SUM(views) as total',false)
+					->where( array(
+						'entry_id'=>$this->id,
+						'date >='=>$start_date,
+						'date <'=>$end_date,
+						'type'=>self::viewType($type)->id) )
+					->get('vt_entries_view_types')
+					->row()
+					->total;
+		}
+		return $this->$index;
+	}
+	
+	public static function sourceType($source)
+  {
+		if (is_numeric($source))
+		{
+			foreach( self::$_SOURCE_TYPES as $type )
+			{
+				$type = (object) $type;
+				if( $type->id == $source )
+					return $type;
+			}
+		}
+		else
+		{
+			$other_type = NULL;
+			foreach( self::$_SOURCE_TYPES as $type )
+			{
+				$type = (object) $type;
+				if( $type->source == $source )
+					return $type;
+				elseif( $type->source == 'other' )
+					$other_type = $type;
+			}
+			return $other_type;
+		}
+  }
+	
+  private static function referralType($code)
+  {
+    $referral_types = array(
+      array('id'=>1,'code'=>'ADVERTISING'),
+      array('id'=>2,'code'=>'ANNOTATION'),
+      array('id'=>3,'code'=>'EXT_URL'),
+      array('id'=>4,'code'=>'GOOGLE_SEARCH'),
+      array('id'=>5,'code'=>'NO_LINK_EMBEDDED'),
+      array('id'=>6,'code'=>'NO_LINK_MOBILE'),
+      array('id'=>7,'code'=>'NO_LINK_VIRAL'),
+      array('id'=>8,'code'=>'PROMOTED'),
+      array('id'=>9,'code'=>'RELATED_VIDEO'),
+      array('id'=>10,'code'=>'YT_CHANNEL'),
+      array('id'=>11,'code'=>'YT_OTHER_PAGE'),
+      array('id'=>12,'code'=>'YT_SEARCH')
+    );
+
+    foreach( $referral_types as $type )
+    {
+      $type = (object) $type;
+      if( $type->code == $code )
+        return $type; 
+    }
+    return NULL;
+  }
+
+  public static function viewType($code)
+  {
+    $view_types = array(
+      array('id'=>1,'code'=>'CHANNEL'),
+      array('id'=>2,'code'=>'WATCH'),
+      array('id'=>3,'code'=>'EMBEDDED'),
+      array('id'=>4,'code'=>'MOBILE')
+    );
+
+    foreach( $view_types as $type )
+    {
+      $type = (object) $type;
+      if( $type->code == $code )
+        return $type; 
+    }
+    return NULL;
+  }
+
+  public static function pointType($type_name)
+  {
+    foreach( self::$_POINT_TYPES as $type )
+    {
+      $type = (object) $type;
+      if( $type->name == $type_name )
+        return $type;
+    }
+  }
+	
+	public static function children($type)
+	{
+    $return = array();
+    foreach(self::$_SOURCE_TYPES as $source)
+    {
+      foreach($source['parents'] as $parent)
+      {
+        if ( $type == $parent )
+          $return[] = (object) $source;
+      }
+    }
+    return $return;
+	}
+}

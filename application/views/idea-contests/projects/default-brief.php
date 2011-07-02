@@ -1,0 +1,95 @@
+<div class="span-24 append-bottom">
+  <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
+    <div class="span-24 align-right last append-bottom">
+      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action large">Submit Entry</a>
+    </div>
+  <? endif ?>
+  <div class="span-23 box">
+    <div class="span-23 last">
+      <strong>Contest summary</strong>
+    </div>
+    <div class="span-23 last">
+      <?= $project->public_description ?>
+    </div>
+  </div>
+  <div class="span-6 font-dark">
+    <div class="span-6 box last">
+      <div class="span-6 last">
+        <strong class="font-dark">Project Type</strong>
+      </div>
+      <div class="span-6 font-dark append-bottom last">
+        <?= ($project->projectType()->description == '')? $project->projectType()->name : $project->projectType()->description ?>
+      </div>
+    </div>
+    <div class="span-6 box last">
+      <div class="span-6 font-dark">
+        <strong class="font-dark">Project Name</strong>
+      </div>
+      <div class="span-6 font-dark append-bottom last">
+        <?= $project->name ?>
+      </div>
+    </div>
+    <? $leftquestions = $project->getBriefQuestions(0); ?>
+      <? foreach ($leftquestions as $question): ?>
+        <? if ($project->getAnswer($question->id) != null): ?>
+          <div class="span-6 box last">
+            <div class="span-6 font-dark">
+              <strong class="font-dark"><? echo $question->brief_statement ?></strong>
+            </div>
+            <div class="span-6 font-dark append-bottom last">
+              <?= $project->getAnswer($question->id) ?>
+            </div>
+          </div>
+        <? endif?>
+      <? endforeach?>
+    <? if( $project->file() ): ?>
+      <div class="span-6 box last">
+        <div class="span-6 font-dark">
+          <strong class="font-dark">Files</strong>
+        </div>
+        <div class="span-6 font-dark append-bottom last">
+          <a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
+        </div>
+      </div>
+    <? endif ?>
+  </div>
+    <div class="span-17 prepend-1 last">
+      <? $rightquestions = $project->getBriefQuestions(1); ?>
+      <? foreach ($rightquestions as $question): ?>
+      <? if ($project->getAnswer($question->id) != null): ?>
+        <div class="span-16 font-dark append-bottom last">
+          <div class="span-16 last box">
+            <div class="span-15 last">
+              <strong class="font-dark"><? echo $question->brief_statement?></strong>
+            </div>
+            <div class="span-15 append-bottom last">
+              <?= nl2br(auto_link($project->getAnswer($question->id),'url',true)) ?>
+            </div>
+          </div>
+        </div>
+      <? endif ?>
+      <? endforeach ?>
+        <? if ($project->project_type_id == '1' ): ?>
+            <div class="span-16 last box">
+      		  <div class="span-16 last append-bottom">
+       		   <strong class="font-dark">Styles we are interested in</strong>
+       		  </div>
+	        <div class="span-16 append-bottom last">
+	          <? foreach( $project->styles() as $style): ?>
+	            <div class="span-16 last">
+	              <strong><?= $style->name ?></strong>
+	            </div>
+	            <div class="span-16 last">
+	              <? eval("?>".$style->description."<?"); ?>
+	            </div>
+	          <? endforeach ?>
+	        </div>
+	      </div>
+        <? endif ?>
+    </div>
+ <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
+    <div class="span-24 align-right last">
+      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action large">Submit Entry</a>
+    </div>
+  <? endif ?>
+</div>

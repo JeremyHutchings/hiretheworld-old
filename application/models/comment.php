@@ -1,0 +1,272 @@
+<?
+/**
+ * the comment model
+ *
+ * This class manages the table of comments.
+ *
+ * @package application
+ * @subpackage models
+ * @todo verification of documentation
+ */
+class Comment extends BaseModel
+{
+  // db attributes;
+  /** @var integer comment id */
+  var $id;
+  /** @var integer */
+  var $user_id;
+  /** @var string */
+  var $body;
+  /** @var string */
+  var $file;
+  /** @var string */
+  var $date;
+  /** @var integer */
+  var $deleted;
+
+  /** @var array */
+  static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3);
+  /** @var array */
+  static $_FILE_BUCKET = 'comment-files';
+  // Any NON-DB Attribute MUST start with _
+  /** @var string table name */
+  var $_table;
+
+  /**
+   * calls parent constructor to construct a table named comments
+   */
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'comments';
+  }
+
+  /**
+   * returns an array (of objects by default) of comments with specified conditions in a specified order of dates
+   *
+   * @param array $conditions
+   * @param array $order_by descending order of dates by default
+   * @param string $return_type 'object' (by default) or 'array'
+   * @return array: stdObject (by default) or pure array
+   */
+  public function get($conditions, $order_by = array('comments.date'=>'desc'), $return_type = 'object')
+  {
+    $this->db->join('users','users.id=comments.user_id');
+    $this->db->select('comments.*,users.user_name as commenter, users.email_address');
+    return parent::get( $conditions, $order_by, $return_type );
+  }
+
+   /**
+   * returns an array of comment objects for a design contest designer in a specified order of dates
+   *
+   * @param object $designer
+   * @param array $order_by descending order of dates by default
+   * @return array: stdObject
+   */
+  public function designs($designer, $order_by = array('comments.date'=>'desc'))
+  {
+    $this->db->join('dt_designs_comments','dt_designs_comments.comment_id=comments.id');
+    return $this->get( array('dt_designs_comments.designer_id'=>$designer->id,'dt_designs_comments.project_id'=>$this->project_id,'deleted'=>0), $order_by );
+  }
+
+  /**
+   * returns an array of comment objects for a design contest project in a specified order of dates
+   *
+   * @param object $project
+   * @param array $order_by descending order of dates by default
+   * @return array: stdObject
+   */
+  public function project($project, $order_by = array('comments.date'=>'desc'))
+  {
+    $this->db->join('dt_projects_comments','dt_projects_comments.comment_id=comments.id');
+    return $this->get( array('dt_projects_comments.project_id'=>$project->id,'deleted'=>0), $order_by );
+  }
+
+  /**
+   * returns an array of comment objects for a freelance candidate in a specified order of dates
+   *
+   * @param object $candidate
+   * @param array $order_by ascending order of dates by default
+   * @return array: stdObject
+   */
+  public function application($candidate, $order_by = array('comments.date'=>'asc'))
+  {
+    $this->db->join('fr_candidates_comments','comment_id=comments.id');
+    return $this->get( array('fr_candidates_comments.job_id'=>$candidate->job_id,'fr_candidates_comments.provider_id'=>$candidate->provider_id,'deleted'=>0), $order_by );
+  }
+
+  /**
+   * returns an array of comment objects for a design contest winner in a specified order of dates
+   *
+   * @param object $entry
+   * @param array $order_by descending order of dates by default
+   * @return array: stdObject
+   */
+  public function entry($entry, $order_by = array('comments.date'=>'desc'))
+  {
+    $this->db->join('dt_winners_comments','dt_winners_comments.comment_id=comments.id');
+    return $this->get( array('dt_winners_comments.entry_id'=>$entry->id,'deleted'=>0), $order_by );
+  }
+
+   /**
+   * adds a comment's data for a design contest designer into the dt_designs_comments table
+   *
+   * @param integer $designer_id
+   * @param integer $project_id
+   */
+  public function toDesigns($designer_id,$project_id)
+  {
+    $this->save();
+    $this->db->insert( 'dt_designs_comments',array('comment_id'=>$this->id,'designer_id'=>$designer_id,'project_id'=>$project_id) );
+  }
+
+  /**
+   * adds a comment's data for a freelance candidate into the fr_candidates_comments table
+   *
+   * @param object $candidate
+   */
+  public function toApplication($candidate)
+  {
+    $this->save();
+    $this->db->insert( 'fr_candidates_comments',array('comment_id'=>$this->id,'job_id'=>$candidate->job_id,'provider_id'=>$candidate->provider_id) );
+  }
+
+   /**
+   * adds a comment's data for a design contest project into the dt_projects_comments table
+   *
+   * @param object $project
+   */
+  public function toProject($project)
+  {
+    $this->save();
+    $this->db->insert( 'dt_projects_comments',array('comment_id'=>$this->id,'project_id'=>$project->id) );
+  }
+
+  /**
+   * adds a comment's data for a design contest winner into the dt_winners_comments table
+   *
+   * @param object $winner
+   */
+  public function toWinner($winner)
+  {
+    $this->save();
+    $this->db->insert( 'dt_winners_comments',array('comment_id'=>$this->id,'entry_id'=>$winner->id) );
+  }
+
+  /**
+   * adds a comment's data for a provider into the provider_comments table
+   *
+   * @param integer $source_id
+   * @param integer $site
+   */
+  public function toProvider($source_id,$site)
+  {
+    $this->save();
+    $this->db->insert('provider_comments',array('comment_id'=>$this->id,'source_id'=>$source_id,'site'=>$site));
+  }
+
+  /**
+   * adds a comment's data for a client into the client_comments table
+   *
+   * @param integer $source_id
+   * @param integer $site
+   */
+  public function toClient($source_id,$site)
+  {
+    $this->save();
+    $this->db->insert('client_comments',array('comment_id'=>$this->id,'source_id'=>$source_id,'site'=>$site));
+  }
+
+  /**
+   * adds a comment's data for a site into the site_comments table
+   *
+   * @param integer $source_id
+   * @param integer $site
+   */
+  public function toSite($source_id,$site)
+  {
+    $this->save();
+    $this->db->insert('site_comments',array('comment_id'=>$this->id,'source_id'=>$source_id,'site'=>$site));
+  }
+
+  /**
+   * returns an instance of the user model object for the comment's author
+   *
+   * @return object
+   */
+  public function author()
+  {
+    $index = '_author_'.$this->user_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $CI= & get_instance();
+      $CI->load->model('htw_user',$name,true);
+      $CI->$name->read( $this->user_id );
+      $this->_custom_vars[$index] = true;
+      $this->$index = $CI->$name;
+    }
+    return $this->$index;
+  }
+
+  /**
+   * deletes the object
+   */
+  public function delete()
+  {
+    $this->deleted = 1;
+    $this->save();
+  }
+
+  /**
+   * saves the file as a hash instead of its full path
+   *
+   * @param string $file_data
+   * @return boolean true if file saved, otherwise false
+   */
+  public function saveFile($file_data)
+  {
+    $CI = & get_instance();
+    $CI->load->library('s3');
+    $CI->load->helper('file');
+    $contents = file_get_contents($file_data['full_path']);
+    if( $CI->s3->putObject($file_data['file_name'],$contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), NULL, true) )
+    {
+      $this->file = $file_data['file_name'];
+      unlink($file_data['full_path']);
+      return true;
+    }
+    else
+    {
+      return false;
+    }
+  }
+
+  /**
+   * Queries the database to return the comment timestamp as a Unix Timestamp
+   *
+   * @params void
+   * @return string Unix Timestamp
+   */
+
+  function getUnixTime ()
+  {
+    $query = 'SELECT UNIX_TIMESTAMP(`date`) AS date FROM comments WHERE comments.id = ' . $this->id;
+    return $this->db->query($query)->row();
+  }
+
+  public function toVideo($entry)
+  {
+    $this->save();
+    $this->db->insert('vt_entries_comments',array('comment_id'=>$this->id,'entry_id'=>$entry->id));
+  }
+
+  public function videos($entry, $order_by = array('comments.date'=>'desc'))
+  {
+    $this->db->select('DATE_FORMAT(comments.date,\'%M %e, %Y\') as formatted_date',false);
+    $this->db->join('vt_entries_comments','vt_entries_comments.comment_id=comments.id');
+    return $this->get( array('vt_entries_comments.entry_id'=>$entry->id,'deleted'=>0), $order_by );
+  }
+
+}
+?>

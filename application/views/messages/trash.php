@@ -1,0 +1,18 @@
+<table class="span-24">
+  <tbody>
+    <tr>
+      <th class="span-4 last">From</th>
+      <th class="span-4 last">To</th>
+      <th class="span-12 last">Subject</th>
+      <th class="span-4 last">Date</th>
+    </tr>
+<? foreach($messages as $message): ?>     
+    <tr class="<?= ( $message->read == 0  && $message->sender_id != $user->id )? "new" : "read"  ?>">
+      <td><div class="mdd-message-sender"><?= $message->sender ?></div></td>
+      <td><div class="mdd-message-sender"><?= $message->receiver ?></div></td>
+      <td><a href="<?= HTW.'messages/view/'.$message->id ?>" title="View Thread"><?= $message->subject ?></a></td>
+      <td><?= date('M d, Y g:i A', strtotime($message->date_sent)) ?></td>
+    </tr>
+<? endforeach ?>
+  </tbody>
+</table>

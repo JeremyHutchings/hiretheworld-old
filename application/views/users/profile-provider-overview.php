@@ -1,0 +1,156 @@
+<? $this->jsData["skills"] = array() ?>
+<? // TOP SECTION ?>
+<? $this->load->view("users/profile-provider-info-view"); ?>
+<? // LEFT SECTION ?>
+
+
+
+<div class="span-7 container last">
+
+  <? if ( $user->id == $this->auth_user->id): ?>
+    <? $completeness = $this->auth_user->profileCompleteness() ?>
+    <input id="completeness" type="hidden" value="<?= $completeness ?>" />
+    
+    <? if ( round($completeness*100,0) < 100 ): ?>
+      <div id="profile-completion-note" class="span-6 container word-wrap note append-bottom">
+        <strong class="left header-lg" id="progressLabel">
+          Profile Completeness:&nbsp;<?= round($completeness*100,0) ?>%&nbsp;</strong>
+        <div class="span-6 progress"><div class="progressFill hide"></div></div>
+        <div class="span-6 small prepend-top">To ensure a higher chance of getting an interview, complete the following:</div>
+        <div id="profile-completion-checklist" class="span-6">
+          <ul>
+            <? if ( !$user->profileSectionComplete('skills') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-skill-in-profile-completeness">Add <?= 3 - count($user->skills()) ?> skills</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('employment') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-employment-in-profile-completeness">Add <?= 2 - count($user->employments()) ?> Employment histories</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('education') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-education-in-profile-completeness">Add 1 Education history</a></li>
+            <? endif; ?>
+          </ul>
+        </div>
+      </div>
+    <? endif ?>
+  <? endif ?>
+  
+  <? if ($this->auth_user->numberOfJobs('open') > 0  and $user->id != $this->auth_user->id): ?>
+    <?
+      // manually create the dropdown list here because we want to exclude users who have withdrawn
+      $filteredJobs = array();
+      foreach ($openJobs as $k => $v)
+      {
+        if ( !isset($openRestrictedJobs[$k]) )
+        {
+          $filteredJobs[$k] = $v;
+        }
+        elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
+        {
+          $filteredJobs[$k] = $v;
+        }
+      }
+    ?>
+    <? if (count($filteredJobs) > 1): ?> 
+      <div class="invited-message-box hide">
+        <a id="invited-x-text" class="invited-x" href="#">X</a>
+      </div>
+      <div id="invite-box" class="invite-box-class span-6 last note append-bottom">
+        <div class="invite-button span-6 last">
+          <a href="#" class="invitation action large" title="Invite Freelancer">Invite to Apply</a>
+          Invite <?= $user->displayName() ?> to apply to your active job posting(s)
+        </div>
+        <div class="span-6 last invitation-details hide">
+          <div class="span-6 last header-xlg">
+            Invite freelancer to work
+          </div>
+          <div class="span-6 last invite-box">
+            <div class="span-6 last prepend-top">
+              <div class="span-6 header-sm">
+                <?= form_label('Job Opening:') ?>
+              </div>
+              <div class="span-6 last">
+                <form>
+                  <?= form_dropdown('job_id',$filteredJobs,'','class="required job_id span-6"') ?>
+                  <?= form_hidden('candidate_id',$user->id) ?>
+                </form>
+              </div>
+            </div>
+            <div class="span-6 last prepend-top">
+              <div class="span-6">
+                <div class="header-sm">
+                  <?= form_label('Message (Optional)','invite_msg') ?>
+                </div>
+                <div class="charRemaining">
+                  (<span class="count">500</span> characters remaining)
+                </div>
+              </div>
+              <div class="span-6 last">
+                <form class="invMsgForm">
+                  <?= form_textarea( 'invite_msg', '', 'class="invTxt" maxlength="500" style="resize: none"' ) ?>
+                </form>
+              </div>
+            </div>
+            <div class="span-7 last prepend-top">
+              <div class="span-3">
+                <a href="#" class="action send-invitation append-bottom">Invite</a>
+              </div>
+              <div class="span-3 last">
+                <a href="#" class="action cancel-invitation">Cancel</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <? endif ?>
+  <? endif ?>
+  <div id="profileLeft" class="span-7 container last">
+    <? $this->feedback = $user->feedbackFull('provider'); ?>
+    <? $this->load->view("users/profile-provider-ratings"); ?>
+    <? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObject->all($user)) > 0 ) ): ?>
+    <div id="featuredPortfolioItem" class="span-7 append-bottom">
+      <div class="span-7 header-lg last"><strong>Featured Portfolio Item</strong></div>
+      <div class="span-7 last">
+        <? $image = $portfolioObject->featured($user); ?>
+        <? if(!$image): ?>
+        <div class="portfolioPlaceholder"></div>
+        <? else: ?>
+        <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
+        <? endif ?>
+      </div>
+      <div class="span-7 last">
+        <a href="<?= HTW.'freelancer-profile/'.$user->user_name.'/portfolio' ?>"><b>View entire Portfolio</b></a>
+      </div>
+    </div>
+    <? endif ?>
+  <? // ACTIVITY SUMMARY ?>
+    <div id="activitySummary" class="span-7 append-bottom prepend-top">
+      <div class="span-4 last">Member Since</div>
+      <div class="span-3 last">&nbsp;<?= dateShort($user->registration_date) ?></div>    
+      <div class="span-4 last">Last Worked</div>
+      <div class="span-3 last">&nbsp;<?= dateShort($user->last_active) ?></div>    
+      <div class="span-4 last">Contest Participated In</div>
+      <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysParticipated() ?></div>    
+      <div class="span-4 last">Contests Won</div>
+      <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysWon() ?></div>    
+      <div class="span-4 last">Completed Assignments</div>
+      <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('completed') ?></div>    
+      <div class="span-4 last">Active Assignments</div>
+      <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('in progress') ?></div>    
+      <div class="span-4 last">Total Earned</div>
+      <div class="span-3 last">&nbsp;<?= money($user->totalEarned()) ?></div>    
+      <div class="span-4 last">Hours Paid</div>
+      <div class="span-3 last">&nbsp;<?= format_number($fr_user->hours(),2) ?></div>    
+    </div>
+  </div>
+</div>
+<? // RIGHT SECTION ?>
+<div id="profileRight" class="span-17 last">
+<? // FREELANCERS ONLY ?>
+  <div id="categoriesEdit" class="hide portalBlock span-17"></div>
+  <? $this->load->view("users/profile-provider-categories-view"); ?>
+  <? $this->load->view("users/profile-provider-skills"); ?>
+  <? $this->load->view("users/profile-provider-employment"); ?>
+  <? $this->load->view("users/profile-provider-education"); ?>
+<? //endif ?>
+<? // END - FREELANCERS ONLY ?>
+</div>

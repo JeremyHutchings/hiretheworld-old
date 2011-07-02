@@ -1,0 +1,119 @@
+<div id="header-yellow">
+  <div class="container">
+    <? if( $projectTypeObject->exists() ): ?>
+      <h1><?= ucfirst($status) ?> Design Contests &raquo; <?= $projectTypeObject->category()->name ?> &raquo; <?= $projectTypeObject->name ?></h1>
+    <? else : ?>
+      <h1><?= ucfirst($status) ?> Design Contests</h1>
+    <? endif ?>
+    <div class="span-24 text-right last append-bottom">
+      <? if( $status == 'open' ): ?>
+        <? if( $projectTypeObject->exists() ): ?>
+          <div class="span-24 last space-bottom">
+            <a href="<?= str_replace('open','list',current_url()) ?>" class="font-white">Show Open and Closed "<?= $projectTypeObject->name ?>" Design Contests</a>
+          </div>
+        <? endif ?>
+        <div class="span-24 last">
+          <a href="<?= HTW.'designtourney/projects' ?>" class="font-white">Show All Open and Closed Design Contests</a>
+        </div>
+      <? else: ?>
+        <? if( $projectTypeObject->exists() ): ?>
+          <div class="span-24 space-bottom last">
+            <a href="<?= str_replace('list','open',current_url()) ?>" class="font-white">Show Open "<?= $projectTypeObject->name ?>" Design Contests Only</a>
+          </div>
+        <? endif ?>
+        <div class="span-24 last">
+          <a href="<?= HTW.'designtourney/projects/open' ?>" class="font-white">Show All Open Design Contests</a>
+        </div>
+      <? endif ?>
+    </div>
+    <div class="span-24 last append-bottom">
+      <a href="#" id="filter_link" class="font-white">Filter by Contest Type</a>
+    </div>
+    <div class="span-24 last hidden filter">
+      <? foreach($categories as $category): ?>
+        <?
+          $category = $categoryObject->load($category);
+          $projectTypes = $category->projectTypes();
+        ?>
+        <div class="span-6 project-category append-bottom">
+          <h5 class="font-white"><?= $category->name ?></h5>
+          <? foreach($projectTypes as $projectType): ?>
+            <? $projectType = $projectTypeObject->load($projectType); ?>
+            <div class="span-5 space-bottom">
+              <? if( $status == 'open' ): ?>
+                <a href="<?= HTW.'designtourney/projects/open/'.strtolower($category->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->name.' design' ?>" class="font-white"><?=$projectType->name ?></a>
+              <? else: ?>
+                <a href="<?= HTW.'designtourney/projects/list/'.strtolower($category->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->name.' design' ?>" class="font-white"><?=$projectType->name ?></a>
+              <? endif ?>
+            </div>
+            <div class="span-1 last font-white"><?= $projectType->numberOfProjects($status) ?></div>
+          <? endforeach ?>
+        </div>
+      <? endforeach ?>
+    </div>
+    <div id="sub-tabs" class="span-24 last">
+      <ul>
+        <li class="current"><a href="#">Design Contests</a></li>
+        <li><a href="<?= HTW . "idea-contests/projects"?>">Idea Contests</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+<div id="content">
+  <div class="container">
+    <? if( $projectObject->numberOfPaidProjects($project_type_id,$status,$category_type) > 0 ): ?>
+      <div class="span-24 last append-bottom">
+        <div class="pagination right prepend-top"><?= $this->pagination->create_links() ?></div>
+      </div>
+    <? endif ?>
+    <div class="span-24 last append-bottom prepend-top">
+      <table class="span-24 last">
+        <tr>
+          <th class="span-14 first">Project</th>
+          <th class="span-3">Type</th>
+          <th class="span-3">Ends In</th>
+          <th class="span-2">Prizes</th>
+          <th class="span-2 last">Entries</th>
+        </tr>
+        <? foreach($projects as $project): $project = $projectObject->load($project) ?>
+          <tr>
+            <td class="span-9">
+                <strong><a href="<?= contestPath( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ?>" class="font-dark"><?= $project->name ?></a></strong>
+                <br />
+                <?= $project->public_description ?>
+              <?
+                if( $date = diff($project->end_date()) )
+                {
+                  if($date->days > 0 and $date->hours > 0)
+                    $remaining_time = $date->days.' days '.$date->hours.' hours';
+                  elseif($date->days > 0)
+                    $remaining_time = $date->days.' days';
+                  elseif($date->hours > 0)
+                    $remaining_time = $date->hours.' hours';
+                  elseif($date->minutes > 0)
+                    $remaining_time = $date->minutes.' minutes';
+                  else
+                 	$remaining_time = $project->status();
+                }
+              ?>
+            </td>
+            <td class="span-3">
+              <?= $project->projectType()->name ?>
+              <? if( $project->projectType()->name == 'Small Website' or $project->projectType()->name == 'Large Website' ): ?>
+                <br />( <?= $project->number_of_pages ?> pages )
+              <? endif ?>
+            </td>
+            <td class="span-3"><?= $remaining_time ?></td>
+            <td class="span-2">$<?= number_format($project->combinedPrizeAmounts(),2) ?></td>
+            <td class="span-2 last"><?= $project->numberOfEntries() ?></td>
+          </tr>
+        <? endforeach ?>
+      </table>
+    </div>
+    <? if( $projectObject->numberOfPaidProjects($project_type_id,$status, $category_type) > 0 ): ?>
+      <div class="span-24 last">
+        <div class="pagination right"><?= $this->pagination->create_links() ?></div>
+      </div>
+    <? endif ?>
+  </div>
+</div>

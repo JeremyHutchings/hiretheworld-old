@@ -1,0 +1,83 @@
+<div id="add-ons">
+  <div id="content">
+    <div class="container">
+      <div class="span-24 prepend-top append-bottom">
+        <form id="addons-form" method="post" action="<?= 'designtourney/projects/payment/'.$project->id.'/true' ?>">
+          <div class="span-12">
+            <div class="span-12">
+              <h3>Add features</h3>
+            </div>
+            <div class="span-12">
+              Add any of these features to ensure a great contest with maximized results!
+            </div>
+            <div class="span-12 prepend-top">
+              <? foreach( $project->features('existing') as $feature ): ?>
+                <? if( !$project->is($feature) ): ?>
+                  <div class="span-12">
+                    <div class="span-1">
+                      <?= form_checkbox('features['.$feature['id'].']',$feature['id'],false) ?>
+                    </div>
+                    <div class="span-11 last">
+                      <?= form_label($feature['name'].' ( free )') ?>
+                    </div>
+                  </div>
+                <? endif ?>
+              <? endforeach ?>
+              <? foreach( $project->features('not-existing') as $feature ): ?>
+                <? if( !$project->is($feature) ): ?>
+                  <div class="span-12">
+                    <div class="span-1">
+                      <?= form_checkbox('features['.$feature['id'].']',$feature['id'],false ) ?>
+                    </div>
+                    <div class="span-11 last">
+                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )') ?>: <?= $feature['description'] ?>
+                    </div>
+                  </div>
+                <? endif ?>
+              <? endforeach ?>
+              <? if( !$project->extended ): ?>
+                <div class="span-12 append-bottom">
+                  <div class="span-1">
+                    <?= form_checkbox('extend',1,false) ?>
+                  </div>
+                  <div class="span-11 last">
+                    <?= form_label('Extend your contest'.' ( '.money(project::$_EXTENSION_FEE,true).' )') ?> : Extend your contest for <?= project::$_EXTENSION_LENGTH ?> days if you need more time to pick a winner or you want to see more entries come in.
+                  </div>
+                </div>
+              <? endif ?>
+            </div>
+          </div>
+          <div class="span-11 prepend-1 last">
+            <div class="span-11 last">
+              <h3>Add prizes</h3>
+            </div>
+            <div class="span-11 append-bottom last">
+              Add or increase your prizes to get higher quality and quantity of entries.
+            </div>
+            <? foreach( $project->prizes() as $prize ): ?>
+              <div class="span-11 append-bottom last prize">
+                <div class="span-2">
+                  <?= form_label('Prize '.$prize->prize_rank) ?>
+                </div>
+                <div class="span-3">
+                  <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required span-3 number" min="'.$prize->amount.'"') ?>
+                </div>
+                <div class="span-6 last hidden">
+                  <a href="#" class="remove-prize">remove</a>
+                </div>
+              </div>
+            <? endforeach ?>
+            <div class="span-11 last">
+              <a href="#" id="add-prizes">( + ) Add prize</a>
+            </div>
+          </div>
+          <div class="span-24 prepend-top append-bottom align-right">
+            <?= form_hidden('feature_selected','') ?>
+            <a href="#" class="action large" id="continue">Continue</a>
+          </div>
+          <?= form_hidden('previous_prize',$project->combinedPrizeAmounts()) ?>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

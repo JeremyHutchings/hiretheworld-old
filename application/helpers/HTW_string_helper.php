@@ -1,0 +1,104 @@
+<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+  
+  function commaDelimit($array,$property=NULL)
+  {
+    $comma = '';
+    $return = '';
+    if( isset($property) )
+    {
+      foreach( $array as $element)
+      {
+        $return .=$comma.trim($element->$property);
+        $comma = ', ';
+      }
+    }
+    else
+    {
+      foreach( $array as $element )
+      {
+        $return .=$comma.trim($element);
+        $comma = ', ';
+      } 
+    }
+    return $return;
+  }
+
+  function for_url($var)
+  {
+    return url_title(strtolower($var)); 
+  }
+
+  function excerpt($var,$length=200)
+  {
+    return strip_tags( nl2br( substr($var,0,$length) ) ); 
+  }
+
+  function to_ul($text)
+  {
+    $output = '';
+    $chars = array("\r\n", "\n", "\r");
+    if( isset($text) and trim($text) != '' )
+    {
+      $output = '<ul><li>';
+      $output .= str_replace($chars,'</li><li>',$text);
+      $output .='</li></ul>';
+      $output = str_replace('<li></li>','',$output);
+    }
+    return $output;
+  }
+  
+  // Function converts a date/time difference object into string
+  function diffToString($diffObject)
+  {
+    if (is_object($diffObject))
+    {
+      if( $diffObject->days > 0 )
+        $ret = $diffObject->days.' days ago';
+      elseif( $diffObject->hours > 0 )
+        $ret = $diffObject->hours.' hours ago';
+      elseif( $diffObject->minutes > 0)
+        $ret = $diffObject->minutes.' minutes ago';
+      else
+        $ret = 'seconds ago';
+      
+      return $ret;
+    }
+    else return '';
+  }
+
+  function isNull($var,$check_for_blank = false)
+  {
+    if( is_string($var) )
+      $var = html_entity_decode($var);
+    if( $check_for_blank )
+      return is_null($var) or $var == '(NULL)' or $var == '';
+    else
+      return is_null($var) or $var == '(NULL)'; 
+  }
+
+  function financial_description( $financial, $user )
+  {
+    if( $user->getsDebitedFor( $financial ) )
+    {
+      if( $financial->is( 'assignment' ) or $financial->is('freelance final payment') )
+        return 'Credit transfer to '.$financial->source()->provider()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->provider_title.'</a>';
+      elseif( $financial->is('design contest fee') or $financial->is('idea contest fee') )
+        return 'Creative Contest fee for <a href="' . contestPath( $financial->source() ) . 'project/'.url_title($financial->source()->name).'/brief/'.$financial->source()->id.'/' .'" title="view design contest">'. $financial->source()->name .'</a>';
+      elseif( $financial->is('withdrawal') )
+        return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
+      elseif( $financial->is('payment method') )
+        return 'Credit card payment';
+    }
+    else
+    {
+      if( $financial->is( 'assignment' ) )
+        return 'Credit transfer from '.$financial->source()->job()->owner()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->provider_title.'</a>';
+      elseif( $financial->is('design contest') or $financial->is('idea contest'))
+        return 'Credit transfer from '. $financial->source()->project()->owner()->displayName() .' for <a href="' . contestPath( $financial->source()->project() ) . 'project/'.url_title($financial->source()->project()->name).'/entries/'.$financial->source()->project()->id.'/' .'" title="go to project">'. $financial->source()->project()->name .'</a>';
+      elseif( $financial->is('withdrawal') )
+        return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
+      elseif( $financial->is('payment method') )
+        return 'Credit card payment';
+    }
+  }
+?>

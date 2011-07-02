@@ -1,0 +1,96 @@
+<div class="span-22 prepend-1 append-1 prepend-top append-bottom last">
+  <div class="span-22 last append-bottom">
+    <strong>Before you submit your design make sure to:</strong>
+    <ul>
+      <li>Read the <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/brief/'.$project->id ?>">design brief</a></li>
+      <li>Review the project discussion</li>
+      <li>Read the feedback on your previous entries</li>
+    </ul>
+  </div>
+  <div class="span-22 last">
+    <form id="entry-form" action="<?= HTW.'designtourney/entries/process' ?>" method="post" enctype="multipart/form-data">
+      <div class="span-22 last append-bottom">
+        <div class="span-9">
+          <?= form_label('Upload your entry ( Maximum 4MB and 1:1 pixel ratio)') ?>
+        </div>
+        <div class="span-13 last">
+          <?= form_upload('upload','','class="required"') ?>
+        </div>
+      </div>
+      <div class="span-22 last append-bottom">
+        <div class="span-9">
+          <?= form_label('Description<br />( <span class="char-count">500</span> characters remaining )', 'description') ?>
+        </div>
+        <div class="span-13 last">
+          <?= form_textarea('description','','class="char-count help" maxlength="500"') ?>
+        </div>
+      </div>
+      <div class="span-22 last append-bottom">
+        <strong>Any stock images or clipart must be declared to the project leader</strong>
+      </div>
+      <div class="span-22 last">
+        <div class="span-1">
+    		  <?= form_radio('originality','original',false,'class="required"') ?>
+        </div>
+        <div class="span-21 last">
+   			  <?= form_label('My Entry is 100% original','originality') ?>
+        </div>
+      </div>
+      <div class="span-22 last append-bottom">
+        <div class="span-1">
+    		  <?= form_radio('originality','clip-stock',false,'class="required"') ?>
+        </div>
+        <div class="span-21 last">
+   			  <?= form_label('Entry contains images that are not my own','originality') ?>
+        </div>
+      </div>
+      <div class="span-22 last hidden append-bottom" id="clipart">
+        <div class="span-22 last">
+          <a href="#" id="add_more">Add another URL</a>
+        </div>
+      </div>
+      <div class="span-22 last">
+        <div class="span-1">
+          <?= form_checkbox('user_agreement',1,false,'class="required"') ?>
+        </div>
+        <div class="span-21 last">
+          <?= form_label('I agree with the terms of the Hiretheworld.com user agreement') ?>
+        </div>
+        <div class="span-21 prepend-1 append-bottom last">
+          <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a>
+        </div>
+      </div> 
+      <?= form_hidden('disclaimer') ?>
+      <?= form_hidden('project_id',$project->id) ?>
+      <?= form_hidden('designer_id',$this->auth_user->id) ?>
+      <? if( $project->is('see') ): ?>
+        <?= form_hidden('private','1') ?>
+      <? else: ?>
+        <?= form_hidden('private','0') ?>
+      <? endif ?>
+    </form>
+  </div>
+  <div class="span-3 append-19 last">
+    <a href="#" class="action large" id="submit-entry">Submit</a>
+  </div>
+  <div class="span-22 last hidden source">
+    <div class="span-3">
+      <?= form_label('Source URL','url[]') ?>
+    </div>
+    <div class="span-7 text-left">
+      <?= form_input('url[]','','class="required"') ?>
+    </div>
+    <div class="span-1 text-left">
+      <?= form_checkbox('must_purchase[]',0) ?>
+    </div>
+    <div class="span-4">
+      <?= form_label('Must Purchase','must_purchase[]') ?>
+    </div>
+    <div class="span-5 text-left">
+      $<?= form_input('price[]') ?>
+    </div> 
+    <div class="span-2 last">
+      <a href="#" class="remove">remove</a>
+    </div>
+  </div>
+</div>
