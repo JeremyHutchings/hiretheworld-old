@@ -1,6 +1,6 @@
 <?
 
-class Projects extends Controller {
+class Projects extends CI_Controller {
 
   function __construct()
   {

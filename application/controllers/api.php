@@ -1,6 +1,6 @@
 <?php
 
-class Api extends Controller
+class Api extends CI_Controller
 {
 
 	function __construct()

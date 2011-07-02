@@ -1,5 +1,5 @@
 <?
-class Nightly extends Controller {
+class Nightly extends CI_Controller {
 
 	function __construct()
 	{

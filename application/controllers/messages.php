@@ -1,5 +1,5 @@
 <?
-class Messages extends Controller {
+class Messages extends CI_Controller {
 
 	function __construct()
 	{

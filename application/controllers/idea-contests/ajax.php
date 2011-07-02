@@ -1,5 +1,5 @@
 <?
-class Ajax extends Controller {
+class Ajax extends CI_Controller {
 
 	function Ajax()
 	{

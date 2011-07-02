@@ -1,6 +1,6 @@
 <?
 if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-class Entries extends Controller {
+class Entries extends CI_Controller {
 
 	function __construct()
 	{

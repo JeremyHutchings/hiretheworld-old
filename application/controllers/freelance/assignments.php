@@ -1,5 +1,5 @@
 <?
-class Assignments extends Controller {
+class Assignments extends CI_Controller {
 
   function __construct()
   {

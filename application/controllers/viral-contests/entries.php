@@ -1,6 +1,6 @@
 <?
 
-class Entries extends Controller {
+class Entries extends CI_Controller {
 
 	function __construct()
 	{

@@ -1,6 +1,6 @@
 <?
 
-class Redirect extends Controller {
+class Redirect extends CI_Controller {
 
 	function __construct()
 	{

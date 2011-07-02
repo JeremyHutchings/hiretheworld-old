@@ -1,6 +1,6 @@
 <?
 
-class Comments extends Controller {
+class Comments extends CI_Controller {
 
 	function __construct()
 	{

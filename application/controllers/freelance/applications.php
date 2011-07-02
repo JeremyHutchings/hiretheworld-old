@@ -1,5 +1,5 @@
 <?
-class Applications extends Controller {
+class Applications extends CI_Controller {
 
   function __construct()
   {

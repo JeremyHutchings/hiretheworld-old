@@ -1,5 +1,5 @@
 <?
-class Scripts extends Controller {
+class Scripts extends CI_Controller {
 
 	function __construct()
 	{

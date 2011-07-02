@@ -1,5 +1,5 @@
 <?
-class Validate extends Controller {
+class Validate extends CI_Controller {
 
 	function __construct()
 	{

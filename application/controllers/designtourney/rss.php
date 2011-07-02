@@ -1,6 +1,6 @@
 <?
 
-class Rss extends Controller {
+class Rss extends CI_Controller {
 
 	function Rss()
 	{

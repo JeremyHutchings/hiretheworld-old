@@ -1,6 +1,6 @@
 <?
 
-class Contests extends Controller {
+class Contests extends CI_Controller {
 
 	function __construct()
 	{

@@ -1,5 +1,5 @@
 <?
-class Admin extends Controller {
+class Admin extends CI_Controller {
 	function __construct()
 	{
 		parent::__construct();	

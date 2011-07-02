@@ -1,5 +1,5 @@
 <?
-class Jobs extends Controller {
+class Jobs extends CI_Controller {
 
   function __construct()
   {
