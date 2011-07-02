@@ -265,7 +265,7 @@ class Projects extends Controller
     $data['project'] = $this->project;
     $data['designer'] = $this->auth_user;
     $html = $this->load->view('projects/nda-pdf', $data, true);
-    $this->load->plugin('pdf');
+    $this->load->helper('pdf');
     pdf_create($html, 'nda-'.$this->project->id,true);
   }
 

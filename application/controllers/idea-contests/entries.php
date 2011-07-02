@@ -233,7 +233,7 @@ class Entries extends Controller {
       $data['file'] = get_link($this->config->item('container_bucket'),$this->project->thumbsBucket().'/'.$this->entry->name());
 
       $html = $this->load->view('contracts/transfer-of-rights', $data, true);
-      $this->load->plugin('pdf');
+      $this->load->helper('pdf');
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
 
       $this->load->model('notification','notification',true);
@@ -321,7 +321,7 @@ class Entries extends Controller {
     $data['entries'] = $this->project->pdfEntries($five,$four,$three,$two,$one,$unrated);
     $data['object'] = $this->entry;
     $html = $this->load->view('entries/pdf-data', $data, true);
-    $this->load->plugin('pdf');
+    $this->load->helper('pdf');
     pdf_create($html, 'entries-'.$this->project->id,true);
   }
 

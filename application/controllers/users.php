@@ -1309,7 +1309,7 @@ class Users extends Controller {
     $this->payment->read($id);
     if( $this->auth_user->owns($this->payment) )
     {
-      $this->load->plugin('pdf');
+      $this->load->helper('pdf');
       $data['financial'] = $this->payment;
       if( $this->payment->is( payment::$_TYPES['design contest fee']) or $this->payment->is( 'idea contest fee' ) )
       {
@@ -1345,7 +1345,7 @@ class Users extends Controller {
       }
       elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )
         $html = $this->load->view('users/freelance-invoice', $data, true);
-      $this->load->plugin('pdf');
+      $this->load->helper('pdf');
       pdf_create($html,'invoice-'.$this->payment->id,true);
     }
     else
