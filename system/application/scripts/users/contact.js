@@ -147,27 +147,26 @@ $(function()
     })  
   });
   
-  $(function (){
+  if( $('#objective_edit_box').length > 0 )
+  {
     var length_remaining = ($('#objective_edit_box').attr('maxlength') - $('#objective_edit_box').val().length);
     $('#objective_caption').text("You have "+length_remaining+" characters remaining.");
     if( length_remaining < 10 )
       $('#objective_caption').addClass('char-count-error');
     else if( length_remaining > 10 )
       $('#objective_caption').removeClass('char-count-error');
-  });
-  
-  
-  $('#objective_edit_box').keyup(function(ev)
-  {
-    var current_length = $('#objective_edit_box').val().length;
-    var max_length = $('#objective_edit_box').attr('maxlength');
-    var length_remaining = max_length - current_length;
-    $('#objective_caption').text("You have "+(max_length - current_length)+" characters remaining.");
-    if( length_remaining < 10 )
-      $('#objective_caption').addClass('char-count-error');
-    else if( length_remaining > 10 )
-      $('#objective_caption').removeClass('char-count-error');
-  });
+    $('#objective_edit_box').keyup(function(ev)
+    {
+      var current_length = $('#objective_edit_box').val().length;
+      var max_length = $('#objective_edit_box').attr('maxlength');
+      var length_remaining = max_length - current_length;
+      $('#objective_caption').text("You have "+(max_length - current_length)+" characters remaining.");
+      if( length_remaining < 10 )
+        $('#objective_caption').addClass('char-count-error');
+      else if( length_remaining > 10 )
+        $('#objective_caption').removeClass('char-count-error');
+    });
+  }
   
   var ct;
   $('div#interests-form').validate();
