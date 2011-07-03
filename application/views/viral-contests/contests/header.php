@@ -36,36 +36,36 @@
 				Share this contest:
 				<? if ( !$this->auth_user->loggedIn() ): $class='hidden' ?>
 					<span class="facebook nl" title="Share on Facebook">
-						<img src="<?= '/application/images/social-facebook.png' ?>" />
+						<img src="<?= site_url('application/images/social-facebook.png') ?>" />
 					</span>
 					<span class="twitter nl" title="Share on Twitter">
-						<img src="<?= '/application/images/social-twitter.png' ?>" />
+						<img src="<?= site_url('application/images/social-twitter.png') ?>" />
 					</span>
 					<span class="linkedin nl" title="Share on LinkedIn">
-						<img src="<?= '/application/images/social-linkedin.png' ?>" />
+						<img src="<?= site_url('application/images/social-linkedin.png') ?>" />
 					</span>
 					<span class="email nl" title="Share via Email">
-						<img src="<?= '/application/images/social-email.png' ?>" />
+						<img src="<?= site_url('application/images/social-email.png') ?>" />
 					</span>
 					<span class="sharethis nl" title="Share ...">
-						<img src="<?= '/application/images/social-share.png' ?>" />
+						<img src="<?= site_url('application/images/social-share.png') ?>" />
 					</span>
 				<? else: $class='' ?>
 				<? endif ?>
 				<span class="st_facebook_custom <?= $class ?>" title="Share on Facebook">
-					<img src="<?= '/application/images/social-facebook.png' ?>" />
+					<img src="<?= site_url('application/images/social-facebook.png') ?>" />
 				</span>
 				<span class="st_twitter_custom <?= $class ?>" title="Share on Twitter">
-					<img src="<?= '/application/images/social-twitter.png' ?>" />
+					<img src="<?= site_url('application/images/social-twitter.png') ?>" />
 				</span>
 				<span class="st_linkedin_custom <?= $class ?>" title="Share on LinkedIn">
-					<img src="<?= '/application/images/social-linkedin.png' ?>" />
+					<img src="<?= site_url('application/images/social-linkedin.png') ?>" />
 				</span>
 				<span class="st_email_custom <?= $class ?>" title="Share on Email">
-					<img src="<?= '/application/images/social-email.png' ?>" />
+					<img src="<?= site_url('application/images/social-email.png') ?>" />
 				</span>
 				<span class="st_sharethis_custom <?= $class ?>" title="Share ...">
-					<img src="<?= '/application/images/social-share.png' ?>" />
+					<img src="<?= site_url('application/images/social-share.png') ?>" />
 				</span>
 			</div>
 		</div>

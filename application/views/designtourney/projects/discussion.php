@@ -40,7 +40,7 @@
 
 	  <? if( $this->auth_user->loggedIn() ): ?>
 		<div class="span-24 last">
-		  <form id="formcomment-form" action="<?= 'designtourney/project/add/comment' ?>" method="post">
+		  <form id="formcomment-form" action="<?= site_url('designtourney/project/add/comment') ?>" method="post">
 			  <?= form_textarea('body') ?>
 			  <?= form_hidden('project_id',$project->id) ?>
 			  <?= form_hidden('user_id',$this->auth_user->id) ?>	

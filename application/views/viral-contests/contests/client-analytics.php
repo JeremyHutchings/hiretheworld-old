@@ -100,7 +100,7 @@
       </div>
       <div class="span-8">
         <span class="analytics-category">
-          <img src="<?= '/application/images/viral-analytics-icons-countries.png' ?>" />
+          <img src="<?= site_url('application/images/viral-analytics-icons-countries.png') ?>" />
           Top Countries
         </span>
         <div class="portalBlock">
@@ -121,7 +121,7 @@
       </div>
       <div class="span-8">
         <span class="analytics-category">
-          <img src="<?= '/application/images/viral-analytics-icons-votes.png' ?>" />
+          <img src="<?= site_url('application/images/viral-analytics-icons-votes.png') ?>" />
           Top Client Rating
         </span>
         <div class="portalBlock">
@@ -185,7 +185,7 @@
       </div>
       <div class="span-8">
         <span class="analytics-category">
-          <img src="<?= '/application/images/viral-analytics-icons-views.png' ?>" />
+          <img src="<?= site_url('application/images/viral-analytics-icons-views.png') ?>" />
           Top Views
         </span>
         <div class="portalBlock">
@@ -216,7 +216,7 @@
       </div>
       <div class="span-8">
         <span class="analytics-category">
-          <img src="<?= '/application/images/viral-analytics-icons-shares.png' ?>" />
+          <img src="<?= site_url('application/images/viral-analytics-icons-shares.png') ?>" />
           Top Social Points
         </span>
         <div class="portalBlock">
@@ -247,7 +247,7 @@
       </div>
       <div class="span-8 last">
         <span class="analytics-category">
-          <img src="<?= '/application/images/viral-analytics-icons-votes.png' ?>" />
+          <img src="<?= site_url('application/images/viral-analytics-icons-votes.png') ?>" />
           Top Feedback Points 
         </span>
         <div class="portalBlock">

@@ -2,7 +2,7 @@
   <div id="content">
     <div class="container">
       <div class="span-24 prepend-top append-bottom">
-        <form id="addons-form" method="post" action="<?= 'designtourney/projects/payment/'.$project->id.'/true' ?>">
+        <form id="addons-form" method="post" action="<?= site_url('designtourney/projects/payment/'.$project->id.'/true') ?>">
           <div class="span-12">
             <div class="span-12">
               <h3>Add features</h3>
