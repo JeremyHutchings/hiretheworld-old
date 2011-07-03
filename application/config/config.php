@@ -14,7 +14,10 @@
 | path to your installation.
 |
 */
-$config['base_url']	= '';
+if( ENVIRONMENT == 'producntion')
+  $config['base_url']	= 'https://'.$_SERVER['HTTP_HOST'].'/';
+else
+  $config['base_url'] = 'http://'.$_SERVER['HTTP_HOST'].'/';
 
 /*
 |--------------------------------------------------------------------------
@@ -26,7 +29,7 @@ $config['base_url']	= '';
 | variable so that it is blank.
 |
 */
-$config['index_page'] = 'index.php';
+$config['index_page'] = '';
 
 /*
 |--------------------------------------------------------------------------
@@ -44,7 +47,7 @@ $config['index_page'] = 'index.php';
 | 'ORIG_PATH_INFO'	Uses the ORIG_PATH_INFO
 |
 */
-$config['uri_protocol']	= 'AUTO';
+$config['uri_protocol']	= 'PATH_INFO';
 
 /*
 |--------------------------------------------------------------------------
@@ -57,7 +60,7 @@ $config['uri_protocol']	= 'AUTO';
 | http://codeigniter.com/user_guide/general/urls.html
 */
 
-$config['url_suffix'] = '';
+$config['url_suffix'] = '/';
 
 /*
 |--------------------------------------------------------------------------
@@ -91,7 +94,7 @@ $config['charset'] = 'UTF-8';
 | setting this variable to TRUE (boolean).  See the user guide for details.
 |
 */
-$config['enable_hooks'] = FALSE;
+$config['enable_hooks'] = TRUE;
 
 
 /*
@@ -106,7 +109,7 @@ $config['enable_hooks'] = FALSE;
 | http://codeigniter.com/user_guide/general/creating_libraries.html
 |
 */
-$config['subclass_prefix'] = 'MY_';
+$config['subclass_prefix'] = 'HTW_';
 
 
 /*
@@ -126,7 +129,7 @@ $config['subclass_prefix'] = 'MY_';
 | DO NOT CHANGE THIS UNLESS YOU FULLY UNDERSTAND THE REPERCUSSIONS!!
 |
 */
-$config['permitted_uri_chars'] = 'a-z 0-9~%.:_\-';
+$config['permitted_uri_chars'] = 'a-z? 0-9~%.:_\-';
 
 
 /*
@@ -155,10 +158,10 @@ $config['permitted_uri_chars'] = 'a-z 0-9~%.:_\-';
 |
 */
 $config['allow_get_array']		= TRUE;
-$config['enable_query_strings'] = FALSE;
-$config['controller_trigger']	= 'c';
-$config['function_trigger']		= 'm';
-$config['directory_trigger']	= 'd'; // experimental not currently in use
+$config['enable_query_strings'] = TRUE;
+$config['controller_trigger'] 	= 'hrHlkXFkqCUcHU5YeWruqfncieEMWK';
+$config['function_trigger'] 	= 'SGSbSa5dxPeDJJJGefldfAnENheQ1N';
+$config['directory_trigger'] 	= 'a2uuKBRsTRDoajqOP36NowfihuT2Zb'; 
 
 /*
 |--------------------------------------------------------------------------
@@ -224,7 +227,7 @@ $config['cache_path'] = '';
 | MUST set an encryption key.  See the user guide for info.
 |
 */
-$config['encryption_key'] = '';
+$config['encryption_key'] = 'getshitdone';
 
 /*
 |--------------------------------------------------------------------------
@@ -245,11 +248,11 @@ $config['encryption_key'] = '';
 |
 */
 $config['sess_cookie_name']		= 'ci_session';
-$config['sess_expiration']		= 7200;
+$config['sess_expiration']		= 86400;
 $config['sess_expire_on_close']	= FALSE;
-$config['sess_encrypt_cookie']	= FALSE;
-$config['sess_use_database']	= FALSE;
-$config['sess_table_name']		= 'ci_sessions';
+$config['sess_encrypt_cookie']	= TRUE;
+$config['sess_use_database']	= TRUE;
+$config['sess_table_name']		= 'sessions';
 $config['sess_match_ip']		= FALSE;
 $config['sess_match_useragent']	= TRUE;
 $config['sess_time_to_update']	= 300;
@@ -279,7 +282,7 @@ $config['cookie_secure']	= FALSE;
 | COOKIE data is encountered
 |
 */
-$config['global_xss_filtering'] = FALSE;
+$config['global_xss_filtering'] = TRUE;
 
 /*
 |--------------------------------------------------------------------------
@@ -293,9 +296,9 @@ $config['global_xss_filtering'] = FALSE;
 | 'csrf_cookie_name' = The cookie name
 | 'csrf_expire' = The number in seconds the token should expire.
 */
-$config['csrf_protection'] = FALSE;
-$config['csrf_token_name'] = 'csrf_test_name';
-$config['csrf_cookie_name'] = 'csrf_cookie_name';
+$config['csrf_protection'] = TRUE;
+$config['csrf_token_name'] = 'htw_csrf_token';
+$config['csrf_cookie_name'] = 'htw_csrf_cookie';
 $config['csrf_expire'] = 7200;
 
 /*
@@ -357,6 +360,47 @@ $config['rewrite_short_tags'] = FALSE;
 */
 $config['proxy_ips'] = '';
 
+if( ENVIRONMENT == 'production' )
+  $config['container_bucket'] = 'htw';
+else
+  $config['container_bucket'] = 'htwdev';
+
+$config['version'] = '1.9.5';
+$config['sites'] = (object) array(
+  'hiretheworld'    => 1,
+  'designtourney'   => 2,
+  'freelance'       => 3,
+  'idea_contests'   => 4,
+  'viral_contests'  => 5,
+);
+
+$config['siteFolders'] = array(
+  1   => '',
+  2   => 'designtourney',
+  3   => 'freelance',
+  4   => 'idea-contests',
+  5   => 'viral-contests'
+);
+
+$config['twitter_tokens']['consumer_key'] = 'KbHGbScsmW5QY6PjupxovQ';
+$config['twitter_tokens']['consumer_key_secret'] = 'hzOSl9mhnsRu8QXAqztGqpPvKaM0AlhzTTFigvjlEkQ';
+$config['twitter_tokens']['access_token'] = '56950995-HUaFnGlhl9VwWLpMVvgVDmvRQSAFqlqXYWNRKGSR0';
+$config['twitter_tokens']['access_token_secret'] = 'H3jWBZVrhLIYfh2Nofh6iPmqNExqXfKdyNGhpo9KQ';
+
+if ( ENVIRONMENT == 'production' )
+{
+  $config['youtube_tokens']['consumer_key'] = 'www.hiretheworld.com';
+  $config['youtube_tokens']['consumer_key_secret'] = './system/application/files/htw_key.pem';
+  $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/xZiU5UtitDI-tsZh3RikVngZaKimaLvn5BZwmJzQVO8'));
+  $config['youtube_tokens']['developer_key'] = 'AI39si4ZDbieuc8axIeQe9v9hdGLLFE1XtCLkQnvzF83SPgr3jRKm1fSYpU9SWIrz_Us5NLGS39wG5HaJuZ3n9zb_QtsB9S3Cg';
+}
+else
+{
+  $config['youtube_tokens']['consumer_key'] = 'dev.hiretheworld.com';
+  $config['youtube_tokens']['consumer_key_secret'] = './system/application/files/htw_key.pem';
+  $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/LwbUfg2kS8cF_v_iMQ0HwPMkdWfRWWHgJ3OJJpnc_0A'));
+  $config['youtube_tokens']['developer_key'] = 'AI39si49CeP7IeC6AgM8ascjGL_ncAHCSVXuUUZ3NUEUpAIN9XWz5T6Ul8FlfaG7OhImyq8_wrP0hl6kupqkruoj3A4HcjddXQ';
+}
 
 /* End of file config.php */
 /* Location: ./application/config/config.php */

@@ -155,7 +155,7 @@
 
     // Done after we go to marketing.  Do NOT fall through to the
     // application because we have already run a code igniter loop.
-    require_once BASEPATH.'codeigniter/CodeIgniter'.EXT;
+    require_once BASEPATH.'core/CodeIgniter'.EXT;
     exit();
   }
 

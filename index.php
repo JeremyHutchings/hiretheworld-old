@@ -140,9 +140,6 @@ if (defined('ENVIRONMENT'))
   else
     define('HTW','http://'.$_SERVER['HTTP_HOST'].'/');
 
-////////////////////////////////////////////////////////////
-require_once('index_mkt.php'); // marketing wrapper wedge //
-////////////////////////////////////////////////////////////
 
 
 // --------------------------------------------------------------------
@@ -195,6 +192,10 @@ require_once('index_mkt.php'); // marketing wrapper wedge //
 
 	// Name of the "system folder"
 	define('SYSDIR', trim(strrchr(trim(BASEPATH, '/'), '/'), '/'));
+
+////////////////////////////////////////////////////////////
+require_once('index_mkt.php'); // marketing wrapper wedge //
+////////////////////////////////////////////////////////////
 
 
 	// The path to the "application" folder
