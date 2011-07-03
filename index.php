@@ -18,7 +18,20 @@
  * NOTE: If you change these, also change the error_reporting() code below
  *
  */
-	define('ENVIRONMENT', 'development');
+  switch( $_SERVER['HTTP_HOST'] )
+  {
+    case 'www.hiretheworld.com':
+      define('ENVIRONMENT', 'production');
+    break;
+    case 'dev.hiretheworld.com':
+    case 'localhost':
+      define('ENVIRONMENT', 'development');
+    break;
+    case 'stage.hiretheworld.com':
+      define('ENVIRONMENT', 'staging');
+    break;
+  }
+
 /*
  *---------------------------------------------------------------
  * ERROR REPORTING
@@ -122,6 +135,14 @@ if (defined('ENVIRONMENT'))
  */
 	// $assign_to_config['name_of_config_item'] = 'value of config item';
 
+  if( ENVIRONMENT == 'production' )
+    define('HTW','https://www.hiretheworld.com/');
+  else
+    define('HTW','http://'.$_SERVER['HTTP_HOST'].'/');
+
+////////////////////////////////////////////////////////////
+require_once('index_mkt.php'); // marketing wrapper wedge //
+////////////////////////////////////////////////////////////
 
 
 // --------------------------------------------------------------------
