@@ -24,8 +24,10 @@
       define('ENVIRONMENT', 'production');
     break;
     case 'dev.hiretheworld.com':
-    case 'localhost':
       define('ENVIRONMENT', 'development');
+    break;
+    case 'localhost':
+      define('ENVIRONMENT', 'local');
     break;
     case 'stage.hiretheworld.com':
       define('ENVIRONMENT', 'staging');
@@ -46,6 +48,7 @@ if (defined('ENVIRONMENT'))
 	switch (ENVIRONMENT)
 	{
 		case 'development':
+    case 'local':
 			error_reporting(E_ALL);
 		break;
 	

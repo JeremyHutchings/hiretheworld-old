@@ -19,11 +19,6 @@
  */
 class HTW_Image_lib extends CI_Image_lib
 {
-    function HTW_Image_lib($config = array()) 
-    {
-        parent::__construct($config);
-    }
-    
     /**
      * converts images
      *

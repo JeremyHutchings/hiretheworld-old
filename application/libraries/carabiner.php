@@ -216,9 +216,9 @@
 
 class Carabiner {
     
-    public $base_uri = '';
-    
-    public $script_dir  = '';
+  public $base_uri = '';
+  
+  public $script_dir  = '';
 	public $script_path = '';
 	public $script_uri  = '';
 	

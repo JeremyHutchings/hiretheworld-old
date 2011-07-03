@@ -39,7 +39,7 @@ class HTW_Pagination extends CI_Pagination {
 	 * @access	public
 	 * @param	array	initialization parameters
 	 */
-	function HTW_Pagination($params = array())
+	function __construct($params = array())
 	{
 		if (count($params) > 0)
 		{
