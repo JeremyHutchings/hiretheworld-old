@@ -90,8 +90,6 @@ class HTW_User extends BaseModel
   {
     parent::__construct();
     $this->_table = 'users';
-
-    $this->load->library('input', 'form_validation');
   }
 
   /**
@@ -103,9 +101,10 @@ class HTW_User extends BaseModel
   {
     if (is_object($input))
     {
+      $ci = &get_instance();
       // disallow setting user_type_id to 3 only for the input object
       $userType = $input->post('user_type_id');
-      if ($userType && !$this->form_validation->in($userType, "1,2"))
+      if ($userType && !$ci->form_validation->in($userType, "1,2"))
       {
         // we should log this?
         $this->session->set_usermsg(4,'You have supplied an invalid user type.');

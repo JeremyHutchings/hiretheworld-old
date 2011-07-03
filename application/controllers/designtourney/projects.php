@@ -739,7 +739,7 @@ class Projects extends CI_Controller {
           $this->twitter->call('statuses/update', array('status' => $message));
         }
 
-        if( and ENVIORNMENT == 'production' )
+        if( ENVIORNMENT == 'production' )
         {
           $data['user']->email_address = 'payments@hiretheworld.com';
           $data['payment'] = $this->payment;

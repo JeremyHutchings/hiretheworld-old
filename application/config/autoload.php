@@ -80,7 +80,7 @@ $autoload['helper'] = array('url','asset','number','string');
 |
 */
 
-$autoload['config'] = array('carabiner');
+$autoload['config'] = array();
 
 
 /*

@@ -68,7 +68,8 @@ class BaseModel extends CI_Model
     }
 
     // pass through the __get function
-    return isset($this->$name) ? $this->$name : null;
+    $ci = &get_instance();
+    return $ci->$name;
   }
 
   /**
