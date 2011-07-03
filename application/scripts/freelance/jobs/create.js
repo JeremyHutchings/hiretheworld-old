@@ -1,0 +1,199 @@
+$(function()
+{
+  var skills = $('input[name="all_skills"]').val();
+  skills = eval('(' + skills + ')');
+  $('input[name="skills"]').autocomplete(skills,
+  {
+    multiple:true,
+    matchContains:true,
+    multipleSeparator: ', ',
+    formatItem: function(row)
+    {
+      return row.name;
+    },
+    formatResult: function(row)
+    {
+      return row.name;
+    }
+  });
+  $('form#job').validate(
+  {
+    onkeyup: false,
+    rules:
+    {
+      type: "required",
+      duration:
+      {
+        required: function(element)
+        {
+          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
+        }
+      },
+      workload:
+      {
+        required: function(element)
+        {
+          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
+        },
+        number: true
+      },
+      budget:
+      {
+        /* commenting out until other job types are implemented
+        required: function(element)
+        {
+          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
+        },
+        number: function(element)
+        {
+          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
+        }
+        */
+        required: true,
+        parseFloatMin: 5,
+        parseFloatMax: 1000000
+      },
+      estimated_end_date:
+      {
+        required: function(element)
+        {
+          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
+        }
+      }
+    },
+    submitHandler: function(form)
+    {
+      form.submit();
+    }
+  });
+  $('select[name="category_id"]').change(function(ev)
+  {
+    var category_id = $(this).val();
+    var sub_select = $('select[name="subcategory_id"]');
+    sub_select.html('');
+    if (category_id){
+      var url = $('#base_url').val()+'freelance/jobs/subCategories/'+category_id+'/';
+      $.getJSON(url,function(data)
+      {
+        for(var i=0; i< data.length; i++)
+        {
+          var selected = '';
+          var selected_subcategory_id = $('input[name="selected_subcategory_id"]').val();
+          if(data[i].id == selected_subcategory_id)
+            selected = 'selected="selected"';
+          var option = $('<option value="'+data[i].id+'" '+selected+'>'+data[i].name+'</option>');
+          sub_select.append(option);
+        }
+      });
+    }
+  });
+  $('input[type="radio"]').click(function(ev)
+  {
+    $('div.hidden').hide();
+    $(this).nextAll('div.hidden').show();
+  });
+  $('a.btn-submit').click(function(ev)
+  {
+    ev.preventDefault();
+    var now = new Date();
+    var year = now.getFullYear();
+    var month = now.getMonth() + 1;
+    if( month < 10 )
+      month ='0'+month;
+    var day = now.getDate();
+    if( day < 10 )
+      day ='0'+day;
+    var hour = now.getHours();
+    if(hour < 10 )
+      hour ='0'+hour;
+    var minute = now.getMinutes();
+    if( minute < 10 )
+      minute ='0'+minute;
+    var second = now.getSeconds();
+    if( second < 10 )
+      second ='0'+second;
+    var full_date = year+'-'+month+'-'+day+' '+hour+':'+minute+':'+second;
+    $('input[name="publish_date"]').val(full_date);
+    $('input[name="draft"]').val('0');
+    $('form#job').submit();
+  });
+  $('a.btn-save').click(function(ev)
+  {
+    ev.preventDefault();
+    $('input[name="publish_date"]').val('(NULL)');
+    $('input[name="draft"]').val('1');
+    $('form#job').validate().cancelSubmit = true;
+    if ($('input[name="budget"]').val() == "")
+      $('input[name="budget"]').val("0");
+
+    if( $.trim( $('input[name="title"]').val() ) == '' )
+    {
+      alert('Please enter a title for your job posting first');
+      $('input[name="title"]').focus().focus();
+    }
+    else
+    {
+      $('form#job').submit();
+    }
+  });
+  
+  $('input.dateISO.estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
+  $.ajax({
+    url: $('#base_url').val()+'freelance/users/getDate',
+    context: document.body,
+    dataType: 'json',
+    success: function(data){
+     $('input.dateISO.estimated_end_date').datepicker('option', 'minDate', new Date(data.date));
+    }
+  });
+  
+  $('input.dateISO.estimated_end_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date($('input.dateISO.estimated_start_date').val()) });
+  
+  $('input.dateISO.estimated_start_date').change(function(ev){
+    var now = new Date(), v = $(this).val().split('-');
+    var d = new Date(v[0], v[1]-1, v[2]);
+    now.setFullYear(now.getFullYear(),now.getMonth(),now.getDate()-1,0,0,0);
+    if (now>d) {
+      alert('The job dates must not be before today');
+      $(this).val('');
+    }
+    $('input.dateISO.estimated_end_date').datepicker('option', 'minDate', new Date($('input.dateISO.estimated_start_date').val()));
+  });
+  $('input.dateISO.estimated_end_date').change(function(ev){
+    var now = new Date(), v = $(this).val().split('-');
+    var d = new Date(v[0], v[1]-1, v[2]);
+    now.setFullYear(now.getFullYear(),now.getMonth(),now.getDate()-1,0,0,0);
+    
+    var start_date = $('input.dateISO.estimated_start_date').val().split('-');
+    var end_date = $(this).val().split('-');
+    
+    if (now>d) {
+      alert('The job dates must not be before today');
+      $(this).val('');
+    }
+    else if (start_date>end_date) {
+      alert('The end date must not be before the start date');
+      $(this).val( $('input.dateISO.estimated_start_date').val() );
+    }
+  });
+
+  $('select[name="category_id"]').change();
+  $('input[type="radio"]:checked').click();
+
+  $('a#delete-file').click(function(ev)
+  {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    var container_div = $(this).closest('div#file-container');
+    ev.preventDefault();
+    $.get($(this).attr('href'),function(data)
+    {
+      if( data == true )
+      {
+        container_div.remove();
+        $.modal.close();
+      }
+    })
+  });
+  $('input.help').tooltip({position:"center right", offset: [0,10]});
+  $('textarea.help').tooltip({position:"center right", offset: [0,10]});
+});

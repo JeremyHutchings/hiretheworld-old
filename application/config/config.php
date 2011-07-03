@@ -296,7 +296,7 @@ $config['global_xss_filtering'] = TRUE;
 | 'csrf_cookie_name' = The cookie name
 | 'csrf_expire' = The number in seconds the token should expire.
 */
-$config['csrf_protection'] = TRUE;
+$config['csrf_protection'] = FALSE;
 $config['csrf_token_name'] = 'htw_csrf_token';
 $config['csrf_cookie_name'] = 'htw_csrf_cookie';
 $config['csrf_expire'] = 7200;
@@ -390,14 +390,14 @@ $config['twitter_tokens']['access_token_secret'] = 'H3jWBZVrhLIYfh2Nofh6iPmqNExq
 if ( ENVIRONMENT == 'production' )
 {
   $config['youtube_tokens']['consumer_key'] = 'www.hiretheworld.com';
-  $config['youtube_tokens']['consumer_key_secret'] = './system/application/files/htw_key.pem';
+  $config['youtube_tokens']['consumer_key_secret'] = './application/files/htw_key.pem';
   $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/xZiU5UtitDI-tsZh3RikVngZaKimaLvn5BZwmJzQVO8'));
   $config['youtube_tokens']['developer_key'] = 'AI39si4ZDbieuc8axIeQe9v9hdGLLFE1XtCLkQnvzF83SPgr3jRKm1fSYpU9SWIrz_Us5NLGS39wG5HaJuZ3n9zb_QtsB9S3Cg';
 }
 else
 {
   $config['youtube_tokens']['consumer_key'] = 'dev.hiretheworld.com';
-  $config['youtube_tokens']['consumer_key_secret'] = './system/application/files/htw_key.pem';
+  $config['youtube_tokens']['consumer_key_secret'] = './application/files/htw_key.pem';
   $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/LwbUfg2kS8cF_v_iMQ0HwPMkdWfRWWHgJ3OJJpnc_0A'));
   $config['youtube_tokens']['developer_key'] = 'AI39si49CeP7IeC6AgM8ascjGL_ncAHCSVXuUUZ3NUEUpAIN9XWz5T6Ul8FlfaG7OhImyq8_wrP0hl6kupqkruoj3A4HcjddXQ';
 }

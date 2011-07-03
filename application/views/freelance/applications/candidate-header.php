@@ -33,7 +33,7 @@
     <div class="span-8 profileLocation last align-right">
       <b class="header-lg">Location:</b>&nbsp;
       <span class="header-lg"><?= $candidate->address()->country()->name ?></span>
-      <img src="<?= HTW.'system/application/images/flags/'.$candidate->address()->country()->flag() ?>" alt="flag of <?= $candidate->address()->country()->name ?>" title="<?= $candidate->address()->country()->name ?>" />
+      <img src="<?= HTW.'application/images/flags/'.$candidate->address()->country()->flag() ?>" alt="flag of <?= $candidate->address()->country()->name ?>" title="<?= $candidate->address()->country()->name ?>" />
     </div>
     <div class="span-8 profileLocation last align-right">
       <span class="header-lg"><?= $candidate->status() ?></span>

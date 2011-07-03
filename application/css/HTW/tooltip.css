@@ -1,0 +1,30 @@
+.tooltip
+{
+	display:none;
+	background:#FFFC9F;
+	border:1px solid #999;
+	font-size:14px;
+	padding:10px;
+	color:#000 !important;
+	max-width: 400px;
+	z-index: 2000;
+}
+.white_tooltip
+{
+	color:#000;
+	display: none;
+	font-size:14px;
+	background: #FFF;
+	padding: 10px;
+	border: 2px solid #CCC;
+	z-index: 100;
+}
+.white_tooltip h3, .tooltip h3
+{
+	background: url("/application/images/menu-bg.png") repeat-x 0 0;
+	color:#333333;
+	font-size:16px;
+	font-weight:400;
+	margin:-10px -10px 5px -10px;
+	padding:2px 5px;
+}

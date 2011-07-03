@@ -34,12 +34,12 @@
         </div>
         <div class="span-5 profileLocation last prepend-top">
           <? if( $this->auth_user->owns($assignment->job()) ): ?>
-            <img src="<?= HTW.'system/application/images/flags/'.$assignment->provider()->address()->country()->flag() ?>" alt="flag of <?= $assignment->provider()->address()->country()->name ?>" title="<?= $this->auth_user->address()->country()->name ?>" />
+            <img src="<?= HTW.'application/images/flags/'.$assignment->provider()->address()->country()->flag() ?>" alt="flag of <?= $assignment->provider()->address()->country()->name ?>" title="<?= $this->auth_user->address()->country()->name ?>" />
             <span class="header-lg">
               <?= $assignment->provider()->address()->country()->name ?>
             </span>
           <? else: ?>
-            <img src="<?= HTW.'system/application/images/flags/'.$assignment->job()->owner()->address()->country()->flag() ?>" alt="flag of <?= $assignment->job()->owner()->address()->country()->name ?>" title="<?= $this->auth_user->address()->country()->name ?>" />
+            <img src="<?= HTW.'application/images/flags/'.$assignment->job()->owner()->address()->country()->flag() ?>" alt="flag of <?= $assignment->job()->owner()->address()->country()->name ?>" title="<?= $this->auth_user->address()->country()->name ?>" />
             <span class="header-lg">
               <?= $assignment->job()->owner()->address()->country()->name ?>
             </span>

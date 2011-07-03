@@ -8,7 +8,7 @@
   <div id="content">
     <div class="container prepend-top">
       <div class="span-24">
-        <img src="<?= HTW.'system/application/images/brief-progressbar-step1.png' ?>" alt="step 1" />
+        <img src="<?= HTW.'application/images/brief-progressbar-step1.png' ?>" alt="step 1" />
       </div>
       <form id="brief-form" action="<?= HTW.'idea-contests/projects/process' ?>" method="post" enctype="multipart/form-data">
         <div class="span-24 align-right prepend-top">

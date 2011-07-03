@@ -1,0 +1,447 @@
+#how-it-works
+{
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/*Tabs at the top of the page*/
+
+/*design tab*/
+#how-it-works #sub-tabs li.current.design a,
+#how-it-works #sub-tabs li.current.design a:hover {
+  background: #fff url("/application/images/icon-active-design.png") no-repeat;
+}
+#how-it-works #sub-tabs li.design a {
+  background: #000 url("/application/images/subnav-inactive-design.png") no-repeat;
+}
+#how-it-works #sub-tabs li.design a:hover {
+  background: #000 url("/application/images/subnav-inactive-hover-design.png") no-repeat;
+}
+
+/*idea tab*/
+#how-it-works #sub-tabs li.current.idea a,
+#how-it-works #sub-tabs li.current.idea a:hover {
+  background: #fff url("/application/images/icon-active-idea.png") no-repeat;
+}
+#how-it-works #sub-tabs li.idea a {
+  background: #000 url("/application/images/subnav-inactive-idea.png") no-repeat;
+}
+#how-it-works #sub-tabs li.idea a:hover {
+  background: #000 url("/application/images/subnav-inactive-hover-idea.png") no-repeat;
+}
+
+/*video tab*/
+#how-it-works #sub-tabs li.current.video a,
+#how-it-works #sub-tabs li.current.video a:hover {
+  background: #fff url("/application/images/icon-active-video.png") no-repeat;
+}
+#how-it-works #sub-tabs li.video a {
+  background: #000 url("/application/images/subnav-inactive-video.png") no-repeat;
+}
+#how-it-works #sub-tabs li.video a:hover {
+  background: #000 url("/application/images/subnav-inactive-hover-video.png") no-repeat;
+}
+
+/*sound tab*/
+#how-it-works #sub-tabs li.current.sound a,
+#how-it-works #sub-tabs li.current.sound a:hover {
+  background: #fff url("/application/images/icon-active-sound.png") no-repeat;
+}
+#how-it-works #sub-tabs li.sound a {
+  background: #000 url("/application/images/subnav-inactive-sound.png") no-repeat;
+}
+#how-it-works #sub-tabs li.sound a:hover {
+  background: #000 url("/application/images/subnav-inactive-hover-sound.png") no-repeat;
+}
+
+/*freelance tab ?*/
+#how-it-works #sub-tabs li.current.freelance a,
+#how-it-works #sub-tabs li.current.freelance a:hover {
+  background: #fff url("/application/images/icon-active-freelance.png") no-repeat;
+}
+#how-it-works #sub-tabs li.freelance a {
+  background: #000 url("/application/images/subnav-inactive-freelance.png") no-repeat;
+}
+#how-it-works #sub-tabs li.freelance a:hover {
+  background: #000 url("/application/images/subnav-inactive-hover-freelance.png") no-repeat;
+}
+/* HOW IT WORKS */
+
+#how-it-works div.how-it-works-body .span-24
+{
+  position: relative;
+  top: -95px;
+}
+
+#how-it-works #how-it-works-tabs
+{
+  padding: 0 0 10px 30px;
+}
+
+#how-it-works a.how-it-works-tab-links
+{
+  text-decoration: none;
+  color: black;
+  font: 12px Arial, Helvetica, sans-serif;
+  font-weight: bold;
+}
+#how-it-works #sub-tabs.icons li.current a {
+	padding: 10px 10px 9px 45px;
+}
+
+#how-it-works a:hover.how-it-works-tab-links
+{
+  text-decoration: underline;
+}
+
+#how-it-works .callout
+{
+  background: #fdbc04;
+  position: relative;
+  top: 0px;
+  left: 800px;
+  height: 80px;
+  width: 145px;
+  border: none;
+  padding: 15px 0 0 10px;
+  border-radius: 0 0 10px 10px;
+  -moz-border-radius: 0 0 10px 10px;
+  z-index: 1;
+}
+
+#how-it-works .callout p
+{
+  font: 20px Arial, Helvetica, sans-serif;
+  line-height: 90%;
+  font-weight: bold;
+}
+
+#how-it-works #how-it-works-callout-link {
+	color: #3a3130;
+	text-decoration: underline;
+	font: 13px Arial, Helvetica, sans-serif;
+}
+
+#how-it-works .strong {
+	font: 19px Arial, Helvetica, sans-serif;
+	font-weight: bold;
+	color: #3a3130;
+	margin: 0;
+	padding: 0;
+}
+
+/* How it works 3-steps */
+
+#how-it-works .how-it-works-pitch-header
+{
+  position: relative;
+  top: 40px;
+  width: inherit;
+  font: 24px Arial, Helvetica, sans-serif;
+  font-weight: bold;
+}
+
+#how-it-works .how-it-works-pitches
+{
+  padding-top: 100px;
+  width: 250px;
+  height: 250px;
+  float: left;
+}
+
+#how-it-works .how-it-works-step-1
+{
+  position: relative;
+  left: 0px;
+}
+#how-it-works .how-it-works-step-2
+{
+  position: relative;
+  left: 80px;
+}
+#how-it-works .how-it-works-step-3
+{
+  position: relative;
+  left: 140px;
+}
+
+#how-it-works .how-it-works-steps-image
+{
+  width: 250px;
+  height: 160px;
+  vertical-align: middle;
+  text-align: center;
+}
+
+#how-it-works .how-it-works-steps-text
+{
+  position: relative;
+  bottom: 0px;
+  font: 14pt Arial, Helvetica, sans-serif;
+  height: 80px;
+}
+
+/* How it works buttons */
+
+#how-it-works .how-it-works-join-button-container
+{
+  height: 50px;
+  text-align: center;
+  padding: 30px 0 30px 0;
+}
+
+#how-it-works .how-it-works-large-button
+{
+  width: 350px;
+  height: 31px;
+  border-radius: 5px;
+  -moz-border-radius: 5px;
+  position: relative;
+  text-align: center;
+  padding-bottom: 5px;
+  font: 28px Arial, Helvetica, sans-serif;
+}
+
+#how-it-works #how-it-works-large-blue
+{
+  border: 1px solid #0e76bc;
+  top: 0px;
+  left: 90px;
+  background: url("/application/images/cta-large-background-blue.jpg") repeat-x;
+}
+
+#how-it-works #how-it-works-large-white {
+  border: 1px solid #cccccc;
+  top: 0px;
+  left: 120px;
+  background: url("/application/images/cta-large-background-white.jpg") repeat-x;
+}
+
+#how-it-works a.how-it-works-blue-link
+{
+  color: #fff;
+  text-decoration: none;
+  font-weight: bolder;
+}
+
+#how-it-works a:hover.how-it-works-blue-link
+{
+  text-decoration: underline;
+}
+
+#how-it-works a.how-it-works-white-link
+{
+  color: #0e76bc;
+  text-decoration: none;
+  font-weight: bolder;
+}
+
+#how-it-works a:hover.how-it-works-white-link
+{
+  text-decoration: underline;
+}
+
+#how-it-works .how-it-works-small-button
+{
+  width: 290px;
+  height: 31px;
+  border-radius: 5px;
+  -moz-border-radius: 5px;
+  position: relative;
+  text-align: center;
+  font: 26px Arial, Helvetica, sans-serif;
+}
+
+#how-it-works #how-it-works-small-blue 
+{
+  border: 1px solid #0e76bc;
+  top: 0px;
+  left: 150px;
+  background: url("/application/images/cta-large-background-blue.jpg") repeat-x;
+}
+
+#how-it-works #how-it-works-small-white 
+{
+  border: 1px solid #cccccc;
+  top: 0px;
+  left: 170px;
+  background: url("/application/images/cta-large-background-white.jpg") repeat-x;
+}
+
+#how-it-works #how-it-works-video-white
+{
+  border: 1px solid #cccccc;
+  background: url("/application/images/cta-large-background-white.jpg") repeat-x;
+}
+
+/* How it works top features */
+
+#how-it-works .how-it-works-top-features-container
+{
+  position: relative;
+  top: 0px;
+}
+
+#how-it-works .how-it-works-five-reasons
+{
+  height: 350px;
+}
+
+#how-it-works .four-reasons
+{
+  height: 300px;
+}
+
+#how-it-works .how-it-works-top-features-container p
+{
+  font: 24px Arial, Helvetica, sans-serif;
+}
+
+#how-it-works #four-reasons
+{
+  height: 240px;
+}
+
+#how-it-works #five-reasons
+{
+  height: 300px;
+}
+
+#how-it-works .how-it-works-reasons-container
+{
+  background: url("/application/images/box-background.png") repeat-x;
+  border: 1px solid #c8c8c8;
+  border-radius: 5px;
+  -moz-border-radius: 5px;
+  position: relative;
+  top: -25px;
+  padding: 0 20px 0px 20px;
+}
+
+#how-it-works .how-it-works-reasons-row
+{
+  height: 60px;
+  padding-left: 20px;
+  border-bottom: 1px solid #D2D2D2;
+}
+
+#how-it-works .how-it-works-reasons-last-row
+{
+  height: 60px;
+  padding-left: 20px;
+  border-bottom: 0px;
+}
+
+#how-it-works .how-it-works-reasons-bullet
+{
+  color: #434343;
+  float: left;
+  height: 33px;
+  width: 50px;
+  margin: 15px 0 10px 0;
+  padding-right: 60px;
+  text-align: center;
+  font: 24px Arial bold;
+}
+
+#how-it-works .how-it-works-reasons-text
+{
+  float: left;
+  color: #3A3A3A;
+  font: 18pt Arial,Helvetica,sans-serif;
+  height: 30px;
+  padding: 15px 0 10px 0;
+}
+
+#how-it-works #how-it-works-video-reasons-text
+{
+  font-size: 16pt;
+}
+
+#how-it-works .guarantee {
+  width: 224px;
+  height: 88px;
+  margin: 0 0 0 700px;
+  padding: 0;
+  position: relative;
+  top: 860px;
+  z-index: 1;
+}
+
+/* Stuff only used in how it works for design contest */
+  
+#how-it-works #how-it-works-design-contest-background-container
+{
+  width: 950px;
+  height: 369px;
+  z-index: -1;
+}
+  
+#how-it-works .how-it-works-design-examples {
+	height: 250px;
+	position: relative;
+	padding: 25px 0 50px 0;
+}
+
+#how-it-works .how-it-works-design-examples img {
+	margin-right: 22px;
+}
+
+#how-it-works #quote-box {
+  position: relative;
+	background: url("/application/images/box-background.png") repeat-x;
+	height: 110px;
+	border: 1px solid #c8c8c8;
+	border-radius: 5px;
+	-moz-border-radius: 5px;
+	margin: 50px 0 0 0;
+	padding: 10px 20px 10px 5px;
+}
+
+#how-it-works #quote-box p {
+  font: 28px Arial, Helvetica, sans-serif;
+  color: #38302f;
+	padding-top: 15px;
+	margin-left: 440px;
+}
+
+#how-it-works span#quote-second-line
+{
+  padding-left: 60px;
+}
+
+#how-it-works h1.how-it-works-header
+{
+  position: relative;
+  top: -25px;
+  left: 30px;
+}
+
+#how-it-works #how-it-works-left-quotations
+{
+  width: 29px;
+  height: 26px;
+  position: relative;
+  top: -135px;
+  left: 400px;
+}
+
+#how-it-works #how-it-works-right-quotations
+{
+  width: 29px;
+  height: 26px;
+  position: relative;
+  top: -128px;
+  left: 865px;
+}
+
+#how-it-works #how-it-works-quote
+{
+  width: 200px;
+  position: relative;
+  top: -35px;
+  left: 670px;
+  color: #38302f;
+  font: 18px Arial, Helvetica, sans-serif;
+}

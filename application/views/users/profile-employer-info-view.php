@@ -3,10 +3,10 @@
   <? if( $edit ): ?>
   <div class="infoEdit append-bottom align-right">
     <a href="<?= HTW.'users/contactInformation' ?>" class="action" id="edit-categories">
-      <img src="<?= HTW.'system/application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit your personal information
+      <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit your personal information
     </a>
     <a href="<?= HTW.'users/changePassword' ?>" class="action">
-      <img src="<?= HTW.'system/application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;change your password
+      <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;change your password
     </a>
   </div>
   <? endif; ?>
@@ -36,7 +36,7 @@
       <? if(!isNull($user->address()->country()->name)): ?>
       <strong>Location:</strong>&nbsp;
       <?= $user->address()->country()->name ?>
-      <img src="<?= HTW.'system/application/images/flags/'.$user->address()->country()->flag() ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" />
+      <img src="<?= HTW.'application/images/flags/'.$user->address()->country()->flag() ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" />
       <? endif ?>
     </div>
   </div>

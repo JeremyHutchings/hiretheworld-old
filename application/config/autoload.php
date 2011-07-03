@@ -109,7 +109,7 @@ $autoload['language'] = array();
 |
 */
 
-$autoload['model'] = array('basemodel','htw_user');
+$autoload['model'] = array('basemodel','htw_user','dt_user','fr_user');
 
 
 /* End of file autoload.php */

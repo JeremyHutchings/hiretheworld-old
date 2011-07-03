@@ -36,7 +36,7 @@
             <div class="span-7 video_left">
               <div class="video-entry append-bottom">
                 <img src="<?= $entry->thumbnail(); ?>" class="preview" />
-                <img src="<?= '/system/application/images/play.png' ?>" class="play-icon" />
+                <img src="<?= '/application/images/play.png' ?>" class="play-icon" />
                 <div class="hidden">
                   <iframe width="470" height="297" src="https://www.youtube.com/embed/<?= $entry->identifier ?>" frameborder="0" allowfullscreen></iframe>
                 </div>

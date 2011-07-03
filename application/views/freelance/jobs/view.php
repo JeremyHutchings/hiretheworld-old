@@ -86,7 +86,7 @@
         <div class="span-6 last header-lg append-bottom">Employer Facts</div>
         <div class="span-3">Location:</div>
         <div class="span-2 header-sm"><?= $job->owner()->address()->country()->name ?></div>
-        <div class="span-1 last"><img src="<?= HTW.'system/application/images/flags/'.$job->owner()->address()->country()->flag() ?>" alt="flag of <?= $job->owner()->address()->country()->name ?>" title="<?= $job->owner()->address()->country()->name ?>" /></div>
+        <div class="span-1 last"><img src="<?= HTW.'application/images/flags/'.$job->owner()->address()->country()->flag() ?>" alt="flag of <?= $job->owner()->address()->country()->name ?>" title="<?= $job->owner()->address()->country()->name ?>" /></div>
         <div class="span-3">Feedback:</div>
         <div class="span-3 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
         <div class="span-3">Spent:</div>

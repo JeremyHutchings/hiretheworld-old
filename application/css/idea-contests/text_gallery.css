@@ -1,0 +1,394 @@
+#approve-pitches h1
+{
+    font-size: 25px;
+}
+.blurp
+{
+	font-size: 13px;
+	font-weight: bold;
+}
+#approve-pitches .page_title
+{
+	margin-top: 10px;
+}
+#approve-pitches .portalContent
+{
+	min-height: 25px;
+}
+
+#approve-pitches .extra_height
+{
+	height: 300px;
+}
+
+.pitch_frame .pitch_name
+{
+	color: white;
+	font-size: 17px;
+	font-weight: bold;
+	background-color: #3A3130;
+	margin: 0px;
+	padding: 5px;
+	padding-left: 10px;
+	border-radius: 0px;
+}
+.pitch_frame .pitch_meat
+{
+	color: black;
+	font-size: 13px;
+	font-weight: normal;
+	line-height: 1.1em;
+	padding: 10px;
+	word-wrap: break-word;
+}
+.pitch_frame .hidden
+{
+	display: none;
+}
+.pitch_frame
+{
+	position: relative;
+}
+#approve-pitches .remaining-count
+{
+	background-color: red;
+	padding: 0 4px;
+	color: white;
+	font-weight: bold;
+	margin: -40px -5px 0 0;
+	float: right;
+    font-size: 13px;
+}
+.pitch_frame .reply
+{
+	background: #0978BE url('/application/images/header-CTA.png') repeat-x;
+	text-decoration: none;
+	color: white !important;
+	padding: 4px;
+	display: block;
+	text-align: center;
+
+	border-radius: 5px;
+	font-weight: bold;
+}
+
+.pitch_frame .portalHeader .contest-winner
+{
+	height: 70px;
+	width: 44px;
+	margin: 25px 0 0 -40px;
+	position: absolute;	
+}
+
+.pitch_frame .portalHeader .contest-winner img
+{
+		cursor: default;
+		float: right;
+		position: absolute;
+		bottom: 10px;
+		right: 10px;
+		cursor: pointer;
+}
+
+/*.pitch_frame img
+{
+	float: right;
+	position: absolute;
+	bottom: 10px;
+	right: 10px;
+	cursor: pointer;
+}*/
+
+.country-div img {
+	position: relative;
+	float: left;
+	bottom: 0;
+	right: 0;
+}
+.pitch_frame .expand-link
+{
+	float: right;
+	padding-right: 30px;
+	background: url('/application/images/expandPitch.png') no-repeat 55px;
+	cursor: pointer;
+	color: #0987BE;
+	font-size: 13px;
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	font-weight: bold;
+	text-decoration: none;
+}
+.pitch_frame .collapse-link
+{
+	float: right;
+	padding-right: 30px;
+	background: url('/application/images/collapsePitch.png') no-repeat 65px;
+	cursor: pointer;
+	color: #0987BE;
+	font-size: 13px;
+	position:absolute;
+	right: 10px;
+	bottom: 10px;
+	font-weight: bold;
+	text-decoration: none;
+}
+#approve-pitches .buttons
+{
+	text-align: right;
+	float: right;
+}
+
+#approve-pitches .button_alls
+{
+	background: #0978BE url('/application/images/header-CTA.png') repeat-x;
+	text-decoration: none;
+	color: white;
+	font-size: 14px;
+	padding: 5px;
+	padding-left: 15px;
+	padding-right: 15px;
+	letter-spacing: 0.2em;
+	text-align: center;
+	-moz-border-radius: 5px;
+	border-radius: 5px;
+	font-weight: bold;
+}
+.pitch_frame #reply
+{
+	margin-left: 10px;
+	letter-spacing: 0.1em;
+	display: none;
+
+}
+.description-body
+{
+	width: 100%;
+	float:left;
+}
+
+.add-bottom 
+{
+	margin-bottom: 10px;
+}
+#approve-pitches .portalHeaderEdit
+{
+  width:100%;
+  float:left;
+  padding-bottom:12px;
+  margin-bottom: 10px;
+}
+#approve-pitches .reply-form
+{
+  width: 948px;
+  -moz-border-radius: 8px;
+  border-radius: 8px;
+  float:left;
+  border: #FECC34 2px solid;
+  margin-left: -16px;
+}
+#approve-pitches .reply-form label
+{
+  font-size: 15px;
+  font-weight: normal;
+  padding-bottom: 10px; 
+}
+#approve-pitches .reply-form textarea
+{
+  width: 400px;
+  height: 150px;
+  float: left;
+  margin: 0 435px 0 8px;
+}
+
+#text-entries .portalHeader 
+{
+	color: white;
+	font-size: 11pt;
+	text-align: left;
+	font-weight: normal;
+	padding-top: 6px;
+	padding-left: 10px;
+	height: 30px;
+	background-color: #3A3130;
+	border-radius: 0px;
+	-moz-border-radius: 0px;
+}
+    
+#text-entries .portalBlock
+{
+	border-radius: 0px;
+	border-top-left-radius: 0px;
+	border-top-right-radius: 0px;
+	margin-bottom: 5px;
+	-moz-border-radius: 0px;
+}
+
+.rating-div {
+	float: right;
+	margin: 0;
+	margin-right: 10px;
+	margin-left: 6px;
+	margin-top: 4px;
+}
+
+#text-entries .pick-winner, #text-entries .cancel-winner, #text-entries .confirm-winner
+{
+	width: 120px;
+	float: right;
+	padding: 0;
+	margin-left: 6px;
+}
+
+#text-entries .portalHeader a 
+{
+	color: white;
+}
+
+.winner-frame {
+	border-color:  #FDBC04 !important;
+}
+.winner-header {
+	background-color: #FDBC04 !important;
+	color: black !important;
+}
+
+.winner-body {
+	background-color: #FFFC9F !important;
+	height: inherit;
+}
+.winner-header .entry-user a
+{
+	color: black !important;
+}
+
+.rate-it div.star-rating , .rate-it div.star-rating a
+{ 
+	background:url(/application/images/star-idea.png) no-repeat 0 0px
+}
+
+.winner-form {
+	background-color: white !important;
+}
+
+div.star-rating-hover a, .rate-it div.star-rating-hover a
+{
+	background-position:0 -32px
+}
+
+li.country-div {
+	width: 21px;
+	float: right;
+}
+
+ul.left-items 
+{
+	list-style-type: none;
+	float: left;
+	width: 400px;
+	margin: 0;
+	padding: 0;
+}
+
+ul.winner, div.winner {
+	padding-left: 1.5em;
+}
+
+ul.left-items li 
+{ 
+	margin-top: 3px;
+	float: left;
+	font-size: 12px;
+}
+
+li.entry-num
+{
+	font-weight: bold;
+	padding-right: .5em;
+}
+
+li.entry-date
+{
+	font-style: italic;
+	padding-right: .5em;
+}
+
+li.entry-user 
+{
+	padding-right: .5em;
+}
+
+li.country-div img {
+	margin-top: 2px;
+}
+
+input.span-9, textarea.span-9 {
+	height: 100px;
+}
+
+form {
+	float: left;
+}
+
+li.country-div img
+{
+	width: 21px;
+	height: 13px;
+	display:inline-block;
+	cursor: default;
+}
+
+li.country-div a:hover
+{
+	cursor: default;
+}
+
+.rating-div .submit-rating 
+{
+	padding: 0;
+	margin-left: 6px;
+}
+
+ul.winner-buttons
+{
+	float: right;
+	margin-left: 10px;
+	padding: 0;
+}
+.collapse-icon, .expand-icon
+{
+	padding: 0 0 0 3px;
+	position: relative;
+	left: 7px;
+	top: 2px;
+	
+}
+a.entry-discussion-link
+{
+	color: #0F8FBF !important;
+	font-weight: bold;
+	font-size: 11px;
+}
+.header-right
+{
+	float: right;
+	padding-right: 10px;
+}
+.header-right ul
+{
+	margin-right: 0 !important;
+}
+.header-right li
+{
+	list-style-type: none;
+	float: left;
+	padding-left: 10px;
+}
+.far-right
+{
+	margin: 3px 0 0 10px;
+}
+.comment
+{
+	word-wrap: break-word;
+}

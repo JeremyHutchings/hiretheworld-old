@@ -9,8 +9,8 @@
     <div class="container">
       <h1>Select Your Contest Type:</h1>
       <div class="coming-soon-arrow">
-        <img src="<?= 'system/application/images/coming-soon-arrow.png' ?>" alt="coming soon arrow" />
-        <img src="<?= 'system/application/images/coming-soon-arrow.png' ?>" alt="coming soon arrow" />
+        <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
+        <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
       </div>
       <div id="sub-tabs" class="icons">
         <ul>

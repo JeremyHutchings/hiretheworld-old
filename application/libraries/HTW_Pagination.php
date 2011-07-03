@@ -239,4 +239,4 @@ class HTW_Pagination extends CI_Pagination {
 // END Pagination Class
 
 /* End of file Pagination.php */
-/* Location: ./system/application/libraries/DT_Pagination.php */
+/* Location: ./application/libraries/DT_Pagination.php */

@@ -29,7 +29,7 @@
           <? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
             <div class="<?=( $budgetType['name'] == 'Pro')? 'span-5':'span-4'?> last text-center <?= $budgetType['name'] ?>">
               <? if( in_array($feature['id'],$budgetType['features']) ): ?>
-                <img src="<?= HTW.'system/application/images/check.png' ?>" alt="checked" />
+                <img src="<?= HTW.'application/images/check.png' ?>" alt="checked" />
               <? else: ?>
                 <em>optional</em>
               <? endif ?>

@@ -1,0 +1,12 @@
+.new, .new td {
+  font-weight: bolder;
+}
+.read, .read td {
+  font-weight: normal;
+}
+.clickable {
+  cursor: pointer;
+}
+td {
+  padding:10px;
+}

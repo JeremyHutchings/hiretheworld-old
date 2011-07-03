@@ -2,8 +2,8 @@
 <?= validation_errors() ?>
 <?= $error ?>
 </div>
-<link rel="stylesheet" href="<?= '/system/application/css/projects/view.css' ?>" type="text/css"/>
-<link rel="stylesheet" href="<?= '/system/application/css/entries/entry.css' ?>" type="text/css"/>
+<link rel="stylesheet" href="<?= '/application/css/projects/view.css' ?>" type="text/css"/>
+<link rel="stylesheet" href="<?= '/application/css/entries/entry.css' ?>" type="text/css"/>
 
 <div class="entries-list white-background span-24 last">
 <formaction="<?= HTW.'designtourney/project/process/upload' ?>" method="post" enctype="multipart/form-data"  id="form-form">
@@ -42,7 +42,7 @@
     <div class="span-21" style="margin-left:20px;">
 	<?= form_label('I Accept the "AGREEMENT OF DESIGN TRANSFER OF RIGHTS" Contract','accept', array('class'=>'font-dark span-16')) ?>
 	<div class="span-5" style="text-align:left">
-		<a href="<?= '/system/application/contracts/designtourney-contract-'.$winning_entry->id.'.pdf' ?>">Preview</a>
+		<a href="<?= '/application/contracts/designtourney-contract-'.$winning_entry->id.'.pdf' ?>">Preview</a>
 	</div>
     </div>
     <div class="span-1 last">

@@ -8,7 +8,7 @@
     </tr>
 <? foreach($messages as $message): ?>     
     <tr class="<?= ( $message->read == 0  && $message->sender_id != $user->id )? "new" : "read"  ?>">
-      <td title="Delete Message"><a href="<?= HTW.'messages/delete/'.$message->id ?>"><img src="<?= HTW.'system/application/images/icon/list-item-delete.png' ?>"></a></td>
+      <td title="Delete Message"><a href="<?= HTW.'messages/delete/'.$message->id ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>"></a></td>
       <td><div class="mdd-message-sender"><?= ($message->sender_id==$user->id)?$message->receiver:$message->sender ?></div></td>
       <td><a href="<?= HTW.'messages/view/'.$message->id ?>" title="View Thread"><?= $message->subject ?></a></td>
       <td><?= date('M d, Y g:i A', strtotime($message->date_sent)) ?></td>

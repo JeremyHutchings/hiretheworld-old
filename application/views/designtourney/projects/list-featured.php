@@ -59,7 +59,7 @@
         <div>
           <div class="featured-image">
             <img src="<?= get_link($this->config->item('container_bucket'),$project->thumbsBucket().'/'.$top_entry->name()) ?>" class="featured-image" alt="#<?= $top_entry->number() ?>" />
-            <? if($top_entry->isWinner()): ?><span class="ribbon"><img src="<?= HTW.'system/application/images/contest-winner-ribbon.png' ?>" /></span><? endif ?>
+            <? if($top_entry->isWinner()): ?><span class="ribbon"><img src="<?= HTW.'application/images/contest-winner-ribbon.png' ?>" /></span><? endif ?>
             <div class="tooltip">
               <img src="<?= get_link($this->config->item('container_bucket'),$project->thumbsBucket().'/'.$top_entry->name()) ?>" />
               <div class="text-left font-white"><?=$top_entry->description ?></div>

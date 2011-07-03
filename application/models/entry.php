@@ -264,11 +264,11 @@ class Entry extends BaseModel
     else if ($type == 'non-guaranteed')
       $watermark_url = 'nonguaranteed';
     $image = $this->s3->getObject($this->name(),$bucket);
-    file_put_contents('./system/application/files/'.$this->name(),$image);
+    file_put_contents('./application/files/'.$this->name(),$image);
 
     $config['image_library'] = 'gd2';
-    $config['source_image'] = './system/application/files/'.$this->name();
-    $config['wm_overlay_path'] = './system/application/files/' . $watermark_url . '.png';
+    $config['source_image'] = './application/files/'.$this->name();
+    $config['wm_overlay_path'] = './application/files/' . $watermark_url . '.png';
     $config['wm_type'] = 'overlay';
     $config['wm_opacity'] = '100';
     $config['quality'] = 100;
@@ -278,27 +278,27 @@ class Entry extends BaseModel
     $CI->image_lib->initialize($config);
     $CI->image_lib->watermark();
 
-    $contents = file_get_contents('./system/application/files/'.$this->name());
-    $filetype = get_mime_by_extension('./system/application/files/'.$this->name());
+    $contents = file_get_contents('./application/files/'.$this->name());
+    $filetype = get_mime_by_extension('./application/files/'.$this->name());
     $CI->s3->putObject($this->name(),$contents, $bucket, 'authenticated-read', $filetype, NULL, true);
-    unlink('./system/application/files/'.$this->name());
+    unlink('./application/files/'.$this->name());
     //small image//
     unset($config);
     $CI->image_lib->clear();
     $image = $CI->s3->getObject($this->name(),$bucket_small);
-    file_put_contents('./system/application/files/'.$this->name(),$image);
-    $config['source_image'] = './system/application/files/'.$this->name();
-    $config['wm_overlay_path'] = './system/application/files/' . $watermark_url . '-small.png';
+    file_put_contents('./application/files/'.$this->name(),$image);
+    $config['source_image'] = './application/files/'.$this->name();
+    $config['wm_overlay_path'] = './application/files/' . $watermark_url . '-small.png';
     $config['wm_type'] = 'overlay';
     $config['wm_opacity'] = '100';
     $config['quality'] = 100;
     $CI->image_lib->initialize($config);
     $CI->image_lib->watermark();
 
-    $contents = file_get_contents('./system/application/files/'.$this->name());
+    $contents = file_get_contents('./application/files/'.$this->name());
     $CI->s3->putObject($this->name(),$contents, $bucket_small, 'authenticated-read', $filetype, NULL, true);
     //small image//
-    unlink('./system/application/files/'.$this->name());
+    unlink('./application/files/'.$this->name());
   }
 
   /**

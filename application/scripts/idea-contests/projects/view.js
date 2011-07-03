@@ -1,0 +1,153 @@
+var base_url = $('#base_url').val();
+var project_id = $('input[name="project_id"]').val();
+var token = String((new Date()).getTime()).replace(/\D/gi,'');
+$(function()
+{
+  $('a.help').tooltip().dynamic();
+  $('form#message-form').validate(
+  {
+    submitHandler: function(form)
+    {
+      $('#message-box').dialog('close');
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      $(form).ajaxSubmit(
+      {
+        success: function(data)
+        {
+          if( data === true )
+          {
+            $.modal.close();
+            $(form).clearForm();
+            $('body').append('<div id="success-message" class="hidden">Your message was successfully delivered.</div>');
+            $('#success-message').dialog(
+            {
+              autoOpen: true,
+              height: 100,
+              width: 400,
+              modal: true,
+              draggable: false,
+              hide: 'slide',
+              buttons:
+              {
+                'OK': function()
+                {
+                  $(this).dialog('close'); 
+                }
+              }
+            });
+          }
+          else
+					{
+            alert('An error has occured. If this problem continues to happen please contact us via email ( support@hiretheworld.com ) or phone ( 1-888-771-9675 )');
+					}
+        }
+      }); 
+    }
+  });
+  $('#message-box').dialog(
+  {
+    autoOpen: false,
+    height: 500,
+    width: 400,
+    modal: true,
+    draggable: true,
+    hide: 'slide',
+    buttons: 
+    {
+      'Send': function()
+      {
+        $('form#message-form').submit();
+      }
+    }
+  });
+  $('a.delete-project').click(function(ev)
+  {
+    if( !confirm('Are you sure you want to permanently delete this project?') ) {
+      ev.preventDefault();
+		}
+  });
+  $('a.btn-post-comment').click(function(ev)
+  {
+    ev.preventDefault();
+    if( $.trim( $('textarea[name="body"]').val() ) !== '' ) {
+      $(this).parents('form').submit();
+		}
+    else {
+      alert('Did you forget to type your comment?');
+		}
+  });
+	$('#show').change(function(ev)
+	{
+		window.location.href=base_url+$('#uri').val()+'/'+$('#show').val()+'/';
+	});
+	
+	
+	$('a#vote').click(function(ev) {
+		ev.preventDefault();
+    $('#ask_div').dialog(
+	{
+		autoOpen: false,
+		height: 200,
+		width:425,
+		modal: true,
+		draggable: true,
+		hide: 'slide',
+		title: 'Ask Your Friends'
+	}).dialog('open');
+  });
+	$('select[name="comment_sorter"]').change(function(ev)
+	{
+		var current_sorter = $('#current_sorter').val();
+		var sorter = $(this).val();
+		if( sorter === 'ph' ) {
+			$('.comment').not('.owner').fadeOut();
+		}
+		else if( (current_sorter === 'desc' && sorter === 'asc') || (current_sorter === 'asc' && sorter === 'desc') )
+		{
+			var comments = $('.comment');
+      comments.hide();
+			comments.reverseOrder();
+			comments.fadeIn();
+			if( current_sorter === 'asc' ) {
+				$('#current_sorter').val('desc');
+			}
+			else {
+				$('#current_sorter').val('asc');
+			}
+		}
+		else {
+			$('.comment').fadeIn();
+		}
+	});
+	var current_sorter = $('#current_sorter').val('desc');
+	$('select[name="comment_sorter"]').change();
+
+	$('a#showStats').click(function(ev)
+  {
+		var url = $('#base_url').val()+'idea-contests/projects/statistics/'+project_id+'/?'+token;
+    ev.preventDefault();
+    $('div#statsContainer').load(
+      url,
+      function()
+      {
+        $('div#statsContainer').dialog('open');
+      }
+    );
+  });
+	$('div#statsContainer').dialog(
+	{
+		autoOpen: false,
+		height: 500,
+		width:425,
+		modal: true,
+		draggable: true,
+		hide: 'slide',
+		title: 'Project Statistics'
+	});
+  $('a#send-message').click(function(ev)
+  {
+    ev.preventDefault();
+    var receiver_name = $('input[name="receiver_name"]','form#message-form').val();
+    $('#message-box').dialog('option','title','Send '+receiver_name+' a message').dialog('open'); 
+  });
+});

@@ -1,5 +1,5 @@
 <? if( isset($logo) ): ?>
-<img src="system/application/firmlogos/<?= $logo ?>" />
+<img src="/application/firmlogos/<?= $logo ?>" />
 <? endif ?>
 <br /><br />
 <hr />
@@ -17,7 +17,7 @@
 <? if($i%3 == 0) echo '<br /><br />'; ?>
 <? if($i%9 == 0): ?>
 	<? if( isset($logo) ): ?>
-		<img src="system/application/firmlogos/<?= $logo ?>" />
+		<img src="/application/firmlogos/<?= $logo ?>" />
 	<? else: ?>
 		<div style="height:165px">&nbsp;</div>
 	<? endif ?>

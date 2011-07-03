@@ -1,9 +1,9 @@
 <? $assets = get_assets('assignments/form-pay'); ?>
 <? foreach( $assets['style_sheets'] as $sheet ): ?>
-  <link rel="stylesheet" type="text/css" href="<?= site_url('system/application/css/'.$sheet) ?>" media="all" />
+  <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/'.$sheet) ?>" media="all" />
 <? endforeach ?>
 <? foreach( $assets['scripts'] as $sheet ): ?>
-  <script type="text/javascript" src="<?= site_url('system/application/scripts/'.$sheet.'?vers='.time()) ?>"></script> 
+  <script type="text/javascript" src="<?= site_url('application/scripts/'.$sheet.'?vers='.time()) ?>"></script> 
 <? endforeach ?>
 <div class="span-15" id="pay-box">
   <div class="span-15 last" id="form-header">

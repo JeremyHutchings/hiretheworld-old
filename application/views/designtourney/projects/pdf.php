@@ -61,7 +61,7 @@
 			<?= form_radio('image',$logo->image) ?>
 		</div>
 		<div class="span-21">
-			<?= form_label('<a href="/system/application/firmlogos/'.$logo->image.'">'.$logo->name.'</a> [ <a href="projects/removeLogo/'.$project->id.'/'.$logo->image.'">delete</a> ]','image',array('class'=>'pdf-label')) ?>
+			<?= form_label('<a href="/application/firmlogos/'.$logo->image.'">'.$logo->name.'</a> [ <a href="projects/removeLogo/'.$project->id.'/'.$logo->image.'">delete</a> ]','image',array('class'=>'pdf-label')) ?>
 		</div>
 	</div>
 	<? endforeach ?>

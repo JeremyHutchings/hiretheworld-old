@@ -148,7 +148,7 @@
 						<? foreach($notifications as $notification): ?>
 							<div class="span-14 <?= $notification->read ? '' : 'bold' ?>">
 								<div title="Delete Notification" class="span-1 last">
-									<a href="<?= HTW.'notifications/delete/'.$notification->id.'/home' ?>"><img src="<?= HTW.'system/application/images/icon/list-item-delete.png' ?>" /></a>
+									<a href="<?= HTW.'notifications/delete/'.$notification->id.'/home' ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>" /></a>
 								</div>
 								<div class="span-10 last">
 									<a href="<?= HTW.'notification/'.$notification->id ?>" title="view notification" class="notification"><?= $notification->body ?></a>

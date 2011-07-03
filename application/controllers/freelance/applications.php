@@ -155,7 +155,7 @@ class Applications extends CI_Controller {
       $invited = ($this->job->applicationStatus($this->auth_user->id) == candidate::$_APP_STATUS['invited'] );
       if( $_FILES['attachment']['name'] != '' )
       {
-        $config['upload_path'] = './system/application/files/';
+        $config['upload_path'] = './application/files/';
         $config['max_size'] = '5120';
         $config['encrypt_name'] = TRUE;
         $config['allowed_types'] = '*';
@@ -465,7 +465,7 @@ $this->db->update('fr_candidates',array('job_id'=>$job_id,'provider_id'=>$provid
       $errors = false;
       if( trim($_FILES['attachment']['name']) !='' )
       {
-        $config['upload_path'] = './system/application/files/';
+        $config['upload_path'] = './application/files/';
         $config['max_size'] = '5120';
         $config['encrypt_name'] = TRUE;
         $config['allowed_types'] = '*';

@@ -5,7 +5,7 @@
     <? if( $edit ): ?>
     <div class="profileEdit span-3 last">
       <a href="#" class="action" id="edit-categories">
-        <img src="<?= HTW.'system/application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit
+        <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit
       </a>
     </div>
     <? endif; ?>

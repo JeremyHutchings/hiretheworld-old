@@ -157,7 +157,7 @@
           <li class="name-div"> <a href="<?= HTW.'freelancer-profile/'.$entry->designer()->user_name.'/' ?>" title="view <?= $entry->designer()->user_name ?>'s profile">
             <?= $entry->designer()->trimmedUsername() ?>
             </a> </li>
-          <li class="country-div" title="<?= $entry->designer()->address()->country()->name ?>"> <img src="<?= '/system/application/images/flags/'.$entry->designer()->address()->country()->flag() ?>" alt="Flag of <?= $entry->designer()->address()->country()->flag() ?>" /> </li>
+          <li class="country-div" title="<?= $entry->designer()->address()->country()->name ?>"> <img src="<?= '/application/images/flags/'.$entry->designer()->address()->country()->flag() ?>" alt="Flag of <?= $entry->designer()->address()->country()->flag() ?>" /> </li>
           <li class="del-div" onClick ="return confirm('Are you sure you wish to delete this entry?')">
             <? if($this->auth_user->owns($entry) and !$entry->deleted and !$entry->isWinner()): ?>
               <a href="<?= HTW.'designtourney/entries/delete/'.$entry->id ?>" title="delete">delete</a>
@@ -188,7 +188,7 @@
               <? if( $this->session->userdata('canVote'.$project->id) ): ?>
               <a href="#" title="I Like This" id="<?= $entry->id ?>" class="thumb-up"></a>
               <? else: ?>
-              <img src="<?= '/system/application/images/projects/thumb_up.jpg' ?>" alt="Friend Voting" />
+              <img src="<?= '/application/images/projects/thumb_up.jpg' ?>" alt="Friend Voting" />
               <? endif ?>
             </li>
             <? endif ?>

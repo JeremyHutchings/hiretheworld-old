@@ -21,6 +21,6 @@
   
   function starRating($number)
   {
-    return '<img src="/system/application/images/stars/stars-'.$number.'.png" alt="'.$number.' stars" />';
+    return '<img src="/application/images/stars/stars-'.$number.'.png" alt="'.$number.' stars" />';
   }
 ?>

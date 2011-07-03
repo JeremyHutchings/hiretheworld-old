@@ -1,13 +1,13 @@
 <div id="footer">
 	<div id="banner">
 		<div class="span-6 logo">
-			<a href="<?= HTW ?>"><img src="<?= site_url('system/application/images/htw-logo.png') ?>" alt="hire the world logo" /></a>
+			<a href="<?= HTW ?>"><img src="<?= site_url('application/images/htw-logo.png') ?>" alt="hire the world logo" /></a>
 		</div>
 		<div class="span-6 social">
-			<a href="http://www.facebook.com/hiretheworld"><img src="<?= site_url('system/application/images/icons-social-media-facebook.png') ?>" alt="facebook icon" /><img src="<?= site_url('system/application/images/facebook-us.png') ?>" alt="twitter icon" onMouseOver="src='<?= site_url('system/application/images/facebook-us-hover.png') ?>'" onMouseOut="src='<?= site_url('system/application/images/facebook-us.png') ?>'" /></a>
+			<a href="http://www.facebook.com/hiretheworld"><img src="<?= site_url('application/images/icons-social-media-facebook.png') ?>" alt="facebook icon" /><img src="<?= site_url('application/images/facebook-us.png') ?>" alt="twitter icon" onMouseOver="src='<?= site_url('application/images/facebook-us-hover.png') ?>'" onMouseOut="src='<?= site_url('application/images/facebook-us.png') ?>'" /></a>
 		</div>
 		<div class="span-6 social">
-			<a href="http://www.twitter.com/hiretheworld"><img src="<?= site_url('system/application/images/icons-social-media-twitter.png') ?>" alt="twitter icon" /><img src="<?= site_url('system/application/images/tweet-us.png') ?>" alt="twitter icon" onMouseOver="src='<?= site_url('system/application/images/tweet-us-hover.png') ?>'" onMouseOut="src='<?= site_url('system/application/images/tweet-us.png') ?>'" /></a>
+			<a href="http://www.twitter.com/hiretheworld"><img src="<?= site_url('application/images/icons-social-media-twitter.png') ?>" alt="twitter icon" /><img src="<?= site_url('application/images/tweet-us.png') ?>" alt="twitter icon" onMouseOver="src='<?= site_url('application/images/tweet-us-hover.png') ?>'" onMouseOut="src='<?= site_url('application/images/tweet-us.png') ?>'" /></a>
 		</div>
 		<div class="span-6 last">
 			<? if (!$this->auth_user->loggedIn()):  ?>

@@ -1,0 +1,9 @@
+$(function()
+{
+  $('form#nda-form').validate();
+  $('a#submit-nda').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#nda-form').submit();
+  });  
+})

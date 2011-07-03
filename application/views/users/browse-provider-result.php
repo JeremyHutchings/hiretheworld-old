@@ -28,7 +28,7 @@
       <div class="span-4 last medium right">Location:&nbsp;<?= $contractor->address()->country()->name ?></div>
     </div>
     <div class="span-1 last">
-      <img src="<?= HTW.'system/application/images/flags/'.$contractor->address()->country()->flag() ?>"  title="<?= $contractor->address()->country()->name ?>" />
+      <img src="<?= HTW.'application/images/flags/'.$contractor->address()->country()->flag() ?>"  title="<?= $contractor->address()->country()->name ?>" />
     </div>
     <div class="span-14">
       <strong>Primary Role:&nbsp;</strong><?= $contractor->role()->name ?>

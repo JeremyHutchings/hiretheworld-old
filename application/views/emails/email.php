@@ -7,7 +7,7 @@
     <div class="container">
       <!-- Header Starts -->
       <div>
-        <img class="m_logo" src="<?= HTW.'system/application/images/htw_b_sm.png'?>" alt="HiretheWorld" />
+        <img class="m_logo" src="<?= HTW.'application/images/htw_b_sm.png'?>" alt="HiretheWorld" />
       </div>
       <div>
         <? $this->load->view($view); ?>

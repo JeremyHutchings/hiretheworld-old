@@ -19,7 +19,7 @@
 			<div class="portalHeader">
 				<ul class="<?= ($entryObject->isWinner())? "left-items winner" : "left-items"?>">
 					<div class="<?= ($entryObject->isWinner())? 'contest-winner' : 'contest-winner hidden' ?>">
-						<img id="winner-ribbon" src="<?= HTW. 'system/application/images/idea-contest-winner.png' ?>">
+						<img id="winner-ribbon" src="<?= HTW. 'application/images/idea-contest-winner.png' ?>">
 					</div>
 				<li class="entry-num">
 					<span>
@@ -40,7 +40,7 @@
 					</a>
 				</li>
 				<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>">
-					<img src="<?= HTW.'idea-contests/system/application/images/flags/'.$entryObject->designer()->address()->country()->flag() ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" />
+					<img src="<?= HTW.'idea-contests/application/images/flags/'.$entryObject->designer()->address()->country()->flag() ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" />
 				</li>
 		 	</ul>
 		<? if ($this->auth_user->owns($entryObject->project())): ?>
@@ -48,7 +48,7 @@
 						<ul>
 
 	 							<? if( $entryObject->isWinner() ): ?>
-	 								<img src="<?= HTW.'system/application/images/stars/stars-idea-5.png' ?>" />
+	 								<img src="<?= HTW.'application/images/stars/stars-idea-5.png' ?>" />
 	 							<? else: ?>
 	 							<li><a href="<?= HTW.'idea-contests/entries/view/'.$entryObject->id ?>" class="entry-discussion-link">(view entry discussion)</a></li>
 								<li class="far-right">

@@ -16,14 +16,14 @@
       <div class="toggleBtn">
         <? if( $this->auth_user->hasRole(htw_user::$_USER_TYPES['Client']) ): ?>
           <a href="<?= HTW.'users/setType/Client/' ?>">
-            <img class="normal" src="<?= HTW.'system/application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
-            <img class="invert hide" src="<?= HTW.'system/application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
+            <img class="normal" src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
+            <img class="invert hide" src="<?= HTW.'application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
             Switch to Employer view
           </a>
         <? else: ?>
           <a href="<?= HTW.'users/setType/Client/' ?>">
-            <img class="normal" src="<?= HTW.'system/application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
-            <img class="invert hide" src="<?= HTW.'system/application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
+            <img class="normal" src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
+            <img class="invert hide" src="<?= HTW.'application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
             Activate your Employer account
           </a>
         <? endif ?>

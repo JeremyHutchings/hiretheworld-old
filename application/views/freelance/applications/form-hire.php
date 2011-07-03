@@ -1,8 +1,8 @@
 <? foreach( $assets['style_sheets'] as $sheet ): ?>
-  <link rel="stylesheet" type="text/css" href="<?= HTW.'system/application/css/'.$sheet ?>" media="all" />
+  <link rel="stylesheet" type="text/css" href="<?= HTW.'application/css/'.$sheet ?>" media="all" />
 <? endforeach ?>
 <? foreach( $assets['scripts'] as $sheet ): ?>
-  <script type="text/javascript" src="<?= HTW.'system/application/scripts/'.$sheet ?>"></script> 
+  <script type="text/javascript" src="<?= HTW.'application/scripts/'.$sheet ?>"></script> 
 <? endforeach ?>
 <div class="span-16" id="hire-form-div">
   <div class="span-16 last" id="form-header">

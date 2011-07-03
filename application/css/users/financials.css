@@ -1,0 +1,72 @@
+td, th
+{
+  border: 1px solid !important; 
+  padding:5px !important;
+  font-size: 11px !important;
+}
+table th
+{
+  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent !important;  
+  color: #000000 !important;
+  font-weight: bold !important;
+}
+table
+{
+  border-collapse:collapse !important; 
+}
+
+td.not-paid
+{
+  background: url('/application/images/attention.png') no-repeat 90px 3px; 
+}
+.statement
+{
+  border-bottom: 1px dotted;
+}
+
+table.statement th {
+  background: none !important;
+}
+table.statement th,
+table.statement td {
+  border: none !important;
+  border-bottom: 1px dotted !important;
+  padding: inherit !important;
+  font-size: 12px !important;
+}
+table.statement tr:nth-child(even) td,
+table.statement tr.even td {
+  background: none;
+}
+
+.tooltip
+{
+  display:none; 
+  background: #d6f0fb;
+  border: 1px #000000 solid;
+  opacity: 0.9;
+  padding: 5px;
+  z-index: 2000;
+
+}
+textarea.popup
+{
+  width: 160px;
+  height: 60px; 
+}
+select.popup
+{
+  width: 170px; 
+}
+select.date
+{
+  width: 82px;  
+}
+#content td.not-funded
+{ 
+  background-color: #FFCC33; 
+}
+#content div.not-funded
+{
+  background-color: #FFCC33; 
+}

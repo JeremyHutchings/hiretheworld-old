@@ -1,25 +1,25 @@
-<link rel="stylesheet" type="text/css" href="<?= '/system/application/css/projects/stats.css' ?>" media="all" />
+<link rel="stylesheet" type="text/css" href="<?= '/application/css/projects/stats.css' ?>" media="all" />
 
 <h6>Scores (<?=$total_rated?> total)</h6>
 <? if( $total_rated == 0 ) $total_rated = 1; ?>
 <div class="stats-score-container span-10">
-  <span class="star-container">5</span><span class="star-container"><img src="<?= '/system/application/images/projects/1stars-small.png' ?>" /></span>
+  <span class="star-container">5</span><span class="star-container"><img src="<?= '/application/images/projects/1stars-small.png' ?>" /></span>
   <span class="bar-container" style="width: <?= floor($rated_5/$total_rated*350) ?>px"></span> <?=$rated_5?>
 </div>
 <div class="stats-score-container span-10">
-  <span class="star-container">4</span><span class="star-container"><img src="<?= '/system/application/images/projects/1stars-small.png' ?>" /></span>
+  <span class="star-container">4</span><span class="star-container"><img src="<?= '/application/images/projects/1stars-small.png' ?>" /></span>
   <span class="bar-container" style="width: <?= floor($rated_4/$total_rated*350) ?>px"></span> <?=$rated_4?>
 </div>
 <div class="stats-score-container span-10">
-  <span class="star-container">3</span><span class="star-container"><img src="<?= '/system/application/images/projects/1stars-small.png' ?>" /></span>
+  <span class="star-container">3</span><span class="star-container"><img src="<?= '/application/images/projects/1stars-small.png' ?>" /></span>
   <span class="bar-container" style="width: <?= floor($rated_3/$total_rated*350) ?>px"></span> <?=$rated_3?>
 </div>
 <div class="stats-score-container span-10">
-  <span class="star-container">2</span><span class="star-container"><img src="<?= '/system/application/images/projects/1stars-small.png' ?>" /></span>
+  <span class="star-container">2</span><span class="star-container"><img src="<?= '/application/images/projects/1stars-small.png' ?>" /></span>
   <span class="bar-container" style="width: <?= floor($rated_2/$total_rated*350) ?>px"></span> <?=$rated_2?>
 </div>
 <div class="stats-score-container span-10">
-  <span class="star-container">1</span><span class="star-container"><img src="<?= '/system/application/images/projects/1stars-small.png' ?>" /></span>
+  <span class="star-container">1</span><span class="star-container"><img src="<?= '/application/images/projects/1stars-small.png' ?>" /></span>
   <span class="bar-container" style="width: <?= floor($rated_1/$total_rated*350) ?>px"></span> <?=$rated_1?>
 </div>
 <div>

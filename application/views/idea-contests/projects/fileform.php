@@ -2,8 +2,8 @@
 <?= validation_errors() ?>
 <?= $error ?>
 </div>
-<link rel="stylesheet" href="<?= HTW.'system/application/css/projects/view.css' ?>" type="text/css"/>
-<link rel="stylesheet" href="<?= HTW.'system/application/css/entries/entry.css' ?>" type="text/css"/>
+<link rel="stylesheet" href="<?= HTW.'application/css/projects/view.css' ?>" type="text/css"/>
+<link rel="stylesheet" href="<?= HTW.'application/css/entries/entry.css' ?>" type="text/css"/>
 
 <div class="entries-list white-background span-24 last">
 <formaction="<?= HTW.'idea-contests/project/process/upload' ?>" method="post" enctype="multipart/form-data"  id="form-form">

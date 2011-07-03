@@ -1,0 +1,71 @@
+/* LOGIN and REGISTRATION */
+
+.login-box {
+	border: 1px #cecece solid;
+	border-radius: 5px;
+	-moz-border-radius: 5px;
+	padding: 10px;
+	width: 470px;
+	float: left
+}
+
+.register-box {
+	border: 1px #cecece solid;
+	border-radius: 5px;
+	-moz-border-radius: 5px;
+	padding: 10px;
+	width: 670px;
+	float: left;
+}
+
+.new-to-hiretheworld a {
+  font: 15px Arial, Helvetica, sans-serif;
+}
+
+input[type="checkbox"] {
+	margin: 0;
+}
+
+.new-register-CTA {
+	background: url("/application/images/cta-large-background-white.jpg") repeat-x;
+	width: 200px;
+	height: 31px;
+	padding: 7px 0 0 0;
+	border: 1px solid #cccccc;
+	border-radius: 5px;
+	-moz-border-radius: 5px;
+	margin: 10px 0 0 0;
+	position: relative;
+	display: block;
+	text-align: center;
+}
+
+.new-register-CTA a {
+	font: 18px Arial, Helvetica, sans-serif;
+	color: #0e76bc;
+	text-decoration: none;
+	font-weight: bold;
+	width: 200px;
+	height: 38px;
+	display: block;
+}
+
+.new-register-CTA a:visited {
+	font: 18px Arial, Helvetica, sans-serif;
+	color: #0e76bc;
+	text-decoration: none;
+	font-weight: bold;
+	width: 200px;
+	height: 38px;
+	display: block;
+}
+
+.new-register-CTA a:hover {
+	font: 18px Arial, Helvetica, sans-serif;
+	color: #0e76bc;
+	text-decoration: none;
+	font-weight: bold;
+	width: 200px;
+	height: 38px;
+	display: block;
+}

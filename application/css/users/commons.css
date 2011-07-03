@@ -1,0 +1,178 @@
+
+#content
+{
+  font-size: 1.2em;
+  color: #6b6b6b;
+  position:relative;top:-270px; 
+  float:left;
+	width:100%;
+  height: auto;
+  background: #e8e8e8;
+}
+
+#content a 
+{	
+  color: #6B6B6B; 
+}
+
+#content .link
+{
+  font-size: 1 em;
+  color: #229dec;
+}
+
+/** Common Background Color **/
+#content .bgcolor-content
+{
+  background: #f1f1f1;
+}
+
+#content .bgcolor-title
+{
+  background: #4e4e4e;
+}
+
+#content .bgcolor-profoloo
+{
+  background: #e4e4e4;
+}
+
+#content .bgcolor-tags
+{
+  background: #eeeeee;
+}
+#content .bgcolor-tagspace
+{
+  background: #f7f7f7;
+}
+
+/** Common **/
+#content .profile-space
+{
+  height: 10px;
+  background: transparent;
+  display:block;
+}
+
+#content .profile-line
+{
+  width: 100%;
+  height:2px;
+  display:block;
+  background: url(../../images/users/spline.png) repeat-x 0 0;
+  
+}
+
+#content .last
+{
+  margin-right:0;
+}
+#content .space
+{
+
+}
+
+
+/** The bottom line **/
+#content .profile-bottom-line
+{
+  margin-top:20px;
+  margin-bottom:60px;
+}
+
+
+/** profile-block**/
+#content .profile-block .profile-img
+{
+  padding-left: 10px;
+  padding-bottom: 10px;
+}
+
+
+#content .profile-block .profile-name
+{
+  vertical-align: bottom;
+  font-size: 2em;
+  color: #363636;
+  font-weight: bold;
+}
+
+#content .profile-block 
+{
+  height: auto;
+  display: block;
+  padding-top:10px;
+}
+
+
+#content .profile-block a
+{
+  color: #229dec
+}  
+
+
+/** CSS for tags **/
+#content .settings-tag
+{
+/*
+  height: 42px;
+  line-height: 42px;
+  text-align:center;
+  margin-right:0;
+  border: 1px solid #cfcfcf;
+  
+  font-size: 1em;
+  font-weight: bold;
+  color: #363636;
+  */
+  float:left;
+}  
+#content .settings-tag-space
+{
+  height: 42px;  
+  margin:0;
+  padding:0;
+  width:948px;
+  border-top: 1px solid #cfcfcf;
+}
+
+#content .settings-tag-bar ul
+{
+  margin:0;
+  padding:0;
+}
+#content .settings-tag-bar ul li
+{
+  list-style-type:none;
+  float:left;
+  width: 150px;
+  height: 42px;
+  line-height: 42px;
+  text-align:center;
+}  
+#content .settings-tag-bar ul li a
+{
+	list-style-type:none;
+	font-family:Arial, Helvetica, sans-serif;
+	text-decoration:none;
+  
+   height: 42px;
+   width: 150px;
+  display:block;
+  
+  margin-right:0;
+  border: 1px solid #cfcfcf;
+  background: #eeeeee;
+  
+  font-size: 1em;
+  font-weight: bold;
+  color: #363636;
+}
+
+#content .settings-tag-bar ul li a:hover
+{
+  background: #c4c4c4;
+  text-decoration:none;
+}
+
+/

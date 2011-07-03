@@ -12,10 +12,10 @@
     <!-- BUCKET ITEMS BOX -->
     <div class="bucket-box">
         <div class="item-display">
-            <img src="/designtourney/system/application/images/projects/item-small.jpg" alt="item 1" />
+            <img src="/designtourney/application/images/projects/item-small.jpg" alt="item 1" />
         </div>
         <div class="item-display">
-            <img src="/designtourney/system/application/images/projects/item-small.jpg" alt="item 2" />
+            <img src="/designtourney/application/images/projects/item-small.jpg" alt="item 2" />
         </div>
     </div>
     <!-- / BUCKET ITEMS BOX -->

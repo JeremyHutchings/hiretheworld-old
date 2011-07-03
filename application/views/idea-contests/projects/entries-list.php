@@ -135,8 +135,8 @@
 			<div class="span-5 last left font-dark">
 					Order By <?= form_dropdown('entry_sorter',array("hr" =>"Highest Rated", "lr" =>"Lowest Rated", "desc"=>"Newest First","asc"=>"Oldest First")) ?>
 			</div>
-			<a href="#" class="action large" id="exp">Expand All<img src="/system/application/images/icon-expand-white.png" class="expand-icon"/></a>
-			<a href="#" class="action large" id="col">Collapse All<img src="/system/application/images/icon-collapse-white.png" class="collapse-icon"/></a>
+			<a href="#" class="action large" id="exp">Expand All<img src="/application/images/icon-expand-white.png" class="expand-icon"/></a>
+			<a href="#" class="action large" id="col">Collapse All<img src="/application/images/icon-collapse-white.png" class="collapse-icon"/></a>
 		</div>
 	</div>
 	<? endif ?>
@@ -161,12 +161,12 @@
 			<div class= <?= ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests')) ? '"portalHeader winner-header"' : '"portalHeader"' ?>>
 				<ul class= <?= ( $entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"left-items winner"':'"left-items"' ?>>
 					<div class=<?= ($entryObject->isWinner() and ($this->auth_user->owns($project) or $this->auth_user->owns($entryObject)) )?'"contest-winner"':'"contest-winner hidden"' ?>>
-								<img id="winner-ribbon" src="<?= HTW. 'system/application/images/idea-contest-winner.png' ?>">
+								<img id="winner-ribbon" src="<?= HTW. 'application/images/idea-contest-winner.png' ?>">
 					</div>
 							<li class="entry-num"> <span> # <?= $entry->number ?> </span></li>
 							<li class="entry-date"> <span> Submitted <?= date('M d, Y H:i a', strtotime($entry->date)) ?> by: </span></li>
 							<li class="entry-user"> <a href="<?= HTW.'profile/'.$entryObject->designer()->user_name.'/' ?>" title="view <?= $entryObject->designer()->user_name ?>'s profile"><?= $entryObject->designer()->user_name ?> </a> </li>
-							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>"> <img src="<?= HTW.'system/application/images/flags/'.$entryObject->designer()->address()->country()->flag() ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" /> </li>
+							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>"> <img src="<?= HTW.'application/images/flags/'.$entryObject->designer()->address()->country()->flag() ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" /> </li>
 				 	</ul>
 				<? if ($this->auth_user->owns($project) and !$entryObject->deleted): ?>
 					<div class="header-right">
@@ -174,7 +174,7 @@
 								<li><a href="<?=HTW.'idea-contests/entries/view/'.$entry->id ?>" class="entry-discussion-link">(view entry discussion)</a></li>
 		 							<? if( $entryObject->isWinner() ): ?>
 										<li class="far-right">
-											<img src="<?= HTW.'system/application/images/stars/stars-idea-5.png' ?>" />
+											<img src="<?= HTW.'application/images/stars/stars-idea-5.png' ?>" />
 										</li>
 									<? else: ?>	
 									<li class="far-right">

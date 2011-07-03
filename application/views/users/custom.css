@@ -51,7 +51,7 @@ a:hover
 }
 #header {
 	width: 100%;
-	background: url("/system/application/images/header-background.png") repeat-x;
+	background: url("/application/images/header-background.png") repeat-x;
 
 }
 
@@ -104,7 +104,7 @@ a:hover
 }
 
 .nav-active a {
-	background: url("/system/application/images/nav-active-point.png") no-repeat bottom;
+	background: url("/application/images/nav-active-point.png") no-repeat bottom;
 	height: 41px;
 	line-height: 44px;
 	display: block;
@@ -114,7 +114,7 @@ a:hover
 
 
 .nav-active a:visited {
-	background: url("/system/application/images/nav-active-point.png") no-repeat bottom;
+	background: url("/application/images/nav-active-point.png") no-repeat bottom;
 	height: 41px;
 	line-height: 44px;
 	display: block;
@@ -123,7 +123,7 @@ a:hover
 }
 
 .nav-active a:hover {
-	background: url("/system/application/images/nav-active-point.png") no-repeat bottom;
+	background: url("/application/images/nav-active-point.png") no-repeat bottom;
 	height: 41px;
 	line-height: 44px;
 	display: block;
@@ -134,7 +134,7 @@ a:hover
 
 #CTA {
 	float: right;
-	background: url("/system/application/images/header-CTA.png") repeat-x;
+	background: url("/application/images/header-CTA.png") repeat-x;
 	border-radius: 5px;
 	-moz-border-radius: 5px;
 	margin: 7px 0 0 0;
@@ -247,7 +247,7 @@ a:hover
 #footer {
 	height: 226px;
 	width: 100%;
-	background: url("/system/application/images/footer-background.png") repeat-x;
+	background: url("/application/images/footer-background.png") repeat-x;
 	padding: 20px 0 0 0;
 	margin: 40px 0 0 0;
 }
@@ -344,7 +344,7 @@ a:hover
 }
 #sub-tabs ul li a
 {
-  background: url("/system/application/images/tab-bg.gif") repeat-x; 
+  background: url("/application/images/tab-bg.gif") repeat-x; 
   height: 30px;
   padding: 10px 35px 15px;
   text-decoration: none;
@@ -354,7 +354,7 @@ a:hover
 #sub-tabs ul li a.current,
 #sub-tabs ul li a:hover
 {
-  background: url("/system/application/images/tab-hover.png") repeat-x;
+  background: url("/application/images/tab-hover.png") repeat-x;
   height: 30px;
   padding: 15px 35px 15px;
   text-decoration: none;
@@ -363,7 +363,7 @@ a:hover
 }
 
 .subnav-active-design {
-	background: url("/system/application/images/icon-active-design.jpg") no-repeat;
+	background: url("/application/images/icon-active-design.jpg") no-repeat;
 	background-color: #fff;
 	width: 100px;
 	height: 34px;
@@ -379,7 +379,7 @@ a:hover
 
 
 .subnav-inactive-video {
-	background: url("/system/application/images/icon-inactive-video.jpg") no-repeat;
+	background: url("/application/images/icon-inactive-video.jpg") no-repeat;
 	background-color: #000;
 	width: 95px;
 	height: 19px;
@@ -394,7 +394,7 @@ a:hover
 
 
 .subnav-inactive-sound {
-	background: url("/system/application/images/icon-inactive-sound.jpg") no-repeat;
+	background: url("/application/images/icon-inactive-sound.jpg") no-repeat;
 	background-color: #000;
 	width: 95px;
 	height: 19px;
@@ -409,7 +409,7 @@ a:hover
 
 
 .subnav-inactive-idea {
-	background: url("/system/application/images/icon-inactive-idea.jpg") no-repeat;
+	background: url("/application/images/icon-inactive-idea.jpg") no-repeat;
 	background-color: #000;
 	width: 95px;
 	height: 19px;
@@ -424,7 +424,7 @@ a:hover
 
 
 .subnav-inactive-freelance {
-	background: url("/system/application/images/icon-inactive-freelance.jpg") no-repeat;
+	background: url("/application/images/icon-inactive-freelance.jpg") no-repeat;
 	background-color: #000;
 	width: 95px;
 	height: 19px;
@@ -438,14 +438,14 @@ a:hover
 }
 
 #header-yellow {
-	background: #FBBD06 url("/system/application/images/header-yellow.jpg") repeat-x;
+	background: #FBBD06 url("/application/images/header-yellow.jpg") repeat-x;
 	width: 100%;
 	padding: 10px 0 0 0;
 	margin: 0;
 }
 
 #need-help {
-	background: url("/system/application/images/need-help.png");
+	background: url("/application/images/need-help.png");
 	width: 220px;
 	height: 24px;
 	margin: -10px 0 0 850px;
@@ -492,7 +492,7 @@ a.action:hover
 }
 a.action
 {
-  background:url('/system/application/images/header-CTA.png');
+  background:url('/application/images/header-CTA.png');
   text-decoration:none; 
   color: #ffffff !important;
   padding: 4px;

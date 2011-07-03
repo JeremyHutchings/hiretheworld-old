@@ -36,7 +36,7 @@
               <? $project = $projectObject->load($project); $budgetType = $project->budgetType(); ?>
                 <tr>
                   <td class="span-1">
-                  <img src="/system/application/images/<?=$project->getContestTypeImg()?>.png" width="25" height="25" alt="<?=$project->getContestTypeString()?>"/>
+                  <img src="/application/images/<?=$project->getContestTypeImg()?>.png" width="25" height="25" alt="<?=$project->getContestTypeString()?>"/>
                   </td>
                   <td class="span-9">
                     <? if( $project->status('Open') ): ?>

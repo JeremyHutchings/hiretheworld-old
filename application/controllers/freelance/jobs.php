@@ -212,7 +212,7 @@ class Jobs extends CI_Controller {
         
         if( $_FILES['attachment']['name'] != '' )
         {
-          $config['upload_path'] = './system/application/files/';
+          $config['upload_path'] = './application/files/';
           $config['max_size'] = '5120';
           $config['encrypt_name'] = TRUE;
           $config['allowed_types'] = '*';

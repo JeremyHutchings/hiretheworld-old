@@ -82,9 +82,9 @@
       </div>
       <div class="span-6 last right">
         <? if( $selected_product == 'video' ): ?>
-          <img src="<?= site_url('system/application/images/register-benefits-video.png') ?>" alt="Why register for Video Contests" />
+          <img src="<?= site_url('application/images/register-benefits-video.png') ?>" alt="Why register for Video Contests" />
         <? else: ?>
-          <img src="<?= site_url('system/application/images/register-benefits.png') ?>" alt="Why register with HiretheWorld" />
+          <img src="<?= site_url('application/images/register-benefits.png') ?>" alt="Why register with HiretheWorld" />
         <? endif ?>
       </div>
     </form>

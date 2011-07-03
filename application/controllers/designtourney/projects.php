@@ -141,7 +141,7 @@ class Projects extends CI_Controller {
       $files = $_FILES;
       if($files['file_1']['name'] != '')
       {
-        $config['upload_path'] = './system/application/files/';
+        $config['upload_path'] = './application/files/';
         $config['max_size'] = '5120';
         $config['encrypt_name'] = TRUE;
         $config['allowed_types'] = '*';
@@ -1040,7 +1040,7 @@ class Projects extends CI_Controller {
   {
     $this->load->helper('path');
     $this->load->library('upload');
-    $config['upload_path'] = './system/application/files/';
+    $config['upload_path'] = './application/files/';
     $config['allowed_types'] = '*';
     $config['max_size'] = '20480';
     $config['encrypt_name'] = TRUE;
@@ -1354,7 +1354,7 @@ class Projects extends CI_Controller {
       redirect('users/login');
     }
     $this->auth_user->deleteLogo($image);
-    unlink('./system/application/firmlogos/'.$image);
+    unlink('./application/firmlogos/'.$image);
 
     $this->session->set_usermsg(2,'Firm logo deleted!');
     redirect('designtourney/projects/pdf/'.$this->project->id);
@@ -1448,8 +1448,8 @@ class Projects extends CI_Controller {
     {
       $entry = $this->entryObject->load($entry);
       $image = $this->s3->getObject($entry->name(),$bucket);
-      file_put_contents('./system/application/files/'.$entry->name(),$image);
-      $image = str_replace("\\", "/", realpath('./system/application/files/'.$entry->name()));
+      file_put_contents('./application/files/'.$entry->name(),$image);
+      $image = str_replace("\\", "/", realpath('./application/files/'.$entry->name()));
       $entry->createThumb($image);
       if( $entry->deleted )
         $entry->waterMark('withdrawn');

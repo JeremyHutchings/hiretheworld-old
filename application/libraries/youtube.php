@@ -560,5 +560,5 @@ class youtube
         return $this->_data_request("/{$this->_uris['VIDEO_URI']}/{$videoId}/ratings", $xml);
     }
 }
-// ./system/application/libraries
+// ./application/libraries
 ?>

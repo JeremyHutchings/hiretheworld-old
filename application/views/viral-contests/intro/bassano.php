@@ -168,7 +168,7 @@
 			</span>
 		</p>
 		<div class="tooltip">
-			<img src='<?= '/system/application/images/sorry.png' ?>' />
+			<img src='<?= '/application/images/sorry.png' ?>' />
 		</div>
   </div>
 </div>

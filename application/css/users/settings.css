@@ -1,0 +1,173 @@
+
+
+
+
+
+#content .settings-profile-block
+{
+  height: auto;
+  border-top: 1px solid #cfcfcf;
+  /*border-bottom: 1px solid #cfcfcf;*/
+  margin-bottom: 20px;
+  font-size: 1em;
+}
+
+#content .settings-profile-block input[type="text"],
+#content .settings-profile-block input[type="password"],
+#content .settings-profile-block select
+{
+  width: 250px;
+  background: #FFFFFF;
+
+  color:#363636;
+  margin:0;
+}
+
+#content .settings-profile-block input[type="checkbox"]
+{
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  background: #FFFFFF;
+  border: 1px inset #7c7c7c;
+  color:#363636;
+}
+
+#content .settings-profile-block textarea
+{
+  width: 250px;
+  height: 150px;
+  background: #aaaaaa;
+  border: 1px inset #7c7c7c;
+  color:#363636;
+  padding:0;
+}
+
+#content .settings-profile-block label
+{
+  color: #363636;
+  font-size: 0.8em;
+  vertical-align:top;
+  
+}
+
+#content .settings-profile-block div
+{
+  margin-right: 0;
+}
+
+
+#content .settings-profile-block .pwd-input-label
+{
+  margin-top:10px;
+}
+#content .settings-profile-content
+{
+  margin-left:15px;
+}
+
+
+#content .settings-profile-content .settings-profile-title
+{
+  margin-top: 24px;
+}
+
+
+
+#content .settings-profile-content  h2,
+#content .settings-profile-content  h5
+{
+  color: #363636;
+  margin-bottom:0;
+}
+#content .settings-profile-content hr
+{
+  color: #dfdfdf;
+  height: 1px;
+  font-size: 1px;
+  margin-top: 15px;
+  margin-bottom:15px;
+}
+
+#content .settings-profile-content .pwd-desc
+{
+  font-style: italic;
+  color: #000000;
+  font-size: 0.8em;
+  margin-bottom: 10px;
+}
+
+#content .settings-profile-content .settings-avatar
+{
+  height: 80px;
+  line-height:80px;
+}
+
+
+#content .settings-profile-seprate
+{
+  text-align:center;
+  
+}
+
+
+#content .settings-profile-lineblock
+{
+
+  margin-top:52px;
+  width:10px;
+  border-left: 1px solid #dfdfdf;
+  height:450px;
+  margin-left:52px;
+}
+
+#content .settings-profile-edit
+{
+  margin-left:15px;
+}
+
+
+#content .settings-profile-edit .setting-title
+{
+  margin-top: 60px;
+}
+
+
+#content .settings-profile-edit .pwd-input-chk
+{
+margin-top: 1em;
+margin-bottom:1em;
+}
+
+
+#content .settings-profile-edit .profile-edit-submit
+{
+  
+}
+#content .settings-profile-edit .profile-edit-submit a
+{
+  width: 62px;
+  height: 28px;
+  display:block;
+  background: url(../../images/users/btn_both.jpg) no-repeat 0 0;
+}
+
+#content .settings-profile-edit .profile-edit-submit a:hover
+{
+
+  background: url(../../images/users/btn_both.jpg) no-repeat 0 -28px;
+}
+
+#content .settings-profile-edit .profile-edit-submit
+{
+  margin-top:40px;
+  margin-left:190px;
+  margin-bottom:80px;
+}
+
+
+#content .settings-profile-block .pwd-input-label .content-button
+{
+  margin-right:100px;
+
+}

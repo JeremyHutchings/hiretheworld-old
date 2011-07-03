@@ -1,7 +1,7 @@
 <? $assignment = $financial->source(); ?>
 <table style="margin:10px;border-collapse:collapse;font-size:10px;">
   <tr>
-    <td width="150"><img src="system/application/images/htw-logo.png" /></td>
+    <td width="150"><img src="/application/images/htw-logo.png" /></td>
     <td width="150"><h1>Invoice</h1></td>
   </tr>
   <tr>

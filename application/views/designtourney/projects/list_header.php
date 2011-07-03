@@ -1,4 +1,4 @@
-﻿<link  rel="stylesheet" type="text/css" href="<?= '/system/application/css/projects/commons.css' ?>" />
+﻿<link  rel="stylesheet" type="text/css" href="<?= '/application/css/projects/commons.css' ?>" />
 <div class="projects-header span-24 last">
 
   <div class="sub-space span-24 last">

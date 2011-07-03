@@ -10,7 +10,7 @@
   </div>
   <div class="container">
     <div class="span-24 prepend-top">
-      <img src="<?= '/system/application/images/brief-progressbar-step2.png' ?>" alt="step 1" />
+      <img src="<?= '/application/images/brief-progressbar-step2.png' ?>" alt="step 1" />
     </div>
     <div class="notice span-24">
       <div class="span-13 prepend-1">

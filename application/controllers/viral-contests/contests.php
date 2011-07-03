@@ -258,7 +258,7 @@ class Contests extends CI_Controller {
     $this->contest->read($this->input->post('contest_id'));
     if ( $this->auth_user->hasJoined($this->contest) )
 		{
-			$config['upload_path'] = './system/application/files/';
+			$config['upload_path'] = './application/files/';
 			$config['allowed_types'] = '*';
 			$config['max_size'] = '4096';
 			$config['encrypt_name'] = TRUE;

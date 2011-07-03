@@ -19,7 +19,7 @@
 				</div>
 				<div class="portalBlurp">
 					<div class="span-2 last status-image">
-						<img src="/system/application/images/entry-<?= $entry->status()->name ?>.png" />
+						<img src="/application/images/entry-<?= $entry->status()->name ?>.png" />
 					</div>
 					<div class="span-21 last reason">
 						<?= $entry->status()->message ?>
@@ -45,7 +45,7 @@
 							<br />
 							<span class="rating">
 								Client Rating: 
-								<img class="" src="/system/application/images/stars/stars-<?= $entry->rating ?>.png" />
+								<img class="" src="/application/images/stars/stars-<?= $entry->rating ?>.png" />
 							</span>
 						</div>
 						<div class="span-3 video_info">
@@ -214,7 +214,7 @@
 				</div>
 				<div class="portalBlurp">
 					<div class="span-2 last status-image">
-						<img src="/system/application/images/pitch-<?= $pitch->statusName($pitch->status) ?>.png"/>
+						<img src="/application/images/pitch-<?= $pitch->statusName($pitch->status) ?>.png"/>
 					</div>
 					<div class="span-21 last reason">
 						<? if ($pitch->statusName($pitch->status) == 'queued' || $pitch->statusName($pitch->status) == 'withdrawn'): ?>

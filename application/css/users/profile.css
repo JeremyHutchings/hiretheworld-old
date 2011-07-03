@@ -1,0 +1,450 @@
+#profileTop div {
+  margin-right: 0px !important;
+}
+#profileLeft {
+  border: solid 1px #000000;
+  border-radius: 6px;
+  -moz-border-radius: 6px;
+}
+#profileRight div.portalBlock {
+  margin-left: 10px !important;
+  overflow: hidden !important;
+}
+#invite-box a.action {
+  display: block;
+  margin: 0;
+}
+.profileName {
+  vertical-align: top !important;
+  font-size: 24px;
+  font-weight: bold;
+  text-align: left;
+  line-height: 1;
+	word-wrap: break-word;
+}
+hr {
+  background-color: #666666;
+  margin-top: 20px;
+}
+.projectHeader {
+  font-size: 16px;
+  font-weight: bold;
+  text-align: left;
+  padding-bottom: 5px;
+}
+.profileTitle {
+  vertical-align: top !important;
+  font-size: 24px;
+  font-weight: normal;
+  text-align: left;
+  color: #505e5f;
+  line-height: 1;
+}
+
+img.portfolioFeatured
+{
+  max-width: 240px;
+  max-height: 160px;
+}
+
+div.portfolioPlaceholder
+{
+  background: #edb405;
+  border: 1px solid black;
+  width: 238px;
+  height: 147px;
+}
+.small-action {
+  margin-bottom: 2px;
+}
+.profileEdit, .profileAdd, .profileCancel, .profileSave {
+  float: right;
+  margin-top: 2px;
+}
+.profileEdit img {
+  vertical-align: top;
+}
+.profileActions a {
+  margin: 5px;
+  width: 16px;
+  float: left;
+}
+.profileAdd img {
+  vertical-align: middle;
+}
+#feedbackSummary, #featuredPortfolioItem {
+  margin: 15px;
+  line-height: 24px;
+}
+#feedbackSummary a, #featuredPortfolioItem a {
+  font-size: 11px;
+}
+#activitySummary div {
+  margin-bottom: 2px;
+  background-color: #e5e8ff;
+  line-height: 22px;
+  font-weight: bold;
+  padding-left: 5px;
+}
+.portalContent .rowEdit {
+  border-top: solid 2px #fecc34;
+  border-bottom: solid 2px #fecc34;
+  padding: 10px;
+  background-color: #fffc9f;
+  margin-left: -15px;
+  padding-right: 25px;
+}
+.portalContent .rowNormal {
+  padding: 2px 0 2px 0;
+}
+.portalContent .rowHighlite {
+  border-top: solid 2px #fecc34;
+  border-bottom: solid 2px #fecc34;
+  background-color: #fffc9f;
+  margin-left: -15px;
+  padding: 0px 25px 0px 15px;
+}
+.portalContent .rowNew {
+  border: solid 2px #fecc34;
+  padding: 10px;
+  border: solid 2px #fecc34;
+  background-color: #fffc9f;
+  margin-top: -15px;
+  margin-left: -15px;
+  padding-right: 25px;
+  margin-bottom: 15px;
+}
+td, th
+{
+  background-color: #ffffff !important;
+  border: 1px solid !important; 
+  padding:5px !important;
+  font-size: 11px !important;
+  vertical-align: top;
+}
+table th
+{
+  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent !important;  
+  color: #000000 !important;
+  font-weight: bold !important;
+}
+table
+{
+  border-collapse:collapse !important; 
+}
+a#edit-avatar, a#make-featured {
+  text-decoration: none;
+  opacity: 1;
+  font-size: 12px;
+  font-weight: normal;
+}
+a#edit-avatar:hover {
+  text-decoration: none;
+  opacity: 0.5;
+}
+
+li.add-portfolio-item
+{
+  color: #0978BE;
+  font-weight: bold;
+  text-decoration: underline;
+  list-style-image: url("/application/images/icon/icon-add-blue.png");
+}
+
+dl#fact-list
+{
+  font-size: 14px;
+}
+
+dl#fact-list div
+{
+  width: 200px;
+  float: left;
+}
+
+dl#fact-list div dd
+{
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.profileActions .action, .profileActions .action:hover
+{
+  width: 30px;
+  padding: 5px 0 0 0;
+}
+
+/* mini success feedback box when employer has invited freelancer to a job */
+
+.invited-message-box
+{
+  background-color: #DBFFB5;
+  border: 1px solid #40B740;
+  margin-bottom: 18px;
+  padding: 0.5em;
+  width: 254px;
+}
+
+.invited-x
+{
+  position: relative;
+  float: right;
+  font-family: sans-serif;
+  font-weight: bolder;
+  padding: 1px 4px 1px 5px;
+  text-decoration: none;
+}
+
+.invited-x:hover
+{
+  background-color: #FFFFFF;
+  border: inherit;
+  padding: 0px 3px 0px 4px;
+}
+
+/* size of 10.5 is needed; if the next job title is longer than the previous, it will wrap incorrectly */
+#invited-x-text
+{
+  color: #40B740;
+  font-size: 10.5px;
+}
+
+.invTxt
+{
+  padding: 1px;
+  width: 226px;
+  height: 126px;
+}
+
+.charRemaining {
+  font: 11px Arial, Helvetica, sans-serif;
+  color: #484848;
+}
+
+/* Profile info section on the top row */
+#profile-completion-checklist
+{
+  padding: 10px 10px 0 10px;
+}
+#profile-completion-note
+{
+  padding: 10px 20px 0px 20px;
+}
+#view_location.profile-provider-editable
+{
+  position: relative;
+  left: 10px;
+  padding: 2px 7px 10px 2px;
+  height: 50px;
+  font-size: 14px;
+}
+#view_objective.profile-provider-editable:hover, #view_objective.profile-provider-editable-highlighted-box
+{
+  position: relative;
+  padding: 0px 5px 2px 0px;
+  font-size: 14px;
+}
+#view_objective.profile-provider-editable-highlighted-box
+{
+  height: 115px;
+}
+#view_objective.profile-provider-editable:hover span
+{
+  position: relative;
+  top: -7px;
+  left: -34px;
+}
+
+#view_location.profile-provider-editable:hover, #view_location.profile-provider-editable-highlighted-box
+{
+  position: relative;
+  left: 10px;
+  padding: 0px 5px 8px 0px;
+  height: 50px;
+  font-size: 14px;
+}
+#edit-objective.profile-provider-editable-button
+{
+  top: 5px;
+  left: 800px;
+}
+#edit-location.profile-provider-editable-button
+{
+  top: -28px;
+  left: -390px;
+}
+.profile-provider-editable, .profile-provider-uneditable
+{
+  height: 50px;
+  padding: 2px 2px 4px 7px;
+}
+.profile-provider-editable:hover
+{
+  border: solid 2px #fecc34;
+  background-color: #fffc9f;
+  padding: 0px 0px 2px 5px;
+  height: 50px;
+}
+.profile-provider-editable-highlighted-box /* Used in the jQuery call */
+{
+  border: solid 2px #fecc34;
+  background-color: #fffc9f;
+  padding: 0px 0px 2px 5px;
+  height: 90px;
+}
+.profile-provider-editable-content
+{
+  position: relative;
+  display: inline-block;
+  top: 0px; 
+  width: 160px;
+  height: 35px;
+}
+.profile-provider-editable-hover
+{
+  border: solid 2px #fecc34;
+  background-color: #fffc9f;
+  position: relative;
+}
+.profile-provider-editable-button
+{
+  display: none;
+  height: 15px;
+  width: 15px;
+  background: #0978BE url('/application/images/header-CTA.png') repeat-x;
+  text-decoration: none;
+  color: #ffffff;
+  padding: 5px;
+  text-align: center;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  font-weight: bold;
+  margin-right: 10px;
+  position: relative;
+  top: -30px;
+  left: 170px;
+}
+
+.profile-provider-button
+{
+  display: none;
+  line-height: 15px;
+  height: 15px;
+  width: 80px;
+  background: #0978BE url('/application/images/header-CTA.png') repeat-x;
+  text-decoration: none;
+  color: #ffffff !important;
+  padding: 5px;
+  text-align: center;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  font-weight: bold;
+  margin-right: 10px;
+  position: relative;
+  top: 3px;
+}
+
+.profile-provider-button#cancel-primary_role, .profile-provider-button#save-primary_role
+{
+  top: 28px;
+}
+
+#cancel-location
+{
+  margin-top: 3px;
+}
+
+#primary_role_edit_box
+{
+  position: relative;
+  display: none;
+  width: 200px;
+  left: -3px;
+  top: -40px;
+}
+
+#location_edit_box
+{
+  position: relative;
+  display: none;
+  top: 5px;
+  left: 0px;
+}
+
+#availability_edit_box, #hourly_rate_edit_box, #english_proficiency_edit_box
+{
+  position: relative;
+  display: none;
+  width: 100px;
+  left: 0px;
+  top: -10px;
+}
+
+#hourly_rate_edit_box
+{
+  left: -90px;
+}
+
+#objective_edit_box
+{
+  position: relative;
+  top: 10px;
+  left: 10px;
+  width: 800px;
+  height: 60px;
+  display: none;
+  margin-bottom: 7px;
+}
+
+#objective_caption
+{
+  position: relative;
+  margin-top: 6px;
+  left: 12px;
+  display: none;
+}
+
+#objective_caption
+{
+  font-size: 12px;
+  font-weight: bold;
+}
+
+#objective_caption.char-count-error
+{
+  color: #8A1F11;
+}
+
+#availability_caption, #hourly_rate_caption
+{
+  width: 90px !important;
+  display: none;
+  position: relative;
+  left: 110px;
+  top: -57px;
+}
+
+#hourly_rate_caption
+{
+  top: -8px;
+}
+
+#flag
+{
+  width: 32px;
+  height: 20px;
+}
+
+#location_text .right
+{
+  height: 25px;
+  line-height:20px;
+  margin-top:7px
+}
+
+div.date-error-message
+{
+  color: #8A1F11;
+  font-weight:bold;
+}

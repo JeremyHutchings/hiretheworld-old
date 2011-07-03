@@ -192,8 +192,8 @@ class Entries extends CI_Controller {
       $container = $this->config->item('container_bucket');
       $bucket = $this->project->bucket();
       $image = $this->s3->getObject($entry->name(),$bucket);
-      file_put_contents('./system/application/files/'.$entry->name(),$image);
-      $image = str_replace("\\", "/", realpath('./system/application/files/'.$entry->name()));
+      file_put_contents('./application/files/'.$entry->name(),$image);
+      $image = str_replace("\\", "/", realpath('./application/files/'.$entry->name()));
       $entry->createThumb($image);
       unlink($image);
       $data['data'] = htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket('small').'/'.$entry->name()));
@@ -285,7 +285,7 @@ class Entries extends CI_Controller {
     $this->load->model('project','project',true);
     $this->project->read( $this->input->post('project_id') );
 
-    $config['upload_path'] = './system/application/firmlogos/';
+    $config['upload_path'] = './application/firmlogos/';
     $config['allowed_types'] = 'gif|jpg|png';
     $config['max_size'] = '4096';
     $config['encrypt_name'] = TRUE;

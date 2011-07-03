@@ -5,7 +5,7 @@
     <h3>Employment History</h3>
     <div class="profileAdd span-3 last">
       <a href="#" class="action" id="add-employment">
-        <img src="<?= HTW.'system/application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+        <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
       </a>
     </div>
   </div>
@@ -43,10 +43,10 @@
         <div class="span-14 last prepend-top"><?= nl2br($employment->description) ?></div>
         <div class="profileActions hide">
           <a href="#" class="action" id="<?= "btnedit_$key" ?>">
-            <img src="<?= HTW.'system/application/images/icon/CTA-edit-icon.png' ?>" />
+            <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />
           </a>
           <a href="#" class="action" id="<?= "btndel_$key" ?>">
-            <img src="<?= HTW.'system/application/images/icon/CTA-delete-icon.png' ?>" />
+            <img src="<?= HTW.'application/images/icon/CTA-delete-icon.png' ?>" />
           </a>
         </div>
       </div>

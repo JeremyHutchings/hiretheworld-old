@@ -170,7 +170,7 @@ class VT_Entry extends BaseModel {
 
       $config['image_library'] = 'gd2'; 
       $config['wm_overlay_path'] = $file['full_path'];
-      $config['source_image'] = './system/application/files/black.jpg';
+      $config['source_image'] = './application/files/black.jpg';
       $config['wm_type'] = 'overlay';
       $config['wm_opacity'] = '100';
       $config['wm_vrt_alignment'] = 'middle';

@@ -10,10 +10,10 @@
               <div class="prize-status">
                 <a href="#prize-<?= $winner->prize_rank ?>">Prize <?= $winner->prize_rank ?></a>
                 <? if( $winner->confirmed and ( !$winner->requiresRating() or $this->auth_user->rated($winner) ) ): ?>
-                  <p>Status: <img src="<?= '/system/application/images/status-3.png' ?>" alt="Done" /></p>
+                  <p>Status: <img src="<?= '/application/images/status-3.png' ?>" alt="Done" /></p>
                   <p class="status-text">complete</p>
                 <? else: ?>
-                  <p>Status: <img src="<?= '/system/application/images/status-2.png' ?>" alt="Download Files" /></p>
+                  <p>Status: <img src="<?= '/application/images/status-2.png' ?>" alt="Download Files" /></p>
                   <p class="status-text">in progress ...</p>
                 <? endif ?>
               </div>
@@ -47,19 +47,19 @@
                 <div class="section-progress-bar">
                   <? if( $this->auth_user->owns($project) ): ?>
                     <? if( !$projectWinner->confirmed ): ?>
-                      <img src="<?= '/system/application/images/wrapup-progressbar-client-step2.png' ?>" alt="Step 2" />
+                      <img src="<?= '/application/images/wrapup-progressbar-client-step2.png' ?>" alt="Step 2" />
                     <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
-                      <img src="<?= '/system/application/images/wrapup-progressbar-client-step3.png' ?>" alt="Step 3" />
+                      <img src="<?= '/application/images/wrapup-progressbar-client-step3.png' ?>" alt="Step 3" />
                     <? else: ?>
-                      <img src="<?= '/system/application/images/wrapup-progressbar-client-complete.png' ?>" alt="Complete" />
+                      <img src="<?= '/application/images/wrapup-progressbar-client-complete.png' ?>" alt="Complete" />
                     <? endif ?>
                   <? else: ?>
                     <? if( !$projectWinner->confirmed ): ?>
-                      <img src="<?= '/system/application/images/wrapup-progressbar-designer-step2.png' ?>" alt="Step 2" />
+                      <img src="<?= '/application/images/wrapup-progressbar-designer-step2.png' ?>" alt="Step 2" />
                     <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
-                      <img src="<?= '/system/application/images/wrapup-progressbar-designer-step3.png' ?>" alt="Step 3" />
+                      <img src="<?= '/application/images/wrapup-progressbar-designer-step3.png' ?>" alt="Step 3" />
                     <? else: ?>
-                      <img src="<?= '/system/application/images/wrapup-progressbar-designer-complete.png' ?>" alt="Complete" />
+                      <img src="<?= '/application/images/wrapup-progressbar-designer-complete.png' ?>" alt="Complete" />
                     <? endif ?>
                   <? endif ?>
                 </div>

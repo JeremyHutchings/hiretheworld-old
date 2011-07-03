@@ -49,7 +49,7 @@
         <td class="span-10">
           <div class="span-10 last">
             <?= starRating(round($feedbackScore,0)) ?>
-            <a href="#" class="feedback help"><img src="<?= HTW.'system/application/images/icon/icon-questionmark.png' ?>" /></a>
+            <a href="#" class="feedback help"><img src="<?= HTW.'application/images/icon/icon-questionmark.png' ?>" /></a>
             <div class="tooltip"><?= $assignment->feedbackScoreText('provider') ?></div>
           </div>
           <div class="span-10 last">
@@ -79,7 +79,7 @@
         <td class="span-10">
           <div class="span-10 last">
             <?= starRating(round($feedbackScore,0)) ?>
-            <a href="#" class="feedback help"><img src="<?= HTW.'system/application/images/icon/icon-questionmark.png' ?>" /></a>
+            <a href="#" class="feedback help"><img src="<?= HTW.'application/images/icon/icon-questionmark.png' ?>" /></a>
             <div class="tooltip"><?= $projectwinnerObject->feedbackScoreText($user) ?></div>
           </div>
           <div class="span-10 last">

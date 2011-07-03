@@ -8,7 +8,7 @@
     Portfolio Items
     <div class="profileAdd">
       <a href="#" class="action small-action" id="add-portfolio-item">
-        <img src="<?= HTW.'system/application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+        <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
       </a>
     </div>
   </div>
@@ -27,9 +27,9 @@
       </div>
       <? endif ?>
       <? if( $edit ): ?>
-          <a href="#" class="action small-action edit-portfolio-item" id="<?= $cur->id ?>"><img src="<?= HTW.'system/application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit</a>
+          <a href="#" class="action small-action edit-portfolio-item" id="<?= $cur->id ?>"><img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit</a>
           <a href="<?= HTW.'users/deletePortfolioItem/'.$cur->id ?>" class="action small-action delete-portfolio-item">
-            <img src="<?= HTW.'system/application/images/icon/CTA-delete-icon.png' ?>" />&nbsp;delete
+            <img src="<?= HTW.'application/images/icon/CTA-delete-icon.png' ?>" />&nbsp;delete
           </a>
       <? endif ?>
     </div>

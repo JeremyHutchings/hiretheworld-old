@@ -28,7 +28,7 @@
       <h1><?= $project->name ?></h1>
       <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
         <a href="<?= HTW.'idea-contests/projects/delete/'.$project->id ?>" title="delete project" class="delete-project">
-          <img src="<?= HTW.'system/application/images/delete.png' ?>" alt="delete" />
+          <img src="<?= HTW.'application/images/delete.png' ?>" alt="delete" />
         </a>
       <? endif ?>
         <ul class="project-info">
