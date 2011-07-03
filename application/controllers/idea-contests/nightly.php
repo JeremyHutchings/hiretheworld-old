@@ -23,7 +23,7 @@ class Nightly extends CI_Controller {
         $data['user'] = $this->dt_user;
         $data['view'] = 'emails/tips'; 
         $data['subject'] = 'What\'s New at HiretheWorld';
-        if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+        if( ENVIRONMENT == 'production' )
           sendEmail('tips',$data);
         else
           $this->load->view('emails/tips',$data);

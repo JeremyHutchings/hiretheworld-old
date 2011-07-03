@@ -3,7 +3,7 @@
     <?
       $base_scripts = array('jquery/jquery.js','jquery/ui.js','jquery/dialog.js','jquery/validate.js','HTW/main.js','HTW/validate.js','jquery/dropdown.js');
       $scripts = array_merge($base_scripts,$assets['scripts']);
-      if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+      if( ENVIRONMENT == 'production' )
       {
         foreach( $assets['external_scripts'] as $script )
           $this->carabiner->js( $script,true );

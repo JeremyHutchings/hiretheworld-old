@@ -90,7 +90,7 @@
 
   <? include('basic_javascript.php'); ?>
 
-    <? if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' ): ?>
+    <? if( ENVIRONMENT == 'production' ): ?>
       <script type="text/javascript">
 
       var _gaq = _gaq || [];

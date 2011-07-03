@@ -2,7 +2,7 @@
   
 	function sendEmail($data, $bcc = TRUE)
 	{
-    if ( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' or $_SERVER['HTTP_HOST'] == 'beta.hiretheworld.com')
+    if ( ENVIRONMENT == 'production' )
       $config = array(
         'mailtype'=>'html',
         'newline' => "\r\n"
@@ -34,7 +34,7 @@
 
   function sendMassEmail($view, $data)
 	{
-    if ( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' or $_SERVER['HTTP_HOST'] == 'beta.hiretheworld.com')
+    if ( ENVIRONMENT == 'production' )
       $config = array(
         'mailtype'=>'html',
         'newline' => "\r\n"

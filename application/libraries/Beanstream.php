@@ -41,7 +41,7 @@ class Beanstream
     
   function chargeProfile()
   {
-    if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+    if( ENVIRONMENT == 'production' )
       $this->_merchantId = $this->_production_merchantId;
     else
       $this->_merchantId = $this->_development_merchantId;
@@ -79,7 +79,7 @@ class Beanstream
 
   function chargeCard()
   {
-    if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+    if( ENVIRONMENT == 'production' )
       $this->_merchantId = $this->_production_merchantId;
     else
       $this->_merchantId = $this->_development_merchantId;
@@ -128,7 +128,7 @@ class Beanstream
 
   function createProfile()
   {
-    if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+    if( ENVIRONMENT == 'production' )
       $this->_merchantId = $this->_production_merchantId;
     else
       $this->_merchantId = $this->_development_merchantId;
@@ -178,7 +178,7 @@ class Beanstream
 
   function closeProfile()
   {
-    if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+    if( ENVIRONMENT == 'production' )
       $this->_merchantId = $this->_production_merchantId;
     else
       $this->_merchantId = $this->_development_merchantId;
@@ -213,7 +213,7 @@ class Beanstream
 
   function modifyProfile()
   {
-    if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+    if( ENVIRONMENT == 'production' )
       $this->_merchantId = $this->_production_merchantId;
     else
       $this->_merchantId = $this->_development_merchantId;

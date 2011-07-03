@@ -712,7 +712,7 @@ class Projects extends CI_Controller
         }
         $this->payment->save();
 
-        if( $this->project->is('tp') and $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+        if( $this->project->is('tp') and ENVIRONMENT == 'production' )
         {
           $this->load->library('twitter');
           $tokens = $this->config->item('twitter_tokens');
@@ -722,7 +722,7 @@ class Projects extends CI_Controller
           $this->twitter->call('statuses/update', array('status' => $message));
         }
 
-        if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
+        if( ENVIRONMENT == 'production' )
         {
           $data['user']->email_address = 'payments@hiretheworld.com';
           $data['payment'] = $this->payment;
@@ -1471,7 +1471,7 @@ class Projects extends CI_Controller
   private function setupPayPal($type,$data = NULL)
   {
     $this->load->library('paypal_lib');
-    if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com')
+    if( ENVIRONMENT == 'production' )
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
