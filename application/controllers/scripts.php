@@ -18,7 +18,7 @@ class Scripts extends CI_Controller {
 		foreach($projs as $proj)
 		{
 			$proj_obj->load($proj);
-			$ents = $proj_obj->entries(null,null);
+			$ents = $proj_obj->entries(null,null,array('deleted'=>'0'));
 			foreach($ents as $ent)
 			{
 				$ent_obj->load($ent);
@@ -26,7 +26,6 @@ class Scripts extends CI_Controller {
 				file_put_contents('./application/files/'.$ent_obj->name(), $image);
 				$ent_obj->createThumb('./application/files/'.$ent_obj->name());
 				unlink('./application/files/'.$ent_obj->name());
-				//echo get_link( $this->config->item('container_bucket'), $ent_obj->project()->thumbsBucket().'/'.$ent_obj->name() ).'<br>';
 			}
 		}
 	}

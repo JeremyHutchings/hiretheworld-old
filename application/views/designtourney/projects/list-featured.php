@@ -19,7 +19,7 @@
 		<? endif; ?>
 		<? foreach ( $projects as $project ): ?>
 		<? $project = $projectObject->load($project); ?>
-		<? $entries = $project->entries(); ?>
+		<? $entries = $project->entries(null,null,array('deleted'=>'0')); ?>
 		<?
 			if ( count($entries) > 0 )
 			{
