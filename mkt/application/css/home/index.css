@@ -15,13 +15,13 @@
 
 #htw-homepage #pitch-contests 
 {
-	background: url("/system/application/images/homepage/homepage-contest.png") no-repeat;
+	background: url("/application/images/homepage/homepage-contest.png") no-repeat;
 	float: left;
 }
 
 #htw-homepage #pitch-freelance 
 {
-  background: url("/system/application/images/homepage/homepage-job.png") no-repeat;
+  background: url("/application/images/homepage/homepage-job.png") no-repeat;
   float:right;
 }
 
@@ -43,7 +43,7 @@
 
 #htw-homepage a.big-pitch-buttons
 {
-  background: #097ac0 url("/system/application/images/homepage/large-cta-blue-bg.png") repeat-x;
+  background: #097ac0 url("/application/images/homepage/large-cta-blue-bg.png") repeat-x;
   color: #fff;
   width: 310px;
   height: 69px;
@@ -56,7 +56,7 @@
 
 #htw-homepage a:hover.big-pitch-buttons
 {
-  background: #00aced url("/system/application/images/homepage/large-cta-blue-bg-hover.png") repeat-x;
+  background: #00aced url("/application/images/homepage/large-cta-blue-bg-hover.png") repeat-x;
 }
 
 
@@ -91,7 +91,7 @@
   width: 270px;
   height: 130px;
   float: left;
-  background: url("/system/application/images/homepage/homepage-boxes-bg.png") repeat-x;
+  background: url("/application/images/homepage/homepage-boxes-bg.png") repeat-x;
   border: 1px solid #e3e3e3;
   border-radius: 5px;
   -moz-border-radius: 5px;
@@ -115,7 +115,7 @@
   margin-top: 7px;
   word-spacing: 2px;
   padding-left: 55px;
-  background: url("/system/application/images/homepage/icon-design-blue.png") no-repeat;
+  background: url("/application/images/homepage/icon-design-blue.png") no-repeat;
 }
 
 #htw-homepage #idea-contest-promo
@@ -124,7 +124,7 @@
   margin-top: 7px;
   word-spacing: 2px;
   padding-left: 50px;
-  background: url("/system/application/images/homepage/icon-idea-blue.png") no-repeat;
+  background: url("/application/images/homepage/icon-idea-blue.png") no-repeat;
 }
 
 #htw-homepage #freelance-promo
@@ -133,7 +133,7 @@
   margin-top: 7px;
   word-spacing: 2px;
   padding-left: 70px;
-  background: url("/system/application/images/homepage/icon-freelance-blue.png") no-repeat;
+  background: url("/application/images/homepage/icon-freelance-blue.png") no-repeat;
 }
 
 #htw-homepage #viral-video-container
@@ -142,7 +142,7 @@
   height: 123px;
   position: relative;
   padding-right: 13px;
-  background: url("/system/application/images/homepage/bassano.png") right bottom no-repeat;
+  background: url("/application/images/homepage/bassano.png") right bottom no-repeat;
 }
 
 #htw-homepage p.small-header
@@ -197,7 +197,7 @@
 #htw-homepage #freelance-link,
 #htw-homepage #viral-link
 {
-  background: url('/system/application/images/homepage/go.png') no-repeat scroll right top transparent;
+  background: url('/application/images/homepage/go.png') no-repeat scroll right top transparent;
   padding-right: 22px;
 	vertical-align: text-bottom;
 	padding-bottom: 5px;
@@ -251,7 +251,7 @@
 {
   width: 908px;
   float: left;
-  background: url("/system/application/images/box-background.png") repeat-x;
+  background: url("/application/images/box-background.png") repeat-x;
   height: 240px;
   border: 1px solid #c8c8c8;
   border-radius: 5px;
@@ -286,7 +286,7 @@
 }
 
 #htw-homepage #CTA-box-freelance {
-  background: url("/system/application/images/blue-call-to-action-background.png") bottom repeat-x;
+  background: url("/application/images/blue-call-to-action-background.png") bottom repeat-x;
   width: 103px;
   height: 50px;
   padding: 5px 0 0 5px;
@@ -326,7 +326,7 @@
   text-decoration: none;
   color: #000;
   font: 0.9em Arial, Helvetica, sans-serif;
-  background: url("/system/application/images/homepage/find-work-bg.png") repeat-x;
+  background: url("/application/images/homepage/find-work-bg.png") repeat-x;
   border: 1px solid #c8c8c8;
   border-radius: 5px;
   -moz-border-radius: 5px;

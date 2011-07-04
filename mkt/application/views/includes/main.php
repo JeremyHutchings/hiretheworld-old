@@ -19,14 +19,14 @@
 
     <meta http-equiv="imagetoolbar" content="no" />
 
-    <meta property="og:image" content="<?= site_url('system/application/images/facebook-share.jpg') ?>" />
+    <meta property="og:image" content="<?= site_url('application/images/facebook-share.jpg') ?>" />
     <meta property="og:title" content="<?= $page_title ?>" />
     <meta property="og:type" content="website"/>
     <meta property="og:url" content="<?= base_url() ?>"/>
     <meta property="og:site_name" content="HiretheWorld"/>
     <meta property="og:description" content="<?= $page_description ?>" />
 
-    <link rel="shortcut icon" href="<?= site_url('system/application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
+    <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
   </head>
   <body class="word-wrap">
 <!-- Header Starts -->
@@ -76,7 +76,7 @@
 <!-- Middle Content Starts -->
 
     <div id="ajax-loader" class="noprint hidden">
-      <img src="<?= site_url('system/application/images/ajax.gif') ?>" alt="ajax-loader" />
+      <img src="<?= site_url('application/images/ajax.gif') ?>" alt="ajax-loader" />
     </div>
     <? $this->load->view($view); ?>
 
@@ -126,7 +126,7 @@
               dropboxID:   "20005233",
               url:         "https://hiretheworld.zendesk.com",
               tabID:       "ask_us",
-              tabImageURL: "<?= site_url('system/application/images/request-a-consultation-tab.png') ?>",
+              tabImageURL: "<?= site_url('application/images/request-a-consultation-tab.png') ?>",
               tabColor:    "black",
               tabPosition: "Right"
             });

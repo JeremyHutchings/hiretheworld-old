@@ -23,9 +23,9 @@
 
 <link rel="pingback" href="<?php bloginfo('pingback_url'); ?>" />
 
-<link rel="image_src" href="<?= $site_url.'system/application/images/share-thumb.jpg' ?>" />
+<link rel="image_src" href="<?= $site_url.'application/images/share-thumb.jpg' ?>" />
 
-<link rel="shortcut icon" href="<?= $site_url.'system/application/images/favicon.ico" type="image/x-icon' ?>" />
+<link rel="shortcut icon" href="<?= $site_url.'application/images/favicon.ico" type="image/x-icon' ?>" />
 
 <!--[if IE ]>
 
@@ -79,9 +79,9 @@
 
 <div id="page">
   <div id="header" class="span-24 last">
-    <ul class="logo"><li><img src="<?= $site_url.'system/application/images/logo2.png' ?>" alt="HiretheWorld Logo" /></li></ul>
+    <ul class="logo"><li><img src="<?= $site_url.'application/images/logo2.png' ?>" alt="HiretheWorld Logo" /></li></ul>
 	  <ul class="top_menu">
-  	  <li><img src="<?= $site_url.'system/application/images/phone.png' ?>" alt="Phone Number" />1-888-66-CROWD</li> 
+  	  <li><img src="<?= $site_url.'application/images/phone.png' ?>" alt="Phone Number" />1-888-66-CROWD</li> 
     </ul>
   </div>
 	<div id="subheader2" class="span-24 last">

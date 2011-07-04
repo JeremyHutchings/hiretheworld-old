@@ -24,11 +24,11 @@ $hook['post_controller_constructor'][] = array(
                                 'filename' => 'auth.php',
                                 'filepath' => 'hooks',
                                 ); 
-$hook['post_controller_constructor'][] = array(
+/*$hook['post_controller_constructor'][] = array(
                                 'function' => 'load_footer_jobs',
                                 'filename' => 'loadJobs.php',
                                 'filepath' => 'hooks',
-                                ); 
+                                ); */
 $hook['pre_system'][] = array(
                                 'function' => 'setHandler',
                                 'filename' => 'PHPFatalError.php',
@@ -36,4 +36,4 @@ $hook['pre_system'][] = array(
                                 );
 
 /* End of file hooks.php */
-/* Location: ./system/application/config/hooks.php */
+/* Location: ./application/config/hooks.php */
