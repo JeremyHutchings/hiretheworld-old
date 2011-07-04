@@ -61,7 +61,7 @@
 							<input type="checkbox" name="newsletter" id="newsletter" value="1" checked="checked"/>
 						</div>
 						<div class="span-8">
-							<label for="user_agreement">Send me the HireTheWorld Newsletter!</label>
+							<label for="newsletter">Send me the HireTheWorld Newsletter!</label>
 						</div>
 					</div>
 
