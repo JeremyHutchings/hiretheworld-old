@@ -1,43 +1,27 @@
-table th
-{
-  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent !important;  
-  color: #000000 !important;
-  height:37px !important;
-  font-weight: bold !important;
-  vertical-align: middle !important;
-}
-table th.first
-{
-  padding-left: 15px !important; 
-}
-table
-{
-  border-collapse:collapse !important; 
-}
-p#please-login
+p.login-msg
 {
   background: #2D2625;
-  border: #2D2625 1px solid;
   color: white;
   font-size: 20px;
   text-align: center;
   font-weight: bold;
-  padding: 20px;
+  padding: 20px 0;
 }
-
 div.featured
 {
   border: #C8C8C8 1px solid;
-  padding: 20px;
+  padding: 20px 0;
   border-radius: 5px 5px 5px 5px;
 }
-
-div.images
+.featured a
 {
-  padding-left: 30px;
-  width: 466px;
+	font-size: 18px;
+	font-weight: bold;
 }
-
+strong.open
+{
+	color: red;
+}
 div.featured-image
 {
   border: #C8C8C8 3px solid;
@@ -48,12 +32,13 @@ div.featured-image
   position: relative;
   display: block;
 }
-
-div.featured-image img
+img.featured
 {
   width: 118px;
   height: 118px;
 }
+
+
 
 div.featured-image span.ribbon
 {
@@ -84,8 +69,27 @@ li.random-image img
   width: 58px;
   height: 58px;
 }
-
-.contest-open
+table th
 {
-  color: red;
+  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent !important;  
+  color: #000000 !important;
+  height:37px !important;
+  font-weight: bold !important;
+  vertical-align: middle !important;
 }
+table th.first
+{
+  padding-left: 15px !important; 
+}
+table
+{
+  border-collapse:collapse !important; 
+}
+
+div.images
+{
+  padding-left: 30px;
+  width: 466px;
+}
+
+
