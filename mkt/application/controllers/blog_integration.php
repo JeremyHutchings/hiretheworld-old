@@ -192,7 +192,7 @@ class Blog_Integration extends CI_Controller {
 
   function getJavascript($user=NULL)
   {
-    parent::Controller();
+    parent::__construct();
     $this->load->helper( array('form','date') );
     if( $this->auth_user->loggedIn() )
     {
