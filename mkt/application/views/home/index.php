@@ -93,27 +93,27 @@
             </h3>
             <ul>
               <li>
-                <img class="center" src="<?= site_url('system/application/images/freelance-icons-1.png') ?>" alt="how freelance works step 1" />
+                <img class="center" src="<?= site_url('application/images/freelance-icons-1.png') ?>" alt="how freelance works step 1" />
                 <div class="left freelance-numbers">
-                  <img src="<?= site_url('system/application/images/icons-numbers-1.png') ?>" alt="step 1" />
+                  <img src="<?= site_url('application/images/icons-numbers-1.png') ?>" alt="step 1" />
                 </div>
                 <p>
                   Say you have a job you would like to hire a freelancer for. Simply start by posting a job.
                 </p>
               </li>
               <li>
-                <img class="center" src="<?= site_url('system/application/images/freelance-icons-2.png') ?>" alt="how freelance works step 2" />
+                <img class="center" src="<?= site_url('application/images/freelance-icons-2.png') ?>" alt="how freelance works step 2" />
                 <div class="left freelance-numbers">
-                  <img class="left" src="<?= site_url('system/application/images/icons-numbers-2.png') ?>" alt="step 2" />
+                  <img class="left" src="<?= site_url('application/images/icons-numbers-2.png') ?>" alt="step 2" />
                 </div>
                 <p>
                   Choose from one of the many talented applicants.
                 </p>
               </li>
               <li class="last">
-                <img class="center" src="<?= site_url('system/application/images/freelance-icons-3.png') ?>" alt="how freelance works step 3" />
+                <img class="center" src="<?= site_url('application/images/freelance-icons-3.png') ?>" alt="how freelance works step 3" />
                 <div class="left freelance-numbers">
-                  <img class="left" src="<?= site_url('system/application/images/icons-numbers-3.png') ?>" alt="step 3" />
+                  <img class="left" src="<?= site_url('application/images/icons-numbers-3.png') ?>" alt="step 3" />
                 </div>
                 <p>
                   Track their progress and pay for results.
@@ -139,7 +139,7 @@
           <h4>
             As featured in:
           </h4>
-          <img class="center append-bottom" src="<?= site_url('system/application/images/featured.png') ?>" alt="Enterprize Canada BNN Vancouver Sun Oxford" />
+          <img class="center append-bottom" src="<?= site_url('application/images/featured.png') ?>" alt="Enterprize Canada BNN Vancouver Sun Oxford" />
         </div>
 
       </div>

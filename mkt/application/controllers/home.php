@@ -1,9 +1,9 @@
 <?
-class Home extends Controller {
+class Home extends CI_Controller {
 
-  function Home()
+  function __construct()
   {
-    parent::Controller();
+    parent::__construct();
     $this->load->helper( array('form','date') );
   }
 

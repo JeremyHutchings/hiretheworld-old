@@ -29,15 +29,15 @@
     <div class="how-it-works-pitch-container span-24">
       <div class="how-it-works-pitch-header">How Viral Video Contests Work:</div>
       <div class="how-it-works-pitches how-it-works-step-1">
-        <div class="how-it-works-steps-image""><img src="<?= site_url('system/application/images/how-it-works/brief-1.png') ?>" alt="step one" /></div>
+        <div class="how-it-works-steps-image""><img src="<?= site_url('application/images/how-it-works/brief-1.png') ?>" alt="step one" /></div>
         <div class="how-it-works-steps-text">1. Define your expectations and prize structure</div>
       </div>
       <div class="how-it-works-pitches how-it-works-step-2">
-        <div class="how-it-works-steps-image"><img src="<?= site_url('system/application/images/how-it-works/video-2.png') ?>" alt="step two" /></div>
+        <div class="how-it-works-steps-image"><img src="<?= site_url('application/images/how-it-works/video-2.png') ?>" alt="step two" /></div>
         <div class="how-it-works-steps-text">2. Watch as 100's of videos are submitted from our professional videographers.</div>
       </div>
       <div class="how-it-works-pitches how-it-works-step-3">
-        <div class="how-it-works-steps-image"><img src="<?= site_url('system/application/images/how-it-works/screen-3.png') ?>" alt="step three" /></div>
+        <div class="how-it-works-steps-image"><img src="<?= site_url('application/images/how-it-works/screen-3.png') ?>" alt="step three" /></div>
         <div class="how-it-works-steps-text">3. Track ongoing analytics about your campaigns reached with your target market.</div>
       </div>
     </div>
@@ -52,23 +52,23 @@
       <p>Top Features of Viral Video Contests</p>
       <div class="how-it-works-reasons-container span-23" id="five-reasons">
           <div class="how-it-works-reasons-row">
-            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('system/application/images/how-it-works/features-graph.png') ?>" alt="star" /></span></div>
+            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('application/images/how-it-works/features-graph.png') ?>" alt="star" /></span></div>
             <div class="how-it-works-reasons-text" id="how-it-works-video-reasons-text">your viral video campaign never ends</div>
           </div>
           <div class="how-it-works-reasons-row">
-            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('system/application/images/how-it-works/features-user.png') ?>" alt="star" /></span></div>
+            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('application/images/how-it-works/features-user.png') ?>" alt="star" /></span></div>
             <div class="how-it-works-reasons-text" id="how-it-works-video-reasons-text">understand who your campaign has reached</div>
           </div>
           <div class="how-it-works-reasons-row">
-            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('system/application/images/how-it-works/features-approval.png') ?>" alt="star" /></span></div>
+            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('application/images/how-it-works/features-approval.png') ?>" alt="star" /></span></div>
             <div class="how-it-works-reasons-text" id="how-it-works-video-reasons-text">full control over your videos - only videos approved by you will go public</div>
           </div>
           <div class="how-it-works-reasons-row">
-            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('system/application/images/how-it-works/features-winner.png') ?>" alt="star" /></span></div>
+            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('application/images/how-it-works/features-winner.png') ?>" alt="star" /></span></div>
             <div class="how-it-works-reasons-text" id="how-it-works-video-reasons-text">create a prize structure that targets specific demographics</div>
           </div>
           <div class="how-it-works-reasons-last-row">
-            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('system/application/images/how-it-works/features-share.png') ?>" alt="star" /></span></div>
+            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('application/images/how-it-works/features-share.png') ?>" alt="star" /></span></div>
             <div class="how-it-works-reasons-text" id="how-it-works-video-reasons-text">contestants are incentivized to share videos through their social networks</div>
           </div>
       </div>

@@ -136,5 +136,5 @@ function get_auth_header($baseurl, $key, $secret, $extra = array(), $method = 'G
     $auth = build_auth_array($baseurl, $key, $secret, $extra, $method, $algo);
     return build_auth_string($auth);
 }
-/* ./system/application/helpers/oauth_helper.php */
+/* ./application/helpers/oauth_helper.php */
 ?>

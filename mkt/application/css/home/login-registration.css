@@ -27,7 +27,7 @@ input[type="checkbox"] {
 }
 
 .new-register-CTA {
-	background: url("/system/application/images/cta-large-background-white.jpg") repeat-x;
+	background: url("/application/images/cta-large-background-white.jpg") repeat-x;
 	width: 200px;
 	height: 31px;
 	padding: 7px 0 0 0;

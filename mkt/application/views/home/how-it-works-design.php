@@ -38,19 +38,19 @@
 
     <div class="how-it-works-pitch-container span-24">
       <div id="how-it-works-design-contest-background-container">
-        <img src="<?= site_url('/system/application/images/how-it-works/design-logos.png') ?>" />
+        <img src="<?= site_url('/application/images/how-it-works/design-logos.png') ?>" />
       </div>
       <div class="how-it-works-pitch-header">3 Easy Steps to Get Your Design Contest Started:</div>
       <div class="how-it-works-pitches how-it-works-step-1">
-        <div class="how-it-works-steps-image""><img src="<?= site_url('system/application/images/how-it-works/brief-1.png') ?>" alt="step one" /></div>
+        <div class="how-it-works-steps-image""><img src="<?= site_url('application/images/how-it-works/brief-1.png') ?>" alt="step one" /></div>
         <div class="how-it-works-steps-text">1. Describe your Needs</div>
       </div>
       <div class="how-it-works-pitches how-it-works-step-2">
-        <div class="how-it-works-steps-image"><img src="<?= site_url('system/application/images/how-it-works/design-2.png') ?>" alt="step two" /></div>
+        <div class="how-it-works-steps-image"><img src="<?= site_url('application/images/how-it-works/design-2.png') ?>" alt="step two" /></div>
         <div class="how-it-works-steps-text">2. Watch as 100's of Designs are Submitted</div>
       </div>
       <div class="how-it-works-pitches how-it-works-step-3">
-        <div class="how-it-works-steps-image"><img src="<?= site_url('system/application/images/how-it-works/winner-3.png') ?>" alt="step three" /></div>
+        <div class="how-it-works-steps-image"><img src="<?= site_url('application/images/how-it-works/winner-3.png') ?>" alt="step three" /></div>
         <div class="how-it-works-steps-text">3. Rate your Favourites and Pick a Winner!</div>
       </div>
     </div>
@@ -65,7 +65,7 @@
     </div>
 
     <div class="guarantee">
-      <p><img src="<?= site_url('system/application/images/guaranteed.png') ?>" alt="satisfaction guaranteed" /></p>
+      <p><img src="<?= site_url('application/images/guaranteed.png') ?>" alt="satisfaction guaranteed" /></p>
     </div>
 
     <div class="how-it-works-top-features-container span-24 how-it-works-five-reasons">
@@ -88,7 +88,7 @@
             <div class="how-it-works-reasons-text">paperwork, we can take of the required contracts for you</div>
           </div>
           <div class="how-it-works-reasons-last-row">
-            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('system/application/images/how-it-works/features-star.png') ?>" alt="star" /></span></div>
+            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('application/images/how-it-works/features-star.png') ?>" alt="star" /></span></div>
             <div class="how-it-works-reasons-text">the process is fast, effective and a lot of fun!</div>
           </div>
       </div>
@@ -96,16 +96,16 @@
 
     <div class="how-it-works-design-examples span-24">
       <a href="https://www.hiretheworld.com/designtourney/project/AutoLime/entries/138/">
-        <img src="<?= site_url('system/application/images/howitworks-examples-logo.jpg') ?>" alt="logo example" />
+        <img src="<?= site_url('application/images/howitworks-examples-logo.jpg') ?>" alt="logo example" />
       </a>
       <a href="https://www.hiretheworld.com/designtourney/project/SwarmJam.com-website-facelift/entries/325/">
-        <img src="<?= site_url('system/application/images/howitworks-examples-websites.jpg') ?>" alt="website example" />
+        <img src="<?= site_url('application/images/howitworks-examples-websites.jpg') ?>" alt="website example" />
       </a>
       <a href="https://www.hiretheworld.com/designtourney/project/Not-the-Right-Way-My-Way-Empowered-Mothers-Speak/entries/355/">
-        <img src="<?= site_url('system/application/images/howitworks-examples-bookcover.jpg') ?>" alt="bookcover example" />
+        <img src="<?= site_url('application/images/howitworks-examples-bookcover.jpg') ?>" alt="bookcover example" />
       </a>
       <a href="https://www.hiretheworld.com/designtourney/project/Realist-Realty-International-Stationary/entries/192/">
-        <img class="last" src="<?= site_url('system/application/images/howitworks-examples-stationary.jpg') ?>" alt="stationery example" />
+        <img class="last" src="<?= site_url('application/images/howitworks-examples-stationary.jpg') ?>" alt="stationery example" />
       </a>
     </div>
 
@@ -119,11 +119,11 @@
     </div>
 
      <div id="quote-box" class="span-24">
-      <img class="prepend-1 append-1 left" src="<?= site_url('system/application/images/katherinethegrape-logo.png') ?>" alt="testimonial logo" />
+      <img class="prepend-1 append-1 left" src="<?= site_url('application/images/katherinethegrape-logo.png') ?>" alt="testimonial logo" />
       <p class="append-1"><em>One of the best decisions <br /> <span id="quote-second-line">I ever made for my business.</span></em><br /></p>
       <div id="how-it-works-quote">- Katherinethegrape.com</div>
-      <div id="how-it-works-left-quotations"><img src="<?= site_url('system/application/images/how-it-works/quotations-left.png') ?>" /></div>
-      <div id="how-it-works-right-quotations"><img src="<?= site_url('system/application/images/how-it-works/quotations-right.png') ?>" /></div>
+      <div id="how-it-works-left-quotations"><img src="<?= site_url('application/images/how-it-works/quotations-left.png') ?>" /></div>
+      <div id="how-it-works-right-quotations"><img src="<?= site_url('application/images/how-it-works/quotations-right.png') ?>" /></div>
     </div>
     
   </div>

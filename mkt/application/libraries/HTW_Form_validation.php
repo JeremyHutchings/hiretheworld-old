@@ -12,7 +12,7 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function __construct( $rules = array() )
   {
-    parent::CI_Form_validation( $rules );
+    parent::__construct( $rules );
   }
 
   // --------------------------------------------------------------------

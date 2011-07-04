@@ -1,9 +1,9 @@
 <?
-class Blog_Integration extends Controller {
+class Blog_Integration extends CI_Controller {
 
   function getHeader($user=NULL)
   {
-    parent::Controller();
+    parent::__construct();
     $this->load->helper( array('form','date') );
     if( $this->auth_user->loggedIn() )
     {
@@ -66,7 +66,7 @@ class Blog_Integration extends Controller {
 
   function getFooter($user=NULL)
   {
-    parent::Controller();
+    parent::__construct();
     $this->load->helper( array('form','date') );
     if( $this->auth_user->loggedIn() )
     {
@@ -129,7 +129,7 @@ class Blog_Integration extends Controller {
 
   function getCSS($user=NULL)
   {
-    parent::Controller();
+    parent::__construct();
     $this->load->helper( array('form','date') );
     if( $this->auth_user->loggedIn() )
     {
@@ -192,7 +192,7 @@ class Blog_Integration extends Controller {
 
   function getJavascript($user=NULL)
   {
-    parent::Controller();
+    parent::__construct();
     $this->load->helper( array('form','date') );
     if( $this->auth_user->loggedIn() )
     {

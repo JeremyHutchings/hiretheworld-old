@@ -39,7 +39,7 @@ class HTW_Pagination extends CI_Pagination {
 	 * @access	public
 	 * @param	array	initialization parameters
 	 */
-	function HTW_Pagination($params = array())
+	function __construct($params = array())
 	{
 		if (count($params) > 0)
 		{
@@ -239,4 +239,4 @@ class HTW_Pagination extends CI_Pagination {
 // END Pagination Class
 
 /* End of file Pagination.php */
-/* Location: ./system/application/libraries/DT_Pagination.php */
+/* Location: ./application/libraries/DT_Pagination.php */

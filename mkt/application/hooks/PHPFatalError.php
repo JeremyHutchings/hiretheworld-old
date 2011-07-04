@@ -20,18 +20,18 @@ function handleShutdown() // fatal errors (i.e. parse error)
     $headers = "From: noreply@hiretheworld.com"; // set this to who?
 
     $content = '<title>Uh oh! Something went wrong...</title>';
-    $content .= '<script type="text/javascript" src="'.HTW.'system/application/scripts/jquery/jquery.js'.'"></script>';
+    $content .= '<script type="text/javascript" src="'.HTW.'application/scripts/jquery/jquery.js'.'"></script>';
     $content .= '<script type="text/javascript">$(function(){ $(\'#goBack\').click(function(e){ e.preventDefault(); window.history.back(); });});</script>';
 
     $content .= '<style type="text/css" media="screen, projection">';
-    $content .= '@import url('.HTW.'system/application/css/HTW/screen.css'.');';
-    $content .= '@import url('.HTW.'system/application/css/HTW/custom.css'.');';
+    $content .= '@import url('.HTW.'application/css/HTW/screen.css'.');';
+    $content .= '@import url('.HTW.'application/css/HTW/custom.css'.');';
     $content .= '</style>';
 
     $content .= '<div id="error-container" class="center">';
     $content .= '<h2 id="error-header">Uh oh! Something went wrong...</h2>';
     $content .= '<div>Our team has been notified and will fix the problem as soon as possible. <br>Thank you for your patience.</div>';
-    $content .= '<div class="prepend-top append-bottom"><img src="'.HTW.'/system/application/images/aliens/error-aliens.png'.'" /></div>';
+    $content .= '<div class="prepend-top append-bottom"><img src="'.HTW.'/application/images/aliens/error-aliens.png'.'" /></div>';
     $content .= '<h2>Click here to <a id="goBack" href="#">go back</a> or go to the <a href="'.HTW.'">homepage</a>.</h2>';
     $content .= '</div>';
 

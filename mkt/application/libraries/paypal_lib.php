@@ -68,7 +68,7 @@ class Paypal_Lib {
 		$this->CI->load->helper('form');
 		$this->CI->load->config('paypallib_config');
 		
-    if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com')
+    if( ENVIRONMENT == 'production' )
 		  $this->paypal_url = 'https://www.paypal.com/cgi-bin/webscr';
     else
 		  $this->paypal_url = 'https://www.sandbox.paypal.com/cgi-bin/webscr';
