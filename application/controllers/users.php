@@ -132,7 +132,7 @@ class Users extends CI_Controller {
 		{
 			//set up newsletters and subscribe the user to our $listID list (from mailchimp account)
 			$this->user->newsletters = 1;
-			$this->load->library('mcapi');
+			$this->load->library('MCAPI');
 			$listID = htw_user::$_MAILING_LIST_ID['htw'];
 			$emailAddr = $this->input->post('email_address');
 			$mergevars = array ('SOURCELOC'=>'HTW');
@@ -450,7 +450,7 @@ class Users extends CI_Controller {
       if ( $this->auth_user->newsletters == 1 ) 
 			{
 				//MailChimp
-				$this->load->library('mcapi');  
+				$this->load->library('MCAPI');  
 				//Test List ID
 				$listID = htw_user::$_MAILING_LIST_ID['htw'];
 				$emailAddr = $this->input->post('email_addr');

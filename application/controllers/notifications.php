@@ -116,7 +116,7 @@ class Notifications extends CI_Controller {
 			if( $this->input->post('emp_newsletter') and $this->htw_user->newsletters == 0 ) 
 			{
 				//set up newsletters and subscribe the user to our $listID list (from mailchimp account) this one is our HTW Newsletter
-				$this->load->library('mcapi');
+				$this->load->library('MCAPI');
 				$listID = htw_user::$_MAILING_LIST_ID['htw'];
 				$emailAddr = $this->input->post('email_addr');
 				$mergevars = array ('SOURCELOC'=>'HTW');
@@ -125,7 +125,7 @@ class Notifications extends CI_Controller {
 			}
 			elseif ( $this->htw_user->newsletters == 1 ) //unsubscribe
 			{			
-				$this->load->library('mcapi');
+				$this->load->library('MCAPI');
 				$listID = htw_user::$_MAILING_LIST_ID['htw'];
 				$emailAddr = $this->input->post('email_addr');
 				$mergevars = array ('SOURCELOC'=>'HTW');
