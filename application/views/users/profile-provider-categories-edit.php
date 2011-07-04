@@ -18,7 +18,7 @@
       <?= form_label($category->name,'category_'.$category->id) ?>
     </div>
     <div class="span-15 prepend-1 last append-bottom">
-      <? foreach($category->subCategories(true) as $subcategory): $subcategory = $subcategoryObject->load($subcategory) ?>
+      <? foreach($category->subCategories(false) as $subcategory): $subcategory = $subcategoryObject->load($subcategory) ?>
       <div class="span-7 subcategory">
         <?= form_checkbox('subcategory_id[]',$subcategory->id,$this->auth_user->has($subcategory),'id="subcategory_'.$subcategory->id.'" class="required"') ?>     
         <?= form_label($subcategory->name,'subcategory_'.$subcategory->id) ?>
