@@ -19,6 +19,9 @@
     exit();
   }
 
+  // application directory
+  $appdir = './application';
+
   // stores list of application directories
   $appdirs = array();
 
@@ -37,7 +40,7 @@
   }
 
   // read names of controllers
-  $files = scandir('./system/application/controllers');
+  $files = scandir("$appdir/controllers");
   foreach ($files as $file)
   {
     $path_parts = pathinfo($file);
@@ -53,7 +56,7 @@
 
   // read config from routes
   define('BASEPATH', 'dummy');
-  include('./system/application/config/routes.php');
+  include("$appdir/config/routes.php");
 
   foreach ($route as $file => $mapped)
   {

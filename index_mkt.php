@@ -125,7 +125,7 @@
     exit();
   }
 
-  $request_array = preg_split('/\//', $request_uri);
+  $request_array = preg_split('/[\/\?]/', $request_uri);
   $request_dir = isset($request_array[1]) ? $request_array[1] : '';
   $request_dir = strtolower($request_dir);
 
