@@ -1,15 +1,6 @@
 RewriteEngine on
 
-#Force WWW in URL
-RewriteCond %{HTTP_HOST} ^hiretheworld\.com
-RewriteCond %{HTTPS} =on
-RewriteRule .* https://www.%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
-RewriteCond %{HTTP_HOST} ^hiretheworld\.com
-RewriteCond %{HTTPS} !=on
-RewriteRule .* https://www.%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
-RewriteCond %{HTTP_HOST} ^www.hiretheworld\.com
-RewriteCond %{HTTPS} !=on
-RewriteRule .* https://%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
+
 
 #Place an index.php in between the domain and the rest
 RewriteCond %{REQUEST_FILENAME} !-f
