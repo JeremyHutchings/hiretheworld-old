@@ -36,27 +36,16 @@
     <? endif ?>
   </div>
   <div class="span-21">
-    <div class="span-15 profileNameTitle">
-      <span class="profileName"><?= $user->displayName(); if (isset($user->title)): echo ','; endif ?></span>
-      
-      <div id="view_title" class="profile-provider-<?=$editable?>">
-        <a href="#" class="profile-provider-editable-button" id="edit-title">
-          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
-        </a>
-        <span class="profileTitle" id="title_text"><?= $user->title ?></span>
-        <?= form_textarea(array("name"=>"title","id"=>"title_edit_box","style"=>"resize: none","value"=>"Enter your new position title here...")); ?>
-        <a href="#" class="profile-provider-button left" id="cancel-title">Cancel</a>
-        <a href="#" class="profile-provider-button" id="save-title">Save</a>
-      </div>
-      
+    <!--<div class="span-10 profileNameTitle">-->
+      <span class="push-1 profileName"><?= $user->displayName() ?></span>
       <? if( $edit ): ?>
         <? if( $user->show_name ): ?>
-          <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
+          <a href="<?= site_url('users/toggleName') ?>" class="span-3 help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
         <? else: ?>
-          <a href="<?= site_url('users/toggleName') ?>" class="help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
+          <a href="<?= site_url('users/toggleName') ?>" class="span-3 help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
         <? endif ?>
       <? endif ?>
-    </div>
+    <!--</div>-->
     <? if(!isNull($user->address()->country()->name)): ?>
       <div id="view_location" class="span-11 last right align-right profile-provider-<?=$editable?>">
         <div class="span-11" id="location_text"> <? // The things here are in reverse order so it would float to the right correctly ?>
@@ -64,16 +53,25 @@
           <div class="right" id="location_country_name"><?= $user->address()->country()->name ?></div>
           <div class="right"><strong>Location:</strong>&nbsp;</div>
         </div>
-      <? if( $edit ): ?>
-      <a href="#" class="profile-provider-editable-button" id="edit-location">
-        <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
-      </a>
-      <?= form_dropdown('country_id',$countries,$this->auth_user->address()->country_id,'id="location_edit_box"') ?>
-      <a href="#" class="profile-provider-button" id="save-location">Save</a>
-      <a href="#" class="profile-provider-button" id="cancel-location">Cancel</a>
-      <? endif ?>
+        <? if( $edit ): ?>
+          <a href="#" class="profile-provider-editable-button" id="edit-location">
+            <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+          </a>
+          <?= form_dropdown('country_id',$countries,$this->auth_user->address()->country_id,'id="location_edit_box"') ?>
+          <a href="#" class="profile-provider-button" id="save-location">Save</a>
+          <a href="#" class="profile-provider-button" id="cancel-location">Cancel</a>
+        <? endif ?>
       </div>
     <? endif ?>
+    <div id="view_title" class="span-10 profile-provider-<?=$editable?>">
+      <a href="#" class="profile-provider-editable-button" id="edit-title">
+        <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+      </a>
+      <span class="profileTitle" id="title_text"><?= $user->title ?></span>
+      <?= form_textarea(array("name"=>"title","id"=>"title_edit_box","style"=>"resize: none","value"=>"Enter your new position title here...")); ?>
+      <a href="#" class="profile-provider-button left" id="cancel-title">Cancel</a>
+      <a href="#" class="profile-provider-button" id="save-title">Save</a>
+    </div>
     <? // uncommented if statement below to allow preferences to show, regardless if user is freelancer or not ?>
     <? // if( $user->isInterestedIn('freelance') ): ?>
     <div id="view_objective" class="span-21 last profile-provider-<?=$editable?>">
