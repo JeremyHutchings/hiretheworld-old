@@ -351,7 +351,7 @@ class Users extends CI_Controller {
     $data['page_description'] = '';
     $data['error'] = $error;
     $data['page'] = 'login';
-    $this->load->view('includes/mai',$data);
+    $this->load->view('includes/main',$data);
   }
 
   /*

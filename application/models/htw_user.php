@@ -933,15 +933,19 @@ class HTW_User extends BaseModel
         $this->db->where($condition,'',false);
       $this->db->where('search_accept',1); // filter out freelancers who don't meet the search acceptance criteria
       $this->$index =
-        $this->db->select('users.*,fr_users.*')
+        $this->db->select('users.*,fr_users.*,users_badges.badge_id')
         ->join('fr_users','fr_users.user_id=users.id')
         ->join('users_subcategories','users_subcategories.user_id=users.id','left')
         ->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
         ->join('categories','categories.id=subcategories.category_id','left')
         ->join('users_skills','users_skills.user_id=users.id','left')
         ->join('skills','skills.id=users_skills.skill_id','left')
+        ->join('users_badges','users_badges.user_id=users.id','left')
         ->join('users_types','users_types.user_id=users.id')
-        ->group_by('users.id')->get('users')->result();
+        ->where('users_badges.badge_id is NULL OR 1')
+        ->group_by('users.id')->order_by('users_badges.badge_id','desc')->get('users')->result();
+        // joining on users_badges only happens here because the information is needed for ordering the results
+        // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
