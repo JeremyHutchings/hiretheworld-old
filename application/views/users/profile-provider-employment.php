@@ -10,7 +10,7 @@
     </div>
   </div>
   <div id="employmentEditHeader" class="portalHeaderEdit span-17 hide">
-    <h3>Add a New Record</h3>
+    <h3>Add a New Employment Record</h3>
     <div class="profileCancel span-3 last">
       <a href="#" class="action" id="cancel-employment">Cancel</a>
     </div>

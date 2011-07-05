@@ -28,9 +28,19 @@
     <? endif ?>
   </div>
   <div class="span-21">
-    <div class="span-10 profileNameTitle">
-      <span class="profileName"><?= $user->displayName(); if (isset($fr_user->title)): echo ','; endif ?></span>
-      <span class="profileTitle"><?= $fr_user->title ?></span>
+    <div class="span-15 profileNameTitle">
+      <span class="profileName"><?= $user->displayName(); if (isset($user->title)): echo ','; endif ?></span>
+      
+      <div id="view_title" class="profile-provider-<?=$editable?>">
+        <a href="#" class="profile-provider-editable-button" id="edit-title">
+          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+        </a>
+        <span class="profileTitle" id="title_text"><?= $user->title ?></span>
+        <?= form_textarea(array("name"=>"title","id"=>"title_edit_box","style"=>"resize: none","value"=>"Enter your new position title here...")); ?>
+        <a href="#" class="profile-provider-button left" id="cancel-title">Cancel</a>
+        <a href="#" class="profile-provider-button" id="save-title">Save</a>
+      </div>
+      
       <? if( $edit ): ?>
         <? if( $user->show_name ): ?>
           <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
@@ -56,12 +66,13 @@
       <? endif ?>
       </div>
     <? endif ?>
-    <? if( $user->isInterestedIn('freelance') ): ?>
+    <? // uncommented if statement below to allow preferences to show, regardless if user is freelancer or not ?>
+    <? // if( $user->isInterestedIn('freelance') ): ?>
     <div id="view_objective" class="span-21 last profile-provider-<?=$editable?>">
       <a href="#" class="profile-provider-editable-button" id="edit-objective">
         <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
       </a>
-      <span class="header-sm" id="objective_text"><?= $fr_user->description ?></span>
+      <span class="header-sm" id="objective_text"><?= $user->description ?></span>
       <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new objective here...","maxlength"=>"200")); ?>
       <span class="span-15 left" id="objective_caption">You have 200 characters remaining.</span>
       <a href="#" class="profile-provider-button left" id="cancel-objective">Cancel</a>
@@ -71,7 +82,7 @@
       <div id="view_primary_role" class="profile-provider-<?=$editable?>">
         <div id="primary_role_content" class="profile-provider-editable-content">
           <dt>Primary Role:</dt>
-          <dd id="primary_role_text"><?= $fr_user->role()->name ?></dd>
+          <dd id="primary_role_text"><?= $user->role()->name ?></dd>
         </div> 
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-primary_role">
@@ -79,19 +90,19 @@
         </a>
         <a href="#" class="profile-provider-button left" id="cancel-primary_role">Cancel</a>
         <a href="#" class="profile-provider-button left" id="save-primary_role">Save</a>
-        <?= form_dropdown('role_id',$roles,$fr_user->role_id,'id="primary_role_edit_box"') ?>
+        <?= form_dropdown('role_id',$roles,$user->role_id,'id="primary_role_edit_box"') ?>
         <? endif ?>
       </div>
       <div id="view_availability" class="profile-provider-<?=$editable?>">
         <div id="availability_content" class="profile-provider-editable-content">
           <dt>Availability:</dt>
-          <dd id="availability_text"><?= format_number($fr_user->availability,2) ?> hrs / week</dd>
+          <dd id="availability_text"><?= format_number($user->availability,2) ?> hrs / week</dd>
        </div>
        <? if( $edit ): ?>
        <a href="#" class="profile-provider-editable-button" id="edit-availability">
          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
        </a>
-       <?= form_input(array('name' => 'availability_hours', 'value' => format_number($fr_user->availability,2), 'id' => 'availability_edit_box')) ?>
+       <?= form_input(array('name' => 'availability_hours', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')) ?>
        <a href="#" class="profile-provider-button left" id="cancel-availability">Cancel</a>
        <a href="#" class="profile-provider-button left" id="save-availability">Save</a>
        <div id="availability_caption"> hrs / week</div>
@@ -100,13 +111,13 @@
       <div id="view_hourly_rate" class="profile-provider-<?=$editable?>">
         <div id="hourly_rate_content" class="profile-provider-editable-content">
           <dt>Preferred Hourly Rate:</dt>
-          <dd id="hourly_rate_text">$<?= format_number($fr_user->hourly_rate,2) ?> USD</dd>
+          <dd id="hourly_rate_text">$<?= format_number($user->hourly_rate,2) ?> USD</dd>
         </div>
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-hourly_rate">
           <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
         </a>
-        <?= form_input(array('name' => 'hourly_rate', 'value' => format_number($fr_user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')) ?>
+        <?= form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')) ?>
         <div id="hourly_rate_caption"> USD</div>
         <a href="#" class="profile-provider-button left" id="cancel-hourly_rate">Cancel</a>
         <a href="#" class="profile-provider-button left" id="save-hourly_rate">Save</a>
@@ -121,12 +132,12 @@
         <a href="#" class="profile-provider-editable-button" id="edit-english_proficiency">
           <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
         </a>
-        <?= form_dropdown('english_proficiency',fr_user::$_ENGLISH_LEVEL['values'],$fr_user->english_lvl,'id = "english_proficiency_edit_box"') ?>
+        <?= form_dropdown('english_proficiency',fr_user::$_ENGLISH_LEVEL['values'],$user->english_lvl,'id = "english_proficiency_edit_box"') ?>
         <a href="#" class="profile-provider-button left" id="cancel-english_proficiency">Cancel</a>
         <a href="#" class="profile-provider-button left" id="save-english_proficiency">Save</a>
         <? endif ?>
       </div>
     </dl>
-    <? endif ?>
+    <? // endif ?>
   </div>
 </div>

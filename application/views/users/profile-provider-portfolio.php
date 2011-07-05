@@ -2,7 +2,7 @@
 <? if( $edit ): ?>
 <div id="projectEdit" class="span-24 prepend-top hide"></div>
 <? endif ?>
-<div class="span-24 append-bottom portalBlock">
+<div id="portfolioView" class="span-24 append-bottom portalBlock">
 <? if( $edit ): ?>
   <div class="portalHeader span-23 prepend-1">
     Portfolio Items

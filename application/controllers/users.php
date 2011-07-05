@@ -463,17 +463,19 @@ class Users extends CI_Controller {
       $this->address->date = date('Y-m-d H:i:s',strtotime('-10 seconds'));
       $this->address->save();
 
-      if ($this->auth_user->isInterestedIn('freelance'))
-      {
+      // uncommented if statement below to allow user to save preferences, regardless if user is freelancer or not
+      //if ($this->auth_user->isInterestedIn('freelance'))
+      //{
         $this->load->model('fr_user','fr_user',true);
         $this->fr_user->read($this->auth_user->id);
         $this->fr_user->populate($this->input);
-        $this->fr_user->saveInterests();
+        $this->auth_user->saveInterests();
+        
         $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
 
         if($this->auth_user->hasCompleted('registration'))
           $this->fr_user->releaseIncompleteApplications();
-      }
+      //}
 
       if( $this->auth_user->isInterestedIn('video') )
       {
@@ -592,7 +594,7 @@ class Users extends CI_Controller {
       $this->fr_user->id = $this->auth_user->id; // If they're not interested in freelance jobs, this adds them to the list
 
       $this->fr_user->populate($this->input);
-      // $this->fr_user->saveInterests();
+      // $this->auth_user->saveInterests();
       $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
       // $this->auth_user->searchAcceptance();
       $this->session->set_usermsg(2,'Success! Your job categories have been saved.');
@@ -623,17 +625,17 @@ class Users extends CI_Controller {
         switch ($section)
         {
           case 'primary_role':
-            $this->db->update('fr_users',array('role_id'=>$value),array('user_id'=>$this->auth_user->id));
+            $this->db->update('users',array('role_id'=>$value),array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
           break;
           case 'availability':
             $value = round($value,2);
-            $this->db->update('fr_users',array('availability'=>$value),array('user_id'=>$this->auth_user->id));
+            $this->db->update('users',array('availability'=>$value),array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
           break;
           case 'hourly_rate':
             $value = round($value,2);
-            $this->db->update('fr_users',array('hourly_rate'=>$value),array('user_id'=>$this->auth_user->id));
+            $this->db->update('users',array('hourly_rate'=>$value),array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
           break;
           case 'english_proficiency':
@@ -641,7 +643,7 @@ class Users extends CI_Controller {
             $this->auth_user->searchAcceptance();
           break;
           case 'location':
-            $this->db->update('addresses',array('country_id'=>$value),array('user_id'=>$this->auth_user->id));
+            $this->db->update('addresses',array('country_id'=>$value),array('id'=>$this->auth_user->id));
 
             $data['flag'] = $this->auth_user->address()->country()->flag();
             $data['data'] = json_encode($data);
@@ -649,10 +651,17 @@ class Users extends CI_Controller {
           break;
         }
       }
+      
+      $title = $this->input->post('data');
+      if( ($section == "title") and ( strlen($title) > 0) )
+      {
+        $this->db->update('users',array('title'=>$title),array('id'=>$this->auth_user->id));
+      }
+      
       $description = $this->input->post('data');
       if( ($section == "objective") and ( strlen($description) > 0) and ( strlen($description) <= 200) )
       {
-        $this->db->update('fr_users',array('description'=>$description),array('user_id'=>$this->auth_user->id));
+        $this->db->update('users',array('description'=>$description),array('id'=>$this->auth_user->id));
         $this->auth_user->searchAcceptance();
       }
     }
@@ -1218,7 +1227,7 @@ class Users extends CI_Controller {
       $data['filter_parameters']['search'] = $keyword;
       $conditions[] = '
       (
-       fr_users.title like \'%'.$keyword.'%\'
+       users.title like \'%'.$keyword.'%\'
        OR users.user_name like \'%'.$keyword.'%\'
        OR ( users.first_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
        OR ( users.last_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
