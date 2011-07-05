@@ -6,6 +6,29 @@ class Scripts extends CI_Controller {
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
 	}
+	
+	function images()
+	{
+		$this->load->model('entry', 'entry', true);
+		$this->load->model('project','project',true);
+		$this->load->library('s3');
+		$projs = $this->project->featured();
+		$proj_obj = $this->project;
+		$ent_obj = $this->entry;
+		foreach($projs as $proj)
+		{
+			$proj_obj->load($proj);
+			$ents = $proj_obj->entries(null,null,array('deleted'=>'0'));
+			foreach($ents as $ent)
+			{
+				$ent_obj->load($ent);
+				$image = $this->s3->getObject($ent_obj->name(), $ent_obj->project()->thumbsBucket());
+				file_put_contents('./application/files/'.$ent_obj->name(), $image);
+				$ent_obj->createThumb('./application/files/'.$ent_obj->name());
+				unlink('./application/files/'.$ent_obj->name());
+			}
+		}
+	}
 
   function sendMail()
   {

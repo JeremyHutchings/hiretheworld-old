@@ -11,6 +11,9 @@
   <div class="mdd-message">
     <div class="mdd-message-avatar">
       <img src="<?= $auth_user->avatar() ?>" />
+      <? if ($auth_user->htwApproved()): ?>
+        <img src="<?= $auth_user->htwApprovedBadge()->small_url(); ?>" class="approval_badge" id="top-list"/>
+      <? endif ?>
     </div>
     <div class="mdd-message-body">
       <a href="<?= site_url('messages/view/'.$message->id) ?>">

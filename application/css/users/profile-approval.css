@@ -1,0 +1,42 @@
+/** For the approval badge that appears beside all approved users' profile image */
+
+.approval_badge
+{
+  position: relative;
+  z-index: 10;
+  left: 65px;
+  top: -25px;
+}
+
+#home_current_contracts.approval_badge
+{
+  left:-35px;
+  top:27px;
+}
+
+#home_current_contracts.approval-profile-box
+{
+  min-height: 60px;
+  max-height: 60px;
+}
+
+#profile-edit.approval-profile-box
+{
+  max-height: 95px;
+}
+
+.approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 20;
+  left: 80px;
+  top: -75px;
+  white-space: nowrap;
+  position: relative;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 11pt;
+  padding: 3px 5px 3px 5px;
+}

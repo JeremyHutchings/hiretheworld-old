@@ -1,6 +1,6 @@
 <div class="portalBlock span-24">
   <div class="portalHeaderEdit span-24">
-    <h3><?= ($portfolio->id)?'Edit Project':'Add Project' ?></h3>
+    <h3><?= ($portfolio->id)?'Edit Portfolio Item':'Add a Portfolio Item' ?></h3>
     <div class="span-3">
       <a href="<?= HTW.'freelancer-profile/'.$this->auth_user->user_name.'/portfolio' ?>" class="action">Cancel</a>
     </div>

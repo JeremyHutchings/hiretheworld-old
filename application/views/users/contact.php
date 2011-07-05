@@ -151,7 +151,8 @@
       </div>
     </div>
     
-    <? if ($this->auth_user->isInterestedIn('freelance')): ?>
+    <? // uncommented if statement below to allow preferences to show, regardless if user is freelancer or not ?>
+    <? // if ($this->auth_user->isInterestedIn('freelance')): ?>
     <div class="portalBlock span-24 prepend-top">
       <div class="portalHeader span-24">
         <h3>Preferences</h3>
@@ -162,7 +163,7 @@
             <?= form_label('Position Title:','title') ?>
           </div>
           <div class="span-5">
-            <?= form_input('title',$fr_user->title,'class="required span-10 help"') ?>
+            <?= form_input('title',$user->title,'class="required span-10 help"') ?>
           </div>
           <div class="tooltip">
             Write your title carefully as it will be shown in results of employer's searches.
@@ -174,7 +175,7 @@
             <?= form_label('Primary Role:','role_id') ?>
           </div>
           <div class="span-6">
-            <?= form_dropdown('role_id',$roles,$fr_user->role_id,'class="required help"') ?>
+            <?= form_dropdown('role_id',$roles,$user->role_id,'class="required help"') ?>
           </div>
           <div class="tooltip">
             Please choose the role that best describes you.
@@ -210,7 +211,7 @@
           
         <div class="span-22 prepend-1 append-1 prepend-top">
           <div class="span-6 align-right header-lg">
-          <?= form_label('English Profficiency:','english_lvl') ?>
+          <?= form_label('English Proficiency:','english_lvl') ?>
           </div>
           <? foreach (htw_user::$_ENGLISH_LEVEL['values'] as $id => $name): ?>
           <div class="span-3 last align-right header-sm">
@@ -245,8 +246,8 @@
         <? endforeach ?> 
       </div>
     </div>
-
-    <? endif; ?>
+    <? // endif; ?>
+    
     <div class="span-24 align-right last prepend-top">
       <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->user_name ?>">Cancel</a>
       <a class="btn-submit action large" href="#">Save</a>

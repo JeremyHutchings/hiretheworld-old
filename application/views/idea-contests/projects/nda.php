@@ -12,7 +12,7 @@
 		<div class="span-24 last">
 			<form id="nda-form" action="<?= HTW.'idea-contests/projects/signNDA' ?>" method="post">
 				<div class="span-12">
-					<?= form_label('I agree to the employer\'s Non Disclosure Agrrement') ?>
+					<?= form_label('I agree to the employer\'s Non Disclosure Agreement') ?>
 					<br />
 					<a href="<?= HTW.'idea-contests/projects/viewNDA/'.$project->id ?>">View the NDA Agreement</a>
 				</div>

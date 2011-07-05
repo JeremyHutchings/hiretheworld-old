@@ -41,7 +41,7 @@
   line-height:30px;
   padding-top:20px;
   padding-bottom:20px;
-  
+
 }
 
 #content .project-desc .hd .span-15
@@ -83,13 +83,13 @@
 {
   height: 40px;
   line-height: 40px;
-} 
+}
 
 #content .project-desc .comment-block .comment-bottom div
 {
   min-height: 100px;
-  
-}   
+
+}
 #content .project-desc .comment-block .comment-bottom .span-19
 {
   border-top: 1px solid #d6d6d6;
@@ -106,7 +106,7 @@
 #content .comment-new-form
 {
   margin-top:20px;
-  
+
 }
 #content .comment-new-form div.span-24
 {
@@ -114,7 +114,7 @@
 }
 
 #content .comment-new-form textarea
-{  
+{
   width: 380px;
 }
 
@@ -163,13 +163,13 @@
   height: 30px;
   line-height:30px;
   font-size:1em;
-  
+
 }
 
 #content .inbox-body   .title-brief-box
 {
-   
-    padding-left: 0;    
+
+    padding-left: 0;
     border-bottom: 1px solid #eeeeee;
 }
 
@@ -255,7 +255,7 @@ padding:0;
 
   background:#EEEEEE none repeat scroll 0 0;
   border:1px solid #CFCFCF;
- 
+
   color:#363636;
   display:block;
   font-family:Arial,Helvetica,sans-serif;
@@ -303,7 +303,7 @@ padding:0;
 /** Below are logo identity item block style **/
 #content .projects-new-bd .project-new-content
 {
-  
+
   background:#ffffff;
   padding-top: 40px;
   padding-bottom: 20px;
@@ -320,7 +320,7 @@ padding:0;
 
 #content .projects-new-bd .project-new-content .project-new-block
 {
-  
+
   height: 86px;
   width: 295px;
   float:left;
@@ -403,7 +403,7 @@ div.stats-score-container
 {
 	height: 20px;
 	margin-bottom: 5px;
-	
+
 }
 .stats-score-container span.star-container
 {
@@ -428,7 +428,7 @@ div.stats-score-container
 {
 	position: absolute;
 	background:#FFCC00;
-	height: 20px; 
+	height: 20px;
 }
 .stats-amount-container span.project-container
 {
@@ -444,13 +444,13 @@ div.stats-score-container
 }
 img#prize-icon
 {
- margin-top: -3px; 
+ margin-top: -3px;
 }
 
 
 #header-yellow ul.tabs {
 	list-style: none !important;
-	margin: 0 0 0 -40px;	
+	margin: 0 0 0 -40px;
 	clear: both;
 	padding-top: 30px;
 	float: left;
@@ -458,25 +458,24 @@ img#prize-icon
 #header-yellow ul.tabs li{
 	margin: 0;
 	padding: 0 0 0 1px;
-	float: left;	
+	float: left;
 	background: url("/application/images/tab-separator.gif") no-repeat left bottom;
 }
 #header-yellow ul.tabs li a{
 	float: left;
 	display: block;
-	color: #fff;	
+	color: #fff;
 	padding: 20px 35px 0;
 	height: 30px;
 	background: url("/application/images/tab-bg.gif") repeat-x left bottom;
-	text-decoration: none;	
+	text-decoration: none;
 }
 #header-yellow ul.tabs li:FIRST-CHILD{
 	background: none;
 	padding: 0;
-}	
-#header-yellow ul.tabs li a:hover,	
-#header-yellow ul.tabs li a.current{	
-	color: #1f1f1f;
-	background: url("/application/images/tab-hover.png") repeat-x left top;		
 }
-
+#header-yellow ul.tabs li a:hover,
+#header-yellow ul.tabs li a.current{
+	color: #1f1f1f;
+	background: url("/application/images/tab-hover.png") repeat-x left top;
+}

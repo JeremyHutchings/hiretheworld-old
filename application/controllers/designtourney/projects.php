@@ -15,15 +15,14 @@ class Projects extends CI_Controller {
 
   function index()
   {
-      $this->all();
-    /*if( $this->auth_user->loggedIn() )
+    if( $this->auth_user->loggedIn() )
     {
       $this->all();
     }
     else
     {
       $this->featured();
-    }*/
+    }
   }
 
   /**
@@ -196,7 +195,7 @@ class Projects extends CI_Controller {
             $data['source_id'] = $this->project->id;
             $data['subject'] = 'Saved contest draft';
             $data['view'] = 'emails/contest-draft-lead';
-            $data['body'] = 'You have saved '.$this->project->name.' as a draft.';
+            $data['body'] = $this->project->name.' has been saved as a draft.';
             sendEmail($data);
           }
         }
@@ -942,16 +941,14 @@ class Projects extends CI_Controller {
     $this->load->model('entry','entry',true);
     $data['project']  = $this->project;
     $data['projects'] = $this->project->featured();
-
+		$data['container_bucket'] = $this->config->item('container_bucket');
     $data['view'] = 'projects/list-featured';
     $data['page'] = 'list';
     $data['projectObject'] = $this->project;
     $data['entryObject'] = $this->entry;
     $data['assets'] = get_assets('projects/featured');
     $data['page_title'] = 'Browse Design Contests';
-
     $data['page_description'] = 'Browse active, recent and archived design contests at hiretheworld.com. Design contests are listed under logo design, website design, stationery design, T-shirt and many other categories.';
-
     $this->load->view('includes/main',$data);
   }
 

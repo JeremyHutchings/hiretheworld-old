@@ -23,7 +23,7 @@ class Users extends CI_Controller {
   function all()
   {
   }
-
+  
   function toggleName()
   {
     if( $this->auth_user->show_name )
@@ -132,7 +132,7 @@ class Users extends CI_Controller {
 		{
 			//set up newsletters and subscribe the user to our $listID list (from mailchimp account)
 			$this->user->newsletters = 1;
-			$this->load->library('mcapi');
+			$this->load->library('MCAPI');
 			$listID = htw_user::$_MAILING_LIST_ID['htw'];
 			$emailAddr = $this->input->post('email_address');
 			$mergevars = array ('SOURCELOC'=>'HTW');
@@ -450,7 +450,7 @@ class Users extends CI_Controller {
       if ( $this->auth_user->newsletters == 1 ) 
 			{
 				//MailChimp
-				$this->load->library('mcapi');  
+				$this->load->library('MCAPI');  
 				//Test List ID
 				$listID = htw_user::$_MAILING_LIST_ID['htw'];
 				$emailAddr = $this->input->post('email_addr');
@@ -463,17 +463,19 @@ class Users extends CI_Controller {
       $this->address->date = date('Y-m-d H:i:s',strtotime('-10 seconds'));
       $this->address->save();
 
-      if ($this->auth_user->isInterestedIn('freelance'))
-      {
+      // uncommented if statement below to allow user to save preferences, regardless if user is freelancer or not
+      //if ($this->auth_user->isInterestedIn('freelance'))
+      //{
         $this->load->model('fr_user','fr_user',true);
         $this->fr_user->read($this->auth_user->id);
         $this->fr_user->populate($this->input);
-        $this->fr_user->saveInterests();
+        $this->auth_user->saveInterests();
+        
         $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
 
         if($this->auth_user->hasCompleted('registration'))
           $this->fr_user->releaseIncompleteApplications();
-      }
+      //}
 
       if( $this->auth_user->isInterestedIn('video') )
       {
@@ -592,7 +594,7 @@ class Users extends CI_Controller {
       $this->fr_user->id = $this->auth_user->id; // If they're not interested in freelance jobs, this adds them to the list
 
       $this->fr_user->populate($this->input);
-      // $this->fr_user->saveInterests();
+      // $this->auth_user->saveInterests();
       $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
       // $this->auth_user->searchAcceptance();
       $this->session->set_usermsg(2,'Success! Your job categories have been saved.');
@@ -623,17 +625,17 @@ class Users extends CI_Controller {
         switch ($section)
         {
           case 'primary_role':
-            $this->db->update('fr_users',array('role_id'=>$value),array('user_id'=>$this->auth_user->id));
+            $this->db->update('users',array('role_id'=>$value),array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
           break;
           case 'availability':
             $value = round($value,2);
-            $this->db->update('fr_users',array('availability'=>$value),array('user_id'=>$this->auth_user->id));
+            $this->db->update('users',array('availability'=>$value),array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
           break;
           case 'hourly_rate':
             $value = round($value,2);
-            $this->db->update('fr_users',array('hourly_rate'=>$value),array('user_id'=>$this->auth_user->id));
+            $this->db->update('users',array('hourly_rate'=>$value),array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
           break;
           case 'english_proficiency':
@@ -641,7 +643,7 @@ class Users extends CI_Controller {
             $this->auth_user->searchAcceptance();
           break;
           case 'location':
-            $this->db->update('addresses',array('country_id'=>$value),array('user_id'=>$this->auth_user->id));
+            $this->db->update('addresses',array('country_id'=>$value),array('id'=>$this->auth_user->id));
 
             $data['flag'] = $this->auth_user->address()->country()->flag();
             $data['data'] = json_encode($data);
@@ -649,10 +651,17 @@ class Users extends CI_Controller {
           break;
         }
       }
+      
+      $title = $this->input->post('data');
+      if( ($section == "title") and ( strlen($title) > 0) )
+      {
+        $this->db->update('users',array('title'=>$title),array('id'=>$this->auth_user->id));
+      }
+      
       $description = $this->input->post('data');
       if( ($section == "objective") and ( strlen($description) > 0) and ( strlen($description) <= 200) )
       {
-        $this->db->update('fr_users',array('description'=>$description),array('user_id'=>$this->auth_user->id));
+        $this->db->update('users',array('description'=>$description),array('id'=>$this->auth_user->id));
         $this->auth_user->searchAcceptance();
       }
     }
@@ -1044,6 +1053,9 @@ class Users extends CI_Controller {
       $this->fr_user->read($this->user->id);
       $this->dt_user->read($this->user->id);
       $this->load->model('project','project',true);
+      $this->load->model('job','job',true);
+      $this->load->model('category', 'category', true);
+      $this->load->model('rating','rating',true);
 
       if( isset($profile_type) )
       {
@@ -1065,6 +1077,44 @@ class Users extends CI_Controller {
       $data['projectwinnerObject'] = $this->projectwinner;
 
       $data['projectObject'] = $this->project;
+      
+      $data['activities'] = $this->db->query("SELECT * FROM
+          (
+            SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`
+            FROM dt_projects 
+            JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
+            JOIN categories ON dt_project_types.category_id = categories.id
+            JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
+            WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
+            GROUP BY dt_projects.id
+            UNION
+            SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget
+            FROM fr_jobs
+            WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
+            GROUP BY fr_jobs.id
+          ) AS t1
+          WHERE owner_id = ".$this->user->id.";")->result();
+          
+      $data['ratings'] = $this->db->query("SELECT * FROM
+          (
+            SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
+            FROM dt_projects 
+            JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
+            JOIN categories ON dt_project_types.category_id = categories.id
+            JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
+            LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".assignment::$_SITES['designtourney']." )AS t3 ON t3.source_id = dt_projects_winners.id
+            LEFT OUTER JOIN comments ON t3.comment_id = comments.id
+            WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
+            UNION
+            SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
+            FROM fr_jobs
+            LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
+            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".assignment::$_SITES['freelance']." )AS t4 ON t4.source_id = fr_assignments.id
+            LEFT OUTER JOIN comments ON t4.comment_id = comments.id
+            WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
+          ) AS t2
+          WHERE owner_id = ".$this->user->id.";")->result();
 
       // Providers (Freelancers)
       if ($this->user->isProvider())
@@ -1111,13 +1161,12 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
-
-      if( $this->auth_user->numberOfJobs('open')>0 )
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open')>0 )
       {
-        $this->load->model('job','job',true);
         $openJobs = $this->job->all($this->auth_user,'applicable');
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
+        
       }
       else $data['openJobs'] = array();
 
@@ -1218,7 +1267,7 @@ class Users extends CI_Controller {
       $data['filter_parameters']['search'] = $keyword;
       $conditions[] = '
       (
-       fr_users.title like \'%'.$keyword.'%\'
+       users.title like \'%'.$keyword.'%\'
        OR users.user_name like \'%'.$keyword.'%\'
        OR ( users.first_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
        OR ( users.last_name like \'%'.$keyword.'%\' AND users.show_name = 1 )

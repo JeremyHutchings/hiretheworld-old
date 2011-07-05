@@ -7,6 +7,12 @@
 </div>
 <div id="content" class="container">
   <div class="white-background span-24 last prepend-top">
+    <? // Determining the user you are in contract with ?>
+    <? if( $this->auth_user->owns($assignment->job()) ):
+      $contractor = $assignment->provider();
+    else:
+      $contractor = $assignment->job()->owner();
+    endif ?>
     <? // FREELANCER HAS FINAL PAYMENT WITHHELD FOR FEEDBACK ?>
     <? if ( !$this->auth_user->owns($assignment->job()) and $assignment->finalPaymentIsWithheld()): ?>
       <div class="span-24 hired-notice append-bottom" id="feedback-notice">
@@ -18,39 +24,24 @@
     <? // LEFT SECTION ?>
     <div class="span-8 container">
       <div class="span-3 last">
-        <? if( $this->auth_user->owns($assignment->job()) ): ?>
-          <img class="center" src="<?= $assignment->provider()->avatar() ?>" alt="<?= $assignment->provider()->displayName() ?>" />
-        <? else: ?>
-          <img class="center" src="<?= $assignment->job()->owner()->avatar() ?>" alt="<?= $assignment->job()->owner()->displayName() ?>" />
+        <img class="center" src="<?= $contractor->avatar() ?>" alt="<?= $contractor->displayName() ?>" />
+        <? if ($contractor->htwApproved()): ?>
+          <img src="<?= $contractor->htwApprovedBadge()->url(); ?>" class="approval_badge" id="assignment"/>
+          <span class="approval_badge_tooltip" id="assignment"><?= $contractor->htwApprovedBadge()->description ?></span>
         <? endif ?>
       </div>
       <div class="span-5 last">
         <div class="span-5 last profileName">
-          <? if( $this->auth_user->owns($assignment->job()) ): ?>
-            <?= $assignment->provider()->displayName(true) ?>
-          <? else: ?>
-            <?= $assignment->job()->owner()->displayName(true) ?>
-          <? endif ?>
+            <?= $contractor->displayName(true) ?>
         </div>
         <div class="span-5 profileLocation last prepend-top">
-          <? if( $this->auth_user->owns($assignment->job()) ): ?>
-            <img src="<?= HTW.'application/images/flags/'.$assignment->provider()->address()->country()->flag() ?>" alt="flag of <?= $assignment->provider()->address()->country()->name ?>" title="<?= $this->auth_user->address()->country()->name ?>" />
-            <span class="header-lg">
-              <?= $assignment->provider()->address()->country()->name ?>
-            </span>
-          <? else: ?>
-            <img src="<?= HTW.'application/images/flags/'.$assignment->job()->owner()->address()->country()->flag() ?>" alt="flag of <?= $assignment->job()->owner()->address()->country()->name ?>" title="<?= $this->auth_user->address()->country()->name ?>" />
-            <span class="header-lg">
-              <?= $assignment->job()->owner()->address()->country()->name ?>
-            </span>
-          <? endif ?>
+          <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->flag()) ?>" alt="flag of <?= $contractor->address()->country()->name ?>" title="<?= $contractor->address()->country()->name ?>" />
+          <span class="header-lg">
+            <?= $contractor->address()->country()->name ?>
+          </span>
         </div>
         <div class="span-5 last prepend-top">
-          <? if( $this->auth_user->owns($assignment->job()) ): ?>
-            <a href="<?= HTW.'freelancer-profile/'.$assignment->provider()->user_name ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
-          <? else: ?>
-            <a href="<?= HTW.'employer-profile/'.$assignment->job()->owner()->user_name ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
-          <? endif ?>
+          <a href="<?= site_url('employer-profile/'.$contractor->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
         </div>
       </div>
     </div>
@@ -59,14 +50,14 @@
       <div class="span-15 last note">
         <div class="span-15">
           <div class="span-4 header-xlg"><strong>Contract Terms</strong></div>
-          <div class="span-7" id="original-posting"><a href="<?= HTW.'freelance/jobs/'.$job->id ?>">(view original job posting and application)</a></div>
+          <div class="span-7" id="original-posting"><a href="<?= site_url('freelance/jobs/'.$job->id) ?>">(view original job posting and application)</a></div>
           <? if( $assignment->isActive() and $this->auth_user->owns($job) ): ?>
           <div class="span-4 align-right last">
-            <a href="<?= HTW.'freelance/assignments/ending/'.$assignment->id ?>" class="action" title="End Contract">End Contract</a>
+            <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="action" title="End Contract">End Contract</a>
           </div>
           <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$this->auth_user->rated($assignment, 'user')): ?>
           <div class="span-4 align-right last">
-            <a href="<?= HTW.'freelance/assignments/feedback/'.$assignment->id ?>" class="action" title="Give Feedback">Give Feedback</a>
+            <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="action" title="Give Feedback">Give Feedback</a>
           </div>
           <? endif ?>
         </div>
@@ -98,7 +89,7 @@
           <? elseif ($candidate->status == candidate::$_APP_STATUS['hired']): ?>
             <? if ( $this->auth_user->owns($job) and !$assignment->isEnded() ): ?>
             <div class="span-4 align-right last">
-              <a href="<?= HTW.'freelance/assignments/makePayment/'.$assignment->id?>" class="action" id="pay-link" title="Make Payment">Make Payment</a>
+              <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action" id="pay-link" title="Make Payment">Make Payment</a>
             </div>
             <? endif ?>
           <? endif ?>
@@ -117,11 +108,11 @@
         </div>
       </div>
     </div>
-    
+
     <? if( $assignment->isEnded() and $assignment->reason_id != 4 ): // 4 stands for assignments ended when freelancers withdraw / reject the job ?>
     <div id="feedback-box">
       <? if( $assignment->client()->rated($assignment) ): ?>
-      
+
       <div class="portalBlock span-24 prepend-top" id="feedback">
         <div class="portalHeader span-24">
           <h3>Freelancer Feedback for Employer</h3>
@@ -141,11 +132,11 @@
           </div>
         </div>
       </div>
-      
+
       <? endif ?>
-      
+
       <? if( $assignment->provider()->rated($assignment) ): ?>
-      
+
       <div class="portalBlock span-24 prepend-top" id="feedback">
         <div class="portalHeader span-24">
           <h3>Employer Feedback for Freelancer</h3>
@@ -165,7 +156,7 @@
           </div>
         </div>
       </div>
-      
+
       <? endif ?>
     </div>
     <? endif ?>

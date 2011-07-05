@@ -1253,3 +1253,13 @@ a.reject-offer:hover
 .clickable {
   cursor: pointer;
 }
+
+#top-list.approval_badge
+{
+  width: 21px;
+  height: 21px;
+  position: relative;
+  z-index: 10;
+  left: -15px;
+  top: 5px;
+}
