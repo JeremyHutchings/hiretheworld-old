@@ -29,11 +29,11 @@ $hook['post_controller_constructor'][] = array(
                                 'filename' => 'loadJobs.php',
                                 'filepath' => 'hooks',
                                 ); */
-$hook['pre_system'][] = array(
+/*$hook['pre_system'][] = array(
                                 'function' => 'setHandler',
                                 'filename' => 'PHPFatalError.php',
                                 'filepath' => 'hooks',
-                                );
+                                );*/
 
 /* End of file hooks.php */
 /* Location: ./application/config/hooks.php */

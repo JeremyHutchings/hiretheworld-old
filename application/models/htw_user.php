@@ -124,6 +124,8 @@ class HTW_User extends BaseModel
     )
   );
 
+  static $_TOKEN_TYPES = array('facebook'=>1,'twitter'=>2);
+
   /**
    * HTW_User
    *
@@ -497,6 +499,14 @@ class HTW_User extends BaseModel
   function saveNotifications()
   {
     $this->db->update('users',array('notifications'=>$this->notifications),array('id'=>$this->id));
+  }
+
+  /**
+   * Saves the connect token ( facebook, twitter , etc ) for the user
+   */
+  function saveToken($token,$type)
+  {
+    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id,'token'=>$token,'type'=>self::$_TOKEN_TYPES[$type]) );
   }
 
   /**

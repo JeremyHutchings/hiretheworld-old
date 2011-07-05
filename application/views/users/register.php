@@ -28,18 +28,31 @@
         </div>
 
         <div class="register-box prepend-top">
+          <? if( !$this->facebook->logged_in() ): ?>
+            <a href="<?= $this->facebook->login_url() ?>">FBConnect</a>
+            <?
+              $user_name = ''; 
+              $email_address = '';
+            ?>
+          <? else: ?>
+            <?= form_hidden('fb_token',$this->facebook->access_token()) ?>
+            <?
+              $user_name = $this->facebook->user()->username;
+              $email_address = $this->facebook->user()->email;
+            ?> 
+          <? endif ?>
           <div class="span-9 append-bottom">
             <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-7 append-bottom last">
-            <?= form_input('email_address',set_value('email_address'),'class="register-input required email"') ?>
+            <?= form_input('email_address',set_value('email_address',$email_address),'class="register-input required email"') ?>
           </div>
 
           <div class="span-9 append-bottom">
             <?= form_label('User Name:','user_name', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-7 append-bottom last">
-            <?= form_input('user_name',set_value('user_name'),'class="register-input required"') ?>
+            <?= form_input('user_name',set_value('user_name',$user_name),'class="register-input required"') ?>
           </div>
 
           <div class="span-9 append-bottom">

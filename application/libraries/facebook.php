@@ -29,6 +29,11 @@
 		{
 			return $this->session->logged_in();
 		}
+
+    public function access_token()
+    {
+      return $this->session->get_token('access_token'); 
+    }
 		
 		public function login($scope = NULL)
 		{
@@ -347,7 +352,8 @@
 		
 		public function logout()
 		{
-			$this->_unset('token');
+			$this->_unset('access_token');
+			$this->_unset('token_expiry');
 			$this->_unset('user');
 		}
 		
@@ -382,6 +388,11 @@
 				
 			return redirect($url);
 		}
+
+    public function get_token()
+    {
+      return $this->_get('access_token');
+    }
 		
 		public function get()
 		{
@@ -489,7 +500,7 @@
 		
 		public function append_token($url)
 		{
-			if ( $this->_get('token') ) $url .= '?'.$this->_token_string();
+			if ( $this->_get('access_token') ) $url .= '?'.$this->_token_string();
 			
 			return $url;
 		}

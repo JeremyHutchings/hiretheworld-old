@@ -64,6 +64,8 @@ class Users extends CI_Controller {
       return;
     }
 
+    $this->load->library('facebook');
+
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
@@ -176,6 +178,7 @@ class Users extends CI_Controller {
       $this->session->set_userdata('auth_user_id',$this->user->id);
 
       $this->user->setType( $this->input->post('user_type_id',TRUE) );
+      $this->user->saveToken( $this->input->post('fb_token'), 'facebook' );
 
       $this->load->helper('email');
       $data['user'] = $this->user;
