@@ -39,7 +39,7 @@ class Badge extends BaseModel
   }
 
   /**
-   * returns an individual budget type
+   * returns an individual badge type
    *
    * @param integer $badge_id
    * @return badge object
@@ -54,24 +54,24 @@ class Badge extends BaseModel
     */
   public function url()
   {
-    return HTW.'application/images/badges/'.$this->file_name.'.png';
+    return site_url('application/images/badges/'.$this->file_name.'.png');
   }
-  
+
   /** returns the image's url for the small version of the badge
     * @return string
     */
   public function small_url()
   {
-    return HTW.'application/images/badges/'.$this->file_name.'-small.png';
+    return site_url('application/images/badges/'.$this->file_name.'-small.png');
   }
-  
+
   /** sets the badge for a user
     * @param integer $user_id
     * @param integer $badge_id
     */
   private function setBadge($user_id, $badge_id)
-  {
-    $this->db->insert('users_badges', array('user_id'=>$user_id, 'badge_id'=>badge_id));
+  { // user_id and badge_id is a unique index in the database, multiple inserts would fail
+    $this->db->insert('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
   }
 }
 ?>

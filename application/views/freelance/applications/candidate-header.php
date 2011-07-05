@@ -3,30 +3,31 @@
       <? if ($candidate->isWithdrawn() and $candidate->assignment()->reason_id == 4): // 4 represents a rejected job offer ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
-            <a href="<?= HTW.'freelancer-profile/'.$candidate->user_name ?>"><strong><? echo $candidate->displayName(); ?></strong></a> did not accept your offer for the job project: <strong><? echo $job->title ?></strong>.
+            <a href="<?= site_url('freelancer-profile/'.$candidate->user_name) ?>"><strong><? echo $candidate->displayName(); ?></strong></a> did not accept your offer for the job project: <strong><? echo $job->title ?></strong>.
           </div>
         </div>
     <? // USER IS OFFERED A JOB BUT NOT HIRED YET ?>
       <? elseif ($candidate->isPending($job)): ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
-            <a href="<?= HTW.'freelancer-profile/'.$candidate->user_name ?>"><strong><? echo $candidate->displayName(); ?></strong></a> has not replied to your offer for the job project: <strong><? echo $job->title ?></strong>.
+            <a href="<?= site_url('freelancer-profile/'.$candidate->user_name) ?>"><strong><? echo $candidate->displayName(); ?></strong></a> has not replied to your offer for the job project: <strong><? echo $job->title ?></strong>.
           </div>
         </div>
     <? // USER IS HIRED ?>
       <? elseif ($candidate->isHired($job)): ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
-            <a href="<?= HTW.'freelancer-profile/'.$candidate->user_name ?>"><strong><? echo $candidate->displayName(); ?></strong></a> accepted your offer for the job project: <strong><? echo $job->title ?></strong>. <a href="<?= HTW.'freelance/assignments/view/'.$candidate->assignment()->id ?>">Click here to view the contract</a>. 
+            <a href="<?= site_url('freelancer-profile/'.$candidate->user_name) ?>"><strong><? echo $candidate->displayName(); ?></strong></a> accepted your offer for the job project: <strong><? echo $job->title ?></strong>. <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>">Click here to view the contract</a>.
           </div>
         </div>
     <? endif ?>
-  
+
   <div class="span-3 comment-profile-box">
     <img src="<?= $candidate->avatar() ?>" alt="<?= $candidate->displayName() ?>" />
-    <? if ($candidate->htwApproved()): ?>
-      <img src="<?= $candidate->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
-      <span class="approval_badge_tooltip"><?= $candidate->htwApprovedBadge()->description ?></span>
+    <? $badge = $candidate->htwApproved(); ?>
+    <? if ($badge): ?>
+      <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+      <span class="approval_badge_tooltip"><?= $badge->description ?></span>
     <? endif ?>
   </div>
   <div class="span-21">
@@ -37,7 +38,7 @@
     <div class="span-8 profileLocation last align-right">
       <b class="header-lg">Location:</b>&nbsp;
       <span class="header-lg"><?= $candidate->address()->country()->name ?></span>
-      <img src="<?= HTW.'application/images/flags/'.$candidate->address()->country()->flag() ?>" alt="flag of <?= $candidate->address()->country()->name ?>" title="<?= $candidate->address()->country()->name ?>" />
+      <img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->flag()) ?>" alt="flag of <?= $candidate->address()->country()->name ?>" title="<?= $candidate->address()->country()->name ?>" />
     </div>
     <div class="span-8 profileLocation last align-right">
       <span class="header-lg"><?= $candidate->status() ?></span>
