@@ -9,16 +9,6 @@
 |	http://codeigniter.com/user_guide/general/hooks.html
 |
 */
-//$hook['post_controller'] = array(
-//                                'function' => 'push_history',
-//                                'filename' => 'history.php',
-//                                'filepath' => 'hooks',
-//                                );
-//$hook['post_controller_constructor'][] = array(
-//                                'function' => 'setup_history',
-//                                'filename' => 'history.php',
-//                                'filepath' => 'hooks',
-//                                );
 $hook['post_controller_constructor'][] = array(
                                 'function' => 'load_user',
                                 'filename' => 'auth.php',
@@ -29,11 +19,11 @@ $hook['post_controller_constructor'][] = array(
                                 'filename' => 'loadJobs.php',
                                 'filepath' => 'hooks',
                                 ); */
-$hook['pre_system'][] = array(
-                                'function' => 'setHandler',
-                                'filename' => 'PHPFatalError.php',
-                                'filepath' => 'hooks',
-                                );
+//$hook['pre_system'][] = array(
+//                                'function' => 'setHandler',
+//                                'filename' => 'PHPFatalError.php',
+//                                'filepath' => 'hooks',
+//                                );
 
 /* End of file hooks.php */
 /* Location: ./application/config/hooks.php */
