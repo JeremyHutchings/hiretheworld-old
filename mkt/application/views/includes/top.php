@@ -8,11 +8,11 @@
     <input type="hidden" id="current_url" value="<?= current_page() ?>" />
     <? // Logo and Bar section ?>
     <div id="logo">
-      <a href="<?= HTW ?>"><img src="<?= HTW.'system/application/images/nav-logo.png' ?>" alt="Hire the world" /></a>
+      <a href="<?= HTW ?>"><img src="<?= HTW.'application/images/nav-logo.png' ?>" alt="Hire the world" /></a>
     </div>
     <? if( $this->auth_user->loggedIn() ): ?>
       <div id="logoBar">
-        <img src="<?= HTW.'system/application/images/nav-bar.png' ?>" />
+        <img src="<?= HTW.'application/images/nav-bar.png' ?>" />
       </div>
       <? // User Type View section ?>
       <? if( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
@@ -38,9 +38,9 @@
     <ul id="comm" class="dropdownClick">
       <li>
         <a href="#">
-          <img id="commRight" src="<?= HTW.'system/application/images/nav-1-dropdown-btn.png' ?>" />
+          <img id="commRight" src="<?= HTW.'application/images/nav-1-dropdown-btn.png' ?>" />
           <div id="commBg"><div id="commText">Community</div></div>
-          <img id="commLeft" src="<?= HTW.'system/application/images/nav-1-dropdown-corner.png' ?>" />
+          <img id="commLeft" src="<?= HTW.'application/images/nav-1-dropdown-corner.png' ?>" />
         </a>
         <ul>
           <li><a href="<?= HTW.'blog' ?>">Blog</a></li>
@@ -53,18 +53,18 @@
     <ul id="help" class="dropdownClick">
       <li>
         <a href="#">
-          <img id="helpRight" src="<?= HTW.'system/application/images/nav-1-dropdown-btn.png' ?>" />
+          <img id="helpRight" src="<?= HTW.'application/images/nav-1-dropdown-btn.png' ?>" />
           <div id="helpBg"><div id="helpText">Help</div></div>
-          <img id="helpLeft" src="<?= HTW.'system/application/images/nav-1-dropdown-corner.png' ?>" />
+          <img id="helpLeft" src="<?= HTW.'application/images/nav-1-dropdown-corner.png' ?>" />
         </a>
         <ul>
           <li><a href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">FAQ</a></li>
           <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
           <li><a href="<?= HTW.'contact-us' ?>">Contact Us</a></li>
           <li id ="searchRow">
-            <img id="searchLeft" src="<?= HTW.'system/application/images/search-left.png' ?>" />
+            <img id="searchLeft" src="<?= HTW.'application/images/search-left.png' ?>" />
             <div id="searchBg"><form id="searchForm"><input id="searchText"></form></div>
-            <a href="#" id="searchBtn"><img src="<?= HTW.'system/application/images/search-button.png' ?>" /></a>
+            <a href="#" id="searchBtn"><img src="<?= HTW.'application/images/search-button.png' ?>" /></a>
           </li>
         </ul>
       </li>
@@ -164,23 +164,23 @@
         <? // Notifications section ?>
         <li class="right navIcon <?= ($assets['category'] == 'notifications')? 'emptyNav-active' : 'nav-inactive' ?>">
           <a id="navNotifications" href="<?= HTW.'notifications' ?>" class="aTop <?= ($this->auth_user->newNotifications()>0)?'':'nothingNew' ?>">
-            <img class="normal" src="<?= HTW.'system/application/images/navigation/navigation-notifications.png' ?>" alt="Notifications" />
-            <img class="invert hide" src="<?= HTW.'system/application/images/navigation/navigation-notifications-active.png' ?>" alt="Notifications" />
+            <img class="normal" src="<?= HTW.'application/images/navigation/navigation-notifications.png' ?>" alt="Notifications" />
+            <img class="invert hide" src="<?= HTW.'application/images/navigation/navigation-notifications-active.png' ?>" alt="Notifications" />
           </a>
         </li>
         <? // Messages section ?>
         <li class="navIcon <?= ($assets['category'] == 'messages')? 'nav-active' : 'nav-inactive' ?>">
           <a id="navMessages" href="<?= HTW.'messages/' ?>" class="aTop <?= ($this->auth_user->newMessages()>0)?'':'nothingNew' ?>">
-            <img class="normal" src="<?= HTW.'system/application/images/navigation/navigation-messages.png' ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
-            <img class="invert hide" src="<?= HTW.'system/application/images/navigation/navigation-messages-active.png' ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
+            <img class="normal" src="<?= HTW.'application/images/navigation/navigation-messages.png' ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
+            <img class="invert hide" src="<?= HTW.'application/images/navigation/navigation-messages-active.png' ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
           </a>
           <div id="messagesDropdown" class="hide"></div>
         </li>
         <? // Financials section ?>
         <li class="navIcon <?= ($assets['category'] == 'account')? 'nav-active' : 'nav-inactive' ?>">
           <a id="navFinancials" href="<?= HTW.'financials/' ?>" class="aTop nothingNew">
-            <img class="normal" src="<?= HTW.'system/application/images/navigation/navigation-financial.png' ?>" alt="Financials" />
-            <img class="invert hide" src="<?= HTW.'system/application/images/navigation/navigation-financial-active.png' ?>" alt="Financials" />
+            <img class="normal" src="<?= HTW.'application/images/navigation/navigation-financial.png' ?>" alt="Financials" />
+            <img class="invert hide" src="<?= HTW.'application/images/navigation/navigation-financial-active.png' ?>" alt="Financials" />
           </a>
           <ul>
             <li><a href="<?= HTW.'financials/' ?>" title="Financial Activities">Financial Activities</a></li>
@@ -192,26 +192,26 @@
         <li class="right <?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>">
           <a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>" class="aTop">
             <?= $this->auth_user->user_name ?> 
-            <img class="normal" src="<?= HTW.'system/application/images/navigation/nav-profile.png' ?>" />
-            <img class="invert hide" src="<?= HTW.'system/application/images/navigation/nav-profile-active.png' ?>" />
+            <img class="normal" src="<?= HTW.'application/images/navigation/nav-profile.png' ?>" />
+            <img class="invert hide" src="<?= HTW.'application/images/navigation/nav-profile-active.png' ?>" />
           </a>
           <ul>
             <li><a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>">Profile</a></li>
             <? if( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
               <li><a href="<?= HTW.'users/setType/Provider/' ?>">
-                <img src="<?= HTW.'system/application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Switch to Freelancer
+                <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Switch to Freelancer
               </a></li>
             <? elseif( $this->auth_user->isProvider() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Client']) ): ?>
               <li><a href="<?= HTW.'users/setType/Client/' ?>">
-                <img src="<?= HTW.'system/application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Switch to Employer
+                <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Switch to Employer
               </a></li>
             <? elseif ($this->auth_user->isClient() ): ?>
               <li><a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>">
-                <img src="<?= HTW.'system/application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Activate Freelancer Account
+                <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Activate Freelancer Account
               </a></li>
             <? elseif ($this->auth_user->isProvider() ): ?>
               <li><a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>">
-                <img src="<?= HTW.'system/application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Activate Employer Account
+                <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Activate Employer Account
               </a></li>
             <? endif ?>
             <li><a href="<?= HTW.'users/logout/' ?>">Logout</a></li>

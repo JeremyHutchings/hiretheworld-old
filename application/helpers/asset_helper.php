@@ -65,7 +65,8 @@ function get_assets($path)
 			
 			/* assets for projects controller */
       case 'projects/featured':
-        $assets['style_sheets'] = array('designtourney/list.css','HTW/tooltip.css');
+        $assets['style_sheets'] = array('designtourney/list.css');
+				$assets['scripts'] = array('designtourney/projects/list.js');
         $assets['category'] = 'browse';
       break;
 			case 'projects/create':
@@ -129,11 +130,6 @@ function get_assets($path)
 				$assets['style_sheets'] = array('HTW/pagination.css','designtourney/list.css');
 				$assets['scripts'] = array('designtourney/projects/list.js');
 				$assets['category'] = 'browse';
-			break;
-			case 'projects/featured':
-				$assets['style_sheets'] = array('designtourney/list.css','HTW/tooltip.css');
-				$assets['scripts'] = array('designtourney/projects/list.js','jquery/tooltip.js');
-				$assets['category'] = 'projects';
 			break;
 			case 'projects/newProject':
 				$assets['style_sheets'] = array('HTW/tooltip.css','designtourney/new.css');

@@ -29,15 +29,15 @@
     <div class="how-it-works-pitch-container span-24">
       <div class="how-it-works-pitch-header">3 Easy Steps to Get Your Idea Contest Started:</div>
       <div class="how-it-works-pitches how-it-works-step-1">
-        <div class="how-it-works-steps-image""><img src="<?= site_url('system/application/images/how-it-works/brief-1.png') ?>" alt="step one" /></div>
+        <div class="how-it-works-steps-image""><img src="<?= site_url('application/images/how-it-works/brief-1.png') ?>" alt="step one" /></div>
         <div class="how-it-works-steps-text">1. Describe your Business Challenge</div>
       </div>
       <div class="how-it-works-pitches how-it-works-step-2">
-        <div class="how-it-works-steps-image"><img src="<?= site_url('system/application/images/how-it-works/idea-2.png') ?>" alt="step two" /></div>
+        <div class="how-it-works-steps-image"><img src="<?= site_url('application/images/how-it-works/idea-2.png') ?>" alt="step two" /></div>
         <div class="how-it-works-steps-text">2. Receive Submissions in a completely confidential setting</div>
       </div>
       <div class="how-it-works-pitches how-it-works-step-3">
-        <div class="how-it-works-steps-image"><img src="<?= site_url('system/application/images/how-it-works/winner-3.png') ?>" alt="step three" /></div>
+        <div class="how-it-works-steps-image"><img src="<?= site_url('application/images/how-it-works/winner-3.png') ?>" alt="step three" /></div>
         <div class="how-it-works-steps-text">3. Select the best solution!</div>
       </div>
     </div>
@@ -67,7 +67,7 @@
             <div class="how-it-works-reasons-text">paperwork, we can take of the required contracts for you</div>
           </div>
           <div class="how-it-works-reasons-last-row">
-            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('system/application/images/how-it-works/features-star.png') ?>" alt="star" /></span></div>
+            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('application/images/how-it-works/features-star.png') ?>" alt="star" /></span></div>
             <div class="how-it-works-reasons-text">the process is fast, effective and a lot of fun!</div>
           </div>
       </div>

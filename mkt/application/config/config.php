@@ -10,11 +10,14 @@
 |
 |	http://example.com/
 |
+| If this is not set then CodeIgniter will guess the protocol, domain and
+| path to your installation.
+|
 */
-if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )
-  $config['base_url']	= "https://".$_SERVER['HTTP_HOST']."/";
+if( ENVIRONMENT == 'producntion')
+  $config['base_url']	= 'https://'.$_SERVER['HTTP_HOST'].'/';
 else
-  $config['base_url']	= "http://".$_SERVER['HTTP_HOST']."/";
+  $config['base_url'] = 'http://'.$_SERVER['HTTP_HOST'].'/';
 
 /*
 |--------------------------------------------------------------------------
@@ -26,7 +29,7 @@ else
 | variable so that it is blank.
 |
 */
-$config['index_page'] = "";
+$config['index_page'] = '';
 
 /*
 |--------------------------------------------------------------------------
@@ -34,7 +37,7 @@ $config['index_page'] = "";
 |--------------------------------------------------------------------------
 |
 | This item determines which server global should be used to retrieve the
-| URI string.  The default setting of "AUTO" works for most servers.
+| URI string.  The default setting of 'AUTO' works for most servers.
 | If your links do not seem to work, try one of the other delicious flavors:
 |
 | 'AUTO'			Default - auto detects
@@ -44,7 +47,7 @@ $config['index_page'] = "";
 | 'ORIG_PATH_INFO'	Uses the ORIG_PATH_INFO
 |
 */
-$config['uri_protocol']	= "PATH_INFO";
+$config['uri_protocol']	= 'PATH_INFO';
 
 /*
 |--------------------------------------------------------------------------
@@ -57,7 +60,7 @@ $config['uri_protocol']	= "PATH_INFO";
 | http://codeigniter.com/user_guide/general/urls.html
 */
 
-$config['url_suffix'] = "/";
+$config['url_suffix'] = '/';
 
 /*
 |--------------------------------------------------------------------------
@@ -69,7 +72,7 @@ $config['url_suffix'] = "/";
 | than english.
 |
 */
-$config['language']	= "english";
+$config['language']	= 'english';
 
 /*
 |--------------------------------------------------------------------------
@@ -80,14 +83,14 @@ $config['language']	= "english";
 | that require a character set to be provided.
 |
 */
-$config['charset'] = "UTF-8";
+$config['charset'] = 'UTF-8';
 
 /*
 |--------------------------------------------------------------------------
 | Enable/Disable System Hooks
 |--------------------------------------------------------------------------
 |
-| If you would like to use the "hooks" feature you must enable it by
+| If you would like to use the 'hooks' feature you must enable it by
 | setting this variable to TRUE (boolean).  See the user guide for details.
 |
 */
@@ -137,12 +140,15 @@ $config['permitted_uri_chars'] = 'a-z? 0-9~%.:_\-';
 | By default CodeIgniter uses search-engine friendly segment based URLs:
 | example.com/who/what/where/
 |
+| By default CodeIgniter enables access to the $_GET array.  If for some
+| reason you would like to disable it, set 'allow_get_array' to FALSE.
+|
 | You can optionally enable standard query string based URLs:
 | example.com?who=me&what=something&where=here
 |
 | Options are: TRUE or FALSE (boolean)
 |
-| The other items let you set the query string "words" that will
+| The other items let you set the query string 'words' that will
 | invoke your controllers and its functions:
 | example.com/index.php?c=controller&m=function
 |
@@ -151,17 +157,18 @@ $config['permitted_uri_chars'] = 'a-z? 0-9~%.:_\-';
 | use segment based URLs.
 |
 */
+$config['allow_get_array']		= TRUE;
 $config['enable_query_strings'] = TRUE;
 $config['controller_trigger'] 	= 'hrHlkXFkqCUcHU5YeWruqfncieEMWK';
 $config['function_trigger'] 	= 'SGSbSa5dxPeDJJJGefldfAnENheQ1N';
-$config['directory_trigger'] 	= 'a2uuKBRsTRDoajqOP36NowfihuT2Zb'; // experimental not currently in use
+$config['directory_trigger'] 	= 'a2uuKBRsTRDoajqOP36NowfihuT2Zb'; 
 
 /*
 |--------------------------------------------------------------------------
 | Error Logging Threshold
 |--------------------------------------------------------------------------
 |
-| If you have enabled error logging, you can set an error threshold to 
+| If you have enabled error logging, you can set an error threshold to
 | determine what gets logged. Threshold options are:
 | You can enable error logging by setting a threshold over zero. The
 | threshold determines what gets logged. Threshold options are:
@@ -184,7 +191,7 @@ $config['log_threshold'] = 0;
 |--------------------------------------------------------------------------
 |
 | Leave this BLANK unless you would like to set something other than the default
-| system/logs/ folder.  Use a full server path with trailing slash.
+| application/logs/ folder. Use a full server path with trailing slash.
 |
 */
 $config['log_path'] = '';
@@ -216,32 +223,39 @@ $config['cache_path'] = '';
 | Encryption Key
 |--------------------------------------------------------------------------
 |
-| If you use the Encryption class or the Sessions class with encryption
-| enabled you MUST set an encryption key.  See the user guide for info.
+| If you use the Encryption class or the Session class you
+| MUST set an encryption key.  See the user guide for info.
 |
 */
-$config['encryption_key'] = "";
+$config['encryption_key'] = 'getshitdone';
 
 /*
 |--------------------------------------------------------------------------
 | Session Variables
 |--------------------------------------------------------------------------
 |
-| 'session_cookie_name' = the name you want for the cookie
-| 'encrypt_sess_cookie' = TRUE/FALSE (boolean).  Whether to encrypt the cookie
-| 'session_expiration'  = the number of SECONDS you want the session to last.
-|  by default sessions last 7200 seconds (two hours).  Set to zero for no expiration.
-| 'time_to_update'		= how many seconds between CI refreshing Session Information
+| 'sess_cookie_name'		= the name you want for the cookie
+| 'sess_expiration'			= the number of SECONDS you want the session to last.
+|   by default sessions last 7200 seconds (two hours).  Set to zero for no expiration.
+| 'sess_expire_on_close'	= Whether to cause the session to expire automatically
+|   when the browser window is closed
+| 'sess_encrypt_cookie'		= Whether to encrypt the cookie
+| 'sess_use_database'		= Whether to save the session data to a database
+| 'sess_table_name'			= The name of the session database table
+| 'sess_match_ip'			= Whether to match the user's IP address when reading the session data
+| 'sess_match_useragent'	= Whether to match the User Agent when reading the session data
+| 'sess_time_to_update'		= how many seconds between CI refreshing Session Information
 |
 */
 $config['sess_cookie_name']		= 'ci_session';
 $config['sess_expiration']		= 86400;
-$config['sess_encrypt_cookie']	= FALSE;
+$config['sess_expire_on_close']	= FALSE;
+$config['sess_encrypt_cookie']	= TRUE;
 $config['sess_use_database']	= TRUE;
 $config['sess_table_name']		= 'sessions';
 $config['sess_match_ip']		= FALSE;
 $config['sess_match_useragent']	= TRUE;
-$config['sess_time_to_update'] 	= 300;
+$config['sess_time_to_update']	= 300;
 
 /*
 |--------------------------------------------------------------------------
@@ -251,11 +265,13 @@ $config['sess_time_to_update'] 	= 300;
 | 'cookie_prefix' = Set a prefix if you need to avoid collisions
 | 'cookie_domain' = Set to .your-domain.com for site-wide cookies
 | 'cookie_path'   =  Typically will be a forward slash
+| 'cookie_secure' =  Cookies will only be set if a secure HTTPS connection exists.
 |
 */
 $config['cookie_prefix']	= "";
 $config['cookie_domain']	= "";
 $config['cookie_path']		= "/";
+$config['cookie_secure']	= FALSE;
 
 /*
 |--------------------------------------------------------------------------
@@ -267,6 +283,23 @@ $config['cookie_path']		= "/";
 |
 */
 $config['global_xss_filtering'] = TRUE;
+
+/*
+|--------------------------------------------------------------------------
+| Cross Site Request Forgery
+|--------------------------------------------------------------------------
+| Enables a CSRF cookie token to be set. When set to TRUE, token will be
+| checked on a submitted form. If you are accepting user data, it is strongly
+| recommended CSRF protection be enabled.
+|
+| 'csrf_token_name' = The token name
+| 'csrf_cookie_name' = The cookie name
+| 'csrf_expire' = The number in seconds the token should expire.
+*/
+$config['csrf_protection'] = FALSE;
+$config['csrf_token_name'] = 'htw_csrf_token';
+$config['csrf_cookie_name'] = 'htw_csrf_cookie';
+$config['csrf_expire'] = 7200;
 
 /*
 |--------------------------------------------------------------------------
@@ -282,7 +315,7 @@ $config['global_xss_filtering'] = TRUE;
 | means you are prematurely outputting something to your browser. It could
 | even be a line of whitespace at the end of one of your scripts.  For
 | compression to work, nothing can be sent before the output buffer is called
-| by the output class.  Do not "echo" any values with compression enabled.
+| by the output class.  Do not 'echo' any values with compression enabled.
 |
 */
 $config['compress_output'] = FALSE;
@@ -292,9 +325,9 @@ $config['compress_output'] = FALSE;
 | Master Time Reference
 |--------------------------------------------------------------------------
 |
-| Options are "local" or "gmt".  This pref tells the system whether to use
-| your server's local time as the master "now" reference, or convert it to
-| GMT.  See the "date helper" page of the user guide for information
+| Options are 'local' or 'gmt'.  This pref tells the system whether to use
+| your server's local time as the master 'now' reference, or convert it to
+| GMT.  See the 'date helper' page of the user guide for information
 | regarding date handling.
 |
 */
@@ -327,20 +360,47 @@ $config['rewrite_short_tags'] = FALSE;
 */
 $config['proxy_ips'] = '';
 
-
-// Amazon S3 Container Bucket Name
-if ( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' or $_SERVER['HTTP_HOST'] == 'beta.hiretheworld.com')
+if( ENVIRONMENT == 'production' )
   $config['container_bucket'] = 'htw';
 else
   $config['container_bucket'] = 'htwdev';
 
 $config['version'] = '1.9.5';
-
 $config['sites'] = (object) array(
-  'hiertheworld'  =>1,
-  'designtourney' =>2,
-  'freelance'     =>3,
-  'idea_contests' =>4
+  'hiretheworld'    => 1,
+  'designtourney'   => 2,
+  'freelance'       => 3,
+  'idea_contests'   => 4,
+  'viral_contests'  => 5,
 );
+
+$config['siteFolders'] = array(
+  1   => '',
+  2   => 'designtourney',
+  3   => 'freelance',
+  4   => 'idea-contests',
+  5   => 'viral-contests'
+);
+
+$config['twitter_tokens']['consumer_key'] = 'KbHGbScsmW5QY6PjupxovQ';
+$config['twitter_tokens']['consumer_key_secret'] = 'hzOSl9mhnsRu8QXAqztGqpPvKaM0AlhzTTFigvjlEkQ';
+$config['twitter_tokens']['access_token'] = '56950995-HUaFnGlhl9VwWLpMVvgVDmvRQSAFqlqXYWNRKGSR0';
+$config['twitter_tokens']['access_token_secret'] = 'H3jWBZVrhLIYfh2Nofh6iPmqNExqXfKdyNGhpo9KQ';
+
+if ( ENVIRONMENT == 'production' )
+{
+  $config['youtube_tokens']['consumer_key'] = 'www.hiretheworld.com';
+  $config['youtube_tokens']['consumer_key_secret'] = './application/files/htw_key.pem';
+  $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/xZiU5UtitDI-tsZh3RikVngZaKimaLvn5BZwmJzQVO8'));
+  $config['youtube_tokens']['developer_key'] = 'AI39si4ZDbieuc8axIeQe9v9hdGLLFE1XtCLkQnvzF83SPgr3jRKm1fSYpU9SWIrz_Us5NLGS39wG5HaJuZ3n9zb_QtsB9S3Cg';
+}
+else
+{
+  $config['youtube_tokens']['consumer_key'] = 'dev.hiretheworld.com';
+  $config['youtube_tokens']['consumer_key_secret'] = './application/files/htw_key.pem';
+  $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/LwbUfg2kS8cF_v_iMQ0HwPMkdWfRWWHgJ3OJJpnc_0A'));
+  $config['youtube_tokens']['developer_key'] = 'AI39si49CeP7IeC6AgM8ascjGL_ncAHCSVXuUUZ3NUEUpAIN9XWz5T6Ul8FlfaG7OhImyq8_wrP0hl6kupqkruoj3A4HcjddXQ';
+}
+
 /* End of file config.php */
-/* Location: ./system/application/config/config.php */
+/* Location: ./application/config/config.php */

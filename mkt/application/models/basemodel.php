@@ -8,7 +8,7 @@
  * @subpackage models
  * @todo verification of documentation
  */
-class BaseModel extends Model
+class BaseModel extends CI_Model
 {
   /**
    * These are the encoding helpers objects.  Use as e.g.
@@ -68,7 +68,8 @@ class BaseModel extends Model
     }
 
     // pass through the __get function
-    return isset($this->$name) ? $this->$name : null;
+    $ci = &get_instance();
+    return $ci->$name;
   }
 
   /**

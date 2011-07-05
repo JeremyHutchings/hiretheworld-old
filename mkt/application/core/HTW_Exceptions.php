@@ -46,8 +46,8 @@ class HTW_Exceptions extends CI_Exceptions {
 
     $content = '<title>404 Page not found</title>';
     $content .= '<style type="text/css" media="screen, projection">';
-    $content .= '@import url('.HTW.'system/application/css/HTW/screen.css'.');';
-    $content .= '@import url('.HTW.'system/application/css/HTW/custom.css'.');';
+    $content .= '@import url('.HTW.'application/css/HTW/screen.css'.');';
+    $content .= '@import url('.HTW.'application/css/HTW/custom.css'.');';
     $content .= '</style>';
 
     $content .= '<div id="missing-container" class="center">';

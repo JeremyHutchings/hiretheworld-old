@@ -2,7 +2,7 @@
 <div id="footer">
   <div id="footer_content">
 	<div class="span-7">
-	  <img src="<?= $site_url.'system/application/images/logo2.png' ?>" alt="" />
+	  <img src="<?= $site_url.'application/images/logo2.png' ?>" alt="" />
 </div>
 
       <div class="span-2 append-1 prepend-1">

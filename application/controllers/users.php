@@ -132,7 +132,7 @@ class Users extends CI_Controller {
 		{
 			//set up newsletters and subscribe the user to our $listID list (from mailchimp account)
 			$this->user->newsletters = 1;
-			$this->load->library('mcapi');
+			$this->load->library('MCAPI');
 			$listID = htw_user::$_MAILING_LIST_ID['htw'];
 			$emailAddr = $this->input->post('email_address');
 			$mergevars = array ('SOURCELOC'=>'HTW');
@@ -419,7 +419,7 @@ class Users extends CI_Controller {
       $data['user'] = $this->auth_user;
       $data['fr_user'] = $this->fr_user;
       $data['vt_user'] = $this->vt_user;
-      $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
+      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
       $data['categoryObject'] = $this->category;
       $data['subcategoryObject'] = $this->subcategory;
       $data['view'] = 'users/contact';
@@ -450,7 +450,7 @@ class Users extends CI_Controller {
       if ( $this->auth_user->newsletters == 1 ) 
 			{
 				//MailChimp
-				$this->load->library('mcapi');  
+				$this->load->library('MCAPI');  
 				//Test List ID
 				$listID = htw_user::$_MAILING_LIST_ID['htw'];
 				$emailAddr = $this->input->post('email_addr');
@@ -527,7 +527,7 @@ class Users extends CI_Controller {
       $this->load->model('fr_user','fr_user',true);
       $this->fr_user->read($this->auth_user->id);
       $this->auth_user = $this->fr_user;
-      $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
+      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
       $data['roles'] = $this->getRoles();
       $data['categoryObject'] = $this->category;
       $data['subcategoryObject'] = $this->subcategory;
@@ -559,7 +559,7 @@ class Users extends CI_Controller {
 
       $this->auth_user = $this->fr_user;
 
-      $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
+      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
       $data['categoryObject'] = $this->category;
       $data['subcategoryObject'] = $this->subcategory;
 
@@ -920,7 +920,7 @@ class Users extends CI_Controller {
       $data['portfolio'] = $this->portfolio;
 
       $this->load->model('category','category',true);
-      $data['categories'] = prepare_for_dropdown($this->category->all(1, true),'name','id');
+      $data['categories'] = prepare_for_dropdown($this->category->all(1, false),'name','id');
       $data['categoryObject'] = $this->category;
 
       $data['months'] = prepare_for_dropdown(months());
@@ -1091,7 +1091,7 @@ class Users extends CI_Controller {
         elseif ($page == 'portfolio')
         {
           $this->load->model('category','category',true);
-          $data['categories'] = prepare_for_dropdown($this->category->all(1, true),'name','id');
+          $data['categories'] = prepare_for_dropdown($this->category->all(1, false),'name','id');
           $data['portfolio'] = $this->portfolio->all($this->user->id);
           $data['assets'] = get_assets(($data['edit'])?'provider/portfolioEdit':'provider/portfolio');
         }

@@ -86,7 +86,7 @@
 </div>
 
 </div>
-<img src="http://<?= $_SERVER['HTTP_HOST'] ?>/designtourney/system/application/images/bottom.png" alt="" />
+<img src="http://<?= $_SERVER['HTTP_HOST'] ?>/designtourney/application/images/bottom.png" alt="" />
 
 </div>
 

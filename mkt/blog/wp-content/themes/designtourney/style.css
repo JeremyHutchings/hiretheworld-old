@@ -186,23 +186,23 @@ ul.top_menu2 li.m5 a:hover{
 }
 
 ul.top_menu2 li.m1 a{
-background: url('/designtourney/system/application/images/menu1.png') no-repeat 0px 0px;
+background: url('/designtourney/application/images/menu1.png') no-repeat 0px 0px;
 }
 
 ul.top_menu2 li.m2 a{
-background: url('/designtourney/system/application/images/menu2.png') no-repeat 0px 0px;
+background: url('/designtourney/application/images/menu2.png') no-repeat 0px 0px;
 }
 
 ul.top_menu2 li.m3 a{
-background: url('/designtourney/system/application/images/menu3.png') no-repeat 0px 0px;
+background: url('/designtourney/application/images/menu3.png') no-repeat 0px 0px;
 }
 
 ul.top_menu2 li.m4 a{
-background: url('/designtourney/system/application/images/menu4.png') no-repeat 0px 0px;
+background: url('/designtourney/application/images/menu4.png') no-repeat 0px 0px;
 }
 
 ul.top_menu2 li.m5 a{
-background: url('/designtourney/system/application/images/menu5.png') no-repeat 0px 0px;
+background: url('/designtourney/application/images/menu5.png') no-repeat 0px 0px;
 }
 
 ul.top_menu3{
@@ -213,7 +213,7 @@ ul.top_menu3{
 	width:950px;
 	height:38px;
 	font:bold 11px Helvetica,Arial,Verdana,sans-serif;
-	background: url('/designtourney/system/application/images/top_menu3_bg.gif') repeat-x 0px 0px;
+	background: url('/designtourney/application/images/top_menu3_bg.gif') repeat-x 0px 0px;
 	padding:0;
 }
 
@@ -231,7 +231,7 @@ ul.top_menu3 li.current{
 	float:left;
 	margin:0;
 	pading:0;
-	background: url('/designtourney/system/application/images/top_menu3_bg_hover.gif') repeat-x 0px 0px;
+	background: url('/designtourney/application/images/top_menu3_bg_hover.gif') repeat-x 0px 0px;
 }
 
 ul.top_menu3 li a{
@@ -267,21 +267,21 @@ margin: 0px;
 padding: 1px 0px 0px 0px;
 }
 a.bttn1{
-background:url('/designtourney/system/application/images/btn_01.png') no-repeat 0px 1px;
+background:url('/designtourney/application/images/btn_01.png') no-repeat 0px 1px;
 height:33px;
 line-height: 33px;
 width:135px;
 }
 
 a.bttn2{
-background:url('/designtourney/system/application/images/btn_02.png') no-repeat 0px 1px;
+background:url('/designtourney/application/images/btn_02.png') no-repeat 0px 1px;
 height:33px;
 line-height: 33px;
 width:115px;
 }
 
 a.bttn-rss{
-background:url('/designtourney/system/application/images/rss-blog.png') no-repeat 0px 1px;
+background:url('/designtourney/application/images/rss-blog.png') no-repeat 0px 1px;
 height:35px;
 line-height: 35px;
 
@@ -295,7 +295,7 @@ ul.main_menu{
 	font-family: Arial, Helvetica, sans-serif;
 	font-size: 24px;
 	font-weight: normal;
-	background: url('/designtourney/system/application/images/menu_main.jpg') repeat-x 0px 0px;
+	background: url('/designtourney/application/images/menu_main.jpg') repeat-x 0px 0px;
 	float: left;
 	height: 65px;
 	width: 100%;
@@ -315,7 +315,7 @@ ul.main_menu li a{
 	text-decoration:none;
 	padding:15px 40px 0px 40px;
 	height:50px;
-	background:transparent url('/designtourney/system/application/images/menu_main_div.gif') no-repeat center right;
+	background:transparent url('/designtourney/application/images/menu_main_div.gif') no-repeat center right;
 }
 
 ul.main_menu li.lst a{

@@ -107,4 +107,4 @@ if ( ! function_exists('xml_print'))
 }
 
 /* End of file xml_helper.php */
-/* Location: ./system/application/helpers/MY_xml_helper.php */
+/* Location: ./application/helpers/MY_xml_helper.php */

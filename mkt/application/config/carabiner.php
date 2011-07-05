@@ -14,7 +14,7 @@
 |
 */
 
-$config['script_dir'] = 'system/application/scripts/';
+$config['script_dir'] = 'application/scripts/';
 
 
 /*
@@ -26,7 +26,7 @@ $config['script_dir'] = 'system/application/scripts/';
 |
 */
 
-$config['style_dir'] = 'system/application/css/';
+$config['style_dir'] = 'application/css/';
 
 /*
 |--------------------------------------------------------------------------

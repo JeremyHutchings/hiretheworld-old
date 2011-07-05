@@ -151,5 +151,5 @@ class google_oauth
         return $response;
     }
 }
-// ./system/application/libraries
+// ./application/libraries
 ?>

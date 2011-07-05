@@ -120,7 +120,7 @@
 
 a.button-yellow
 {
-	background: url('/system/application/images/button-yellow.png') no-repeat !important;
+	background: url('/application/images/button-yellow.png') no-repeat !important;
 	text-align: center;
 	border-radius: 4px 4px 4px 4px;
 	text-decoration: none;
@@ -210,7 +210,7 @@ a.button-yellow
 }
 #content .steps
 {
-	background: url("/system/application/images/steps-background.png") no-repeat;
+	background: url("/application/images/steps-background.png") no-repeat;
   height:59px;
   margin-bottom: 20px;
 }
@@ -252,7 +252,7 @@ a.button-yellow
 }
 #content #bottom-content
 {
-	background: url("/system/application/images/bottom-background.png") no-repeat;
+	background: url("/application/images/bottom-background.png") no-repeat;
   min-height: 294px;
 }
 #content #bottom-left
