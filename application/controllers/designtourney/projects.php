@@ -1401,7 +1401,7 @@ class Projects extends CI_Controller {
 		$this->project->read($project_id);
 		if( $this->auth_user->owns($this->project) )
 		{
-			//$this->project->endContest();
+			$this->project->endContest();
 			$this->load->model('notification','notification',true);
 			$this->notification->contestEnded($this->project);
       $all = $this->project->listParticipants();
