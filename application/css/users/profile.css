@@ -447,15 +447,16 @@ dl#fact-list div dd
 
 #view_title.profile-provider-editable, #view_title.profile-provider-uneditable
 {
-  top: -35px;
+  position: relative;
   height: 32px;
+  top: -35px;
   padding: 2px 5px 2px 0px;
 }
 
 #view_title.profile-provider-editable span
 {
   position: relative;
-  top: 5px;
+  top: 6px;
   left: 6px;
 }
 
@@ -464,7 +465,7 @@ dl#fact-list div dd
   position: relative;
   padding: 0;
   font-size: 14px;
-  top: -30px;
+  top: -31px;
 }
 
 #view_title.profile-provider-editable-highlighted-box
@@ -475,7 +476,7 @@ dl#fact-list div dd
 #view_title.profile-provider-editable:hover span
 {
   position: relative;
-  top: 0;
+  top: 2px;
   left: -35px;
 }
 
@@ -507,4 +508,63 @@ div.date-error-message
 {
   color: #8A1F11;
   font-weight:bold;
+}
+div.activity-instance
+{
+  border: 1px solid black;
+  padding: 10px 10px 10px 75px;
+  min-height: 100px;
+}
+div.design-activity
+{
+  background: url(/application/images/employers-profile-icons-design.png) no-repeat;
+  background-position: 10px 15px;
+}
+div.idea-activity
+{
+  background: url(/application/images/employers-profile-icons-idea.png) no-repeat;
+  background-position: 10px 15px;
+}
+div.job-activity
+{
+  background: url(/application/images/employers-profile-icons-freelance.png) no-repeat;
+  background-position: 10px 15px;
+}
+div.instance-title a
+{
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: none;
+  color: #333;
+}
+div.instance-title a:hover
+{
+  text-decoration: underline;
+}
+div.instance-status
+{
+  padding-left: 20px;
+  font-size: 14px;
+}
+div.instance-info .Closed
+{
+  background: url(/application/images/employers-jobs-status-closed.png) no-repeat;
+  background-position: 3px;
+}
+div.instance-info .Open
+{
+  background: url(/application/images/employers-jobs-status-open.png) no-repeat;
+  background-position: 3px;
+}
+div.instance-details
+{
+  padding: 5px;
+}
+.questionmark
+{
+  padding-left:5px;
+}
+.feedback
+{
+  font-size: 11px;
 }

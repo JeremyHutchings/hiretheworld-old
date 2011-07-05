@@ -1,7 +1,7 @@
 #project-header .notice
 {
   padding-left: 0;
-  padding-right: 0; 
+  padding-right: 0;
 }
 #project-header .big-text {
   color: #666666;
@@ -37,7 +37,7 @@
   float: left;
 }
 #project-header #header-yellow ul.links li {
-  margin: 0 10px 5px 0;  
+  margin: 0 10px 5px 0;
   padding: 0;
   float: left;
   width: auto;
@@ -49,20 +49,20 @@
   font-weight: bold;
 }
 #project-header #header-yellow ul.links li a.mail {
-  background: url("/application/images/icon/mail.png") no-repeat; 
+  background: url("/application/images/icon/mail.png") no-repeat;
 }
 #project-header #header-yellow ul.links li a.close {
   padding-left: 25px;
   background: url("/application/images/icon/black-x.png") no-repeat;
 }
 #project-header #header-yellow ul.links li a.question {
-  background: url("/application/images/icon/question.png") no-repeat; 
+  background: url("/application/images/icon/question.png") no-repeat;
 }
 #project-header #header-yellow ul.links li a.update {
-  background: url("/application/images/icon/pencil.png") no-repeat; 
+  background: url("/application/images/icon/pencil.png") no-repeat;
 }
 #project-header #header-yellow ul.links li a.pdf {
-  background: url("/application/images/icon/pdf.png") no-repeat; 
+  background: url("/application/images/icon/pdf.png") no-repeat;
 }
 #project-header #header-yellow ul.links li a.statistics {
   background: url("/application/images/icon/statistics.png") left center no-repeat;

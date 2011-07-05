@@ -195,7 +195,7 @@ class Projects extends CI_Controller {
             $data['source_id'] = $this->project->id;
             $data['subject'] = 'Saved contest draft';
             $data['view'] = 'emails/contest-draft-lead';
-            $data['body'] = 'You have saved '.$this->project->name.' as a draft.';
+            $data['body'] = $this->project->name.' has been saved as a draft.';
             sendEmail($data);
           }
         }

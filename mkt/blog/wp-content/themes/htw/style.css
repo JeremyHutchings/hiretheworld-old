@@ -378,7 +378,7 @@ a:hover {
 #branding {
 	width: 100%;
 	height: 70px;
-	background-image: url('//www.hiretheworld.com/application/images/header-yellow.jpg');
+	background-image: url('/application/images/header-yellow.jpg');
 	background-repeat: repeat-x;
 }
 .banner {
