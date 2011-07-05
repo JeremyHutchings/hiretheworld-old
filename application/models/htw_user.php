@@ -51,6 +51,16 @@ class HTW_User extends BaseModel
   var $rating_client;
   var $rating_provider;
 	var $newsletters;
+  /** @var integer */
+  var $role_id;
+  /** @var float */
+  var $hourly_rate;
+  /** @var integer */
+  var $availability;
+  /** @var string */
+  var $title;
+  /** @var string */
+  var $description;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -79,6 +89,40 @@ class HTW_User extends BaseModel
   static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3,'idea_contests'=>4);
 	/** @var static array*/
 	static $_MAILING_LIST_ID = array('htw' => 'dc8aeb7127');
+  
+  // All the select filters applicable to this model
+  /** @var array */
+  static $_FILTERS = array(
+    array(
+      'name'    => 'rate',
+      "type"    => "checkbox",
+      "label"   => "Hourly Rate",
+      "all"     => "Any Rate",
+      "options" => array(
+        "1"  => array(
+          "id" => 1,
+          "name"   => " $1 - $20 / Hour",
+          "value"  => "(`users`.`hourly_rate` between 1 and 20)"
+        ),
+        "2"  => array(
+          "id" => 2,
+          "name"   => "$21 - $40 / Hour",
+          "value"  => "(`users`.`hourly_rate` between 21 and 40)"
+        ),
+        "3"  => array(
+          "id" => 3,
+          "name"   => "$41 - $60 / Hour",
+          "value"  => "(`users`.`hourly_rate` between 41 and 60)"
+        ),
+        "4"  => array(
+          "id" => 4,
+          "name"   => "More than $60 / Hour",
+          "value"  => "(`users`.`hourly_rate`>60)"
+        )
+      ),
+      'multiple'=> 'true'
+    )
+  );
 
   /**
    * HTW_User
@@ -1143,25 +1187,71 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * saves the user's interests into the users table
+   */
+  public function saveInterests()
+  {
+    if( $this->db->where('users.id = '.$this->id)->get('users')->num_rows() == 1 )
+      $this->db->update('users',array('role_id'=>$this->role_id,'hourly_rate'=>$this->hourly_rate,'availability'=>$this->availability,'title'=>$this->title,'description'=>$this->description),array('id'=>$this->id));
+    else
+      $this->db->insert('users',array('id'=>$this->id,'role_id'=>$this->role_id,'hourly_rate'=>$this->hourly_rate,'availability'=>$this->availability,'title'=>$this->title,'description'=>$this->description));
+  }
+  
+  /**
+   * returns an instance of the role model object for the user's role
+   *
+   * @return object
+   */
+  public function role()
+  {
+    $index = '_role_'.$this->role_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $CI = &get_instance();
+      $CI->load->model('role',$name,true);
+      $CI->$name->read($this->role_id);
+      $this->_custom_vars[$index] = true;
+      $this->$index = $CI->$name;
+    }
+    return $this->$index;
+  }
+  
+  /**
    * returns user's profile completeness index (0..1)
    *
-   * A user's profile completeness is calculated based on rules first defined in #607.
+   * A user's profile completeness is calculated based on rules defined in Feature #1073 (first defined in #607).
    *
    * @access public
    * @return integer
    */
   public function profileCompleteness()
   {
+    $categoryCnt = count($this->categories());
     $skillsCnt = count($this->skills());
-    $educationCnt = count($this->education());
     $employmentCnt = count($this->employments());
+    $educationCnt = count($this->education());
+    $availability = $this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows();
+    $title = $this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows();
+    $role = $this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows();
+    $about = $this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows();
+    $hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows();
+    $english = $this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows();
     $portfolioCnt = count($this->portfolio());
-
-    $rate = .55; // start at 55% once they have verified emails etc
+    
+    $rate = .2; // start at 20% once they have verified emails etc
+    $rate += ($categoryCnt > 0)?0.05:0;
     $rate += ($skillsCnt > 2)?0.15:$skillsCnt*0.05;
-    $rate += ($educationCnt > 0)?0.1:0;
-    $rate += ($employmentCnt > 1)?0.2:$employmentCnt*0.1;
-
+    $rate += ($employmentCnt > 1)?0.1:$employmentCnt*0.05;
+    $rate += ($educationCnt > 0)?0.05:0;
+    $rate += ($availability == 0)?0.05:0;
+    $rate += ($title == 0)?0.05:0;
+    $rate += ($role == 0)?0.05:0;
+    $rate += ($about == 0)?0.05:0;
+    $rate += ($hourlyRate == 0)?0.05:0;
+    $rate += ($english == 0)?0.05:0;
+    $rate += ($portfolioCnt > 2)?0.15:$portfolioCnt*0.05;
+    
     return $rate;
   }
 
@@ -1169,7 +1259,7 @@ class HTW_User extends BaseModel
    * Returns 'true' if the profile category given in the argument is completed.
    * Default returns false.
    *
-   * @param $profile : Default null, takes values 'skills','education','employment','portfolio'
+   * @param $profile : Default null, takes values 'categories','skills','employment','education','portfolio',...
    *
    * @return boolean
    */
@@ -1177,12 +1267,28 @@ class HTW_User extends BaseModel
   {
     switch ($profile)
     {
+      case 'categories':
+        return ( count($this->categories()) > 0 );
       case 'skills':
         return ( count($this->skills()) > 2 );
-      case 'education':
-        return ( count($this->education()) > 0 );
       case 'employment':
         return ( count($this->employments()) > 1 );
+      case 'education':
+        return ( count($this->education()) > 0 );
+      case 'availability':
+        return ( $this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0 );
+      case 'title':
+        return ( $this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0 );
+      case 'role':
+        return ( $this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0 );
+      case 'about':
+        return ( $this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0 );
+      case 'hourlyRate':
+        return ( $this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0 );
+      case 'english':
+        return ( $this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0 );
+      case 'portfolio':
+        return ( count($this->portfolio()) > 2 );
       default:
         return false;
     }
@@ -1195,7 +1301,7 @@ class HTW_User extends BaseModel
    */
   public function minProfileCompleteness()
   {
-    return( (count($this->skills()) > 0) && (count($this->education()) > 0) && (count($this->employments()) > 0) );
+    return( (count($this->skills()) > 0) and (count($this->education()) > 0) and (count($this->employments()) > 0) );
   }
   
   /**
@@ -1205,15 +1311,12 @@ class HTW_User extends BaseModel
    */
   public function preferencesCompleteness()
   {
-    if( ($this->db->get_where( 'fr_users', array('user_id'=>$this->id,'title'=>NULL) )->num_rows() > 0) 
-      or ($this->db->get_where( 'fr_users', array('user_id'=>$this->id,'role_id'=>NULL) )->num_rows() > 0) 
-      or ($this->db->get_where( 'fr_users', array('user_id'=>$this->id,'availability'=>NULL) )->num_rows() > 0) 
-      or ($this->db->get_where( 'fr_users', array('user_id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() > 0) 
-      or ($this->db->get_where( 'fr_users', array('user_id'=>$this->id,'description'=>NULL) )->num_rows() > 0) 
-      or ($this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() > 0) )
-      return false;
-    else
-      return true;
+    return( ($this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0) 
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0) 
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0) 
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0) 
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0) 
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0) );
   }
 
   /**
@@ -1636,9 +1739,10 @@ class HTW_User extends BaseModel
       return $this->address()->exists();
     break;
     case 'contact':
-      if ($this->isInterestedIn('freelance'))
+      // uncommented if statement below since non-freelancers can fill out their preferences too
+      //if ($this->isInterestedIn('freelance'))
         return ($this->address()->exists()
-           and $this->db->where('user_id = '.$this->id)->where('title is not null')->get('fr_users')->num_rows() > 0);
+           and $this->db->where('id = '.$this->id)->where('title is not null')->get('users')->num_rows() > 0);
     break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;

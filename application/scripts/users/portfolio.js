@@ -8,6 +8,7 @@ $(function(){
   $('a#add-portfolio-item').click(function(ev){
     ev.preventDefault();
     $("#projectEdit").load($('#base_url').val()+'users/editPortfolioItem', function(){
+      $('html, body').animate({scrollTop: $("#portfolioView").offset().top}, 500);
       $("#projectEdit").show();
       $("div.profileAdd").hide();
       $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
@@ -18,6 +19,7 @@ $(function(){
     ev.preventDefault();
     var id = $(this).attr('id'), view = $(this).parent().parent().parent();
     $(view).load($('#base_url').val()+'users/editPortfolioItem/'+id, function(){
+      $('html, body').animate({scrollTop: $("#portfolioView").offset().top}, 500);
       $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
     });
   });
@@ -28,4 +30,11 @@ $(function(){
 
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
+  
+  // get the hash using Jquery
+  var auto_open_id = window.location.hash;
+  if( auto_open_id )
+  {
+    $(auto_open_id).click();
+  }
 });

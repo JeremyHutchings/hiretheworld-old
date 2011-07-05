@@ -443,6 +443,42 @@ dl#fact-list div dd
   margin-top:7px
 }
 
+#view_title.profile-provider-editable:hover, #view_title.profile-provider-editable-highlighted-box
+{
+  position: relative;
+  padding: 0px 5px 2px 0px;
+  font-size: 14px;
+}
+
+#view_title.profile-provider-editable-highlighted-box
+{
+  height: 115px;
+}
+
+#view_title.profile-provider-editable:hover span
+{
+  position: relative;
+  top: -7px;
+  left: -34px;
+}
+
+#edit-title.profile-provider-editable-button
+{
+  top: 5px;
+  left: 300px;
+}
+
+#title_edit_box
+{
+  position: relative;
+  top: 10px;
+  left: 10px;
+  width: 200px;
+  height: 60px;
+  display: none;
+  margin-bottom: 7px;
+}
+
 div.date-error-message
 {
   color: #8A1F11;

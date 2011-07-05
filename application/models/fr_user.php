@@ -11,18 +11,8 @@
 class FR_User extends HTW_User
 {
   // db attributes;
-  /** @var integer */
-  var $role_id;
-  /** @var float */
-  var $hourly_rate;
-  /** @var integer */
-  var $availability;
-  /** @var string */
-  var $title;
   /** @var string */
   var $notifications;
-  /** @var string */
-  var $description;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -45,7 +35,7 @@ class FR_User extends HTW_User
       "all"     => "All Subcategories",
       'parent'  => 'categories',
       'multiple'=> 'true'
-    ),
+    )
     /*array(
       'name'    => 'feedback',
       "type"    => "checkbox",
@@ -60,35 +50,6 @@ class FR_User extends HTW_User
         "1"  => array("id" => 1, "name" => "1.0 - 2.0 Stars", "filter" => "1=1")
       )
     ),*/
-    array(
-      'name'    => 'rate',
-      "type"    => "checkbox",
-      "label"   => "Hourly Rate",
-      "all"     => "Any Rate",
-      "options" => array(
-        "1"  => array(
-          "id" => 1,
-          "name"   => " $1 - $20 / Hour",
-          "value"  => "(`fr_users`.`hourly_rate` between 1 and 20)"
-        ),
-        "2"  => array(
-          "id" => 2,
-          "name"   => "$21 - $40 / Hour",
-          "value"  => "(`fr_users`.`hourly_rate` between 21 and 40)"
-        ),
-        "3"  => array(
-          "id" => 3,
-          "name"   => "$41 - $60 / Hour",
-          "value"  => "(`fr_users`.`hourly_rate` between 41 and 60)"
-        ),
-        "4"  => array(
-          "id" => 4,
-          "name"   => "More than $60 / Hour",
-          "value"  => "(`fr_users`.`hourly_rate`>60)"
-        )
-      ),
-      'multiple'=> 'true'
-    )
   );
 
   /**
@@ -134,17 +95,6 @@ class FR_User extends HTW_User
   }
 
   /**
-   * saves the user's interests into the fr_users table
-   */
-  public function saveInterests()
-  {
-    if( $this->db->where('fr_users.user_id = '.$this->id)->get('fr_users')->num_rows() == 1 )
-      $this->db->update('fr_users',array('role_id'=>$this->role_id,'hourly_rate'=>$this->hourly_rate,'availability'=>$this->availability,'title'=>$this->title,'description'=>$this->description),array('user_id'=>$this->id));
-    else
-      $this->db->insert('fr_users',array('user_id'=>$this->id,'role_id'=>$this->role_id,'hourly_rate'=>$this->hourly_rate,'availability'=>$this->availability,'title'=>$this->title,'description'=>$this->description));
-  }
-
-  /**
    * returns the amount of hours the user has spent on a freelance assignment (and on a freelance job if s/he's not a provider)
    *
    * @return float
@@ -155,26 +105,6 @@ class FR_User extends HTW_User
       return $this->db->select_sum('fr_hours.amount')->join('fr_assignments','fr_assignments.id=fr_hours.assignment_id')->where('fr_assignments.provider_id = '.$this->id.' AND fr_assignments.start_date IS NOT NULL')->get('fr_hours')->row()->amount;
     else
       return $this->db->select_sum('fr_hours.amount')->join('fr_assignments','fr_assignments.id=fr_hours.assignment_id')->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT NULL')->get('fr_hours')->row()->amount;
-  }
-
-  /**
-   * returns an instance of the role model object for the user's role
-   *
-   * @return object
-   */
-  public function role()
-  {
-    $index = '_role_'.$this->role_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('role',$name,true);
-      $CI->$name->read($this->role_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
   }
 
   /**
