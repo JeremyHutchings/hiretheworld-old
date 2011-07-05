@@ -23,7 +23,7 @@ class Users extends CI_Controller {
   function all()
   {
   }
-
+  
   function toggleName()
   {
     if( $this->auth_user->show_name )
