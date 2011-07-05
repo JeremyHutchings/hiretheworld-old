@@ -6,6 +6,10 @@
   <div class="span-3 last container">
     <div class="span-3 last">
       <img src="<?= $contractor->avatar() ?>" />&nbsp;
+        <? if ($contractor->htwApproved()): ?>
+          <img src="<?= $contractor->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
+          <span class="approval_badge_tooltip"><?= $contractor->htwApprovedBadge()->description ?></span>
+        <? endif ?>
     </div>
   </div>
   <div class="span-14 last container">

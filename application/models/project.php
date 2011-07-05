@@ -1576,13 +1576,12 @@ class Project extends BaseModel
   }
 
   /**
-   * Returns at most 8 featured projects, ordered by most active projects with farthest end dates.
+   * Returns all featured projects, ordered by most active projects with farthest end dates.
    *
    * @return array : stdClass (dt_projects)
    */
   public function featured()
   {
-    $this->db->limit(8);
     $projects = $this->get( array('featured'=>'1','start_date !='=>'NULL'), array('active'=>'desc','end_date'=>'desc') );
     return $projects;
   }
@@ -2167,5 +2166,21 @@ class Project extends BaseModel
   {
     return $this->db->select('users.*')->join('users','dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
   }
+	
+	public function remainingTime()
+	{
+		if( $date = diff( $this->end_date() ) )
+		{
+			if ( $date->days > 0 and $date->hours > 0 )
+				return $date->days.' days '.$date->hours.' hours';
+			elseif ( $date->days > 0 )
+				return $date->days.' days';
+			elseif ( $date->hours > 0 )
+				return $date->hours.' hours';
+			elseif ( $date->minutes > 0 )
+				return $date->minutes.' minutes';
+			else
+				return 0;
+		}
+	}
 }
-?>

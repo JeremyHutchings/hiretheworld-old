@@ -319,12 +319,16 @@
                 <div class="span-22 prepend-top last">
                   <? foreach( $commentObject->entry($projectWinner->entry()) as $comment ): $comment = $commentObject->load($comment) ?>
                     <div class="span-21 box comment last">
-                      <div class="span-5">
+                      <div class="span-5 comment-profile-box">
                         <div class="span-5">
                           <a href="<?= HTW.'profile/'.$comment->author()->user_name.'/' ?>" ><?= $comment->author()->user_name ?></a>
                         </div>
                         <div class="span-5">
                           <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->displayName() ?>" />
+                          <? if ($comment->author()->htwApproved()): ?>
+                            <img src="<?= $comment->author()->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
+                            <span class="approval_badge_tooltip"><?= $comment->author()->htwApprovedBadge()->description ?></span>
+                          <? endif ?>
                         </div>
                       </div>
                       <div class="span-14">

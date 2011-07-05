@@ -117,7 +117,7 @@ $(document).ready(function(){
 	  {
       $(this).children('a.owner').focus();
 	  });
-		url = $('#base_url').val()+'/application/scripts/entries/rate.js';
+		url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
 		$.getScript(url+='?'+token);
   });
 });

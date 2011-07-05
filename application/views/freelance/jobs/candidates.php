@@ -41,6 +41,10 @@
       <div class="span-3 last container">
         <div class="span-3 last">
           <img src="<?= $candidate->avatar() ?>" />&nbsp;
+          <? if ($candidate->htwApproved()): ?>
+            <img src="<?= $candidate->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
+            <span class="approval_badge_tooltip"><?= $candidate->htwApprovedBadge()->description ?></span>
+          <? endif ?>
         </div>
       </div>
       <div class="span-19 last container">

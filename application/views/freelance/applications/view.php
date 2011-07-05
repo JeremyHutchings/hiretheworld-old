@@ -1,6 +1,6 @@
 <? $this->load->view('freelance/jobs/candidates-header') ?>
 <div id="content" class="container">
-  <div class="white-background span-24 last">
+  <div class="white-background span-24 last" id="view_applications">
     <? $this->load->view('freelance/applications/candidate-header') ?>
     <? // LEFT SECTION ?>
     <div id="profileLeft" class="span-7 container">

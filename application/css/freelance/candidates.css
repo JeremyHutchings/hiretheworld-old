@@ -2,3 +2,27 @@ div.rejected
 {
 	opacity:0.5 !important;
 }
+
+.approval_badge
+{
+  position: relative;
+  z-index: 10;
+  left: 60px;
+  top: -25px;
+}
+
+.approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 20;
+  left: 80px;
+  top: -75px;
+  white-space: nowrap;
+  position: relative;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 11pt;
+  padding: 3px 5px 3px 5px;
+}

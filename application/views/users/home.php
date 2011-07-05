@@ -376,10 +376,13 @@
 							<div class="span-8">
 								Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
 							</div>
-							<div class="span-8">
+							<div class="span-8 approval-profile-box" id="home_current_contracts">
 								<? $this->auth_user->isClient() ? $person = $assignment->provider() : $person = $assignment->client() ?>
 								<a href="<?= HTW.'profile/'.$person->user_name ?>"><img src="<?= $person->avatar() ?>" class="freelancer-avatar" width="40" height="40" /><?= $person->displayName() ?></a>
-							</div>
+                <? if ($person->htwApproved()): ?>
+                  <img src="<?= $person->htwApprovedBadge()->small_url(); ?>" class="approval_badge" id="home_current_contracts"/>
+                <? endif ?>
+              </div>
 							<? $hr = true; ?>
 						<? endforeach ?>
 					<? else: ?>

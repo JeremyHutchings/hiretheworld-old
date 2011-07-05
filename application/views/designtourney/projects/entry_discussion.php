@@ -23,13 +23,17 @@
           $comment = $commentObject->load($comment);
         ?>
         <div class="span-21 last box comment <?= ($comment->user_id == $entry->project()->owner_id)? 'owner' : '' ?>">
-          <div class="span-5">
+          <div class="span-5 comment-profile-box" id="discussion">
             <div class="span-5">
               <a href="<?= HTW.'profile/'.$comment->author()->user_name.'/' ?>" class="font-blue font-small"><?= $comment->author()->user_name?></a>
               <p><? print time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
             </div>
             <div class="span-5">
               <a href="<?= HTW.'profile/'.$comment->author()->user_name.'/' ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->user_name ?>" /></a>
+              <? if ($comment->author()->htwApproved()): ?>
+                <img src="<?= $comment->author()->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
+                <span class="approval_badge_tooltip"><?= $comment->author()->htwApprovedBadge()->description ?></span>
+              <? endif ?>
             </div>
           </div>
           <div class="span-15 append-bottom">
