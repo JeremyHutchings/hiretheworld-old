@@ -1401,7 +1401,7 @@ class Projects extends CI_Controller {
 		$this->project->read($project_id);
 		if( $this->auth_user->owns($this->project) )
 		{
-			$this->project->endContest();
+			//$this->project->endContest();
 			$this->load->model('notification','notification',true);
 			$this->notification->contestEnded($this->project);
       $all = $this->project->listParticipants();
@@ -1409,7 +1409,7 @@ class Projects extends CI_Controller {
 			foreach($all as $guy)
 			{
         $user = $this->user->load($guy);
-				$this->notification->contestEnded($this->project);
+				$this->notification->contestEndedEarly($this->project, $guy);
 			}
 		}
     redirect('designtourney/project/'.$this->project->name.'/entries/'.$project_id);

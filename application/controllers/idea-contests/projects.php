@@ -1388,6 +1388,25 @@ class Projects extends CI_Controller
 
     $this->load->view('projects/entries_ajax',$data);
   }
+  
+  function closeContest($project_id)
+	{
+		$this->project->read($project_id);
+		if( $this->auth_user->owns($this->project) )
+		{
+			//$this->project->endContest();
+			$this->load->model('notification','notification',true);
+			$this->notification->contestEnded($this->project);
+      $all = $this->project->listParticipants();
+      $this->load->model('HTW_user', 'user', true);
+			foreach($all as $guy)
+			{
+        $user = $this->user->load($guy);
+				$this->notification->contestEndedEarly($this->project, $guy);
+			}
+		}
+    redirect('idea-contests/project/'.$this->project->name.'/entries/'.$project_id);
+	}
 
 
 

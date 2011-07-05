@@ -54,6 +54,10 @@
 #project-header #header-yellow ul.links li a.mail {
   background: url("/application/images/icon/mail.png") no-repeat; 
 }
+#project-header #header-yellow ul.links li a.close {
+  padding-left: 25px;
+  background: url("/application/images/icon/black-x.png") no-repeat;
+}
 #project-header #header-yellow ul.links li a.question {
   background: url("/application/images/icon/question.png") no-repeat; 
 }
