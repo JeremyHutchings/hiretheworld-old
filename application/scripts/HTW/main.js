@@ -1,6 +1,17 @@
 var unreadMessages = 0;
 var checkTimeout = 20000;
 
+  $('.approval_badge').hover(
+    function()
+    {
+      $(this).siblings('.approval_badge_tooltip').css('display','inline');
+    },
+    function()
+    {
+      $(this).siblings('.approval_badge_tooltip').css('display','none');
+    }
+  );
+
 function checkMsg() {
   $.get('/users/newMessages', function(data) {
       data = parseInt(data);

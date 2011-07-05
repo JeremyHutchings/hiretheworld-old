@@ -18,13 +18,21 @@
   <? endif ?>
 
   <div class="span-3">
-    <? if( $edit ): ?>
-    <a href="<?= HTW.'users/changeAvatar' ?>" id="edit-avatar">
+    <div class="span-3 approval-profile-box" id="profile-edit">
+      <? if( $edit ): ?>
+        <a href="<?= HTW.'users/changeAvatar' ?>" id="edit-avatar">
+      <? endif ?>
       <img src="<?= $user->avatar() ?>" alt="<?= $user->displayName() ?>" />
-      [change avatar]
-    </a>
-    <? else: ?>
-    <img src="<?= $user->avatar() ?>" alt="<?= $user->displayName() ?>" />
+      <? if ($user->htwApproved()): ?>
+        <img src="<?= $user->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
+        <span class="approval_badge_tooltip"><?= $user->htwApprovedBadge()->description ?></span>
+      <? endif ?>
+      <? if( $edit ): ?>
+        </a>
+      <? endif ?>
+    </div>
+    <? if( $edit ): ?>
+      <a href="<?= HTW.'users/changeAvatar' ?>" id="edit-avatar">[change avatar]</a>
     <? endif ?>
   </div>
   <div class="span-21">

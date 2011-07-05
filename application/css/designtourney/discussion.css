@@ -1,0 +1,35 @@
+/** For the approval badge that appears beside all approved users' profile image */
+
+.approval_badge
+{
+  position: relative;
+  z-index: 10;
+  left: -22px;
+  top: 5px;
+}
+
+#wrap-up-page .comment-profile-box
+{
+  max-height: 103px;
+}
+
+#discussion.comment-profile-box
+{
+  max-height: 140px;
+}
+
+.approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 20;
+  left: 80px;
+  top: -45px;
+  white-space: nowrap;
+  position: relative;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 11pt;
+  padding: 3px 5px 3px 5px;
+}

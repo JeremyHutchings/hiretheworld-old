@@ -1806,6 +1806,42 @@ class HTW_User extends BaseModel
 	function saveNewsletters() {
 		 $this->db->update('users',array('newsletters'=>$this->newsletters), array('id'=>$this->id));
 	}
+  
+  /** Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
+    * @return integer
+    */
+  function htwApproved()
+  {
+    return $this->hasBadge(1); // id #1 is the approval badge
+  }
+  
+  /** Returns the HTW approval badge. The user may not necessarily have this badge.
+    * @return badge object
+    */
+  function htwApprovedBadge()
+  {
+    return $this->badge(1); // id #1 is the approval badge
+  }
 
+  /** Returns '1' if this user has the badge indicated by $badge_id. Returns '0' otherwise.
+    * @param integer $badge_id
+    * @return integer
+    */
+  function hasBadge($badge_id)
+  {
+    return count( $this->db->select('users_badges.*')->from('users_badges')->where('user_id = '.$this->id.' AND badge_id = '.$badge_id)->get()->row() );
+  }
+  
+  /** Returns the badge object that has $badge_id. This user may not necessarily have this badge.
+    * @param integer $badge_id
+    * @return badge object
+    */
+  function badge($badge_id)
+  {
+    $this->load->model('badge','badge',true);
+    $this->badge->read($badge_id);
+    return $this->badge;
+  }
+  
 }
 ?>
