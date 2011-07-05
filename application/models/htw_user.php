@@ -909,7 +909,7 @@ class HTW_User extends BaseModel
     }
     return $this->$index;
   }
-
+  
   /**
    * Searches for contractors, filtered by $condition.
    *
@@ -942,7 +942,7 @@ class HTW_User extends BaseModel
         ->join('skills','skills.id=users_skills.skill_id','left')
         ->join('users_badges','users_badges.user_id=users.id','left')
         ->join('users_types','users_types.user_id=users.id')
-        ->where('users_badges.badge_id is NULL OR 1')
+        ->where_in('users_badges.badge_id',array(null,1))
         ->group_by('users.id')->order_by('users_badges.badge_id','desc')->get('users')->result();
         // joining on users_badges only happens here because the information is needed for ordering the results
         // in numberOfContractors() order is not an issue so its query is not joined on users_badges
