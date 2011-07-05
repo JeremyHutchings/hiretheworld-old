@@ -384,6 +384,13 @@ class Notification extends BaseModel
       'email' => 'emails/admin-delete-job',
       'email_forced' => true,
       'user'  => 'p|c'
+    ),
+    '53' => array(
+      'label' => 'Contest Ended Early',
+      'code'  => 'd',
+      'email' => 'emails/contest-complete-early',
+      'email_forced' => true,
+      'user'  => 'p'
     )
   );
   /** @var static array */
@@ -683,8 +690,14 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project','project',true);
         $ci->project->read($contest->id);
-        return site_url('designtourney/projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id,true);
+        return contestPath($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id;
       break;
+      case '53':
+        $contest = $this->db->select('id,name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
+        $ci = &get_instance();
+        $ci->load->model('project','project',true);
+        $ci->project->read($contest->id);
+        return contestPath($ci->project).'project/'.$contest->name.'/entries/'.$contest->id;
     }
   }
 
@@ -1283,6 +1296,16 @@ class Notification extends BaseModel
     else
       $data['body'] = 'The job posting "'.$job->title.'" you have applied to has been deleted by the admin due to rule violation.';
     $this->event('52', 'hiretheworld', $data);
+  }
+  
+  function contestEndedEarly($project, $user)
+  {
+    $data['user'] = $user;
+    $data['project'] = $project;
+    $data['source_id'] = $project->id;
+    $data['body'] = $project->name.' Has Ended Early';
+    $data['subject'] = 'Contest Ended Early';
+    $this->event('53', $project->site(), $data);
   }
 
 }

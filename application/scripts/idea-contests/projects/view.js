@@ -95,6 +95,18 @@ $(function()
 		title: 'Ask Your Friends'
 	}).dialog('open');
   });
+  $('a.close').click(function(ev) {
+    $('#close_div').dialog(
+    {
+      autoOpen: false,
+      height: 200,
+      width:425,
+      modal: true,
+      draggable: true,
+      hide: 'slide',
+      title: 'End Contest'
+    }).dialog('open');
+  });
 	$('select[name="comment_sorter"]').change(function(ev)
 	{
 		var current_sorter = $('#current_sorter').val();
