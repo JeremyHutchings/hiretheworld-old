@@ -1,5 +1,5 @@
-<h3>Draft Contest Lead</h3>
-<p>Hello <?= $user->user_name ?>,</p>
+<h3>Heads up: New Contest Draft</h3>
+<p>There's a new contest that's been saved as a draft. This is an automated reminder to check up on em! Free high 5 if they start it after you contact them!</p>
 <p>
-  <?= $project->name ?>
+  The owner is <?= $project->owner()->user_name ?>.
 </p>
