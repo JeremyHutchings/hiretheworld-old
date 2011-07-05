@@ -43,7 +43,7 @@ class BaseModel extends CI_Model
   /**
    * get creates Readonly objects
    */
-   
+
   function __get($name)
   {
     // dynamically initialize Readonly objects
@@ -68,8 +68,15 @@ class BaseModel extends CI_Model
     }
 
     // pass through the __get function
-    $ci = &get_instance();
-    return $ci->$name;
+    if (property_exists($this, $name))
+    {
+      return $this->$name;
+    }
+    else
+    {
+      $ci = &get_instance();
+      return $ci->$name;
+    }
   }
 
   /**

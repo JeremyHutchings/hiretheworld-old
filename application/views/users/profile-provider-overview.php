@@ -18,15 +18,40 @@
         <div class="span-6 progress"><div class="progressFill hide"></div></div>
         <div class="span-6 small prepend-top">To ensure a higher chance of getting an interview, complete the following:</div>
         <div id="profile-completion-checklist" class="span-6">
+          <? // this list has a specific order defined in Feature #1073, and only 3 show at a time ?>
           <ul>
+            <? if ( !$user->profileSectionComplete('categories') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-category-in-profile-completeness">Add 1 job category</a></li>
+            <? endif; ?>
             <? if ( !$user->profileSectionComplete('skills') ): ?>
-            <li class="add-portfolio-item"><a href="#" id="add-skill-in-profile-completeness">Add <?= 3 - count($user->skills()) ?> skills</a></li>
+            <li class="add-portfolio-item"><a href="#" id="add-skill-in-profile-completeness">Add <?= 3 - count($user->skills()) ?> skill<? if(3 - count($user->skills()) != 1): ?>s<? endif ?></a></li>
             <? endif; ?>
             <? if ( !$user->profileSectionComplete('employment') ): ?>
-            <li class="add-portfolio-item"><a href="#" id="add-employment-in-profile-completeness">Add <?= 2 - count($user->employments()) ?> Employment histories</a></li>
+            <li class="add-portfolio-item"><a href="#" id="add-employment-in-profile-completeness">Add <?= 2 - count($user->employments()) ?> employment histor<? if(2 - count($user->employments()) != 1): ?>ies<? else: ?>y<? endif ?></a></li>
             <? endif; ?>
             <? if ( !$user->profileSectionComplete('education') ): ?>
-            <li class="add-portfolio-item"><a href="#" id="add-education-in-profile-completeness">Add 1 Education history</a></li>
+            <li class="add-portfolio-item"><a href="#" id="add-education-in-profile-completeness">Add 1 education history</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('availability') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-availability-in-profile-completeness">Add your availability</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('title') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-title-in-profile-completeness">Add your position title</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('role') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-role-in-profile-completeness">Add your primary role</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('about') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-about-in-profile-completeness">Add a description of yourself</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('hourlyRate') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-hourlyRate-in-profile-completeness">Add your preferred hourly rate</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('english') ): ?>
+            <li class="add-portfolio-item"><a href="#" id="add-english-in-profile-completeness">Add your English proficiency</a></li>
+            <? endif; ?>
+            <? if ( !$user->profileSectionComplete('portfolio') ): ?>
+            <li class="add-portfolio-item"><a href="<?= HTW.'freelancer-profile/'.$this->auth_user->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
             <? endif; ?>
           </ul>
         </div>

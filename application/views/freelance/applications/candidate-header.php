@@ -17,13 +17,17 @@
       <? elseif ($candidate->isHired($job)): ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
-            <a href="<?= HTW.'freelancer-profile/'.$candidate->user_name ?>"><strong><? echo $candidate->displayName(); ?></strong></a> accepted your offer for the job project: <strong><? echo $job->title ?></strong>. <a href="<? echo HTW.'freelance/assignments/view/'.$candidate->assignment()->id ?>">Click here to view the contract</a>. 
+            <a href="<?= HTW.'freelancer-profile/'.$candidate->user_name ?>"><strong><? echo $candidate->displayName(); ?></strong></a> accepted your offer for the job project: <strong><? echo $job->title ?></strong>. <a href="<?= HTW.'freelance/assignments/view/'.$candidate->assignment()->id ?>">Click here to view the contract</a>. 
           </div>
         </div>
     <? endif ?>
   
-  <div class="span-3">
+  <div class="span-3 comment-profile-box">
     <img src="<?= $candidate->avatar() ?>" alt="<?= $candidate->displayName() ?>" />
+    <? if ($candidate->htwApproved()): ?>
+      <img src="<?= $candidate->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
+      <span class="approval_badge_tooltip"><?= $candidate->htwApprovedBadge()->description ?></span>
+    <? endif ?>
   </div>
   <div class="span-21">
     <div class="span-13 profileNameTitle">

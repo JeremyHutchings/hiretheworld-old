@@ -10,10 +10,11 @@ $(function(){
     return true;
   });
 
-  $('#edit-categories').click(function(ev){
+  $('#edit-categories,#add-category-in-profile-completeness').click(function(ev){
     ev.preventDefault();
     hideAllEdits();
     $("#categoriesEdit").load($('#base_url').val()+'users/editCategories', function(){
+      $('html, body').animate({scrollTop: $("#categoriesView").offset().top}, 500);
       counter();
       $("#categoriesEdit").show();
       $("#categoriesView").hide();
@@ -86,7 +87,7 @@ $(function(){
       $("#educationAdd").show();
       $("#educationEditView").hide();
       $("#educationEditHeader").show();
-      onEdit.employment();
+      onEdit.education();
       $('html, body').animate({scrollTop: $("#educationView").offset().top}, 500);
       $("#cancel-education, .cancel-education").click(function(ev){
         ev.preventDefault();
@@ -278,18 +279,45 @@ $(function(){
       toggleOpen($(this).attr('id').substring(5));
     }
   
+  $('#edit-title').click(edit_profile_button);
   $('#edit-primary_role').click(edit_profile_button);
   $('#edit-availability').click(edit_profile_button);
   $('#edit-hourly_rate').click(edit_profile_button);
   $('#edit-english_proficiency').click(edit_profile_button);
   $('#edit-location').click(edit_profile_button);
   $('#edit-objective').click(edit_profile_button);
+
+  $('#add-title-in-profile-completeness').click(function(ev) {
+    ev.preventDefault();
+    toggleOpen($('#edit-title').attr('id').substring(5));
+  });
+  $('#add-role-in-profile-completeness').click(function(ev) {
+    ev.preventDefault();
+    toggleOpen($('#edit-primary_role').attr('id').substring(5));
+  });
+  $('#add-availability-in-profile-completeness').click(function(ev) {
+    ev.preventDefault();
+    toggleOpen($('#edit-availability').attr('id').substring(5));
+  });
+  $('#add-hourlyRate-in-profile-completeness').click(function(ev) {
+    ev.preventDefault();
+    toggleOpen($('#edit-hourly_rate').attr('id').substring(5));
+  });
+  $('#add-about-in-profile-completeness').click(function(ev) {
+    ev.preventDefault();
+    toggleOpen($('#edit-objective').attr('id').substring(5));
+  });
+  $('#add-english-in-profile-completeness').click(function(ev) {
+    ev.preventDefault();
+    toggleOpen($('#edit-english_proficiency').attr('id').substring(5));
+  });
   
   function cancel_profile_button(ev){
     ev.preventDefault();
     toggleClose($(this).attr('id').substring(7));
     }
   
+  $('#cancel-title').click(cancel_profile_button);
   $('#cancel-primary_role').click(cancel_profile_button);
   $('#cancel-availability').click(cancel_profile_button);
   $('#cancel-hourly_rate').click(cancel_profile_button);
@@ -327,6 +355,35 @@ $(function(){
         }
       });
       toggleClose('availability');
+    }
+  )
+  
+  $('#title_edit_box').click(
+    function(ev){
+      if ( $('#title_edit_box').val() == "Enter your new position title here..." )
+      {
+        $('#title_edit_box').text('');
+      }
+    }
+  )
+  
+  $('#save-title').click(
+    function(ev){
+      ev.preventDefault();
+      var data = $("#title_edit_box").val();
+      $.ajax({
+        url: $('#base_url').val()+'users/setFreelancerProfile/title/',
+        context: document.body,
+        type: "POST",
+        data: { "data" : data},
+        success: function(){
+          if ( data.length > 0 ) // Checks that it's set
+          {
+            $('#title_text').text(data);
+          }
+        }
+      });
+      toggleClose('title');    
     }
   )
   
@@ -432,7 +489,7 @@ $(function(){
     $('#edit-'+name).removeClass('profile-provider-editable-button');
     $('#cancel-'+name).css('display','inline-block');
     $('#save-'+name).css('display','inline-block');
-    if (name == 'availability' || name == 'hourly_rate' || name == 'objective')
+    if (name == 'title' || name == 'availability' || name == 'hourly_rate' || name == 'objective')
     {
       $('#'+name+'_caption').css('display','inline-block');
     }
@@ -447,7 +504,7 @@ $(function(){
     $('#edit-'+name).css('display','inline-block');
     $('#cancel-'+name).css('display','none');
     $('#save-'+name).css('display','none');
-    if (name == 'availability' || name == 'hourly_rate' || name == 'objective')
+    if (name == 'title' || name == 'availability' || name == 'hourly_rate' || name == 'objective')
     {
       $('#'+name+'_caption').css('display','none');
     }
@@ -467,4 +524,7 @@ $(function(){
   $(".help").tooltip({position:"center right", offset: [0,10]});
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
+  
+  // display the 3 most important items at a time for the freelancer to do for profile completeness
+  $('li.add-portfolio-item').slice(3).hide();
 });

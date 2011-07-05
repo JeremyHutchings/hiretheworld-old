@@ -20,3 +20,49 @@ textarea {
 .black {
 	color: black;
 }
+
+/** For the approval badge that appears beside all approved users' profile image */
+
+.approval_badge
+{
+  position: relative;
+  z-index: 10;
+  left: 60px;
+  top: -25px;
+}
+
+#assignment.approval_badge
+{
+  left: 80px;
+}
+
+#view_applications .comment-profile-box
+{
+  max-height: 116px;
+}
+
+#discussion.comment-profile-box
+{
+  max-height: 140px;
+}
+
+.approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 20;
+  left: 80px;
+  top: -75px;
+  white-space: nowrap;
+  position: relative;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 11pt;
+  padding: 3px 5px 3px 5px;
+}
+
+#assignment.approval_badge_tooltip
+{
+  left: 100px;
+}
