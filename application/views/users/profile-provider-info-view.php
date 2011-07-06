@@ -79,7 +79,7 @@
         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
       </a>
       <span class="header-sm" id="objective_text"><?= $user->description ?></span>
-      <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new objective here...","maxlength"=>"200")); ?>
+      <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new description here...","maxlength"=>"200")); ?>
       <span class="span-15 left" id="objective_caption">You have 200 characters remaining.</span>
       <a href="#" class="profile-provider-button left" id="cancel-objective">Cancel</a>
       <a href="#" class="profile-provider-button" id="save-objective">Save</a>

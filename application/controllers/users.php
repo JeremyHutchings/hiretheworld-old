@@ -463,8 +463,8 @@ class Users extends CI_Controller {
 				redirect();
 			}
 			$this->load->model('address','address',true);
+			$this->input->set_post('date', date('Y-m-d H:i:s',strtotime('-10 seconds')));
       $this->address->populate($this->input);
-      $this->address->date = date('Y-m-d H:i:s',strtotime('-10 seconds'));
       if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
@@ -624,7 +624,7 @@ class Users extends CI_Controller {
    * Sets a section of the freelancer profile. This is used in the AJAX call to set things on the profile page.
    *
    * @param $section : The section to be setting
-   * @param $value : The value to be set; not used for objective; Default null.
+   * @param $value : The value to be set; not used for title nor objective (about me); Default null.
    */
   function setFreelancerProfile($section, $value = null)
   {
