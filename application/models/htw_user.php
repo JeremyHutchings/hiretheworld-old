@@ -913,39 +913,57 @@ class HTW_User extends BaseModel
   /**
    * Grabs the relationship between this user and the auth_user. The parameter determines what kind of role the user is.
    * @param string $role : The role of the user. Default 'provider'
-   * @return array
+   * @return array $relationship : Holds an array for each of "previously contracted", "currently contracted" and "invited"
    */
   public function relationship($role = 'provider')
-  {
-  $this->auth_user->id = 4159;
-  $this->id = 4160;
+  { 
+    if ($this->auth_user->loggedIn())
+    {    
+      $this->load->model('candidate','candidate',true);
+      if ($role == 'provider')
+      {
+        $owner_id = $this->auth_user->id;
+        $provider_id = $this->id;
+      }
+      else if ($role == 'client')
+      {
+        $owner_id = $this->id;
+        $provider_id = $this->auth_user->id;
+      }
+      
+      $relationship = array();
+      
+      $relationship['previously_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
+      ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+      ->where('reason_id != 4') // 4 indicates rejected jobs
+      ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+      ->get('fr_assignments')->result();
+      
+      $relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
+      ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+      ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+      ->join('fr_candidates','fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
+      ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
+      ->get('fr_assignments')->result();
+      
+      $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
+      ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
+      ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id,'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
+      ->get('fr_candidates')->result();
+      
+      return $relationship;
+    }
+  }
   
-    $this->load->model('candidate','candidate',true);
-    if ($role == 'provider')
+  public function hasRelationship($role = 'provider')
+  {
+    $relationship = $this->relationship($role);
+    
+    if( ( count($relationship['previously_contracted']) + count($relationship['currently_contracted']) + count($relationship['invited']) ) > 0 )
     {
-      $owner_id = $this->auth_user->id;
-      $provider_id = $this->id;
+      return true;
     }
-    else if ($role == 'client')
-    {
-      $owner_id = $this->id;
-      $provider_id = $this->auth_user->id;
-    }
-    
-    $b=$this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
-    ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
-    ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
-    ->get('fr_assignments')->result();
-    
-    $a=$this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
-    ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
-    ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id))
-    ->get('fr_candidates')->result();
-    
-    echo "<pre>";
-    print_r($this->db->last_query());
-    echo "<p>";
-    var_dump($a);exit;
+    return false;
   }
   
   /**

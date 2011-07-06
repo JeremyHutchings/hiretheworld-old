@@ -121,3 +121,54 @@ input[name='search']
   font: 11px Arial, Helvetica, sans-serif;
   color: #484848;
 }
+
+.provider-result-box
+{
+  border-radius: 5px;
+  -moz-border-radius: 5px;
+  background: none repeat scroll 0 0 white;
+  border: 1px solid #CECECE;
+  margin-bottom: 1.5em;
+}
+
+.provider-result-box-top-content
+{
+  padding: 1.5em;
+  height: 170px;
+}
+
+.browse-provider-relationship
+{
+  border-radius: 0px 5px 0px 5px;
+  -moz-border-radius: 0px 5px 0px 5px;
+  background-color: #d7dafa;
+  height: 35px;
+}
+
+.provider-relationship-content
+{
+  font-weight: bold;
+  position: relative;
+  top: 8px;
+  float: left;
+  padding-left: 1.5em;
+  height: 20px;
+}
+
+.provider-relationship-counter
+{
+  float: left;
+  color: #fff;
+  background-color: #000;
+  padding: 2px 5px 0px 5px;
+  margin-right: 5px;
+  z-index: 5;
+}
+
+.provider-relationship-arrow
+{
+  position: relative;
+  top: 4px;
+  left: -7px;
+  z-index: 4;
+}

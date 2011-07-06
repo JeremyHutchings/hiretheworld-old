@@ -1216,12 +1216,6 @@ class Users extends CI_Controller {
 
     $this->load->view('includes/main',$data);
   }
-  
-  function test()
-  {
-    $this->load->model('htw_user','htw_user',true);
-    $this->htw_user->relationship(); exit;
-  }
 
   public function browse($type = NULL, $id = NULL, $page_number = 1, $ajax = NULL)
   {

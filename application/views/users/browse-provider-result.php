@@ -2,110 +2,140 @@
 <div class="span-17 last"><div class="error text-center"><?= $error ?></div></div>
 <? endif ?>
 <? foreach($contractors as $contractor): $contractor = $contractorObject->load($contractor) ?>
-<div class="box span-17">
-  <div class="span-3 last container">
-    <div class="span-3 last">
-      <img src="<?= $contractor->avatar() ?>" />&nbsp;
-        <? $badge = $contractor->htwApproved(); ?>
-        <? if ($badge): ?>
-          <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-          <span class="approval_badge_tooltip"><?= $badge->description ?></span>
-        <? endif ?>
-    </div>
-  </div>
-  <div class="span-14 last container">
-    <div class="span-14 last"> 
-      <div class="span-11 header-lg">
-        <a href="<?= site_url('freelancer-profile/'.$contractor->user_name) ?>" title="view complete profile"><b><?= $contractor->displayName(false) ?></b></a>,
-        <b class="header-sm"><?= $contractor->title ?></b>
+<div class="provider-result-box span-18">
+  <div class="provider-result-box-top-content">
+    <div class="span-3 last container">
+      <div class="span-3 last">
+        <img src="<?= $contractor->avatar() ?>" />&nbsp;
+          <? $badge = $contractor->htwApproved(); ?>
+          <? if ($badge): ?>
+            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+            <span class="approval_badge_tooltip"><?= $badge->description ?></span>
+          <? endif ?>
       </div>
-      <div class="span-3 last align-right">            
-        <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
-        <div class="tooltip">
-          Contractor has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <?= $contractor->numberOfAssignments('completed') ?> assignments
+    </div>
+    <div class="span-14 last container">
+      <div class="span-14 last"> 
+        <div class="span-11 header-lg">
+          <a href="<?= site_url('freelancer-profile/'.$contractor->user_name) ?>" title="view complete profile"><b><?= $contractor->displayName(false) ?></b></a>,
+          <b class="header-sm"><?= $contractor->title ?></b>
+        </div>
+        <div class="span-3 last align-right">            
+          <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
+          <div class="tooltip">
+            Contractor has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <?= $contractor->numberOfAssignments('completed') ?> assignments
+          </div>
         </div>
       </div>
+      <div class="span-13 append-bottom">
+        <div class="span-3 last medium">$<?= format_number($contractor->hourly_rate,2) ?>/hour</div>
+        <div class="span-3 last medium">Hours: <?= format_number($contractor->hours(),2) ?></div>
+        <div class="span-3 last medium">Last Worked: <?= dateShort($contractor->last_active) ?></div>
+        <div class="span-4 last medium right">Location:&nbsp;<?= $contractor->address()->country()->name ?></div>
+      </div>
+      <div class="span-1 last">
+        <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->flag()) ?>"  title="<?= $contractor->address()->country()->name ?>" />
+      </div>
+      <div class="span-14">
+        <strong>Primary Role:&nbsp;</strong><?= $contractor->role()->name ?>
+      </div>
+      <div class="span-14">
+        <strong>Skills:&nbsp;</strong><?= commaDelimit($contractor->skills(),'name') ?>
+      </div>
+      <div class="span-14">
+        <strong>Objective:&nbsp;</strong><?= $contractor->description ?>
+      </div>
     </div>
-    <div class="span-13 append-bottom">
-      <div class="span-3 last medium">$<?= format_number($contractor->hourly_rate,2) ?>/hour</div>
-      <div class="span-3 last medium">Hours: <?= format_number($contractor->hours(),2) ?></div>
-      <div class="span-3 last medium">Last Worked: <?= dateShort($contractor->last_active) ?></div>
-      <div class="span-4 last medium right">Location:&nbsp;<?= $contractor->address()->country()->name ?></div>
-    </div>
-    <div class="span-1 last">
-      <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->flag()) ?>"  title="<?= $contractor->address()->country()->name ?>" />
-    </div>
-    <div class="span-14">
-      <strong>Primary Role:&nbsp;</strong><?= $contractor->role()->name ?>
-    </div>
-    <div class="span-14">
-      <strong>Skills:&nbsp;</strong><?= commaDelimit($contractor->skills(),'name') ?>
-    </div>
-    <div class="span-14">
-      <strong>Objective:&nbsp;</strong><?= $contractor->description ?>
-    </div>
-  </div>
-  <? if ($this->auth_user->numberOfJobs('open') > 0): ?>
-    <?
-      // manually create the dropdown list here because we want to exclude users who have withdrawn
-      $filteredJobs = array();
-      foreach ($openJobs as $k => $v)
-      {
-        if ( !isset($openRestrictedJobs[$k]) )
+    <? if ($this->auth_user->numberOfJobs('open') > 0): ?>
+      <?
+        // manually create the dropdown list here because we want to exclude users who have withdrawn
+        $filteredJobs = array();
+        foreach ($openJobs as $k => $v)
         {
-          $filteredJobs[$k] = $v;
+          if ( !isset($openRestrictedJobs[$k]) )
+          {
+            $filteredJobs[$k] = $v;
+          }
+          elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
+          {
+            $filteredJobs[$k] = $v;
+          }
         }
-        elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
-        {
-          $filteredJobs[$k] = $v;
-        }
-      }
-    ?>
-    <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
-      <div class="invited-message-box hide">
-        <a id="invited-x-text" class="invited-x" href="#">X</a>
-      </div>
-      <div class="invite-button last">
-        <a href="#" class="invitation action">Invite</a>
-      </div>
-      <div class="span-17 last invitation-details hide prepend-top">
-        <div class="span-17 last invite-header">
-          <div class="span-8 prepend-3 last">
-            Invite freelancer to work
-          </div>
+      ?>
+      <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
+        <div class="invited-message-box hide">
+          <a id="invited-x-text" class="invited-x" href="#">X</a>
         </div>
-        <div class="span-17 last invite-box">
-          <div class="span-17 last prepend-top">
-            <div class="prepend-3 span-4 prepend-top header-sm">
-              <?= form_label('Job Opening') ?>
-            </div>
-            <div class="span-10 prepend-top last">
-              <form>
-                <?= form_dropdown('job_id',$filteredJobs,'','class="required job_id"') ?>
-                <?= form_hidden('candidate_id',$contractor->id) ?>
-              </form>
-            </div>
-            <div class="prepend-3 span-4 prepend-top">
-              <div class="header-sm">
-                <?= form_label('Message (Optional)','invite_msg') ?>
-              </div>
-              <div class="charRemaining">
-                (<span class="count">500</span> characters remaining)
-              </div>
-            </div>
-            <div class="span-7 prepend-top last">
-              <form class="invMsgForm">
-                <?= form_textarea( 'invite_msg', '', 'class="invTxt" maxlength="500" style="resize: none"' ) ?>
-              </form>
-            </div>
-          </div>
-          <div class="prepend-3 span-10 prepend-top append-bottom">
-            <a href="#" class="action send-invitation">Invite Freelancer</a>
-            <a href="#" class="action cancel-invitation">Cancel Invitation</a>
-          </div>
+        <div class="invite-button last">
+          <a href="#" class="invitation action">Invite</a>
         </div>
-      </div>      
+        <div class="span-17 last invitation-details hide prepend-top">
+          <div class="span-17 last invite-header">
+            <div class="span-8 prepend-3 last">
+              Invite freelancer to work
+            </div>
+          </div>
+          <div class="span-17 last invite-box">
+            <div class="span-17 last prepend-top">
+              <div class="prepend-3 span-4 prepend-top header-sm">
+                <?= form_label('Job Opening') ?>
+              </div>
+              <div class="span-10 prepend-top last">
+                <form>
+                  <?= form_dropdown('job_id',$filteredJobs,'','class="required job_id"') ?>
+                  <?= form_hidden('candidate_id',$contractor->id) ?>
+                </form>
+              </div>
+              <div class="prepend-3 span-4 prepend-top">
+                <div class="header-sm">
+                  <?= form_label('Message (Optional)','invite_msg') ?>
+                </div>
+                <div class="charRemaining">
+                  (<span class="count">500</span> characters remaining)
+                </div>
+              </div>
+              <div class="span-7 prepend-top last">
+                <form class="invMsgForm">
+                  <?= form_textarea( 'invite_msg', '', 'class="invTxt" maxlength="500" style="resize: none"' ) ?>
+                </form>
+              </div>
+            </div>
+            <div class="prepend-3 span-10 prepend-top append-bottom">
+              <a href="#" class="action send-invitation">Invite Freelancer</a>
+              <a href="#" class="action cancel-invitation">Cancel Invitation</a>
+            </div>
+          </div>
+        </div>      
+      <? endif ?>
     <? endif ?>
+  </div>
+  
+  <? if ($contractor->hasRelationship()):?>  
+    <? $relationship = $contractor->relationship(); ?>
+    <div id="browse-relationship-<?= $contractor->id ?>" class="browse-provider-relationship">
+      <div class="provider-relationship-content">Your relationship with <?= $contractor->first_name ?>:</div>
+      <div class="provider-relationship-content">
+        <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
+        <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+        Previously Contracted
+        <div class="provider-content-tooltip">
+        
+        
+        </div>
+      </div>
+      <div class="provider-relationship-content">
+        <div class="provider-relationship-counter"><?= count( $relationship['currently_contracted'] ) ?></div>
+        <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+        Currently Contracted
+      </div>
+      <div class="provider-relationship-content">
+        <div class="provider-relationship-counter"><?= count( $relationship['invited'] ) ?></div>
+        <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+        Invited
+      </div>
+    </div>
   <? endif ?>
 </div>
+
+
 <? endforeach ?>
