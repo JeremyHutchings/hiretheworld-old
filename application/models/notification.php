@@ -642,8 +642,15 @@ class Notification extends BaseModel
         return contestPath( $CI->project ) . 'projects/wrap-up/' . $this->source_id;
       break;
       // source_id here is an entry id
-      case '26':
       case '27':
+        $CI =& get_instance();
+        $CI->load->model('entry','entry', true);
+        $CI->entry->read($this->source_id);
+        $CI->load->model('project','project',true);
+        $CI->project = $CI->entry->project();
+        return contestPath( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner();
+      break;
+      case '26':
       case '35':
       case '36':
         $CI =& get_instance();
@@ -1308,5 +1315,17 @@ class Notification extends BaseModel
     $this->event('53', $project->site(), $data);
   }
 
+	public function validate()
+	{
+	
+		// add in validation rules
+	
+		/*$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		...
+		return ( $this->form_validation->run() );*/
+		
+		return true; // delete when validation rules exists
+	}
 }
 ?>
