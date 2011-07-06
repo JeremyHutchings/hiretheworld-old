@@ -457,14 +457,14 @@ class Users extends CI_Controller {
 				$mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name'), 'SOURCELOC'=>'HTW');
 				$this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
 			}
-			if ( $this->input->post('id') )
+			if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
 				redirect();
 			}
 			$this->load->model('address','address',true);
       $this->address->populate($this->input);
-      if ( !$this->auth_user->owns($this->address) )
+      if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
 				redirect();
