@@ -13,16 +13,11 @@
   <div class="span-7 portalBlock feedback-summary">
     <div class="span-6 append-bottom feedback-ratings">
       <div class="span-6 last header-lg">Feedback</div>
-      <div class="span-3">Skills</div>
-      <div class="span-2"><?= starRating(0) ?></div>
-      <div class="span-3">Availability</div>
-      <div class="span-2"><?= starRating(0) ?></div>
-      <div class="span-3">Communication</div>
-      <div class="span-2"><?= starRating(0) ?></div>
-      <div class="span-3">Cooperation</div>
-      <div class="span-2"><?= starRating(0) ?></div>
-      <div class="span-3">Deadlines</div>
-      <div class="span-2"><?= starRating(0) ?></div>
+      <? $clientRatings = rating::clientRatings($user) ?>
+      <? foreach( $clientRatings as $clientRating ):?>
+        <div class="span-3"><?=$clientRating->name?></div>
+        <div class="span-2"><?= starRating($clientRating->value) ?></div>
+      <? endforeach ?>
     </div>
     <div class="span-7">
       <div class="span-6 last activity-summary">
