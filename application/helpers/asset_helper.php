@@ -185,7 +185,7 @@ function get_assets($path)
     break;
     case 'entries/view':
       $assets['style_sheets'] = array('HTW/tooltip.css','idea-contests/header.css','HTW/rating.css', 'HTW/portal.css', 'idea-contests/text_gallery.css', 'idea-contests/simplerating.css', 'HTW/pagination.css', );
-      $assets['scripts'] = array('jquery/reverseorder.js','jquery/validate.js','jquery/form.js','jquery/modal.js','jquery/tooltip.js','jquery/imagecenter.js','idea-contests/rojects/view.js','idea-contests/entries/view.js', 'jquery/rating.js', 'jquery/simplerating.js');
+      $assets['scripts'] = array('jquery/reverseorder.js','jquery/validate.js','jquery/form.js','jquery/modal.js','jquery/tooltip.js','jquery/imagecenter.js','idea-contests/projects/view.js','idea-contests/entries/view.js', 'jquery/rating.js', 'jquery/simplerating.js');
       $assets['category'] = 'projects';
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
     break;
@@ -197,7 +197,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
     break;
     case 'projects/nda':
-      $assets['scripts'] = array('jquery/validate.js','idea-contests/nda.js');
+      $assets['scripts'] = array('jquery/validate.js','idea-contests/projects/nda.js');
     break;
     case 'projects/viewEntries':
       $assets['style_sheets'] = array('HTW/tooltip.css','idea-contests/header.css','HTW/rating.css', 'HTW/portal.css', 'idea-contests/text_gallery.css', 'idea-contests/simplerating.css', 'HTW/pagination.css','idea-contests/discussion.css');
