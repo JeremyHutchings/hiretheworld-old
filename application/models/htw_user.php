@@ -987,7 +987,7 @@ class HTW_User extends BaseModel
       $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition,'',false);
-      //$this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
+      $this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
       $this->$index =
         $this->db->select('users.*,users_badges.badge_id')
         ->join('users_subcategories','users_subcategories.user_id=users.id','left')
