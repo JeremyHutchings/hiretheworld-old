@@ -2,6 +2,7 @@
 <div class="span-17 last"><div class="error text-center"><?= $error ?></div></div>
 <? endif ?>
 <? foreach($contractors as $contractor): $contractor = $contractorObject->load($contractor) ?>
+
 <div class="provider-result-box span-18">
   <div class="provider-result-box-top-content">
     <div class="span-3 last container">
@@ -29,7 +30,7 @@
       </div>
       <div class="span-13 append-bottom">
         <div class="span-3 last medium">$<?= format_number($contractor->hourly_rate,2) ?>/hour</div>
-        <div class="span-3 last medium">Hours: <?= format_number($contractor->hours(),2) ?></div>
+        <div class="span-3 last medium">Availability: <?= format_number($contractor->availability,2) ?> hours/week</div>
         <div class="span-3 last medium">Last Worked: <?= dateShort($contractor->last_active) ?></div>
         <div class="span-4 last medium right">Location:&nbsp;<?= $contractor->address()->country()->name ?></div>
       </div>
@@ -43,14 +44,20 @@
         <strong>Skills:&nbsp;</strong><?= commaDelimit($contractor->skills(),'name') ?>
       </div>
       <div class="span-14">
-        <strong>Objective:&nbsp;</strong><?= $contractor->description ?>
+        <strong>About:&nbsp;</strong><?= $contractor->description ?>
       </div>
     </div>
-    <? if ($this->auth_user->numberOfJobs('open') > 0): ?>
-      <?
-        // manually create the dropdown list here because we want to exclude users who have withdrawn
-        $filteredJobs = array();
-        foreach ($openJobs as $k => $v)
+
+  <? if ($this->auth_user->numberOfJobs('open') > 0): ?>
+    <?
+      // manually create the dropdown list here because we want to exclude users who have withdrawn
+      $filteredJobs = array();
+      foreach ($openJobs as $k => $v)
+        if ( !isset($openRestrictedJobs[$k]) )
+        {
+          $filteredJobs[$k] = $v;
+        }
+        elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
         {
           if ( !isset($openRestrictedJobs[$k]) )
           {
@@ -119,22 +126,49 @@
         <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
         Previously Contracted
         <div class="provider-content-tooltip">
-        
-        
+          <ul class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
+            <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
+              <li>
+              <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
+                <?= $relationship['previously_contracted'][$i]->title ?></li>
+              </a>
+            <? endfor ?>
+          </ul>
         </div>
       </div>
       <div class="provider-relationship-content">
         <div class="provider-relationship-counter"><?= count( $relationship['currently_contracted'] ) ?></div>
         <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
         Currently Contracted
+        <div class="provider-content-tooltip">
+          <ul class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
+            <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
+              <li>
+              <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
+                <?= $relationship['currently_contracted'][$i]->title ?></li>
+              </a>
+            <? endfor ?>
+          </ul>
+        </div>
       </div>
       <div class="provider-relationship-content">
         <div class="provider-relationship-counter"><?= count( $relationship['invited'] ) ?></div>
         <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
         Invited
+        <div class="provider-content-tooltip">
+          <ul class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
+            <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
+              <li>
+              <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
+                <?= $relationship['previously_contracted'][$i]->title ?></li>
+              </a>
+            <? endfor ?>
+          </ul>
+        </div>
       </div>
     </div>
   <? endif ?>
+  
 </div>
 
 

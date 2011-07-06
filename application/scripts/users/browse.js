@@ -20,6 +20,24 @@ $(function(){
     });
   };
 
+  $('.provider-relationship-counter').hover(
+    function(){
+      $(this).parent().children('.provider-content-tooltip').css('display','inline');
+    },
+    function(){
+      $(this).parent().children('.provider-content-tooltip').css('display','none');
+    }
+  );
+
+  $('.provider-content-tooltip').hover(
+    function(){
+      $(this).css('display','inline');
+    },
+    function(){
+      $(this).css('display','none');
+    }
+  );
+  
   $(':checkbox').live('change',function(ev){
     
     var context = $(this).parents('div.portalContent');

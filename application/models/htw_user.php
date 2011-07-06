@@ -937,19 +937,19 @@ class HTW_User extends BaseModel
       ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
       ->where('reason_id != 4') // 4 indicates rejected jobs
       ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
-      ->get('fr_assignments')->result();
+      ->order_by('fr_assignments.start_date','desc')->get('fr_assignments')->result();
       
       $relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
       ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
       ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
       ->join('fr_candidates','fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
       ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
-      ->get('fr_assignments')->result();
+      ->order_by('fr_assignments.start_date','desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
       
       $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
       ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
       ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id,'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
-      ->get('fr_candidates')->result();
+      ->order_by('fr_candidates.activity_date','desc')->get('fr_candidates')->result();
       
       return $relationship;
     }

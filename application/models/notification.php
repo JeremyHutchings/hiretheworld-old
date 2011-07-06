@@ -391,6 +391,13 @@ class Notification extends BaseModel
       'email' => 'emails/contest-complete-early',
       'email_forced' => true,
       'user'  => 'p'
+    ), 
+    '54' => array(
+      'label' => 'Job Posting Deleted',
+      'code'  => 'f',
+      'email' => 'emails/admin-delete-job-freelance',
+      'email_forced' => true,
+      'user'  => 'p|c'
     )
   );
   /** @var static array */
@@ -705,6 +712,13 @@ class Notification extends BaseModel
         $ci->load->model('project','project',true);
         $ci->project->read($contest->id);
         return contestPath($ci->project).'project/'.$contest->name.'/entries/'.$contest->id;
+        break;
+      case '52':
+        return site_url('freelance/jobs/create/');
+        break;
+      case '54':
+        return site_url('freelance/jobs/browse-by-category/');
+        break;
     }
   }
 
@@ -1299,10 +1313,15 @@ class Notification extends BaseModel
     $data['job'] = $job;
     $data['subject'] = 'Job posting deleted';
     if( $toOwner )
+    {
       $data['body'] = 'Your job posting "'.$job->title.'" has been deleted by the admin due to rule violation.';
+      $this->event('52', 'hiretheworld', $data);
+    }
     else
-      $data['body'] = 'The job posting "'.$job->title.'" you have applied to has been deleted by the admin due to rule violation.';
-    $this->event('52', 'hiretheworld', $data);
+    {
+      $data['body'] = $job->title.' job you have applied to has been deleted by the admin due to rule violation.';
+      $this->event('54', 'hiretheworld', $data);
+    }
   }
   
   function contestEndedEarly($project, $user)

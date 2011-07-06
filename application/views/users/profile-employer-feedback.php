@@ -29,7 +29,20 @@
   <div class="span-24 portalHeader">
     <h3>Activity</h3>
   </div>
-  <div class="span-21 portalContent">
+  <div class="span-21 portalContent" id="activity-list">
+  <div class="span-21">
+		<div class="span-21 append-bottom">
+			<input type="hidden" id="current_filter" />
+			<div class="span-8 last left font-dark">
+				Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "oc"=>"Open Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "oj"=>"Open Jobs", "cj"=>"Closed Jobs")) ?>
+			</div>
+
+			<div class="span-5 last left font-dark">
+					By <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First")) ?>
+			</div>
+		</div>
+	</div>
+  <? $counter = 1; ?>
   <? foreach( $activities as $activity ): ?>
     <? switch($activity->activity_type)
     {
@@ -66,7 +79,7 @@
         break;
     }
     ?>
-    <div class="<?=$class?>-activity activity-instance span-21 append-bottom">
+    <div class="<?=$class?>-activity activity-instance span-21 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
       <div class="instance-info span-15">
         <div class="instance-title"><a href="<?=$url?>"><?= $activity->name ?></a></div>
         <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
@@ -85,12 +98,13 @@
             $score = 0;
           }?>
           <div class="rating"><?= starRating($score) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.HTW.'application/images/icon/icon-questionmark.png'.'" class="questionmark"/></a></div>
-          <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : 'No Rating Yet'?></div>
+          <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : '<div class="no-rating"> Not Rated Yet</div>'?></div>
           <div class="feedback append-bottom"><? if($score>0) echo ($rating->body) ? $rating->body: 'No comment has been given' ?></div>
         <? endif ?>
       <? endforeach ?>
       </div>
     </div>
+    <? $counter++ ?>
   <? endforeach ?>
   </div>
 </div>

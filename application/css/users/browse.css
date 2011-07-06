@@ -1,29 +1,29 @@
 td, th
 {
-  border: 1px solid !important; 
+  border: 1px solid !important;
 }
 table th
 {
-  background: #d6f0fb !important;  
+  background: #d6f0fb !important;
   color: #000000 !important;
   font-weight: bold !important;
 }
 table
 {
-  border-collapse:collapse !important; 
+  border-collapse:collapse !important;
 }
 h3 a
 {
-  text-decoration:none !important; 
+  text-decoration:none !important;
   color: #000 !important;
 }
 h3 a:hover
 {
-  text-decoration:underline !important; 
+  text-decoration:underline !important;
 }
 .tooltip
 {
-  display:none; 
+  display:none;
   background: #d6f0fb !important;
   border: 1px #000000 solid !important;
   opacity: 0.9 !important;
@@ -35,7 +35,7 @@ h3 a:hover
 }
 #content .invite-header
 {
-  font-weight: bold;  
+  font-weight: bold;
   background: #FECC34;
   font-size: 20px;
   border: 1px solid #FECC34;
@@ -51,7 +51,7 @@ h3 a:hover
   border-bottom-left-radius: 6px;
   border-bottom-right-radius: 6px;
   -moz-border-radius-bottomleft: 6px;
-  -moz-border-radius-bottomright: 6px; 
+  -moz-border-radius-bottomright: 6px;
   background-color: #FEF99C;
   border: 1px solid #FCDF3A;
   color: #222222 !important;
@@ -159,7 +159,7 @@ input[name='search']
 {
   float: left;
   color: #fff;
-  background-color: #000;
+  background-color: #2e2424;
   padding: 2px 5px 0px 5px;
   margin-right: 5px;
   z-index: 5;
@@ -171,4 +171,57 @@ input[name='search']
   top: 4px;
   left: -7px;
   z-index: 4;
+}
+
+.provider-content-list
+{
+  font-weight: normal;
+  list-style-type: none;
+  color: #fff;
+  background: #2e2424;
+  padding: 7px 0px 10px 10px;
+  position: relative;
+  width: 100px;
+}
+
+.items-1
+{
+  height: 12px;
+}
+
+.items-2
+{
+  height: 30px;
+}
+
+.items-3
+{
+  height: 45px;
+}
+
+.items-4
+{
+  height: 65px;
+}
+
+.items-5
+{
+  height:90px;
+}
+
+.provider-content-list a, .provider-content-list a:visited
+{
+  color: #fff;
+  text-decoration: none;
+}
+
+.provider-content-list a:hover
+{
+  color: #fff;
+  text-decoration: underline;
+}
+
+.provider-content-tooltip
+{
+  display: none;
 }
