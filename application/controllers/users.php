@@ -463,8 +463,8 @@ class Users extends CI_Controller {
 				redirect();
 			}
 			$this->load->model('address','address',true);
+			$this->input->set_post('date', date('Y-m-d H:i:s',strtotime('-10 seconds')));
       $this->address->populate($this->input);
-      $this->address->date = date('Y-m-d H:i:s',strtotime('-10 seconds'));
       if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
