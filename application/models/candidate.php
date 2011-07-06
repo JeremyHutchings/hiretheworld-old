@@ -67,9 +67,17 @@ class Candidate extends FR_User
    * @param integer $job_id
    * @return boolean true if object is created, otherwise false
    */
-  public function read($provider_id,$job_id)
+  public function read($provider_id,$job_id=null)
   {
-    $query = $this->db->get_where('fr_candidates',array('provider_id'=>$provider_id,'job_id'=>$job_id));
+    if (is_null($job_id))
+    {
+      $query = $this->db->get_where('fr_candidates',array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
+    }
+    else
+    {
+      $query = $this->db->get_where('fr_candidates',array('provider_id'=>$provider_id,'job_id'=>$job_id));
+    }
+    
     if( $query->num_rows() == 1 )
     {
       $this->populate( $query->row_array() );
@@ -714,5 +722,17 @@ class Candidate extends FR_User
     return true;
   }
 
+	public function validate()
+	{
+	
+		// add in validation rules
+	
+		/*$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		...
+		return ( $this->form_validation->run() );*/
+		
+		return true; // delete when validation rules exists
+	}
 }
 ?>
