@@ -368,7 +368,7 @@ class Assignment extends BaseModel
       $user_id = $this->provider()->id;
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>self::$_SITES['freelance'] ) );
+      $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>config_item('sites')->freelance ) );
     }
   }
 
