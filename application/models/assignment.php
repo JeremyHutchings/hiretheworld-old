@@ -28,14 +28,6 @@ class Assignment extends BaseModel
   var $start_date;
   /** @var string */
   var $end_date;
-  /** @var string */
-  var $comments_for_provider;
-  /** @var string */
-  var $comments_for_client;
-  /** @var string */
-  var $site_comments_client;
-  /** @var string */
-  var $site_comments_provider;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -724,4 +716,3 @@ class Assignment extends BaseModel
     return true;
 	}
 }
-?>
