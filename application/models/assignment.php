@@ -43,8 +43,6 @@ class Assignment extends BaseModel
   /** @var array */
   static $_STATUS = array('active'=>1,'ended'=>2,'pending'=>3);
   /** @var array */
-  static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3);
-  /** @var array */
   static $_FEES = array( array('start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.15) );
   /** @var array */
   static $_TAXES = array(
@@ -595,7 +593,7 @@ class Assignment extends BaseModel
         ->from($table)
         ->join('comments',$table.'.comment_id=comments.id')
         ->where('source_id = '.$this->id)
-        ->where('site = '.self::$_SITES['freelance'])
+        ->where('site = '.config_item('sites')->freelance)
         ->get()->row();
 
       if (is_object($res))

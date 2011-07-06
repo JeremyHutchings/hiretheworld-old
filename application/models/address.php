@@ -80,10 +80,7 @@ class Address extends BaseModel
    */
   public function country()
   {
-    $CI= & get_instance();
-    $CI->load->model('country','country',true);
-    $CI->country->read( $this->country_id );
-    return $CI->country;
+    return $this->getRelatedModel('country', 'country_id');
   }
 
   /**
