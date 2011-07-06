@@ -204,7 +204,7 @@
         
         <div class="span-24 last prepend-top">
           <div class="span-7 align-right header-lg">
-            <?= form_label('Objective','description') ?>
+            <?= form_label('About Me','description') ?>
           </div>
           <div class="span-16">
             <?= form_textarea('description',$this->auth_user->description,'class="span-14 last", id="objective_edit_box", maxlength="200"') ?>

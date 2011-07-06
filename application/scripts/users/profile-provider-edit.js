@@ -389,7 +389,7 @@ $(function(){
   
   $('#objective_edit_box').click(
     function(ev){
-      if ( $('#objective_edit_box').val() == "Enter your new objective here..." )
+      if ( $('#objective_edit_box').val() == "Enter your new description here..." )
       {
         $('#objective_edit_box').text('');
       }

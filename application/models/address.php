@@ -189,7 +189,7 @@ class Address extends BaseModel
 		$this->form_validation->set_rules('zip_code', 'Zip Code', 'max_length[10]');
 		$this->form_validation->set_rules('country_id', 'Country', 'required|is_natural_no_zero');
 		$this->form_validation->set_rules('phone_number', 'Phone Number', 'max_length[15]');
-		$this->form_validation->set_rules('date', 'Date', 'valid_datetime'); // david: needs to be required, but doesn't work yet
+		$this->form_validation->set_rules('date', 'Date', 'required|valid_datetime');
 		return ( $this->form_validation->run() );
 	}
 
