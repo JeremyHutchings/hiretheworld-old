@@ -624,7 +624,7 @@ class Users extends CI_Controller {
    * Sets a section of the freelancer profile. This is used in the AJAX call to set things on the profile page.
    *
    * @param $section : The section to be setting
-   * @param $value : The value to be set; not used for objective; Default null.
+   * @param $value : The value to be set; not used for title nor objective (about me); Default null.
    */
   function setFreelancerProfile($section, $value = null)
   {

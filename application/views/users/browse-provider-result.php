@@ -42,7 +42,7 @@
       <strong>Skills:&nbsp;</strong><?= commaDelimit($contractor->skills(),'name') ?>
     </div>
     <div class="span-14">
-      <strong>Objective:&nbsp;</strong><?= $contractor->description ?>
+      <strong>About:&nbsp;</strong><?= $contractor->description ?>
     </div>
   </div>
   <? if ($this->auth_user->numberOfJobs('open') > 0): ?>
