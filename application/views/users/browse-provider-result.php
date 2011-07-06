@@ -16,7 +16,7 @@
   <div class="span-14 last container">
     <div class="span-14 last"> 
       <div class="span-11 header-lg">
-        <a href="<?= site_url('freelancer-profile/'.$contractor->user_name) ?>" title="view complete profile"><b><?= $contractor->displayName(false) ?></b></a>,
+        <a href="<?= site_url('freelancer-profile/'.$contractor->user_name) ?>" title="view complete profile"><b><?= $contractor->displayName(false) ?></b></a><? if (isset($contractor->title)): ?>,<? endif ?>
         <b class="header-sm"><?= $contractor->title ?></b>
       </div>
       <div class="span-3 last align-right">            
@@ -28,7 +28,7 @@
     </div>
     <div class="span-13 append-bottom">
       <div class="span-3 last medium">$<?= format_number($contractor->hourly_rate,2) ?>/hour</div>
-      <div class="span-3 last medium">Hours: <?= format_number($contractor->hours(),2) ?></div>
+      <div class="span-3 last medium">Availability: <?= format_number($contractor->availability,2) ?> hours/week</div>
       <div class="span-3 last medium">Last Worked: <?= dateShort($contractor->last_active) ?></div>
       <div class="span-4 last medium right">Location:&nbsp;<?= $contractor->address()->country()->name ?></div>
     </div>
