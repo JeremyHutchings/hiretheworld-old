@@ -85,7 +85,7 @@ class Tasks extends CI_Controller {
       $data['project'] = $this->project;
       $data['view'] = 'emails/draft-reminder';
       $data['subject'] = 'Your contest is almost ready!';
-      sendEmail($data,'contest.auto.reminders@hiretheworld.com');
+      sendEmail($data,'auto.reminders@hiretheworld.com');
     }
   }
 }
