@@ -75,19 +75,9 @@
 									</p>
 								<? endif; ?>
 							<? else: ?>
-								<? if( $this->auth_user->isInterestedIn('video') ): ?>
-									<p class="urgent-content-p">
-										You have indicated that you are interested in our video contests. The Bassano Viral Video Contest Directors' Package is available for
-										<a class="blue-link" href="https://s3.amazonaws.com/htw/vt-directors-packages/Bassano.rar">download here.</a>
-									</p>
-									<p class="urgent-content-p">
-										In the meantime, we'd love to get to know you a little better. Follow the links below to fill out your profile. Once your profile is complete, you will be able to browse for jobs and start on your HiretheWorld career!
-									</p>
-								<? else: ?>
-									<p class="urgent-content-p">
-										Awesome! We'd love to get to know you a little better. Follow the links below to fill out your profile. (This will only take a minute &mdash; we promise.) Once your profile is complete, you will be able to browse for jobs and start on your HiretheWorld career!
-									</p>
-								<? endif ?>
+								<p class="urgent-content-p">
+									Awesome! We'd love to get to know you a little better. Follow the links below to fill out your profile. (This will only take a minute &mdash; we promise.) Once your profile is complete, you will be able to browse for jobs and start on your HiretheWorld career!
+								</p>
 							<? endif ?>
 							</div>
 					</div>
