@@ -1121,14 +1121,14 @@ class Users extends CI_Controller {
             JOIN categories ON dt_project_types.category_id = categories.id
             JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
             LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".assignment::$_SITES['designtourney']." )AS t3 ON t3.source_id = dt_projects_winners.id
+            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
             LEFT OUTER JOIN comments ON t3.comment_id = comments.id
             WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
             UNION
             SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
             FROM fr_jobs
             LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".assignment::$_SITES['freelance']." )AS t4 ON t4.source_id = fr_assignments.id
+            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
             LEFT OUTER JOIN comments ON t4.comment_id = comments.id
             WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
           ) AS t2

@@ -568,3 +568,27 @@ div.instance-details
 {
   font-size: 11px;
 }
+.feedback-summary
+{
+  padding: 15px 0;
+}
+.feedback-ratings
+{
+  padding: 0 10px;
+}
+.activity-summary
+{
+  font-weight: bold;
+  color: #3A3130;
+  background: #E5E8FF;
+  padding: 3px 30px 3px 10px;
+  margin-bottom: 2px;
+}
+.left-profile
+{
+  margin-right: 20px;
+}
+.feedback-summary .header-lg
+{
+  margin-bottom: 10px;
+}

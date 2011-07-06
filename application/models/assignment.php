@@ -360,7 +360,7 @@ class Assignment extends BaseModel
       $user_id = $this->provider()->id;
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>self::$_SITES['freelance'] ) );
+      $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>config_item('sites')->freelance ) );
     }
   }
 
@@ -700,14 +700,19 @@ class Assignment extends BaseModel
 
 	public function validate()
 	{
-		$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		$this->form_validation->set_rules('job_id', 'Job', 'required|is_natural_no_zero');
-		$this->form_validation->set_rules('provider_id', 'Provider', 'required|is_natural_no_zero');
-		$this->form_validation->set_rules('provider_title', 'Provider Title', 'required|max_length[100]');
-		$this->form_validation->set_rules('start_date', 'Start Date', 'required|valid_datetime');
-		$this->form_validation->set_rules('end_date', 'End Date', 'valid_datetime');
-		$this->form_validation->set_rules('reason_id', 'Reason', 'is_natural_no_zero');
-		return ( $this->form_validation->run() );
+		//$this->load->library('form_validation');
+		//$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		//$this->form_validation->set_rules('job_id', 'Job', 'required|is_natural_no_zero');
+		//$this->form_validation->set_rules('provider_id', 'Provider', 'required|is_natural_no_zero');
+		//$this->form_validation->set_rules('provider_title', 'Provider Title', 'max_length[100]');
+		//$this->form_validation->set_rules('start_date', 'Start Date', 'valid_datetime');
+		//$this->form_validation->set_rules('end_date', 'End Date', 'valid_datetime');
+		//$this->form_validation->set_rules('reason_id', 'Reason', 'is_natural_no_zero');
+		//$this->form_validation->set_rules('comments_for_provider', 'Comments for Provider', 'max_length[15]');
+		//$this->form_validation->set_rules('comments_for_client', 'Comments for Client', 'required|valid_datetime');
+		//$this->form_validation->set_rules('site_comments_client', 'Date', 'required|valid_datetime');
+		//$this->form_validation->set_rules('site_comments_provider', 'Date', 'required|valid_datetime');
+		//return ( $this->form_validation->run() );
+    return true;
 	}
 }

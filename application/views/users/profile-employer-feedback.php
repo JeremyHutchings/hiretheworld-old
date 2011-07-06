@@ -1,39 +1,70 @@
 <? // TOP SECTION ?>
 <? $this->load->view("users/profile-employer-info-view"); ?>
-<div id="profileTop" class="span-24 append-bottom portalBlock">
-<? // ACTIVITY SUMMARY ?>
-  <div class="span-24 last portalContent">
-    <div class="span-12">
-      <div class="span-8 last header-lg">Member Since</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= dateShort($user->registration_date) ?></strong></div>    
-      <div class="span-8 last header-lg">Last Worked</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= dateShort($user->last_active) ?></strong></div>    
-      <div class="span-8 last header-lg">Contest Held</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $dt_user->numberOfTourneysStarted() ?></strong></div>    
-      <div class="span-8 last header-lg">Spent</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= money($dt_user->totalSpent()) ?></strong></div>    
+<div class="span-7 left-profile">
+  <div class="info span-6 last">
+  Your relationship with <?= $user->user_name ?>
+  </div>
+
+  <div class="span-7 portalBlock feedback-summary">
+    <div class="span-6 append-bottom feedback-ratings">
+      <div class="span-6 last header-lg">Feedback</div>
+      <div class="span-3">Skills</div>
+      <div class="span-2"><?= starRating(0) ?></div>
+      <div class="span-3">Availability</div>
+      <div class="span-2"><?= starRating(0) ?></div>
+      <div class="span-3">Communication</div>
+      <div class="span-2"><?= starRating(0) ?></div>
+      <div class="span-3">Cooperation</div>
+      <div class="span-2"><?= starRating(0) ?></div>
+      <div class="span-3">Deadlines</div>
+      <div class="span-2"><?= starRating(0) ?></div>
     </div>
-    <div class="span-12 last">
-      <div class="span-8 last header-lg">Current Contracts</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $user->numberOfJobs('open') ?></strong></div>    
-      <div class="span-8 last header-lg">Total Contracts</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $user->numberOfJobs() ?></strong></div>    
-      <div class="span-8 last header-lg">Total Contractors</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $fr_user->numberOfAssignments() ?></strong></div>    
-      <div class="span-8 last header-lg">Total Hours</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= 0 ?></strong></div>    
+    <div class="span-7">
+      <div class="span-6 last activity-summary">
+        <div class="span-3 title">Member Since</div>
+        <div class="span-3 last"><?= dateShort($user->registration_date) ?></div>
+      </div>
+      <div class="span-6 last activity-summary">
+        <div class="span-3 title">Last Worked</div>
+        <div class="span-3 last"><?= dateShort($user->last_active) ?></div>
+      </div>
+      <div class="span-6 last activity-summary">
+        <div class="span-3 title">Contest(s) Held</div>
+        <div class="span-3 last"><?= $dt_user->numberOfTourneysStarted() ?></div>
+      </div>
+      <div class="span-6 last activity-summary">
+        <div class="span-3 title">Spent</div>
+        <div class="span-3 last"><?= money($dt_user->totalSpent()) ?></div>
+      </div>
+      <div class="span-6 last activity-summary">
+        <div class="span-3 title">Current Contracts</div>
+        <div class="span-3 last"><?= $user->numberOfJobs('open') ?></div>
+      </div>
+      <div class="span-6 last activity-summary">
+        <div class="span-3 title">Total Contracts</div>
+        <div class="span-3 last"><?= $user->numberOfJobs() ?></div>
+      </div>
+      <div class="span-6 last activity-summary">
+        <div class="span-3 title">Total Contractors</div>
+        <div class="span-3 last"><?= $fr_user->numberOfAssignments() ?></div>
+      </div>
+      <div class="span-6 last activity-summary">
+        <div class="span-3 title">Total Hours</div>
+        <div class="span-3 last"><?= 0 ?></div>
+      </div>
     </div>
   </div>
 </div>
-<div class="span-24 portalBlock">
-  <div class="span-24 portalHeader">
+
+<div class="span-16 last portalBlock">
+  <div class="span-16 portalHeader">
     <h3>Activity</h3>
   </div>
-  <div class="span-21 portalContent" id="activity-list">
-  <div class="span-21">
-		<div class="span-21 append-bottom">
+  <div class="span-13 portalContent" id="activity-list">
+  <div class="span-13">
+		<div class="span-13 append-bottom">
 			<input type="hidden" id="current_filter" />
-			<div class="span-8 last left font-dark">
+			<div class="span-5 last left font-dark">
 				Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "oc"=>"Open Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "oj"=>"Open Jobs", "cj"=>"Closed Jobs")) ?>
 			</div>
 
@@ -79,12 +110,12 @@
         break;
     }
     ?>
-    <div class="<?=$class?>-activity activity-instance span-21 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
-      <div class="instance-info span-15">
+    <div class="<?=$class?>-activity activity-instance span-13 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
+      <div class="instance-info span-7">
         <div class="instance-title"><a href="<?=$url?>"><?= $activity->name ?></a></div>
         <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
-        <div class="instance-type span-5 last"><strong>Type: </strong><?= $activity->type ?></div>
-        <div class="instance-budget span-5 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
+        <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
+        <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
       </div>
       <div class="instance-details span-5">
       <? foreach ( $ratings as $rating ): ?>
