@@ -63,14 +63,27 @@ class Users extends CI_Controller {
       redirect('home');
       return;
     }
+    $data['user_name'] = '';
+    $data['email_address'] = '';
     $this->load->library('facebook');
     $this->load->library('tweet');
     
-    if( $this->input->get('fb_logout') )
+    if( $this->input->get('facebook_logout') )
       $this->facebook->logout();
+    if( $this->input->get('twitter_logout') )
+      $this->tweet->logout();
 
     $this->tweet->setCallback( site_url('users/register') );
 
+    if( $this->facebook->logged_in() )
+    {
+      $data['user_name'] = $this->facebook->user()->username;
+      $data['email_address'] = $this->facebook->user()->email;
+    }
+    elseif( $this->tweet->logged_in() )
+    {
+      $data['user_name'] = $this->tweet->user()->screen_name;
+    }
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
@@ -190,6 +203,8 @@ class Users extends CI_Controller {
         $this->user->saveToken( $this->tweet->oauth_token(),'twitter_oauth' );
         $this->user->saveToken( $this->tweet->oauth_secret(),'twitter_secret' );
       }
+      if( $this->facebook->logged_in() )
+        $this->user->saveToken( $this->facebook->access_token(),'facebook' );
 
       $this->load->helper('email');
       $data['user'] = $this->user;

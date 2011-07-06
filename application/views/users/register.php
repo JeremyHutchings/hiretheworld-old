@@ -3,20 +3,12 @@
   <div class="register-box prepend-top">
     <? if( !$this->facebook->logged_in() ): ?>
       <a href="<?= $this->facebook->login_url() ?>">FBConnect</a>
-      <?
-        $user_name = ''; 
-        $email_address = '';
-      ?>
     <? else: ?>
       <p>
         Connected to facebook as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
         <br />
         <a href="<?= site_url('users/register?facebook_logout=1') ?>">disconnect</a>
       </p>
-      <?
-        $user_name = $this->facebook->user()->username;
-        $email_address = $this->facebook->user()->email;
-      ?> 
     <? endif ?>
     <? if( !$this->tweet->logged_in() ): ?>
       <a href="<?= $this->tweet->login_url() ?>">Twitter Connect</a>
