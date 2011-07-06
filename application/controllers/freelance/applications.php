@@ -155,7 +155,7 @@ class Applications extends CI_Controller {
       $invited = ($this->job->applicationStatus($this->auth_user->id) == candidate::$_APP_STATUS['invited'] );
       if( $_FILES['attachment']['name'] != '' )
       {
-        $config['upload_path'] = './application/files/';
+        $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
         $config['encrypt_name'] = TRUE;
         $config['allowed_types'] = '*';
@@ -295,18 +295,8 @@ class Applications extends CI_Controller {
     }
   }
 
-  public function view($id, $provider_id = null)
+  public function view($job_id, $provider_id)
   {
-    $job_id = $id;
-    if (is_null($provider_id))
-    {
-      // job_id becomes the candidate/application id if provider_id is not set
-      $candidate_id = $id;
-      $this->candidate->read($candidate_id);
-      $job_id = $this->candidate->job()->id;
-      $provider_id = $this->candidate->provider_id;
-    }
-  
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
@@ -475,7 +465,7 @@ $this->db->update('fr_candidates',array('job_id'=>$job_id,'provider_id'=>$provid
       $errors = false;
       if( trim($_FILES['attachment']['name']) !='' )
       {
-        $config['upload_path'] = './application/files/';
+        $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
         $config['encrypt_name'] = TRUE;
         $config['allowed_types'] = '*';

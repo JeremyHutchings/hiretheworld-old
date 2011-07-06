@@ -247,7 +247,7 @@ class Users extends CI_Controller {
       if( trim($_FILES['image']['name']) != '' )
       {
         $this->load->library('upload');
-        $config['upload_path'] = './application/files/';
+        $config['upload_path'] = './application/tmp/';
         $config['allowed_types'] = 'gif|jpg|png';
         $config['encrypt_name'] = TRUE;
 
@@ -972,7 +972,7 @@ class Users extends CI_Controller {
 
       if( $_FILES['image']['name'] != '' )
       {
-        $config['upload_path'] = './application/files/';
+        $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
         $config['encrypt_name'] = TRUE;
         $config['allowed_types'] = '*';
