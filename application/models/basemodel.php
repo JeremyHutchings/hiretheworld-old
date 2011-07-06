@@ -221,6 +221,23 @@ class BaseModel extends CI_Model
   {
     return $this->values(true);
   }
+  
+  /**
+   * returns a model object for a given property of the current model
+   * positionned on that property value
+   *
+   * @param {string} $modelClass : a name of the resulting model class
+   * @param {string} $propertyName : a name of this object's property containing id for the resulting model
+   *
+   * @return {object}
+   */
+  protected function getRelatedModel($modelClass, $propertyName)
+  {
+    $CI= & get_instance();
+    $CI->load->model($modelClass,$modelClass,true);
+    $CI->$modelClass->read( $this->$propertyName );
+    return $CI->$modelClass;
+  }
 
   /**
    * fills in custom variables
