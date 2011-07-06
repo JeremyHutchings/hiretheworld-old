@@ -40,5 +40,17 @@ class Budget_types extends BaseModel
     return $this->db->get_where($this->_table, array('id' => $budget_type_id))->row_array();
   }
 
+	public function validate()
+	{
+	
+		// add in validation rules
+	
+		/*$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		...
+		return ( $this->form_validation->run() );*/
+		
+		return true; // delete when validation rules exists
+	}
 }
 ?>

@@ -149,32 +149,52 @@ class Address extends BaseModel
    */
   public function save()
   {
-    if( $this->exists() )
-    {
-      return $this->update();
-    }
-    else
-    {
-      $active_address = $this->db->where( array('user_id'=>$this->user_id,'date < '=>date('Y-m-d H:i:s')) )->order_by('date','desc')->limit(1)->get('addresses');
-      if( $active_address->num_rows() == 1 )
-      {
-        $active_address = $active_address->row();
-        if( $this->country_id != $active_address->country_id or $this->state != $active_address->state )
-        {
-          $this->create();
-        }
-        else
-        {
-          $this->id = $active_address->id;
-          $this->update();
-        }
-      }
-      else
-      {
-        $this->create();
-      }
-    }
+		if ( $this->validate() )
+		{
+			if( $this->exists() )
+			{
+				return $this->update();
+			}
+			else
+			{
+				$active_address = $this->db->where( array('user_id'=>$this->user_id,'date < '=>date('Y-m-d H:i:s')) )->order_by('date','desc')->limit(1)->get('addresses');
+				if( $active_address->num_rows() == 1 )
+				{
+					$active_address = $active_address->row();
+					if( $this->country_id != $active_address->country_id or $this->state != $active_address->state )
+					{
+						$this->create();
+					}
+					else
+					{
+						$this->id = $active_address->id;
+						$this->update();
+					}
+				}
+				else
+				{
+					$this->create();
+				}
+			}
+		}
+		else
+			$this->session->set_usermsg(4, strip_tags(validation_errors()));
   }
+	
+	function validate()
+	{
+		$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		$this->form_validation->set_rules('user_id', 'User', 'required|is_natural_no_zero');
+		$this->form_validation->set_rules('street', 'Street', 'max_length[500]');
+		$this->form_validation->set_rules('city', 'City', 'max_length[200]');
+		$this->form_validation->set_rules('state', 'State', 'max_length[50]');
+		$this->form_validation->set_rules('zip_code', 'Zip Code', 'max_length[10]');
+		$this->form_validation->set_rules('country_id', 'Country', 'required|is_natural_no_zero');
+		$this->form_validation->set_rules('date', 'date', 'required');
+		$this->form_validation->set_rules('phone_number', 'Phone Number', 'required');
+		$this->form_validation->set_rules('date', 'date', 'required');
+		return ( $this->form_validation->run() );
+	}
 
 }
-?>

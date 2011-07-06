@@ -1670,40 +1670,43 @@ class HTW_User extends BaseModel
 
     switch ( get_class($object) )
     {
-    case 'Job':
-      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
-      break;
-    case 'PaymentMethod':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-      break;
-    case 'Project':
-      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
-      break;
-    case 'Entry':
-      return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
-      break;
-    case 'Comment':
-      return ( $this->id == $object->user_id ) or ( $this->isModerator() );
-      break;
-    case 'Payment':
-      $ci = &get_instance();
-      $ci->load->model('payment','payment',true);
-      if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
-        return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
-      elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
-        return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
-      else
-        return false;
-      break;
-    case 'Candidate':
-      return ( $object->provider_id == $this->id );
-      break;
-    case 'VT_Contest':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-      break;
-    default:
-      return false;
-      break;
+			case 'Job':
+				return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+				break;
+			case 'PaymentMethod':
+				return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+				break;
+			case 'Project':
+				return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+				break;
+			case 'Entry':
+				return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
+				break;
+			case 'Comment':
+				return ( $this->id == $object->user_id ) or ( $this->isModerator() );
+				break;
+			case 'Payment':
+				$ci = &get_instance();
+				$ci->load->model('payment','payment',true);
+				if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
+					return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+				elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
+					return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+				else
+					return false;
+				break;
+			case 'Candidate':
+				return ( $object->provider_id == $this->id );
+				break;
+			case 'VT_Contest':
+				return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+				break;
+			case 'Address':
+				return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+				break;
+			default:
+				return false;
+				break;
     }
   }
 
@@ -1947,5 +1950,17 @@ class HTW_User extends BaseModel
     return $this->badge;
   }
   
+	public function validate()
+	{
+	
+		// add in validation rules
+	
+		/*$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		...
+		return ( $this->form_validation->run() );*/
+		
+		return true; // delete when validation rules exists
+	}
 }
 ?>

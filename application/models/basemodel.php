@@ -80,14 +80,19 @@ class BaseModel extends CI_Model
    */
   public function save()
   {
-    if ( $this->exists() )
-    {
-      return $this->update();
-    }
-    else
-    {
-      return $this->create();
-    }
+		if ( $this->validate() )
+		{
+			if ( $this->exists() )
+			{
+				return $this->update();
+			}
+			else
+			{
+				return $this->create();
+			}
+		}
+		else
+			$this->session->set_usermsg(4, strip_tags(validation_errors()));
   }
 
   /**
@@ -217,28 +222,28 @@ class BaseModel extends CI_Model
    */
   public function populate($input)
   {
-    $fields = $this->fields();
-    if( is_object($input) )
-    {
-      foreach($fields as $field)
-      {
-        $value = trim( $input->get_post($field,true) );
-        if( $value !== false and $value != '' )
-        {
-          $this->$field = $value;
-        }
-      }
-    }
-    elseif( is_array($input) )
-    {
-      foreach($fields as $field)
-      {
-        if( isset($input[$field]) and trim($input[$field]) != '' )
-        {
-          $this->$field = $input[$field];
-        }
-      }
-    }
+		$fields = $this->fields();
+		if( is_object($input) )
+		{
+			foreach($fields as $field)
+			{
+				$value = trim( $input->get_post($field,true) );
+				if( $value !== false and $value != '' )
+				{
+					$this->$field = $value;
+				}
+			}
+		}
+		elseif( is_array($input) )
+		{
+			foreach($fields as $field)
+			{
+				if( isset($input[$field]) and trim($input[$field]) != '' )
+				{
+					$this->$field = $input[$field];
+				}
+			}
+		}
   }
 
   /**
@@ -409,5 +414,9 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
+	function validate()
+	{
+		return true;
+	}
+	
 }
-?>

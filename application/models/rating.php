@@ -349,5 +349,18 @@ class Rating extends BaseModel
       $this->db->insert( 'site_ratings',array( 'source_id'=>$source->id,'rating_id'=>$key,'value'=>$value,'user_id'=>$ci->auth_user->id,'date'=>date('Y-m-d H:i:s'),'site'=>$site ) );
     }
   }
+	
+	public function validate()
+	{
+	
+		// add in validation rules
+	
+		/*$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		...
+		return ( $this->form_validation->run() );*/
+		
+		return true; // delete when validation rules exists
+	}
 }
 ?>

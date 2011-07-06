@@ -1,6 +1,8 @@
 <div id="header-yellow">
   <div class="container">
-    <h1>Fill Out Your Personal Information</h1>
+    <h1>
+			Fill Out Your Personal Information
+		</h1>
   </div>
 </div>
 <div id="content" class="container">
@@ -11,30 +13,34 @@
     </div>
     <div class="portalBlock span-24 prepend-top">
       <div class="portalHeader span-24">
-        <h3>Personal Information</h3>
+        <h3>
+					Personal Information
+				</h3>
       </div>
       <div class="portalContent container span-24">
-        <? if ($this->auth_user->hasRole('Client')): ?>
-        <div class="span-24 prepend-1 append-1">
+			
+        <? if ( $this->auth_user->hasRole('Client') ): ?>
+					<div class="span-24 prepend-1 append-1">
+						<div class="span-8 align-right header-lg">
+							<?= form_label('Company Name:','company_name') ?>
+						</div>
+						<div class="span-16 last">
+							<?= form_input('company_name',$this->auth_user->company_name,'class="required help span-4"'); ?>
+						</div>
+						<div class="tooltip">
+							If you do not have a company please use your name
+						</div>
+					</div>
+        <? endif; ?>
+				
+        <div class="span-24 prepend-1 append-1 <?= $this->auth_user->hasRole('Client') ? 'prepend-top' : ''; ?>">
           <div class="span-8 align-right header-lg">
-            <?= form_label('Company Name:','company_name') ?>
-          </div>
+						Email:
+					</div>
           <div class="span-16 last">
-            <?= form_input('company_name',$this->auth_user->company_name,'class="required help span-4"') ?>
-          </div>
-          <div class="tooltip">
-            If you do not have a company please use your name
-          </div>
-        </div>
-        <? $extraClass = 'prepend-top'; ?>
-        <? else: ?>
-        <? $extraClass = ''; ?>
-        <? endif ?>
-        
-        <div class="span-24 prepend-1 append-1 <?= $extraClass ?>">
-          <div class="span-8 align-right header-lg">Email:</div>
-          <div class="span-16 last">
-            <strong class="header-lg"><?= $this->auth_user->email_address ?></strong>
+            <strong class="header-lg">
+							<?= $this->auth_user->email_address ?>
+						</strong>
           </div>
         </div>
 
