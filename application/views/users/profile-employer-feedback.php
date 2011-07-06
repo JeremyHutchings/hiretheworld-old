@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 <? // TOP SECTION ?>
 <? $this->load->view("users/profile-employer-info-view"); ?>
 <div id="profileTop" class="span-24 append-bottom portalBlock">
@@ -204,5 +203,4 @@
     </div>
   <? endforeach ?>
   </div>
->>>>>>> 5aaa49939bc4a0bde6ace04d0f4232affe427748
 </div>
