@@ -180,6 +180,7 @@ class Address extends BaseModel
 	
 	function validate()
 	{
+		var_dump($this);
 		$this->load->library('form_validation');
 		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
 		$this->form_validation->set_rules('user_id', 'User', 'required|is_natural_no_zero');
