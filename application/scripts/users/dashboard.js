@@ -1,5 +1,7 @@
 $(function()
 {
+  console.log('hi');
+
   var user_id = $('input[name="user_id"][type="hidden"]').val();
   $('form#email-form').validate(
   {
@@ -52,4 +54,4 @@ $(function()
   });
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
-})
+});

@@ -25,9 +25,10 @@
     <div class="span-8 container">
       <div class="span-3 last">
         <img class="center" src="<?= $contractor->avatar() ?>" alt="<?= $contractor->displayName() ?>" />
-        <? if ($contractor->htwApproved()): ?>
-          <img src="<?= $contractor->htwApprovedBadge()->url(); ?>" class="approval_badge" id="assignment"/>
-          <span class="approval_badge_tooltip" id="assignment"><?= $contractor->htwApprovedBadge()->description ?></span>
+        <? $badge = $contractor->htwApproved() ?>
+        <? if ($badge): ?>
+          <img src="<?= $badge->url(); ?>" class="approval_badge" id="assignment"/>
+          <span class="approval_badge_tooltip" id="assignment"><?= $badge->description ?></span>
         <? endif ?>
       </div>
       <div class="span-5 last">
