@@ -135,7 +135,7 @@ class Users extends CI_Controller {
 			$this->load->library('MCAPI');
 			$listID = htw_user::$_MAILING_LIST_ID['htw'];
 			$emailAddr = $this->input->post('email_address');
-			$mergevars = array ('SOURCELOC'=>'HTW');
+			$mergevars = array ('SOURCELOC'=>'HTW', 'HTWUSER'=>'1');
 			$this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
 		}
     // disallow user_type_id = 3 during registration

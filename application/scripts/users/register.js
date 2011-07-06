@@ -10,7 +10,8 @@ $(function()
       },
       email_address:
       {
-        remote: $('#base_url').val()+'validate/unique/email_address' 
+        remote: $('#base_url').val()+'validate/unique/email_address', 
+        remote: $('#base_url').val()+'validate/emailSubscribed'
       },
       confirm_password:
       {

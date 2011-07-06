@@ -88,7 +88,7 @@ class HTW_User extends BaseModel
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3,'idea_contests'=>4);
 	/** @var static array*/
-	static $_MAILING_LIST_ID = array('htw' => 'dc8aeb7127');
+	static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
   // All the select filters applicable to this model
   /** @var array */

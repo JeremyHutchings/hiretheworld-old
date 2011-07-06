@@ -33,7 +33,8 @@ class Notification extends BaseModel
     'c' => 'Freelance Contracts',
     'd' => 'Design Contests',
     't' => 'Tips and Tricks',
-    'v' => 'Video Contests'
+    'v' => 'Video Contests',
+    'n' => 'Newsletters'
   );
   /** @var static array */
   static $_PROVIDER_NOTIFICATIONS = array(
@@ -391,7 +392,13 @@ class Notification extends BaseModel
       'email' => 'emails/contest-complete-early',
       'email_forced' => true,
       'user'  => 'p'
-    )
+    ),
+    '54' => array(
+      'label' => 'Employer Newsletter',
+      'code'  => 'n',
+      'email' => 'emails/newsletter',
+      'user'  => 'c'
+    ),
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3, 'idea_contests'=>4,'video_contests'=>5);
