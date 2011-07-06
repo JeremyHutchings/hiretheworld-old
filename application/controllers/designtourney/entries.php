@@ -132,7 +132,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4,'There was a problem with the file you tried to upload. Please make sure that your file is a GIF, JPG, or PNG image file, is less than 4MB in file size, and does not exceed 1280x1280 pixels.');
+        $this->session->set_usermsg(4,$this->upload->display_errors());
         redirect('designtourney/entries/add/'.$this->input->post('project_id'));
       }
       redirect();
