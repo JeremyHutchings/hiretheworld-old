@@ -393,15 +393,25 @@ class Assignment extends BaseModel
    * @param array $ratings
    * @param string $user_type 'client' or 'provider'
    */
-  public function rateSite($ratings,$user_type)
+  public function rateSite($ratings, $user_type)
   {
     if( $user_type == 'client' )
       $user_id = $this->job()->owner()->id;
     else
       $user_id = $this->provider()->id;
+      
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>self::$_SITES['freelance'] ) );
+      $this->db->insert( 'site_ratings',
+        array(
+          'source_id' => $this->id,
+          'rating_id' => $key,
+          'user_id'   => $user_id,
+          'value'     => $value,
+          'date'      => date('Y-m-d H:i:s'),
+          'site'      => config_item('sites')->freelance
+        )
+      );
     }
   }
 
