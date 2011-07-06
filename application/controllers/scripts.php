@@ -468,7 +468,6 @@ class Scripts extends CI_Controller {
         $this->db->update('users_types',array('type'=>2),array('user_id'=>$user->id));
         $this->db->insert('users_types',array('user_id'=>$user->id,'type'=>$user->user_type_id)); 
       }
-
     }
   }
   
@@ -492,6 +491,19 @@ class Scripts extends CI_Controller {
         $this->db->update('users', array('rating_weight_client'=>$wr, 'rating_client' => $user->positive));
       else
         $this->db->update('users', array('rating_weight_provider'=>$wr, 'rating_provider' => $user->positive));
+    }
+  }
+
+  function fixUserSearchAcceptance()
+  {
+    set_time_limit(300);
+    $this->load->model('htw_user','user',true);
+    
+    $list = $this->user->all();
+    foreach( $list as $user )
+    {
+      $this->user->read($user->id);
+      $this->user->searchAcceptance();
     }
   }
 }
