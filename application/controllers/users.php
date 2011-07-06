@@ -68,6 +68,13 @@ class Users extends CI_Controller {
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
 
+    if( $this->input->get('campaign') )
+    {
+      $this->load->model('campaign','campaign',true);
+      $this->campaign->readByCode( $this->input->get('campaign') );
+      $this->session->set_userdata('campaign_id',$this->campaign->id);
+    }
+
     //$this->history->push('home');
 
     if ($this->input->get('register_action') == 'start-a-contest')
