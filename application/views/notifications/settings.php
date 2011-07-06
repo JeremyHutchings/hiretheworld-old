@@ -50,3 +50,14 @@
 	
 	<?= form_hidden('email_addr', $this->auth_user->email_address) ?>
 </form>
+
+<!-- facebook and twitter connect -->
+<div class="span-24">
+  <? if( $this->auth_user->isConnected('facebook') ): ?>
+    connected to facebook.
+  <? endif ?>
+  <? if( $this->auth_user->isConnected('twitter') ): ?>
+    connected to twitter
+  <? endif ?>
+</div>
+

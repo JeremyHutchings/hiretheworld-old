@@ -1956,6 +1956,41 @@ class HTW_User extends BaseModel
     $this->badge->read($badge_id);
     return $this->badge;
   }
+
+  /** Returns the connection tokens for the user ( facebook or twitter tokens ).
+    * @param string $type
+    * @return $tokens string 
+    */
+
+  function tokens($type)
+  {
+    $index = '_tokens_'.$this->id.'_'.$type;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $type == 'twitter' )
+      {
+        $type = self::$_TOKEN_TYPES['twitter_oauth'].','.self::$_TOKEN_TYPES['twitter_secret'];
+      }
+      else
+        $type = self::$_TOKEN_TYPES[$type];
+      $this->db->where_in('type',$type) ;
+      $this->_custom_vars[$index] = $this->db->select('*')
+        ->where( 'user_id',$this->id )
+        ->get('users_tokens')
+        ->result();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /** Returns true if the user has a token for facebook or twitter.
+    * @param string $type
+    * @return boolean
+    */
+
+  function isConnected($type)
+  {
+    return count( $this->tokens($type) ) > 0;
+  }
   
 }
 ?>
