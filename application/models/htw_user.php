@@ -931,10 +931,9 @@ class HTW_User extends BaseModel
       $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition,'',false);
-      $this->db->where('search_accept',1); // filter out freelancers who don't meet the search acceptance criteria
+      $this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
       $this->$index =
-        $this->db->select('users.*,fr_users.*')
-        ->join('fr_users','fr_users.user_id=users.id')
+        $this->db->select('users.*')
         ->join('users_subcategories','users_subcategories.user_id=users.id','left')
         ->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
         ->join('categories','categories.id=subcategories.category_id','left')
@@ -962,11 +961,10 @@ class HTW_User extends BaseModel
       $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition,'',false);
-      $this->db->where('search_accept',1); // filter out freelancers who don't meet the search acceptance criteria
+      $this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
       $this->$index =
         $this->db->select('count(distinct users.id) as num')
-        ->from('users', 'fr_users')
-        ->join('fr_users','fr_users.user_id=users.id')
+        ->from('users')
         ->join('users_subcategories','users_subcategories.user_id=users.id','left')
         ->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
         ->join('categories','categories.id=subcategories.category_id','left')
