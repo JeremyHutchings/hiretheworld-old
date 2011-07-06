@@ -1,17 +1,6 @@
 var unreadMessages = 0;
 var checkTimeout = 20000;
 
-  $('.approval_badge').hover(
-    function()
-    {
-      $(this).siblings('.approval_badge_tooltip').css('display','inline');
-    },
-    function()
-    {
-      $(this).siblings('.approval_badge_tooltip').css('display','none');
-    }
-  );
-
 function checkMsg() {
   $.get('/users/newMessages', function(data) {
       data = parseInt(data);
@@ -220,7 +209,7 @@ $(function() {
     function() {
       if (hoverTimeoutObj)
       {
-        clearTimeout(hoverTimeoutObj);        
+        clearTimeout(hoverTimeoutObj);
       }
       var liContext = $(this);
       hoverTimeoutObj = setTimeout(function() {
@@ -238,13 +227,13 @@ $(function() {
         var tabOffset = tabObj.offset();
 
         ulFirst.css('visibility', 'visible');
-        ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset } );        
+        ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset } );
       }, 50);
     },
     function() {
       if (hoverTimeoutObj)
       {
-        clearTimeout(hoverTimeoutObj);        
+        clearTimeout(hoverTimeoutObj);
       }
       $(this).removeClass("hover");
       $(this).find("a:first").removeClass("hover");
@@ -309,7 +298,7 @@ $(function() {
 
     window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
   });
-  
+
   // toggle image in profile
   $("div.toggleBtn").hover(function() {
     $(this).addClass("hover");
@@ -329,3 +318,14 @@ function confirmDelete()
 {
   return confirm('Are you sure you want to delete this?');
 }
+
+$('.approval_badge').hover(
+  function()
+  {
+    $(this).siblings('.approval_badge_tooltip').css('display','inline');
+  },
+  function()
+  {
+    $(this).siblings('.approval_badge_tooltip').css('display','none');
+  }
+);

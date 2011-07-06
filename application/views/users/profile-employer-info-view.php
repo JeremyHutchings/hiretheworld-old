@@ -2,31 +2,32 @@
 <div id="profileTop" class="span-24 append-bottom">
   <? if( $edit ): ?>
   <div class="infoEdit append-bottom align-right">
-    <a href="<?= HTW.'users/contactInformation' ?>" class="action" id="edit-categories">
-      <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit your personal information
+    <a href="<?= site_url('users/contactInformation') ?>" class="action" id="edit-categories">
+      <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;edit your personal information
     </a>
-    <a href="<?= HTW.'users/changePassword' ?>" class="action">
-      <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;change your password
+    <a href="<?= site_url('users/changePassword') ?>" class="action">
+      <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;change your password
     </a>
   </div>
   <? endif; ?>
-  
+
   <div class="span-3">
     <div class="span-3 approval-profile-box" id="profile-edit">
       <? if( $edit ): ?>
-        <a href="<?= HTW.'users/changeAvatar' ?>" id="edit-avatar">
+        <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
       <? endif ?>
       <img src="<?= $user->avatar() ?>" alt="<?= $user->displayName() ?>" />
-      <? if ($user->htwApproved()): ?>
-        <img src="<?= $user->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
-        <span class="approval_badge_tooltip"><?= $user->htwApprovedBadge()->description ?></span>
+      <? $badge = $user->htwApproved(); ?>
+      <? if ($badge): ?>
+        <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+        <span class="approval_badge_tooltip"><?= $badge->description ?></span>
       <? endif ?>
       <? if( $edit ): ?>
         </a>
       <? endif ?>
     </div>
     <? if( $edit ): ?>
-      <a href="<?= HTW.'users/changeAvatar' ?>" id="edit-avatar">[change avatar]</a>
+      <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">[change avatar]</a>
     <? endif ?>
   </div>
   <div class="span-21">
@@ -44,7 +45,7 @@
       <? if(!isNull($user->address()->country()->name)): ?>
       <strong>Location:</strong>&nbsp;
       <?= $user->address()->country()->name ?>
-      <img src="<?= HTW.'application/images/flags/'.$user->address()->country()->flag() ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" />
+      <img src="<?= site_url('application/images/flags/'.$user->address()->country()->flag()) ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" />
       <? endif ?>
     </div>
   </div>

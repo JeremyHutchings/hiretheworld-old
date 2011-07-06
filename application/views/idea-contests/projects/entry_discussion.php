@@ -25,14 +25,15 @@
         <div class="span-23 last box comment <?= ($comment->user_id == $entry->project()->owner_id)? 'owner' : '' ?>">
           <div class="span-5 comment-profile-box" id="discussion">
             <div class="span-5">
-              <a href="<?= HTW.'profile/'.$comment->author()->user_name.'/' ?>" class="font-blue font-small"><?= $comment->author()->user_name?></a>
+              <a href="<?= site_url('profile/'.$comment->author()->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->user_name?></a>
               <p><? print time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
             </div>
             <div class="span-5">
-              <a href="<?= HTW.'profile/'.$comment->author()->user_name.'/' ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->user_name ?>" /></a>
-              <? if ($comment->author()->htwApproved()): ?>
-                <img src="<?= $comment->author()->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
-                <span class="approval_badge_tooltip"><?= $comment->author()->htwApprovedBadge()->description ?></span>
+              <a href="<?= site_url('profile/'.$comment->author()->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->user_name ?>" /></a>
+              <? $badge = $comment->author()->htwApproved(); ?>
+              <? if ($badge): ?>
+                <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+                <span class="approval_badge_tooltip"><?= $badge->description ?></span>
               <? endif ?>
             </div>
           </div>
@@ -41,7 +42,7 @@
           </div>
           <? if( $this->auth_user->owns($comment) ): ?>
             <div class="span-2 last">
-              <a href="<?= HTW.'idea-contests/comments/delete/'.$comment->id ?>" title="delete">delete</a>
+              <a href="<?= site_url('idea-contests/comments/delete/'.$comment->id) ?>" title="delete">delete</a>
             </div>
           <? endif ?>
         </div>
@@ -50,7 +51,7 @@
 
     <? if( $this->auth_user->loggedIn() ): ?>
       <div class="span-24 last">
-        <form id="formcomment-form" action="<?= HTW.'idea-contests/design/add/comment' ?>" method="post">
+        <form id="formcomment-form" action="<?= site_url('idea-contests/design/add/comment') ?>" method="post">
           <?= form_textarea('body') ?>
           <?= form_hidden('project_id',$project->id) ?>
           <?= form_hidden('user_id',$this->auth_user->id) ?>

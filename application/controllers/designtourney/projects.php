@@ -195,7 +195,7 @@ class Projects extends CI_Controller {
             $data['source_id'] = $this->project->id;
             $data['subject'] = 'Saved contest draft';
             $data['view'] = 'emails/contest-draft-lead';
-            $data['body'] = 'You have saved '.$this->project->name.' as a draft.';
+            $data['body'] = $this->project->name.' has been saved as a draft.';
             sendEmail($data);
           }
         }
@@ -1409,7 +1409,7 @@ class Projects extends CI_Controller {
 			foreach($all as $guy)
 			{
         $user = $this->user->load($guy);
-				$this->notification->contestEnded($this->project);
+				$this->notification->contestEndedEarly($this->project, $guy);
 			}
 		}
     redirect('designtourney/project/'.$this->project->name.'/entries/'.$project_id);

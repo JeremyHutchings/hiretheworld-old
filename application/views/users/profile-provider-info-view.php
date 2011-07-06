@@ -8,11 +8,11 @@
   
   <? if( $edit ): ?>
     <div class="span-24 infoEdit align-right  append-bottom">
-      <a href="<?= HTW.'users/contactInformation' ?>" class="action">
-        <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit your personal information
+      <a href="<?= site_url('users/contactInformation') ?>" class="action">
+        <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;edit your personal information
       </a>
-      <a href="<?= HTW.'users/changePassword' ?>" class="action">
-        <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;change your password
+      <a href="<?= site_url('users/changePassword') ?>" class="action">
+        <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;change your password
       </a>
     </div>
   <? endif ?>
@@ -20,19 +20,20 @@
   <div class="span-3">
     <div class="span-3 approval-profile-box" id="profile-edit">
       <? if( $edit ): ?>
-        <a href="<?= HTW.'users/changeAvatar' ?>" id="edit-avatar">
+        <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
       <? endif ?>
       <img src="<?= $user->avatar() ?>" alt="<?= $user->displayName() ?>" />
-      <? if ($user->htwApproved()): ?>
-        <img src="<?= $user->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
-        <span class="approval_badge_tooltip"><?= $user->htwApprovedBadge()->description ?></span>
+      <? $badge = $user->htwApproved(); ?>
+      <? if ($badge): ?>
+        <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+        <span class="approval_badge_tooltip"><?= $badge->description ?></span>
       <? endif ?>
       <? if( $edit ): ?>
         </a>
       <? endif ?>
     </div>
     <? if( $edit ): ?>
-      <a href="<?= HTW.'users/changeAvatar' ?>" id="edit-avatar">[change avatar]</a>
+      <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">[change avatar]</a>
     <? endif ?>
   </div>
   <div class="span-21">
@@ -41,7 +42,7 @@
       
       <div id="view_title" class="profile-provider-<?=$editable?>">
         <a href="#" class="profile-provider-editable-button" id="edit-title">
-          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
         </a>
         <span class="profileTitle" id="title_text"><?= $user->title ?></span>
         <?= form_textarea(array("name"=>"title","id"=>"title_edit_box","style"=>"resize: none","value"=>"Enter your new position title here...")); ?>
@@ -60,13 +61,13 @@
     <? if(!isNull($user->address()->country()->name)): ?>
       <div id="view_location" class="span-11 last right align-right profile-provider-<?=$editable?>">
         <div class="span-11" id="location_text"> <? // The things here are in reverse order so it would float to the right correctly ?>
-          <div class="right">&nbsp;<img id="flag" onerror="this.style.display = 'none'" src="<?= HTW.'application/images/flags/'.$user->address()->country()->flag() ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" /></div>
+          <div class="right">&nbsp;<img id="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->flag()) ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" /></div>
           <div class="right" id="location_country_name"><?= $user->address()->country()->name ?></div>
           <div class="right"><strong>Location:</strong>&nbsp;</div>
         </div>
       <? if( $edit ): ?>
       <a href="#" class="profile-provider-editable-button" id="edit-location">
-        <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+        <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
       </a>
       <?= form_dropdown('country_id',$countries,$this->auth_user->address()->country_id,'id="location_edit_box"') ?>
       <a href="#" class="profile-provider-button" id="save-location">Save</a>
@@ -78,7 +79,7 @@
     <? // if( $user->isInterestedIn('freelance') ): ?>
     <div id="view_objective" class="span-21 last profile-provider-<?=$editable?>">
       <a href="#" class="profile-provider-editable-button" id="edit-objective">
-        <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+        <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
       </a>
       <span class="header-sm" id="objective_text"><?= $user->description ?></span>
       <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new objective here...","maxlength"=>"200")); ?>
@@ -94,7 +95,7 @@
         </div> 
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-primary_role">
-          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
         </a>
         <a href="#" class="profile-provider-button left" id="cancel-primary_role">Cancel</a>
         <a href="#" class="profile-provider-button left" id="save-primary_role">Save</a>
@@ -108,7 +109,7 @@
        </div>
        <? if( $edit ): ?>
        <a href="#" class="profile-provider-editable-button" id="edit-availability">
-         <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
        </a>
        <?= form_input(array('name' => 'availability_hours', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')) ?>
        <a href="#" class="profile-provider-button left" id="cancel-availability">Cancel</a>
@@ -123,7 +124,7 @@
         </div>
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-hourly_rate">
-          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
         </a>
         <?= form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')) ?>
         <div id="hourly_rate_caption"> USD</div>
@@ -138,7 +139,7 @@
         </div>
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-english_proficiency">
-          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
+          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
         </a>
         <?= form_dropdown('english_proficiency',fr_user::$_ENGLISH_LEVEL['values'],$user->english_lvl,'id = "english_proficiency_edit_box"') ?>
         <a href="#" class="profile-provider-button left" id="cancel-english_proficiency">Cancel</a>

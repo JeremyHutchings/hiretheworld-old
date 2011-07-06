@@ -89,7 +89,7 @@ class HTW_User extends BaseModel
   static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3,'idea_contests'=>4);
 	/** @var static array*/
 	static $_MAILING_LIST_ID = array('htw' => 'dc8aeb7127');
-  
+
   // All the select filters applicable to this model
   /** @var array */
   static $_FILTERS = array(
@@ -821,7 +821,7 @@ class HTW_User extends BaseModel
       {
         $CI = &get_instance();
         $CI->load->model('rating','rating',true);
-        
+
         $this->$index = $CI->rating->rated($this->id, $object);
       }
       elseif( $type == 'site' )
@@ -909,7 +909,7 @@ class HTW_User extends BaseModel
     }
     return $this->$index;
   }
-
+  
   /**
    * Searches for contractors, filtered by $condition.
    *
@@ -933,15 +933,19 @@ class HTW_User extends BaseModel
         $this->db->where($condition,'',false);
       $this->db->where('search_accept',1); // filter out freelancers who don't meet the search acceptance criteria
       $this->$index =
-        $this->db->select('users.*,fr_users.*')
+        $this->db->select('users.*,fr_users.*,users_badges.badge_id')
         ->join('fr_users','fr_users.user_id=users.id')
         ->join('users_subcategories','users_subcategories.user_id=users.id','left')
         ->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
         ->join('categories','categories.id=subcategories.category_id','left')
         ->join('users_skills','users_skills.user_id=users.id','left')
         ->join('skills','skills.id=users_skills.skill_id','left')
+        ->join('users_badges','users_badges.user_id=users.id','left')
         ->join('users_types','users_types.user_id=users.id')
-        ->group_by('users.id')->get('users')->result();
+        ->where_in('users_badges.badge_id',array(null,1))
+        ->group_by('users.id')->order_by('users_badges.badge_id','desc')->get('users')->result();
+        // joining on users_badges only happens here because the information is needed for ordering the results
+        // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -1196,7 +1200,7 @@ class HTW_User extends BaseModel
     else
       $this->db->insert('users',array('id'=>$this->id,'role_id'=>$this->role_id,'hourly_rate'=>$this->hourly_rate,'availability'=>$this->availability,'title'=>$this->title,'description'=>$this->description));
   }
-  
+
   /**
    * returns an instance of the role model object for the user's role
    *
@@ -1216,7 +1220,7 @@ class HTW_User extends BaseModel
     }
     return $this->$index;
   }
-  
+
   /**
    * returns user's profile completeness index (0..1)
    *
@@ -1238,7 +1242,7 @@ class HTW_User extends BaseModel
     $hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows();
     $english = $this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows();
     $portfolioCnt = count($this->portfolio());
-    
+
     $rate = .2; // start at 20% once they have verified emails etc
     $rate += ($categoryCnt > 0)?0.05:0;
     $rate += ($skillsCnt > 2)?0.15:$skillsCnt*0.05;
@@ -1251,7 +1255,7 @@ class HTW_User extends BaseModel
     $rate += ($hourlyRate == 0)?0.05:0;
     $rate += ($english == 0)?0.05:0;
     $rate += ($portfolioCnt > 2)?0.15:$portfolioCnt*0.05;
-    
+
     return $rate;
   }
 
@@ -1296,33 +1300,33 @@ class HTW_User extends BaseModel
 
   /**
    * Returns 'true' if user has filled out the minimum profile items, for search, as defined in Feature #1073.
-   * 
+   *
    * @return boolean
    */
   public function minProfileCompleteness()
   {
     return( (count($this->skills()) > 0) and (count($this->education()) > 0) and (count($this->employments()) > 0) );
   }
-  
+
   /**
    * Returns 'true' if user has filled out all the preferences.
-   * 
+   *
    * @return boolean
    */
   public function preferencesCompleteness()
   {
-    return( ($this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0) 
-      and ($this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0) 
-      and ($this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0) 
-      and ($this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0) 
-      and ($this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0) 
+    return( ($this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0)
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0)
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0)
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0)
+      and ($this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0)
       and ($this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0) );
   }
 
   /**
    * Updates the user's search acceptance flag in the 'users' table:
    * 1 means can be searched; 0 means cannot be sesarched
-   * 
+   *
    * search_accept is for the purpose of filtering out, in search, freelancers who don't meet
    * the search acceptance criteria as defined in Feature #1073
    */
@@ -1884,7 +1888,7 @@ class HTW_User extends BaseModel
     $this->save();
     $this->addType($type);
   }
-  
+
   public function addType($type)
   {
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
@@ -1904,52 +1908,43 @@ class HTW_User extends BaseModel
   {
     $this->db->update('users',array('last_project'=>$projectId, 'last_project_site' => $projectSite),array('id'=>$this->id));
   }
-	
-	/** update the users table with the newsletters value where the user id matches
-		*	for now we only have one newsletter
-		*
-		*/
-	
+
+	/**
+   * update the users table with the newsletters value where the user id matches
+	 *	for now we only have one newsletter
+	 *
+	 */
 	function saveNewsletters() {
 		 $this->db->update('users',array('newsletters'=>$this->newsletters), array('id'=>$this->id));
 	}
-  
-  /** Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
-    * @return integer
-    */
+
+  /**
+   * Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
+   * @return integer
+   */
   function htwApproved()
   {
-    return $this->hasBadge(1); // id #1 is the approval badge
-  }
-  
-  /** Returns the HTW approval badge. The user may not necessarily have this badge.
-    * @return badge object
-    */
-  function htwApprovedBadge()
-  {
-    return $this->badge(1); // id #1 is the approval badge
+    return $this->getBadge(1); // id #1 is the approval badge
   }
 
-  /** Returns '1' if this user has the badge indicated by $badge_id. Returns '0' otherwise.
-    * @param integer $badge_id
-    * @return integer
-    */
-  function hasBadge($badge_id)
+  /**
+   * Returns the badge object if the user has it. Returns null if user does not have badge.
+   * @param integer $badge_id
+   * @return badge object
+   */
+  function getBadge($badge_id)
   {
-    return count( $this->db->select('users_badges.*')->from('users_badges')->where('user_id = '.$this->id.' AND badge_id = '.$badge_id)->get()->row() );
+    if (count( $this->db->select('users_badges.badge_id')->from('users_badges')->where(array('user_id'=>$this->id, 'badge_id'=>$badge_id))->limit(1)->get()->row() ))
+    {
+      $this->load->model('badge','badge',true);
+      $this->badge->read($badge_id);
+      return $this->badge;
+    }
+    else
+    {
+      return null;
+    }
   }
-  
-  /** Returns the badge object that has $badge_id. This user may not necessarily have this badge.
-    * @param integer $badge_id
-    * @return badge object
-    */
-  function badge($badge_id)
-  {
-    $this->load->model('badge','badge',true);
-    $this->badge->read($badge_id);
-    return $this->badge;
-  }
-  
 	public function validate()
 	{
 	

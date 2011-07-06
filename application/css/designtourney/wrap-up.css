@@ -1,6 +1,6 @@
 #wrap-up-page textarea
 {
-  height: 100px; 
+  height: 100px;
 }
 
 #wrap-up-page .deadline p {
@@ -8,7 +8,7 @@
 	font-weight: bold;
 }
 
-#wrap-up-page .prize-status { 
+#wrap-up-page .prize-status {
 	width: 158px;
 	float: left;
 }

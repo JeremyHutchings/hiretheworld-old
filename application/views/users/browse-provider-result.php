@@ -6,16 +6,17 @@
   <div class="span-3 last container">
     <div class="span-3 last">
       <img src="<?= $contractor->avatar() ?>" />&nbsp;
-        <? if ($contractor->htwApproved()): ?>
-          <img src="<?= $contractor->htwApprovedBadge()->url(); ?>" class="approval_badge"/>
-          <span class="approval_badge_tooltip"><?= $contractor->htwApprovedBadge()->description ?></span>
+        <? $badge = $contractor->htwApproved(); ?>
+        <? if ($badge): ?>
+          <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+          <span class="approval_badge_tooltip"><?= $badge->description ?></span>
         <? endif ?>
     </div>
   </div>
   <div class="span-14 last container">
     <div class="span-14 last"> 
       <div class="span-11 header-lg">
-        <a href="<?= HTW.'freelancer-profile/'.$contractor->user_name ?>" title="view complete profile"><b><?= $contractor->displayName(false) ?></b></a>,
+        <a href="<?= site_url('freelancer-profile/'.$contractor->user_name) ?>" title="view complete profile"><b><?= $contractor->displayName(false) ?></b></a>,
         <b class="header-sm"><?= $contractor->title ?></b>
       </div>
       <div class="span-3 last align-right">            
@@ -32,7 +33,7 @@
       <div class="span-4 last medium right">Location:&nbsp;<?= $contractor->address()->country()->name ?></div>
     </div>
     <div class="span-1 last">
-      <img src="<?= HTW.'application/images/flags/'.$contractor->address()->country()->flag() ?>"  title="<?= $contractor->address()->country()->name ?>" />
+      <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->flag()) ?>"  title="<?= $contractor->address()->country()->name ?>" />
     </div>
     <div class="span-14">
       <strong>Primary Role:&nbsp;</strong><?= $contractor->role()->name ?>
