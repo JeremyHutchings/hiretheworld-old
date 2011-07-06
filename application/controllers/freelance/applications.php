@@ -295,8 +295,18 @@ class Applications extends CI_Controller {
     }
   }
 
-  public function view($job_id, $provider_id)
+  public function view($id, $provider_id = null)
   {
+    $job_id = $id;
+    if (is_null($provider_id))
+    {
+      // job_id becomes the candidate/application id if provider_id is not set
+      $candidate_id = $id;
+      $this->candidate->read($candidate_id);
+      $job_id = $this->candidate->job()->id;
+      $provider_id = $this->candidate->provider_id;
+    }
+  
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
