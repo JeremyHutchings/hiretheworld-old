@@ -18,6 +18,11 @@ class HTW_Session extends CI_Session
   //   conditions
   // - changes are marked with the string old_session_id_changes
   // - field addition of 'old_session_id' is NOT explicitly marked
+  //
+  // session table changes:
+  // ALTER TABLE `sessions` ADD COLUMN `old_session_id` VARCHAR(40)  DEFAULT NULL COMMENT 'old session id' AFTER `user_data`,
+  //  ADD INDEX `old_session_id`(`old_session_id`);
+  // DELETE FROM `sessions`;
   // --------------------------------------------------------------------
 
   /**
