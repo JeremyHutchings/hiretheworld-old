@@ -84,9 +84,9 @@
           {
             $score = 0;
           }?>
-          <div class="rating"><?= starRating($score) ?><a href="#" class="feedback help"><img src="<?= HTW.'application/images/icon/icon-questionmark.png' ?>" class="questionmark"/></a></div>
-          <div class="tooltip"><?=( $score != 0) ? 'Employer has scored '.round($score, 2).'/5 on this assignment': 'This assignment is awaiting feedback' ?></div>
-          <div class="feedback append-bottom"><?=($rating->body) ? $rating->body: 'No comment has been given' ?></div>
+          <div class="rating"><?= starRating($score) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.HTW.'application/images/icon/icon-questionmark.png'.'" class="questionmark"/></a></div>
+          <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : 'No Rating Yet'?></div>
+          <div class="feedback append-bottom"><? if($score>0) echo ($rating->body) ? $rating->body: 'No comment has been given' ?></div>
         <? endif ?>
       <? endforeach ?>
       </div>

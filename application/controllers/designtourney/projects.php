@@ -1409,7 +1409,7 @@ class Projects extends CI_Controller {
 			foreach($all as $guy)
 			{
         $user = $this->user->load($guy);
-				$this->notification->contestEnded($this->project);
+				$this->notification->contestEndedEarly($this->project, $guy);
 			}
 		}
     redirect('designtourney/project/'.$this->project->name.'/entries/'.$project_id);
