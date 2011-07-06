@@ -118,21 +118,10 @@ class Job extends BaseModel
    */
   public function all($owner, $status)
   {
-    if (is_object($owner))
-    {
-      if( $owner->exists() )
-      {
-        $this->db->where( 'owner_id = '.$owner->id);
-      }
-      else
-      {
-        return array();
-      }
-    }
-    else
-    {
-      $this->db->where( 'owner_id = '.$owner);
-    }
+    if (is_object($owner)) $ownerId = $owner->id;
+    else $ownerId = $owner;
+
+    if ($ownerId) $this->db->where( 'owner_id = '.$ownerId);
 
     $this->db->order_by('publish_date','DESC');
 
@@ -159,21 +148,10 @@ class Job extends BaseModel
    */
   public function open_restricted($owner)
   {
-    if (is_object($owner))
-    {
-      if( $owner->exists() )
-      {
-        $this->db->where( 'owner_id = '.$owner->id);
-      }
-      else
-      {
-        return array();
-      }
-    }
-    else
-    {
-      $this->db->where( 'owner_id = '.$owner);
-    }
+    if (is_object($owner)) $ownerId = $owner->id;
+    else $ownerId = $owner;
+
+    if ($ownerId) $this->db->where( 'owner_id = '.$ownerId);
 
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
