@@ -464,12 +464,13 @@ class Users extends CI_Controller {
 			}
 			$this->load->model('address','address',true);
       $this->address->populate($this->input);
+      $this->address->date = date('Y-m-d H:i:s',strtotime('-10 seconds'));
       if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
 				redirect();
 			}
-      $this->address->date = date('Y-m-d H:i:s',strtotime('-10 seconds'));
+      
       $this->address->save();
 
       // uncommented if statement below to allow user to save preferences, regardless if user is freelancer or not
