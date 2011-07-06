@@ -909,6 +909,44 @@ class HTW_User extends BaseModel
     }
     return $this->$index;
   }
+
+  /**
+   * Grabs the relationship between this user and the auth_user. The parameter determines what kind of role the user is.
+   * @param string $role : The role of the user. Default 'provider'
+   * @return array
+   */
+  public function relationship($role = 'provider')
+  {
+  $this->auth_user->id = 4159;
+  $this->id = 4160;
+  
+    $this->load->model('candidate','candidate',true);
+    if ($role == 'provider')
+    {
+      $owner_id = $this->auth_user->id;
+      $provider_id = $this->id;
+    }
+    else if ($role == 'client')
+    {
+      $owner_id = $this->id;
+      $provider_id = $this->auth_user->id;
+    }
+    
+    $b=$this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
+    ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+    ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+    ->get('fr_assignments')->result();
+    
+    $a=$this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
+    ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
+    ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id))
+    ->get('fr_candidates')->result();
+    
+    echo "<pre>";
+    print_r($this->db->last_query());
+    echo "<p>";
+    var_dump($a);exit;
+  }
   
   /**
    * Searches for contractors, filtered by $condition.
