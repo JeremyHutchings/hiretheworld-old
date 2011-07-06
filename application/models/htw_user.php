@@ -941,7 +941,7 @@ class HTW_User extends BaseModel
         ->join('skills','skills.id=users_skills.skill_id','left')
         ->join('users_badges','users_badges.user_id=users.id','left')
         ->join('users_types','users_types.user_id=users.id')
-        ->where_in('users_badges.badge_id',array(null,1))
+        ->where('(users_badges.badge_id IS NULL OR users_badges.badge_id = 1)')
         ->group_by('users.id')->order_by('users_badges.badge_id','desc')->get('users')->result();
         // joining on users_badges only happens here because the information is needed for ordering the results
         // in numberOfContractors() order is not an issue so its query is not joined on users_badges
