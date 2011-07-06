@@ -337,12 +337,6 @@
 			
 			$this->connection = new facebookConnection();
 			
-			if ( !$this->logged_in() )
-			{
-				 // Initializes the callback to this page URL.
-				$this->set_callback();
-			}
-			
 		}
 		
 		public function logged_in()
@@ -359,6 +353,8 @@
 		
 		public function login_url($scope = NULL)
 		{
+      if( !$this->_get('callback') )
+        $this->set_callback();
 			$url = "http://www.facebook.com/dialog/oauth?client_id=".$this->_api_key.'&redirect_uri='.urlencode($this->_get('callback'));
 			
 			if ( empty($scope) )

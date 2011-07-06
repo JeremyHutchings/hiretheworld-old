@@ -48,6 +48,18 @@
 						
 			return $tokens;
 		}
+
+    function oauth_token()
+    {
+      $tokens = $this->get_tokens(); 
+      return $tokens['oauth_token'];
+    }
+
+    function oauth_secret()
+    {
+      $tokens = $this->get_tokens(); 
+      return $tokens['oauth_token_secret'];
+    }
 		
 		function set_tokens($tokens)
 		{

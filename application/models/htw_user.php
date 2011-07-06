@@ -124,7 +124,7 @@ class HTW_User extends BaseModel
     )
   );
 
-  static $_TOKEN_TYPES = array('facebook'=>1,'twitter'=>2);
+  static $_TOKEN_TYPES = array('facebook'=>1,'twitter_oauth'=>2,'twitter_secret'=>3);
 
   /**
    * HTW_User

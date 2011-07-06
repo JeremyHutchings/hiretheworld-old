@@ -63,8 +63,13 @@ class Users extends CI_Controller {
       redirect('home');
       return;
     }
-
     $this->load->library('facebook');
+    $this->load->library('tweet');
+    
+    if( $this->input->get('fb_logout') )
+      $this->facebook->logout();
+
+    $this->tweet->setCallback( site_url('users/register') );
 
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
@@ -130,6 +135,8 @@ class Users extends CI_Controller {
    */
   function add()
   {
+    $this->load->library('facebook');
+    $this->load->library('tweet');
     if ($this->input->post('newsletter'))
 		{
 			//set up newsletters and subscribe the user to our $listID list (from mailchimp account)
@@ -178,7 +185,11 @@ class Users extends CI_Controller {
       $this->session->set_userdata('auth_user_id',$this->user->id);
 
       $this->user->setType( $this->input->post('user_type_id',TRUE) );
-      $this->user->saveToken( $this->input->post('fb_token'), 'facebook' );
+      if( $this->tweet->logged_in() )
+      {
+        $this->user->saveToken( $this->tweet->oauth_token(),'twitter_oauth' );
+        $this->user->saveToken( $this->tweet->oauth_secret(),'twitter_secret' );
+      }
 
       $this->load->helper('email');
       $data['user'] = $this->user;
