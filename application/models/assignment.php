@@ -28,14 +28,6 @@ class Assignment extends BaseModel
   var $end_date;
   /** @var integer */
   var $reason_id;
-  /** @var string */
-  var $comments_for_provider;
-  /** @var string */
-  var $comments_for_client;
-  /** @var string */
-  var $site_comments_client;
-  /** @var string */
-  var $site_comments_provider;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -749,11 +741,6 @@ class Assignment extends BaseModel
 		$this->form_validation->set_rules('start_date', 'Start Date', 'valid_datetime');
 		$this->form_validation->set_rules('end_date', 'End Date', 'valid_datetime');
 		$this->form_validation->set_rules('reason_id', 'Reason', 'is_natural_no_zero');
-		$this->form_validation->set_rules('comments_for_provider', 'Comments for Provider', 'max_length[15]');
-		$this->form_validation->set_rules('comments_for_client', 'Comments for Client', 'required|valid_datetime');
-		$this->form_validation->set_rules('site_comments_client', 'Date', 'required|valid_datetime');
-		$this->form_validation->set_rules('site_comments_provider', 'Date', 'required|valid_datetime');
 		return ( $this->form_validation->run() );
 	}
 }
-?>
