@@ -110,8 +110,8 @@
         break;
     }
     ?>
-    <div class="<?=$class?>-activity activity-instance span-13 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
-      <div class="instance-info span-7">
+    <div class="<?=$class?>-activity activity-instance span-14 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
+      <div class="instance-info span-8">
         <div class="instance-title"><a href="<?=$url?>"><?= $activity->name ?></a></div>
         <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
         <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
@@ -136,6 +136,7 @@
       </div>
     </div>
     <? $counter++ ?>
+    <hr class="span-15"/>
   <? endforeach ?>
   </div>
 </div>

@@ -511,7 +511,6 @@ div.date-error-message
 }
 div.activity-instance
 {
-  border: 1px solid black;
   padding: 10px 10px 10px 75px;
   min-height: 100px;
 }
