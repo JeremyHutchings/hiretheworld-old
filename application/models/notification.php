@@ -958,7 +958,7 @@ class Notification extends BaseModel
     $data['user'] = $candidate->job()->owner();
     $data['job'] = $candidate->job();
     $data['sender'] = $author;
-    $data['source_id'] = $candidate->job()->id.'/'.$candidate->provider_id;
+    $data['source_id'] = $candidate->id;
     $data['body'] = $author->displayName().' has rejected your job offer for '.$candidate->job()->title;
     $data['subject'] = 'Offer for "'.$candidate->job()->title.'" was Rejected';
     $this->event('41', 'freelance', $data);
