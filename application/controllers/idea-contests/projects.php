@@ -135,7 +135,7 @@ class Projects extends CI_Controller
     $files = $_FILES;
     if($files['file_1']['name'] != '')
     {
-      $config['upload_path'] = './application/files/';
+      $config['upload_path'] = './application/tmp/';
       $config['max_size'] = '5120';
       $config['encrypt_name'] = TRUE;
       $config['allowed_types'] = '*';
@@ -1021,7 +1021,7 @@ class Projects extends CI_Controller
   {
     $this->load->helper('path');
     $this->load->library('upload');
-    $config['upload_path'] = './application/files/';
+    $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
     $config['max_size'] = '20480';
     $config['encrypt_name'] = TRUE;
@@ -1394,7 +1394,7 @@ class Projects extends CI_Controller
 		$this->project->read($project_id);
 		if( $this->auth_user->owns($this->project) )
 		{
-			//$this->project->endContest();
+			$this->project->endContest();
 			$this->load->model('notification','notification',true);
 			$this->notification->contestEnded($this->project);
       $all = $this->project->listParticipants();
@@ -1437,8 +1437,8 @@ class Projects extends CI_Controller
     {
       $entry = $this->entryObject->load($entry);
       $image = $this->s3->getObject($entry->name(),$bucket);
-      file_put_contents('./application/files/'.$entry->name(),$image);
-      $image = str_replace("\\", "/", realpath('./application/files/'.$entry->name()));
+      file_put_contents('./application/tmp/'.$entry->name(),$image);
+      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
       $entry->createThumb($image);
       if( $entry->deleted )
         $entry->waterMark('withdrawn');

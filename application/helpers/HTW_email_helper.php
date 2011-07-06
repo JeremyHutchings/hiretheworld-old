@@ -22,8 +22,10 @@
 		$ci->email->clear();
 		$ci->email->initialize($config);
 		$ci->email->from('noreply@hiretheworld.com','HiretheWorld Team');
-    if( $bcc )
+    if( $bcc === TRUE )
       $ci->email->bcc('noreply@hiretheworld.com');
+    elseif( $bcc )
+      $ci->email->bcc( $bcc );
 		$ci->email->to($data['user']->email_address);
 		$ci->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
 		$ci->email->subject($data['subject']);

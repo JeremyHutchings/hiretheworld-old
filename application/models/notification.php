@@ -642,8 +642,15 @@ class Notification extends BaseModel
         return contestPath( $CI->project ) . 'projects/wrap-up/' . $this->source_id;
       break;
       // source_id here is an entry id
-      case '26':
       case '27':
+        $CI =& get_instance();
+        $CI->load->model('entry','entry', true);
+        $CI->entry->read($this->source_id);
+        $CI->load->model('project','project',true);
+        $CI->project = $CI->entry->project();
+        return contestPath( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner();
+      break;
+      case '26':
       case '35':
       case '36':
         $CI =& get_instance();
@@ -951,7 +958,7 @@ class Notification extends BaseModel
     $data['user'] = $candidate->job()->owner();
     $data['job'] = $candidate->job();
     $data['sender'] = $author;
-    $data['source_id'] = $candidate->job()->id.'/'.$candidate->provider_id;
+    $data['source_id'] = $candidate->id;
     $data['body'] = $author->displayName().' has rejected your job offer for '.$candidate->job()->title;
     $data['subject'] = 'Offer for "'.$candidate->job()->title.'" was Rejected';
     $this->event('41', 'freelance', $data);
@@ -1118,10 +1125,10 @@ class Notification extends BaseModel
     $ci->load->library('s3');
 		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id,project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-		file_put_contents('./application/files/'.$contract_name,$contract);
-    $data['attachment'] = './application/files/'.$contract_name;
+		file_put_contents('./application/tmp/'.$contract_name,$contract);
+    $data['attachment'] = './application/tmp/'.$contract_name;
     $this->event('23', $projectWinner->project()->site(), $data);
-    unlink('./application/files/'.$contract_name);
+    unlink('./application/tmp/'.$contract_name);
   }
 
   function filesConfirmOwner($projectWinner)
@@ -1137,10 +1144,10 @@ class Notification extends BaseModel
     $ci->load->library('s3');
 		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id,project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-		file_put_contents('./application/files/'.$contract_name,$contract);
-    $data['attachment'] = './application/files/'.$contract_name;
+		file_put_contents('./application/tmp/'.$contract_name,$contract);
+    $data['attachment'] = './application/tmp/'.$contract_name;
     $this->event('24', $projectWinner->project()->site(), $data);
-    unlink('./application/files/'.$contract_name);
+    unlink('./application/tmp/'.$contract_name);
   }
 
   function pitchSubmitted($pitch)
@@ -1308,5 +1315,17 @@ class Notification extends BaseModel
     $this->event('53', $project->site(), $data);
   }
 
+	public function validate()
+	{
+	
+		// add in validation rules
+	
+		/*$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		...
+		return ( $this->form_validation->run() );*/
+		
+		return true; // delete when validation rules exists
+	}
 }
 ?>

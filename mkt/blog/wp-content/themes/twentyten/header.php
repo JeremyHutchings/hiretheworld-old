@@ -88,17 +88,18 @@
             {
               if(!strpos($pageURI,$news))
               {
-                switch($_SERVER["REQUEST_URI"])
+                $pageURI = preg_replace('/\/$/', '', $pageURI);
+                switch($pageURI)
                 {
-                  case "/blog/about-us/":
+                  case "/blog/about-us":
                     $header = '<h1 class="bheader">About Us</h1>';
                     $current = "about";
                   break;
-                  case "/blog/media-center/":
+                  case "/blog/media-center":
                     $header = '<h1 class="bheader">Media Center</h1>';
                     $current = "media";
                   break;
-                  case "/blog/careers/":
+                  case "/blog/careers":
                     $header = '<h1 class="bheader">Careers</h1>';
                     $current = "careers";
                   break;
@@ -121,13 +122,11 @@
 
             $list_items =
               '<li ' . (($current == 'htw') ? 'class="current"' : '') . '><a href= "/blog">Blog</a></li>' .
-              //'<li ' . (($current == 'news') ? 'class="current"' : '') . '><a href= "/blog/category/in-the-news">In the News</a></li>' .
+              '<li ' . (($current == 'news') ? 'class="current"' : '') . '><a href= "/blog/category/in-the-news">In the News</a></li>' .
               '<li ' . (($current == 'press') ? 'class="current"' : '') . '><a href= "/blog/category/press-release">Press Release</a></li>' .
               //'<li ' . (($current == 'media') ? 'class="current"' : '') . '><a href= "/blog/media-center">Media Center</a></li>' .
               '<li ' . (($current == 'careers') ? 'class="current"' : '') . '><a href= "/blog/careers">Careers</a></li>' .
               '<li ' . (($current == 'about') ? 'class="current"' : '') . '><a href= "/blog/about-us">About Us</a></li>';
-
-            #echo $header
           }
         ?>
         </div><!-- #banner -->

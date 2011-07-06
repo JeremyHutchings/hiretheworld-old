@@ -63,7 +63,7 @@ class Entries extends CI_Controller {
       $this->project->read($this->input->post('project_id'));
       $this->entry->populate( $this->input );
 
-      $config['upload_path'] = './application/files/';
+      $config['upload_path'] = './application/tmp/';
       $config['allowed_types'] = 'gif|jpg|png';
       $config['max_size'] = '4096';
       $config['max_width'] = '1280';
@@ -238,8 +238,8 @@ class Entries extends CI_Controller {
 			$container = $this->config->item('container_bucket');
 			$bucket = $this->project->bucket();
 			$image = $this->s3->getObject($entry->name(),$bucket);
-			file_put_contents('./application/files/'.$entry->name(),$image);
-			$image = str_replace("\\", "/", realpath('./application/files/'.$entry->name()));
+			file_put_contents('./application/tmp/'.$entry->name(),$image);
+			$image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
 			$entry->createThumb($image);
 			unlink($image);
 			$data['data'] = htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket('small').'/'.$entry->name()));
@@ -281,7 +281,7 @@ class Entries extends CI_Controller {
       $html = $this->load->view('contracts/transfer-of-rights', $data, true);
       $this->load->helper('pdf');
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
-			$original = "./application/files/design-contest-contract-".$this->entry->id.".pdf";
+			$original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
 			$this->load->library('s3');
 			if( $this->s3->putObject('design-contest-contract-'.$this->entry->id,file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
 				unlink($original);
