@@ -125,46 +125,52 @@
         <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
         <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
         Previously Contracted
-        <div class="provider-content-tooltip">
-          <ul class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
-            <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
-              <li>
-              <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
-                <?= $relationship['previously_contracted'][$i]->title ?></li>
-              </a>
-            <? endfor ?>
-          </ul>
-        </div>
+        <? if (count( $relationship['previously_contracted'] )>0): ?>
+          <div class="provider-content-tooltip">
+            <ul class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
+              <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
+                <li>
+                <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
+                  <?= $relationship['previously_contracted'][$i]->title ?></li>
+                </a>
+              <? endfor ?>
+            </ul>
+          </div>
+        <? endif ?>
       </div>
       <div class="provider-relationship-content">
         <div class="provider-relationship-counter"><?= count( $relationship['currently_contracted'] ) ?></div>
         <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
         Currently Contracted
-        <div class="provider-content-tooltip">
-          <ul class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
-            <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
-              <li>
-              <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
-                <?= $relationship['currently_contracted'][$i]->title ?></li>
-              </a>
-            <? endfor ?>
-          </ul>
-        </div>
+        <? if (count( $relationship['currently_contracted'] )>0): ?>
+          <div class="provider-content-tooltip">
+            <ul class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
+              <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
+                <li>
+                <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
+                  <?= $relationship['currently_contracted'][$i]->title ?></li>
+                </a>
+              <? endfor ?>
+            </ul>
+          </div>
+        <? endif ?>
       </div>
       <div class="provider-relationship-content">
         <div class="provider-relationship-counter"><?= count( $relationship['invited'] ) ?></div>
         <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
         Invited
-        <div class="provider-content-tooltip">
-          <ul class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
-            <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
-              <li>
-              <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
-                <?= $relationship['previously_contracted'][$i]->title ?></li>
-              </a>
-            <? endfor ?>
-          </ul>
-        </div>
+        <? if (count( $relationship['invited'] )>0): ?>
+          <div class="provider-content-tooltip">
+            <ul class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
+              <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
+                <li>
+                <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
+                  <?= $relationship['invited'][$i]->title ?></li>
+                </a>
+              <? endfor ?>
+            </ul>
+          </div>
+        <? endif ?>
       </div>
     </div>
   <? endif ?>
