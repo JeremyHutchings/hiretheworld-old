@@ -1,8 +1,13 @@
 <? // TOP SECTION ?>
 <? $this->load->view("users/profile-employer-info-view"); ?>
 <div class="span-7 left-profile">
-  <div class="info span-6 last">
-  Your relationship with <?= $user->user_name ?>
+  <div class="relationship span-6 last append-bottom">
+    Your relationship with <?= $user->displayName() ?>:
+    <div class="relationship-summary">
+      <div class="span-1">...</div><div class="span-4 last">Previously Contracted</div>
+      <div class="span-1">...</div><div class="span-4 last">Currently Contracted</div>
+      <div class="span-1">...</div><div class="span-4 last">Invited</div>
+    </div>
   </div>
 
   <div class="span-7 portalBlock feedback-summary">
