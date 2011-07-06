@@ -224,7 +224,7 @@ class Scripts extends CI_Controller {
           $this->project->db->insert('dt_projects_features',array('project_id'=>$this->project->id,'feature_id'=>$feature_id,'feature_type'=>$feature_type,'date'=>$this->project->start_date)); 
         }
       }
-    } 
+    }
   }
 
   function financials()
