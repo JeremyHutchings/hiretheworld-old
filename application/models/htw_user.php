@@ -1879,6 +1879,9 @@ class HTW_User extends BaseModel
 
   public function setType($type)
   {
+    if ($this->user_type_id == 3) {
+      return;
+    }
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
     elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
     $this->user_type_id = $type;
@@ -1906,11 +1909,20 @@ class HTW_User extends BaseModel
     $this->db->update('users',array('last_project'=>$projectId, 'last_project_site' => $projectSite),array('id'=>$this->id));
   }
 
-	/**
-   * update the users table with the newsletters value where the user id matches
-	 *	for now we only have one newsletter
-	 *
-	 */
+  /**
+     * Returns a sorted list of users; includes a first_char column to allow easy segmentation by letter
+     * 
+     * @access public
+     * @return array
+     */
+  public function getUsersList() {
+    return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'NULL\') as user_name, coalesce(nullif(first_name, \'\'), \'NULL\') as first_name, coalesce(nullif(last_name, \'\'), \'NULL\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'NULL\') as first_char from users order by first_char, user_name;')->result_array();
+  }
+	
+	/** update the users table with the newsletters value where the user id matches
+		*	for now we only have one newsletter
+		*
+		*/
 	function saveNewsletters() {
 		 $this->db->update('users',array('newsletters'=>$this->newsletters), array('id'=>$this->id));
 	}
