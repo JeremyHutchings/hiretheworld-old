@@ -464,7 +464,7 @@ class Users extends CI_Controller {
 			}
 			$this->load->model('address','address',true);
       $this->address->populate($this->input);
-      if ( !$this->auth_users->owns($this->address) )
+      if ( !$this->auth_user->owns($this->address) )
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
 				redirect();

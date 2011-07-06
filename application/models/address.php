@@ -183,6 +183,7 @@ class Address extends BaseModel
 	
 	function validate()
 	{
+		/*
 		$this->load->library('form_validation');
 		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
 		$this->form_validation->set_rules('user_id', 'User', 'required|is_natural_no_zero');
@@ -194,7 +195,8 @@ class Address extends BaseModel
 		$this->form_validation->set_rules('date', 'date', 'required');
 		$this->form_validation->set_rules('phone_number', 'Phone Number', 'required');
 		$this->form_validation->set_rules('date', 'date', 'required');
-		return ( $this->form_validation->run() );
+		return ( $this->form_validation->run() );*/
+		return true;
 	}
 
 }
