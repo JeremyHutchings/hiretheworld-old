@@ -20,14 +20,14 @@ class Assignment extends BaseModel
   var $job_id;
   /** @var integer */
   var $provider_id;
+  /** @var integer */
+  var $reason_id;
   /** @var string */
   var $provider_title;
   /** @var string */
   var $start_date;
   /** @var string */
   var $end_date;
-  /** @var integer */
-  var $reason_id;
   /** @var string */
   var $comments_for_provider;
   /** @var string */
@@ -116,19 +116,7 @@ class Assignment extends BaseModel
    */
   public function client()
   {
-    $index = '_client_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $query = "SELECT fr_jobs.owner_id id FROM fr_jobs WHERE fr_jobs.id=".$this->job_id;
-      $id = $this->db->query($query)->row()->id;
-      $CI = & get_instance();
-      $CI->load->model('fr_user',$name,true);
-      $CI->$name->read($id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('job', 'job_id')->owner();
   }
 
   /**
@@ -138,17 +126,7 @@ class Assignment extends BaseModel
    */
   public function job()
   {
-    $index = '_job_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= &get_instance();
-      $CI->load->model('job',$name,true);
-      $this->_custom_vars[$index] = true;
-      $CI->$name->read($this->job_id);
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('job', 'job_id');
   }
 
   /**
@@ -158,16 +136,7 @@ class Assignment extends BaseModel
    */
   public function reason()
   {
-    $index = '_reason_'.$this->reason_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= &get_instance();
-      $CI->load->model('reason',$name,true);
-      $CI->$name->read($this->reason_id);
-      $this->_custom_vars[$index] = $CI->$name;
-    }
-    return $this->_custom_vars[$index];
+    return $this->getRelatedModel('reason', 'reason_id');
   }
 
   /**
