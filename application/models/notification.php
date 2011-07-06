@@ -1125,10 +1125,10 @@ class Notification extends BaseModel
     $ci->load->library('s3');
 		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id,project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-		file_put_contents('./application/files/'.$contract_name,$contract);
-    $data['attachment'] = './application/files/'.$contract_name;
+		file_put_contents('./application/tmp/'.$contract_name,$contract);
+    $data['attachment'] = './application/tmp/'.$contract_name;
     $this->event('23', $projectWinner->project()->site(), $data);
-    unlink('./application/files/'.$contract_name);
+    unlink('./application/tmp/'.$contract_name);
   }
 
   function filesConfirmOwner($projectWinner)
@@ -1144,10 +1144,10 @@ class Notification extends BaseModel
     $ci->load->library('s3');
 		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id,project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-		file_put_contents('./application/files/'.$contract_name,$contract);
-    $data['attachment'] = './application/files/'.$contract_name;
+		file_put_contents('./application/tmp/'.$contract_name,$contract);
+    $data['attachment'] = './application/tmp/'.$contract_name;
     $this->event('24', $projectWinner->project()->site(), $data);
-    unlink('./application/files/'.$contract_name);
+    unlink('./application/tmp/'.$contract_name);
   }
 
   function pitchSubmitted($pitch)

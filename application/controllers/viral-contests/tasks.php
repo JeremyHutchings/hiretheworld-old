@@ -35,7 +35,7 @@ class Tasks extends CI_Controller {
       $url_query = implode_query_array($query_array);
       $url = $url['scheme'].'://'.$url['host'].$url['path'].'?'.$url_query;
       
-      $file = './application/files/insight.zip';
+      $file = './application/tmp/insight.zip';
       $file_contents = file_get_contents($url);
       file_put_contents($file,$file_contents);
 

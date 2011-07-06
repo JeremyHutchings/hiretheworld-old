@@ -192,8 +192,8 @@ class Entries extends CI_Controller {
       $container = $this->config->item('container_bucket');
       $bucket = $this->project->bucket();
       $image = $this->s3->getObject($entry->name(),$bucket);
-      file_put_contents('./application/files/'.$entry->name(),$image);
-      $image = str_replace("\\", "/", realpath('./application/files/'.$entry->name()));
+      file_put_contents('./application/tmp/'.$entry->name(),$image);
+      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
       $entry->createThumb($image);
       unlink($image);
       $data['data'] = htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket('small').'/'.$entry->name()));
