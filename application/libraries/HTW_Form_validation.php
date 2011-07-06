@@ -215,13 +215,46 @@ class HTW_Form_validation extends CI_Form_validation {
   function valid_date($str)
   {
     $CI =& get_instance();
-    list($year, $month, $day) = explode("-", $str);
-
-    $CI->form_validation->set_message('valid_date', 'The %s is not a valid date.');
-
-    return checkdate($month,$day,$year);
+		$date = explode("-", $str);
+		$CI->form_validation->set_message('valid_date', 'The %s is not a valid date.');
+		if (count($date) != 3)
+			return false;
+		foreach($date as $item)
+		{
+			if (!self::is_natural($item))
+				return false;
+		}
+		list($year, $month, $day) = $date;
+    return checkdate($month, $day, $year);
   }
 
+  function valid_time($str)
+  {
+    $CI =& get_instance();
+		$time = explode(":", $str);
+		$CI->form_validation->set_message('valid_time', 'The %s is not a valid time.');
+		if (count($time) != 3)
+			return false;
+		foreach($time as $item)
+		{
+			if (!self::is_natural($item))
+				return false;
+		}
+		list($hour, $minute, $second) = $time;
+    return ( ($hour < 24) and ($minute < 60) and ($second < 60) );
+  }
+	
+  function valid_datetime($str)
+  {
+    $CI =& get_instance();
+		$datetime = explode(" ", $str);
+		$CI->form_validation->set_message('valid_datetime', 'The %s is not a valid date.');
+		if (count($datetime) != 2)
+			return false;
+		list($date, $time) = $datetime;
+		return ($this->valid_date($date) and $this->valid_time($time));
+  }
+	
   function valid_length($str, $field)
   {
     $CI =& get_instance();
