@@ -183,7 +183,6 @@ class Address extends BaseModel
 	
 	function validate()
 	{
-		/*
 		$this->load->library('form_validation');
 		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
 		$this->form_validation->set_rules('user_id', 'User', 'required|is_natural_no_zero');
@@ -192,11 +191,9 @@ class Address extends BaseModel
 		$this->form_validation->set_rules('state', 'State', 'max_length[50]');
 		$this->form_validation->set_rules('zip_code', 'Zip Code', 'max_length[10]');
 		$this->form_validation->set_rules('country_id', 'Country', 'required|is_natural_no_zero');
-		$this->form_validation->set_rules('date', 'date', 'required');
-		$this->form_validation->set_rules('phone_number', 'Phone Number', 'required');
-		$this->form_validation->set_rules('date', 'date', 'required');
-		return ( $this->form_validation->run() );*/
-		return true;
+		$this->form_validation->set_rules('phone_number', 'Phone Number', 'max_length[15]');
+		$this->form_validation->set_rules('date', 'Date', 'required|valid_datetime');
+		return ( $this->form_validation->run() );
 	}
 
 }

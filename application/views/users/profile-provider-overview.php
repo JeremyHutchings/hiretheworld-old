@@ -75,7 +75,7 @@
         }
       }
     ?>
-    <? if (count($filteredJobs) > 1): ?> 
+    <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
       <div class="invited-message-box hide">
         <a id="invited-x-text" class="invited-x" href="#">X</a>
       </div>

@@ -564,7 +564,7 @@ div.instance-details
 {
   padding-left:5px;
 }
-.feedback
+.feedback, .rating
 {
   font-size: 11px;
 }

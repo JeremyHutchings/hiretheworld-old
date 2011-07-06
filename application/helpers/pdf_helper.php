@@ -20,7 +20,7 @@ function pdf_create($html, $filename, $stream=FALSE)
 
     } else {
 
-        file_put_contents("./application/files/$filename.pdf", $dompdf->output());
+        file_put_contents("./application/tmp/$filename.pdf", $dompdf->output());
 
     }
 }

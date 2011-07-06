@@ -13,45 +13,53 @@ class Entries extends CI_Controller {
 
 	function add($project_id)
   {
-    $this->load->model('project','project',true);
-		$this->project->read( $project_id );
-
-    if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
-		{
-			$this->session->set_usermsg(4,'You must sign the Non-Disclosure Agreement before submitting your entry.');
-			redirect('designtourney/projects/nda/'.$this->project->id);
-		}
-		elseif( $this->project->ended() )
+    if( $this->auth_user->loggedIn() )
     {
-			$this->session->set_usermsg(4,'Sorry, you can no longer submit entries because this contest is now closed.');
-			redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      $this->load->model('project','project',true);
+      $this->project->read( $project_id );
+
+      if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+      {
+        $this->session->set_usermsg(4,'You must sign the Non-Disclosure Agreement before submitting your entry.');
+        redirect('designtourney/projects/nda/'.$this->project->id);
+      }
+      elseif( $this->project->ended() )
+      {
+        $this->session->set_usermsg(4,'Sorry, you can no longer submit entries because this contest is now closed.');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      }
+      elseif( $this->auth_user->owns($this->project) )
+      {
+        $this->session->set_usermsg(4,'Sorry, you can not submit entries to your own project.');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      }
+      $this->load->model('comment','comment',true);
+      $this->load->model('dt_user','designer',true);
+
+      $this->load->model('dt_user','author',true);
+      $this->comment->project_id = $this->project->id;
+
+      $data['comments'] = $this->project->comments();
+      $data['author'] = $this->author;
+      $data['entryObject'] = $this->entry;
+      $data['commentObject'] = $this->comment;
+      $data['project'] = $this->project;
+      $data['page'] = 'add';
+      $data['content_file'] = 'entries/form';
+      $data['error'] = $this->upload->display_errors();
+      $data['project_discussion'] = $this->load->view('projects/discussion', $data, TRUE);
+      $data['assets'] = get_assets('entries/add');
+      $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
+      $data['page_description'] = '';
+      $data['view'] = 'projects/view';
+
+      $this->load->view('includes/main',$data);
     }
-    elseif( $this->auth_user->owns($this->project) )
+    else
     {
-      $this->session->set_usermsg(4,'Sorry, you can not submit entries to your own project.');
-      redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+			$this->session->set_usermsg(9, 'Please log in to submit an entry.');
+			redirect('users/login');  
     }
-		$this->load->model('comment','comment',true);
-		$this->load->model('dt_user','designer',true);
-
-		$this->load->model('dt_user','author',true);
-		$this->comment->project_id = $this->project->id;
-
-		$data['comments'] = $this->project->comments();
-		$data['author'] = $this->author;
-		$data['entryObject'] = $this->entry;
-		$data['commentObject'] = $this->comment;
-		$data['project'] = $this->project;
-		$data['page'] = 'add';
-    $data['content_file'] = 'entries/form';
-		$data['error'] = $this->upload->display_errors();
-		$data['project_discussion'] = $this->load->view('projects/discussion', $data, TRUE);
-		$data['assets'] = get_assets('entries/add');
-		$data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
-		$data['page_description'] = '';
-		$data['view'] = 'projects/view';
-
-		$this->load->view('includes/main',$data);
 	}
 
 	function process()
@@ -63,7 +71,7 @@ class Entries extends CI_Controller {
       $this->project->read($this->input->post('project_id'));
       $this->entry->populate( $this->input );
 
-      $config['upload_path'] = './application/files/';
+      $config['upload_path'] = './application/tmp/';
       $config['allowed_types'] = 'gif|jpg|png';
       $config['max_size'] = '4096';
       $config['max_width'] = '1280';
@@ -124,7 +132,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4,'There was a problem with the file you tried to upload. Please make sure that your file is a GIF, JPG, or PNG image file, is less than 4MB in file size, and does not exceed 1280x1280 pixels.');
+        $this->session->set_usermsg(4,$this->upload->display_errors());
         redirect('designtourney/entries/add/'.$this->input->post('project_id'));
       }
       redirect();
@@ -238,8 +246,8 @@ class Entries extends CI_Controller {
 			$container = $this->config->item('container_bucket');
 			$bucket = $this->project->bucket();
 			$image = $this->s3->getObject($entry->name(),$bucket);
-			file_put_contents('./application/files/'.$entry->name(),$image);
-			$image = str_replace("\\", "/", realpath('./application/files/'.$entry->name()));
+			file_put_contents('./application/tmp/'.$entry->name(),$image);
+			$image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
 			$entry->createThumb($image);
 			unlink($image);
 			$data['data'] = htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket('small').'/'.$entry->name()));
@@ -281,7 +289,7 @@ class Entries extends CI_Controller {
       $html = $this->load->view('contracts/transfer-of-rights', $data, true);
       $this->load->helper('pdf');
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
-			$original = "./application/files/design-contest-contract-".$this->entry->id.".pdf";
+			$original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
 			$this->load->library('s3');
 			if( $this->s3->putObject('design-contest-contract-'.$this->entry->id,file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
 				unlink($original);

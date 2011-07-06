@@ -247,7 +247,7 @@ class Users extends CI_Controller {
       if( trim($_FILES['image']['name']) != '' )
       {
         $this->load->library('upload');
-        $config['upload_path'] = './application/files/';
+        $config['upload_path'] = './application/tmp/';
         $config['allowed_types'] = 'gif|jpg|png';
         $config['encrypt_name'] = TRUE;
 
@@ -457,14 +457,14 @@ class Users extends CI_Controller {
 				$mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name'), 'SOURCELOC'=>'HTW');
 				$this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
 			}
-			if ( $this->input->post('id') )
+			if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
 				redirect();
 			}
 			$this->load->model('address','address',true);
       $this->address->populate($this->input);
-      if ( !$this->auth_user->owns($this->address) )
+      if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
 				redirect();
@@ -972,7 +972,7 @@ class Users extends CI_Controller {
 
       if( $_FILES['image']['name'] != '' )
       {
-        $config['upload_path'] = './application/files/';
+        $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
         $config['encrypt_name'] = TRUE;
         $config['allowed_types'] = '*';
@@ -1089,7 +1089,7 @@ class Users extends CI_Controller {
       
       $data['activities'] = $this->db->query("SELECT * FROM
           (
-            SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`
+            SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
             FROM dt_projects 
             JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
             JOIN categories ON dt_project_types.category_id = categories.id
@@ -1097,12 +1097,13 @@ class Users extends CI_Controller {
             WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
             GROUP BY dt_projects.id
             UNION
-            SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget
+            SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget, publish_date as `date`
             FROM fr_jobs
             WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
             GROUP BY fr_jobs.id
           ) AS t1
-          WHERE owner_id = ".$this->user->id.";")->result();
+          WHERE owner_id = ".$this->user->id."
+          ORDER BY `date` DESC;")->result();
           
       $data['ratings'] = $this->db->query("SELECT * FROM
           (
