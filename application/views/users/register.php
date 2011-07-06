@@ -11,7 +11,7 @@
       <p>
         Connected to facebook as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
         <br />
-        <a href="<?= site_url('users/register?fb_logout=1') ?>">disconnect</a>
+        <a href="<?= site_url('users/register?facebook_logout=1') ?>">disconnect</a>
       </p>
       <?
         $user_name = $this->facebook->user()->username;
@@ -21,9 +21,9 @@
     <? if( !$this->tweet->logged_in() ): ?>
       <a href="<?= $this->tweet->login_url() ?>">Twitter Connect</a>
     <? else: ?>
-        Connected to twitter as <?= $this->tweet->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+        Connected to twitter as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
         <br />
-        <a href="<?= site_url('users/register?fb_logout=1') ?>">disconnect</a>
+        <a href="<?= site_url('users/register?twitter_logout=1') ?>">disconnect</a>
     <? endif ?>
   </div>
   <div class="span-24 append-1 prepend-top append-bottom last">

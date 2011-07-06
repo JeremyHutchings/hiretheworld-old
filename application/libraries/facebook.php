@@ -15,7 +15,7 @@
 			$this->_obj->load->library('session');
 			$this->_obj->load->config('facebook');
 			$this->_obj->load->helper('url');
-			$this->_obj->load->helper('facebook');
+			$this->_obj->load->helper('connect');
 			
 			$this->_api_url 	= $this->_obj->config->item('facebook_api_url');
 			$this->_api_key 	= $this->_obj->config->item('facebook_app_id');

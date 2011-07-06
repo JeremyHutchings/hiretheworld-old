@@ -18,6 +18,14 @@
 			
 			return call_user_func_array(array($this->_oauth, $method), $args);
 		}
+
+    function user()
+    {
+      if( $this->logged_in() )
+        return $this->call('get','account/verify_credentials');
+      else
+        return false; 
+    }
 		
 		function logged_in()
 		{
