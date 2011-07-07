@@ -175,6 +175,18 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * counts records in model's table 
+   *
+   * @param {string} $field : a table field to count. Set to 'id' by default
+   * 
+   * @return {integer}
+   */
+  public function count( $field = 'id' )
+  {
+    return $this->db->select( 'count(distinct '.$this->_table.'.'.$field.') cnt' )->get( $this->_table )->row()->cnt;
+  }
+
+  /**
    * returns all records in table matching specified conditions as a query
    * result object (or the query result as an array) in an optionally
    * specified order
