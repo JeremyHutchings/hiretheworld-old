@@ -117,6 +117,7 @@
     <? endif ?>
   </div>
   
+  <? // Relationship Display ?>
   <? if ($contractor->hasRelationship()):?>  
     <? $relationship = $contractor->relationship(); ?>
     <div class="browse-provider-relationship container">
@@ -127,7 +128,7 @@
         Previously Contracted
         <? if (count( $relationship['previously_contracted'] )>0): ?>
           <div class="provider-content-tooltip">
-            <ul class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
+            <ul class="provider-content-list container" id="horizontal-previously-contracted-tooltip">
               <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
                 <li>
                 <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
@@ -144,7 +145,7 @@
         Currently Contracted
         <? if (count( $relationship['currently_contracted'] )>0): ?>
           <div class="provider-content-tooltip">
-            <ul class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
+            <ul class="provider-content-list container" id="horizontal-currently-contracted-tooltip">
               <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
                 <li>
                 <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
@@ -161,7 +162,7 @@
         Invited
         <? if (count( $relationship['invited'] )>0): ?>
           <div class="provider-content-tooltip">
-            <ul class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
+            <ul class="provider-content-list container">
               <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
                 <li>
                 <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">

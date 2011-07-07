@@ -8,14 +8,14 @@
     <? $relationship = $user->relationship('client'); ?>
     <div class="span-7">
       <div class="relationship span-6 last append-bottom">
-        <div class="provider-relationship-header" id="provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
-        <div class="provider-relationship-content" id="provider-relationship-vertical">
+        <div class="provider-relationship-header provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
+        <div class="provider-relationship-content provider-relationship-vertical">
           <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
           <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
           Previously Contracted
           <? if (count( $relationship['previously_contracted'] )>0): ?>
             <div class="provider-content-tooltip">
-              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
+              <ul class="provider-content-list container provider-tooltip-vertical">
                 <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
@@ -26,13 +26,13 @@
             </div>
           <? endif ?>
         </div>
-        <div class="provider-relationship-content" id="provider-relationship-vertical">
+        <div class="provider-relationship-content provider-relationship-vertical">
           <div class="provider-relationship-counter"><?= count( $relationship['currently_contracted'] ) ?></div>
           <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
           Currently Contracted
           <? if (count( $relationship['currently_contracted'] )>0): ?>
             <div class="provider-content-tooltip">
-              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
+              <ul class="provider-content-list container provider-tooltip-vertical">
                 <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
@@ -43,13 +43,13 @@
             </div>
           <? endif ?>
         </div>
-        <div class="provider-relationship-content" id="provider-relationship-vertical">
+        <div class="provider-relationship-content provider-relationship-vertical">
           <div class="provider-relationship-counter"><?= count( $relationship['invited'] ) ?></div>
           <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
           Invited
           <? if (count( $relationship['invited'] )>0): ?>
             <div class="provider-content-tooltip">
-              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
+              <ul class="provider-content-list container provider-tooltip-vertical">
                 <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
