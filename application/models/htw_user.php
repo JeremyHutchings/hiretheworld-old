@@ -2011,6 +2011,64 @@ class HTW_User extends BaseModel
       return null;
     }
   }
+  
+  public function getActivities()
+  {
+    $index = '_activities_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->query("SELECT * FROM
+            (
+              SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
+              FROM dt_projects 
+              JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
+              JOIN categories ON dt_project_types.category_id = categories.id
+              JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
+              WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
+              GROUP BY dt_projects.id
+              UNION
+              SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget, publish_date as `date`
+              FROM fr_jobs
+              WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
+              GROUP BY fr_jobs.id
+            ) AS t1
+            WHERE owner_id = ".$this->id."
+            ORDER BY `date` DESC;")->result();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;        
+  }
+  
+  public function getRatings()
+  {
+    $index = '_ratings_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->query("SELECT * FROM
+          (
+            SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
+            FROM dt_projects 
+            JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
+            JOIN categories ON dt_project_types.category_id = categories.id
+            JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
+            LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
+            LEFT OUTER JOIN comments ON t3.comment_id = comments.id
+            WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
+            UNION
+            SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
+            FROM fr_jobs
+            LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
+            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
+            LEFT OUTER JOIN comments ON t4.comment_id = comments.id
+            WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
+          ) AS t2
+          WHERE owner_id = ".$this->user->id.";")->result();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;        
+  }
+  
   public function validateChild()
   {
     // add in validation rules
