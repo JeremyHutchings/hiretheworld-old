@@ -432,8 +432,6 @@ class Users extends CI_Controller {
       $this->load->model('role','role',true);
       $this->load->model('fr_user','fr_user',true);
       $this->load->model('vt_user','vt_user',true);
-      $this->load->model('category','category',true);
-      $this->load->model('subcategory','subcategory',true);
       $this->fr_user->read($this->auth_user->id);
       $this->vt_user->read($this->auth_user->id);
       $this->auth_user = $this->fr_user;
@@ -447,9 +445,6 @@ class Users extends CI_Controller {
       $data['user'] = $this->auth_user;
       $data['fr_user'] = $this->fr_user;
       $data['vt_user'] = $this->vt_user;
-      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
-      $data['categoryObject'] = $this->category;
-      $data['subcategoryObject'] = $this->subcategory;
       $data['view'] = 'users/contact';
       $data['assets'] = get_assets('users/contactInformation');
       $data['page_title'] = 'Complete Your Personal Information';
@@ -501,19 +496,11 @@ class Users extends CI_Controller {
       
       $this->address->save();
 
-      // uncommented if statement below to allow user to save preferences, regardless if user is freelancer or not
-      //if ($this->auth_user->isInterestedIn('freelance'))
-      //{
-        $this->load->model('fr_user','fr_user',true);
-        $this->fr_user->read($this->auth_user->id);
-        $this->fr_user->populate($this->input);
-        $this->auth_user->saveInterests();
-        
-        $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
+      $this->auth_user->populate($this->input);
+      $this->auth_user->save();
 
-        if($this->auth_user->hasCompleted('registration'))
-          $this->fr_user->releaseIncompleteApplications();
-      //}
+      if($this->auth_user->hasCompleted('registration'))
+        $this->fr_user->releaseIncompleteApplications();
 
       if( $this->auth_user->isInterestedIn('video') )
       {
@@ -539,13 +526,6 @@ class Users extends CI_Controller {
           $this->vt_user->saveOrganisation($this->organisation);
         }
       }
-
-      $this->auth_user->english_lvl = $this->input->post('english_lvl');
-      if( $email_address = $this->input->post('email_address') )
-        $this->auth_user->email_address = $email_address;
-      $this->auth_user->populate($this->input);
-      $this->auth_user->save();
-      $this->auth_user->searchAcceptance();
       $this->session->set_usermsg(2,'Your personal information has been saved.');
 
       redirect();
@@ -557,33 +537,57 @@ class Users extends CI_Controller {
     }
   }
 
-  function interests($redirect = 'profile')
+  function editPreferences($redirect = 'profile')
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->load->model('category','category',true);
-      $this->load->model('subcategory','subcategory',true);
       $this->load->model('role','role',true);
       $this->load->model('fr_user','fr_user',true);
+      $this->load->model('vt_user','vt_user',true);
       $this->fr_user->read($this->auth_user->id);
+      $this->vt_user->read($this->auth_user->id);
       $this->auth_user = $this->fr_user;
-      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
-      $data['roles'] = $this->getRoles();
-      $data['categoryObject'] = $this->category;
-      $data['subcategoryObject'] = $this->subcategory;
-      $data['page'] = 'interests';
-      $data['redirect'] = $redirect;
-      $data['view'] = 'users/interests';
 
-      $data['page_title'] = 'Complete Your HiretheWorld profile';
+      $this->load->model('location','location',true);
+      $data['locations'] = $this->location->all();
+      $data['locationObject'] = $this->location;
+
+      $data['roles'] = $this->getRoles();
+      $data['user'] = $this->auth_user;
+      $data['fr_user'] = $this->fr_user;
+      $data['vt_user'] = $this->vt_user;
+      $data['view'] = 'users/preferences';
+      $data['assets'] = get_assets('users/contactInformation');
+      $data['page_title'] = 'Complete Your Preferences';
       $data['page_description'] = '';
-      $data['assets'] = get_assets('users/interests');
-      $data['section'] = 'all';
+      $data['page'] = 'contact';
+      $data['redirect'] = $redirect;
       $this->load->view('includes/main',$data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before selecting your job categories.');
+      $this->session->set_usermsg(4,'Please log in or create an account before entering your preferences.');
+      redirect('users/login');
+    }
+  }
+
+  function processPreferences()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->auth_user->english_lvl = $this->input->post('english_lvl');
+      if( $email_address = $this->input->post('email_address') )
+        $this->auth_user->email_address = $email_address;
+      $this->auth_user->populate($this->input);
+      $this->auth_user->save();
+      $this->auth_user->searchAcceptance();
+      $this->session->set_usermsg(2,'Your preferences have been saved.');
+
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Please log in to save your personal information.');
       redirect('users/login');
     }
   }
@@ -1073,12 +1077,12 @@ class Users extends CI_Controller {
       redirect( 'profile' ); // if going to the (shared) overview page, it will go to profile overview page of the current view type
       return;
     }
+    if (!$username) $username = $this->auth_user->user_name;
     if ($username == $this->auth_user->user_name)
     {
       $this->history->clear();
       $this->history->push($this->uri->uri_string());
     }
-    if (!$username) $username = $this->auth_user->user_name;
     if( $this->user->readFromUsername($username) )
     {
       if ($this->auth_user->id == $this->user->id)
