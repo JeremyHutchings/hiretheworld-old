@@ -111,16 +111,16 @@ class Education extends BaseModel
 			$this->session->set_validationmsg('Invalid Start Date');
 			$valid = false;
 		}
-		/*
     if( !$this->_ov->valid_date_not_required( $this->end_date ) )
 		{
 			$this->session->set_validationmsg('Invalid End Date');
 			$valid = false;
-		}*/
+		}
     if( !$this->_ov->max_length( $this->description, 500 ) )
 		{
 			$this->session->set_validationmsg('Description cannot exceed max length of 500');
 			$valid = false;
 		}
+		return $valid;
 	}
 }
