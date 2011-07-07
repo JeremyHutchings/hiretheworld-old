@@ -1,11 +1,14 @@
 <? // TOP SECTION ?>
 <? $this->load->view("users/profile-employer-info-view"); ?>
 
+<? // LEFT SECTION ?>
+<div class="span-7 left-profile">
+  <? // Relationship Display ?>
   <? if ($user->hasRelationship('client')):?>  
     <? $relationship = $user->relationship('client'); ?>
-    <div class="span-7 left-profile">
+    <div class="span-7">
       <div class="relationship span-6 last append-bottom">
-        <div class="provider-relationship-content" id="provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
+        <div class="provider-relationship-header" id="provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
         <div class="provider-relationship-content" id="provider-relationship-vertical">
           <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
           <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
@@ -58,8 +61,10 @@
           <? endif ?>
         </div>
       </div>
+    </div>
   <? endif ?>
 
+  <? // Feedback Summary Display ?>
   <div class="span-7 portalBlock feedback-summary">
     <div class="span-6 append-bottom feedback-ratings">
       <div class="span-6 last header-lg">Feedback</div>
@@ -104,11 +109,10 @@
       </div>
     </div>
   </div>
-
-  <? if ($user->hasRelationship('client')):?>  
-    </div>
-  <? endif ?>
   
+</div>
+
+<? // RIGHT SECTION ?>
 <div class="span-16 last portalBlock">
   <div class="span-16 portalHeader">
     <h3>Activity</h3>
