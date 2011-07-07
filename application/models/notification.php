@@ -1334,7 +1334,7 @@ class Notification extends BaseModel
     $this->event('53', $project->site(), $data);
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

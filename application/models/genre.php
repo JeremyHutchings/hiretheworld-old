@@ -18,7 +18,7 @@ class Genre extends BaseModel
     $this->_table = 'vt_contests';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

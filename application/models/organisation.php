@@ -28,7 +28,7 @@ class Organisation extends BaseModel
     $this->_table = 'organisations';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

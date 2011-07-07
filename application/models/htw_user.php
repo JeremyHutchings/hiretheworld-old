@@ -2011,7 +2011,7 @@ class HTW_User extends BaseModel
       return null;
     }
   }
-  public function validate()
+  public function validateChild()
   {
     // add in validation rules
     

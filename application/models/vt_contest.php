@@ -594,7 +594,7 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

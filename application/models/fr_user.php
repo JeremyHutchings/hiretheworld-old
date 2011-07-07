@@ -352,7 +352,7 @@ class FR_User extends HTW_User
     return parent::rated($object,$type,'freelance'); 
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules
