@@ -16,7 +16,7 @@ class HTW_Session extends CI_Session
   // begin overrides to codeigniter session library
   // - keep old session id around in case we have to handle race
   //   conditions
-  // - changes are marked with the string old_session_id_changes
+  // - changes are marked with the string "old_session_id_changes"
   // - field addition of 'old_session_id' is NOT explicitly marked
   //
   // session table changes:
@@ -319,10 +319,38 @@ class HTW_Session extends CI_Session
        * Save the old session id into the old_session_id field so that
        * we can reference it later.
        *
+       * Rewrite the cookie's session id if there are zero affected rows
+       * because that means that another request changed the database
+       * under the current request.  In this case, we want to return a
+       * value consistent with the previous request.  Reread immediately
+       * after the update call here to minimize timing problems.  This
+       * should be in a transaction for databases that support them.
+       *
        * used to be:
        * $this->CI->db->query($this->CI->db->update_string($this->sess_table_name, array('last_activity' => $this->now, 'session_id' => $new_sessid), array('session_id' => $old_sessid)));
        */
       $this->CI->db->query($this->CI->db->update_string($this->sess_table_name, array('last_activity' => $this->now, 'session_id' => $new_sessid, 'old_session_id' => $old_sessid), array('session_id' => $old_sessid)));
+
+      if ($this->CI->db->affected_rows() === 0)
+      {
+        $this->CI->db->where('old_session_id', $this->cookie_session_id);
+        $query = $this->CI->db->get($this->sess_table_name);
+
+        // We've lost track of the session if there are no results, so
+        // don't set a cookie and just return.
+        if ($query->num_rows() == 0)
+        {
+          return;
+        }
+
+        $row = $query->row();
+        $cookie_data = array();
+        foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+        {
+          $cookie_data[$val] = $row->$val;
+        }
+
+      }
       /*
        * end old_session_id_changes
        */
