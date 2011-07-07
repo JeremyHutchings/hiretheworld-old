@@ -118,6 +118,6 @@
 .provider-tooltip-vertical
 {
   position: relative;
-  left: -160px;
-  top: -20px;
+  left: -40px;
+  z-index: 10;
 }
