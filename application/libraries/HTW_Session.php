@@ -436,7 +436,7 @@ class HTW_Session extends CI_Session
       case 0  : $xtype = 1; break;
       case 2  :
       case 3  :
-      case 4  : $xtype = $type; break;
+      case 4  :
       case 5  : $xtype = $type; break;
       case 9  : $xtype = 3; break;
       default : $xtype = 1;
