@@ -24,10 +24,11 @@
 
 .browse-provider-relationship
 {
-  border-radius: 0px 5px 0px 5px;
-  -moz-border-radius: 0px 5px 0px 5px;
+  border-radius: 0px 0px 5px 5px;
+  -moz-border-radius: 0px 0px 5px 5px;
   background-color: #d7dafa;
-  height: 35px;
+  min-height: 35px;
+  max-width: 100%;
 }
 
 .provider-relationship-content
@@ -38,6 +39,18 @@
   float: left;
   padding-left: 1.5em;
   height: 20px;
+}
+
+.provider-relationship-header
+{
+  font-weight: bold;
+  position: relative;
+  top: 8px;
+  float: left;
+  padding-left: 1.5em;
+  padding-bottom: 10px;
+  min-height: 20px;
+  max-width: 200px;
 }
 
 #provider-relationship-vertical
@@ -58,7 +71,7 @@
 .provider-relationship-arrow
 {
   position: relative;
-  top: 4px;
+  top: 3px;
   left: -7px;
   z-index: 4;
 }
@@ -69,7 +82,7 @@
   list-style-type: none;
   color: #fff;
   background: #2e2424;
-  padding: 7px 0px 10px 10px;
+  padding: 7px 10px 10px 10px;
   position: relative;
   width: 100px;
 }
@@ -119,6 +132,6 @@
 #provider-tooltip-vertical
 {
   position: relative;
-  left: -110px;
-  top: -10px;
+  left: -120px;
+  top: -20px;
 }

@@ -1055,7 +1055,7 @@ class Projects extends CI_Controller
     //deprecated, redirect! cleaning this up later would be good
     $this->project->read($id);
     $this->checkType();
-    redirect( 'idea-contests/project/' . $this->project->name . '/entries/' . $this->project->id);
+    redirect( 'idea-contests/project/' . url_title($this->project->name) . '/entries/' . $this->project->id);
   }
 
   function changePrizes($id)
@@ -1405,7 +1405,7 @@ class Projects extends CI_Controller
 				$this->notification->contestEndedEarly($this->project, $guy);
 			}
 		}
-    redirect('idea-contests/project/'.$this->project->name.'/entries/'.$project_id);
+    redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$project_id);
 	}
 
 

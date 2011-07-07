@@ -12,18 +12,28 @@ class HTW_Session extends CI_Session
     parent::__construct();
   }
 
-  // --------------------------------------------------------------------
-  // begin overrides to codeigniter session library
-  // - keep old session id around in case we have to handle race
-  //   conditions
-  // - changes are marked with the string "old_session_id_changes"
-  // - field addition of 'old_session_id' is NOT explicitly marked
-  //
-  // session table changes:
-  // ALTER TABLE `sessions` ADD COLUMN `old_session_id` VARCHAR(40)  DEFAULT NULL COMMENT 'old session id' AFTER `user_data`,
-  //  ADD INDEX `old_session_id`(`old_session_id`);
-  // DELETE FROM `sessions`;
-  // --------------------------------------------------------------------
+  /*********************************************************************
+   * begin overrides to codeigniter session library
+   *
+   * Handle race condition during session_id updates.
+   * - Keep the old session id around in case we have to handle race
+   *   conditions.
+   * - Changes are marked with the string "old_session_id_changes".
+   * - The Field addition of 'old_session_id' is NOT explicitly marked,
+   *   but it should be enough to search for the string 'old_session_id'
+   *   go see what has been changed.
+   *
+   * session table changes:
+   * ALTER TABLE `sessions` ADD COLUMN `old_session_id` VARCHAR(40)  DEFAULT NULL COMMENT 'old session id' AFTER `user_data`,
+   *  ADD INDEX `old_session_id`(`old_session_id`);
+   * DELETE FROM `sessions`;
+   *
+   *
+   * Suppress duplicate cookie output.
+   * - Optimize cookie output by ONLY outputing a cookie if it is
+   *   changed (keep a cache of the last cookie values).
+   * - Changes are marked with the string "duplicate_cookies_changes".
+   *********************************************************************/
 
   /**
    * Fetch the current session data if it exists
@@ -93,6 +103,17 @@ class HTW_Session extends CI_Session
       $this->sess_destroy();
       return FALSE;
     }
+
+    /*
+     * begin duplicate_cookies_changes
+     *
+     * Store a copy of the received cookie so that we can compare
+     * against it later.
+     */
+    $this->current_cookies = $session;
+    /*
+     * end duplicate_cookies_changes
+     */
 
     // Is there a corresponding session in the DB?
     if ($this->sess_use_database === TRUE)
@@ -270,10 +291,19 @@ class HTW_Session extends CI_Session
      * begin old_session_id_changes
      *
      * Don't need to regenerate the session if we came in by indexing to
-     * the old_session_id).  Do this in a separate 'if' for clarity.
+     * the old_session_id), but send out the cookie anyway to make sure
+     * that the client has a copy of the new cookie.
      */
     if ($this->cookie_session_id === $this->userdata['old_session_id'])
     {
+      // set cookie explicitly to only have our session data
+      $cookie_data = array();
+      foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+      {
+        $cookie_data[$val] = $this->userdata[$val];
+      }
+
+      $this->_set_cookie($cookie_data);
       return;
     }
     /*
@@ -326,6 +356,9 @@ class HTW_Session extends CI_Session
        * after the update call here to minimize timing problems.  This
        * should be in a transaction for databases that support them.
        *
+       * Also rewrite the userdata so that future calls to sess_write
+       * will output the correct cookie data.
+       *
        * used to be:
        * $this->CI->db->query($this->CI->db->update_string($this->sess_table_name, array('last_activity' => $this->now, 'session_id' => $new_sessid), array('session_id' => $old_sessid)));
        */
@@ -344,12 +377,17 @@ class HTW_Session extends CI_Session
         }
 
         $row = $query->row();
-        $cookie_data = array();
         foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
         {
-          $cookie_data[$val] = $row->$val;
+          $this->userdata[$val] = $row->$val;
+          $cookie_data[$val] = $this->userdata[$val];
         }
 
+        // Set the request session id to the old session id so that we
+        // won't try to regenerate the cookie again on this request --
+        // just in case sess_update is ever called again (which it
+        // shouldn't be).
+        $this->cookie_session_id === $this->userdata['old_session_id'];
       }
       /*
        * end old_session_id_changes
@@ -361,8 +399,79 @@ class HTW_Session extends CI_Session
   }
 
   // --------------------------------------------------------------------
-  // end overrides to codeigniter session library
-  // --------------------------------------------------------------------
+
+  /**
+   * Write the session cookie
+   * - ONLY if cookie data has been changed
+   *
+   * @access  public
+   * @return  void
+   */
+  function _set_cookie($cookie_data = NULL)
+  {
+    if (is_null($cookie_data))
+    {
+      $cookie_data = $this->userdata;
+    }
+
+    /*
+     * begin duplicate_cookies_changes
+     *
+     * Store a copy of the received cookie so that we can compare
+     * against it later.  Don't send the same cookie to the browser if
+     * the browser already has the same cookie data.
+     *
+     * Make sure that we let at least one _set_cookie through per
+     * request because we want to try to match the intended semantics of
+     * the original function.  We can skip this check if we want to
+     * output fewer cookies to the browser (for better performance), but
+     * that will not be consistent with the originally intended
+     * semantics anymore.
+     */
+    if (( ! isset($this->first_cookie_sent) ) ||
+        (count($cookie_data) != count($this->current_cookies)) ||
+        (count($cookie_data) != count(array_intersect_assoc($cookie_data, $this->current_cookies))))
+    {
+      $this->first_cookie_sent = true;
+      $this->current_cookies = $cookie_data;
+    }
+    else
+    {
+      return;
+    }
+    /*
+     * end duplicate_cookies_changes
+     */
+
+    // Serialize the userdata for the cookie
+    $cookie_data = $this->_serialize($cookie_data);
+
+    if ($this->sess_encrypt_cookie == TRUE)
+    {
+      $cookie_data = $this->CI->encrypt->encode($cookie_data);
+    }
+    else
+    {
+      // if encryption is not used, we provide an md5 hash to prevent userside tampering
+      $cookie_data = $cookie_data.md5($cookie_data.$this->encryption_key);
+    }
+
+    $expire = ($this->sess_expire_on_close === TRUE) ? 0 : $this->sess_expiration + time();
+
+    // Set the cookie
+    setcookie(
+          $this->sess_cookie_name,
+          $cookie_data,
+          $expire,
+          $this->cookie_path,
+          $this->cookie_domain,
+          $this->cookie_secure
+        );
+  }
+
+  /*********************************************************************
+   * end overrides to codeigniter session library
+   *********************************************************************/
 
   /**
    * Delete a flashdata variable from the "userdata" array
@@ -404,6 +513,7 @@ class HTW_Session extends CI_Session
    * - 2: success (green)
    * - 3: warning (yellow)
    * - 4: error (red)
+   * - 5: object validation error (red)
    * - 9: special class just for login redirection messages (currently handled as a warning)
    *
    * @access    public
@@ -418,7 +528,8 @@ class HTW_Session extends CI_Session
       case 0  : $xtype = 1; break;
       case 2  :
       case 3  :
-      case 4  : $xtype = $type; break;
+      case 4  :
+      case 5  : $xtype = $type; break;
       case 9  : $xtype = 3; break;
       default : $xtype = 1;
     }
@@ -482,6 +593,39 @@ class HTW_Session extends CI_Session
   function clear_usermsg()
   {
     $this->unset_userdata('global_message');
+  }
+
+  /**
+   * Add a validation notification message stored in userdata.  This is
+   * a special type of user message that can optionally take a name
+   * field ($cor_name), and a value ($cor_val) to correct the contents
+   * of that field to.
+   *
+   * Since this is a type of user message, validation notification
+   * messages can be manipulated to by the user message functions.
+   *
+   * $msg is the optional message to display.  This will be displayed
+   * even if $cor_name, etc. are provided.  This is intended to hold an
+   * extended description of the possible values that the field can
+   * take.
+   *
+   * If $cor_name is given without $cor_val, an error will be indicated
+   * for that name, but not correction will be suggested.
+   *
+   * $cor_desc will be used to describe the $cor_name field (if it is
+   * available), but if the $cor_name field is not given, $cor_desc will
+   * not do anything.
+   *
+   * @access    public
+   * @param    string
+   * @param    string
+   * @return    void
+   */
+  function set_validationmsg($msg = null, $cor_name = null, $cor_val = null, $cor_desc = null)
+  {
+		return $this->set_usermsg(5, $msg);
+    // todo: should call set_usermsg
+    // - implementation to be determined by interaction with includes/main.php
   }
 
 }

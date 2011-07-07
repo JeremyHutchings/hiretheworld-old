@@ -2192,7 +2192,7 @@ class Project extends BaseModel
     return category::$_TYPES[$type] == $contest_type->type;
   }
 	
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

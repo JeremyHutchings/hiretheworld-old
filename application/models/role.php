@@ -26,7 +26,7 @@ class Role extends BaseModel
     $this->_table = 'roles';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

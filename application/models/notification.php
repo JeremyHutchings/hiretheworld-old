@@ -393,11 +393,11 @@ class Notification extends BaseModel
       'user'  => 'p'
     ), 
     '54' => array(
-      'label' => 'Job Posting Deleted',
+      'label' => 'Applied Job Posting Deleted',
       'code'  => 'f',
       'email' => 'emails/admin-delete-job-freelance',
       'email_forced' => true,
-      'user'  => 'p|c'
+      'user'  => 'p'
     )
   );
   /** @var static array */
@@ -1334,7 +1334,7 @@ class Notification extends BaseModel
     $this->event('53', $project->site(), $data);
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

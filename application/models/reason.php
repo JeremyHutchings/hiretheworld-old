@@ -44,7 +44,7 @@ class Reason extends BaseModel
     return $this->db->where( array('type'=>self::$_TYPES['assignment_termination'],'site'=>self::$_SITES['freelance']) )->get($this->_table)->result();
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

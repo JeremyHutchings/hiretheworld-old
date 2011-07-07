@@ -170,7 +170,7 @@ class V_Leaderboard extends BaseModel
     usort($this->_participants, array("v_leaderboard","cmp"));
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

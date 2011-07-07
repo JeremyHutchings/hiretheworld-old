@@ -100,7 +100,7 @@ class Monthly_Data extends BaseModel
   {
     return $this->income;
   }
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

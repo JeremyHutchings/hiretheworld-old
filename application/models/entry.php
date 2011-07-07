@@ -452,7 +452,7 @@ class Entry extends BaseModel
     return $this->db->query($query)->row()->numberOfEntries;
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

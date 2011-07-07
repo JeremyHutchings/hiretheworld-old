@@ -91,47 +91,178 @@ class Job extends BaseModel
   }
 
   /**
-   * prepares an application status for the filter
+   * handles aliases for complex statuses by generating a list of associated IDs
    *
-   * @param {mixed} $status null by default
-   * @return {integer}
+   * @param {mixed} $status : a status to check
    */
-  protected function filterStatus($status)
+  protected function statusFilter( $status )
   {
     if( isset( $status ) and ($status != 'all') )
     {
-      if ($status == 'applicable') return 'status in ('.self::$_STATUS['open'].','.self::$_STATUS['filled'].')';
-      elseif ($status == 'open') return 'status in ('.self::$_STATUS['open'].','.self::$_STATUS['awaitingEmail'].','.self::$_STATUS['awaitingModeration'].')';
-      elseif (!is_numeric($status)) $status = self::$_STATUS[$status];
-      if (is_numeric($status)) return 'status = '.$status;
+      if ($status == 'applicable')
+        return self::$_STATUS['open'].','.self::$_STATUS['filled'];
+      elseif ($status == 'open')
+        return self::$_STATUS['open'].','.self::$_STATUS['awaitingEmail'].','.self::$_STATUS['awaitingModeration'];
+      elseif (!is_numeric($status))
+        $status = self::$_STATUS[$status];
+
+      if ( is_numeric($status) ) return $status;
     }
-    return '';
+    return null;
   }
   
   /**
-   * Returns a list of all jobs owhed by a given user and (optional) having a given status
+   * Returns a list of all jobs filtered by given parameters
    *
-   * @param {mixed} $owner : Jobs' owner user object or jobs' owner id
-   * @param {mixed} $status : Job status to filter a list (could be a numeric ID or a string status alias)
+   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
+   * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
+   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
+   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
+   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
-  public function all($owner, $status)
+  public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false)
   {
-    if (is_object($owner)) $ownerId = $owner->id;
-    else $ownerId = $owner;
+    $filterOwner = $this->prepareFilter( $owner );
+    $filterStatus = $this->statusFilter( $status );
+    $filterCategory = $this->prepareFilter( $category );
+    $filterSubcategory = $this->prepareFilter( $subcategory );
+    $index = 'list_'.(isset($filterOwner)?$filterOwner:'none')
+                .'_'.(isset($filterStatus)?$filterStatus:'none')
+                .'_'.(isset($filterCategory)?$filterCategory:'none')
+                .'_'.(isset($filterSubcategory)?$filterSubcategory:'none');
+    if ( !$includePrivate ) $index .= '_private';
 
-    if ($ownerId) $this->db->where( 'owner_id = '.$ownerId);
-
-    $this->db->order_by('publish_date','DESC');
-
-    $where = $this->filterStatus($status);
-    if ($where)
+    if ( !isset($this->_custom_vars[$index]) )
     {
-      $this->db->where($where);
-    }
+      if ( isset($filterCategory) )
+      {
+        $this->db->join('subcategories','subcategories.id = fr_jobs.subcategory_id');
+        if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
+        else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
+      }
+      if ( isset($filterSubcategory) )
+      {
+        if ( is_numeric($filterSubcategory) ) $this->db->where( 'fr_jobs.subcategory_id = '.$filterSubcategory );
+        else $this->db->where( 'fr_jobs.subcategory_id in ('.$filterSubcategory.')' );
+      }
+      if ( isset($filterOwner) )
+      {
+        if ( is_numeric($filterOwner) ) $this->db->where( 'fr_jobs.owner_id = '.$filterOwner );
+        else $this->db->where( 'fr_jobs.owner_id in ('.$filterOwner.')' );
+      }
+      if ( isset($filterStatus) )
+      {
+        if ( is_numeric($filterStatus) ) $this->db->where( 'fr_jobs.status = '.$filterStatus );
+        else $this->db->where( 'fr_jobs.status in ('.$filterStatus.')' );
+      }
 
-    return $this->db->from($this->_table)->get()->result();
+      if ( !$includePrivate ) $this->db->where( 'fr_jobs.private = 0' );
+      
+      $this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'publish_date','DESC' )->get()->result();
+    }
+    return $this->_custom_vars[$index];
+  }
+  
+  /**
+   * Returns the number of jobs owhed by a given user and filtered by given parameters
+   *
+   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
+   * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
+   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
+   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
+   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
+   *
+   * @return {array} : a list of jobs satisfying giving filters
+   */
+  public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false)
+  {
+    $filterOwner = $this->prepareFilter( $owner );
+    $filterStatus = $this->statusFilter( $status );
+    $filterCategory = $this->prepareFilter( $category );
+    $filterSubcategory = $this->prepareFilter( $subcategory );
+    $index = 'count_'.(isset($filterOwner)?$filterOwner:'none')
+                .'_'.(isset($filterStatus)?$filterStatus:'none')
+                .'_'.(isset($filterCategory)?$filterCategory:'none')
+                .'_'.(isset($filterSubcategory)?$filterSubcategory:'none');
+    if ( !$includePrivate ) $index .= '_private';
+
+    if ( !isset($this->_custom_vars[$index]) )
+    {
+      if ( isset($filterCategory) )
+      {
+        $this->db->join('subcategories','subcategories.id = fr_jobs.subcategory_id');
+        if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
+        else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
+      }
+      if ( isset($filterSubcategory) )
+      {
+        if ( is_numeric($filterSubcategory) ) $this->db->where( 'fr_jobs.subcategory_id = '.$filterSubcategory );
+        else $this->db->where( 'fr_jobs.subcategory_id in ('.$filterSubcategory.')' );
+      }
+      if ( isset($filterOwner) )
+      {
+        if ( is_numeric($filterOwner) ) $this->db->where( 'fr_jobs.owner_id = '.$filterOwner );
+        else $this->db->where( 'fr_jobs.owner_id in ('.$filterOwner.')' );
+      }
+      if ( isset($filterStatus) )
+      {
+        if ( is_numeric($filterStatus) ) $this->db->where( 'fr_jobs.status = '.$filterStatus );
+        else $this->db->where( 'fr_jobs.status in ('.$filterStatus.')' );
+      }
+
+      if ( !$includePrivate ) $this->db->where( 'fr_jobs.private = 0' );
+
+      $this->_custom_vars[$index] = $this->db->select( 'count(distinct '.$this->_table.'.id) cnt' )->from( $this->_table )->get()->row()->cnt;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Returns the owner of the job.
+   *
+   * @return fr_user object
+   */
+  public function owner()
+  {
+    return $this->getRelatedModel('fr_user', 'owner_id');
+  }
+
+  /**
+   * Returns a subcategory object matching the job.
+   *
+   * @return Subcategory object @todo verify
+   */
+  public function subcategory()
+  {
+    return $this->getRelatedModel('subcategory', 'subcategory_id');
+  }
+
+  /**
+   * Returns the job payment type (fixed budget or hourly rate).
+   *
+   * @return string
+   */
+  public function type()
+  {
+    if( $this->type == self::$_FIXED_BUDGET_TYPE )
+      return 'Fixed Budget';
+    else
+      return 'Hourly';
+  }
+
+  /**
+   * Returns if the job is 'Public' or 'Invite Only'.
+   *
+   * @return string
+   */
+  public function visibility()
+  {
+    if( $this->isPrivate() )
+      return 'Invite Only';
+    else
+      return 'Public';
   }
 
   /**
@@ -151,7 +282,7 @@ class Job extends BaseModel
     if (is_object($owner)) $ownerId = $owner->id;
     else $ownerId = $owner;
 
-    if ($ownerId) $this->db->where( 'owner_id = '.$ownerId);
+    if ($ownerId) $this->db->where( 'owner_id = '.$ownerId );
 
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
@@ -172,28 +303,6 @@ class Job extends BaseModel
     }
 
     return $arr;
-  }
-
-  /**
-   * Returns the fr_jobs table, filtered by $condition if set.
-   *
-   * @param string $condition
-   *
-   * @return array : stdClass (fr_jobs)
-   */
-  public function get( $condition = NULL )
-  {
-    if( isset($condition) )
-    {
-      $this->db->where( $condition );
-    }
-
-    return $this->db->select($this->_table.'.*')->from($this->_table)
-      ->join('subcategories','subcategories.id = fr_jobs.subcategory_id')
-      ->join('categories','categories.id = subcategories.category_id')
-      ->join('fr_jobs_skills','fr_jobs_skills.job_id=fr_jobs.id','left')
-      ->join('skills','skills.id=fr_jobs_skills.skill_id','left')
-      ->group_by('fr_jobs.id')->get()->result();
   }
 
   /**
@@ -265,26 +374,6 @@ class Job extends BaseModel
   }
 
   /**
-   * Returns the owner of the job.
-   *
-   * @return fr_user object
-   */
-  public function owner()
-  {
-    $index = '_owner_'.$this->owner_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('fr_user',$name,true);
-      $CI->$name->read($this->owner_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
-
-  /**
    * Returns the candidates for the job, filtered by $status, if set.
    *
    * @param integer $status
@@ -320,32 +409,6 @@ class Job extends BaseModel
       $this->_custom_vars[$index] = $ci->candidate->countForJob($this->id, $status);
     }
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Returns the job payment type (fixed budget or hourly rate).
-   *
-   * @return string
-   */
-  public function type()
-  {
-    if( $this->type == self::$_FIXED_BUDGET_TYPE )
-      return 'Fixed Budget';
-    else
-      return 'Hourly';
-  }
-
-  /**
-   * Returns if the job is 'Public' or 'Invite Only'.
-   *
-   * @return string
-   */
-  public function visibility()
-  {
-    if( $this->isPrivate() )
-      return 'Invite Only';
-    else
-      return 'Public';
   }
 
   /**
@@ -394,6 +457,14 @@ class Job extends BaseModel
     $this->db->update($this->_table, array('status'=>$status));
   }
 
+  /** Closes the job, updates the job status to 'closed' and sets the close date. */
+  public function close()
+  {
+    $this->status = self::$_STATUS['closed'];
+    $this->close_date = date('Y-m-d H:i:s');
+    $this->save();
+  }
+
   /**
    * Returns either the fixed price of the job or the hourly rate of the job, depending on the job type.
    *
@@ -412,23 +483,45 @@ class Job extends BaseModel
   }
 
   /**
-   * Returns a subcategory object matching the job.
+   * Returns skills listed for this job.
    *
-   * @return Subcategory object @todo verify
+   * @return array : stdClass (skills JOIN fr_jobs_skills)
    */
-  public function subcategory()
+  public function skills()
   {
-    $index = 'subcategory_'.$this->subcategory_id;
-    if( !isset($this->_custom_vars[$index]) )
+    if( !isset($this->_custom_vars['_skills']) )
     {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('subcategory',$name,true);
-      $CI->$name->read($this->subcategory_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
+      $this->_custom_vars['_candidate'] = true;
+      if( $this->exists() )
+        $this->_skills = $this->db->from('skills')->join('fr_jobs_skills','fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
+      else
+        $this->_skills = array();
     }
-    return $this->$index;
+    return $this->_skills;
+  }
+
+  /**
+   * Returns a string indicating the duration of the job.
+   * The model may have 1, 2, 3, 4, 5 as possible duration values.
+   * Calling the function with any other duration value will return an 'Undefined index' error.
+   *
+   * @return string|error
+   */
+  public function duration()
+  {
+    return self:: $_DURATIONS[$this->duration];
+  }
+
+  /**
+   * Returns a string indicating the workload for the job.
+   * The model may have 1, 2, 3 as possible duration values.
+   * Calling the function with any other duration value will return an 'Undefined index' error.
+   *
+   * @return string|error
+   */
+  public function workload()
+  {
+    return self:: $_WORK_LOADS[$this->workload];
   }
 
   /**
@@ -459,22 +552,6 @@ class Job extends BaseModel
   public function isFixed()
   {
     return ($this->type == self:: $_FIXED_BUDGET_TYPE)||(!$this->type);
-  }
-
-  /**
-   * Checks English level requirements for this job.
-   * Returns 'true' if the job requires $level level of English skills.
-   * For jobs being created returns '1' when $level == job::$_ENGLISH_REQ_DEFAULT
-   *
-   * @param integer $level
-   *
-   * @return boolean
-   */
-  public function requiresEnglish($level)
-  {
-    $CI = & get_instance();
-    $CI->load->model('htw_user','user',true);
-    return ($this->english_req == $level) or (!$this->english_req and $level==htw_user::$_ENGLISH_LEVEL['default']);
   }
 
   /**
@@ -533,45 +610,6 @@ class Job extends BaseModel
   }
 
   /**
-   * Returns 'true' if a the job is an assignment.
-   *
-   * @return boolean
-   */
-  public function isAssignment()
-  {
-    if( !isset($this->_custom_vars['_isAssignment']) )
-    {
-      $this->_isAssignment =  $this->isFilled();
-      $this->_custom_vars['_isAssignment'] = true;
-    }
-    return $this->_isAssignment;
-  }
-
-  /**
-   * Returns a string indicating the duration of the job.
-   * The model may have 1, 2, 3, 4, 5 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
-   *
-   * @return string|error
-   */
-  public function duration()
-  {
-    return self:: $_DURATIONS[$this->duration];
-  }
-
-  /**
-   * Returns a string indicating the workload for the job.
-   * The model may have 1, 2, 3 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
-   *
-   * @return string|error
-   */
-  public function workload()
-  {
-    return self:: $_WORK_LOADS[$this->workload];
-  }
-
-  /**
    * Returns the file corresponding to the job. @todo unverified
    *
    * @return $this->_files @todo unverified
@@ -596,6 +634,10 @@ class Job extends BaseModel
   {
     return self::$_FILE_BUCKET;
   }
+  
+  /*
+   APPLICATIONS & ASSIGNMENTS
+   */
 
   /**
    * Returns the a candidate of this job with $candidate_id.
@@ -658,68 +700,6 @@ class Job extends BaseModel
       $this->$index = $CI->$name->load($this->$index);
     }
     return $this->$index;
-  }
-
-  /**
-   * Returns assignments for $user, filtered by $status if $status is set. @todo deprecated?
-   *
-   * @param user object $user : job owner's user object
-   * @param string $status
-   *
-   * @return array : stdClass (fr_assignments JOIN fr_jobs)
-   */
-  // public function assignments($user,$status=NULL)
-  // {
-    // $index = 'assignments_'.$this->id.'_'.$user->id.'_'.$status;
-    // if( !isset($this->_custom_vars[$index]) )
-    // {
-      // if( $user->isClient() )
-      // {
-        // $this->db->where('fr_jobs.owner_id = '.$user->id);
-      // }
-      // elseif( $user->isProvider() )
-      // {
-        // $this->db->where('fr_assignments.provider_id = '.$user->id);
-      // }
-      // if( $status == 'active' )
-      // {
-        // $this->db->where('fr_assignments.start_date IS NOT NULL AND fr_assignments.end_date IS NULL');
-      // }
-      // elseif( $status == 'ended' )
-      // {
-        // $this->db->where('fr_assignments.start_date IS NOT NULL and fr_assignments.end_date IS NOT NULL');
-      // }
-
-      // $this->$index = $this->db->select('fr_assignments.*')->from('fr_assignments')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('job_id = '.$this->id)->order_by('end_date ASC, start_date DESC')->group_by('fr_assignments.id')->get()->result();
-      // $this->_custom_vars[$index] = true;
-    // }
-    // return $this->$index;
-  // }
-
-  /**
-   * Returns skills listed for this job.
-   *
-   * @return array : stdClass (skills JOIN fr_jobs_skills)
-   */
-  public function skills()
-  {
-    if( !isset($this->_custom_vars['_skills']) )
-    {
-      $this->_custom_vars['_candidate'] = true;
-      if( $this->exists() )
-        $this->_skills = $this->db->from('skills')->join('fr_jobs_skills','fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
-      else
-        $this->_skills = array();
-    }
-    return $this->_skills;
-  }
-
-  /** Closes the job, updates the job status to 'closed' and sets the close date. */
-  public function close()
-  {
-    $this->status = self::$_STATUS['closed'];
-    $this->close_date = date('Y-m-d H:i:s');
-    $this->save();
   }
 
   /**
@@ -810,126 +790,6 @@ class Job extends BaseModel
       }
     }
     return $this->$index;
-  }
-
-  /**
-   * Checks $query for illegal search syntax, strips off illegal syntax and return.
-   *
-   * @param string $query
-   *
-   * @return string $result
-   */
-  public function strip_query($query)
-  {
-    $result = '';
-    $keywords = explode(' ', $query);
-    foreach ($keywords as $keyword)
-    {
-      $i = 0; // wildcard conflict resolution
-      while ($keyword[$i] == '*' || $keyword[$i] == '?')
-      {
-        // removing leading wildcards
-        $keyword = substr($keyword, $i+1);
-      }
-
-      $keyword_filter = str_replace('?', '', $keyword); // removing all wildcard characters
-      $keyword_filter = str_replace('*', '', $keyword_filter);
-      $keyword_filter = str_replace('~', '', $keyword_filter);
-
-      if (strlen($keyword_filter) < 3)
-      {
-        // if less than 3 non-wildcard characters, cannot use wildcard
-        $keyword = $keyword_filter;
-      }
-      else
-      {
-        // $keyword .= '~'; // attach one in case there are no wildcards
-        for ($i=0;$i<strlen($keyword);$i++)
-        {
-          if ($keyword[$i] == '?' || $keyword[$i] == '*')
-          {
-            str_replace('~', '', $keyword);
-          }
-        }
-      }
-      $result .= ' '.$keyword;
-    }
-    return $result;
-  }
-
-  /**
-   * Searches for jobs using Zend Lucene Search. note: unfinished; commented out for now
-   *
-   * @param string $keyword
-   * @param {mixed} $category_id
-   * @param integer $page
-   *
-   * @return array : stdClass (fr_jobs)
-   */
-  public function zend_jobs($keyword = NULL,$category_id = NULL,$page = NULL)
-  {
-    // $this->load->library('zend');
-    // $this->zend->load('Zend/Search/Lucene');
-    // $this->indexPath = APPPATH.'search/index';
-    // $index = Zend_Search_Lucene::open($this->indexPath.'/fr_jobs');
-    //
-    // $query = '';
-    //
-    // if( !isNull($keyword) && is_string($keyword) && strlen($keyword) ) { // filter by keyword
-    // $keyword = $this->strip_query($keyword); // query conflict resolution
-    // $query .= "(title:".$keyword." OR description:".$keyword." OR skills:".$keyword.") ";
-    // }
-    // if ( sizeof($category_id) ) {
-    // if (is_array($category_id)) { // filtering by subcategory
-    // $query .= "(";
-    // foreach($category_id as $subcategory_id) {
-    // $query .= "subcategory_id:".$subcategory_id." OR ";
-    // }
-    // $query = substr($query, 0, -4); // getting rid of the OR at the end
-    // $query .= ") ";
-    // } else // filtering by category
-    // $query .= " category_id:".$category_id." ";
-    // }
-    // if (strlen($query)<1) { // return all (done via the categories id)
-    // $categories = $this->db->from('categories')->select_max('id')->get()->result_array();
-    // for ($i=1; $i<=$categories[0]['id']; $i++) {
-    // $query .= "AND (category_id:".$i.") ";
-    // }
-    // }
-    // $jobs = array();
-    // $result = $index->find($query);
-    //
-    // foreach ($result as $i => $item) { // converting from zend queryhit object to std object
-    // $jobs[$i] = new stdClass();
-    // $doc = $item->getDocument();
-    // foreach($doc->getFieldNames() as $field){
-    // if (!strcmp($field, 'job_id')) // resolving index id; the actual fr_jobs.id is stored as job_id
-    // $jobs[$i]->{'id'} = $item->{$field};
-    // else if (strcmp($field, 'id'))
-    // $jobs[$i]->{$field} = $item->{$field};
-    // }
-    // }
-    // if( is_numeric($page) ) { // pagination
-    // for ($i = ( ($page - 1) * 20 ); $i < ( ($page - 1) * 20 ) + 20; $i++) {
-    // if (count($jobs) > $i)
-    // $limited_jobs[] = $jobs[$i];
-    // }
-    // if (count($jobs) > 0)
-    // return $limited_jobs;
-    // }
-  }
-
-  /**
-   * Returns the number of jobs found using Zend Lucene Search.
-   *
-   * @param string $keyword
-   * @param {mixed} $category_id
-   *
-   * @return integer
-   */
-  public function zend_numberOfJobs($keyword = NULL,$category_id = NULL)
-  {
-    // return count( $this->zend_jobs($keyword,$category_id) );
   }
 
   /**
@@ -1063,9 +923,128 @@ class Job extends BaseModel
     return false;
   }
 
-	public function validate()
+  /**
+   * Checks $query for illegal search syntax, strips off illegal syntax and return.
+   *
+   * @param string $query
+   *
+   * @return string $result
+   */
+  public function strip_query($query)
+  {
+    $result = '';
+    $keywords = explode(' ', $query);
+    foreach ($keywords as $keyword)
+    {
+      $i = 0; // wildcard conflict resolution
+      while ($keyword[$i] == '*' || $keyword[$i] == '?')
+      {
+        // removing leading wildcards
+        $keyword = substr($keyword, $i+1);
+      }
+
+      $keyword_filter = str_replace('?', '', $keyword); // removing all wildcard characters
+      $keyword_filter = str_replace('*', '', $keyword_filter);
+      $keyword_filter = str_replace('~', '', $keyword_filter);
+
+      if (strlen($keyword_filter) < 3)
+      {
+        // if less than 3 non-wildcard characters, cannot use wildcard
+        $keyword = $keyword_filter;
+      }
+      else
+      {
+        // $keyword .= '~'; // attach one in case there are no wildcards
+        for ($i=0;$i<strlen($keyword);$i++)
+        {
+          if ($keyword[$i] == '?' || $keyword[$i] == '*')
+          {
+            str_replace('~', '', $keyword);
+          }
+        }
+      }
+      $result .= ' '.$keyword;
+    }
+    return $result;
+  }
+
+  /**
+   * Returns the number of jobs found using Zend Lucene Search.
+   *
+   * @param string $keyword
+   * @param {mixed} $category_id
+   *
+   * @return integer
+   */
+  public function zend_numberOfJobs($keyword = NULL,$category_id = NULL)
+  {
+    // return count( $this->zend_jobs($keyword,$category_id) );
+  }
+
+  /**
+   * Searches for jobs using Zend Lucene Search. note: unfinished; commented out for now
+   *
+   * @param string $keyword
+   * @param {mixed} $category_id
+   * @param integer $page
+   *
+   * @return array : stdClass (fr_jobs)
+   */
+  public function zend_jobs($keyword = NULL,$category_id = NULL,$page = NULL)
+  {
+    // $this->load->library('zend');
+    // $this->zend->load('Zend/Search/Lucene');
+    // $this->indexPath = APPPATH.'search/index';
+    // $index = Zend_Search_Lucene::open($this->indexPath.'/fr_jobs');
+    //
+    // $query = '';
+    //
+    // if( !isNull($keyword) && is_string($keyword) && strlen($keyword) ) { // filter by keyword
+    // $keyword = $this->strip_query($keyword); // query conflict resolution
+    // $query .= "(title:".$keyword." OR description:".$keyword." OR skills:".$keyword.") ";
+    // }
+    // if ( sizeof($category_id) ) {
+    // if (is_array($category_id)) { // filtering by subcategory
+    // $query .= "(";
+    // foreach($category_id as $subcategory_id) {
+    // $query .= "subcategory_id:".$subcategory_id." OR ";
+    // }
+    // $query = substr($query, 0, -4); // getting rid of the OR at the end
+    // $query .= ") ";
+    // } else // filtering by category
+    // $query .= " category_id:".$category_id." ";
+    // }
+    // if (strlen($query)<1) { // return all (done via the categories id)
+    // $categories = $this->db->from('categories')->select_max('id')->get()->result_array();
+    // for ($i=1; $i<=$categories[0]['id']; $i++) {
+    // $query .= "AND (category_id:".$i.") ";
+    // }
+    // }
+    // $jobs = array();
+    // $result = $index->find($query);
+    //
+    // foreach ($result as $i => $item) { // converting from zend queryhit object to std object
+    // $jobs[$i] = new stdClass();
+    // $doc = $item->getDocument();
+    // foreach($doc->getFieldNames() as $field){
+    // if (!strcmp($field, 'job_id')) // resolving index id; the actual fr_jobs.id is stored as job_id
+    // $jobs[$i]->{'id'} = $item->{$field};
+    // else if (strcmp($field, 'id'))
+    // $jobs[$i]->{$field} = $item->{$field};
+    // }
+    // }
+    // if( is_numeric($page) ) { // pagination
+    // for ($i = ( ($page - 1) * 20 ); $i < ( ($page - 1) * 20 ) + 20; $i++) {
+    // if (count($jobs) > $i)
+    // $limited_jobs[] = $jobs[$i];
+    // }
+    // if (count($jobs) > 0)
+    // return $limited_jobs;
+    // }
+  }
+
+	public function validateChild()
 	{
-	
 		// add in validation rules
 	
 		/*$this->load->library('form_validation');

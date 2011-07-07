@@ -698,21 +698,64 @@ class Assignment extends BaseModel
     }
   }
 
-	public function validate()
+	public function validateChild()
 	{
-		//$this->load->library('form_validation');
-		//$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		//$this->form_validation->set_rules('job_id', 'Job', 'required|is_natural_no_zero');
-		//$this->form_validation->set_rules('provider_id', 'Provider', 'required|is_natural_no_zero');
-		//$this->form_validation->set_rules('provider_title', 'Provider Title', 'max_length[100]');
-		//$this->form_validation->set_rules('start_date', 'Start Date', 'valid_datetime');
-		//$this->form_validation->set_rules('end_date', 'End Date', 'valid_datetime');
-		//$this->form_validation->set_rules('reason_id', 'Reason', 'is_natural_no_zero');
-		//$this->form_validation->set_rules('comments_for_provider', 'Comments for Provider', 'max_length[15]');
-		//$this->form_validation->set_rules('comments_for_client', 'Comments for Client', 'required|valid_datetime');
-		//$this->form_validation->set_rules('site_comments_client', 'Date', 'required|valid_datetime');
-		//$this->form_validation->set_rules('site_comments_provider', 'Date', 'required|valid_datetime');
-		//return ( $this->form_validation->run() );
-    return true;
+		$valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->job_id ) )
+		{
+			$this->session->set_validationmsg('Job is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->job_id ) )
+		{
+			$this->session->set_validationmsg('Invalid Job');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->provider_id ) )
+		{
+			$this->session->set_validationmsg('Provider is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->provider_id ) )
+		{
+			$this->session->set_validationmsg('Invalid Provider');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->provider_title ) )
+		{
+			$this->session->set_validationmsg('Provider Title is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->provider_title, 100 ) )
+		{
+			$this->session->set_validationmsg('Provider Title cannot exceed max length of 100');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->start_date ) )
+		{
+			$this->session->set_validationmsg('Start Date Required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->valid_datetime( $this->start_date ) )
+		{
+			$this->session->set_validationmsg('Invalid Start Date');
+			$valid = false;
+		}
+    if( !$this->_ov->valid_datetime_not_required( $this->end_date ) )
+		{
+			$this->session->set_validationmsg('Invalid End Date');
+			$valid = false;
+		}
+    if( !$this->_ov->valid_id_not_required( $this->reason_id ) )
+		{
+			$this->session->set_validationmsg('Invalid Reason');
+			$valid = false;
+		}
+		return $valid;
 	}
 }

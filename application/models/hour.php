@@ -33,7 +33,7 @@ class Hour extends BaseModel
     $this->_table = 'fr_hours';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

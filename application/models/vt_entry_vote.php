@@ -69,7 +69,7 @@ class VT_Entry_Vote extends BaseModel
     // NEEDS RETURN
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

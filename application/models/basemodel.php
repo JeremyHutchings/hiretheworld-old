@@ -31,6 +31,8 @@ class BaseModel extends CI_Model
   var $_custom_vars = array();
   /** @var array */
   var $_retain = array();
+  /** @var object */
+  var $_ov = null;
 
   /**
    * calls parent constructor and initializes encoding helpers
@@ -170,6 +172,46 @@ class BaseModel extends CI_Model
     {
       return $query->result();
     }
+  }
+
+  /**
+   * prepares a filter for get/count function: generates a string containing a single ID or
+   * a set of comma-separated IDs to be passed to 'where' clause
+   *
+   * @param {mixed} $conditions : an object, a single id or an array of objects/IDs for filtering
+   *
+   * @return {string|numeric}
+   */
+  protected function prepareFilter( $conditions )
+  {
+    if ( !isset($conditions) ) return null;
+    
+    if ( is_object($conditions) ) return $conditions->id;
+    elseif ( is_array($conditions) )
+    {
+      $div = '';
+      $ret = '';
+      foreach ( $conditions as $cur )
+      {
+        $val = $this->prepareFilter( $cur );
+        if ( isset($val) ) $ret .= $div.$val;
+      }
+      return $ret;
+    }
+    elseif ( is_numeric( $conditions ) ) return $conditions;
+    else return null;
+  }
+
+  /**
+   * counts records in model's table 
+   *
+   * @param {string} $field : a table field to count. Set to 'id' by default
+   * 
+   * @return {integer}
+   */
+  public function count( $field = 'id' )
+  {
+    return $this->db->select( 'count(distinct '.$this->_table.'.'.$field.') cnt' )->get( $this->_table )->row()->cnt;
   }
 
   /**
@@ -438,9 +480,17 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
-	function validate()
+	public function validate()
 	{
-		return true;
+    $ci = &get_instance();
+    $ci->load->library('form_validation');
+    $this->_ov = &$ci->form_validation;
+		return $this->validateChild();
 	}
+
+  function validateChild()
+  {
+    return false;
+  }
 	
 }
