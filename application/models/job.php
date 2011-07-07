@@ -110,31 +110,6 @@ class Job extends BaseModel
     }
     return null;
   }
-
-  /**
-   * prepares a filter for get/count function
-   *
-   * @param {mixed} $conditions : an object, a single id or an array of objects/IDs for filtering
-   */
-  protected function prepareFilter( $conditions )
-  {
-    if ( !isset($conditions) ) return null;
-    
-    if ( is_object($conditions) ) return $conditions->id;
-    elseif ( is_array($conditions) )
-    {
-      $div = '';
-      $ret = '';
-      foreach ( $conditions as $cur )
-      {
-        $val = $this->prepareFilter( $cur );
-        if ( isset($val) ) $ret .= $div.$val;
-      }
-      return $ret;
-    }
-    elseif ( is_numeric( $conditions ) ) return $conditions;
-    else return null;
-  }
   
   /**
    * Returns a list of all jobs filtered by given parameters

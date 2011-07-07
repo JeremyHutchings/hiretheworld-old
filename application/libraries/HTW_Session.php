@@ -12,18 +12,28 @@ class HTW_Session extends CI_Session
     parent::__construct();
   }
 
-  // --------------------------------------------------------------------
-  // begin overrides to codeigniter session library
-  // - keep old session id around in case we have to handle race
-  //   conditions
-  // - changes are marked with the string "old_session_id_changes"
-  // - field addition of 'old_session_id' is NOT explicitly marked
-  //
-  // session table changes:
-  // ALTER TABLE `sessions` ADD COLUMN `old_session_id` VARCHAR(40)  DEFAULT NULL COMMENT 'old session id' AFTER `user_data`,
-  //  ADD INDEX `old_session_id`(`old_session_id`);
-  // DELETE FROM `sessions`;
-  // --------------------------------------------------------------------
+  /*********************************************************************
+   * begin overrides to codeigniter session library
+   *
+   * Handle race condition during session_id updates.
+   * - Keep the old session id around in case we have to handle race
+   *   conditions.
+   * - Changes are marked with the string "old_session_id_changes".
+   * - The Field addition of 'old_session_id' is NOT explicitly marked,
+   *   but it should be enough to search for the string 'old_session_id'
+   *   go see what has been changed.
+   *
+   * session table changes:
+   * ALTER TABLE `sessions` ADD COLUMN `old_session_id` VARCHAR(40)  DEFAULT NULL COMMENT 'old session id' AFTER `user_data`,
+   *  ADD INDEX `old_session_id`(`old_session_id`);
+   * DELETE FROM `sessions`;
+   *
+   *
+   * Suppress duplicate cookie output.
+   * - Optimize cookie output by ONLY outputing a cookie if it is
+   *   changed (keep a cache of the last cookie values).
+   * - Changes are marked with the string "duplicate_cookies_changes".
+   *********************************************************************/
 
   /**
    * Fetch the current session data if it exists
@@ -93,6 +103,17 @@ class HTW_Session extends CI_Session
       $this->sess_destroy();
       return FALSE;
     }
+
+    /*
+     * begin duplicate_cookies_changes
+     *
+     * Store a copy of the received cookie so that we can compare
+     * against it later.
+     */
+    $this->current_cookies = $session;
+    /*
+     * end duplicate_cookies_changes
+     */
 
     // Is there a corresponding session in the DB?
     if ($this->sess_use_database === TRUE)
@@ -378,8 +399,79 @@ class HTW_Session extends CI_Session
   }
 
   // --------------------------------------------------------------------
-  // end overrides to codeigniter session library
-  // --------------------------------------------------------------------
+
+  /**
+   * Write the session cookie
+   * - ONLY if cookie data has been changed
+   *
+   * @access  public
+   * @return  void
+   */
+  function _set_cookie($cookie_data = NULL)
+  {
+    if (is_null($cookie_data))
+    {
+      $cookie_data = $this->userdata;
+    }
+
+    /*
+     * begin duplicate_cookies_changes
+     *
+     * Store a copy of the received cookie so that we can compare
+     * against it later.  Don't send the same cookie to the browser if
+     * the browser already has the same cookie data.
+     *
+     * Make sure that we let at least one _set_cookie through per
+     * request because we want to try to match the intended semantics of
+     * the original function.  We can skip this check if we want to
+     * output fewer cookies to the browser (for better performance), but
+     * that will not be consistent with the originally intended
+     * semantics anymore.
+     */
+    if (( ! isset($this->first_cookie_sent) ) ||
+        (count($cookie_data) != count($this->current_cookies)) ||
+        (count($cookie_data) != count(array_intersect_assoc($cookie_data, $this->current_cookies))))
+    {
+      $this->first_cookie_sent = true;
+      $this->current_cookies = $cookie_data;
+    }
+    else
+    {
+      return;
+    }
+    /*
+     * end duplicate_cookies_changes
+     */
+
+    // Serialize the userdata for the cookie
+    $cookie_data = $this->_serialize($cookie_data);
+
+    if ($this->sess_encrypt_cookie == TRUE)
+    {
+      $cookie_data = $this->CI->encrypt->encode($cookie_data);
+    }
+    else
+    {
+      // if encryption is not used, we provide an md5 hash to prevent userside tampering
+      $cookie_data = $cookie_data.md5($cookie_data.$this->encryption_key);
+    }
+
+    $expire = ($this->sess_expire_on_close === TRUE) ? 0 : $this->sess_expiration + time();
+
+    // Set the cookie
+    setcookie(
+          $this->sess_cookie_name,
+          $cookie_data,
+          $expire,
+          $this->cookie_path,
+          $this->cookie_domain,
+          $this->cookie_secure
+        );
+  }
+
+  /*********************************************************************
+   * end overrides to codeigniter session library
+   *********************************************************************/
 
   /**
    * Delete a flashdata variable from the "userdata" array
@@ -436,7 +528,7 @@ class HTW_Session extends CI_Session
       case 0  : $xtype = 1; break;
       case 2  :
       case 3  :
-      case 4  : $xtype = $type; break;
+      case 4  :
       case 5  : $xtype = $type; break;
       case 9  : $xtype = 3; break;
       default : $xtype = 1;
