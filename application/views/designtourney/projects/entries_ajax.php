@@ -4,7 +4,7 @@
 <? if( isset($prizes) ): ?>
 	<div id="winner_selection" class="winner_selector">
 		<p>Please select an award to assign to this entry.</p>
-		<?= form_open('entries/winner',array('name'=>'winner','id'=>'winner-form')).form_dropdown('prize_rank',$prizes,false,'class="required"').form_hidden('id').form_close() ?>
+		<?= form_open('designtourney/entries/winner',array('name'=>'winner','id'=>'winner-form')).form_dropdown('prize_rank',$prizes,false,'class="required"').form_hidden('id').form_close() ?>
 	</div>
 <? endif ?>
 <? if( $rating == 'yes' ): ?>
@@ -160,7 +160,7 @@
           <li class="country-div" title="<?= $entry->designer()->address()->country()->name ?>"> <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->flag() ?>" /> </li>
           <li class="del-div" onClick ="return confirm('Are you sure you wish to delete this entry?')">
             <? if($this->auth_user->owns($entry) and !$entry->deleted and !$entry->isWinner()): ?>
-              <a href="<?= HTW.'designtourney/entries/delete/'.$entry->id ?>" title="delete">delete</a>
+              <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="delete">delete</a>
             <? endif ?>
           </li>
         </ul>

@@ -175,6 +175,34 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * prepares a filter for get/count function: generates a string containing a single ID or
+   * a set of comma-separated IDs to be passed to 'where' clause
+   *
+   * @param {mixed} $conditions : an object, a single id or an array of objects/IDs for filtering
+   *
+   * @return {string|numeric}
+   */
+  protected function prepareFilter( $conditions )
+  {
+    if ( !isset($conditions) ) return null;
+    
+    if ( is_object($conditions) ) return $conditions->id;
+    elseif ( is_array($conditions) )
+    {
+      $div = '';
+      $ret = '';
+      foreach ( $conditions as $cur )
+      {
+        $val = $this->prepareFilter( $cur );
+        if ( isset($val) ) $ret .= $div.$val;
+      }
+      return $ret;
+    }
+    elseif ( is_numeric( $conditions ) ) return $conditions;
+    else return null;
+  }
+
+  /**
    * counts records in model's table 
    *
    * @param {string} $field : a table field to count. Set to 'id' by default
