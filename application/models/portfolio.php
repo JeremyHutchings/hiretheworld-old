@@ -83,12 +83,12 @@ class Portfolio extends BaseModel
     }
     else $owner_id = $owner;
 
-    $index = '_featured_'.$owner->id;
+    $index = '_featured_'.$owner_id;
     if (isset($this->_custom_vars[$index])) return $this->$index;
     else
     {
       $this->db->where( 'user_id = '.$owner_id)->where('featured = 1')->order_by('ddate','DESC');
-      $res = $this->db->from($this->_table)->get()->result();
+      $res = $this->db->get($this->_table)->result();
       if (count($res) > 0) $this->$index = $res[0]->image;
       else
       {
