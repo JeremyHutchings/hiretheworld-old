@@ -475,7 +475,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if ( strpos($this->auth_user->notifications, '55') !== false )
+      if ( $this->auth_user->prefers('55') )
 			{
 				//MailChimp
 				$this->load->library('MCAPI');  

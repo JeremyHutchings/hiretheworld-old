@@ -118,7 +118,7 @@ class Notifications extends CI_Controller {
             
       if( in_array ( '55' , $this->input->post('notifications') ) )
       {
-        if ( strpos($this->auth_user->notifications, '55') === false ) 
+        if ( !$this->htw_user->prefers('55') ) 
         {
           $this->load->library('MCAPI');
           $listID = htw_user::$_MAILING_LIST_ID['htw'];
@@ -128,7 +128,7 @@ class Notifications extends CI_Controller {
       }
       else 
       {
-        if ( strpos($this->auth_user->notifications, '55') !== false ) 
+        if ( $this->htw_user->prefers('55') ) 
         {
           $this->load->library('MCAPI');
           $listID = htw_user::$_MAILING_LIST_ID['htw'];
