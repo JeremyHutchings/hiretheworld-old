@@ -309,4 +309,3 @@ class Category extends BaseModel
 		return $valid;
 	}
 }
-?>
