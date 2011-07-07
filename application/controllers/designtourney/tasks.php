@@ -20,7 +20,7 @@ class Tasks extends CI_Controller {
     {
       $this->project->clear();
       $this->project = $this->project->load($project);
-      if( $this->project->ended() )
+      if( $this->project->ended() and $this->project->isType('dt_project') )
       {
         $this->project->status = project::$_STATUS['Wrap Up'];
         $this->project->save();
@@ -51,7 +51,7 @@ class Tasks extends CI_Controller {
       $this->user->clear();
       $this->user->load($user);
       $data['user'] = $this->user;
-      $data['projects'] = $this->project->get( array('start_date >='=>$this->user->lastNotified(),'ADDDATE(dt_projects.start_date,dt_projects.length) >'=>date('Y-m-d H:i:s')), array('end_date'=>'asc') );
+      $data['projects'] = $this->user->newProjects();
       $data['projectObject'] = $this->project;
       $data['view'] = 'emails/new-projects';
       $data['subject'] = 'HiretheWorld Has New Design Contests';
@@ -62,7 +62,7 @@ class Tasks extends CI_Controller {
       }
 		}
     $data['user_count'] = $user_count;
-    $this->user->clear;
+    $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/new-projects-sent';

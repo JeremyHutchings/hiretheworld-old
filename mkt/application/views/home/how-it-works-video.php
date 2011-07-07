@@ -23,7 +23,7 @@
 
     <div class="callout prepend-1 span-23">
       <p class="strong">are you a <br/> videographer?</p>
-      <p><a id="how-it-works-callout-link" href="<?= HTW.'bassano/' ?>">Register now to start <br/>submitting videos!</a></p>
+      <p><a id="how-it-works-callout-link" href="<?= HTW.'users/register/?register_action=register-as-freelancer' ?>">Register now to start <br/>submitting videos!</a></p>
     </div>
 
     <div class="how-it-works-pitch-container span-24">
@@ -41,12 +41,14 @@
         <div class="how-it-works-steps-text">3. Track ongoing analytics about your campaigns reached with your target market.</div>
       </div>
     </div>
-
-    <div class="how-it-works-join-button-container span-24">
-      <div class=" how-it-works-large-button center" id="how-it-works-video-white">
-        <a class="how-it-works-white-link" href="<?= HTW.'bassano/' ?>">browse viral contests</a>
-      </div>
-    </div>
+		
+		<? if (false): ?>
+			<div class="how-it-works-join-button-container span-24">
+				<div class=" how-it-works-large-button center" id="how-it-works-video-white">
+					<a class="how-it-works-white-link" href="<?= HTW.'bassano/' ?>">browse viral contests</a>
+				</div>
+			</div>
+		<? endif; ?>
 
     <div class="how-it-works-top-features-container span-24 how-it-works-five-reasons">
       <p>Top Features of Viral Video Contests</p>
@@ -73,11 +75,12 @@
           </div>
       </div>
     </div>
-
-    <div class="how-it-works-join-button-container span-24">
-      <div class=" how-it-works-large-button center" id="how-it-works-video-white">
-        <a class="how-it-works-white-link" href="<?= HTW.'bassano/' ?>">browse viral contests</a>
-      </div>
-    </div>
+		<? if (false): ?>
+			<div class="how-it-works-join-button-container span-24">
+				<div class=" how-it-works-large-button center" id="how-it-works-video-white">
+					<a class="how-it-works-white-link" href="<?= HTW.'bassano/' ?>">browse viral contests</a>
+				</div>
+			</div>
+		<? endif; ?>
   </div>
 </div>
