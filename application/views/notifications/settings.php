@@ -29,5 +29,9 @@
     <div class="span-24 last"><hr /></div>
   <? endforeach ?>
 	
+  <div class="span-3 prepend-21 last">
+    <a class="btn-submit action large" href="#">Submit</a>
+  </div>
+	
 	<?= form_hidden('email_addr', $this->auth_user->email_address) ?>
 </form>

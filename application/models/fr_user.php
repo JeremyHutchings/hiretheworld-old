@@ -271,7 +271,7 @@ class FR_User extends HTW_User
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
-    return $CI->notification->allInGroup('j').$CI->notification->allInGroup('c');
+    return $CI->notification->defaultFor('j').$CI->notification->defaultFor('c');
   }
 
   /**

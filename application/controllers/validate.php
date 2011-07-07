@@ -120,21 +120,5 @@ class Validate extends CI_Controller {
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response',$data);
   }
-  
-  function emailSubscribed($current_value = false, $list = false) 
-  {
-    $data['data'] = true;
-    
-    /*if ( $current_value ) 
-    {
-      $this->load->library('MCAPI');
-      $retval = $this->mcapi->listsForEmail( $current_value );
-      $data['data'] = true;
-      echo $retval;exit;
-    }
- 
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response',$data);*/
-  }
 }
 ?>

@@ -51,9 +51,16 @@ class Entries extends CI_Controller {
 
   function process()
   {
-    if( $this->auth_user->loggedIn() ) {
-
-      if ( $this->entry->entriesPerProject() < 10 )
+    if( $this->auth_user->loggedIn() ) 
+    {
+      $this->load->model('project','project',true);
+      $this->project->read( $this->input->post('project_id') );
+      if( $this->auth_user->owns( $this->project ) )
+      {
+        $this->session->set_usermsg(4,'You can\'t submit an entry for your contest');
+        redirect('projects/'. url_title($this->project->name). '/entries/'.$this->project->id);
+      }
+      elseif ( $this->auth_user->entriesPerProject( $this->project ) < 10 )
       {
         // Activate the freelancer and design contest account views
         $this->load->model('it_user','it_user',true);
@@ -84,7 +91,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4,'There was a problem with the file you tried to upload. Please make sure that your file is a GIF, JPG, or PNG image file, is less than 4MB in file size, and does not exceed 1280x1280 pixels.');
+        $this->session->set_usermsg(4,'You can submit a maximum of 10 entries per Idea Contest.  If you want to submit another entry, please delete one first!');
         redirect('idea-contests/entries/add/'.$this->input->post('project_id'));
       }
     }

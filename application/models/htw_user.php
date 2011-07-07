@@ -507,9 +507,9 @@ class HTW_User extends BaseModel
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
     if( $this->isProvider() )
-      return $CI->notification->allInGroup('m','p').$CI->notification->allInGroup('f','p').$CI->notification->allInGroup('s','p').$CI->notification->allInGroup('t','p');
+      return $CI->notification->defaultFor('m','p').$CI->notification->defaultFor('f','p').$CI->notification->defaultFor('s','p').$CI->notification->defaultFor('t','p');
     else
-      return $CI->notification->allInGroup(NULL,'c');
+      return $CI->notification->defaultFor(NULL,'c');
   }
 
   /**

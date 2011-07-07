@@ -42,7 +42,7 @@ class IT_User extends DT_User
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
-    return $CI->notification->allInGroup('d');
+    return $CI->notification->defaultFor('d');
   }
 
   /**
@@ -75,6 +75,14 @@ class IT_User extends DT_User
 		
 		return true; // delete when validation rules exists
 	}
+  
+  public function entriesPerProject ( $project ) {
+    return $this->db
+      ->where( array( 'designer_id' => $this->id, 
+                      'project_id' => $project->id, 
+                      'deleted' => 0) )
+        ->count_all_results('dt_entries');
+  }
 
 }
 ?>

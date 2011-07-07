@@ -40,7 +40,7 @@ class VT_User extends HTW_User
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
-    return $CI->notification->allInGroup('v');
+    return $CI->notification->defaultFor('v');
   }
 
   /**

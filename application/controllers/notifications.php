@@ -112,33 +112,31 @@ class Notifications extends CI_Controller {
       $this->htw_user->read( $this->auth_user->id );
       $this->htw_user->notifications = '';
 			
-			//keep in mind for now we only have one newsletter
-			if( $this->input->post('emp_newsletter') and $this->htw_user->newsletters == 0 ) 
-			{
-				//set up newsletters and subscribe the user to our $listID list (from mailchimp account) this one is our HTW Newsletter
-				$this->load->library('MCAPI');
-				$listID = htw_user::$_MAILING_LIST_ID['htw'];
-				$emailAddr = $this->input->post('email_addr');
-				$mergevars = array ('SOURCELOC'=>'HTW');
-				$this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
-				$this->htw_user->newsletters = 1;
-			}
-			elseif ( $this->htw_user->newsletters == 1 ) //unsubscribe
-			{			
-				$this->load->library('MCAPI');
-				$listID = htw_user::$_MAILING_LIST_ID['htw'];
-				$emailAddr = $this->input->post('email_addr');
-				$mergevars = array ('SOURCELOC'=>'HTW');
-				$this->mcapi->listUnsubscribe($listID, $emailAddr);
-				$this->htw_user->newsletters = 0;
-			}
-			
-			$this->htw_user->saveNewsletters();
-
       if( $this->input->post('notifications') )
         foreach ($this->input->post('notifications') as $notification)
           $this->htw_user->notifications .= $notification.'|';
-
+            
+      if( in_array ( '54' , $this->input->post('notifications') ) )
+      {
+        if ( strpos($this->auth_user->notifications, '54') === false ) 
+        {
+          $this->load->library('MCAPI');
+          $listID = htw_user::$_MAILING_LIST_ID['htw'];
+          $emailAddr = $this->input->post('email_addr');
+          $this->mcapi->listSubscribe( $listID, $emailAddr, $mergevars, 'html', false );
+        }
+      }
+      else 
+      {
+        if ( strpos($this->auth_user->notifications, '54') !== false ) 
+        {
+          $this->load->library('MCAPI');
+          $listID = htw_user::$_MAILING_LIST_ID['htw'];
+          $emailAddr = $this->input->post('email_addr');
+          $this->mcapi->listUnsubscribe( $listID, $emailAddr );
+        }
+      } 
+      
       $this->htw_user->saveNotifications();
       $this->session->set_usermsg(2,'Your notifications settings have been saved.');
       redirect('notifications/settings');
