@@ -1,29 +1,29 @@
 td, th
 {
-  border: 1px solid !important; 
+  border: 1px solid !important;
 }
 table th
 {
-  background: #d6f0fb !important;  
+  background: #d6f0fb !important;
   color: #000000 !important;
   font-weight: bold !important;
 }
 table
 {
-  border-collapse:collapse !important; 
+  border-collapse:collapse !important;
 }
 h3 a
 {
-  text-decoration:none !important; 
+  text-decoration:none !important;
   color: #000 !important;
 }
 h3 a:hover
 {
-  text-decoration:underline !important; 
+  text-decoration:underline !important;
 }
 .tooltip
 {
-  display:none; 
+  display:none;
   background: #d6f0fb !important;
   border: 1px #000000 solid !important;
   opacity: 0.9 !important;
@@ -35,7 +35,7 @@ h3 a:hover
 }
 #content .invite-header
 {
-  font-weight: bold;  
+  font-weight: bold;
   background: #FECC34;
   font-size: 20px;
   border: 1px solid #FECC34;
@@ -51,7 +51,7 @@ h3 a:hover
   border-bottom-left-radius: 6px;
   border-bottom-right-radius: 6px;
   -moz-border-radius-bottomleft: 6px;
-  -moz-border-radius-bottomright: 6px; 
+  -moz-border-radius-bottomright: 6px;
   background-color: #FEF99C;
   border: 1px solid #FCDF3A;
   color: #222222 !important;
@@ -64,7 +64,7 @@ input[name='search']
 }
 
 /* adding margin-top to invite button (i.e. not using align-right in custom.css)
-   because button is too close to a long objective (about me)  */
+   because button is too close to a long objective  */
 
 .invite-button a.action, a.action-right
 {

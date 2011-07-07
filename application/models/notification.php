@@ -881,7 +881,7 @@ class Notification extends BaseModel
     $data['user'] = $candidate->job()->owner();
     $data['job'] = $candidate->job();
     $data['sender'] = $candidate;
-    $data['source_id'] = $candidate->job()->id.'/'.$candidate->provider_id;
+    $data['source_id'] = $candidate->id;
     $data['body'] = $candidate->displayName().' has accepted your invitation for '.$candidate->job()->title;
     $data['subject'] = 'Job Invitation Accepted';
     $this->event('33', 'freelance', $data);

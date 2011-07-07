@@ -68,6 +68,13 @@ class Users extends CI_Controller {
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
 
+    if( $this->input->get('campaign') )
+    {
+      $this->load->model('campaign','campaign',true);
+      $this->campaign->readByCode( $this->input->get('campaign') );
+      $this->session->set_userdata('campaign_id',$this->campaign->id);
+    }
+
     //$this->history->push('home');
 
     if ($this->input->get('register_action') == 'start-a-contest')
@@ -1217,12 +1224,6 @@ class Users extends CI_Controller {
     $data['page_description'] = '';
 
     $this->load->view('includes/main',$data);
-  }
-  
-  function test()
-  {
-    $this->load->model('htw_user','htw_user',true);
-    $this->htw_user->relationship(); exit;
   }
 
   public function browse($type = NULL, $id = NULL, $page_number = 1, $ajax = NULL)

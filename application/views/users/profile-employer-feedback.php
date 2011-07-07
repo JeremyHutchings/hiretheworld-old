@@ -1,23 +1,73 @@
 <? // TOP SECTION ?>
 <? $this->load->view("users/profile-employer-info-view"); ?>
-<div class="span-7 left-profile">
-  <div class="info span-6 last">
-  Your relationship with <?= $user->user_name ?>
-  </div>
+
+  <? if ($user->hasRelationship('client')):?>  
+    <? $relationship = $user->relationship('client'); ?>
+    <div class="span-7 left-profile">
+      <div class="relationship span-6 last append-bottom">
+        <div class="provider-relationship-content" id="provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Previously Contracted
+          <? if (count( $relationship['previously_contracted'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
+                    <?= $relationship['previously_contracted'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['currently_contracted'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Currently Contracted
+          <? if (count( $relationship['currently_contracted'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
+                    <?= $relationship['currently_contracted'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['invited'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Invited
+          <? if (count( $relationship['invited'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
+                    <?= $relationship['invited'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+      </div>
+  <? endif ?>
 
   <div class="span-7 portalBlock feedback-summary">
     <div class="span-6 append-bottom feedback-ratings">
       <div class="span-6 last header-lg">Feedback</div>
-      <div class="span-3">Skills</div>
-      <div class="span-2"><?= starRating(0) ?></div>
-      <div class="span-3">Availability</div>
-      <div class="span-2"><?= starRating(0) ?></div>
-      <div class="span-3">Communication</div>
-      <div class="span-2"><?= starRating(0) ?></div>
-      <div class="span-3">Cooperation</div>
-      <div class="span-2"><?= starRating(0) ?></div>
-      <div class="span-3">Deadlines</div>
-      <div class="span-2"><?= starRating(0) ?></div>
+      <? $clientRatings = rating::clientRatings($user) ?>
+      <? foreach( $clientRatings as $clientRating ):?>
+        <div class="span-3"><?=$clientRating->name?></div>
+        <div class="span-2"><?= starRating($clientRating->value) ?></div>
+      <? endforeach ?>
     </div>
     <div class="span-7">
       <div class="span-6 last activity-summary">
@@ -54,8 +104,11 @@
       </div>
     </div>
   </div>
-</div>
 
+  <? if ($user->hasRelationship('client')):?>  
+    </div>
+  <? endif ?>
+  
 <div class="span-16 last portalBlock">
   <div class="span-16 portalHeader">
     <h3>Activity</h3>
@@ -110,8 +163,8 @@
         break;
     }
     ?>
-    <div class="<?=$class?>-activity activity-instance span-13 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
-      <div class="instance-info span-7">
+    <div class="<?=$class?>-activity activity-instance span-14 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
+      <div class="instance-info span-8">
         <div class="instance-title"><a href="<?=$url?>"><?= $activity->name ?></a></div>
         <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
         <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
@@ -136,6 +189,7 @@
       </div>
     </div>
     <? $counter++ ?>
+    <hr class="span-15"/>
   <? endforeach ?>
   </div>
 </div>
