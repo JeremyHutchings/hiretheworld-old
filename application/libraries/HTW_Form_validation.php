@@ -257,16 +257,10 @@ class HTW_Form_validation extends CI_Form_validation {
 	
   function valid_datetime_not_required($str)
   {
-		$CI =& get_instance();
+    $CI =& get_instance();
 		$CI->form_validation->set_message('valid_datetime', 'The %s is not a valid date.');
 		if ( isset($str) )
-		{
-			$datetime = explode(" ", $str);
-			if (count($datetime) != 2)
-				return false;
-			list($date, $time) = $datetime;
-			return ($this->valid_date($date) and $this->valid_time($time));
-		}
+			return $this->valid_datetime($str);
 		else
 			return true;
   }
