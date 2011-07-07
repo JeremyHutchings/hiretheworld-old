@@ -1212,7 +1212,7 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $ci->load->library('s3');
-		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id,project::$_CONTRACTS_BUCKET);
+		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf',project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
 		file_put_contents('./application/tmp/'.$contract_name,$contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
@@ -1231,7 +1231,7 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $ci->load->library('s3');
-		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id,project::$_CONTRACTS_BUCKET);
+		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf',project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
 		file_put_contents('./application/tmp/'.$contract_name,$contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
