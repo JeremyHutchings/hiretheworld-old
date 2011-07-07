@@ -309,4 +309,3 @@ class Comment extends BaseModel
 		return $valid;
 	}
 }
-?>
