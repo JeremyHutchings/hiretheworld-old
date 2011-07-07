@@ -357,7 +357,13 @@
 		
 		public function call($method, $path, $args = NULL,$user = NULL)
 		{
-			$response = $this->_httpRequest(strtoupper($method), $this->_apiUrl.'/'.$path.'.json', $args, $user);
+      if( $user )
+      {
+        $tokens['oauth_token'] = $user->token('twitter_oauth')->token;
+        $tokens['oauth_token_secret'] = $user->token('twitter_secret')->token;
+        $this->setAccessTokens( $tokens ); 
+      }
+			$response = $this->_httpRequest(strtoupper($method), $this->_apiUrl.'/'.$path.'.json', $args);
 			
 			// var_dump($response);
 			// die();
@@ -372,14 +378,14 @@
 			return ( $response === NULL ) ? FALSE : $response->_result;
 		}
 		
-		public function loggedIn( $user = null )
+		public function loggedIn()
 		{
-			$access_key = $this->_getAccessKey( $user );
-			$access_secret = $this->_getAccessSecret( $user );
+			$access_key = $this->_getAccessKey();
+			$access_secret = $this->_getAccessSecret();
 			
 			$loggedIn = FALSE;
 			
-			if ( $this->_getAccessKey( $user ) !== NULL && $this->_getAccessSecret( $user ) !== NULL )
+			if ( $this->_getAccessKey() !== NULL && $this->_getAccessSecret() !== NULL )
 			{
 				$loggedIn = TRUE;
 			}
@@ -446,14 +452,11 @@
 			return $this->_tokens['consumer_secret'];
 		}
 		
-		public function getAccessKey($user = null){ return $this->_getAccessKey($user = null); }
+		public function getAccessKey(){ return $this->_getAccessKey(); }
 		
-		private function _getAccessKey( $user = null)
+		private function _getAccessKey()
 		{
-      if( $user )
-        $tokens['access_key'] = $user->token('twitter_oauth')->token;
-      else
-        $tokens = $this->_obj->session->userdata('twitter_oauth_tokens');
+      $tokens = $this->_obj->session->userdata('twitter_oauth_tokens');
 			return ( $tokens === FALSE || !isset($tokens['access_key']) || empty($tokens['access_key']) ) ? NULL : $tokens['access_key'];
 		}
 		
@@ -473,14 +476,11 @@
 			$this->_obj->session->set_userdata('twitter_oauth_tokens', $tokens);
 		}
 		
-		public function getAccessSecret($user = null){ return $this->_getAccessSecret($user = null); }
+		public function getAccessSecret(){ return $this->_getAccessSecret(); }
 		
-		private function _getAccessSecret( $user = null )
+		private function _getAccessSecret()
 		{
-      if( $user )
-        $tokens['access_secret'] = $user->token('twitter_secret')->token;
-      else
-        $tokens = $this->_obj->session->userdata('twitter_oauth_tokens');
+      $tokens = $this->_obj->session->userdata('twitter_oauth_tokens');
 			return ( $tokens === FALSE || !isset($tokens['access_secret']) || empty($tokens['access_secret']) ) ? NULL : $tokens['access_secret'];
 		}
 		
@@ -529,10 +529,10 @@
 			return $this->_httpRequest('GET', $this->_accessTokenUrl);
 		}
 		
-		protected function _httpRequest($method = null, $url = null, $params = null, $user = null)
+		protected function _httpRequest($method = null, $url = null, $params = null)
 		{
 			if( empty($method) || empty($url) ) return FALSE;
-			if ( empty($params['oauth_signature']) ) $params = $this->_prepareParameters($method, $url, $params, $user);
+			if ( empty($params['oauth_signature']) ) $params = $this->_prepareParameters($method, $url, $params);
 			
 			$this->_connection = new tweetConnection();
 			
@@ -570,7 +570,7 @@
 			$this->_callback = $url;
 		}
 		
-		private function _prepareParameters($method = NULL, $url = NULL, $params = NULL, $user = null)
+		private function _prepareParameters($method = NULL, $url = NULL, $params = NULL)
 		{
 			if ( empty($method) || empty($url) ) return FALSE;
 			
@@ -584,7 +584,7 @@
 			$this->setCallback(NULL);
 			
 			$oauth['oauth_consumer_key'] 		= $this->_getConsumerKey();
-			$oauth['oauth_token'] 				= $this->_getAccessKey( $user );
+			$oauth['oauth_token'] 				= $this->_getAccessKey();
 			$oauth['oauth_nonce'] 				= $this->_generateNonce();
 			$oauth['oauth_timestamp'] 			= time();
 			$oauth['oauth_signature_method'] 	= $this->_signatureMethod;
@@ -601,7 +601,7 @@
 			
 			ksort($encodedParams);
 			
-			$oauth['oauth_signature'] = $this->_encode_rfc3986($this->_generateSignature($method, $url, $encodedParams, $user ));
+			$oauth['oauth_signature'] = $this->_encode_rfc3986($this->_generateSignature($method, $url, $encodedParams));
 			return array('request' => $params, 'oauth' => $oauth);
 		}
 	
@@ -615,7 +615,7 @@
 			return str_replace('+', ' ', str_replace('%7E', '~', rawurlencode(($string))));
 		}
 		
-		private function _generateSignature($method = null, $url = null, $params = null, $user = null)
+		private function _generateSignature($method = null, $url = null, $params = null)
 		{
 			if( empty($method) || empty($url) ) return FALSE;
 			
@@ -635,7 +635,7 @@
 			$method = $this->_encode_rfc3986($method); // don't need this but why not?
 
 			$signatureBaseString = "{$method}&{$normalizedUrl}&{$concatenatedParams}";
-			return $this->_signString($signatureBaseString, $user );
+			return $this->_signString($signatureBaseString);
 		}
 		
 		private function _normalizeUrl($url = NULL)
@@ -665,13 +665,13 @@
 			return $retval;
 		}
 		
-		private function _signString($string, $user = null)
+		private function _signString($string)
 		{
 			$retval = FALSE;
 			switch ( $this->_signatureMethod )
 			{
 				case 'HMAC-SHA1':
-					$key = $this->_encode_rfc3986($this->_getConsumerSecret()) . '&' . $this->_encode_rfc3986($this->_getAccessSecret($user));
+					$key = $this->_encode_rfc3986($this->_getConsumerSecret()) . '&' . $this->_encode_rfc3986($this->_getAccessSecret());
 					$retval = base64_encode(hash_hmac('sha1', $string, $key, true));
 				break;
 			}
