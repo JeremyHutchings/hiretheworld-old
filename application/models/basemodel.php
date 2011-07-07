@@ -450,7 +450,7 @@ class BaseModel extends CI_Model
 
   public function validateChild()
   {
-    return true; 
+    return true;
   }
 	
 }
