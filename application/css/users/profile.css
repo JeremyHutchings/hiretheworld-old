@@ -591,16 +591,3 @@ div.instance-details
 {
   margin-bottom: 10px;
 }
-.relationship
-{
-  padding: 20px;
-  font-size: 12px;
-  font-weight: bold;
-  background: #B0E0FF;
-  border: 1px solid #609ED0;
-}
-.relationship-summary
-{
-  margin: 5px 10px;
-  font-weight: normal;
-}

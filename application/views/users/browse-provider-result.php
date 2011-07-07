@@ -119,8 +119,8 @@
   
   <? if ($contractor->hasRelationship()):?>  
     <? $relationship = $contractor->relationship(); ?>
-    <div id="browse-relationship-<?= $contractor->id ?>" class="browse-provider-relationship">
-      <div class="provider-relationship-content">Your relationship with <?= $contractor->first_name ?>:</div>
+    <div class="browse-provider-relationship">
+      <div class="provider-relationship-content">Your relationship with <?= $contractor->displayName() ?>:</div>
       <div class="provider-relationship-content">
         <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
         <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />

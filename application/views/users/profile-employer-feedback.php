@@ -1,14 +1,64 @@
 <? // TOP SECTION ?>
 <? $this->load->view("users/profile-employer-info-view"); ?>
-<div class="span-7 left-profile">
-  <div class="relationship span-6 last append-bottom">
-    Your relationship with <?= $user->displayName() ?>:
-    <div class="relationship-summary">
-      <div class="span-1">...</div><div class="span-4 last">Previously Contracted</div>
-      <div class="span-1">...</div><div class="span-4 last">Currently Contracted</div>
-      <div class="span-1">...</div><div class="span-4 last">Invited</div>
-    </div>
-  </div>
+
+  <? if ($user->hasRelationship('client')):?>  
+    <? $relationship = $user->relationship('client'); ?>
+    <div class="span-7 left-profile">
+      <div class="relationship span-6 last append-bottom">
+        <div class="provider-relationship-content" id="provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Previously Contracted
+          <? if (count( $relationship['previously_contracted'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
+                    <?= $relationship['previously_contracted'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['currently_contracted'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Currently Contracted
+          <? if (count( $relationship['currently_contracted'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
+                    <?= $relationship['currently_contracted'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['invited'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Invited
+          <? if (count( $relationship['invited'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
+                    <?= $relationship['invited'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+      </div>
+  <? endif ?>
 
   <div class="span-7 portalBlock feedback-summary">
     <div class="span-6 append-bottom feedback-ratings">
@@ -54,8 +104,11 @@
       </div>
     </div>
   </div>
-</div>
 
+  <? if ($user->hasRelationship('client')):?>  
+    </div>
+  <? endif ?>
+  
 <div class="span-16 last portalBlock">
   <div class="span-16 portalHeader">
     <h3>Activity</h3>
