@@ -2183,8 +2183,16 @@ class Project extends BaseModel
 				return 0;
 		}
 	}
+
+  public function isType($type)
+  {
+    $ci = &get_instance();
+    $ci->load->model('category');
+    $contest_type = $this->getContestType();
+    return category::$_TYPES[$type] == $contest_type->type;
+  }
 	
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

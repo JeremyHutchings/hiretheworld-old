@@ -31,6 +31,8 @@ class BaseModel extends CI_Model
   var $_custom_vars = array();
   /** @var array */
   var $_retain = array();
+  /** @var object */
+  var $_ov = null;
 
   /**
    * calls parent constructor and initializes encoding helpers
@@ -173,6 +175,18 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * counts records in model's table 
+   *
+   * @param {string} $field : a table field to count. Set to 'id' by default
+   * 
+   * @return {integer}
+   */
+  public function count( $field = 'id' )
+  {
+    return $this->db->select( 'count(distinct '.$this->_table.'.'.$field.') cnt' )->get( $this->_table )->row()->cnt;
+  }
+
+  /**
    * returns all records in table matching specified conditions as a query
    * result object (or the query result as an array) in an optionally
    * specified order
@@ -220,6 +234,23 @@ class BaseModel extends CI_Model
   public function attributes()
   {
     return $this->values(true);
+  }
+  
+  /**
+   * returns a model object for a given property of the current model
+   * positionned on that property value
+   *
+   * @param {string} $modelClass : a name of the resulting model class
+   * @param {string} $propertyName : a name of this object's property containing id for the resulting model
+   *
+   * @return {object}
+   */
+  protected function getRelatedModel($modelClass, $propertyName)
+  {
+    $CI= & get_instance();
+    $CI->load->model($modelClass,$modelClass,true);
+    $CI->$modelClass->read( $this->$propertyName );
+    return $CI->$modelClass;
   }
 
   /**
@@ -421,9 +452,17 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
-	function validate()
+	public function validate()
 	{
-		return true;
+    $ci = &get_instance();
+    $ci->load->library('form_validation');
+    $this->_ov = &$ci->form_validation;
+		return $this->validateChild();
 	}
+
+  public function validateChild()
+  {
+    return true; 
+  }
 	
 }

@@ -56,7 +56,7 @@ class Province extends BaseModel
     return $this->db->get('provinces')->result();
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

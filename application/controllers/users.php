@@ -68,6 +68,13 @@ class Users extends CI_Controller {
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
 
+    if( $this->input->get('campaign') )
+    {
+      $this->load->model('campaign','campaign',true);
+      $this->campaign->readByCode( $this->input->get('campaign') );
+      $this->session->set_userdata('campaign_id',$this->campaign->id);
+    }
+
     //$this->history->push('home');
 
     if ($this->input->get('register_action') == 'start-a-contest')
@@ -457,19 +464,20 @@ class Users extends CI_Controller {
 				$mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name'), 'SOURCELOC'=>'HTW');
 				$this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
 			}
-			if ( $this->input->post('id') )
+			if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
 				redirect();
 			}
 			$this->load->model('address','address',true);
+			$this->input->set_post('date', date('Y-m-d H:i:s'));
       $this->address->populate($this->input);
-      if ( !$this->auth_user->owns($this->address) )
+      if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
 			{
 				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
 				redirect();
 			}
-      $this->address->date = date('Y-m-d H:i:s',strtotime('-10 seconds'));
+      
       $this->address->save();
 
       // uncommented if statement below to allow user to save preferences, regardless if user is freelancer or not
@@ -623,7 +631,7 @@ class Users extends CI_Controller {
    * Sets a section of the freelancer profile. This is used in the AJAX call to set things on the profile page.
    *
    * @param $section : The section to be setting
-   * @param $value : The value to be set; not used for objective; Default null.
+   * @param $value : The value to be set; not used for title nor objective (about me); Default null.
    */
   function setFreelancerProfile($section, $value = null)
   {
@@ -1087,43 +1095,9 @@ class Users extends CI_Controller {
 
       $data['projectObject'] = $this->project;
       
-      $data['activities'] = $this->db->query("SELECT * FROM
-          (
-            SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`
-            FROM dt_projects 
-            JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-            JOIN categories ON dt_project_types.category_id = categories.id
-            JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-            WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-            GROUP BY dt_projects.id
-            UNION
-            SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget
-            FROM fr_jobs
-            WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
-            GROUP BY fr_jobs.id
-          ) AS t1
-          WHERE owner_id = ".$this->user->id.";")->result();
+      $data['activities'] = $this->user->getActivities();
           
-      $data['ratings'] = $this->db->query("SELECT * FROM
-          (
-            SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
-            FROM dt_projects 
-            JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-            JOIN categories ON dt_project_types.category_id = categories.id
-            JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-            LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".assignment::$_SITES['designtourney']." )AS t3 ON t3.source_id = dt_projects_winners.id
-            LEFT OUTER JOIN comments ON t3.comment_id = comments.id
-            WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-            UNION
-            SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
-            FROM fr_jobs
-            LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".assignment::$_SITES['freelance']." )AS t4 ON t4.source_id = fr_assignments.id
-            LEFT OUTER JOIN comments ON t4.comment_id = comments.id
-            WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
-          ) AS t2
-          WHERE owner_id = ".$this->user->id.";")->result();
+      $data['ratings'] = $this->user->getRatings();
 
       // Providers (Freelancers)
       if ($this->user->isProvider())
@@ -1172,7 +1146,7 @@ class Users extends CI_Controller {
       }
       if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open')>0 )
       {
-        $openJobs = $this->job->all($this->auth_user,'applicable');
+        $openJobs = $this->job->get($this->auth_user,'applicable');
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
         
@@ -1215,12 +1189,6 @@ class Users extends CI_Controller {
     $data['page_description'] = '';
 
     $this->load->view('includes/main',$data);
-  }
-  
-  function test()
-  {
-    $this->load->model('htw_user','htw_user',true);
-    $this->htw_user->relationship(); exit;
   }
 
   public function browse($type = NULL, $id = NULL, $page_number = 1, $ajax = NULL)
@@ -1316,7 +1284,7 @@ class Users extends CI_Controller {
     if( $this->auth_user->numberOfJobs('open') > 0 )
     {
       $this->load->model('job','job',true);
-      $openJobs = $this->job->all($this->auth_user,'applicable');
+      $openJobs = $this->job->get($this->auth_user,'applicable');
       $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
@@ -1346,7 +1314,7 @@ class Users extends CI_Controller {
       $keyword = $this->input->post('keyword');
     $data['contractors'] = $this->fr_user->search( $keyword,$page );
     $data['contractorObject'] = $this->fr_user;
-    $data['openings'] = prepare_for_dropdown( $this->job->all($this->auth_user,'applicable'),'title','id' );
+    $data['openings'] = prepare_for_dropdown( $this->job->get($this->auth_user,'applicable'),'title','id' );
 
     $data['page_title'] = '';
     $data['page'] = 'Search contractors in '.$keyword;

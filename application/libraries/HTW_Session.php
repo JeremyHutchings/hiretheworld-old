@@ -16,8 +16,13 @@ class HTW_Session extends CI_Session
   // begin overrides to codeigniter session library
   // - keep old session id around in case we have to handle race
   //   conditions
-  // - changes are marked with the string old_session_id_changes
+  // - changes are marked with the string "old_session_id_changes"
   // - field addition of 'old_session_id' is NOT explicitly marked
+  //
+  // session table changes:
+  // ALTER TABLE `sessions` ADD COLUMN `old_session_id` VARCHAR(40)  DEFAULT NULL COMMENT 'old session id' AFTER `user_data`,
+  //  ADD INDEX `old_session_id`(`old_session_id`);
+  // DELETE FROM `sessions`;
   // --------------------------------------------------------------------
 
   /**
@@ -265,10 +270,19 @@ class HTW_Session extends CI_Session
      * begin old_session_id_changes
      *
      * Don't need to regenerate the session if we came in by indexing to
-     * the old_session_id).  Do this in a separate 'if' for clarity.
+     * the old_session_id), but send out the cookie anyway to make sure
+     * that the client has a copy of the new cookie.
      */
     if ($this->cookie_session_id === $this->userdata['old_session_id'])
     {
+      // set cookie explicitly to only have our session data
+      $cookie_data = array();
+      foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+      {
+        $cookie_data[$val] = $this->userdata[$val];
+      }
+
+      $this->_set_cookie($cookie_data);
       return;
     }
     /*
@@ -314,10 +328,46 @@ class HTW_Session extends CI_Session
        * Save the old session id into the old_session_id field so that
        * we can reference it later.
        *
+       * Rewrite the cookie's session id if there are zero affected rows
+       * because that means that another request changed the database
+       * under the current request.  In this case, we want to return a
+       * value consistent with the previous request.  Reread immediately
+       * after the update call here to minimize timing problems.  This
+       * should be in a transaction for databases that support them.
+       *
+       * Also rewrite the userdata so that future calls to sess_write
+       * will output the correct cookie data.
+       *
        * used to be:
        * $this->CI->db->query($this->CI->db->update_string($this->sess_table_name, array('last_activity' => $this->now, 'session_id' => $new_sessid), array('session_id' => $old_sessid)));
        */
       $this->CI->db->query($this->CI->db->update_string($this->sess_table_name, array('last_activity' => $this->now, 'session_id' => $new_sessid, 'old_session_id' => $old_sessid), array('session_id' => $old_sessid)));
+
+      if ($this->CI->db->affected_rows() === 0)
+      {
+        $this->CI->db->where('old_session_id', $this->cookie_session_id);
+        $query = $this->CI->db->get($this->sess_table_name);
+
+        // We've lost track of the session if there are no results, so
+        // don't set a cookie and just return.
+        if ($query->num_rows() == 0)
+        {
+          return;
+        }
+
+        $row = $query->row();
+        foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+        {
+          $this->userdata[$val] = $row->$val;
+          $cookie_data[$val] = $this->userdata[$val];
+        }
+
+        // Set the request session id to the old session id so that we
+        // won't try to regenerate the cookie again on this request --
+        // just in case sess_update is ever called again (which it
+        // shouldn't be).
+        $this->cookie_session_id === $this->userdata['old_session_id'];
+      }
       /*
        * end old_session_id_changes
        */
@@ -371,6 +421,7 @@ class HTW_Session extends CI_Session
    * - 2: success (green)
    * - 3: warning (yellow)
    * - 4: error (red)
+   * - 5: object validation error (red)
    * - 9: special class just for login redirection messages (currently handled as a warning)
    *
    * @access    public
@@ -386,6 +437,7 @@ class HTW_Session extends CI_Session
       case 2  :
       case 3  :
       case 4  : $xtype = $type; break;
+      case 5  : $xtype = $type; break;
       case 9  : $xtype = 3; break;
       default : $xtype = 1;
     }
@@ -449,6 +501,38 @@ class HTW_Session extends CI_Session
   function clear_usermsg()
   {
     $this->unset_userdata('global_message');
+  }
+
+  /**
+   * Add a validation notification message stored in userdata.  This is
+   * a special type of user message that can optionally take a name
+   * field ($cor_name), and a value ($cor_val) to correct the contents
+   * of that field to.
+   *
+   * Since this is a type of user message, validation notification
+   * messages can be manipulated to by the user message functions.
+   *
+   * $msg is the optional message to display.  This will be displayed
+   * even if $cor_name, etc. are provided.  This is intended to hold an
+   * extended description of the possible values that the field can
+   * take.
+   *
+   * If $cor_name is given without $cor_val, an error will be indicated
+   * for that name, but not correction will be suggested.
+   *
+   * $cor_desc will be used to describe the $cor_name field (if it is
+   * available), but if the $cor_name field is not given, $cor_desc will
+   * not do anything.
+   *
+   * @access    public
+   * @param    string
+   * @param    string
+   * @return    void
+   */
+  function set_validationmsg($msg = null, $cor_name = null, $cor_val = null, $cor_desc = null)
+  {
+    // todo: should call set_usermsg
+    // - implementation to be determined by interaction with includes/main.php
   }
 
 }

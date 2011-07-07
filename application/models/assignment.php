@@ -20,30 +20,20 @@ class Assignment extends BaseModel
   var $job_id;
   /** @var integer */
   var $provider_id;
+  /** @var integer */
+  var $reason_id;
   /** @var string */
   var $provider_title;
   /** @var string */
   var $start_date;
   /** @var string */
   var $end_date;
-  /** @var integer */
-  var $reason_id;
-  /** @var string */
-  var $comments_for_provider;
-  /** @var string */
-  var $comments_for_client;
-  /** @var string */
-  var $site_comments_client;
-  /** @var string */
-  var $site_comments_provider;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
   /** @var array */
   static $_STATUS = array('active'=>1,'ended'=>2,'pending'=>3);
-  /** @var array */
-  static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3);
   /** @var array */
   static $_FEES = array( array('start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.15) );
   /** @var array */
@@ -118,19 +108,7 @@ class Assignment extends BaseModel
    */
   public function client()
   {
-    $index = '_client_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $query = "SELECT fr_jobs.owner_id id FROM fr_jobs WHERE fr_jobs.id=".$this->job_id;
-      $id = $this->db->query($query)->row()->id;
-      $CI = & get_instance();
-      $CI->load->model('fr_user',$name,true);
-      $CI->$name->read($id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('job', 'job_id')->owner();
   }
 
   /**
@@ -140,17 +118,7 @@ class Assignment extends BaseModel
    */
   public function job()
   {
-    $index = '_job_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= &get_instance();
-      $CI->load->model('job',$name,true);
-      $this->_custom_vars[$index] = true;
-      $CI->$name->read($this->job_id);
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('job', 'job_id');
   }
 
   /**
@@ -160,16 +128,7 @@ class Assignment extends BaseModel
    */
   public function reason()
   {
-    $index = '_reason_'.$this->reason_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= &get_instance();
-      $CI->load->model('reason',$name,true);
-      $CI->$name->read($this->reason_id);
-      $this->_custom_vars[$index] = $CI->$name;
-    }
-    return $this->_custom_vars[$index];
+    return $this->getRelatedModel('reason', 'reason_id');
   }
 
   /**
@@ -401,7 +360,7 @@ class Assignment extends BaseModel
       $user_id = $this->provider()->id;
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>self::$_SITES['freelance'] ) );
+      $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>config_item('sites')->freelance ) );
     }
   }
 
@@ -585,7 +544,7 @@ class Assignment extends BaseModel
         ->from($table)
         ->join('comments',$table.'.comment_id=comments.id')
         ->where('source_id = '.$this->id)
-        ->where('site = '.self::$_SITES['freelance'])
+        ->where('site = '.config_item('sites')->freelance)
         ->get()->row();
 
       if (is_object($res))
@@ -739,17 +698,21 @@ class Assignment extends BaseModel
     }
   }
 
-	public function validate()
+	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+		//$this->load->library('form_validation');
+		//$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		//$this->form_validation->set_rules('job_id', 'Job', 'required|is_natural_no_zero');
+		//$this->form_validation->set_rules('provider_id', 'Provider', 'required|is_natural_no_zero');
+		//$this->form_validation->set_rules('provider_title', 'Provider Title', 'max_length[100]');
+		//$this->form_validation->set_rules('start_date', 'Start Date', 'valid_datetime');
+		//$this->form_validation->set_rules('end_date', 'End Date', 'valid_datetime');
+		//$this->form_validation->set_rules('reason_id', 'Reason', 'is_natural_no_zero');
+		//$this->form_validation->set_rules('comments_for_provider', 'Comments for Provider', 'max_length[15]');
+		//$this->form_validation->set_rules('comments_for_client', 'Comments for Client', 'required|valid_datetime');
+		//$this->form_validation->set_rules('site_comments_client', 'Date', 'required|valid_datetime');
+		//$this->form_validation->set_rules('site_comments_provider', 'Date', 'required|valid_datetime');
+		//return ( $this->form_validation->run() );
+    return true;
 	}
 }
-?>

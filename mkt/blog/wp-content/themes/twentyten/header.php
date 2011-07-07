@@ -124,7 +124,7 @@
               '<li ' . (($current == 'htw') ? 'class="current"' : '') . '><a href= "/blog">Blog</a></li>' .
               '<li ' . (($current == 'news') ? 'class="current"' : '') . '><a href= "/blog/category/in-the-news">In the News</a></li>' .
               '<li ' . (($current == 'press') ? 'class="current"' : '') . '><a href= "/blog/category/press-release">Press Release</a></li>' .
-              //'<li ' . (($current == 'media') ? 'class="current"' : '') . '><a href= "/blog/media-center">Media Center</a></li>' .
+              '<li ' . (($current == 'media') ? 'class="current"' : '') . '><a href= "/blog/media-center">Media Center</a></li>' .
               '<li ' . (($current == 'careers') ? 'class="current"' : '') . '><a href= "/blog/careers">Careers</a></li>' .
               '<li ' . (($current == 'about') ? 'class="current"' : '') . '><a href= "/blog/about-us">About Us</a></li>';
           }

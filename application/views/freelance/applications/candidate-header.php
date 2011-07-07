@@ -44,7 +44,7 @@
       <span class="header-lg"><?= $candidate->status() ?></span>
     </div>
     <div class="span-21 last prepend-top">
-      <b class="header-lg">Objective:</b>&nbsp;
+      <b class="header-lg">About:</b>&nbsp;
       <span class="header-sm"><?= $candidate->description ?></span>
     </div>
     <div class="span-24 prepend-top append-bottom last">

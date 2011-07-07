@@ -103,7 +103,7 @@
 		<? elseif (!$project->status('Complete') ): ?>
 			<div class="important prepend-top append-bottom span-24">
 				<h1>Waiting on Confirmation</h1>
-				<p>A notification has been sent to the contest winners.	The project will be complete as soon as they contest winners read their notification and confirm their winnings!</p>
+				<p>A notification has been sent to the contest winners.	The project will be complete as soon as the contest winners read their notification and confirm their winnings!</p>
 			</div>
 		<? endif ?>
 	<? elseif ($project->status('Complete') ): ?>
@@ -244,7 +244,7 @@
 					<? endif ?>
 					<? if ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() && !$this->auth_user->rated( $entryObject->winner(), 'site', 'idea_contest' ) ): ?>
 						<? if (!isset($feedback_loaded)): $feedback_loaded = true ?>
-							<? $this->load->view('entries/feedback.php') ?>
+							<? $this->load->view('idea-contests/entries/feedback.php') ?>
  						<? endif ?>
 					<? endif ?>
 						<?= form_hidden('prevWinner', $prevWinner); ?>

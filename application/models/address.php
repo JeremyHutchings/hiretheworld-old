@@ -80,10 +80,7 @@ class Address extends BaseModel
    */
   public function country()
   {
-    $CI= & get_instance();
-    $CI->load->model('country','country',true);
-    $CI->country->read( $this->country_id );
-    return $CI->country;
+    return $this->getRelatedModel('country', 'country_id');
   }
 
   /**
@@ -181,22 +178,20 @@ class Address extends BaseModel
 			$this->session->set_usermsg(4, strip_tags(validation_errors()));
   }
 	
-	function validate()
+	function validateChild()
 	{
-		/*
-		$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+    if( !$this->_ov->is_natural_no_zero( $this->id ) )
+      $this->session->set_usermsg(5,'Error Bitch');
+		/*$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
 		$this->form_validation->set_rules('user_id', 'User', 'required|is_natural_no_zero');
 		$this->form_validation->set_rules('street', 'Street', 'max_length[500]');
 		$this->form_validation->set_rules('city', 'City', 'max_length[200]');
 		$this->form_validation->set_rules('state', 'State', 'max_length[50]');
 		$this->form_validation->set_rules('zip_code', 'Zip Code', 'max_length[10]');
 		$this->form_validation->set_rules('country_id', 'Country', 'required|is_natural_no_zero');
-		$this->form_validation->set_rules('date', 'date', 'required');
-		$this->form_validation->set_rules('phone_number', 'Phone Number', 'required');
-		$this->form_validation->set_rules('date', 'date', 'required');
-		return ( $this->form_validation->run() );*/
-		return true;
+		$this->form_validation->set_rules('phone_number', 'Phone Number', 'max_length[15]');
+		$this->form_validation->set_rules('date', 'Date', 'required|valid_datetime');*/
+		return ( $this->_ov->run() );
 	}
 
 }

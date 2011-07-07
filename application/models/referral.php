@@ -26,7 +26,7 @@ class Referral extends BaseModel
     $this->_table = 'dt_referrals';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

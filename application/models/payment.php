@@ -300,7 +300,7 @@ class Payment extends BaseModel
     }
   }
 	
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules
