@@ -24,7 +24,7 @@ class Blog_Integration extends CI_Controller {
       else
       {
         $this->load->model('candidate','candidate',true);
-        $data['applications'] = $this->candidate->recentApplications($this->auth_user);
+        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
         $data['applicationObject'] = $this->candidate;
       }
       $data['now'] = date('Y-m-d H:i:s',now());
@@ -87,7 +87,7 @@ class Blog_Integration extends CI_Controller {
       else
       {
         $this->load->model('candidate','candidate',true);
-        $data['applications'] = $this->candidate->recentApplications($this->auth_user);
+        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
         $data['applicationObject'] = $this->candidate;
       }
       $data['now'] = date('Y-m-d H:i:s',now());
@@ -150,7 +150,7 @@ class Blog_Integration extends CI_Controller {
       else
       {
         $this->load->model('candidate','candidate',true);
-        $data['applications'] = $this->candidate->recentApplications($this->auth_user);
+        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
         $data['applicationObject'] = $this->candidate;
       }
       $data['now'] = date('Y-m-d H:i:s',now());
@@ -213,7 +213,7 @@ class Blog_Integration extends CI_Controller {
       else
       {
         $this->load->model('candidate','candidate',true);
-        $data['applications'] = $this->candidate->recentApplications($this->auth_user);
+        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
         $data['applicationObject'] = $this->candidate;
       }
       $data['now'] = date('Y-m-d H:i:s',now());
