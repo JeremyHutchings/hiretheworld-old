@@ -442,16 +442,6 @@ class Entry extends BaseModel
     return $this->$index;
   }
 
-  public function entriesPerProject () {
-    $query = "SELECT COUNT(id) as numberOfEntries
-                  FROM dt_entries
-                    WHERE designer_id = " . $this->input->post('designer_id') .
-                    " AND project_id = " . $this->input->post('project_id') .
-                    " AND deleted = 0";
-
-    return $this->db->query($query)->row()->numberOfEntries;
-  }
-
 	public function validateChild()
 	{
 	

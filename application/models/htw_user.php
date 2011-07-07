@@ -88,7 +88,7 @@ class HTW_User extends BaseModel
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3,'idea_contests'=>4);
 	/** @var static array*/
-	static $_MAILING_LIST_ID = array('htw' => 'dc8aeb7127');
+	static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
   // All the select filters applicable to this model
   /** @var array */
@@ -502,16 +502,16 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns default settings for a new user
+   * Returns default notifications settings for a new user
    */
   function defaultNotifications()
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
     if( $this->isProvider() )
-      return $CI->notification->allInGroup('m','p').$CI->notification->allInGroup('f','p').$CI->notification->allInGroup('s','p').$CI->notification->allInGroup('t','p');
+      return $CI->notification->defaultFor('m','p').$CI->notification->defaultFor('f','p').$CI->notification->defaultFor('s','p').$CI->notification->defaultFor('t','p');
     else
-      return $CI->notification->allInGroup(NULL,'c');
+      return $CI->notification->defaultFor(NULL,'c');
   }
 
   /**
