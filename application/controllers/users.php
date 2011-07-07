@@ -247,7 +247,7 @@ class Users extends CI_Controller {
       if( trim($_FILES['image']['name']) != '' )
       {
         $this->load->library('upload');
-        $config['upload_path'] = './application/files/';
+        $config['upload_path'] = './application/tmp/';
         $config['allowed_types'] = 'gif|jpg|png';
         $config['encrypt_name'] = TRUE;
 
@@ -972,7 +972,7 @@ class Users extends CI_Controller {
 
       if( $_FILES['image']['name'] != '' )
       {
-        $config['upload_path'] = './application/files/';
+        $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
         $config['encrypt_name'] = TRUE;
         $config['allowed_types'] = '*';
@@ -1215,6 +1215,12 @@ class Users extends CI_Controller {
     $data['page_description'] = '';
 
     $this->load->view('includes/main',$data);
+  }
+  
+  function test()
+  {
+    $this->load->model('htw_user','htw_user',true);
+    $this->htw_user->relationship(); exit;
   }
 
   public function browse($type = NULL, $id = NULL, $page_number = 1, $ajax = NULL)

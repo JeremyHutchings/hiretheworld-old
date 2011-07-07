@@ -1,8 +1,6 @@
 <div id="header-yellow">
   <div class="container">
-    <h1>
-			Fill Out Your Personal Information
-		</h1>
+    <h1>Fill Out Your Personal Information</h1>
   </div>
 </div>
 <div id="content" class="container">
@@ -13,25 +11,23 @@
     </div>
     <div class="portalBlock span-24 prepend-top">
       <div class="portalHeader span-24">
-        <h3>
-					Personal Information
-				</h3>
+        <h3>Personal Information</h3>
       </div>
       <div class="portalContent container span-24">
 			
         <? if ( $this->auth_user->hasRole('Client') ): ?>
-					<div class="span-24 prepend-1 append-1">
-						<div class="span-8 align-right header-lg">
-							<?= form_label('Company Name:','company_name') ?>
-						</div>
-						<div class="span-16 last">
-							<?= form_input('company_name',$this->auth_user->company_name,'class="required help span-4"'); ?>
-						</div>
-						<div class="tooltip">
-							If you do not have a company please use your name
-						</div>
+				<div class="span-24 prepend-1 append-1">
+					<div class="span-8 align-right header-lg">
+						<?= form_label('Company Name:','company_name') ?>
 					</div>
-        <? endif; ?>
+					<div class="span-16 last">
+						<?= form_input('company_name',$this->auth_user->company_name,'class="required help span-4"'); ?>
+					</div>
+					<div class="tooltip">
+						If you do not have a company please use your name
+					</div>
+				</div>
+				<? endif; ?>
 				
         <div class="span-24 prepend-1 append-1 <?= $this->auth_user->hasRole('Client') ? 'prepend-top' : ''; ?>">
           <div class="span-8 align-right header-lg">
@@ -113,16 +109,16 @@
           </div>
           <div class="span-14 last">
             <div class="span-14 last" id="phone-tooltip">
-							<div class="left">+&nbsp;</div>
-							<?= form_input('country_code',$this->auth_user->address()->countryCode(),'class="span-1 required digits"') ?>
-							<?= form_input('area_code',$this->auth_user->address()->areaCode(),'class="span-2 required digits"') ?>
-							<?= form_input('number',$this->auth_user->address()->phoneNumber(),'class="span-5 required digits"') ?>
-							<?= form_hidden('phone_number',$this->auth_user->address()->phone_number) ?>
+	      <div class="left">+&nbsp;</div>
+	      <?= form_input('country_code',$this->auth_user->address()->countryCode(),'class="span-1 required digits"') ?>
+	      <?= form_input('area_code',$this->auth_user->address()->areaCode(),'class="span-2 required digits"') ?>
+	      <?= form_input('number',$this->auth_user->address()->phoneNumber(),'class="span-5 required digits"') ?>
+	      <?= form_hidden('phone_number',$this->auth_user->address()->phone_number) ?>
             </div>
           </div>
         </div>
 
-        <? //if ($this->auth_user->hasRole('Provider')): ?>
+        <? if ($this->auth_user->hasRole('Provider')): ?>
         <? if ($this->auth_user->isInterestedIn('video')): ?>
         <div id="organisations" class="span-22 prepend-1 append-1  prepend-top">
           <div class="span-8 align-right header-lg">
@@ -157,7 +153,7 @@
       </div>
     </div>
     
-    <? // uncommented if statement below to allow preferences to show, regardless if user is freelancer or not ?>
+    <? // commented if statement below to allow preferences to show, regardless if user is freelancer or not ?>
     <? // if ($this->auth_user->isInterestedIn('freelance')): ?>
     <div class="portalBlock span-24 prepend-top">
       <div class="portalHeader span-24">
@@ -252,7 +248,7 @@
         <? endforeach ?> 
       </div>
     </div>
-    <? // endif; ?>
+    <? endif; ?>
     
     <div class="span-24 align-right last prepend-top">
       <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->user_name ?>">Cancel</a>

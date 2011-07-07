@@ -909,6 +909,44 @@ class HTW_User extends BaseModel
     }
     return $this->$index;
   }
+
+  /**
+   * Grabs the relationship between this user and the auth_user. The parameter determines what kind of role the user is.
+   * @param string $role : The role of the user. Default 'provider'
+   * @return array
+   */
+  public function relationship($role = 'provider')
+  {
+  $this->auth_user->id = 4159;
+  $this->id = 4160;
+  
+    $this->load->model('candidate','candidate',true);
+    if ($role == 'provider')
+    {
+      $owner_id = $this->auth_user->id;
+      $provider_id = $this->id;
+    }
+    else if ($role == 'client')
+    {
+      $owner_id = $this->id;
+      $provider_id = $this->auth_user->id;
+    }
+    
+    $b=$this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
+    ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+    ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+    ->get('fr_assignments')->result();
+    
+    $a=$this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
+    ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
+    ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id))
+    ->get('fr_candidates')->result();
+    
+    echo "<pre>";
+    print_r($this->db->last_query());
+    echo "<p>";
+    var_dump($a);exit;
+  }
   
   /**
    * Searches for contractors, filtered by $condition.
@@ -931,10 +969,9 @@ class HTW_User extends BaseModel
       $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition,'',false);
-      $this->db->where('search_accept',1); // filter out freelancers who don't meet the search acceptance criteria
+      $this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
       $this->$index =
-        $this->db->select('users.*,fr_users.*,users_badges.badge_id')
-        ->join('fr_users','fr_users.user_id=users.id')
+        $this->db->select('users.*,users_badges.badge_id')
         ->join('users_subcategories','users_subcategories.user_id=users.id','left')
         ->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
         ->join('categories','categories.id=subcategories.category_id','left')
@@ -942,7 +979,7 @@ class HTW_User extends BaseModel
         ->join('skills','skills.id=users_skills.skill_id','left')
         ->join('users_badges','users_badges.user_id=users.id','left')
         ->join('users_types','users_types.user_id=users.id')
-        ->where_in('users_badges.badge_id',array(null,1))
+        ->where('(users_badges.badge_id IS NULL OR users_badges.badge_id = 1)')
         ->group_by('users.id')->order_by('users_badges.badge_id','desc')->get('users')->result();
         // joining on users_badges only happens here because the information is needed for ordering the results
         // in numberOfContractors() order is not an issue so its query is not joined on users_badges
@@ -966,11 +1003,10 @@ class HTW_User extends BaseModel
       $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition,'',false);
-      $this->db->where('search_accept',1); // filter out freelancers who don't meet the search acceptance criteria
+      $this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
       $this->$index =
         $this->db->select('count(distinct users.id) as num')
-        ->from('users', 'fr_users')
-        ->join('fr_users','fr_users.user_id=users.id')
+        ->from('users')
         ->join('users_subcategories','users_subcategories.user_id=users.id','left')
         ->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
         ->join('categories','categories.id=subcategories.category_id','left')
@@ -1674,43 +1710,43 @@ class HTW_User extends BaseModel
 
     switch ( get_class($object) )
     {
-			case 'Job':
-				return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
-				break;
-			case 'PaymentMethod':
-				return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-				break;
-			case 'Project':
-				return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
-				break;
-			case 'Entry':
-				return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
-				break;
-			case 'Comment':
-				return ( $this->id == $object->user_id ) or ( $this->isModerator() );
-				break;
-			case 'Payment':
-				$ci = &get_instance();
-				$ci->load->model('payment','payment',true);
-				if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
-					return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
-				elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
-					return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
-				else
-					return false;
-				break;
-			case 'Candidate':
-				return ( $object->provider_id == $this->id );
-				break;
-			case 'VT_Contest':
-				return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-				break;
-			case 'Address':
-				return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-				break;
-			default:
-				return false;
-				break;
+      case 'Job':
+        return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+        break;
+      case 'PaymentMethod':
+        return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+        break;
+      case 'Project':
+        return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+        break;
+      case 'Entry':
+        return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
+        break;
+      case 'Comment':
+        return ( $this->id == $object->user_id ) or ( $this->isModerator() );
+        break;
+      case 'Payment':
+        $ci = &get_instance();
+        $ci->load->model('payment','payment',true);
+        if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
+          return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
+          return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        else
+          return false;
+        break;
+      case 'Candidate':
+        return ( $object->provider_id == $this->id );
+        break;
+      case 'VT_Contest':
+        return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+        break;
+      case 'Address':
+        return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+        break;
+      default:
+        return false;
+        break;
     }
   }
 
@@ -1945,17 +1981,16 @@ class HTW_User extends BaseModel
       return null;
     }
   }
-	public function validate()
-	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
-	}
+  public function validate()
+  {
+    // add in validation rules
+    
+    /*$this->load->library('form_validation');
+    $this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+    ...
+    return ( $this->form_validation->run() );*/
+    
+    return true; // delete when validation rules exists
+  }
 }
 ?>
