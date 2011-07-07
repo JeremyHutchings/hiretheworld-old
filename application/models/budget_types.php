@@ -91,4 +91,3 @@ class Budget_types extends BaseModel
 		return $valid;
 	}
 }
-?>

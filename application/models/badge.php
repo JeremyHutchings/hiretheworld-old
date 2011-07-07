@@ -115,4 +115,3 @@ class Badge extends BaseModel
 		return $valid;
 	}
 }
-?>
