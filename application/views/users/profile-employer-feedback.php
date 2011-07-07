@@ -168,6 +168,9 @@
     }
     ?>
     <div class="<?=$class?>-activity activity-instance span-14 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
+      <? if($counter > 1): ?>
+        <hr class="span-15 activity-separator"/>
+      <? endif ?>
       <div class="instance-info span-8">
         <div class="instance-title"><a href="<?=$url?>"><?= $activity->name ?></a></div>
         <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
@@ -193,7 +196,6 @@
       </div>
     </div>
     <? $counter++ ?>
-    <hr class="span-15"/>
   <? endforeach ?>
   </div>
 </div>
