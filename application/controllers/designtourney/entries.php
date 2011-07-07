@@ -291,7 +291,7 @@ class Entries extends CI_Controller {
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
 			$original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
 			$this->load->library('s3');
-			if( $this->s3->putObject('design-contest-contract-'.$this->entry->id,file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
+			if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf',file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
 				unlink($original);
 
       $this->load->model('notification','notification',true);

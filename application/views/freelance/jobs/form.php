@@ -13,7 +13,7 @@
           <?= form_label('Job Title:','title') ?>
           </div>
           <div class="span-10 last">
-          <?= form_input('title',set_value('title',$job->title),'class="required help"') ?>
+          <?= form_input('title',set_value('title',$job->title),'class="span-10 required help"') ?>
           </div>
           <div class="tooltip">
             The job title is the first thing that freelancers see when looking at your job posting. Try to be as specific as possible.
@@ -113,11 +113,11 @@
           </div>
           <div class="span-10 last">
           <? if( isset($job->file) ): ?>
-            <div class="span-10 last" id="file-container">
+            <div class="span-11 last" id="file-container">
               <div class="span-9">
                 <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$job->file) ?>" title="file"><?= $job->file ?></a>
               </div>
-              <div class="span-1 last">
+              <div class="span-2 last">
                 <a href="<?= HTW.'freelance/jobs/deleteFile/'.$job->id ?>" title="delete file" id="delete-file">delete</a>
               </div>
             </div>

@@ -726,7 +726,22 @@ class Assignment extends BaseModel
 			$this->session->set_validationmsg('Invalid Provider');
 			$valid = false;
 		}
-    if( !$this->_ov->valid_datetime_not_required( $this->start_date ) )
+    if( !$this->_ov->required( $this->provider_title ) )
+		{
+			$this->session->set_validationmsg('Provider Title is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->provider_title, 100 ) )
+		{
+			$this->session->set_validationmsg('Provider Title cannot exceed max length of 100');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->start_date ) )
+		{
+			$this->session->set_validationmsg('Start Date Required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->valid_datetime( $this->start_date ) )
 		{
 			$this->session->set_validationmsg('Invalid Start Date');
 			$valid = false;

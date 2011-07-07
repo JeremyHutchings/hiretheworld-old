@@ -50,7 +50,7 @@ class HTW_User extends BaseModel
   var $search_accept;
   var $rating_client;
   var $rating_provider;
-	var $newsletters;
+  var $newsletters;
   /** @var integer */
   var $role_id;
   /** @var float */
@@ -87,8 +87,8 @@ class HTW_User extends BaseModel
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3,'idea_contests'=>4);
-	/** @var static array*/
-	static $_MAILING_LIST_ID = array('htw' => 'dc8aeb7127');
+  /** @var static array*/
+  static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
   // All the select filters applicable to this model
   /** @var array */
@@ -502,16 +502,16 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns default settings for a new user
+   * Returns default notifications settings for a new user
    */
   function defaultNotifications()
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
     if( $this->isProvider() )
-      return $CI->notification->allInGroup('m','p').$CI->notification->allInGroup('f','p').$CI->notification->allInGroup('s','p').$CI->notification->allInGroup('t','p');
+      return $CI->notification->defaultFor('m','p').$CI->notification->defaultFor('f','p').$CI->notification->defaultFor('s','p').$CI->notification->defaultFor('t','p');
     else
-      return $CI->notification->allInGroup(NULL,'c');
+      return $CI->notification->defaultFor(NULL,'c');
   }
 
   /**
@@ -850,10 +850,10 @@ class HTW_User extends BaseModel
   {
     if ($userType == 'client' or $userType == 'cl')
       return $this->rating_client;
-      //return rating::clientAverage($this->id);
+    //return rating::clientAverage($this->id);
     elseif ($userType == 'provider' or $userType == 'pr')
       return $this->rating_provider;
-      //return rating::providerAverage($this->id);
+    //return rating::providerAverage($this->id);
     else
       return 0;
   }
@@ -932,42 +932,42 @@ class HTW_User extends BaseModel
         $owner_id = $this->id;
         $provider_id = $this->auth_user->id;
       }
-      
+
       $relationship = array();
-      
+
       $relationship['previously_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
-      ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
-      ->where('reason_id != 4') // 4 indicates rejected jobs
-      ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
-      ->order_by('fr_assignments.start_date','desc')->get('fr_assignments')->result();
-      
+        ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+        ->where('reason_id != 4') // 4 indicates rejected jobs
+        ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+        ->order_by('fr_assignments.start_date','desc')->get('fr_assignments')->result();
+
       $relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
-      ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
-      ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
-      ->join('fr_candidates','fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
-      ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
-      ->order_by('fr_assignments.start_date','desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
-      
+        ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+        ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+        ->join('fr_candidates','fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
+        ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
+        ->order_by('fr_assignments.start_date','desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
+
       $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
-      ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
-      ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id,'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
-      ->order_by('fr_candidates.activity_date','desc')->get('fr_candidates')->result();
-      
+        ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
+        ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id,'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
+        ->order_by('fr_candidates.activity_date','desc')->get('fr_candidates')->result();
+
       return $relationship;
     }
   }
-  
+
   public function hasRelationship($role = 'provider')
   {
     $relationship = $this->relationship($role);
-    
+
     if( ( count($relationship['previously_contracted']) + count($relationship['currently_contracted']) + count($relationship['invited']) ) > 0 )
     {
       return true;
     }
     return false;
   }
-  
+
   /**
    * Searches for contractors, filtered by $condition.
    *
@@ -983,7 +983,7 @@ class HTW_User extends BaseModel
     {
       // $ci = &get_instance();
       // if( $ci->auth_user->loggedIn() )
-        // $this->db->where( array('users.id !='=>$ci->auth_user->id) );
+      // $this->db->where( array('users.id !='=>$ci->auth_user->id) );
       if( is_numeric($page) )
         $this->db->limit( 20,($page - 1) * 20);
       $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
@@ -1001,8 +1001,8 @@ class HTW_User extends BaseModel
         ->join('users_types','users_types.user_id=users.id')
         ->where('(users_badges.badge_id IS NULL OR users_badges.badge_id = 1)')
         ->group_by('users.id')->order_by('users_badges.badge_id','desc')->get('users')->result();
-        // joining on users_badges only happens here because the information is needed for ordering the results
-        // in numberOfContractors() order is not an issue so its query is not joined on users_badges
+      // joining on users_badges only happens here because the information is needed for ordering the results
+      // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -1327,30 +1327,30 @@ class HTW_User extends BaseModel
   {
     switch ($profile)
     {
-      case 'categories':
-        return ( count($this->categories()) > 0 );
-      case 'skills':
-        return ( count($this->skills()) > 2 );
-      case 'employment':
-        return ( count($this->employments()) > 1 );
-      case 'education':
-        return ( count($this->education()) > 0 );
-      case 'availability':
-        return ( $this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0 );
-      case 'title':
-        return ( $this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0 );
-      case 'role':
-        return ( $this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0 );
-      case 'about':
-        return ( $this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0 );
-      case 'hourlyRate':
-        return ( $this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0 );
-      case 'english':
-        return ( $this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0 );
-      case 'portfolio':
-        return ( count($this->portfolio()) > 2 );
-      default:
-        return false;
+    case 'categories':
+      return ( count($this->categories()) > 0 );
+    case 'skills':
+      return ( count($this->skills()) > 2 );
+    case 'employment':
+      return ( count($this->employments()) > 1 );
+    case 'education':
+      return ( count($this->education()) > 0 );
+    case 'availability':
+      return ( $this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0 );
+    case 'title':
+      return ( $this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0 );
+    case 'role':
+      return ( $this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0 );
+    case 'about':
+      return ( $this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0 );
+    case 'hourlyRate':
+      return ( $this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0 );
+    case 'english':
+      return ( $this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0 );
+    case 'portfolio':
+      return ( count($this->portfolio()) > 2 );
+    default:
+      return false;
     }
   }
 
@@ -1730,43 +1730,43 @@ class HTW_User extends BaseModel
 
     switch ( get_class($object) )
     {
-      case 'Job':
-        return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
-        break;
-      case 'PaymentMethod':
-        return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-        break;
-      case 'Project':
-        return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
-        break;
-      case 'Entry':
-        return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
-        break;
-      case 'Comment':
-        return ( $this->id == $object->user_id ) or ( $this->isModerator() );
-        break;
-      case 'Payment':
-        $ci = &get_instance();
-        $ci->load->model('payment','payment',true);
-        if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
-          return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
-        elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
-          return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
-        else
-          return false;
-        break;
-      case 'Candidate':
-        return ( $object->provider_id == $this->id );
-        break;
-      case 'VT_Contest':
-        return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-        break;
-      case 'Address':
-        return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-        break;
-      default:
+    case 'Job':
+      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      break;
+    case 'PaymentMethod':
+      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Project':
+      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Entry':
+      return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Comment':
+      return ( $this->id == $object->user_id ) or ( $this->isModerator() );
+      break;
+    case 'Payment':
+      $ci = &get_instance();
+      $ci->load->model('payment','payment',true);
+      if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
+        return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+      elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
+        return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+      else
         return false;
-        break;
+      break;
+    case 'Candidate':
+      return ( $object->provider_id == $this->id );
+      break;
+    case 'VT_Contest':
+      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Address':
+      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      break;
+    default:
+      return false;
+      break;
     }
   }
 
@@ -1800,13 +1800,13 @@ class HTW_User extends BaseModel
       break;
     case 'company':
       return $this->address()->exists();
-    break;
+      break;
     case 'contact':
       // uncommented if statement below since non-freelancers can fill out their preferences too
       //if ($this->isInterestedIn('freelance'))
-        return ($this->address()->exists()
-           and $this->db->where('id = '.$this->id)->where('title is not null')->get('users')->num_rows() > 0);
-    break;
+      return ($this->address()->exists()
+        and $this->db->where('id = '.$this->id)->where('first_name is not null')->get('users')->num_rows() > 0);
+      break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
       break;
@@ -1969,22 +1969,22 @@ class HTW_User extends BaseModel
   }
 
   /**
-     * Returns a sorted list of users; includes a first_char column to allow easy segmentation by letter
-     * 
-     * @access public
-     * @return array
-     */
+   * Returns a sorted list of users; includes a first_char column to allow easy segmentation by letter
+   * 
+   * @access public
+   * @return array
+   */
   public function getUsersList() {
     return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'NULL\') as user_name, coalesce(nullif(first_name, \'\'), \'NULL\') as first_name, coalesce(nullif(last_name, \'\'), \'NULL\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'NULL\') as first_char from users order by first_char, user_name;')->result_array();
   }
-	
-	/** update the users table with the newsletters value where the user id matches
-		*	for now we only have one newsletter
-		*
-		*/
-	function saveNewsletters() {
-		 $this->db->update('users',array('newsletters'=>$this->newsletters), array('id'=>$this->id));
-	}
+
+  /** update the users table with the newsletters value where the user id matches
+   *	for now we only have one newsletter
+   *
+   */
+  function saveNewsletters() {
+    $this->db->update('users',array('newsletters'=>$this->newsletters), array('id'=>$this->id));
+  }
 
   /**
    * Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
@@ -2013,73 +2013,73 @@ class HTW_User extends BaseModel
       return null;
     }
   }
-  
+
   public function getActivities()
   {
     $index = '_activities_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->$index = $this->db->query("SELECT * FROM
-            (
-              SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
-              FROM dt_projects 
-              JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-              JOIN categories ON dt_project_types.category_id = categories.id
-              JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-              WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-              GROUP BY dt_projects.id
-              UNION
-              SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget, publish_date as `date`
-              FROM fr_jobs
-              WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
-              GROUP BY fr_jobs.id
-            ) AS t1
-            WHERE owner_id = ".$this->id."
-            ORDER BY `date` DESC;")->result();
+        (
+          SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
+          FROM dt_projects 
+          JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
+          JOIN categories ON dt_project_types.category_id = categories.id
+          JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
+          WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
+          GROUP BY dt_projects.id
+          UNION
+          SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget, publish_date as `date`
+          FROM fr_jobs
+          WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
+          GROUP BY fr_jobs.id
+        ) AS t1
+        WHERE owner_id = ".$this->id."
+        ORDER BY `date` DESC;")->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;        
   }
-  
+
   public function getRatings()
   {
     $index = '_ratings_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->$index = $this->db->query("SELECT * FROM
-          (
-            SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
-            FROM dt_projects 
-            JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-            JOIN categories ON dt_project_types.category_id = categories.id
-            JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-            LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
-            LEFT OUTER JOIN comments ON t3.comment_id = comments.id
-            WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-            UNION
-            SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
-            FROM fr_jobs
-            LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-            LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
-            LEFT OUTER JOIN comments ON t4.comment_id = comments.id
-            WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
-          ) AS t2
-          WHERE owner_id = ".$this->user->id.";")->result();
+        (
+          SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
+          FROM dt_projects 
+          JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
+          JOIN categories ON dt_project_types.category_id = categories.id
+          JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
+          LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+          LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
+          LEFT OUTER JOIN comments ON t3.comment_id = comments.id
+          WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
+          UNION
+          SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
+          FROM fr_jobs
+          LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
+          LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
+          LEFT OUTER JOIN comments ON t4.comment_id = comments.id
+          WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
+        ) AS t2
+        WHERE owner_id = ".$this->user->id.";")->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;        
   }
-  
+
   public function validateChild()
   {
     // add in validation rules
-    
+
     /*$this->load->library('form_validation');
     $this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
     ...
     return ( $this->form_validation->run() );*/
-    
+
     return true; // delete when validation rules exists
   }
 }

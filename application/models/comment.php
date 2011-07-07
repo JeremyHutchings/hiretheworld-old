@@ -270,15 +270,42 @@ class Comment extends BaseModel
 
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+		$valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('User is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('Invalid User');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->body ) )
+		{
+			$this->session->set_validationmsg('Body required');
+			$valid = false;
+		}
+    if( !$this->_ov->max_length( $this->file, 40 ) )
+		{
+			$this->session->set_validationmsg('File cannot exceed max length of 40');
+			$valid = false;
+		}
+		if( !$this->_ov->valid_datetime_not_required( $this->date ) )
+		{
+			$this->session->set_validationmsg('Invalid Date');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_not_required( $this->deleted ) )
+		{
+			$this->session->set_validationmsg('Unable to determine deletion status');
+			$valid = false;
+		}
+		return $valid;
 	}
 }
-?>

@@ -196,22 +196,22 @@ class Address extends BaseModel
 		}
     if( !$this->_ov->max_length( $this->street, 500 ) )
 		{
-			$this->session->set_validationmsg('Street exceeds max length of 500');
+			$this->session->set_validationmsg('Street cannot exceed max length of 500');
 			$valid = false;
 		}
     if( !$this->_ov->max_length( $this->city, 200 ) )
 		{
-			$this->session->set_validationmsg('City exceeds max length of 200');
+			$this->session->set_validationmsg('City cannot exceed max length of 200');
 			$valid = false;
 		}
     if( !$this->_ov->max_length( $this->state, 50 ) )
 		{
-			$this->session->set_validationmsg('State exceeds max length of 50');
+			$this->session->set_validationmsg('State cannot exceed max length of 50');
 			$valid = false;
 		}
     if( !$this->_ov->max_length( $this->zip_code, 10 ) )
 		{
-			$this->session->set_validationmsg('Zip Code exceeds max length of 10');
+			$this->session->set_validationmsg('Zip Code cannot exceed max length of 10');
 			$valid = false;
 		}
     if( !$this->_ov->required( $this->country_id) )
@@ -226,7 +226,7 @@ class Address extends BaseModel
 		}
     if( !$this->_ov->max_length( $this->phone_number, 15 ) )
 		{
-			$this->session->set_validationmsg('Phone Number exceeds max length of 15');
+			$this->session->set_validationmsg('Phone Number cannot exceed max length of 15');
 			$valid = false;
 		}
     if( !$this->_ov->required( $this->date ) )
