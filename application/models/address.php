@@ -174,24 +174,71 @@ class Address extends BaseModel
 				}
 			}
 		}
-		else
-			$this->session->set_usermsg(4, strip_tags(validation_errors()));
   }
 	
 	function validateChild()
 	{
-    if( !$this->_ov->is_natural_no_zero( $this->id ) )
-      $this->session->set_usermsg(5,'Error Bitch');
-		/*$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		$this->form_validation->set_rules('user_id', 'User', 'required|is_natural_no_zero');
-		$this->form_validation->set_rules('street', 'Street', 'max_length[500]');
-		$this->form_validation->set_rules('city', 'City', 'max_length[200]');
-		$this->form_validation->set_rules('state', 'State', 'max_length[50]');
-		$this->form_validation->set_rules('zip_code', 'Zip Code', 'max_length[10]');
-		$this->form_validation->set_rules('country_id', 'Country', 'required|is_natural_no_zero');
-		$this->form_validation->set_rules('phone_number', 'Phone Number', 'max_length[15]');
-		$this->form_validation->set_rules('date', 'Date', 'required|valid_datetime');*/
-		return ( $this->_ov->run() );
+		$valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('User is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('Invalid User');
+			$valid = false;
+		}
+    if( !$this->_ov->max_length( $this->street, 500 ) )
+		{
+			$this->session->set_validationmsg('Street cannot exceed max length of 500');
+			$valid = false;
+		}
+    if( !$this->_ov->max_length( $this->city, 200 ) )
+		{
+			$this->session->set_validationmsg('City cannot exceed max length of 200');
+			$valid = false;
+		}
+    if( !$this->_ov->max_length( $this->state, 50 ) )
+		{
+			$this->session->set_validationmsg('State cannot exceed max length of 50');
+			$valid = false;
+		}
+    if( !$this->_ov->max_length( $this->zip_code, 10 ) )
+		{
+			$this->session->set_validationmsg('Zip Code cannot exceed max length of 10');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->country_id) )
+		{
+			$this->session->set_validationmsg('Country is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->country_id ) )
+		{
+			$this->session->set_validationmsg('Invalid Country');
+			$valid = false;
+		}
+    if( !$this->_ov->max_length( $this->phone_number, 15 ) )
+		{
+			$this->session->set_validationmsg('Phone Number cannot exceed max length of 15');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->date ) )
+		{
+			$this->session->set_validationmsg('Date is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->valid_datetime( $this->date ) )
+		{
+			$this->session->set_validationmsg('Invalid Date');
+			$valid = false;
+		}
+		return $valid;
 	}
-
 }

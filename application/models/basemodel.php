@@ -488,9 +488,9 @@ class BaseModel extends CI_Model
 		return $this->validateChild();
 	}
 
-  public function validateChild()
+  function validateChild()
   {
-    return true; 
+    return false;
   }
 	
 }

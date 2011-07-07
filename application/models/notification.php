@@ -447,10 +447,11 @@ class Notification extends BaseModel
       'default' => true
     ), 
     '54' => array(
-      'label' => 'Job Posting Deleted',
+      'label' => 'Applied Job Posting Deleted',
       'code'  => 'f',
       'email' => 'emails/admin-delete-job-freelance',
       'email_forced' => true,
+<<<<<<< HEAD
       'user'  => 'p|c',
       'default' => true
     ),
@@ -461,6 +462,10 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => false
     ),
+=======
+      'user'  => 'p'
+    )
+>>>>>>> 105a6d43de3094ba7d85ee3c8540e2b5fb0e11f1
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3, 'idea_contests'=>4,'video_contests'=>5);

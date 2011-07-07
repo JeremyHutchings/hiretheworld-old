@@ -52,6 +52,22 @@ $(function()
 		}
 		$('form#entry-form').submit();
 	});
+
+
+  $('input.char-count , textarea.char-count','form#entry-form').keyup(function(ev)
+  {
+    var current_length = $(this).val().length;
+    var max_length = $(this).attr('maxlength');
+    var length_remaining = max_length - current_length;
+    var name = $(this).attr('name');
+    var span = $('.char-count','label[for="'+name+'"]');
+    span.text(max_length - current_length);
+    if( length_remaining < 10 && !span.hasClass('error') )
+      span.addClass('error');
+    else if( length_remaining > 10 )
+      span.removeClass('error');
+  });
+
 });
 
 function addURLField()
