@@ -174,74 +174,71 @@ class Address extends BaseModel
 				}
 			}
 		}
-		else
-			$this->session->set_usermsg(4, strip_tags(validation_errors()));
   }
 	
 	function validateChild()
 	{
 		$valid = true;
-    if( !$this->_ov->is_natural_no_zero( $this->id ) )
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Invalid ID');
 			$valid = false;
 		}
     if( !$this->_ov->required( $this->user_id ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('User is required');
 			$valid = false;
 		}
     if( !$this->_ov->is_natural_no_zero( $this->user_id ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Invalid User');
 			$valid = false;
 		}
     if( !$this->_ov->max_length( $this->street, 500 ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Street exceeds max length of 500');
 			$valid = false;
 		}
     if( !$this->_ov->max_length( $this->city, 200 ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('City exceeds max length of 200');
 			$valid = false;
 		}
     if( !$this->_ov->max_length( $this->state, 50 ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('State exceeds max length of 50');
 			$valid = false;
 		}
     if( !$this->_ov->max_length( $this->zip_code, 10 ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Zip Code exceeds max length of 10');
 			$valid = false;
 		}
     if( !$this->_ov->required( $this->country_id) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Country is required');
 			$valid = false;
 		}
     if( !$this->_ov->is_natural_no_zero( $this->country_id ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Invalid Country');
 			$valid = false;
 		}
     if( !$this->_ov->max_length( $this->phone_number, 15 ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Phone Number exceeds max length of 15');
 			$valid = false;
 		}
     if( !$this->_ov->required( $this->date ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Date is required');
 			$valid = false;
 		}
     if( !$this->_ov->valid_datetime( $this->date ) )
 		{
-			$this->session->set_usermsg(5, 'Error Bitch');
+			$this->session->set_validationmsg('Invalid Date');
 			$valid = false;
 		}
 		return $valid;
 	}
-
 }

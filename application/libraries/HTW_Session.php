@@ -531,6 +531,7 @@ class HTW_Session extends CI_Session
    */
   function set_validationmsg($msg = null, $cor_name = null, $cor_val = null, $cor_desc = null)
   {
+		return $this->set_usermsg(5, $msg);
     // todo: should call set_usermsg
     // - implementation to be determined by interaction with includes/main.php
   }
