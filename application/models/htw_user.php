@@ -236,7 +236,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->all($this->id, $status);
+    return $CI->job->get($this->id, $status);
   }
 
   /**
@@ -248,7 +248,9 @@ class HTW_User extends BaseModel
    */
   public function numberOfJobs($status = 'all')
   {
-    return count($this->jobs($status));
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);
+    return $CI->job->count($this->id, $status);
   }
 
   /**
