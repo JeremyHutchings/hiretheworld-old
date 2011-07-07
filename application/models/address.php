@@ -189,7 +189,7 @@ class Address extends BaseModel
 			$this->session->set_validationmsg('User is required');
 			$valid = false;
 		}
-    if( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
 		{
 			$this->session->set_validationmsg('Invalid User');
 			$valid = false;
@@ -219,7 +219,7 @@ class Address extends BaseModel
 			$this->session->set_validationmsg('Country is required');
 			$valid = false;
 		}
-    if( !$this->_ov->is_natural_no_zero( $this->country_id ) )
+    elseif( !$this->_ov->is_natural_no_zero( $this->country_id ) )
 		{
 			$this->session->set_validationmsg('Invalid Country');
 			$valid = false;
@@ -234,7 +234,7 @@ class Address extends BaseModel
 			$this->session->set_validationmsg('Date is required');
 			$valid = false;
 		}
-    if( !$this->_ov->valid_datetime( $this->date ) )
+    elseif( !$this->_ov->valid_datetime( $this->date ) )
 		{
 			$this->session->set_validationmsg('Invalid Date');
 			$valid = false;

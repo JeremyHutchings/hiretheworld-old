@@ -711,7 +711,7 @@ class Assignment extends BaseModel
 			$this->session->set_validationmsg('Job is required');
 			$valid = false;
 		}
-    if( !$this->_ov->is_natural_no_zero( $this->job_id ) )
+    elseif( !$this->_ov->is_natural_no_zero( $this->job_id ) )
 		{
 			$this->session->set_validationmsg('Invalid Job');
 			$valid = false;
@@ -721,7 +721,7 @@ class Assignment extends BaseModel
 			$this->session->set_validationmsg('Provider is required');
 			$valid = false;
 		}
-    if( !$this->_ov->is_natural_no_zero( $this->provider_id ) )
+    elseif( !$this->_ov->is_natural_no_zero( $this->provider_id ) )
 		{
 			$this->session->set_validationmsg('Invalid Provider');
 			$valid = false;
