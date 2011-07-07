@@ -19,7 +19,7 @@ class VT_Entries_Comments extends BaseModel
     // NEEDS RETURN
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

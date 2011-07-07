@@ -722,7 +722,7 @@ class Candidate extends FR_User
     return true;
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

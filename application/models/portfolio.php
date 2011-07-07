@@ -137,7 +137,7 @@ class Portfolio extends BaseModel
     $this->save();
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

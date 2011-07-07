@@ -16,7 +16,7 @@ class Answers extends BaseModel
     $this->_table = 'contest_answers';
   }
 
-	function validate()
+	function validateChild()
 	{
 		$this->load->library('form_validation');
 		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');

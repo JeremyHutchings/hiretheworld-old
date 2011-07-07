@@ -1063,7 +1063,7 @@ class Job extends BaseModel
     return false;
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

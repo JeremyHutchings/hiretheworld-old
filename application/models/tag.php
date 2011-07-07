@@ -27,7 +27,7 @@ class Tag extends BaseModel
     parent::save();
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

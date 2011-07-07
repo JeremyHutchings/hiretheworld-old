@@ -421,6 +421,7 @@ class HTW_Session extends CI_Session
    * - 2: success (green)
    * - 3: warning (yellow)
    * - 4: error (red)
+   * - 5: object validation error (red)
    * - 9: special class just for login redirection messages (currently handled as a warning)
    *
    * @access    public
@@ -436,6 +437,7 @@ class HTW_Session extends CI_Session
       case 2  :
       case 3  :
       case 4  : $xtype = $type; break;
+      case 5  : $xtype = $type; break;
       case 9  : $xtype = 3; break;
       default : $xtype = 1;
     }
