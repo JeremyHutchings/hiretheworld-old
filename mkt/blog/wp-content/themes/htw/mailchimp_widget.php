@@ -8,7 +8,6 @@
 </div>
 
 <!-- signup form start -->
-<body>
 	<div id="signup-wrapper">
 		<div class="subscription_top">
 			<img src="http://www.hiretheworld.com/blog/wp-content/uploads/2011/06/blog-signupnewsletter-icon.png">
@@ -19,16 +18,17 @@
 		</div>
 		<div class="subscription_bottom">
 			<form action="#" method="post" id="newsletter-form">
-				<input type="hidden" name="u" value="3f5323e1463b1586aa35d5c6c"> <input type="hidden" name="id" value="4f8bb88951">
+				<input type="hidden" name="u" value="3f5323e1463b1586aa35d5c6c"> <input type="hidden" name="id" value="4f8bb88951" />
 				<div class="submit-wrapper">
         <div class="email-label">
 					<strong>Email:</strong>
 				</div>
-					<input type="text" name="MERGE0" id="MERGE0" size="20" class="required email"> <!-- IF you want this to work with our Facebook app, your submit button *must* start with this:	<input type="submit" and end with a >. You can have whatever else you'd like in the rest of the tag, and we'll maintain any custom "value" you set.--> 
+					<input type="text" name="MERGE0" id="MERGE0" size="20" class="required email" /> <!-- IF you want this to work with our Facebook app, your submit button *must* start with this:	<input type="submit" and end with a >. You can have whatever else you'd like in the rest of the tag, and we'll maintain any custom "value" you set.--> 
 				</div>
       <div class="submit_bottom">
 			<input type="submit" value="Subscribe" id="subscribe">
       </div>
+      <input type="hidden" name="SOURCELOC" id="SOURCELOC" value="BLOG" />
 			</form>
 		</div>
 	</div>

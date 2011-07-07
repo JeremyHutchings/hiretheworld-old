@@ -255,6 +255,16 @@ class HTW_Form_validation extends CI_Form_validation {
 		return ($this->valid_date($date) and $this->valid_time($time));
   }
 	
+  function valid_datetime_not_required($str)
+  {
+    $CI =& get_instance();
+		$CI->form_validation->set_message('valid_datetime', 'The %s is not a valid date.');
+		if ( isset($str) )
+			return $this->valid_datetime($str);
+		else
+			return true;
+  }
+	
   function valid_length($str, $field)
   {
     $CI =& get_instance();
@@ -336,6 +346,16 @@ class HTW_Form_validation extends CI_Form_validation {
 
   }
 
+  function valid_id_not_required($id)
+  {
+    $CI = & get_instance();
+    $CI->form_validation->set_message('valid_id', $id.' is not a valid id');
+    if ( isset($id) )
+			return $this->is_natural_no_zero($id);
+		else
+			return true;
+  }
+	
   // --------------------------------------------------------------------
   // bug fixes for codeigniter (overrides)
   // --------------------------------------------------------------------

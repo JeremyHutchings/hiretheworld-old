@@ -113,11 +113,11 @@
           </div>
           <div class="span-10 last">
           <? if( isset($job->file) ): ?>
-            <div class="span-10 last" id="file-container">
+            <div class="span-11 last" id="file-container">
               <div class="span-9">
                 <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$job->file) ?>" title="file"><?= $job->file ?></a>
               </div>
-              <div class="span-1 last">
+              <div class="span-2 last">
                 <a href="<?= HTW.'freelance/jobs/deleteFile/'.$job->id ?>" title="delete file" id="delete-file">delete</a>
               </div>
             </div>

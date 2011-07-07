@@ -135,16 +135,36 @@ class Users extends CI_Controller {
    */
   function add()
   {
-    if ($this->input->post('newsletter'))
+    //echo $this->user->defaultNotifications();exit;
+    // load mailchimp api -- we'll need it whether or not the user is subscribing
+    $this->load->library('MCAPI');
+    $listID = htw_user::$_MAILING_LIST_ID['htw'];
+    $emailAddr = $this->input->post('email_address');			
+      
+    if ( $this->input->post('newsletter') )
 		{
-			//set up newsletters and subscribe the user to our $listID list (from mailchimp account)
-			$this->user->newsletters = 1;
-			$this->load->library('MCAPI');
-			$listID = htw_user::$_MAILING_LIST_ID['htw'];
-			$emailAddr = $this->input->post('email_address');
-			$mergevars = array ('SOURCELOC'=>'HTW');
-			$this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
-		}
+			
+      //adds the newsletter notification (55) if the user wants them
+			$this->user->notifications = '55|';
+      $mergevars = array ('SOURCELOC'=>'HTW', 'HTWUSER'=>'1');
+      $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
+      if ( empty( $subscribed ) ) 
+      {
+        //set up notification and subscribe the user to our $listID list (from mailchimp account)
+        $this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
+      }
+      else 
+      {
+        //update the current email address to have the "HTWUSER" field filled
+        $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );     
+      }
+    }
+    else
+    {
+      $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
+      if ( !empty( $subscribed ) )
+        $this->mcapi->listUnsubscribe( $listID, $emailAddr );
+    }
     // disallow user_type_id = 3 during registration
     $this->form_validation->set_rules('user_type_id', 'User Type', 'in[1,2]');
 
@@ -177,7 +197,7 @@ class Users extends CI_Controller {
         $this->session->unset_userdata('campaign_id');
       }
 
-      $this->user->notifications = $this->user->defaultNotifications();
+      $this->user->notifications .= $this->user->defaultNotifications();
       $this->user->saveNotifications();
 
       $this->session->set_userdata('auth_user_id',$this->user->id);
@@ -191,6 +211,7 @@ class Users extends CI_Controller {
       sendEmail($data);
       redirect();
     }
+ 
   }
 
   function changePassword()
@@ -454,14 +475,14 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if ( $this->auth_user->newsletters == 1 ) 
+      if ( $this->auth_user->prefers('55') )
 			{
 				//MailChimp
 				$this->load->library('MCAPI');  
 				//Test List ID
 				$listID = htw_user::$_MAILING_LIST_ID['htw'];
 				$emailAddr = $this->input->post('email_addr');
-				$mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name'), 'SOURCELOC'=>'HTW');
+				$mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
 				$this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
 			}
 			if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
