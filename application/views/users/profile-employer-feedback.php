@@ -191,9 +191,9 @@
         <? endif ?>
       <? endforeach ?>
       </div>
+    <hr class="span-15 activity-separator"/>
     </div>
     <? $counter++ ?>
-    <hr class="span-15"/>
   <? endforeach ?>
   </div>
 </div>

@@ -591,3 +591,7 @@ div.instance-details
 {
   margin-bottom: 10px;
 }
+.activity-separator
+{
+  margin-left: -70px;
+}
