@@ -506,6 +506,7 @@ class HTW_User extends BaseModel
    */
   function saveToken($token,$type)
   {
+    $this->db->delete('users_tokens',array('user_id'=>$this->id,'type'=>self::$_TOKEN_TYPES[$type]));
     $this->db->insert( 'users_tokens' , array('user_id'=>$this->id,'token'=>$token,'type'=>self::$_TOKEN_TYPES[$type]) );
   }
 
@@ -1962,22 +1963,17 @@ class HTW_User extends BaseModel
     * @return $tokens string 
     */
 
-  function tokens($type)
+  function token($type)
   {
     $index = '_tokens_'.$this->id.'_'.$type;
     if( !isset($this->_custom_vars[$index]) )
     {
-      if( $type == 'twitter' )
-      {
-        $type = self::$_TOKEN_TYPES['twitter_oauth'].','.self::$_TOKEN_TYPES['twitter_secret'];
-      }
-      else
-        $type = self::$_TOKEN_TYPES[$type];
-      $this->db->where_in('type',$type) ;
+      $type = self::$_TOKEN_TYPES[$type];
       $this->_custom_vars[$index] = $this->db->select('*')
         ->where( 'user_id',$this->id )
+        ->where( 'type',$type )
         ->get('users_tokens')
-        ->result();
+        ->row();
     }
     return $this->_custom_vars[$index];
   }
@@ -1989,7 +1985,11 @@ class HTW_User extends BaseModel
 
   function isConnected($type)
   {
-    return count( $this->tokens($type) ) > 0;
+    if( $type == 'twitter' )
+    {
+      $type = 'twitter_oauth';
+    }
+    return count( $this->token($type) ) > 0;
   }
   
 }

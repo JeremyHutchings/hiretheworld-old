@@ -54,10 +54,14 @@
 <!-- facebook and twitter connect -->
 <div class="span-24">
   <? if( $this->auth_user->isConnected('facebook') ): ?>
-    connected to facebook.
+    connected to facebook as <?= $this->facebook->user( $this->auth_user )->name ?>.
+  <? else: ?>
+    <a href="<?= $this->facebook->login_url() ?>" title="Connect to facebook">Connect to facebook</a>
   <? endif ?>
   <? if( $this->auth_user->isConnected('twitter') ): ?>
-    connected to twitter
+    connected to twitter as <?= $this->tweet->user( $this->auth_user )->name ?>
+  <? else: ?>
+    <a href="<?= $this->tweet->login_url() ?>" title="Connect to twitter">Connect to twitter</a>
   <? endif ?>
 </div>
 

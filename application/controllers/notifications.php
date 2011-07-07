@@ -81,8 +81,16 @@ class Notifications extends CI_Controller {
   {
     $this->checkLogged('Please log in to change your notifications settings.');
 
+    $this->load->library( array('facebook','tweet') );
     $this->auth_user->notifications = $this->auth_user->notifications;
 
+    if( $this->tweet->logged_in() )
+    {
+      $this->auth_user->saveToken( $this->tweet->oauth_token(),'twitter_oauth' );
+      $this->auth_user->saveToken( $this->tweet->oauth_secret(),'twitter_secret' );
+    }
+    if( $this->facebook->logged_in() )
+      $this->auth_user->saveToken( $this->facebook->access_token(),'facebook' );
     $data['user'] = $this->auth_user;
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $code => $name)
