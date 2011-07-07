@@ -6,9 +6,7 @@
 					Need Help?
 				</div>
         <div id="need-help-FAQ">
-					<a href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">
-						FAQ
-					</a>
+					<a href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">FAQ</a>
 				</div>
         <div id="need-help-phone">
 					1-888-771-9675
@@ -17,25 +15,32 @@
 					9am-4:30 PST Mon-Fri
 				</div>
       </div>
-      <h1 class="how-it-works-header"> You get access to the World's best design team.</h1>
+      <h1 class="how-it-works-header">
+				You get access to the World's best design team.
+			</h1>
       <div id="sub-tabs" class="icons">
         <ul>
-          <li class="current design"><a href="<?= HTW.'how-it-works' ?>">Design Contests</a></li>
-          <li class="idea"><a href="<?= HTW.'how-it-works/idea' ?>">Idea Contests</a></li>
-          <li class="video"><a href="<?= HTW.'how-it-works/video' ?>">Video Contests</a></li>
-          <li class="freelance"><a href="<?= HTW.'how-it-works/freelance' ?>">Freelance Jobs</a></li>
+          <li class="current design">
+						<a href="<?= HTW.'how-it-works' ?>">Design Contests</a>
+					</li>
+          <li class="idea">
+						<a href="<?= HTW.'how-it-works/idea' ?>">Idea Contests</a>
+					</li>
+          <li class="video">
+						<a href="<?= HTW.'how-it-works/video' ?>">Video Contests</a>
+					</li>
+					<li class="freelance">
+						<a href="<?= HTW.'how-it-works/freelance' ?>">Freelance Jobs</a>
+					</li>
         </ul>
       </div>
     </div>
   </div>
-
   <div class="container how-it-works-body">
-
     <div class="callout prepend-1 span-23">
       <p class="strong">are you a <br/>designer?</p>
       <p><a id="how-it-works-callout-link" href="<?= HTW.'users/register/?register_action=register-as-freelancer' ?>">Register now to start <br/>competing in contests!</a></p>
     </div>
-
     <div class="how-it-works-pitch-container span-24">
       <div id="how-it-works-design-contest-background-container">
         <img src="<?= site_url('/application/images/how-it-works/design-logos.png') ?>" />
@@ -69,28 +74,50 @@
     </div>
 
     <div class="how-it-works-top-features-container span-24 how-it-works-five-reasons">
-      <p>Top Features of Design Contests</p>
+      <p>
+				Top Features of Design Contests
+			</p>
       <div class="how-it-works-reasons-container span-23" id="five-reasons">
-          <div class="how-it-works-reasons-row">
-            <div class="how-it-works-reasons-bullet"><span>125+</span></div>
-            <div class="how-it-works-reasons-text">entries per project, on average</div>
-          </div>
-          <div class="how-it-works-reasons-row">
-            <div class="how-it-works-reasons-bullet"><span>100%</span></div>
-            <div class="how-it-works-reasons-text">ownership: you retain all rights to your selected design</div>
-          </div>
-          <div class="how-it-works-reasons-row">
-            <div class="how-it-works-reasons-bullet"><span>1000's</span></div>
-            <div class="how-it-works-reasons-text">of designers from over 140 countries</div>
-          </div>
-          <div class="how-it-works-reasons-row">
-            <div class="how-it-works-reasons-bullet"><span>0</span></div>
-            <div class="how-it-works-reasons-text">paperwork, we can take of the required contracts for you</div>
-          </div>
-          <div class="how-it-works-reasons-last-row">
-            <div class="how-it-works-reasons-bullet"><span><img src="<?= site_url('application/images/how-it-works/features-star.png') ?>" alt="star" /></span></div>
-            <div class="how-it-works-reasons-text">the process is fast, effective and a lot of fun!</div>
-          </div>
+				<div class="how-it-works-reasons-row">
+					<div class="how-it-works-reasons-bullet">
+						125+
+					</div>
+					<div class="how-it-works-reasons-text">
+						entries per project, on average
+					</div>
+				</div>
+				<div class="how-it-works-reasons-row">
+					<div class="how-it-works-reasons-bullet">
+						100%
+					</div>
+					<div class="how-it-works-reasons-text">
+						ownership: you retain all rights to your selected design
+					</div>
+				</div>
+				<div class="how-it-works-reasons-row">
+					<div class="how-it-works-reasons-bullet">
+						1000's
+					</div>
+					<div class="how-it-works-reasons-text">
+						of designers from over 140 countries
+					</div>
+				</div>
+				<div class="how-it-works-reasons-row">
+					<div class="how-it-works-reasons-bullet">
+						0
+					</div>
+					<div class="how-it-works-reasons-text">
+						paperwork, we can take of the required contracts for you
+					</div>
+				</div>
+				<div class="how-it-works-reasons-last-row">
+					<div class="how-it-works-reasons-bullet">
+						<img src="<?= site_url('application/images/how-it-works/features-star.png') ?>" alt="star" />
+					</div>
+					<div class="how-it-works-reasons-text">
+						the process is fast, effective and a lot of fun!
+					</div>
+				</div>
       </div>
     </div>
 

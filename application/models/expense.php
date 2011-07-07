@@ -33,7 +33,7 @@ class Expense extends BaseModel
     $this->_table = 'expenses';
   }
 	
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

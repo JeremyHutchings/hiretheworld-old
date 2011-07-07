@@ -31,6 +31,8 @@ class BaseModel extends CI_Model
   var $_custom_vars = array();
   /** @var array */
   var $_retain = array();
+  /** @var object */
+  var $_ov = null;
 
   /**
    * calls parent constructor and initializes encoding helpers
@@ -450,9 +452,17 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
-	function validate()
+	public function validate()
 	{
-		return true;
+    $ci = &get_instance();
+    $ci->load->library('form_validation');
+    $this->_ov = &$ci->form_validation;
+		return $this->validateChild();
 	}
+
+  public function validateChild()
+  {
+    return true; 
+  }
 	
 }

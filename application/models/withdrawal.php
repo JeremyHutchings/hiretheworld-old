@@ -130,7 +130,7 @@ class Withdrawal extends BaseModel
     return $this->$index;
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

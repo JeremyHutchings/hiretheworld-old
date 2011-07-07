@@ -13,7 +13,7 @@ class VT_Rating extends BaseModel
     $this->_table = 'vt_ratings';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

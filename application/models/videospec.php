@@ -15,7 +15,7 @@ class VideoSpec extends BaseModel
     $this->_table = 'video_specs';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

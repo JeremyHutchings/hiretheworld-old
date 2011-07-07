@@ -1068,9 +1068,8 @@ class Job extends BaseModel
     // }
   }
 
-	public function validate()
+	public function validateChild()
 	{
-	
 		// add in validation rules
 	
 		/*$this->load->library('form_validation');

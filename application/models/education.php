@@ -73,7 +73,7 @@ class Education extends BaseModel
       return date('Y',strtotime($this->end_date));
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

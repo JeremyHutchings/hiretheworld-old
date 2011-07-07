@@ -270,10 +270,19 @@ class HTW_Session extends CI_Session
      * begin old_session_id_changes
      *
      * Don't need to regenerate the session if we came in by indexing to
-     * the old_session_id).  Do this in a separate 'if' for clarity.
+     * the old_session_id), but send out the cookie anyway to make sure
+     * that the client has a copy of the new cookie.
      */
     if ($this->cookie_session_id === $this->userdata['old_session_id'])
     {
+      // set cookie explicitly to only have our session data
+      $cookie_data = array();
+      foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+      {
+        $cookie_data[$val] = $this->userdata[$val];
+      }
+
+      $this->_set_cookie($cookie_data);
       return;
     }
     /*
@@ -326,6 +335,9 @@ class HTW_Session extends CI_Session
        * after the update call here to minimize timing problems.  This
        * should be in a transaction for databases that support them.
        *
+       * Also rewrite the userdata so that future calls to sess_write
+       * will output the correct cookie data.
+       *
        * used to be:
        * $this->CI->db->query($this->CI->db->update_string($this->sess_table_name, array('last_activity' => $this->now, 'session_id' => $new_sessid), array('session_id' => $old_sessid)));
        */
@@ -344,12 +356,17 @@ class HTW_Session extends CI_Session
         }
 
         $row = $query->row();
-        $cookie_data = array();
         foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
         {
-          $cookie_data[$val] = $row->$val;
+          $this->userdata[$val] = $row->$val;
+          $cookie_data[$val] = $this->userdata[$val];
         }
 
+        // Set the request session id to the old session id so that we
+        // won't try to regenerate the cookie again on this request --
+        // just in case sess_update is ever called again (which it
+        // shouldn't be).
+        $this->cookie_session_id === $this->userdata['old_session_id'];
       }
       /*
        * end old_session_id_changes
@@ -404,6 +421,7 @@ class HTW_Session extends CI_Session
    * - 2: success (green)
    * - 3: warning (yellow)
    * - 4: error (red)
+   * - 5: object validation error (red)
    * - 9: special class just for login redirection messages (currently handled as a warning)
    *
    * @access    public
@@ -419,6 +437,7 @@ class HTW_Session extends CI_Session
       case 2  :
       case 3  :
       case 4  : $xtype = $type; break;
+      case 5  : $xtype = $type; break;
       case 9  : $xtype = 3; break;
       default : $xtype = 1;
     }

@@ -28,7 +28,7 @@ class Style extends BaseModel
     $this->_table = 'dt_styles';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules
