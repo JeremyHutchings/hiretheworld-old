@@ -16,5 +16,12 @@ class Answers extends BaseModel
     $this->_table = 'contest_answers';
   }
 
+	function validate()
+	{
+		$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		$this->form_validation->set_rules('project_id', 'Project', 'required|is_natural_no_zero');
+		$this->form_validation->set_rules('question_id', 'Question', 'required|is_natural_no_zero');
+		return ( $this->form_validation->run() );
+	}
 }
-?>

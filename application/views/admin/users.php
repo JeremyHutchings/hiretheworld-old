@@ -193,7 +193,6 @@
        $rows = $day_count;
       }?> 
       <? foreach ($data as $d): ?>
-
           <?="data".$d?>.addColumn('string', <?="'".$interval."'"?>);
           <? 
           switch ($d){

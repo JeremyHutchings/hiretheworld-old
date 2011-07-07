@@ -73,5 +73,18 @@ class Badge extends BaseModel
   { // user_id and badge_id is a unique index in the database, multiple inserts would fail
     $this->db->insert('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
   }
+	
+	public function validate()
+	{
+	
+		// add in validation rules
+	
+		/*$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		...
+		return ( $this->form_validation->run() );*/
+		
+		return true; // delete when validation rules exists
+	}
 }
 ?>

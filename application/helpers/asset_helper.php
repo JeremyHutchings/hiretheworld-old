@@ -193,7 +193,7 @@ function get_assets($path)
     /* assets for projects controller */
     case 'projects/create':
       $assets['style_sheets'] = array('HTW/ui.css','HTW/tooltip.css', 'idea-contests/form.css');
-      $assets['scripts'] = array('jquery/ui.js','jquery/tooltip.js','jquery/progressbar.js','idea-contests/form.js', 'idea-contests/projects/prizes.js','jquery/validate.js');
+      $assets['scripts'] = array('jquery/ui.js','jquery/tooltip.js','jquery/progressbar.js','idea-contests/projects/form.js', 'idea-contests/projects/prizes.js','jquery/validate.js');
       $assets['category'] = 'projects';
     break;
     case 'projects/nda':

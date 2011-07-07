@@ -23,9 +23,9 @@ class Scripts extends CI_Controller {
 			{
 				$ent_obj->load($ent);
 				$image = $this->s3->getObject($ent_obj->name(), $ent_obj->project()->thumbsBucket());
-				file_put_contents('./application/files/'.$ent_obj->name(), $image);
-				$ent_obj->createThumb('./application/files/'.$ent_obj->name());
-				unlink('./application/files/'.$ent_obj->name());
+				file_put_contents('./application/tmp/'.$ent_obj->name(), $image);
+				$ent_obj->createThumb('./application/tmp/'.$ent_obj->name());
+				unlink('./application/tmp/'.$ent_obj->name());
 			}
 		}
 	}

@@ -739,5 +739,24 @@ class Assignment extends BaseModel
     }
   }
 
+	public function validate()
+	{
+		/*
+		$this->load->library('form_validation');
+		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
+		$this->form_validation->set_rules('job_id', 'Job', 'required|is_natural_no_zero');
+		$this->form_validation->set_rules('provider_id', 'Provider', 'max_length[500]');
+		$this->form_validation->set_rules('provider_title', 'Provider Title', 'max_length[200]');
+		$this->form_validation->set_rules('start_date', 'Start Date', 'max_length[50]');
+		$this->form_validation->set_rules('end_date', 'End Date', 'max_length[10]');
+		$this->form_validation->set_rules('reason_id', 'Reason', 'required|is_natural_no_zero');
+		$this->form_validation->set_rules('comments_for_provider', 'Comments for Provider', 'max_length[15]');
+		$this->form_validation->set_rules('comments_for_client', 'CommentsDate', 'required|valid_datetime');
+		$this->form_validation->set_rules('site_comments_client', 'Date', 'required|valid_datetime');
+		$this->form_validation->set_rules('site_comments_provider', 'Date', 'required|valid_datetime');
+		return ( $this->form_validation->run() );
+		*/
+		return true;
+	}
 }
 ?>
