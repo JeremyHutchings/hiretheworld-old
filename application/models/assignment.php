@@ -698,11 +698,6 @@ class Assignment extends BaseModel
     }
   }
 
-		//$this->form_validation->set_rules('start_date', 'Start Date', 'valid_datetime');
-		//$this->form_validation->set_rules('end_date', 'End Date', 'valid_datetime');
-		//$this->form_validation->set_rules('reason_id', 'Reason', 'is_natural_no_zero');
-		//return ( $this->form_validation->run() );
-	
 	public function validateChild()
 	{
 		$valid = true;
@@ -731,12 +726,12 @@ class Assignment extends BaseModel
 			$this->session->set_validationmsg('Invalid Provider');
 			$valid = false;
 		}
-    if( !$this->_ov->valid_datetime( $this->start_date ) )
+    if( !$this->_ov->valid_datetime_not_required( $this->start_date ) )
 		{
 			$this->session->set_validationmsg('Invalid Start Date');
 			$valid = false;
 		}
-    if( !$this->_ov->valid_datetime( $this->end_date ) )
+    if( !$this->_ov->valid_datetime_not_required( $this->end_date ) )
 		{
 			$this->session->set_validationmsg('Invalid End Date');
 			$valid = false;
