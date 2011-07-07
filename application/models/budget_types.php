@@ -83,7 +83,7 @@ class Budget_types extends BaseModel
 			$this->session->set_validationmsg('Invalid Maximum Length');
 			$valid = false;
 		}
-    if( !$this->_ov->is_natural_not_required( $this->prize_multiplier ) )
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->prize_multiplier ) )
 		{
 			$this->session->set_validationmsg('Invalid Multiplier');
 			$valid = false;

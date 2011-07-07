@@ -100,8 +100,6 @@ class BaseModel extends CI_Model
 				return $this->create();
 			}
 		}
-		else
-			$this->session->set_usermsg(4, strip_tags(validation_errors()));
   }
 
   /**

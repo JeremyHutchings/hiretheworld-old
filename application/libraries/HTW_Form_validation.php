@@ -363,9 +363,17 @@ class HTW_Form_validation extends CI_Form_validation {
 			return true;
   }
 	
-	function is_natural_not_required($num)
+	function is_natural_no_zero_not_required($num)
 	{
 		return $this->valid_id_not_required($num);
+	}
+	
+	function is_natural_not_required($num)
+	{
+    if ( isset($num) )
+			return $this->is_natural($num);
+		else
+			return true;
 	}
 	
   // --------------------------------------------------------------------
