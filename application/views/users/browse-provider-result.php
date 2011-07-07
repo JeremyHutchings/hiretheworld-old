@@ -132,8 +132,13 @@
               <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
                 <li>
                 <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
-                  <?= $relationship['previously_contracted'][$i]->title ?></li>
+                  <? if ( strlen($relationship['previously_contracted'][$i]->title) > 13 ): ?>
+                    <?= substr($relationship['previously_contracted'][$i]->title , 0, 13)."..." ?>
+                  <? else: ?>
+                    <?= $relationship['previously_contracted'][$i]->title; ?>
+                  <? endif ?>
                 </a>
+                </li>
               <? endfor ?>
             </ul>
           </div>
@@ -149,8 +154,13 @@
               <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
                 <li>
                 <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
-                  <?= $relationship['currently_contracted'][$i]->title ?></li>
+                  <? if ( strlen($relationship['currently_contracted'][$i]->title) > 13 ): ?>
+                    <?= substr($relationship['currently_contracted'][$i]->title , 0, 13)."..." ?>
+                  <? else: ?>
+                    <?= $relationship['currently_contracted'][$i]->title; ?>
+                  <? endif ?>
                 </a>
+                </li>
               <? endfor ?>
             </ul>
           </div>
@@ -166,8 +176,13 @@
               <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
                 <li>
                 <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
-                  <?= $relationship['invited'][$i]->title ?></li>
+                  <? if ( strlen($relationship['invited'][$i]->title) > 13 ): ?>
+                    <?= substr($relationship['invited'][$i]->title , 0, 13)."..." ?>
+                  <? else: ?>
+                    <?= $relationship['invited'][$i]->title; ?>
+                  <? endif ?>
                 </a>
+                </li>
               <? endfor ?>
             </ul>
           </div>
