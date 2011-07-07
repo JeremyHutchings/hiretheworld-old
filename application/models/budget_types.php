@@ -40,17 +40,55 @@ class Budget_types extends BaseModel
     return $this->db->get_where($this->_table, array('id' => $budget_type_id))->row_array();
   }
 
-	public function validate()
+	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+		$valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->name ) )
+		{
+			$this->session->set_validationmsg('Name is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->name, 255 ) )
+		{
+			$this->session->set_validationmsg('Name cannot exceed max length of 255');
+			$valid = false;
+		}
+    if( !$this->_ov->valid_money_not_required( $this->fee ) )
+		{
+			$this->session->set_validationmsg('Invalid Fee');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->min_length ) )
+		{
+			$this->session->set_validationmsg('Minimal Length is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural( $this->min_length ) )
+		{
+			$this->session->set_validationmsg('Invalid Minimal Length');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->max_length ) )
+		{
+			$this->session->set_validationmsg('Maximum Length is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural( $this->max_length ) )
+		{
+			$this->session->set_validationmsg('Invalid Maximum Length');
+			$valid = false;
+		}
+    if( !$this->_ov->is_natural_not_required( $this->prize_multiplier ) )
+		{
+			$this->session->set_validationmsg('Invalid Multiplier');
+			$valid = false;
+		}
+		return $valid;
 	}
 }
 ?>

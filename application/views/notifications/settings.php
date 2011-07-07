@@ -29,21 +29,6 @@
     <div class="span-24 last"><hr /></div>
   <? endforeach ?>
 	
-	<!-- NEWSLETTER -->
-	<div class="span-24 last groupHeader">
-		<h3 class="span-9 notification-settings-pointer-cursor"><span class="expandToggle"></span> <?= ucfirst( 'Newsletters' ) ?></h3>
-		<div class="span-15 last"><?= form_checkbox('','',false,'class="selectAll"') ?></div>
-	</div>
-	<div class="span-24 last hidden">
-		<div class="span-8 prepend-1">
-			<?= form_label('Employer Newsletter','emp_newsletter') ?>
-		</div>
-		<div class="span-15 last">
-			<?= form_checkbox('emp_newsletter', '1' , $this->auth_user->newsletters ,'id="emp_newsletter"') ?>
-		</div>
-	</div>
-	<div class="span-24 last"><hr /></div>
-	
   <div class="span-3 prepend-21 last">
     <a class="btn-submit action large" href="#">Submit</a>
   </div>

@@ -10,7 +10,7 @@ $(function()
       },
       email_address:
       {
-        remote: $('#base_url').val()+'validate/unique/email_address' 
+        remote: $('#base_url').val()+'validate/unique/email_address'
       },
       confirm_password:
       {
@@ -37,6 +37,16 @@ $(function()
   {
     ev.preventDefault();
     $('form#register-form').submit();
+  });
+  
+  $('input#user_type_id_2').click(function(ev) 
+  {
+    $('#newsletter').attr('checked','');  
+  });
+  
+  $('input#user_type_id_1').click(function(ev) 
+  {
+    $('#newsletter').attr('checked','checked');  
   });
 
   $('select[name="organisation_id"]').change(function(ev){

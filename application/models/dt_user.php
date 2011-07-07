@@ -87,7 +87,7 @@ class DT_User extends HTW_User {
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
-    return $CI->notification->allInGroup('d');
+    return $CI->notification->defaultFor('d');
   }
 
   /**

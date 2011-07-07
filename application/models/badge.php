@@ -76,15 +76,43 @@ class Badge extends BaseModel
 	
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+		$valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->name ) )
+		{
+			$this->session->set_validationmsg('Name is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->name, 40 ) )
+		{
+			$this->session->set_validationmsg('Name cannot exceed max length of 40');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->description ) )
+		{
+			$this->session->set_validationmsg('Description is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->description, 200 ) )
+		{
+			$this->session->set_validationmsg('Description cannot exceed max length of 200');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->file_name ) )
+		{
+			$this->session->set_validationmsg('File Name is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->file_name, 100 ) )
+		{
+			$this->session->set_validationmsg('File Name cannot exceed max length of 100');
+			$valid = false;
+		}
+		return $valid;
 	}
 }
 ?>

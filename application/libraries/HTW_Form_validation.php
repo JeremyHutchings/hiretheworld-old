@@ -221,7 +221,7 @@ class HTW_Form_validation extends CI_Form_validation {
 			return false;
 		foreach($date as $item)
 		{
-			if (!self::is_natural($item))
+			if ( !is_int($item) and $item < 0 )
 				return false;
 		}
 		list($year, $month, $day) = $date;
@@ -237,7 +237,7 @@ class HTW_Form_validation extends CI_Form_validation {
 			return false;
 		foreach($time as $item)
 		{
-			if (!self::is_natural($item))
+			if ( !is_int($item) and $item < 0 )
 				return false;
 		}
 		list($hour, $minute, $second) = $time;
@@ -246,9 +246,7 @@ class HTW_Form_validation extends CI_Form_validation {
 	
   function valid_datetime($str)
   {
-    $CI =& get_instance();
 		$datetime = explode(" ", $str);
-		$CI->form_validation->set_message('valid_datetime', 'The %s is not a valid date.');
 		if (count($datetime) != 2)
 			return false;
 		list($date, $time) = $datetime;
@@ -257,8 +255,6 @@ class HTW_Form_validation extends CI_Form_validation {
 	
   function valid_datetime_not_required($str)
   {
-    $CI =& get_instance();
-		$CI->form_validation->set_message('valid_datetime', 'The %s is not a valid date.');
 		if ( isset($str) )
 			return $this->valid_datetime($str);
 		else
@@ -281,6 +277,19 @@ class HTW_Form_validation extends CI_Form_validation {
 
   }
 
+	function valid_money($money)
+	{
+		return ( is_numeric($money) and $money >= 0 );
+	}
+	
+	function valid_money_not_required($money)
+	{
+		if ( isset($money) )
+			return $this->valid_money( $money );
+		else
+			return true;
+	}
+	
   function valid_amount($str)
   {
     $CI =& get_instance();
@@ -348,13 +357,16 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function valid_id_not_required($id)
   {
-    $CI = & get_instance();
-    $CI->form_validation->set_message('valid_id', $id.' is not a valid id');
     if ( isset($id) )
 			return $this->is_natural_no_zero($id);
 		else
 			return true;
   }
+	
+	function is_natural_not_required($num)
+	{
+		return $this->valid_id_not_required($num);
+	}
 	
   // --------------------------------------------------------------------
   // bug fixes for codeigniter (overrides)
