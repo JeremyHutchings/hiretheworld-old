@@ -698,7 +698,7 @@ class Assignment extends BaseModel
     }
   }
 
-	public function validate()
+	public function validateChild()
 	{
 		//$this->load->library('form_validation');
 		//$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');

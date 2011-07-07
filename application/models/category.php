@@ -273,7 +273,7 @@ class Category extends BaseModel
     return self::$_TYPES[$type_name] == $this->type;
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

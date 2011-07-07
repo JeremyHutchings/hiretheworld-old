@@ -13,7 +13,7 @@ class VT_Genre extends BaseModel
     $this->_table = 'vt_genres';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

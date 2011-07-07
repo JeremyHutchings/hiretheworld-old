@@ -48,7 +48,7 @@ class ST_User extends HTW_User
     return '';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

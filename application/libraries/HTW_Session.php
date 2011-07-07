@@ -421,6 +421,7 @@ class HTW_Session extends CI_Session
    * - 2: success (green)
    * - 3: warning (yellow)
    * - 4: error (red)
+   * - 5: object validation error (red)
    * - 9: special class just for login redirection messages (currently handled as a warning)
    *
    * @access    public
@@ -436,6 +437,7 @@ class HTW_Session extends CI_Session
       case 2  :
       case 3  :
       case 4  : $xtype = $type; break;
+      case 5  : $xtype = $type; break;
       case 9  : $xtype = 3; break;
       default : $xtype = 1;
     }
@@ -499,6 +501,38 @@ class HTW_Session extends CI_Session
   function clear_usermsg()
   {
     $this->unset_userdata('global_message');
+  }
+
+  /**
+   * Add a validation notification message stored in userdata.  This is
+   * a special type of user message that can optionally take a name
+   * field ($cor_name), and a value ($cor_val) to correct the contents
+   * of that field to.
+   *
+   * Since this is a type of user message, validation notification
+   * messages can be manipulated to by the user message functions.
+   *
+   * $msg is the optional message to display.  This will be displayed
+   * even if $cor_name, etc. are provided.  This is intended to hold an
+   * extended description of the possible values that the field can
+   * take.
+   *
+   * If $cor_name is given without $cor_val, an error will be indicated
+   * for that name, but not correction will be suggested.
+   *
+   * $cor_desc will be used to describe the $cor_name field (if it is
+   * available), but if the $cor_name field is not given, $cor_desc will
+   * not do anything.
+   *
+   * @access    public
+   * @param    string
+   * @param    string
+   * @return    void
+   */
+  function set_validationmsg($msg = null, $cor_name = null, $cor_val = null, $cor_desc = null)
+  {
+    // todo: should call set_usermsg
+    // - implementation to be determined by interaction with includes/main.php
   }
 
 }

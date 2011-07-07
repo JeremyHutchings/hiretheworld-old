@@ -141,7 +141,7 @@ class Revenue_Chart_Data extends BaseModel
     }
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

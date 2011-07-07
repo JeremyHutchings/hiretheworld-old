@@ -113,7 +113,7 @@ class Participant extends BaseModel
     $this->_percent = number_format(($val/$total)*100, 2)."%";
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

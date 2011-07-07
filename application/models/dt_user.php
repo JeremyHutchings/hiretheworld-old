@@ -522,7 +522,7 @@ class DT_User extends HTW_User {
       ->result();
   }
 	
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

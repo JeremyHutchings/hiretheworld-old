@@ -74,7 +74,7 @@ class Badge extends BaseModel
     $this->db->insert('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
   }
 	
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

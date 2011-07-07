@@ -22,7 +22,7 @@ class Jobs extends CI_Controller {
       $this->history->push('freelance/jobs/'.$tab.'/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->all($this->auth_user, $tab);
+      $data['jobs'] = $this->job->get($this->auth_user, $tab);
 
       $data['view'] = 'list-view';
       $data['view_tab'] = 'jobs/'.$tab;

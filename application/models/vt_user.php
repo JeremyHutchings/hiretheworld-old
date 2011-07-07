@@ -103,7 +103,7 @@ class VT_User extends HTW_User
       return $ci->$model->voterType('member')->id;
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

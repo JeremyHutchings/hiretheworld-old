@@ -131,6 +131,17 @@
 		</div>
 	</div>
   <? $counter = 1; ?>
+  <? if( empty($activities) ): ?>
+  <div class="no-activity-message no-activities"><?=$user->user_name?> has not posted any jobs or started any contests.</div>
+  <? endif ?>
+  <div class="no-activity-message no-contests hidden"><?=$user->user_name?> has not started any contests.</div>
+  <div class="no-activity-message no-design-contests hidden"><?=$user->user_name?> has not started any design contests.</div>
+  <div class="no-activity-message no-idea-contests hidden"><?=$user->user_name?> has not started any idea contests.</div>
+  <div class="no-activity-message no-open-contests hidden"><?=$user->user_name?> has no open contests.</div>
+  <div class="no-activity-message no-closed-contests hidden"><?=$user->user_name?> has no closed contests.</div>
+  <div class="no-activity-message no-jobs hidden"><?=$user->user_name?> has not posted any jobs.</div>
+  <div class="no-activity-message no-open-jobs hidden"><?=$user->user_name?> has no open job postings.</div>
+  <div class="no-activity-message no-closed-jobs hidden"><?=$user->user_name?> has no closed job postings.</div>
   <? foreach( $activities as $activity ): ?>
     <? switch($activity->activity_type)
     {
@@ -168,6 +179,9 @@
     }
     ?>
     <div class="<?=$class?>-activity activity-instance span-14 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
+      <? if($counter > 1): ?>
+        <hr class="span-15 activity-separator"/>
+      <? endif ?>
       <div class="instance-info span-8">
         <div class="instance-title"><a href="<?=$url?>"><?= $activity->name ?></a></div>
         <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
@@ -193,7 +207,6 @@
       </div>
     </div>
     <? $counter++ ?>
-    <hr class="span-15"/>
   <? endforeach ?>
   </div>
 </div>

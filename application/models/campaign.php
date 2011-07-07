@@ -49,7 +49,7 @@ class Campaign extends BaseModel
     $this->db->insert('users_campaigns',array('user_id'=>$user->id,'campaign_id'=>$this->id));
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules
