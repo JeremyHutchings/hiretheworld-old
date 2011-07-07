@@ -444,8 +444,8 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js','jquery/draggable.js','jquery/form.js','jquery/autocomplete.js','users/team.js');
       break;
     case 'users/browse':
-      $assets['style_sheets'] = array('HTW/portal.css','HTW/tooltip.css','HTW/rating.css','users/browse.css','HTW/pagination.css','HTW/modal.css','users/profile-approval.css');
-      $assets['scripts'] = array('jquery/modal.js','jquery/form.js','jquery/rating.js','jquery/tooltip.js','users/browse.js');
+      $assets['style_sheets'] = array('HTW/portal.css','HTW/tooltip.css','HTW/rating.css','users/browse.css','users/relationship.css','HTW/pagination.css','HTW/modal.css','users/profile-approval.css');
+      $assets['scripts'] = array('jquery/modal.js','jquery/form.js','jquery/rating.js','jquery/tooltip.js','users/browse.js','users/relationship.js');
       $assets['category'] = 'browse';
       break;
     case 'users/changeAvatar':
@@ -459,8 +459,8 @@ function get_assets($path)
       $assets['category'] = 'settings';
       break;
     case 'users/profile':
-      $assets['style_sheets'] = array('HTW/modal.css','HTW/portal.css','HTW/tooltip.css','users/profile.css','users/profile-approval.css');
-      $assets['scripts'] = array('jquery/modal.js','jquery/tooltip.js','users/profile.js', 'users/activity-list.js', 'jquery/sortElements.js');
+      $assets['style_sheets'] = array('HTW/modal.css','HTW/portal.css','HTW/tooltip.css','users/profile.css','users/relationship.css','users/profile-approval.css');
+      $assets['scripts'] = array('jquery/modal.js','jquery/tooltip.js','users/profile.js', 'users/activity-list.js', 'jquery/sortElements.js','users/relationship.js');
       $assets['category'] = 'settings';
       break;
     case 'provider/portfolio':

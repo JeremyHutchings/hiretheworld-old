@@ -53,19 +53,21 @@ function current_page()
    */
   
 function contestPath( $project ) 
+{
+  $CI =& get_instance();
+  $CI->load->model('category','category',true);
+  $contestType = $project->getContestType();
+  switch ($contestType->type) 
   {
-  		$CI =& get_instance();
-		$CI->load->model('category','category',true);
-  		$contestType = $project->getContestType();
-  		switch ($contestType->type) {
-  			case category::$_TYPES['dt_project']:
-  				return HTW. 'designtourney/';
-  				break;		
-  			case category::$_TYPES['idea_contest']:
-  				return HTW. 'idea-contests/';
-  				break;
-  			default: //something broke, we should probably go to home page
-  				return HTW;
+    case category::$_TYPES['dt_project']:
+      return HTW. 'designtourney/';
+      break;		
+    case category::$_TYPES['idea_contest']:
+      return HTW. 'idea-contests/';
+      break;
+    default: //something broke, we should probably go to home page
+      return HTW;
+    break;
   }
 }
 

@@ -51,7 +51,7 @@ class Country extends BaseModel
     $this->load( $this->db->where( array('code'=>$code) )->get($this->_table)->row() );
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

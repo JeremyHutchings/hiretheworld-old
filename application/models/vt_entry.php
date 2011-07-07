@@ -946,7 +946,7 @@ class VT_Entry extends BaseModel {
     return $return;
 	}
 	
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

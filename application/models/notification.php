@@ -445,8 +445,16 @@ class Notification extends BaseModel
       'email_forced' => true,
       'user'  => 'p',
       'default' => true
-    ),
+    ), 
     '54' => array(
+      'label' => 'Job Posting Deleted',
+      'code'  => 'f',
+      'email' => 'emails/admin-delete-job-freelance',
+      'email_forced' => true,
+      'user'  => 'p|c',
+      'default' => true
+    ),
+    '55' => array(
       'label' => 'Employer Newsletter',
       'code'  => 'n',
       'email' => 'emails/newsletter',
@@ -779,6 +787,13 @@ class Notification extends BaseModel
         $ci->load->model('project','project',true);
         $ci->project->read($contest->id);
         return contestPath($ci->project).'project/'.$contest->name.'/entries/'.$contest->id;
+        break;
+      case '52':
+        return site_url('freelance/jobs/create/');
+        break;
+      case '54':
+        return site_url('freelance/jobs/browse-by-category/');
+        break;
     }
   }
 
@@ -941,7 +956,7 @@ class Notification extends BaseModel
     $data['user'] = $candidate->job()->owner();
     $data['job'] = $candidate->job();
     $data['sender'] = $candidate;
-    $data['source_id'] = $candidate->job()->id.'/'.$candidate->provider_id;
+    $data['source_id'] = $candidate->id;
     $data['body'] = $candidate->displayName().' has accepted your invitation for '.$candidate->job()->title;
     $data['subject'] = 'Job Invitation Accepted';
     $this->event('33', 'freelance', $data);
@@ -1373,10 +1388,15 @@ class Notification extends BaseModel
     $data['job'] = $job;
     $data['subject'] = 'Job posting deleted';
     if( $toOwner )
+    {
       $data['body'] = 'Your job posting "'.$job->title.'" has been deleted by the admin due to rule violation.';
+      $this->event('52', 'hiretheworld', $data);
+    }
     else
-      $data['body'] = 'The job posting "'.$job->title.'" you have applied to has been deleted by the admin due to rule violation.';
-    $this->event('52', 'hiretheworld', $data);
+    {
+      $data['body'] = $job->title.' job you have applied to has been deleted by the admin due to rule violation.';
+      $this->event('54', 'hiretheworld', $data);
+    }
   }
   
   function contestEndedEarly($project, $user)
@@ -1389,7 +1409,7 @@ class Notification extends BaseModel
     $this->event('53', $project->site(), $data);
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

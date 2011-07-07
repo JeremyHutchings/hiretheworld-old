@@ -173,7 +173,7 @@ class Assignments extends CI_Controller {
           $this->payment->date = date('Y-m-d H:i:s');
           $this->payment->type = payment::$_TYPES['freelance final payment'];
           $this->payment->amount = $this->input->post('amount');
-          $this->payment->site = payment::$_SITES['freelance'];
+          $this->payment->site = config_item('sites')->freelance;
           $this->payment->save();
           $this->notification->creditSent($this->payment);
         }
@@ -186,7 +186,7 @@ class Assignments extends CI_Controller {
         $this->comment->body = $this->input->post('comments_for_provider');
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->user_id = $this->assignment->job()->owner_id;
-        $this->comment->toProvider($this->assignment->id,assignment::$_SITES['freelance']);
+        $this->comment->toProvider($this->assignment->id,config_item('sites')->freelance);
 
         $this->notification->assignmentEnded($this->assignment, $this->input->post('comments_for_provider'));
 
@@ -194,7 +194,7 @@ class Assignments extends CI_Controller {
         $this->comment->body = $this->input->post('site_comments');
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->user_id = $this->assignment->job()->owner_id;
-        $this->comment->toSite($this->assignment->id,assignment::$_SITES['freelance']);
+        $this->comment->toSite($this->assignment->id,config_item('sites')->freelance);
 
         if ($this->input->post('amount') > 0)
           $this->session->set_usermsg(2,'You have successfully made a payment and ended the assignment "'.$this->assignment->provider_title.'".');
@@ -311,13 +311,13 @@ class Assignments extends CI_Controller {
         $this->comment->body = $this->input->post('comments_for_client');
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->user_id = $this->assignment->provider_id;
-        $this->comment->toClient($this->assignment->id,assignment::$_SITES['freelance']);
+        $this->comment->toClient($this->assignment->id,config_item('sites')->freelance);
 
         $this->comment->clear();
         $this->comment->body = $this->input->post('site_comments');
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->user_id = $this->assignment->provider_id;
-        $this->comment->toSite($this->assignment->id,assignment::$_SITES['freelance']);
+        $this->comment->toSite($this->assignment->id,config_item('sites')->freelance);
 
         $this->session->set_usermsg(2,'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }

@@ -22,7 +22,7 @@ class Questions extends BaseModel
     $this->_table = 'contest_questions';
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

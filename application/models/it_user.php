@@ -63,7 +63,7 @@ class IT_User extends DT_User
     return parent::rated($object,$type,'idea-contests'); 
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

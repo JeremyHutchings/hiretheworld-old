@@ -10,13 +10,13 @@
 class SubCategory extends BaseModel
 {
   // db attributes;
-  /** @var integer subcategories id */
+  /** @var {integer} subcategory id */
   var $id;
-  /** @var string */
+  /** @var {string} subcategory name */
   var $name;
-  /** @var integer */
+  /** @var {integer} id of the parent category */
   var $category_id;
-  /** @var integer a flag indicating if the subcategory is ready to be used in the Freelance project or not */
+  /** @var {integer} a flag indicating if the subcategory is ready to be used in the Freelance project or not */
   var $fr_ready;
 
   // Any NON-DB Attribute MUST start with _
@@ -33,21 +33,11 @@ class SubCategory extends BaseModel
   /**
    * Returns the category object this subcategory belongs to.
    *
-   * @return array : stdClass (category)
+   * @return {object} : Category
    */
   public function category()
   {
-    $index = '_category_'.$this->category_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('category',$name,true);
-      $CI->$name->read($this->category_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('category', 'category_id');
   }
 
   /**
@@ -57,35 +47,21 @@ class SubCategory extends BaseModel
    */
   public function numberOfJobs()
   {
-    $index = '_number_of_jobs_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->$index =
-        $this->db->select('count(distinct fr_jobs.id) as num')
-                 ->where('fr_jobs.private = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs.subcategory_id = '.$this->id)
-                 ->get('fr_jobs')->row()->num;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);      
+    return $CI->job->count( null, 'open', null, $this->id );
   }
 
   /**
    * Returns the jobs that are open and has this subcategory.
    *
-   * @return array : stdClass (fr_jobs)
+   * @return {array: stdClass} (fr_jobs)
    */
   public function jobs()
   {
-    $index = '_jobs_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('job',$name,true);
-      $this->$index = $this->db->select('fr_jobs.*')->where('fr_jobs.private = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs.subcategory_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);      
+    return $CI->job->get( null, 'open', null, $this->id );
   }
 
   /**
@@ -132,7 +108,7 @@ class SubCategory extends BaseModel
     return $this->$index;
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

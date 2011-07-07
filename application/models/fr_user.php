@@ -210,6 +210,22 @@ class FR_User extends HTW_User
   }
 
   /**
+   * generates a list of 5 most recent job applications created by the given user
+   *
+   * @param {mixed} $user
+   * @return {array: stdObject}
+   */
+  public function recentApplications()
+  {
+    $this->db->limit(5);
+    // don't use multiton to cache as this result can change frequently
+    return $this->db->select('fr_candidates.*,users.*')
+      ->join('users','users.id=fr_candidates.provider_id')
+      ->where( 'fr_candidates.provider_id = '.$this->id )
+      ->get('fr_candidates')->result();
+  }
+
+  /**
    * returns the number of applications a candidate has made with a specified filter
    *
    * @param string $filter null by default
@@ -352,7 +368,7 @@ class FR_User extends HTW_User
     return parent::rated($object,$type,'freelance'); 
   }
 
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules

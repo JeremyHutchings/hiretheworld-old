@@ -22,7 +22,7 @@ class Jobs extends CI_Controller {
       $this->history->push('freelance/jobs/'.$tab.'/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->all($this->auth_user, $tab);
+      $data['jobs'] = $this->job->get($this->auth_user, $tab);
 
       $data['view'] = 'list-view';
       $data['view_tab'] = 'jobs/'.$tab;
@@ -436,7 +436,7 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
     if( $this->auth_user->isAdministrator()) 
     {
-      $this->job->delete();
+      //$this->job->delete();
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
       $this->load->model('notification','notification',true);
 			$this->notification->adminDelete($this->job, $this->job->owner());

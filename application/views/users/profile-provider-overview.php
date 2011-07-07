@@ -1,10 +1,8 @@
 <? $this->jsData["skills"] = array() ?>
 <? // TOP SECTION ?>
 <? $this->load->view("users/profile-provider-info-view"); ?>
+
 <? // LEFT SECTION ?>
-
-
-
 <div class="span-7 container last">
 
   <? if ( $user->id == $this->auth_user->id): ?>
@@ -59,6 +57,7 @@
     <? endif ?>
   <? endif ?>
   
+  <? // Invitation Display ?>  
   <? if ($this->auth_user->numberOfJobs('open') > 0  and $user->id != $this->auth_user->id): ?>
     <?
       // manually create the dropdown list here because we want to exclude users who have withdrawn
@@ -75,7 +74,7 @@
         }
       }
     ?>
-    <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
+    <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $user->id) ): ?>
       <div class="invited-message-box hide">
         <a id="invited-x-text" class="invited-x" href="#">X</a>
       </div>
@@ -128,6 +127,70 @@
       </div>
     <? endif ?>
   <? endif ?>
+  
+  <? // Relationship Display ?>
+  <? if ($user->hasRelationship('provider')):?>  
+    <? $relationship = $user->relationship('provider'); ?>
+    <div class="span-7 left-profile">
+      <div class="relationship span-6 last append-bottom">
+        <div class="provider-relationship-header" id="provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Previously Contracted
+          <? if (count( $relationship['previously_contracted'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
+                    <?= $relationship['previously_contracted'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['currently_contracted'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Currently Contracted
+          <? if (count( $relationship['currently_contracted'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
+                    <?= $relationship['currently_contracted'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+        <div class="provider-relationship-content" id="provider-relationship-vertical">
+          <div class="provider-relationship-counter"><?= count( $relationship['invited'] ) ?></div>
+          <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
+          Invited
+          <? if (count( $relationship['invited'] )>0): ?>
+            <div class="provider-content-tooltip">
+              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
+                <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
+                  <li>
+                  <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
+                    <?= $relationship['invited'][$i]->title ?></li>
+                  </a>
+                <? endfor ?>
+              </ul>
+            </div>
+          <? endif ?>
+        </div>
+      </div>
+    </div>
+  <? endif ?>
+  
+  <? // Feedback and Portfolio Display ?>
+  
   <div id="profileLeft" class="span-7 container last">
     <? $this->feedback = $user->feedbackFull('provider'); ?>
     <? $this->load->view("users/profile-provider-ratings"); ?>

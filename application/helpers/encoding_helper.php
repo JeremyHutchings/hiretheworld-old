@@ -173,6 +173,24 @@
     }
 
     /**
+     * Call and transform contents from $container.
+     *
+     * Calls the protected function transform before returning $value.
+     * This class implements the null transform, but derived classes
+     * should override this function.
+     *
+     * @access public
+     * @param  string $name
+     * @param  array $arguments
+     * @return mixed
+     */
+    public function __call($name, $arguments)
+    {
+      $val = call_user_func_array(array($this->container, $name), $arguments);
+      return (is_string($val)) ? $this->transform($val) : $val;
+    }
+
+    /**
      * Returns the current set state of $name in the container.
      *
      * @access public

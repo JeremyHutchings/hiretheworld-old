@@ -1,4 +1,4 @@
-<link rel="stylesheet" type="text/css" href="<?= site_url('application/css/projects/stats.css') ?>" media="all" />
+<link rel="stylesheet" type="text/css" href="<?= site_url('application/css/designtourney/stats.css') ?>" media="all" />
 
 <h6>Scores (<?=$total_rated?> total)</h6>
 <? if( $total_rated == 0 ) $total_rated = 1; ?>

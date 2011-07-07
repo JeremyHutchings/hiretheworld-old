@@ -372,7 +372,6 @@ class Applications extends CI_Controller {
     $provider_id = $this->input->post('provider_id');
     $this->job->read($job_id);
 
-
     if( $this->auth_user->owns($this->job) )
     {
       $this->load->model('assignment','assignment',true);
@@ -415,12 +414,11 @@ class Applications extends CI_Controller {
     {
       $this->load->model('assignment','assignment',true);
       $this->assignment->load($this->db->from('fr_assignments')->where( array('job_id'=>$job_id, 'provider_id'=>$provider_id) )->get()->row());
-
       $this->candidate->read($provider_id,$job_id);
       $this->candidate->status = candidate::$_APP_STATUS['hired'];
       $this->candidate->activity_date = date('Y-m-d H:i:s'); // Updating activity date to the date the job offer is accepted
       // $this->candidate->save();
-$this->db->update('fr_candidates',array('job_id'=>$job_id,'provider_id'=>$provider_id,'cover_letter'=>$this->candidate->cover_letter,'activity_date'=>$this->candidate->activity_date,'status'=>$this->candidate->status,'bid'=>$this->candidate->bid,'upfront_payment'=>$this->candidate->upfront_payment,'delivery'=>$this->candidate->delivery,'file'=>$this->candidate->file),array('job_id'=>$job_id,'provider_id'=>$provider_id));
+      $this->db->update('fr_candidates',array('job_id'=>$job_id,'provider_id'=>$provider_id,'cover_letter'=>$this->candidate->cover_letter,'activity_date'=>$this->candidate->activity_date,'status'=>$this->candidate->status,'bid'=>$this->candidate->bid,'upfront_payment'=>$this->candidate->upfront_payment,'delivery'=>$this->candidate->delivery,'file'=>$this->candidate->file),array('job_id'=>$job_id,'provider_id'=>$provider_id));
 
       $this->load->model('notification','notification',true);
       $this->notification->assignmentStarted($this->assignment);

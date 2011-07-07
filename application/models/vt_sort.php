@@ -14,7 +14,7 @@ class VT_Sort extends BaseModel
     $this->_table = 'vt_sort';
   }
 	
-	public function validate()
+	public function validateChild()
 	{
 	
 		// add in validation rules
