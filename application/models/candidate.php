@@ -627,31 +627,6 @@ class Candidate extends FR_User
   }
 
   /**
-   * generates a list of 5 most recent job applications created by the given user
-   *
-   * @param {mixed} $user
-   * @return {array: stdObject}
-   */
-  public function recentApplications($user)
-  {
-    $this->db->limit(5);
-
-    if (is_object($user))
-    {
-      $userId = $user->id;
-    }
-    else
-    {
-      $userId = $user;
-    }
-
-    return $this->db->select('fr_candidates.*,users.*')
-      ->join('users','users.id=fr_candidates.provider_id')
-      ->where( 'fr_candidates.provider_id = '.$userId )
-      ->get('fr_candidates')->result();
-  }
-
-  /**
    * returns an array of this model's variables that have related database fields;
    * prepares values for being used with the database;
    * this function is needed because this model extends from FR_User
@@ -722,7 +697,7 @@ class Candidate extends FR_User
     return true;
   }
 
-	public function validateChild()
+	public function validate()
 	{
 	
 		// add in validation rules
