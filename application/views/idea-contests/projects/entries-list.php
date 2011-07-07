@@ -3,7 +3,7 @@
 	<div class="span 23 append-bottom">
 	<p>Are you sure you would like to choose this to be the winner?	This action cannot be undone.	When you click Confirm, the winner will be announced and will be awarded the prize amount.	If you are sure, please fill out this survey form and confirm your choice of <?= $entryObject->designer()->user_name ?> as the winner!</p>
 	</div>
-	<form class="rating-form" method="post" action="<?= HTW.'idea-contests/projects/saveWinner' ?>">
+	<form class="rating-form" method="post" action="<?= site_url('idea-contests/projects/saveWinner') ?>">
 		<div class="span-23 last font-dark append-bottom">
 			Please select an award to assign to this entry.
 			<?= form_dropdown('prize_rank', $prizes, false, 'class="required prize_pick"') ?>
@@ -114,14 +114,16 @@
 </div>
 
 
-<div id="text-entries" class="span-24 meat">
-<? if ($this->auth_user->designedFor($project)): ?>
-<? $entries = $project->entries(null, 1, 'dt_entries.deleted = 0', null, $this->auth_user); ?>
-<? elseif ($this->auth_user->owns($project)): ?>
-<? $entries = $project->entries(); ?>
-<? else: ?>
-<? $entries = $project->getAllEntries(); ?>
-<? endif ?>
+<div id="text-entries" class="span-24">
+<?
+  if ($this->auth_user->designedFor($project)) {
+    $entries = $project->entries(null, 1, 'dt_entries.deleted = 0', null, $this->auth_user);
+  } elseif ($this->auth_user->owns($project)) {
+    $entries = $project->entries();
+  } else {
+    $entries = $project->getAllEntries();
+  }
+?>
 <div class="container prepend-top" id="approve-pitches">
 <? if($project->numberofEntries()> 0):?>
 	<? if($this->auth_user->designedFor($project) || $this->auth_user->owns($project)):?>
@@ -147,34 +149,38 @@
 		 	<p>There are no entries yet!</p>
 		</div>
 		<? endif ?>
-		<? foreach ($entries as $entry): ?>
-		 	<? $entryObject = $entryObject->load($entry); ?>
-			<? $prevWinner = 0 ?>
-		 	<? foreach ($winners as $winner): ?>
-				<? $projectWinnerObject = $projectWinnerObject->load($winner); ?>
-			 	<? if ($entryObject->designer()->owns($projectWinnerObject->entry())): ?>
-				 	<? $prevWinner = 1 ?>
-			 	<? endif ?>
-			<? endforeach ?>
+		<?
+		  foreach ($entries as $entry):
+		 	  $entryObject = $entryObject->load($entry);
+			  $prevWinner = 0;
+		 	  foreach ($winners as $winner):
+				  $projectWinnerObject = $projectWinnerObject->load($winner);
+			 	  if ($entryObject->designer()->owns($projectWinnerObject->entry())):
+				 	  $prevWinner = 1;
+			 	  endif;
+			  endforeach;
+		?>
 
 		<div class="<?= ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests')) ? 'span-24 portalBlock pitch_frame winner-frame' : 'span-24 portalBlock pitch_frame' ?>" id="<?= $entryObject->id ?>" <?= ( $this->auth_user->owns($project) ) ? 'entry-rating="'. $entryObject->rating . '"' : '' ?>>
 			<div class= <?= ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests')) ? '"portalHeader winner-header"' : '"portalHeader"' ?>>
 				<ul class= <?= ( $entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"left-items winner"':'"left-items"' ?>>
 					<div class=<?= ($entryObject->isWinner() and ($this->auth_user->owns($project) or $this->auth_user->owns($entryObject)) )?'"contest-winner"':'"contest-winner hidden"' ?>>
-								<img id="winner-ribbon" src="<?= HTW. 'application/images/idea-contest-winner.png' ?>">
+								<img id="winner-ribbon" src="<?= site_url('application/images/idea-contest-winner.png') ?>">
 					</div>
 							<li class="entry-num"> <span> # <?= $entry->number ?> </span></li>
 							<li class="entry-date"> <span> Submitted <?= date('M d, Y H:i a', strtotime($entry->date)) ?> by: </span></li>
 							<li class="entry-user"> <a href="<?= HTW.'profile/'.$entryObject->designer()->user_name.'/' ?>" title="view <?= $entryObject->designer()->user_name ?>'s profile"><?= $entryObject->designer()->user_name ?> </a> </li>
-							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>"> <img src="<?= HTW.'application/images/flags/'.$entryObject->designer()->address()->country()->flag() ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" /> </li>
+							<? if ($entryObject->designer()->address()->country()->name != ''): ?>
+							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>"> <img src="<?= site_url('system/application/images/flags/'.$entryObject->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" /></li>
+							<? endif ?>
 				 	</ul>
 				<? if ($this->auth_user->owns($project) and !$entryObject->deleted): ?>
 					<div class="header-right">
 						<ul>
-								<li><a href="<?=HTW.'idea-contests/entries/view/'.$entry->id ?>" class="entry-discussion-link">(view entry discussion)</a></li>
+								<li><a href="<?=site_url('idea-contests/entries/view/'.$entry->id)?>" class="entry-discussion-link">(view entry discussion)</a></li>
 		 							<? if( $entryObject->isWinner() ): ?>
 										<li class="far-right">
-											<img src="<?= HTW.'application/images/stars/stars-idea-5.png' ?>" />
+											<img src="<?= site_url('application/images/stars/stars-idea-5.png') ?>" />
 										</li>
 									<? else: ?>	
 									<li class="far-right">
@@ -201,26 +207,29 @@
 					<div class="header-right">
 					<ul>
 						<li>
-							<a href="<?= HTW.'idea-contests/entries/view/'.$entry->id ?>" class="entry-discussion-link">(view entry discussion)</a>
+							<a href="<?=site_url('idea-contests/entries/view/'.$entry->id)?>" class="entry-discussion-link">(view entry discussion)</a>
 						</li>
 						<? if (!$entry->deleted and !$entryObject->isWinner()): ?>
 						<li>
 							<div class="span-2 last" onClick="return confirm('Are you sure you wish to delete this entry?')">
-								<a href="<?= HTW.'idea-contests/entries/delete/'.$entry->id ?>" title="delete">delete</a>
+								<a href="<?= site_url('idea-contests/entries/delete/'.$entry->id) ?>" title="delete">delete</a>
 							</div>
+						</li>
+           <li class="far-right">
+              <img src="<?= site_url('system/application/images/stars/stars-idea-' . $entryObject->rating . '.png') ?>" />
 						</li>
 						<? endif ?>
 					</ul>
 					</div>
 					<? endif ?>
 					</div>
-					<? if ($this->auth_user->owns($entryObject) or $this->auth_user->owns($project) ): ?>
+					<? if ($this->auth_user->owns($entryObject) or $this->auth_user->owns($project) or $this->session->userdata('canVote'.$project->id) ): ?>
 						<? if ( !$entryObject->deleted ): ?>
 						<div class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests'))? '"portalContent winner-body"': '"portalContent"' ?>>
 								<div class= <?= ($entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"description-body winner"':'"description-body add-bottom"' ?>>
 									<div class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"excerpt hidden"' : '"excerpt"' ?>"">
-										<? if (strlen($entry->description) > 120): ?> ...
-										<?= excerpt($entry->description,120); ?>
+										<? if (strlen($entry->description) > 120): ?>
+										<?= excerpt($entry->description,120); ?> ...
 										<a href="#" class="show-more">( read more )</a>
 										<? else: ?>
 										<?= $entry->description; ?>

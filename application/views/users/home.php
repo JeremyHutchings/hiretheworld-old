@@ -85,14 +85,14 @@
 						<ul>
 							<? if( $this->auth_user->isClient() ): ?>
 								<li class="<?= ($this->auth_user->hasCompleted('company'))? 'done' : 'new' ?>">
-									<a href="<?= HTW.'users/contactInformation' ?>" title="Contact Information">Fill Out Your Contact Information</a>
+									<a href="<?= site_url('users/contactInformation') ?>" title="Contact Information">Fill Out Your Contact Information</a>
 								</li>
 								<li class="<?= ($this->auth_user->confirmed)? 'done' : 'new' ?>">
 									<a href="<?= site_url('users/confirm-email') ?>" title="Confirm Your Email" id="confirm-email">Confirm Your Email</a>
 								</li>
 							<? elseif( $this->auth_user->isProvider() ): ?>
 								<li class="<?= ($this->auth_user->hasCompleted('contact'))? 'done' : 'new' ?>">
-									<a href="<?= HTW.'users/contact-information/home' ?>" title="Fill Out Your Personal Information">Fill Out Your Personal Information</a>
+									<a href="<?= site_url('users/contact-information/home') ?>" title="Fill Out Your Personal Information">Fill Out Your Personal Information</a>
 								</li>
 								<? if (false): // if( $this->auth_user->isInterestedIn('freelance') ): don't use this for now; interests is combined into contactInfo page ?>
 									<li class="<?= ($this->auth_user->hasCompleted('interests'))? 'done' : 'new' ?>">
@@ -109,19 +109,19 @@
 				<div class="span-15 portalFoot">
 					<? if( $this->auth_user->isClient() ): ?>
 						<div class="register-footer">
-							<a class="action large" href="<?= HTW.'designtourney/projects/new/'?>">Start a New Contest</a>
+							<a class="action large" href="<?= site_url('designtourney/projects/new/')?>">Start a New Contest</a>
 							<span class="inline-block">
 								or
 							</span>
-							<a class="action large" href="<?= HTW.'freelance/jobs/create/'?>">Post a New Job</a>
+							<a class="action large" href="<?= site_url('freelance/jobs/create/')?>">Post a New Job</a>
 						</div>
 					<? elseif( $this->auth_user->isProvider() ): ?>
 						<div class="register-footer">
-							<a class="action large" href="<?= HTW.'designtourney/projects/open/'?>">View Current Contests</a>
+							<a class="action large" href="<?= site_url('designtourney/projects/open/')?>">View Current Contests</a>
 							<span class="inline-block">
 								or
 							</span>
-							<a class="action large" href="<?= HTW.'freelance/jobs/browse-by-category/'?>">Search for Job</a>
+							<a class="action large" href="<?= site_url('freelance/jobs/browse-by-category/')?>">Search for Job</a>
 						</div>
 					<? endif; ?>
 				</div>
@@ -138,10 +138,10 @@
 						<? foreach($notifications as $notification): ?>
 							<div class="span-14 <?= $notification->read ? '' : 'bold' ?>">
 								<div title="Delete Notification" class="span-1 last">
-									<a href="<?= HTW.'notifications/delete/'.$notification->id.'/home' ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>" /></a>
+									<a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>" /></a>
 								</div>
 								<div class="span-10 last">
-									<a href="<?= HTW.'notification/'.$notification->id ?>" title="view notification" class="notification"><?= $notification->body ?></a>
+									<a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= $notification->body ?></a>
 								</div>
 								<div class="span-3 last align-right">
 									<?= dateShort($notification->date) ?>
@@ -153,9 +153,9 @@
 							You have no new notifications.
 					<? endif; ?>
 					<div class="span-4 prepend-10 bottomLink">
-						<a href="<?= HTW.'notifications' ?>">All Notifications</a>
+						<a href="<?= site_url('notifications') ?>">All Notifications</a>
 						|
-						<a href="<?= HTW.'messages' ?>">Inbox</a>
+						<a href="<?= site_url('messages') ?>">Inbox</a>
 					</div>
 				</div>
 			</div>
@@ -173,18 +173,18 @@
 							Interviews:
 						</div>
 						<div class="span-2 last">
-							<a href="<?= HTW.'freelance/applications/interviewing' ?>"><?= $fr_user->numberOfApplications('interviewing') ?></a>
+							<a href="<?= site_url('freelance/applications/interviewing') ?>"><?= $fr_user->numberOfApplications('interviewing') ?></a>
 						</div>
 						<div class="span-3 last">
 							Sent Applications:
 						</div>
 						<div class="span-2 last">
-							<a href="<?= HTW.'freelance/applications/applied' ?>"><?= $fr_user->numberOfApplications('applied') ?></a>
+							<a href="<?= site_url('freelance/applications/applied') ?>"><?= $fr_user->numberOfApplications('applied') ?></a>
 						</div>
 					</div>
 				</div>
 				<div class="portalFoot span-15 align-right">
-					<a href="<?= HTW.'freelance/jobs/browse-by-category/' ?>" class="action">Search for Jobs</a>
+					<a href="<?= site_url('freelance/jobs/browse-by-category/') ?>" class="action">Search for Jobs</a>
 				</div>
 			</div>
 		<? endif; ?>
@@ -225,8 +225,8 @@
 					<? endif ?>
 				</div>
 				<div class="portalFoot span-15 align-right">
-					<a href="<?= HTW.'contractors/browse-by-category/' ?>" class="otheraction">Search Contractors</a>
-					<a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a New Job</a>
+					<a href="<?= site_url('contractors/browse-by-category/') ?>" class="otheraction">Search Contractors</a>
+					<a href="<?= site_url('freelance/jobs/create/') ?>" class="action">Post a New Job</a>
 				</div>
 			</div>
 		<? endif; // MY CONTESTS ?>
@@ -340,7 +340,7 @@
 					<div class="progressFill hide"></div>
 				</div>
 				<span>
-					<a href="<?= HTW.'freelancer-profile/'.$this->auth_user->user_name ?>">Complete your profile</a>
+					<a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Complete your profile</a>
 					to improve your chances of getting an interview.
 				</span>
 			</div>
@@ -395,14 +395,14 @@
 				<div class="portalContent">
 					<? if ($this->auth_user->isProvider() and count($this->auth_user->withdrawalMethods()) == 0): ?>
 						<div class="urgent span-9">
-							<a href="<?= HTW.'financials/withdrawals/'?>">Add a withdrawal method now.</a>
+							<a href="<?= site_url('financials/withdrawals/')?>">Add a withdrawal method now.</a>
 						</div>
 					<? elseif ($this->auth_user->isClient() and count($this->auth_user->paymentMethods()) == 0): ?>
 						<div class="urgent span-9">
 							<p>
 								If you want to hire someone, you need a verified payment method.
 							</p>
-							<a href="<?= HTW.'financials/payments/'?>">Please enter your payment method now.</a>
+							<a href="<?= site_url('financials/payments/')?>">Please enter your payment method now.</a>
 						</div>
 					<? endif; ?>
 					<table class="plain">
@@ -434,7 +434,7 @@
 							</tr>
 						<? endif; ?>
 					</table>
-					<a class="bottomLink append-bottom" href="<?= HTW.'financials/' ?>">View Financial Activities</a>
+					<a class="bottomLink append-bottom" href="<?= site_url('financials/') ?>">View Financial Activities</a>
 				</div>
 			</div>
 		<? endif; // HELP ?>

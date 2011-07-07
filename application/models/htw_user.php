@@ -500,7 +500,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns default settings for a new user
+   * Returns default notifications settings for a new user
    */
   function defaultNotifications()
   {

@@ -21,7 +21,7 @@
 						<?= form_label('Company Name:','company_name') ?>
 					</div>
 					<div class="span-16 last">
-						<?= form_input('company_name',$this->auth_user->company_name,'class="required help span-4"'); ?>
+            <?= form_input('company_name',$this->auth_user->company_name,'class="required help span-4"') ?>
 					</div>
 					<div class="tooltip">
 						If you do not have a company please use your name
