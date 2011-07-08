@@ -1,5 +1,29 @@
 <? $this->load->view('users/login-register-filter') ?>
 <div class="container" id="content">
+  <div class="span-24 prepend-top">
+    <? if( !$this->facebook->logged_in() ): ?>
+      <a href="<?= $this->facebook->login_url() ?>" class="connect">
+        <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect with Facebook" />
+      </a>
+    <? else: ?>
+      <p class="connect">
+        Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+        <br />
+        <a href="<?= site_url('users/register?facebook_logout=1') ?>">Disconnect from Facebook</a>
+      </p>
+    <? endif ?>
+    <? if( !$this->tweet->logged_in() ): ?>
+      <a href="<?= $this->tweet->login_url() ?>" class="connect">
+        <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect with Twitter" />
+      </a>
+    <? else: ?>
+      <p class="connect">
+        Connected as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
+        <br />
+        <a href="<?= site_url('users/register?twitter_logout=1') ?>">Disconnect from Twitter</a>
+      </p>
+    <? endif ?>
+  </div>
   <div class="span-24 append-1 prepend-top append-bottom last">
     <form id="register-form" action="<?= site_url('users/add') ?>" method="post">
       <div class="span-18">
@@ -26,18 +50,19 @@
         </div>
 
         <div class="register-box prepend-top">
+          
           <div class="span-9 append-bottom">
             <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-7 append-bottom last">
-            <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address'), 'class'=>'register-input required email', 'id'=>'email_address')) ?>
+            <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input required email', 'id'=>'email_address')) ?>
           </div>
 
           <div class="span-9 append-bottom">
             <?= form_label('User Name:', 'user_name', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-7 append-bottom last">
-            <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name'), 'class'=>'register-input required', 'id'=>'user_name')) ?>
+            <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input required', 'id'=>'user_name')) ?>
           </div>
 
           <div class="span-9 append-bottom">

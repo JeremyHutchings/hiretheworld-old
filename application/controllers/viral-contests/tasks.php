@@ -197,7 +197,7 @@ class Tasks extends CI_Controller {
 
 	function socialStats()
 	{
-		$this->load->library( array('facebook','twitter','linkedin','simplexml') );
+		$this->load->library( array('facebook','tweet','linkedin','simplexml') );
 		$this->load->model('vt_contest','contest',true);
 		$this->load->model('vt_entry','entry',true);
 		$today = date('Y-m-d H:i:s');
@@ -216,7 +216,7 @@ class Tasks extends CI_Controller {
         $fb_shares = $fql_result['link_stat']['share_count'];
         $fb_likes = $fql_result['link_stat']['share_count'];
         $facebook_shares = $fb_shares + $fb_likes;
-        $tweets = $this->twitter->count(array('url'=>$url->url))->count;
+        $tweets = $this->tweet->count(array('url'=>$url->url))->count;
         $linkedin_shares = $this->linkedin->shares($url->url);
         $date = date('Y-m-d H:i:s',strtotime('Today Midnight'));
         $this->entry->savePoints($url,$facebook_shares,$date,'facebook.com');

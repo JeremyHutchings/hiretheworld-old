@@ -29,9 +29,52 @@
     <div class="span-24 last"><hr /></div>
   <? endforeach ?>
 	
+	<!-- NEWSLETTER -->
+	<div class="span-24 last groupHeader">
+		<h3 class="span-9 notification-settings-pointer-cursor"><span class="expandToggle"></span> <?= ucfirst( 'Newsletters' ) ?></h3>
+		<div class="span-15 last"><?= form_checkbox('','',false,'class="selectAll"') ?></div>
+	</div>
+	<div class="span-24 last hidden">
+		<div class="span-8 prepend-1">
+			<?= form_label('Employer Newsletter','emp_newsletter') ?>
+		</div>
+		<div class="span-15 last">
+			<?= form_checkbox('emp_newsletter', '1' , $this->auth_user->newsletters ,'id="emp_newsletter"') ?>
+		</div>
+	</div>
+	<div class="span-24 last"><hr /></div>
+	
   <div class="span-3 prepend-21 last">
     <a class="btn-submit action large" href="#">Submit</a>
   </div>
 	
 	<?= form_hidden('email_addr', $this->auth_user->_html->email_address) ?>
 </form>
+
+<!-- facebook and twitter connect -->
+
+<div class="span-24">
+  <? if( $this->auth_user->isConnected('facebook') ): ?>
+    <p class="connect">
+      Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+      <br />
+      <a href="<?= site_url('notifications/settings/?facebook_logout=1') ?>">Disconnect from Facebook</a>
+    </p>
+  <? else: ?>
+    <a href="<?= $this->facebook->login_url() ?>" class="connect">
+      <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect to Facebook" />
+    </a> 
+  <? endif ?>
+  <? if( $this->auth_user->isConnected('twitter') ): ?>
+    <p class="connect">
+      Connected as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
+      <br />
+      <a href="<?= site_url('notifications/settings/?twitter_logout=1') ?>">Disconnect from Twitter</a>
+    </p>
+  <? else: ?>
+    <a href="<?= $this->tweet->login_url() ?>" class="connect">
+      <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect to Twitter" />
+    </a>
+  <? endif ?>
+</div>
+

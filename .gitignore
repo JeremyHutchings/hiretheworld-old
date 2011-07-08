@@ -3,3 +3,4 @@ application/config/config.php
 index.php
 *.db
 .hg/*
+*.orig

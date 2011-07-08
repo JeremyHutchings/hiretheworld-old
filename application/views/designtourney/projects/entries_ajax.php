@@ -162,7 +162,7 @@
           <? endif ?>
           <li class="del-div" onClick ="return confirm('Are you sure you wish to delete this entry?')">
             <? if($this->auth_user->owns($entry) and !$entry->deleted and !$entry->isWinner()): ?>
-              <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="delete">delete</a>
+              <a href="<?= HTW.'designtourney/entries/delete/'.$entry->id ?>" title="delete">delete</a>
             <? endif ?>
           </li>
         </ul>
