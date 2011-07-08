@@ -1,5 +1,5 @@
 <h3><?= $project->name ?> Has Ended</h3>
 <p>Hello <?= $user->first_name ?>,</p>
 <p>
-  The employer has decided to end the contest: "<a href="<?= contestPath($project).'project/'.$project->name.'/entries/'.$project->id ?>"><?= $project->name ?></a>" early and award the winner faster! You will be notified in a separate email if you are the winner.  
+  The employer has decided to end the contest: "<a href="<?= site_url( contest_uri($project).'project/'.$project->name.'/entries/'.$project->id ) ?>"><?= $project->name ?></a>" early and award the winner faster! You will be notified in a separate email if you are the winner.  
 </p>
