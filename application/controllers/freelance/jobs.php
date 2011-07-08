@@ -307,10 +307,6 @@ class Jobs extends CI_Controller {
           }
           redirect();
         }
-        else
-					show_error("???");exit;
-          $this->create( $errors );
-					show_error("HEY");
       }
       else
       {
