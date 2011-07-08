@@ -1,7 +1,7 @@
 <?= form_hidden('all_skills',json_encode($skills) ) ?>
 <form id="skills-form" action="<?= HTW.'users/processSkill' ?>" method="post">
   <div class="container span-16">
-    <div class="span-16">
+    <div class="span-16 append-bottom">
       <div class="span-2"><strong>Skill</strong></div>
       <div class="span-6">
         <?= form_input('skill','','class="required span-4"') ?>
@@ -12,7 +12,7 @@
       </div>
     </div>
     
-    <div class="span-16">
+    <div class="span-16 append-bottom">
       <div class="span-2"><strong>Last Used</strong></div>
       <div class="span-6">
         <?= form_input('last_used',date('Y'),'class="required span-2"') ?>
@@ -23,7 +23,7 @@
       </div>
     </div>
     
-    <div class="span-16">
+    <div class="span-16 append-bottom">
       <div class="span-2"><strong>Description</strong></div>
       <div class="span-13">
         <?= form_input('description','','class="span-13"') ?>
