@@ -48,7 +48,8 @@ $(function(){
       });
       $('a.btn-submit-skills').click(function(ev){
         ev.preventDefault();
-        $('form#skills-form').submit();
+        if($('form#skills-form').valid())
+          $('form#skills-form').submit();
       });
     });
   });
