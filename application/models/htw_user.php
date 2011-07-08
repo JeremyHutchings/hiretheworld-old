@@ -124,6 +124,8 @@ class HTW_User extends BaseModel
     )
   );
 
+  static $_TOKEN_TYPES = array('facebook'=>1,'twitter_oauth'=>2,'twitter_secret'=>3);
+
   /**
    * HTW_User
    *
@@ -503,6 +505,23 @@ class HTW_User extends BaseModel
   function saveNotifications()
   {
     $this->db->update('users',array('notifications'=>$this->notifications),array('id'=>$this->id));
+  }
+
+	/**
+   * Saves the connect token ( facebook, twitter , etc ) for the user
+   */
+  function saveToken($token,$type)
+  {
+    $this->removeToken($type);
+    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id,'token'=>$token,'type'=>self::$_TOKEN_TYPES[$type]) );
+  }
+
+  /**
+   * Saves the connect token ( facebook, twitter , etc ) for the user
+   */
+  function removeToken($type)
+  {
+    $this->db->delete('users_tokens',array('user_id'=>$this->id,'type'=>self::$_TOKEN_TYPES[$type]));
   }
 
   /**
@@ -1808,9 +1827,9 @@ class HTW_User extends BaseModel
     case 'contact':
       // uncommented if statement below since non-freelancers can fill out their preferences too
       //if ($this->isInterestedIn('freelance'))
-      return ($this->address()->exists()
-        and $this->db->where('id = '.$this->id)->where('first_name is not null')->get('users')->num_rows() > 0);
-      break;
+        return $this->address()->exists();
+           //and $this->db->where('id = '.$this->id)->where('title is not null')->get('users')->num_rows() > 0);
+    break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
       break;
@@ -1996,86 +2015,71 @@ class HTW_User extends BaseModel
    */
   function htwApproved()
   {
-    return $this->getBadge(1); // id #1 is the approval badge
+    return $this->hasBadge(1); // id #1 is the approval badge
+  }
+  
+  /** Returns the HTW approval badge. The user may not necessarily have this badge.
+    * @return badge object
+    */
+  function htwApprovedBadge()
+  {
+    return $this->badge(1); // id #1 is the approval badge
   }
 
-  /**
-   * Returns the badge object if the user has it. Returns null if user does not have badge.
-   * @param integer $badge_id
-   * @return badge object
-   */
-  function getBadge($badge_id)
+  /** Returns '1' if this user has the badge indicated by $badge_id. Returns '0' otherwise.
+    * @param integer $badge_id
+    * @return integer
+    */
+  function hasBadge($badge_id)
   {
-    if (count( $this->db->select('users_badges.badge_id')->from('users_badges')->where(array('user_id'=>$this->id, 'badge_id'=>$badge_id))->limit(1)->get()->row() ))
-    {
-      $this->load->model('badge','badge',true);
-      $this->badge->read($badge_id);
-      return $this->badge;
-    }
-    else
-    {
-      return null;
-    }
+    return count( $this->db->select('users_badges.*')->from('users_badges')->where('user_id = '.$this->id.' AND badge_id = '.$badge_id)->get()->row() );
+  }
+  
+  /** Returns the badge object that has $badge_id. This user may not necessarily have this badge.
+    * @param integer $badge_id
+    * @return badge object
+    */
+  function badge($badge_id)
+  {
+    $this->load->model('badge','badge',true);
+    $this->badge->read($badge_id);
+    return $this->badge;
   }
 
-  public function getActivities()
+  /** Returns the connection tokens for the user ( facebook or twitter tokens ).
+    * @param string $type
+    * @return $tokens string 
+    */
+
+  function token($type)
   {
-    $index = '_activities_'.$this->id;
+    $index = '_tokens_'.$this->id.'_'.$type;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->query("SELECT * FROM
-        (
-          SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
-          FROM dt_projects 
-          JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-          JOIN categories ON dt_project_types.category_id = categories.id
-          JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-          WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-          GROUP BY dt_projects.id
-          UNION
-          SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget, publish_date as `date`
-          FROM fr_jobs
-          WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
-          GROUP BY fr_jobs.id
-        ) AS t1
-        WHERE owner_id = ".$this->id."
-        ORDER BY `date` DESC;")->result();
-      $this->_custom_vars[$index] = true;
+      $type = self::$_TOKEN_TYPES[$type];
+      $this->_custom_vars[$index] = $this->db->select('*')
+        ->where( 'user_id',$this->id )
+        ->where( 'type',$type )
+        ->get('users_tokens')
+        ->row();
     }
-    return $this->$index;        
+    return $this->_custom_vars[$index];
   }
 
-  public function getRatings()
+  /** Returns true if the user has a token for facebook or twitter.
+    * @param string $type
+    * @return boolean
+    */
+
+  function isConnected($type)
   {
-    $index = '_ratings_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    if( $type == 'twitter' )
     {
-      $this->$index = $this->db->query("SELECT * FROM
-        (
-          SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
-          FROM dt_projects 
-          JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-          JOIN categories ON dt_project_types.category_id = categories.id
-          JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-          LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-          LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
-          LEFT OUTER JOIN comments ON t3.comment_id = comments.id
-          WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-          UNION
-          SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
-          FROM fr_jobs
-          LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-          LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
-          LEFT OUTER JOIN comments ON t4.comment_id = comments.id
-          WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
-        ) AS t2
-        WHERE owner_id = ".$this->user->id.";")->result();
-      $this->_custom_vars[$index] = true;
+      $type = 'twitter_oauth';
     }
-    return $this->$index;        
+    return count( $this->token($type) ) > 0;
   }
-
-  public function validateChild()
+	public function validateChild()
   {
     // add in validation rules
 
@@ -2086,5 +2090,6 @@ class HTW_User extends BaseModel
 
     return true; // delete when validation rules exists
   }
+  
 }
 ?>
