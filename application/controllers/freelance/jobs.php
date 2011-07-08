@@ -202,13 +202,6 @@ class Jobs extends CI_Controller {
       if ($this->form_validation->run() || $this->input->post('draft') == '1')
       {
         $this->job->populate($this->input);
-
-        if (time_compare($this->job->estimated_start_date,'<',date("Y-m-d")) or 
-            time_compare($this->job->estimated_end_date,'<',$this->job->estimated_start_date) or 
-            time_compare($this->job->estimated_end_date,'<',date("Y-m-d")))
-        {
-          $errors = TRUE;
-        }
         
         if( $_FILES['attachment']['name'] != '' )
         {
