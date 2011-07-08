@@ -4,7 +4,7 @@
 <? if( isset($prizes) ): ?>
 	<div id="winner_selection" class="winner_selector">
 		<p>Please select an award to assign to this entry.</p>
-		<?= form_open('entries/winner',array('name'=>'winner','id'=>'winner-form')).form_dropdown('prize_rank',$prizes,false,'class="required"').form_hidden('id').form_close() ?>
+		<?= form_open('designtourney/entries/winner',array('name'=>'winner','id'=>'winner-form')).form_dropdown('prize_rank',$prizes,false,'class="required"').form_hidden('id').form_close() ?>
 	</div>
 <? endif ?>
 <? if( $rating == 'yes' ): ?>
