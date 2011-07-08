@@ -178,15 +178,52 @@ class Pitch extends BaseModel
 
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->title ) )
+    {
+      $this->session->set_validationmsg('Title is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->title, 75 ) )
+    {
+      $this->session->set_validationmsg('Title cannot exceed length of 75');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->description ) )
+    {
+      $this->session->set_validationmsg('Description is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->description, 1000 ) )
+    {
+      $this->session->set_validationmsg('Description cannot exceed length of 1000');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->file, 50 ) )
+    {
+      $this->session->set_validationmsg('File cannot exceed length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->additional_info, 1000 ) )
+    {
+      $this->session->set_validationmsg('Additional Info cannot exceed length of 1000');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->contest_id ) )
+    {
+      $this->session->set_validationmsg('Contest Required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->contest_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Contest');
+      $valid = false;
+    }
+    return $valid;
 	}
 }
-?>
