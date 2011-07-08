@@ -444,15 +444,92 @@ class Entry extends BaseModel
 
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+		$valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->project_id ) )
+		{
+			$this->session->set_validationmsg('Project is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->project_id ) )
+		{
+			$this->session->set_validationmsg('Invalid Project');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->designer_id ) )
+		{
+			$this->session->set_validationmsg('Designer is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->designer_id ) )
+		{
+			$this->session->set_validationmsg('Invalid Designer');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->number ) )
+		{
+			$this->session->set_validationmsg('Number is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->number ) )
+		{
+			$this->session->set_validationmsg('Invalid Number');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->extension ) )
+		{
+			$this->session->set_validationmsg('Extension is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->extension, 4 ) )
+		{
+			$this->session->set_validationmsg('Extension cannot exceed max length of 4');
+			$valid = false;
+		}
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->rating ) )
+		{
+			$this->session->set_validationmsg('Invalid Rating');
+			$valid = false;
+		}
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->deleted ) )
+		{
+			$this->session->set_validationmsg('Invalid Deletion Status');
+			$valid = false;
+		}
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->private ) )
+		{
+			$this->session->set_validationmsg('Invalid Privacy Status');
+			$valid = false;
+		}
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->total_vote ) )
+		{
+			$this->session->set_validationmsg('Invalid Privacy Status');
+			$valid = false;
+		}
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->featured ) )
+		{
+			$this->session->set_validationmsg('Invalid Privacy Status');
+			$valid = false;
+		}
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->position ) )
+		{
+			$this->session->set_validationmsg('Invalid Privacy Status');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->date ) )
+		{
+			$this->session->set_validationmsg('Date is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->valid_datetime( $this->date ) )
+		{
+			$this->session->set_validationmsg('Invalid Date');
+			$valid = false;
+		}
+		return $valid;
 	}
 }
-?>
