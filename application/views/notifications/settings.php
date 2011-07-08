@@ -52,16 +52,29 @@
 </form>
 
 <!-- facebook and twitter connect -->
+
 <div class="span-24">
   <? if( $this->auth_user->isConnected('facebook') ): ?>
-    connected to facebook as <?= $this->facebook->user( $this->auth_user )->name ?>.
+    <p class="connect">
+      Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+      <br />
+      <a href="<?= site_url('users/register?facebook_logout=1') ?>">Disconnect from Facebook</a>
+    </p>
   <? else: ?>
-    <a href="<?= $this->facebook->login_url() ?>" title="Connect to facebook">Connect to facebook</a>
+    <a href="<?= $this->facebook->login_url() ?>" class="connect">
+      <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect with Facebook" />
+    </a> 
   <? endif ?>
   <? if( $this->auth_user->isConnected('twitter') ): ?>
-    connected to twitter as <?= $this->tweet->user( $this->auth_user )->name ?>
+    <p class="connect">
+      Connected as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
+      <br />
+      <a href="<?= site_url('users/register?twitter_logout=1') ?>">Disconnect from Twitter</a>
+    </p>
   <? else: ?>
-    <a href="<?= $this->tweet->login_url() ?>" title="Connect to twitter">Connect to twitter</a>
+    <a href="<?= $this->facebook->login_url() ?>" class="connect">
+      <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect with Facebook" />
+    </a>
   <? endif ?>
 </div>
 

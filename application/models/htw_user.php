@@ -1760,8 +1760,8 @@ class HTW_User extends BaseModel
     case 'contact':
       // uncommented if statement below since non-freelancers can fill out their preferences too
       //if ($this->isInterestedIn('freelance'))
-        return ($this->address()->exists()
-           and $this->db->where('id = '.$this->id)->where('title is not null')->get('users')->num_rows() > 0);
+        return $this->address()->exists();
+           //and $this->db->where('id = '.$this->id)->where('title is not null')->get('users')->num_rows() > 0);
     break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;

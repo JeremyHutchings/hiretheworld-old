@@ -401,7 +401,7 @@ function get_assets($path)
       break;
     case 'notifications/settings':
       $assets['scripts'] = array('notifications/settings.js','jquery/tristatecheck.min.js');
-      $assets['style_sheets'] = array('HTW/tri-state-checkbox.css');
+      $assets['style_sheets'] = array('HTW/tri-state-checkbox.css','users/connect.css');
       $assets['category'] = 'notifications';
       break;
   
@@ -412,7 +412,7 @@ function get_assets($path)
       $assets['scripts'] = array('users/dashboard.js');
       break;
     case 'users/register':
-      $assets['style_sheets'] = array('home/login-registration.css');
+      $assets['style_sheets'] = array('home/login-registration.css','users/connect.css');
       $assets['scripts'] = array('users/register.js');
       break;
     case 'users/login':

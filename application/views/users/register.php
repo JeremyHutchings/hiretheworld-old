@@ -1,21 +1,27 @@
 <? $this->load->view('users/login-register-filter') ?>
 <div class="container" id="content">
-  <div class="register-box prepend-top">
+  <div class="span-24 prepend-top">
     <? if( !$this->facebook->logged_in() ): ?>
-      <a href="<?= $this->facebook->login_url() ?>">FBConnect</a>
+      <a href="<?= $this->facebook->login_url() ?>" class="connect">
+        <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect with Facebook" />
+      </a>
     <? else: ?>
-      <p>
-        Connected to facebook as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+      <p class="connect">
+        Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
         <br />
-        <a href="<?= site_url('users/register?facebook_logout=1') ?>">disconnect</a>
+        <a href="<?= site_url('users/register?facebook_logout=1') ?>">Disconnect from Facebook</a>
       </p>
     <? endif ?>
     <? if( !$this->tweet->logged_in() ): ?>
-      <a href="<?= $this->tweet->login_url() ?>">Twitter Connect</a>
+      <a href="<?= $this->tweet->login_url() ?>" class="connect">
+        <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect with Twitter" />
+      </a>
     <? else: ?>
-        Connected to twitter as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
+      <p class="connect">
+        Connected as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
         <br />
-        <a href="<?= site_url('users/register?twitter_logout=1') ?>">disconnect</a>
+        <a href="<?= site_url('users/register?twitter_logout=1') ?>">Disconnect from Twitter</a>
+      </p>
     <? endif ?>
   </div>
   <div class="span-24 append-1 prepend-top append-bottom last">
