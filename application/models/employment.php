@@ -73,15 +73,67 @@ class Employment extends BaseModel
 
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+		$valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('User is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('Invalid User');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->position ) )
+		{
+			$this->session->set_validationmsg('Position is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->position, 50 ) )
+		{
+			$this->session->set_validationmsg('Position cannot exceed max length of 50');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->start_date ) )
+		{
+			$this->session->set_validationmsg('Start Date is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->valid_date( $this->start_date ) )
+		{
+			$this->session->set_validationmsg('Invalid Start Date');
+			$valid = false;
+		}
+    if( !$this->_ov->valid_date_not_required( $this->end_date ) )
+		{
+			$this->session->set_validationmsg('Invalid End Date');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->company ) )
+		{
+			$this->session->set_validationmsg('Company is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->company, 150 ) )
+		{
+			$this->session->set_validationmsg('Company cannot exceed max length of 150');
+			$valid = false;
+		}
+    if( !$this->_ov->required( $this->description ) )
+		{
+			$this->session->set_validationmsg('Company is required');
+			$valid = false;
+		}
+    elseif( !$this->_ov->max_length( $this->description, 500 ) )
+		{
+			$this->session->set_validationmsg('Company cannot exceed max length of 500');
+			$valid = false;
+		}
+		return $valid;
 	}
 }
-?>
