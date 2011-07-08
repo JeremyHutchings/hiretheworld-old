@@ -59,8 +59,13 @@
       }
 			return $this->session->get();
 		}
-		
-		public function call($method, $uri, $data = array(), $user = null)
+
+    public function call_fql( $data = array() )
+    {
+      return $this->call('get',$this->_fql_url,$data);
+    }
+  
+    public function call($method, $uri, $data = array(), $user = null)
 		{
 			$response = FALSE;
 			
@@ -337,6 +342,7 @@
 			
 			$this->_token_url 	= $this->_obj->config->item('facebook_api_url').$this->_token_url;
 			$this->_user_url 	= $this->_obj->config->item('facebook_api_url').$this->_user_url;
+			$this->_fql_url = $this->_obj->config->item('facebook_fql_url');
 			
 			$this->_set('scope', $this->_obj->config->item('facebook_default_scope'));
 			

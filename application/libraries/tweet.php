@@ -312,6 +312,7 @@
 		private $_version 			= '1.0';
 		private $_apiUrl 			= 'http://api.twitter.com';
 		private $_searchUrl			= 'http://search.twitter.com/';
+    private $_countUrl = 'http://urls.api.twitter.com/1/urls/count.json';
 		private $_callback = NULL;
 		private $_errors = array();
 		private $_enable_debug = FALSE;
@@ -354,6 +355,12 @@
 			$debug = (bool) $debug;
 			$this->_enable_debug = $debug;
 		}
+
+    public function count($args)
+    {
+			$response = $this->_httpRequest('GET', $this->_countUrl, $args);
+			return ( $response === NULL ) ? FALSE : $response->_result;
+    }
 		
 		public function call($method, $path, $args = NULL,$user = NULL)
 		{
