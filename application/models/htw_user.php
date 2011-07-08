@@ -227,19 +227,19 @@ class HTW_User extends BaseModel
 		return $CI->project->all($this->id, $status);
 	}
 
-	/**
-	 * Returns all jobs owned by this user with optional job status in parameter
-	 *
-	 * @param string $status job status
-	 * @access public
-	 * @return array
-	 */
-	public function jobs($status = 'all')
-	{
-		$CI = &get_instance();
-		$CI->load->model('job', 'job', true);
-		return $CI->job->get($this->id, $status);
-	}
+  /**
+   * Returns all jobs owned by this user with optional job status in parameter
+   *
+   * @param string $status job status
+   * @access public
+   * @return array
+   */
+  public function jobs($status = 'all', $includePrivate = false)
+  {
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);
+    return $CI->job->get($this->id, $status, false, false, $includePrivate);
+  }
 
 	/**
 	 * Counts the number of jobs owned by this user with optional job status in parameter
@@ -255,18 +255,18 @@ class HTW_User extends BaseModel
 		return $CI->job->count($this->id, $status);
 	}
 
-	/**
-	 * Returns up to the last five jobs by this user with option job status
-	 *
-	 * @param int $status job status
-	 * @access public
-	 * @return array
-	 */
-	public function recentJobs($status = 'all')
-	{
-		$this->db->limit(5);
-		return $this->jobs($status);
-	}
+  /**
+   * Returns up to the last five jobs by this user with option job status
+   *
+   * @param int $status job status
+   * @access public
+   * @return array
+   */
+  public function recentJobs($status = 'all', $includePrivate = false)
+  {
+    $this->db->limit(5);
+    return $this->jobs($status, $includePrivate);
+  }
 
 	/**
 	 * Returns the user's English level in human readable format

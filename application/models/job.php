@@ -411,42 +411,46 @@ class Job extends BaseModel
 		return $this->_custom_vars[$index];
 	}
 
-	/**
-	 * Returns the status of the job (Filled, Open/Posted, Closed, Draft/Not Published).
-	 *
-	 * @param {bool} $diffOnly : if true the function will omit a status description
-	 *
-	 * @return string
-	 */
-	public function status($diffOnly = false)
-	{
-		$now = date('Y-m-d H:i:s');
-		if( $this->isFilled() )
-		{
-			$diff = diffToString(diff($now,$this->lastAssignment()->start_date));
-			return ($diffOnly)?$diff:'Filled '.$diff;
-		}
-		elseif( $this->isOpen() )
-		{
-			$diff = diffToString(diff($now,$this->publish_date));
-			return ($diffOnly)?$diff:'Published '.$diff;
-		}
-		elseif( $this->isClosed() )
-		{
-			$diff = diffToString(diff($now,$this->close_date));
-			return ($diffOnly)?$diff:'Closed '.$diff;
-		}
-		elseif( $this->isDraft())
-			return 'Draft posting. Not published';
-		elseif ( $this->isAwaitingEmail() )
-		{
-			return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
-		}
-		else
-		{
-			return '';
-		}
-	}
+  /**
+   * Returns the status of the job (Filled, Open/Posted, Closed, Draft/Not Published).
+   *
+   * @param {bool} $diffOnly : if true the function will omit a status description
+   *
+   * @return string
+   */
+  public function status($diffOnly = false)
+  {
+    $now = date('Y-m-d H:i:s');
+    if( $this->isFilled() )
+    {
+      $diff = diffToString(diff($now,$this->lastAssignment()->start_date));
+      return ($diffOnly)?$diff:'Filled '.$diff;
+    }
+    elseif( $this->isOpen() )
+    {
+      $diff = diffToString(diff($now,$this->publish_date));
+      return ($diffOnly)?$diff:'Published '.$diff;
+    }
+    elseif( $this->isClosed() )
+    {
+      $diff = diffToString(diff($now,$this->close_date));
+      return ($diffOnly)?$diff:'Closed '.$diff;
+    }
+    elseif( $this->isDraft())
+      return 'Draft posting. Not published';
+    elseif ( $this->isAwaitingEmail() )
+    {
+      return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
+    }
+    elseif ( $this->isAwaitingConfirmation() )
+    {
+      return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
+    }
+    else
+    {
+      return '';
+    }
+  }
 
 	/**
 	 * sets a new status for the job
@@ -599,15 +603,27 @@ class Job extends BaseModel
 		return ( $this->status == self::$_STATUS['draft'] );
 	}
 
-	/**
-	 * Returns 'true' if a the job is pending confirmation of the owner's email.
-	 *
-	 * @return boolean
-	 */
-	public function isAwaitingEmail()
-	{
-		return ( $this->status == self::$_STATUS['awaitingEmail'] );
-	}
+  /**
+   * Returns 'true' if a the job is pending confirmation of the owner's email.
+   *
+   * @return boolean
+   */
+  public function isAwaitingEmail()
+  {
+    return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 0 );
+  }
+  
+  /**
+   * Returns 'true' if a job was stopped from publishing because the user's email was not confirmed but now really is confirmed
+   *
+   * @return boolean
+   */
+   
+  public function isAwaitingConfirmation()
+  {
+    
+    return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 1 );
+  }
 
 	/**
 	 * Returns the file corresponding to the job. @todo unverified
@@ -1081,12 +1097,12 @@ class Job extends BaseModel
 			$this->session->set_validationmsg('Invalid Budget');
 			$valid = false;
 		}
-		if( !$this->_ov->valid_datetime_not_required( $this->estimated_start_date ) )
+		if( !$this->_ov->valid_date_not_required( $this->estimated_start_date ) )
 		{
 			$this->session->set_validationmsg('Invalid Estimated Start Date');
 			$valid = false;
 		}
-		if( !$this->_ov->valid_datetime_not_required( $this->estimated_end_date ) )
+		if( !$this->_ov->valid_date_not_required( $this->estimated_end_date ) )
 		{
 			$this->session->set_validationmsg('Invalid Estimated End Date');
 			$valid = false;
