@@ -282,10 +282,23 @@ class HTW_Form_validation extends CI_Form_validation {
 		return ( is_numeric($money) and $money >= 0 );
 	}
 	
+	function valid_positive_money($money)
+	{
+		return ( is_numeric($money) and $money > 0 );
+	}
+	
 	function valid_money_not_required($money)
 	{
 		if ( isset($money) )
 			return $this->valid_money( $money );
+		else
+			return true;
+	}
+	
+	function valid_positive_money_not_required($money)
+	{
+		if ( isset($money) )
+			return $this->valid_positive_money( $money );
 		else
 			return true;
 	}
