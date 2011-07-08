@@ -157,7 +157,9 @@
           <li class="name-div"> <a href="<?= HTW.'freelancer-profile/'.$entry->designer()->user_name.'/' ?>" title="view <?= $entry->designer()->user_name ?>'s profile">
             <?= $entry->designer()->trimmedUsername() ?>
             </a> </li>
-          <li class="country-div" title="<?= $entry->designer()->address()->country()->name ?>"> <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->flag() ?>" /> </li>
+          <? if ($entry->designer()->address()->country()->name != ''): ?>
+          <li class="country-div" title="<?= $entry->designer()->address()->country()->name ?>"> <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->flag() ?>" /></li>
+          <? endif ?>
           <li class="del-div" onClick ="return confirm('Are you sure you wish to delete this entry?')">
             <? if($this->auth_user->owns($entry) and !$entry->deleted and !$entry->isWinner()): ?>
               <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="delete">delete</a>

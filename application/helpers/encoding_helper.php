@@ -295,6 +295,14 @@
 
   // -------------------------------------------------------------------
 
+  /**
+   * use the same transform as Readonly_htmlentities
+   */
+  function _htmltransform($text)
+  {
+    return htmlentities($text);
+  }
+
   //
   /**
    * derived Readonly adapter

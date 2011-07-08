@@ -125,7 +125,7 @@
                               <?= form_checkbox('accept','1',false,'class="required"') ?>
                             </div>
                             <div class="span-10 last">
-                              <?= form_label('Accept the transfer of rights <a href="'.get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id).'">contract</a>','accept') ?>
+                              <?= form_label('Accept the transfer of rights <a href="'.get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf').'">contract</a>','accept') ?>
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
@@ -224,7 +224,7 @@
                       </ol>
                     </div>
                     <div class="span-22 last">
-                      <a href="<?= get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id)?>">Download Contract</a>
+                      <a href="<?= get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf')?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
                       <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">
