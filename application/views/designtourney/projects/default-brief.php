@@ -37,7 +37,7 @@
               <strong class="font-dark"><? echo _htmltransform($question->brief_statement) ?></strong>
             </div>
             <div class="span-6 font-dark append-bottom last">
-              <?= $project->getAnswer($question->id) ?>
+              <?= $project->_html->getAnswer($question->id) ?>
             </div>
           </div>
         <? endif?>
@@ -63,7 +63,7 @@
               <strong class="font-dark"><? echo _htmltransform($question->brief_statement) ?></strong>
             </div>
             <div class="span-15 append-bottom last">
-              <?= nl2br(auto_link($project->getAnswer($question->id),'url',true)) ?>
+              <?= nl2br(auto_link($project->_html->getAnswer($question->id),'url',true)) ?>
             </div>
           </div>
         </div>
