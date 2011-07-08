@@ -171,7 +171,7 @@
 							<li class="entry-date"> <span> Submitted <?= date('M d, Y H:i a', strtotime($entry->date)) ?> by: </span></li>
 							<li class="entry-user"> <a href="<?= HTW.'profile/'.$entryObject->designer()->user_name.'/' ?>" title="view <?= $entryObject->designer()->user_name ?>'s profile"><?= $entryObject->designer()->user_name ?> </a> </li>
 							<? if ($entryObject->designer()->address()->country()->name != ''): ?>
-							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>"> <img src="<?= site_url('system/application/images/flags/'.$entryObject->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" /></li>
+							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>"> <img src="<?= site_url('application/images/flags/'.$entryObject->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" /></li>
 							<? endif ?>
 				 	</ul>
 				<? if ($this->auth_user->owns($project) and !$entryObject->deleted): ?>
@@ -216,7 +216,7 @@
 							</div>
 						</li>
            <li class="far-right">
-              <img src="<?= site_url('system/application/images/stars/stars-idea-' . $entryObject->rating . '.png') ?>" />
+              <img src="<?= site_url('application/images/stars/stars-idea-' . $entryObject->rating . '.png') ?>" />
 						</li>
 						<? endif ?>
 					</ul>

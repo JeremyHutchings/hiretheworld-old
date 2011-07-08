@@ -68,7 +68,7 @@ class Messages extends CI_Controller {
 		$data['assets']     = get_assets('messages/top-unread');
 		$this->load->view('messages/top-list',$data);
 	}
- 		
+    
 	public function send()
 	{
     $errors = false;
@@ -120,7 +120,8 @@ class Messages extends CI_Controller {
     		$this->message->save();
         $this->notification->privateMessage($this->message);
       }
-      $data['data'] = true;
+      $data['status'] = true;
+      $data['data'] = json_encode($data);
       $this->load->view('ajax-response',$data); 
     }
     else
