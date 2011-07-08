@@ -64,9 +64,9 @@
 <? foreach($projects as $project): ?>
 <? $project = $projectObject->load($project); ?>
   <tr>
-    <td class="owner details span-2"><a href="#" class="details" title="Dtails|Email: <strong><?= _htmltransform($project->owner()->email_address) ?></strong><br />Country: <strong><?= _htmltransform($project->owner()->country()->name) ?></strong><br />Heard about us through: <strong><?= _htmltransform($project->survey()->referral()->name) ?></strong><br />Address: <strong><?= _htmltransform($project->survey()->address()) ?></strong>"><?= _htmltransform($project->owner()->user_name) ?></a></td>
-    <td class="name span-4"><?= _htmltransform($project->name) ?></td>
-    <td class="winner span-2"><?= ( $project->winner() )? _htmltransform($project->winner()->designer()->user_name) : '--' ?></td>
+    <td class="owner details span-2"><a href="#" class="details" title="Dtails|Email: <strong><?= $project->owner()->_html->email_address ?></strong><br />Country: <strong><?= $project->owner()->country()->_html->name ?></strong><br />Heard about us through: <strong><?= $project->survey()->referral()->_html->name ?></strong><br />Address: <strong><?= $project->survey()->_html->address() ?></strong>"><?= $project->owner()->_html->user_name ?></a></td>
+    <td class="name span-4"><?= $project->_html->name ?></td>
+    <td class="winner span-2"><?= ( $project->winner() )? $project->winner()->designer()->_html->user_name : '--' ?></td>
     <td class="start_date span-2"><?= format($project->start_date,'M j, Y') ?></td>
     <td class="end_date span-2"><?= format($project->end_date(),'M j, Y') ?></td>
     <td class="total span-2">$<?= number_format($project->amount(),2) ?></td>

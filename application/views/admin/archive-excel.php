@@ -33,9 +33,9 @@
 <? foreach($projects as $project): ?>
 <? $project = $projectObject->load($project); ?>
 	<tr>
-		<td style="border:1px solid;"><?= _htmltransform($project->owner()->user_name) ?></td>
-		<td style="border:1px solid;"><?= _htmltransform($project->name) ?></td>
-		<td style="border:1px solid;"><?= ( $project->winner() )? _htmltransform($project->winner()->designer()->user_name) : '--' ?></td>
+		<td style="border:1px solid;"><?= $project->owner()->_html->user_name ?></td>
+		<td style="border:1px solid;"><?= $project->_html->name ?></td>
+		<td style="border:1px solid;"><?= ( $project->winner() )? $project->winner()->designer()->_html->user_name : '--' ?></td>
 		<td style="border:1px solid;"><?= format($project->start_date,'M j, Y') ?></td>
 		<td style="border:1px solid;"><?= format($project->end_date(),'M j, Y') ?></td>
 		<td style="border:1px solid;">$<?= number_format($project->amount(),2) ?></td>

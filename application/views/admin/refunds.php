@@ -33,15 +33,15 @@
         <tr>
           <td><?= $project->status() ?></td>
           <td>
-            <?= _htmltransform($project->name) ?><br />
+            <?= $project->_html->name ?><br />
             <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/brief/'.$project->id.'/' ?>">view</a> |
             <a href="<?= HTW.'designtourney/projects/refundComplete/'.url_title($project->name).'/brief/'.$project->id.'/' ?>">complete refund process</a>
           </td>
           <td><?= money( $project->combinedPrizeAmounts(),true ) ?></td>
           <td>
-            <?= _htmltransform($project->owner()->first_name).' '._htmltransform($project->owner()->last_name).' ( '._htmltransform($project->owner()->user_name).' )' ?><br />
-            <?= _htmltransform($project->owner()->email_address) ?><br />
-            <?= _htmltransform($project->owner()->address()->phone_number) ?><br />
+            <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name.' ( '.$project->owner()->_html->user_name.' )' ?><br />
+            <?= $project->owner()->_html->email_address ?><br />
+            <?= $project->owner()->address()->phone_number ?><br />
             [<a href="<?= HTW.'admin/loginAs/'.$project->owner_id.'/' ?>" target="_blank">login as user</a>]
           </td>
           <td><?= format($project->start_date) ?><br /> <?= format($project->end_date()) ?></td>
@@ -74,14 +74,14 @@
         <tr>
           <td><?= $project->status() ?></td>
           <td>
-            <?= _htmltransform($project->name) ?><br />
+            <?= $project->_html->name ?><br />
             <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/brief/'.$project->id.'/' ?>">view</a> |
             <a href="<?= HTW.'designtourney/projects/refundStart/'.$project->id.'/' ?>" class="delete">start refund process</a>
           </td>
           <td><?= money( $project->combinedPrizeAmounts(),true ) ?></td>
           <td>
-            <?= _htmltransform($project->owner()->first_name).' '._htmltransform($project->owner()->last_name).' ( '._htmltransform($project->owner()->user_name).' )' ?><br />
-            <?= _htmltransform($project->owner()->email_address) ?><br />
+            <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name.' ( '.$project->owner()->_html->user_name.' )' ?><br />
+            <?= $project->owner()->_html->email_address ?><br />
             <?= $project->owner()->address()->phone_number ?><br />
             [<a href="<?= HTW.'admin/loginAs/'.$project->owner_id.'/' ?>" target="_blank">login as user</a>]
           </td>
@@ -108,13 +108,13 @@
         <tr>
           <td><?= $project->status() ?></td>
           <td>
-            <?= _htmltransform($project->name) ?><br />
+            <?= $project->_html->name ?><br />
             <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/brief/'.$project->id.'/' ?>">view</a> | 
           </td>
           <td><?= money( $project->combinedPrizeAmounts(),true ) ?></td>
           <td>
-            <?= _htmltransform($project->owner()->first_name).' '._htmltransform($project->owner()->last_name).' ( '._htmltransform($project->owner()->user_name).' )' ?><br />
-            <?= _htmltransform($project->owner()->email_address) ?><br />
+            <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name.' ( '.$project->owner()->_html->user_name.' )' ?><br />
+            <?= $project->owner()->_html->email_address ?><br />
             <?= $project->owner()->address()->phone_number ?><br />
             [<a href="<?= HTW.'admin/loginAs/'.$project->owner_id.'/' ?>" target="_blank">login as user</a>]
           </td>

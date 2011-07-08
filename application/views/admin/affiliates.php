@@ -23,10 +23,10 @@
 <? foreach($affiliates as $affiliate): ?>
 <? $affiliate = $userObject->load($affiliate); ?>
 	<tr>
-		<td class="span-4"><?= _htmltransform($affiliate->user_name) ?></td>
-		<td class="span-3"><?= _htmltransform($affiliate->name) ?></td>
-		<td class="span-3"><?= _htmltransform($affiliate->email_address) ?></td>
-		<td class="span-3"><?= _htmltransform($affiliate->country()->name) ?></td>
+		<td class="span-4"><?= $affiliate->_html->user_name ?></td>
+		<td class="span-3"><?= $affiliate->_html->name ?></td>
+		<td class="span-3"><?= $affiliate->_html->email_address ?></td>
+		<td class="span-3"><?= $affiliate->_html->country()->name ?></td>
 		<td class="span-4 last <?= $affiliate->numberOfTourneysReferred() > 0? 'referred': '' ?>"><a href="#" class="details" title="Tourneys|<ul><? foreach($affiliate->getFunds( project::$_AFFILIATE_CHAR ) as $fund): ?><li><?= _htmltransform($fund->project_name) ?>: $<?= number_format($fund->amount,2) ?></li><? endforeach ?></ul>"><?= $affiliate->numberOfTourneysReferred() ?></a></td>
 	</tr>
 <? endforeach ?>

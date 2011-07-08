@@ -28,9 +28,9 @@
 				</tr>
 				<? foreach($withdrawals as $withdrawal): $withdrawal = $withdrawalObject->load($withdrawal) ?>
 				  <tr>
-					<td><?= _htmltransform($withdrawal->method()->owner()->user_name) ?></td>
-					<td><?= _htmltransform($withdrawal->method()->name()) ?></td>
-					<td><?= _htmltransform($withdrawal->method()->credentials()) ?></td>
+					<td><?= $withdrawal->method()->owner()->_html->user_name ?></td>
+					<td><?= $withdrawal->method()->_html->name() ?></td>
+					<td><?= $withdrawal->method()->_html->credentials() ?></td>
 					<td><?= money($withdrawal->amount) ?></td>
 					<td>
 					  [<a href="<?= HTW.'admin/loginAs/'.$withdrawal->method()->user_id.'/' ?>" target="_blank">login as user</a>]
