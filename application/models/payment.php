@@ -313,7 +313,7 @@ class Payment extends BaseModel
 			$this->session->set_validationmsg('Source is required');
 			$valid = false;
 		}
-		elseif( !$this->_ov->is_numeric_no_zero( $this->source_id ) )
+		elseif( !$this->_ov->is_natural_no_zero( $this->source_id ) )
 		{
 			$this->session->set_validationmsg('Invalid Source');
 			$valid = false;
