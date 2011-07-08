@@ -636,7 +636,7 @@ class Users extends CI_Controller {
       $this->fr_user->id = $this->auth_user->id; // If they're not interested in freelance jobs, this adds them to the list
 
       $this->fr_user->populate($this->input);
-      // $this->auth_user->saveInterests();
+      $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
       $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
       // $this->auth_user->searchAcceptance();
       $this->session->set_usermsg(2,'Success! Your job categories have been saved.');
@@ -683,13 +683,6 @@ class Users extends CI_Controller {
           case 'english_proficiency':
             $this->db->update('users',array('english_lvl'=>$value),array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
-          break;
-          case 'location':
-            $this->db->update('addresses',array('country_id'=>$value),array('id'=>$this->auth_user->id));
-
-            $data['flag'] = $this->auth_user->address()->country()->flag();
-            $data['data'] = json_encode($data);
-            $this->load->view('ajax-response',$data);
           break;
         }
       }

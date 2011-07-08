@@ -60,7 +60,15 @@
       <a href="#" class="profile-provider-editable-button" id="edit-title">
         <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
       </a>
-      <span class="profileTitle" id="title_text"><?= $user->title ?></span>
+      <span class="profileTitle" id="title_text">
+        <? if ( strlen($user->title) > 0 ): ?>
+          <?= $user->title ?>
+        <? elseif ( $user->id != $this->auth_user->id ): ?>
+          &nbsp;
+        <? else: ?>
+          <i>Enter your position title here...</i>
+        <? endif ?>
+      </span>
       <?= form_textarea(array("name"=>"title","id"=>"title_edit_box","style"=>"resize: none","value"=>"Enter your new position title here...")); ?>
       <a href="#" class="profile-provider-button left" id="cancel-title">Cancel</a>
       <a href="#" class="profile-provider-button" id="save-title">Save</a>
@@ -71,7 +79,15 @@
       <a href="#" class="profile-provider-editable-button" id="edit-objective">
         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
       </a>
-      <span class="header-sm" id="objective_text"><?= $user->description ?></span>
+      <span class="header-sm" id="objective_text">
+        <? if ( strlen($user->description) > 0 ): ?>
+          <?= $user->description ?>
+        <? elseif ( $user->id != $this->auth_user->id ): ?>
+          &nbsp;
+        <? else: ?>
+          <i>Enter your new description here...</i>
+        <? endif ?>
+      </span>
       <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new description here...","maxlength"=>"200")); ?>
       <span class="span-15 left" id="objective_caption">You have 200 characters remaining.</span>
       <a href="#" class="profile-provider-button left" id="cancel-objective">Cancel</a>
@@ -81,7 +97,15 @@
       <div id="view_primary_role" class="profile-provider-<?=$editable?>">
         <div id="primary_role_content" class="profile-provider-editable-content">
           <dt>Primary Role:</dt>
-          <dd id="primary_role_text"><?= $user->role()->name ?></dd>
+          <dd id="primary_role_text">
+            <? if ( strlen($user->role()->name) > 0 ): ?>
+              <?= $user->role()->name ?>
+            <? elseif ( $user->id != $this->auth_user->id ): ?>
+              &nbsp;
+            <? else: ?>
+              <i>Enter your <br />primary role here...</i>
+            <? endif ?>
+          </dd>
         </div> 
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-primary_role">
@@ -95,7 +119,15 @@
       <div id="view_availability" class="profile-provider-<?=$editable?>">
         <div id="availability_content" class="profile-provider-editable-content">
           <dt>Availability:</dt>
-          <dd id="availability_text"><?= format_number($user->availability,2) ?> hrs / week</dd>
+          <dd id="availability_text">
+            <? if ( strlen(format_number($user->availability,2)) > 0 ): ?>
+              <?= format_number($user->availability,2) ?> hrs / week
+            <? elseif ( $user->id != $this->auth_user->id ): ?>
+              &nbsp;
+            <? else: ?>
+              <i>Enter your <br />availability here...</i>
+            <? endif ?>
+          </dd>
        </div>
        <? if( $edit ): ?>
        <a href="#" class="profile-provider-editable-button" id="edit-availability">
@@ -110,7 +142,15 @@
       <div id="view_hourly_rate" class="profile-provider-<?=$editable?>">
         <div id="hourly_rate_content" class="profile-provider-editable-content">
           <dt>Preferred Hourly Rate:</dt>
-          <dd id="hourly_rate_text">$<?= format_number($user->hourly_rate,2) ?> USD</dd>
+          <dd id="hourly_rate_text">
+            <? if ( strlen(format_number($user->hourly_rate,2)) > 0 ): ?>
+              $<?= format_number($user->hourly_rate,2) ?> USD
+            <? elseif ( $user->id != $this->auth_user->id ): ?>
+              &nbsp;
+            <? else: ?>
+              <i>Enter your <br />hourly rate here...</i>
+            <? endif ?>
+          </dd>
         </div>
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-hourly_rate">
