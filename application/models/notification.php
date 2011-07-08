@@ -1411,15 +1411,77 @@ class Notification extends BaseModel
 
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+		$valid = true;
+		if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('User is required');
+			$valid = false;
+		}
+		elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('Invalid User');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->type ) )
+		{
+			$this->session->set_validationmsg('Type is required');
+			$valid = false;
+		}
+		elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
+		{
+			$this->session->set_validationmsg('Invalid Type');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_no_zero_not_required( $this->source_id ) )
+		{
+			$this->session->set_validationmsg('Invalid Source');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->site ) )
+		{
+			$this->session->set_validationmsg('Site is required');
+			$valid = false;
+		}
+		elseif( !$this->_ov->is_natural_no_zero( $this->site ) )
+		{
+			$this->session->set_validationmsg('Invalid Site');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->body ) )
+		{
+			$this->session->set_validationmsg('Body is required');
+			$valid = false;
+		}
+		elseif( !$this->_ov->max_length( $this->body, 100 ) )
+		{
+			$this->session->set_validationmsg('Body cannot exceed max length of 100');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_not_required( $this->deleted ) )
+		{
+			$this->session->set_validationmsg('Invalid Deletion Status');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_not_required( $this->read ) )
+		{
+			$this->session->set_validationmsg('Invalid Read Status');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_not_required( $this->sticky ) )
+		{
+			$this->session->set_validationmsg('Invalid Sticky Status');
+			$valid = false;
+		}
+		if( !$this->_ov->valid_datetime_not_required( $this->date ) )
+		{
+			$this->session->set_validationmsg('Invalid Date');
+			$valid = false;
+		}
+		return $valid;
 	}
 }
-?>
