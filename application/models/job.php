@@ -1097,12 +1097,12 @@ class Job extends BaseModel
 			$this->session->set_validationmsg('Invalid Budget');
 			$valid = false;
 		}
-		if( !$this->_ov->valid_datetime_not_required( $this->estimated_start_date ) )
+		if( !$this->_ov->valid_date_not_required( $this->estimated_start_date ) )
 		{
 			$this->session->set_validationmsg('Invalid Estimated Start Date');
 			$valid = false;
 		}
-		if( !$this->_ov->valid_datetime_not_required( $this->estimated_end_date ) )
+		if( !$this->_ov->valid_date_not_required( $this->estimated_end_date ) )
 		{
 			$this->session->set_validationmsg('Invalid Estimated End Date');
 			$valid = false;
