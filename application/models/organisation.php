@@ -28,34 +28,34 @@ class Organisation extends BaseModel
     $this->_table = 'organisations';
   }
 
-	public function validateChild()
-	{
-		$valid = true;
-		if( !$this->_ov->valid_id_not_required( $this->id ) )
-		{
-			$this->session->set_validationmsg('Invalid ID');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->name ) )
-		{
-			$this->session->set_validationmsg('Name is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->max_length( $this->name, 250 ) )
-		{
-			$this->session->set_validationmsg('Name cannoy exceed max length of 250');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_no_zero_not_required( $this->location_id ) )
-		{
-			$this->session->set_validationmsg('Invalid Location');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_not_required( $this->default ) )
-		{
-			$this->session->set_validationmsg('Invalid Default');
-			$valid = false;
-		}
-		return $valid;
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->name ) )
+    {
+      $this->session->set_validationmsg('Name is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->name, 250 ) )
+    {
+      $this->session->set_validationmsg('Name cannoy exceed max length of 250');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->location_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Location');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->default ) )
+    {
+      $this->session->set_validationmsg('Invalid Default');
+      $valid = false;
+    }
+    return $valid;
+  }
 }

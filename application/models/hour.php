@@ -10,67 +10,67 @@
  */
 class Hour extends BaseModel
 {
-	// db attributes;
-	/** @var integer hour id */
-	var $id;
-	/** @var integer */
-	var $amount;
-	/** @var string */
-	var $date;
-	/** @var integer */
-	var $assignment_id;
+  // db attributes;
+  /** @var integer hour id */
+  var $id;
+  /** @var integer */
+  var $amount;
+  /** @var string */
+  var $date;
+  /** @var integer */
+  var $assignment_id;
 
-	// Any NON-DB Attribute MUST start with _
-	/** @var string table name */
-	var $_table;
+  // Any NON-DB Attribute MUST start with _
+  /** @var string table name */
+  var $_table;
 
-	/**
-	 * calls parent constructor to construct a table named fr_hours
-	 */
-	function __construct()
-	{
-		parent::__construct();
-		$this->_table = 'fr_hours';
-	}
+  /**
+   * calls parent constructor to construct a table named fr_hours
+   */
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'fr_hours';
+  }
 
-	public function validateChild()
-	{
-		$valid = true;
-		if( !$this->_ov->valid_id_not_required( $this->id ) )
-		{
-			$this->session->set_validationmsg('Invalid ID');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->amount ) )
-		{
-			$this->session->set_validationmsg('Amount is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->valid_money( $this->amount ) )
-		{
-			$this->session->set_validationmsg('Invalid Amount');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->date ) )
-		{
-			$this->session->set_validationmsg('Date is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->valid_datetime( $this->date ) )
-		{
-			$this->session->set_validationmsg('Invalid Date');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->assignment_id ) )
-		{
-			$this->session->set_validationmsg('Assignment is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural_no_zero( $this->assignment_id ) )
-		{
-			$this->session->set_validationmsg('Invalid Assignment');
-			$valid = false;
-		}
-		return $valid;
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->amount ) )
+    {
+      $this->session->set_validationmsg('Amount is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_money( $this->amount ) )
+    {
+      $this->session->set_validationmsg('Invalid Amount');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->date ) )
+    {
+      $this->session->set_validationmsg('Date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_datetime( $this->date ) )
+    {
+      $this->session->set_validationmsg('Invalid Date');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->assignment_id ) )
+    {
+      $this->session->set_validationmsg('Assignment is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->assignment_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Assignment');
+      $valid = false;
+    }
+    return $valid;
+  }
 }
