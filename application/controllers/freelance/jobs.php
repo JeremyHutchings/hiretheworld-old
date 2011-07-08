@@ -301,7 +301,7 @@ class Jobs extends CI_Controller {
               }
               else
               {
-                $this->session->set_usermsg(2,'Congratulations, you have successfully edited your job!');
+                $this->session->set_usermsg(2,'Your job posting has been saved.');
               }
             }
           }
