@@ -44,7 +44,7 @@ header("Expires: 0");
                         <table class="">
                           <? foreach($projectTypes as $projectType):  ?>
                             <tr>
-                              <td class="first"><?= $projectType->_html->name ?></td>
+                              <td class="first"><?= _htmltransform($projectType->name) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['revenue']) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['cogs']) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['tax']) ?></td>
@@ -94,7 +94,7 @@ header("Expires: 0");
                       <? foreach( $categories as $category ): ?>
                         <? if( $expenses[$category->id] > 0 ): ?>
                           <div class="span-5 prepend-7">
-                            <strong>- <?= $category->_html->name ?></strong>: 
+                            <strong>- <?= _htmltransform($category->name) ?></strong>: 
                           </div>
                           <div class="span-3 last">
                             <?= money( $expenses[$category->id] ) ?>
@@ -118,7 +118,7 @@ header("Expires: 0");
                    <? foreach( $categories as $category ): ?>
                      <? if( isset( $expenses[$category->id]->amount ) ): $monthly_burn += $expenses[$category->id]->amount ?>
                   		<tr>
-                  			<td><strong><?= $category->_html->name ?></strong></td>
+                  			<td><strong><?= _htmltransform($category->name) ?></strong></td>
                   			<td><?= money($expenses[$category->id]->amount) ?></td>
                   		</tr>
                      <? endif ?>
@@ -258,7 +258,7 @@ header("Expires: 0");
                         <table class="">
                           <? foreach($projectTypes as $projectType):  ?>
                             <tr>
-                              <td class="first"><?= $projectType->_html->name ?></td>
+                              <td class="first"><?= _htmltransform($projectType->name) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['revenue']) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['cogs']) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['tax']) ?></td>
@@ -332,7 +332,7 @@ header("Expires: 0");
                    <? foreach( $categories as $category ): ?>
                      <? if( isset( $expenses[$category->id]->amount ) ): $monthly_burn += $expenses[$category->id]->amount ?>
                   		<tr>
-                  			<td><strong><?= $category->_html->name ?></strong></td>
+                  			<td><strong><?= _htmltransform($category->name) ?></strong></td>
                   			<td><?= money($expenses[$category->id]->amount) ?></td>
                   		</tr>
                      <? endif ?>

@@ -33,5 +33,5 @@
     <a class="btn-submit action large" href="#">Submit</a>
   </div>
 	
-	<?= form_hidden('email_addr', $this->auth_user->email_address) ?>
+	<?= form_hidden('email_addr', $this->auth_user->_html->email_address) ?>
 </form>

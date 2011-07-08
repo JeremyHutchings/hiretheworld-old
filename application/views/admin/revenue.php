@@ -94,7 +94,7 @@
                 <table class="">
                   <? foreach($projectTypes as $projectType):  ?>
                     <tr>
-                      <td class="first"><?= $projectType->_html->name ?></td>
+                      <td class="first"><?= _htmltransform($projectType->name) ?></td>
                       <td class="span-3"><?= money($dt[$projectType->id]['revenue']) ?></td>
                       <td class="span-3"><?= money($dt[$projectType->id]['cogs']) ?></td>
                       <td class="span-3"><?= money($dt[$projectType->id]['tax']) ?></td>
@@ -144,7 +144,7 @@
               <? foreach( $categories as $category ): ?>
                 <? if( $expenses[$category->id] > 0 ): ?>
                   <div class="span-5 prepend-7">
-                    <strong>- <?= $category->_html->name ?></strong>:
+                    <strong>- <?= _htmltransform($category->name) ?></strong>:
                   </div>
                   <div class="span-3 last">
                     <?= money( $expenses[$category->id] ) ?>
@@ -208,7 +208,7 @@
             <? if( isset( $expenses[$category->id]->amount ) ): $monthly_burn += $expenses[$category->id]->amount ?>
               <div class="span-5">
                 <div class="span-3">
-                  <strong><?= $category->_html->name ?></strong>
+                  <strong><?= _htmltransform($category->name) ?></strong>
                 </div>
                 <div class="span-2 last">
                   <?= money($expenses[$category->id]->amount) ?>

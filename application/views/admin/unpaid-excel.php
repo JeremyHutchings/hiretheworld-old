@@ -24,8 +24,8 @@
 <? foreach($projects as $project): ?>
 <? $project = $projectObject->load($project); ?>
 	<tr>
-		<td class="owner"><a class="details" href="#" title="Details|Email: <?= $project->owner()->_html->email_address ?><br />Country: <?= $project->owner()->country()->_html->name ?>"><?= $project->owner()->_html->user_name ?></a></td>
-		<td class="name"><?= $project->_html->name ?></td>
+		<td class="owner"><a class="details" href="#" title="Details|Email: <?= _htmltransform($project->owner()->email_address) ?><br />Country: <?= _htmltransform($project->owner()->country()->name) ?>"><?= _htmltransform($project->owner()->user_name) ?></a></td>
+		<td class="name"><?= _htmltransform($project->name) ?></td>
 		<td class="end_date"><?= format($project->end_date(),'M j, Y') ?></td>
 		<td class="total">$<?= number_format($project->amount(),2) ?></td>
 		<td class="prize">$<?= number_format($project->prize,2) ?></td>

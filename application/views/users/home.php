@@ -141,7 +141,7 @@
 									<a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>" /></a>
 								</div>
 								<div class="span-10 last">
-									<a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= $notification->_html->body ?></a>
+									<a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= _htmltransform($notification->body) ?></a>
 								</div>
 								<div class="span-3 last align-right">
 									<?= dateShort($notification->date) ?>

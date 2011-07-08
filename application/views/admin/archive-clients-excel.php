@@ -16,14 +16,14 @@
 <? foreach($surveys as $survey): ?>
 <? $survey= $surveyObject->load($survey); ?>
 	<tr>
-		<td style="border:1px solid;"><?= $survey->_html->first_name ?></td>
-		<td style="border:1px solid;"><?= $survey->_html->last_name ?></td>
-    <td style="border:1px solid;"><?= $survey->project()->_html->name ?></td>
-		<td style="border:1px solid;"><?= $survey->_html->address ?></td>
-		<td style="border:1px solid;"><?= $survey->_html->city ?></td>
-		<td style="border:1px solid;"><?= $survey->_html->state ?></td>
-		<td style="border:1px solid;"><?= $survey->_html->zip_code ?></td>
-		<td style="border:1px solid;"><?= $survey->_html->country ?></td>
+		<td style="border:1px solid;"><?= _htmltransform($survey->first_name) ?></td>
+		<td style="border:1px solid;"><?= _htmltransform($survey->last_name) ?></td>
+    <td style="border:1px solid;"><?= _htmltransform($survey->project()->name) ?></td>
+		<td style="border:1px solid;"><?= _htmltransform($survey->address) ?></td>
+		<td style="border:1px solid;"><?= _htmltransform($survey->city) ?></td>
+		<td style="border:1px solid;"><?= _htmltransform($survey->state) ?></td>
+		<td style="border:1px solid;"><?= _htmltransform($survey->zip_code) ?></td>
+		<td style="border:1px solid;"><?= _htmltransform($survey->country) ?></td>
 		<td style="border:1px solid;">Designtourney</td>
 	</tr>
 <? endforeach ?>

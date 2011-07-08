@@ -23,8 +23,8 @@
 		<? if($project->professional): ?>
 		<item>
 			<title>Professional Tourney</title>
-			<link><?= site_url('project/'.url_title($project->_html->name).'/entries/' . $project->id) ?></link>
-			<guid><?= site_url('project/'.url_title($project->_html->name).'/entries/' . $project->id) ?></guid>
+			<link><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></link>
+			<guid><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></guid>
 			<description>
 				<![CDATA[
 					<p><strong>Prize Amount</strong>: $<?= number_format($project->prize,2) ?></p>
@@ -37,8 +37,8 @@
 		<? elseif($project->private): ?>
 		<item>
 			<title>Private Tourney</title>
-			<link><?= site_url('project/'.url_title($project->_html->name).'/entries/' . $project->id) ?></link>
-			<guid><?= site_url('project/'.url_title($project->_html->name).'/entries/' . $project->id) ?></guid>
+			<link><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></link>
+			<guid><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></guid>
 			<description>
 				<![CDATA[
 					<p><strong>Prize Amount</strong>: $<?= number_format($project->prize,2) ?></p>
@@ -50,15 +50,15 @@
 		</item>
 		<? else: ?>
     	<item>
-			<title><?= $project->_html->name ?></title>
-			<link><?= site_url('project/'.url_title($project->_html->name).'/entries/' . $project->id) ?></link>
-			<guid><?= site_url('project/'.url_title($project->_html->name).'/entries/' . $project->id) ?></guid>
+			<title><?= _htmltransform($project->name) ?></title>
+			<link><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></link>
+			<guid><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></guid>
 			<description>
 				<![CDATA[
 					<p><strong>Prize Amount</strong>: $<?= number_format($project->prize,2) ?></p>
 					<p><strong>End Date</strong>: <?= format_GMT($project->end_date()) ?> (GMT)</p>
-					<p><strong>About our organization</strong>:<?= $project->_html->organization_description ?></p>
-					<p><strong>Target Audience</strong>:<?= $project->_html->audience_description ?></p>
+					<p><strong>About our organization</strong>:<?= _htmltransform($project->organization_description) ?></p>
+					<p><strong>Target Audience</strong>:<?= _htmltransform($project->audience_description) ?></p>
 				]]>
 			</description>
 			<pubDate><?= format_GMT($project->start_date,'r')?></pubDate>

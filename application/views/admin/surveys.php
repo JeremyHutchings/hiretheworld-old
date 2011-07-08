@@ -39,16 +39,16 @@
   <? $survey = $surveyObject->load($survey); ?>
   <div class="span-24">
       <div class="span-3 prepend-1">Project</div>
-      <div class="span-20 last"><?= $survey->project()->_html->name ?></div>
+      <div class="span-20 last"><?= _htmltransform($survey->project()->name) ?></div>
 
       <div class="span-3 prepend-1"> Client</div>
-      <div class="span-20 last"><?= $survey->project()->owner()->_html->user_name ?></div>
+      <div class="span-20 last"><?= _htmltransform($survey->project()->owner()->user_name) ?></div>
       
       <div class="span-3 prepend-1"> Address</div>
-      <div class="span-20 last"><?= $survey->_html->address() ?></div>
+      <div class="span-20 last"><?= _htmltransform($survey->address()) ?></div>
 
       <div class="span-3 prepend-1">Feedback</div>
-      <div class="span-20 last"><?= nl2br($survey->_html->feedback) ?></div>
+      <div class="span-20 last"><?= nl2br(_htmltransform($survey->feedback)) ?></div>
   </div>
   <hr />
 <? endforeach ?>
