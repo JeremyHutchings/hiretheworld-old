@@ -15,12 +15,17 @@
   // to make sure that they are not trying to access a path at a higher
   // level than the path we are currently on.
 
-  require_once('app_paths.php');
+  // Marketing home page: this is the page we serve if a request comes
+  // in for the domain root.  Remember to include leading forward slash!
+  $mkt_home_page = '/mkthome';
 
   // paths for the marketing wrapper
   $mkt_path = 'mkt';
   $mkt_path_static = 'mkt/static';
   $mkt_path_app = 'mkt/application';
+
+  // read in list of application paths (directly into array $appdirs)
+  require_once('app_paths.php');
 
   /*
    * handle static files
@@ -97,6 +102,10 @@
         exit();
       }
 
+      // before we do a direct include, define the constant MKTBASEPATH
+      // that will be available to $static_file
+      define('MKTBASEPATH', $mkt_path);
+
       // direct include
       include($static_file);
 
@@ -133,12 +142,12 @@
       if (isset($user_data['auth_user_id']))
       {
         // auth_user_id is available, which means that we're logged in
-        return $mkt_root;
+        return '';
       }
 
     }
 
-    return '';
+    return $mkt_root;
   }
 
   ////////////////////////////////////////////////////////
@@ -167,8 +176,7 @@
   if ($request_dir == '')
   {
     // handle special case for root
-    // - 'home' is a special name
-    $request_dir = index_mkt_handle_root('home');
+    $request_uri = index_mkt_handle_root($mkt_home_page);
   }
 
   if ( ! isset($appdirs[$request_dir]) )
