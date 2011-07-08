@@ -17,6 +17,10 @@
 
   require_once('app_paths.php');
 
+  // marketing home page: this is the page we serve if a request comes
+  // in for the domain root
+  $mkt_home_page = 'home';
+
   // paths for the marketing wrapper
   $mkt_path = 'mkt';
   $mkt_path_static = 'mkt/static';
@@ -167,8 +171,7 @@
   if ($request_dir == '')
   {
     // handle special case for root
-    // - 'home' is a special name
-    $request_dir = index_mkt_handle_root('home');
+    $request_dir = index_mkt_handle_root($mkt_home_page);
   }
 
   if ( ! isset($appdirs[$request_dir]) )
