@@ -506,6 +506,27 @@ class Scripts extends CI_Controller {
       $this->user->searchAcceptance();
     }
   }
+  
+  function mailChimpSubscribeAll()
+  {
+    $this->load->model('htw_user','user', true);
+    $result = $this->user->db->select("email_address as 'EMAIL', first_name as 'FNAME', last_name as 'LNAME', 'HTW' as 'SOURCELOC', '1' as 'HTWUSER'", FALSE)
+      ->from('users')
+      ->where('id in ( SELECT users_types.user_id FROM users_types WHERE users_types.type = 1 )', NULL, FALSE)
+      ->order_by('lname asc')
+      ->limit('100')->get()->result();
+     
+    echo "<pre>";
+    var_export( $result );
+    echo "</pre>";
+      
+    $this->load->library('MCAPI');
+    $listID = htw_user::$_MAILING_LIST_ID['htw'];
+    $this->mcapi->listBatchSubscribe( $listID, $result, false, true);
+    
+    if ( $this->mcapi->errorCode )
+      echo $this->mcapi->errorCode . "\n" . $this->mcapi->errorMessage;
+  }
 }
   	
 ?>
