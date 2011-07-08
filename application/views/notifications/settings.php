@@ -58,22 +58,22 @@
     <p class="connect">
       Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
       <br />
-      <a href="<?= site_url('users/register?facebook_logout=1') ?>">Disconnect from Facebook</a>
+      <a href="<?= site_url('notifications/settings/?facebook_logout=1') ?>">Disconnect from Facebook</a>
     </p>
   <? else: ?>
     <a href="<?= $this->facebook->login_url() ?>" class="connect">
-      <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect with Facebook" />
+      <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect to Facebook" />
     </a> 
   <? endif ?>
   <? if( $this->auth_user->isConnected('twitter') ): ?>
     <p class="connect">
       Connected as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
       <br />
-      <a href="<?= site_url('users/register?twitter_logout=1') ?>">Disconnect from Twitter</a>
+      <a href="<?= site_url('notifications/settings/?twitter_logout=1') ?>">Disconnect from Twitter</a>
     </p>
   <? else: ?>
-    <a href="<?= $this->facebook->login_url() ?>" class="connect">
-      <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect with Facebook" />
+    <a href="<?= $this->tweet->login_url() ?>" class="connect">
+      <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect to Twitter" />
     </a>
   <? endif ?>
 </div>

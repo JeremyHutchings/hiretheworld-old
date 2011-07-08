@@ -89,19 +89,25 @@ class Notifications extends CI_Controller {
       $this->tweet->logout();
       $this->auth_user->removeToken('twitter_oauth');
       $this->auth_user->removeToken('twitter_secret');
+      $this->session->set_usermsg(2,'You have successfully disconnected your Twitter account from your HiretheWorld account.');
     }
-    if( $this->input->post('facebook_logout') )
+    if( $this->input->get('facebook_logout') )
     {
       $this->facebook->logout();
       $this->auth_user->removeToken('facebook');  
+      $this->session->set_usermsg(2,'You have successfully disconnected your Facebook account from your HiretheWorld account.');
     }
     if( $this->tweet->logged_in() )
     {
       $this->auth_user->saveToken( $this->tweet->oauth_token(),'twitter_oauth' );
       $this->auth_user->saveToken( $this->tweet->oauth_secret(),'twitter_secret' );
+      $this->session->set_usermsg(2,'You have successfully connected your HiretheWorld account with your Twitter account.');
     }
     if( $this->facebook->logged_in() )
+    {
       $this->auth_user->saveToken( $this->facebook->access_token(),'facebook' );
+      $this->session->set_usermsg(2,'You have successfully connected your HiretheWorld account with your Facebook account.');
+    }
     $data['user'] = $this->auth_user;
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $code => $name)

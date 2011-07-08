@@ -69,11 +69,15 @@ class Users extends CI_Controller {
     $this->load->library('tweet');
     
     if( $this->input->get('facebook_logout') )
+    {
+      $this->session->set_usermsg(2,'You have successfully disconnected your Facebook account from your HiretheWorld account.');
       $this->facebook->logout();
+    }
     if( $this->input->get('twitter_logout') )
+    {
+      $this->session->set_usermsg(2,'You have successfully disconnected your Twitter account from your HiretheWorld account.');
       $this->tweet->logout();
-
-    $this->tweet->setCallback( site_url('users/register') );
+    }
 
     if( $this->facebook->logged_in() )
     {
