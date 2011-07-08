@@ -376,6 +376,14 @@ class HTW_Form_validation extends CI_Form_validation {
 			return true;
 	}
 	
+	function valid_date_not_required($date)
+	{
+    if ( isset($date) )
+			return $this->valid_date($date);
+		else
+			return true;
+	}
+	
   // --------------------------------------------------------------------
   // bug fixes for codeigniter (overrides)
   // --------------------------------------------------------------------
