@@ -90,6 +90,8 @@ class HTW_User extends BaseModel
 	/** @var static array*/
 	static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
+  static $_TOKEN_TYPES = array('facebook'=>1,'twitter_oauth'=>2,'twitter_secret'=>3);
+
 	// All the select filters applicable to this model
 	/** @var array */
 	static $_FILTERS = array(
@@ -225,19 +227,19 @@ class HTW_User extends BaseModel
 		return $CI->project->all($this->id, $status);
 	}
 
-	/**
-	 * Returns all jobs owned by this user with optional job status in parameter
-	 *
-	 * @param string $status job status
-	 * @access public
-	 * @return array
-	 */
-	public function jobs($status = 'all')
-	{
-		$CI = &get_instance();
-		$CI->load->model('job', 'job', true);
-		return $CI->job->get($this->id, $status);
-	}
+  /**
+   * Returns all jobs owned by this user with optional job status in parameter
+   *
+   * @param string $status job status
+   * @access public
+   * @return array
+   */
+  public function jobs($status = 'all', $includePrivate = false)
+  {
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);
+    return $CI->job->get($this->id, $status, false, false, $includePrivate);
+  }
 
 	/**
 	 * Counts the number of jobs owned by this user with optional job status in parameter
@@ -253,18 +255,18 @@ class HTW_User extends BaseModel
 		return $CI->job->count($this->id, $status);
 	}
 
-	/**
-	 * Returns up to the last five jobs by this user with option job status
-	 *
-	 * @param int $status job status
-	 * @access public
-	 * @return array
-	 */
-	public function recentJobs($status = 'all')
-	{
-		$this->db->limit(5);
-		return $this->jobs($status);
-	}
+  /**
+   * Returns up to the last five jobs by this user with option job status
+   *
+   * @param int $status job status
+   * @access public
+   * @return array
+   */
+  public function recentJobs($status = 'all', $includePrivate = false)
+  {
+    $this->db->limit(5);
+    return $this->jobs($status, $includePrivate);
+  }
 
 	/**
 	 * Returns the user's English level in human readable format
@@ -500,6 +502,23 @@ class HTW_User extends BaseModel
 	{
 		$this->db->update('users',array('notifications'=>$this->notifications),array('id'=>$this->id));
 	}
+
+  /**
+   * Saves the connect token ( facebook, twitter , etc ) for the user
+   */
+  function saveToken($token,$type)
+  {
+    $this->removeToken($type);
+    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id,'token'=>$token,'type'=>self::$_TOKEN_TYPES[$type]) );
+  }
+
+  /**
+   * Saves the connect token ( facebook, twitter , etc ) for the user
+   */
+  function removeToken($type)
+  {
+    $this->db->delete('users_tokens',array('user_id'=>$this->id,'type'=>self::$_TOKEN_TYPES[$type]));
+  }
 
 	/**
 	 * Returns default notifications settings for a new user
@@ -2013,6 +2032,40 @@ class HTW_User extends BaseModel
 			return null;
 		}
 	}
+
+  /** Returns the connection tokens for the user ( facebook or twitter tokens ).
+    * @param string $type
+    * @return $tokens string 
+    */
+
+  function token($type)
+  {
+    $index = '_tokens_'.$this->id.'_'.$type;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $type = self::$_TOKEN_TYPES[$type];
+      $this->_custom_vars[$index] = $this->db->select('*')
+        ->where( 'user_id',$this->id )
+        ->where( 'type',$type )
+        ->get('users_tokens')
+        ->row();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /** Returns true if the user has a token for facebook or twitter.
+    * @param string $type
+    * @return boolean
+    */
+
+  function isConnected($type)
+  {
+    if( $type == 'twitter' )
+    {
+      $type = 'twitter_oauth';
+    }
+    return count( $this->token($type) ) > 0;
+  }   
 
 	public function getActivities()
 	{

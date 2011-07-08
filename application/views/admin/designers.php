@@ -26,10 +26,10 @@
 <? foreach($designers as $designer): ?>
 <? $designer = $userObject->load($designer); ?>
 	<tr>
-		<td class="span-3"><?= $designer->user_name ?></td>
-		<td class="span-3"><?= $designer->name ?></td>
-		<td class="span-3"><?= $designer->email_address ?></td>
-		<td class="span-3"><?= $designer->country()->name ?></td>
+		<td class="span-3"><?= $designer->_html->user_name ?></td>
+		<td class="span-3"><?= $designer->_html->name ?></td>
+		<td class="span-3"><?= $designer->_html->email_address ?></td>
+		<td class="span-3"><?= $designer->country()->_html->name ?></td>
 		<td class="<?= $designer->confirmed? 'confirmed' : '' ?> span-3"><?= $designer->confirmed? 'Yes' : 'No' ?></td>
 		<td class="span-4"><?= format($designer->registration_date,'M j, Y') ?></td>
 		<td class="span-1"><?= $designer->numberOfTourneysWon() ?></td>

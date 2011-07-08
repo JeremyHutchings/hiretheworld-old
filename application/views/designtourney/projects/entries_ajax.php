@@ -28,14 +28,14 @@
                 $bucket = $entry->project()->thumbsBucket();
                 $container = $this->config->item('container_bucket');
                 $rel = get_link($container,$bucket.'/'.$entry->name());
-								$rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name());            
+								$rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name());
               ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating<?= ($entry->isWinner())?' winner':''?>">
                 <div class="hd" style="height: 1px"> </div>
                 <?php /** For Entry Block Body **/ ?>
                 <div class="bd font-dark"> <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
                   <div class="tooltip"> <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
-                    <div class="text-left font-white"><?= wordwrap(html_entity_decode($entry->description), 50, '<br />', true).'<br /><hr />'.wordwrap(html_entity_decode($entry->disclaimer), 50, '<br />', true) ?></div>
+                    <div class="text-left font-white"><?= wordwrap($entry->description, 50, '<br />', true).'<br /><hr />'.wordwrap($entry->disclaimer, 50, '<br />', true) ?></div>
                   </div>
                 </div>
                 <div class="ft">
@@ -44,7 +44,7 @@
                     <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
                       [ <a href="#" class="winner">winner</a> ]
                     <? elseif( $project->ended() and $entry->isWinner() ): ?>
-                      Winner # <?= $entry->rank() ?> 
+                      Winner # <?= $entry->rank() ?>
                     <? endif ?>
                     <?= form_hidden('entry_id',$entry->id) ?>
                   </div>
@@ -77,7 +77,7 @@
     </div>
     <div class="slider-images">
       <div class="list-container">
-    		<? for( $i = 0; $i >-1; $i--): ?>	
+    		<? for( $i = 0; $i >-1; $i--): ?>
           <ul class="list" id="list<?= $i ?>"<?= ($i==-1)?' style="display: none"':''?>>
             <? foreach( $project->entries(NULL,1,array('dt_entries.rating'=>$i,'dt_entries.deleted'=>0)) as $entry ): ?>
               <?
@@ -92,7 +92,7 @@
                 <?php /** For Entry Block Body **/ ?>
                 <div class="bd"> <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
                   <div class="tooltip"> <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
-                    <div class="text-left font-white"><?= wordwrap(html_entity_decode($entry->description), 50, '<br />', true).'<br /><hr />'.wordwrap(html_entity_decode($entry->disclaimer), 50, '<br />', true) ?></div>
+                    <div class="text-left font-white"><?= wordwrap($entry->description, 50, '<br />', true).'<br /><hr />'.wordwrap($entry->disclaimer, 50, '<br />', true) ?></div>
                   </div>
                 </div>
                 <div class="ft">
@@ -149,20 +149,20 @@
               else
                 $href = HTW.'designtourney/entries/view/'.$entry->id;
             ?>
-            <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= wordwrap(html_entity_decode($entry->description), 50, '<br />', true) ?>"> #
+            <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= wordwrap($entry->description, 50, '<br />', true) ?>"> #
             <?= $entry->number?>
             </a>
           </li>
           <li class="name-title-div"> <span class="no-link">by:&nbsp;</span> </li>
-          <li class="name-div"> <a href="<?= HTW.'freelancer-profile/'.$entry->designer()->user_name.'/' ?>" title="view <?= $entry->designer()->user_name ?>'s profile">
-            <?= $entry->designer()->trimmedUsername() ?>
+          <li class="name-div"> <a href="<?= HTW.'freelancer-profile/'.$entry->designer()->_html->user_name.'/' ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile">
+            <?= $entry->designer()->_html->trimmedUsername() ?>
             </a> </li>
-          <? if ($entry->designer()->address()->country()->name != ''): ?>
-          <li class="country-div" title="<?= $entry->designer()->address()->country()->name ?>"> <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->flag() ?>" /></li>
+          <? if ($entry->designer()->address()->country()->_html->name != ''): ?>
+          <li class="country-div" title="<?= $entry->designer()->address()->country()->_html->name ?>"> <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->flag() ?>" /></li>
           <? endif ?>
           <li class="del-div" onClick ="return confirm('Are you sure you wish to delete this entry?')">
             <? if($this->auth_user->owns($entry) and !$entry->deleted and !$entry->isWinner()): ?>
-              <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="delete">delete</a>
+              <a href="<?= HTW.'designtourney/entries/delete/'.$entry->id ?>" title="delete">delete</a>
             <? endif ?>
           </li>
         </ul>
@@ -170,7 +170,7 @@
       <?php /** For Entry Block Body **/ ?>
       <div class="bd"> <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" ><img class="image_preview" src="<?= $rel ?>" alt="#<?= $entry->number ?>" /></a>
         <div class="tooltip gray18_tooltip_adapter"> <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
-          <div class="text-left font-white"><?= wordwrap(html_entity_decode($entry->description), 50, '<br />', true).'<br /><hr />'.wordwrap(html_entity_decode($entry->disclaimer), 50, '<br />', true) ?></div>
+          <div class="text-left font-white"><?= wordwrap($entry->description, 50, '<br />', true).'<br /><hr />'.wordwrap($entry->disclaimer, 50, '<br />', true) ?></div>
         </div>
       </div>
       <?php /** For Entry Block Foot **/ ?>

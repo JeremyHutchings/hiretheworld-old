@@ -1,11 +1,11 @@
 <div class="span-22 prepend-1 append-1 prepend-top append-bottom last">
   <div class="span-22 last append-bottom">
-    <strong>Before you submit your entry to this <?= $project->projectType()->name ?> contest</strong>
+    <strong>Before you submit your entry to this <?= $project->projectType()->_html->name ?> contest</strong>
     <ul>
       <li>Read the <a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/brief/'.$project->id) ?>">contest brief</a></li>
       <li>Review the project discussion</li>
       <li>Read the feedback on your previous entries</li>
-      
+
     </ul>
   </div>
   <div class="span-22 last">
@@ -30,7 +30,7 @@
         <div class="span-21 prepend-1 append-bottom last">
           <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a>
         </div>
-      </div> 
+      </div>
       <?= form_hidden('disclaimer') ?>
       <?= form_hidden('project_id',$project->id) ?>
       <?= form_hidden('designer_id',$this->auth_user->id) ?>
@@ -59,7 +59,7 @@
     </div>
     <div class="span-5 text-left">
       $<?= form_input('price[]') ?>
-    </div> 
+    </div>
     <div class="span-2 last">
       <a href="#" class="remove">remove</a>
     </div>

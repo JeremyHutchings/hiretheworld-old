@@ -1,12 +1,12 @@
 <? if (!$project->status('Complete')) : ?>
 <div class="portalContent winner-feedback">
   <p> Congratulations! Your entry has been selected as the winner.  </p>
-  
+
   <? if ( !$this->auth_user->rated( $entryObject->winner(), 'user', 'idea_contests' ) and !$this->auth_user->rated( $entryObject->winner(), 'site', 'idea_contests' ) ): ?>
   <p>	Please fill out he following feedback survery for the Contest Holder to complete the contest and receive your payment.</p>
   	<form class="winner-feedback" method="post" action="<?= HTW.'idea-contests/projects/saveRating' ?>">
       <div class="span-22 last">
-    		
+
     		<? if ( !$this->auth_user->rated( $entryObject->winner() ) ): ?>
 	        <div class="span-22 last">
 	          <div class="span-22 last">
@@ -16,7 +16,7 @@
 	            <? foreach( $client_ratings as $rating ): ?>
 	              <div class="span-14 last">
 	                <div class="span-3">
-	                  <?= $rating->name ?>:
+	                  <?= _htmltransform($rating->name) ?>:
 	                </div>
 	                <div class="span-11 last">
 	                  <? for( $i=1; $i<=5; $i++ ): ?>
@@ -45,7 +45,7 @@
 	            <? foreach( $site_ratings as $rating ): ?>
 	              <div class="span-14 last">
 	                <div class="span-6">
-	                  <?= $rating->name ?>:
+	                  <?= _htmltransform($rating->name) ?>:
 	                </div>
 	                <div class="span-8 last">
 	                  <? for( $i=1; $i<=5; $i++ ): ?>
@@ -75,4 +75,3 @@
 </div>
 <? endif ?>
 
-       	

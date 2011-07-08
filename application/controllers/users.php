@@ -63,7 +63,31 @@ class Users extends CI_Controller {
       redirect('home');
       return;
     }
+    $data['user_name'] = '';
+    $data['email_address'] = '';
+    $this->load->library('facebook');
+    $this->load->library('tweet');
+    
+    if( $this->input->get('facebook_logout') )
+    {
+      $this->session->set_usermsg(2,'You have successfully disconnected your Facebook account from your HiretheWorld account.');
+      $this->facebook->logout();
+    }
+    if( $this->input->get('twitter_logout') )
+    {
+      $this->session->set_usermsg(2,'You have successfully disconnected your Twitter account from your HiretheWorld account.');
+      $this->tweet->logout();
+    }
 
+    if( $this->facebook->logged_in() )
+    {
+      $data['user_name'] = $this->facebook->user()->username;
+      $data['email_address'] = $this->facebook->user()->email;
+    }
+    elseif( $this->tweet->logged_in() )
+    {
+      $data['user_name'] = $this->tweet->user()->screen_name;
+    }
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
@@ -135,6 +159,8 @@ class Users extends CI_Controller {
    */
   function add()
   {
+	$this->load->library('facebook');
+    $this->load->library('tweet');
     //echo $this->user->defaultNotifications();exit;
     // load mailchimp api -- we'll need it whether or not the user is subscribing
     $this->load->library('MCAPI');
@@ -203,6 +229,13 @@ class Users extends CI_Controller {
       $this->session->set_userdata('auth_user_id',$this->user->id);
 
       $this->user->setType( $this->input->post('user_type_id',TRUE) );
+      if( $this->tweet->logged_in() )
+      {
+        $this->user->saveToken( $this->tweet->oauth_token(),'twitter_oauth' );
+        $this->user->saveToken( $this->tweet->oauth_secret(),'twitter_secret' );
+      }
+      if( $this->facebook->logged_in() )
+        $this->user->saveToken( $this->facebook->access_token(),'facebook' );
 
       $this->load->helper('email');
       $data['user'] = $this->user;
@@ -332,7 +365,7 @@ class Users extends CI_Controller {
       $this->fr_user->releaseIncompleteApplications();
     }
 
-    if ($project_id) // Design Contests
+    if ($project_id) // user has participated as a client somewhere
     {
       if ($site_id == 2) // Design Contests
       {
@@ -346,7 +379,7 @@ class Users extends CI_Controller {
       {
         $this->session->set_usermsg(2,'Your email address has been confirmed. Double check your job posting and publish it when you\'re ready!');
         $path = 'freelance/jobs/edit/'.$project_id;
-        $this->history->push($path);
+        $this->history->push($path);   
       }
       //$this->auth_user->saveLastProject(); // Clean up
     }

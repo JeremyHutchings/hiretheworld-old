@@ -3,22 +3,22 @@
 
 <h3>Project Leader Contact Information:</h3>
 <p>
-	<?= $project->owner()->displayName() ?>
+	<?= $project->owner()->_html->displayName() ?>
   <br />
-	<?= $project->owner()->email_address ?>
+	<?= $project->owner()->_html->email_address ?>
 	<br />
-	<?= $project->owner()->address()->country()->name ?>
+	<?= $project->owner()->address()->country()->_html->name ?>
 </p>
 <h3>Designer Contact Information:</h3>
 <p>
-	<?= $project->winners($prize_rank)->entry()->designer()->displayName() ?>
+	<?= $project->winners($prize_rank)->entry()->designer()->_html->displayName() ?>
 	<br />
-	<?= $project->winners($prize_rank)->entry()->designer()->email_address ?>
+	<?= $project->winners($prize_rank)->entry()->designer()->_html->email_address ?>
 	<br />
-	<?= $project->winners($prize_rank)->entry()->designer()->address()->country()->name ?>
+	<?= $project->winners($prize_rank)->entry()->designer()->address()->country()->_html->name ?>
 </p>
 <p>
-	This agreement is made on <?= date('M j, Y') ?> between <?= $project->owner()->displayName() ?> ("Buyer") residing in the country of <?= $project->owner()->address()->country()->name ?> and <?= $project->winners($prize_rank)->entry()->designer()->displayName() ?> ("The Designer") residing in the country of <?= $project->winners($prize_rank)->entry()->designer()->address()->country()->name ?>. The parties hereby agree as follows:
+	This agreement is made on <?= date('M j, Y') ?> between <?= $project->owner()->_html->displayName() ?> ("Buyer") residing in the country of <?= $project->owner()->address()->country()->_html->name ?> and <?= $project->winners($prize_rank)->entry()->designer()->_html->displayName() ?> ("The Designer") residing in the country of <?= $project->winners($prize_rank)->entry()->designer()->address()->country()->_html->name ?>. The parties hereby agree as follows:
 </p>
 <ol>
 	<li>

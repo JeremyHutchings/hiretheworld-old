@@ -13,7 +13,7 @@
         $filled = diffToString(diff($now,$job->lastAssignment()->start_date));
       ?>
         <tr>
-          <td><b><a href="<?= HTW.'freelance/jobs/'.$job->id ?>" title="View Job Summary"><?= $job->title ?></a></b></td>
+          <td><b><a href="<?= HTW.'freelance/jobs/'.$job->id ?>" title="View Job Summary"><?= $job->_html->title ?></a></b></td>
           <td><b><a href="<?= HTW.'freelance/jobs/candidates/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a></b></td>
           <td><?= $job->type() ?></td>
           <td><?= $job->visibility() ?></td>

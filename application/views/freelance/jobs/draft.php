@@ -11,7 +11,7 @@
         $job = $jobObject->load($job);
       ?>
         <tr>
-          <td><b><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="View Job Details"><?= $job->title ?></a></b></td>
+          <td><b><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="View Job Details"><?= $job->_html->title ?></a></b></td>
           <td><?= $job->type() ?></td>
           <td><?= $job->visibility() ?></td>
           <td><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" title="Edit Job">edit</a></td>

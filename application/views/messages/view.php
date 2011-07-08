@@ -14,10 +14,10 @@
     ?>
     <div class="message">
       <div class="sender span-3 clickable append-bottom">
-        <?= $message->sender ?>
+        <?= _htmltransform($message->sender) ?>
       </div>
       <div class="span-14 excerpt clickable">
-        <?= strip_tags($message->excerpt) ?>...
+        <?= strip_tags(_htmltransform($message->excerpt)) ?>...
       </div>
       <div class="filler span-14 clickable">&nbsp;</div>
       <div class="text-right expand span-5 last date">
@@ -25,7 +25,7 @@
       </div>
       <div class="span-24 append-bottom last full-message">
         <div class="span-24 last">
-          <?= nl2br($message->body) ?>
+          <?= nl2br(_htmltransform($message->body)) ?>
         </div>
       <? if( isset($message->file) ): ?>
         <div class="span-24 last">

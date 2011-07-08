@@ -39,11 +39,11 @@
         );
     ?>
     <div id="<?= "view_$key" ?>" class="span-17 last rowNormal">
-      <div class="span-3 append-bottom"><?= $skill->name ?></div>
+      <div class="span-3 append-bottom"><?= $skill->_html->name ?></div>
       <div class="span-2 append-bottom"><?= skill::$_LEVELS[$skill->level] ?></div>
       <div class="span-2 append-bottom"><?= $skill->experience ?></div>
       <div class="span-2 append-bottom"><?= ($skill->last_used)?$skill->last_used:'&nbsp;' ?></div>
-      <div class="span-5 append-bottom"><?= ($skill->description)?$skill->description:'&nbsp;' ?></div>
+      <div class="span-5 append-bottom"><?= ($skill->_html->description)?$skill->_html->description:'&nbsp;' ?></div>
       <div class="profileActions hide">
         <a href="#" class="action" id="<?= "btnedit_$key" ?>">
           <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />
@@ -72,11 +72,11 @@
   <? $br = "append-bottom"; ?>
   <? foreach($user->skills() as $skill): $skill = $skillObject->load($skill) ?>
     <div class="container span-16 last">
-      <div class="span-3 <?= $br ?>"><?= $skill->name ?></div>
+      <div class="span-3 <?= $br ?>"><?= $skill->_html->name ?></div>
       <div class="span-2 <?= $br ?>"><?= skill::$_LEVELS[$skill->level] ?></div>
       <div class="span-2 <?= $br ?>"><?= $skill->experience ?></div>
       <div class="span-2 <?= $br ?>"><?= ($skill->last_used)?$skill->last_used:'&nbsp;' ?></div>
-      <div class="span-7 last <?= $br ?>"><?= ($skill->description)?$skill->description:'&nbsp;' ?></div>
+      <div class="span-7 last <?= $br ?>"><?= ($skill->_html->description)?$skill->_html->description:'&nbsp;' ?></div>
     </div>
     <? $br = "append-bottom"; ?>
   <? endforeach ?>

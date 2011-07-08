@@ -22,7 +22,7 @@ class Jobs extends CI_Controller {
       $this->history->push('freelance/jobs/'.$tab.'/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get($this->auth_user, $tab);
+      $data['jobs'] = $this->job->get($this->auth_user, $tab, false, false, true);
 
       $data['view'] = 'list-view';
       $data['view_tab'] = 'jobs/'.$tab;
@@ -86,7 +86,7 @@ class Jobs extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $this->candidate->inviteMsg();
+      $data['invMsg'] = $this->candidate->_html->inviteMsg();
 
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
@@ -202,13 +202,6 @@ class Jobs extends CI_Controller {
       if ($this->form_validation->run() || $this->input->post('draft') == '1')
       {
         $this->job->populate($this->input);
-
-        if (time_compare($this->job->estimated_start_date,'<',date("Y-m-d")) or 
-            time_compare($this->job->estimated_end_date,'<',$this->job->estimated_start_date) or 
-            time_compare($this->job->estimated_end_date,'<',date("Y-m-d")))
-        {
-          $errors = TRUE;
-        }
         
         if( $_FILES['attachment']['name'] != '' )
         {
