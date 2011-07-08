@@ -483,7 +483,7 @@ class Entry extends BaseModel
 		if( !$this->_ov->required( $this->extension ) )
 		{
 			$this->session->set_validationmsg('Extension is required');
-			$valid = false;
+			// $valid = false; idea contest uses this for some reason
 		}
 		elseif( !$this->_ov->max_length( $this->extension, 4 ) )
 		{
@@ -503,7 +503,7 @@ class Entry extends BaseModel
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->private ) )
 		{
 			$this->session->set_validationmsg('Invalid Privacy Status');
-			$valid = false;
+			// $valid = false;  idea contest uses this for some reason
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->total_vote ) )
 		{

@@ -2,7 +2,8 @@
 <? $this->load->view("users/profile-employer-info-view"); ?>
 
 <? // LEFT SECTION ?>
-<div class="span-7 left-profile">
+<div class="span-7 container last">
+<div class="span-7 profileLeft">
   <? // Relationship Display ?>
   <? if ($user->hasRelationship('client')):?>  
     <? $relationship = $user->relationship('client'); ?>
@@ -80,148 +81,135 @@
   <? endif ?>
 
   <? // Feedback Summary Display ?>
-  <div class="span-7 portalBlock feedback-summary">
-    <div class="span-6 append-bottom feedback-ratings">
-      <div class="span-6 last header-lg">Feedback</div>
+  
+  <div id="profileLeft" class="span-7 container last">
+    <div id="feedbackSummary" class="span-7 append-bottom">
+      <div class="span-7 last header-lg">Feedback</div>
       <? $clientRatings = rating::clientRatings($user) ?>
       <? foreach( $clientRatings as $clientRating ):?>
-        <div class="span-3"><?=$clientRating->name?></div>
-        <div class="span-2"><?= starRating($clientRating->value) ?></div>
+        <div class="span-3 last"><?=$clientRating->name?></div>
+        <div class="span-4 last"><?= starRating($clientRating->value) ?></div>
       <? endforeach ?>
     </div>
-    <div class="span-7">
-      <div class="span-6 last activity-summary">
-        <div class="span-3 title">Member Since</div>
-        <div class="span-3 last"><?= dateShort($user->registration_date) ?></div>
-      </div>
-      <div class="span-6 last activity-summary">
-        <div class="span-3 title">Last Worked</div>
-        <div class="span-3 last"><?= dateShort($user->last_active) ?></div>
-      </div>
-      <div class="span-6 last activity-summary">
-        <div class="span-3 title">Contest(s) Held</div>
-        <div class="span-3 last"><?= $dt_user->numberOfTourneysStarted() ?></div>
-      </div>
-      <div class="span-6 last activity-summary">
-        <div class="span-3 title">Spent</div>
-        <div class="span-3 last"><?= money($dt_user->totalSpent()) ?></div>
-      </div>
-      <div class="span-6 last activity-summary">
-        <div class="span-3 title">Current Contracts</div>
-        <div class="span-3 last"><?= $user->numberOfJobs('open') ?></div>
-      </div>
-      <div class="span-6 last activity-summary">
-        <div class="span-3 title">Total Contracts</div>
-        <div class="span-3 last"><?= $user->numberOfJobs() ?></div>
-      </div>
-      <div class="span-6 last activity-summary">
-        <div class="span-3 title">Total Contractors</div>
-        <div class="span-3 last"><?= $fr_user->numberOfAssignments() ?></div>
-      </div>
-      <div class="span-6 last activity-summary">
-        <div class="span-3 title">Total Hours</div>
-        <div class="span-3 last"><?= 0 ?></div>
-      </div>
+    <div id="activitySummary" class="span-7 append-bottom">
+      <div class="span-4 last">Member Since</div>
+      <div class="span-3 last"><?= dateShort($user->registration_date) ?></div>
+      <div class="span-4 last">Last Worked</div>
+      <div class="span-3 last"><?= dateShort($user->last_active) ?></div>
+      <div class="span-4 last">Contest(s) Held</div>
+      <div class="span-3 last"><?= $dt_user->numberOfTourneysStarted() ?></div>
+      <div class="span-4 last">Spent</div>
+      <div class="span-3 last"><?= money($dt_user->totalSpent()) ?></div>
+      <div class="span-4 last">Current Contracts</div>
+      <div class="span-3 last"><?= $user->numberOfJobs('open') ?></div>
+      <div class="span-4 last">Total Contracts</div>
+      <div class="span-3 last"><?= $user->numberOfJobs() ?></div>
+      <div class="span-4 last">Total Contractors</div>
+      <div class="span-3 last"><?= $fr_user->numberOfAssignments() ?></div>
+      <div class="span-4 last">Total Hours</div>
+      <div class="span-3 last"><?= 0 ?></div>
     </div>
   </div>
-  
+</div>
 </div>
 
 <? // RIGHT SECTION ?>
-<div class="span-16 last portalBlock">
-  <div class="span-16 portalHeader">
-    <h3>Activity</h3>
-  </div>
-  <div class="span-13 portalContent" id="activity-list">
-  <div class="span-13">
-		<div class="span-13 append-bottom">
-			<input type="hidden" id="current_filter" />
-			<div class="span-5 last left font-dark">
-				Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "oc"=>"Open Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "oj"=>"Open Jobs", "cj"=>"Closed Jobs")) ?>
-			</div>
+<div id="profileRight" class="span-17 last">
+  <div id="categoriesView" class="span-17 portalBlock">
+    <div class="span-17 portalHeader last">
+      <h3>Activity</h3>
+    </div>
+    <div class="span-13 portalContent" id="activity-list">
+    <div class="span-13">
+      <div class="span-13 append-bottom">
+        <input type="hidden" id="current_filter" />
+        <div class="span-5 last left font-dark">
+          Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "oc"=>"Open Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "oj"=>"Open Jobs", "cj"=>"Closed Jobs")) ?>
+        </div>
 
-			<div class="span-5 last left font-dark">
-					By <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First")) ?>
-			</div>
-		</div>
-	</div>
-  <? $counter = 1; ?>
-  <? if( empty($activities) ): ?>
-  <div class="no-activity-message no-activities"><?=$user->user_name?> has not posted any jobs or started any contests.</div>
-  <? endif ?>
-  <div class="no-activity-message no-contests hidden"><?=$user->user_name?> has not started any contests.</div>
-  <div class="no-activity-message no-design-contests hidden"><?=$user->user_name?> has not started any design contests.</div>
-  <div class="no-activity-message no-idea-contests hidden"><?=$user->user_name?> has not started any idea contests.</div>
-  <div class="no-activity-message no-open-contests hidden"><?=$user->user_name?> has no open contests.</div>
-  <div class="no-activity-message no-closed-contests hidden"><?=$user->user_name?> has no closed contests.</div>
-  <div class="no-activity-message no-jobs hidden"><?=$user->user_name?> has not posted any jobs.</div>
-  <div class="no-activity-message no-open-jobs hidden"><?=$user->user_name?> has no open job postings.</div>
-  <div class="no-activity-message no-closed-jobs hidden"><?=$user->user_name?> has no closed job postings.</div>
-  <? foreach( $activities as $activity ): ?>
-    <? switch($activity->activity_type)
-    {
-      case 'job':
-        $class = 'job';
-        $contest_type = 'Job Position';
-        if( $activity->status == job::$_STATUS['closed'] )
-            $status = 'Closed';
-        else
-          $status = 'Open';
-        if ($activity->type == 'f' )
-          $activity->type = 'Fixed Budget';
-        else
-          $activity->type = 'Hourly Wage';
-        $url = "/freelance/jobs/".$activity->id;
-        break;
-      case category::$_TYPES['dt_project']:
-        $class = 'design';
-        $contest_type = 'Design Contest';
-        if( $activity->status == project::$_STATUS['Open'] )
-            $status = 'Open';
-        else
-          $status = 'Closed';
-        $url = "/designtourney/project/".$activity->name."/entries/".$activity->id;
-        break;
-      case category::$_TYPES['idea_contest']:
-        $class = 'idea';
-        $contest_type = 'Idea Contest';
-        if( $activity->status == project::$_STATUS['Open'] )
-            $status = 'Open';
-        else
-          $status = 'Closed';
-        $url = "/idea-contests/project/".$activity->name."/entries/".$activity->id;
-        break;
-    }
-    ?>
-    <div class="<?=$class?>-activity activity-instance span-14 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
-      
-        <hr class="span-15 activity-separator"/>
-
-      <div class="instance-info span-8">
-        <div class="instance-title"><a href="<?=$url?>"><?= $activity->name ?></a></div>
-        <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
-        <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
-        <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
-      </div>
-      <div class="instance-details span-5">
-      <? foreach ( $ratings as $rating ): ?>
-        <? if( $rating->id == $activity->id && $activity->activity_type == $rating->activity_type ): ?>
-          <? if ($rating->assignment_id)
-          {
-            $score = round(rating::score($user->id, $rating->assignment_id));
-          }
-          else
-          {
-            $score = 0;
-          }?>
-          <div class="rating"><?= starRating($score) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.HTW.'application/images/icon/icon-questionmark.png'.'" class="questionmark"/></a></div>
-          <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : '<div class="no-rating"> Not Rated Yet</div>'?></div>
-          <div class="feedback append-bottom"><? if($score>0) echo ($rating->body) ? $rating->body: 'No comment has been given' ?></div>
-        <? endif ?>
-      <? endforeach ?>
+        <div class="span-5 last left font-dark">
+            By <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First")) ?>
+        </div>
       </div>
     </div>
-    <? $counter++ ?>
-  <? endforeach ?>
+    <? $counter = 1; ?>
+    <? if( empty($activities) ): ?>
+    <div class="no-activity-message no-activities"><?=$user->user_name?> has not posted any jobs or started any contests.</div>
+    <? endif ?>
+    <div class="no-activity-message no-contests hidden"><?=$user->user_name?> has not started any contests.</div>
+    <div class="no-activity-message no-design-contests hidden"><?=$user->user_name?> has not started any design contests.</div>
+    <div class="no-activity-message no-idea-contests hidden"><?=$user->user_name?> has not started any idea contests.</div>
+    <div class="no-activity-message no-open-contests hidden"><?=$user->user_name?> has no open contests.</div>
+    <div class="no-activity-message no-closed-contests hidden"><?=$user->user_name?> has no closed contests.</div>
+    <div class="no-activity-message no-jobs hidden"><?=$user->user_name?> has not posted any jobs.</div>
+    <div class="no-activity-message no-open-jobs hidden"><?=$user->user_name?> has no open job postings.</div>
+    <div class="no-activity-message no-closed-jobs hidden"><?=$user->user_name?> has no closed job postings.</div>
+    <? foreach( $activities as $activity ): ?>
+      <? switch($activity->activity_type)
+      {
+        case 'job':
+          $class = 'job';
+          $contest_type = 'Job Position';
+          if( $activity->status == job::$_STATUS['closed'] )
+              $status = 'Closed';
+          else
+            $status = 'Open';
+          if ($activity->type == 'f' )
+            $activity->type = 'Fixed Budget';
+          else
+            $activity->type = 'Hourly Wage';
+          $url = "/freelance/jobs/".$activity->id;
+          break;
+        case category::$_TYPES['dt_project']:
+          $class = 'design';
+          $contest_type = 'Design Contest';
+          if( $activity->status == project::$_STATUS['Open'] )
+              $status = 'Open';
+          else
+            $status = 'Closed';
+          $url = "/designtourney/project/".$activity->name."/entries/".$activity->id;
+          break;
+        case category::$_TYPES['idea_contest']:
+          $class = 'idea';
+          $contest_type = 'Idea Contest';
+          if( $activity->status == project::$_STATUS['Open'] )
+              $status = 'Open';
+          else
+            $status = 'Closed';
+          $url = "/idea-contests/project/".$activity->name."/entries/".$activity->id;
+          break;
+      }
+      ?>
+      <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
+        
+          <hr class="span-16 activity-separator"/>
+
+        <div class="instance-info span-8">
+          <div class="instance-title"><a href="<?=$url?>"><?= $activity->name ?></a></div>
+          <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
+          <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
+          <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
+        </div>
+        <div class="instance-details span-6">
+        <? foreach ( $ratings as $rating ): ?>
+          <? if( $rating->id == $activity->id && $activity->activity_type == $rating->activity_type ): ?>
+            <? if ($rating->assignment_id)
+            {
+              $score = round(rating::score($user->id, $rating->assignment_id));
+            }
+            else
+            {
+              $score = 0;
+            }?>
+            <div class="rating"><?= starRating($score) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.HTW.'application/images/icon/icon-questionmark.png'.'" class="questionmark"/></a></div>
+            <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : '<div class="no-rating"> Not Rated Yet</div>'?></div>
+            <div class="feedback append-bottom"><? if($score>0) echo ($rating->body) ? $rating->body: 'No comment has been given' ?></div>
+          <? endif ?>
+        <? endforeach ?>
+        </div>
+      </div>
+      <? $counter++ ?>
+    <? endforeach ?>
+    </div>
   </div>
 </div>

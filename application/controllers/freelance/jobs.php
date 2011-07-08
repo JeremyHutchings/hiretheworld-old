@@ -259,6 +259,11 @@ class Jobs extends CI_Controller {
           else
             $this->job->status = job::$_STATUS['open'];
 
+          if ($this->job->estimated_start_date)
+            $this->job->estimated_start_date = date('Y-m-d H:i:s', strtotime($this->job->estimated_start_date));
+          if ($this->job->estimated_end_date)
+            $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime($this->job->estimated_end_date));
+            
           $this->job->save();
           $this->job->saveSkills($this->input->post('skills'));
 
@@ -307,10 +312,6 @@ class Jobs extends CI_Controller {
           }
           redirect();
         }
-        else
-					show_error("???");exit;
-          $this->create( $errors );
-					show_error("HEY");
       }
       else
       {
