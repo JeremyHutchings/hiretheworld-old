@@ -83,7 +83,18 @@ class Notifications extends CI_Controller {
 
     $this->load->library( array('facebook','tweet') );
     $this->auth_user->notifications = $this->auth_user->notifications;
-
+    
+    if( $this->input->get('twitter_logout') )
+    {
+      $this->tweet->logout();
+      $this->auth_user->removeToken('twitter_oauth');
+      $this->auth_user->removeToken('twitter_secret');
+    }
+    if( $this->input->post('facebook_logout') )
+    {
+      $this->facebook->logout();
+      $this->auth_user->removeToken('facebook');  
+    }
     if( $this->tweet->logged_in() )
     {
       $this->auth_user->saveToken( $this->tweet->oauth_token(),'twitter_oauth' );

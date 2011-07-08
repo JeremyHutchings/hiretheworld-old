@@ -506,8 +506,16 @@ class HTW_User extends BaseModel
    */
   function saveToken($token,$type)
   {
-    $this->db->delete('users_tokens',array('user_id'=>$this->id,'type'=>self::$_TOKEN_TYPES[$type]));
+    $this->removeToken($type);
     $this->db->insert( 'users_tokens' , array('user_id'=>$this->id,'token'=>$token,'type'=>self::$_TOKEN_TYPES[$type]) );
+  }
+
+  /**
+   * Saves the connect token ( facebook, twitter , etc ) for the user
+   */
+  function removeToken($type)
+  {
+    $this->db->delete('users_tokens',array('user_id'=>$this->id,'type'=>self::$_TOKEN_TYPES[$type]));
   }
 
   /**

@@ -50,12 +50,17 @@
 			return $this->session->logout();
 		}
 		
-		public function user()
+		public function user( $user = null )
 		{
+      if( $user )
+      {
+        $this->session->set('access_token',$user->token('facebook')->token);
+        $this->session->set('token_expiry',time() - 60);
+      }
 			return $this->session->get();
 		}
 		
-		public function call($method, $uri, $data = array())
+		public function call($method, $uri, $data = array(), $user = null)
 		{
 			$response = FALSE;
 			
@@ -416,7 +421,7 @@
 		{
 			$access_token= $this->_get('access_token');
 			$token_expiry = $this->_get('token_expiry');
-			
+		  	
 			if ( !empty($access_token) )
 			{
 				if ( !empty($token_expiry) && intval($token_expiry) >= time() )
@@ -424,7 +429,6 @@
 					// Problem, token is expired!
 					return $this->logout();
 				}
-				
 				$this->_set('access_token', $access_token);
 				$this->_set('token_expiry', $token_expiry);
 				return $this->_token_string();
@@ -471,6 +475,11 @@
 			$key = '_facebook_'.$key;
 			return $this->_obj->session->userdata($key);
 		}
+
+    public function set($key,$data)
+    {
+      $this->_set($key,$data); 
+    }
 		
 		private function _set($key, $data)
 		{
