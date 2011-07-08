@@ -25,18 +25,18 @@
 			?>
 			<div class="span-24 append-bottom featured">
 				<div class="prepend-1 span-13 last">
-					<a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/entries/'.$project->id; ?>"><?= $project->name; ?></a>
+					<a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/entries/'.$project->id; ?>"><?= $project->_html->name; ?></a>
 				</div>
 				<div class="span-12">
 					<div class="prepend-1 span-11 last">
-						<?= $project->public_description; ?>
+						<?= $project->_html->public_description; ?>
 					</div>
 					<div class="prepend-1 prepend-top span-11 last">
 						<div class="span-5">
 							Type:
 							<strong>
-								<?= $project->projectType()->name; ?>
-								<?= ( $project->projectType()->name == 'Small Website' or $project->projectType()->name == 'Large Website' ) ? '('.$project->number_of_pages.' pages)' : ''; ?>
+								<?= $project->projectType()->_html->name; ?>
+								<?= ( $project->projectType()->_html->name == 'Small Website' or $project->projectType()->_html->name == 'Large Website' ) ? '('.$project->number_of_pages.' pages)' : ''; ?>
 							</strong>
 						</div>
 						<div class="span-3">

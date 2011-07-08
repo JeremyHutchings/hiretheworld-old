@@ -41,7 +41,7 @@
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount,true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_html->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -74,7 +74,7 @@
                     <? endif ?>
                   <? else: ?>
                     <? if( !$projectWinner->confirmed ): ?>
-                      <p>Congratulations! Please include your <strong><?= commaDelimit($project->fileFormats(),'name') ?></strong> files into a <strong>.zip</strong> file and upload them. The sooner you upload the files the faster we can issue payment.</p>
+                      <p>Congratulations! Please include your <strong><?= commaDelimit($project->_html->fileFormats(),'name') ?></strong> files into a <strong>.zip</strong> file and upload them. The sooner you upload the files the faster we can issue payment.</p>
                     <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
                       <p>Please fill out the feedback from below to transfer the prize into your account</p>
                     <? else: ?>
@@ -159,7 +159,7 @@
                             <? foreach( $provider_ratings as $rating ): ?>
                               <div class="span-14 last">
                                 <div class="span-3">
-                                  <?= $rating->name ?>:
+                                  <?= $_htmltransform(rating->name) ?>:
                                 </div>
                                 <div class="span-11 last">
                                   <? for( $i=1; $i<=5; $i++ ): ?>
@@ -187,7 +187,7 @@
                               <? foreach( $site_ratings as $rating ): ?>
                                 <div class="span-14 last">
                                   <div class="span-6">
-                                    <?= $rating->name ?>:
+                                    <?= _htmltransform($rating->name) ?>:
                                   </div>
                                   <div class="span-8 last">
                                     <? for( $i=1; $i<=5; $i++ ): ?>
@@ -244,7 +244,7 @@
                             <? foreach( $client_ratings as $rating ): ?>
                               <div class="span-14 last">
                                 <div class="span-3">
-                                  <?= $rating->name ?>:
+                                  <?= _htmltransform($rating->name) ?>:
                                 </div>
                                 <div class="span-11 last">
                                   <? for( $i=1; $i<=5; $i++ ): ?>
@@ -271,7 +271,7 @@
                             <? foreach( $site_ratings as $rating ): ?>
                               <div class="span-14 last">
                                 <div class="span-6">
-                                  <?= $rating->name ?>:
+                                  <?= _htmltransform($rating->name) ?>:
                                 </div>
                                 <div class="span-8 last">
                                   <? for( $i=1; $i<=5; $i++ ): ?>
@@ -321,19 +321,19 @@
                     <div class="span-21 box comment last">
                       <div class="span-5 comment-profile-box">
                         <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->user_name.'/') ?>" ><?= $comment->author()->user_name ?></a>
+                          <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
                         </div>
                         <div class="span-5">
-                          <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->displayName() ?>" />
+                          <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
                           <? $badge = $comment->author()->htwApproved(); ?>
                           <? if ($badge): ?>
                             <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-                            <span class="approval_badge_tooltip"><?= $badge->description ?></span>
+                            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
                           <? endif ?>
                         </div>
                       </div>
                       <div class="span-14">
-                        <?= nl2br( $comment->body ) ?>
+                        <?= nl2br( $comment->_html->body ) ?>
                       </div>
                       <? if( $this->auth_user->owns($comment) ): ?>
                         <div class="span-2 last">
