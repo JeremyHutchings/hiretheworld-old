@@ -121,7 +121,7 @@
         <div class="span-8 prepend-1 prepend-top append-bottom">
           <? foreach ($client_ratings as $cur): ?>
           <div class="span-7">
-            <div class="span-3"><?= $cur->_html->name ?></div>
+            <div class="span-3"><?= _htmltransform($cur->name) ?></div>
             <div class="span-3 align-right"><?= starRating($cur->value) ?></div>
           </div>
           <? endforeach ?>
@@ -145,7 +145,7 @@
         <div class="span-8 prepend-1 prepend-top append-bottom">
           <? foreach ($provider_ratings as $cur): ?>
           <div class="span-7">
-            <div class="span-3"><?= $cur->_html->name ?></div>
+            <div class="span-3"><?= _htmltransform($cur->name) ?></div>
             <div class="span-3 align-right"><?= starRating($cur->value) ?></div>
           </div>
           <? endforeach ?>

@@ -35,7 +35,7 @@
                   <?= form_radio('reason_id',$reason->id,false,'class="required"') ?>
                 </div>
                 <div class="span-12 last">
-                  <?= $reason->_html->name ?>
+                  <?= _htmltransform($reason->name) ?>
                 </div>
               </div>
               <? endif ?>
