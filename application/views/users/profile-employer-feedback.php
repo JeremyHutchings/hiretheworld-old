@@ -85,7 +85,7 @@
       <div class="span-6 last header-lg">Feedback</div>
       <? $clientRatings = rating::clientRatings($user) ?>
       <? foreach( $clientRatings as $clientRating ):?>
-        <div class="span-3"><?=$clientRating->_html->name?></div>
+        <div class="span-3"><?=_htmltransform($clientRating->name)?></div>
         <div class="span-2"><?= starRating($clientRating->value) ?></div>
       <? endforeach ?>
     </div>
@@ -180,7 +180,7 @@
             $status = 'Open';
         else
           $status = 'Closed';
-        $url = "/designtourney/project/".$activity->_html->name."/entries/".$activity->id;
+        $url = "/designtourney/project/"._htmltransform($activity->name)."/entries/".$activity->id;
         break;
       case category::$_TYPES['idea_contest']:
         $class = 'idea';
@@ -189,7 +189,7 @@
             $status = 'Open';
         else
           $status = 'Closed';
-        $url = "/idea-contests/project/".$activity->_html->name."/entries/".$activity->id;
+        $url = "/idea-contests/project/"._htmltransform($activity->name)."/entries/".$activity->id;
         break;
     }
     ?>
@@ -198,7 +198,7 @@
         <hr class="span-15 activity-separator"/>
 
       <div class="instance-info span-8">
-        <div class="instance-title"><a href="<?=$url?>"><?= $activity->_html->name ?></a></div>
+        <div class="instance-title"><a href="<?=$url?>"><?= _htmltransform($activity->name) ?></a></div>
         <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
         <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
         <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
@@ -216,7 +216,7 @@
           }?>
           <div class="rating"><?= starRating($score) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.HTW.'application/images/icon/icon-questionmark.png'.'" class="questionmark"/></a></div>
           <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : '<div class="no-rating"> Not Rated Yet</div>'?></div>
-          <div class="feedback append-bottom"><? if($score>0) echo ($rating->_html->body) ? $rating->_html->body: 'No comment has been given' ?></div>
+          <div class="feedback append-bottom"><? if($score>0) echo (_htmltransform($rating->body)) ? _htmltransform($rating->body): 'No comment has been given' ?></div>
         <? endif ?>
       <? endforeach ?>
       </div>

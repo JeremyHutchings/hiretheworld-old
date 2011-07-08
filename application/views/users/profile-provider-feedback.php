@@ -68,10 +68,10 @@
       <? if (!empty($feedbackScore)):  ?>
       <tr>
         <td class="span-6">
-          <strong><a href="<?= HTW.'/designtourney/project/'.url_title($entry->_html->project_name).'/entries/'.$entry->project_id ?>" class="header-sm" title="View Contest"><?= $entry->_html->project_name ?></a></strong>
+          <strong><a href="<?= HTW.'/designtourney/project/'.url_title($entry->project_name).'/entries/'.$entry->project_id ?>" class="header-sm" title="View Contest"><?= _htmltransform($entry->project_name) ?></a></strong>
         </td>
         <td class="span-4">
-          <strong><?= $entry->_html->project_type ?></strong>
+          <strong><?= _htmltransform($entry->project_type) ?></strong>
         </td>
         <td class="span-4">
           <strong><?= money($entry->prize_amount) ?></strong>
