@@ -3,7 +3,7 @@ class Users extends CI_Controller {
 
   function __construct()
   {
-		parent::__construct();	
+    parent::__construct();
     $this->config->setSite('hiretheworld');
     $this->load->helper( array('form','date','s3_auth') );
     $this->load->library('form_validation');
@@ -23,7 +23,7 @@ class Users extends CI_Controller {
   function all()
   {
   }
-  
+
   function toggleName()
   {
     if( $this->auth_user->show_name )
@@ -139,24 +139,24 @@ class Users extends CI_Controller {
     // load mailchimp api -- we'll need it whether or not the user is subscribing
     $this->load->library('MCAPI');
     $listID = htw_user::$_MAILING_LIST_ID['htw'];
-    $emailAddr = $this->input->post('email_address');			
-      
+    $emailAddr = $this->input->post('email_address');
+
     if ( $this->input->post('newsletter') )
-		{
-			
+    {
+
       //adds the newsletter notification (55) if the user wants them
-			$this->user->notifications = '55|';
+      $this->user->notifications = '55|';
       $mergevars = array ('SOURCELOC'=>'HTW', 'HTWUSER'=>'1');
       $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
-      if ( empty( $subscribed ) ) 
+      if ( empty( $subscribed ) )
       {
         //set up notification and subscribe the user to our $listID list (from mailchimp account)
         $this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
       }
-      else 
+      else
       {
         //update the current email address to have the "HTWUSER" field filled
-        $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );     
+        $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
       }
     }
     else
@@ -211,7 +211,7 @@ class Users extends CI_Controller {
       sendEmail($data);
       redirect();
     }
- 
+
   }
 
   function changePassword()
@@ -392,7 +392,7 @@ class Users extends CI_Controller {
     $this->load->helper('cookie');
     delete_cookie('Vanilla');
     delete_cookie('Vanilla-Volatile');
-		delete_cookie('VanillaSessionID');
+    delete_cookie('VanillaSessionID');
     redirect('home');
   }
 
@@ -410,7 +410,7 @@ class Users extends CI_Controller {
       $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
       $this->session->unset_userdata('prelogin_request_uri');
       $this->session->set_userdata('auth_user_id',$this->auth_user->id);
-			
+
       if ($prelogin_request_uri)
       {
         redirect($prelogin_request_uri);
@@ -471,29 +471,29 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       if ( $this->auth_user->prefers('55') )
-			{
-				//MailChimp
-				$this->load->library('MCAPI');  
-				//Test List ID
-				$listID = htw_user::$_MAILING_LIST_ID['htw'];
-				$emailAddr = $this->input->post('email_addr');
-				$mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
-				$this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
-			}
-			if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
-			{
-				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
-				redirect();
-			}
-			$this->load->model('address','address',true);
-			$this->input->set_post('date', date('Y-m-d H:i:s'));
+      {
+        //MailChimp
+        $this->load->library('MCAPI');
+        //Test List ID
+        $listID = htw_user::$_MAILING_LIST_ID['htw'];
+        $emailAddr = $this->input->post('email_addr');
+        $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
+        $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
+      }
+      if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
+      {
+        $this->auth_user->set_usermsg(4, "Unexpected input parameter");
+        redirect();
+      }
+      $this->load->model('address','address',true);
+      $this->input->set_post('date', date('Y-m-d H:i:s'));
       $this->address->populate($this->input);
       if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
-			{
-				$this->auth_user->set_usermsg(4, "Unexpected input parameter");
-				redirect();
-			}
-      
+      {
+        $this->auth_user->set_usermsg(4, "Unexpected input parameter");
+        redirect();
+      }
+
       $this->address->save();
 
       $this->auth_user->populate($this->input);
@@ -693,13 +693,13 @@ class Users extends CI_Controller {
           break;
         }
       }
-      
+
       $title = $this->input->post('data');
       if( ($section == "title") and ( strlen($title) > 0) )
       {
         $this->db->update('users',array('title'=>$title),array('id'=>$this->auth_user->id));
       }
-      
+
       $description = $this->input->post('data');
       if( ($section == "objective") and ( strlen($description) > 0) and ( strlen($description) <= 200) )
       {
@@ -707,7 +707,7 @@ class Users extends CI_Controller {
         $this->auth_user->searchAcceptance();
       }
     }
-  } 
+  }
 
   function edit_skills($skillId = '')
   {
@@ -819,7 +819,6 @@ class Users extends CI_Controller {
     {
       $this->load->model('employment','employment',true);
       $this->employment->populate($this->input);
-
       $error = false;
       $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
       if ( !$error and $this->employment->end_date != "(NULL)" ) // Not null; there is end date
@@ -829,8 +828,8 @@ class Users extends CI_Controller {
           $error = true;
         }
       } // if error is true, then something is wrong and we don't continue processing the data
-			else
-				unset($this->employment->end_date);
+      else
+        unset($this->employment->end_date);
       if ($error)
       {
         $this->session->set_usermsg(4,'Your employment history failed to save; please make sure the time period entered is correct.');
@@ -923,8 +922,8 @@ class Users extends CI_Controller {
           $error = true;
         }
       } // if error is true, then something is wrong and we don't continue processing the data
-			else
-				unset($this->education->end_date);
+      else
+        unset($this->education->end_date);
       if ($error)
       {
         $this->session->set_usermsg(4,'Your education history failed to save; please make sure the time period entered is correct.');
@@ -1075,7 +1074,7 @@ class Users extends CI_Controller {
 
   function profile($username = '', $page = 'overview', $profile_type = NULL)
   {
-    if ( ($username == $this->auth_user->user_name) and ($page == 'overview') ) 
+    if ( ($username == $this->auth_user->user_name) and ($page == 'overview') )
     {
       redirect( 'profile' ); // if going to the (shared) overview page, it will go to profile overview page of the current view type
       return;
@@ -1122,9 +1121,9 @@ class Users extends CI_Controller {
       $data['projectwinnerObject'] = $this->projectwinner;
 
       $data['projectObject'] = $this->project;
-      
+
       $data['activities'] = $this->user->getActivities();
-          
+
       $data['ratings'] = $this->user->getRatings();
 
       // Providers (Freelancers)
@@ -1177,7 +1176,7 @@ class Users extends CI_Controller {
         $openJobs = $this->job->get($this->auth_user,'applicable');
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-        
+
       }
       else $data['openJobs'] = array();
 
