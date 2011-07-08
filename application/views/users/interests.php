@@ -14,13 +14,13 @@
           <div class="notice span-21 append-bottom prepend-1 append-1"><strong id="counter"></strong></div>
           <? foreach($categories as $category): $category = $categoryObject->load($category) ?>
             <div class="prepend-1 span-23 last category">
-              <strong><?= $category->name ?></strong>
+              <strong><?= $category->_html->name ?></strong>
             </div>
             <div class="span-22 prepend-2 last append-bottom">
               <? foreach($category->subCategories(false) as $subcategory): $subcategory = $subcategoryObject->load($subcategory) ?>
                 <div class="span-7 subcategory">
                   <?= form_checkbox('subcategory_id[]',$subcategory->id,$this->auth_user->has($subcategory),'id="subcategory_'.$subcategory->id.'" class="required"') ?>     
-                  <?= form_label($subcategory->name,'subcategory_'.$subcategory->id,array('class'=>'font-weight-normal')) ?>
+                  <?= form_label($subcategory->_html->name,'subcategory_'.$subcategory->id,array('class'=>'font-weight-normal')) ?>
                 </div>
               <? endforeach ?>
             </div>

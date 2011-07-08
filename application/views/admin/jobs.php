@@ -33,17 +33,17 @@
         </tr>
         <? foreach( $jobs as $job ): $job = $jobObject->load($job) ?>
           <tr>
-          <td class="first"><?= $job->title ?><br />
+          <td class="first"><?= $job->_html->title ?><br />
 				  <a href="<?= HTW.'/freelance/jobs/view/'.$job->id ?>">view</a> |
 				  <a href="<?= HTW.'/freelance/jobs/adminDelete/'.$job->id ?>" class="delete">delete</a></td>
           <td><?= money($job->budget) ?></td>
-          <td><?= $job->owner()->first_name.' '.$job->owner()->last_name.' ( '.$job->owner()->user_name.' )' ?><br />
-				  <?= $job->owner()->email_address ?><br />
-				  <?= $job->owner()->address()->phone_number ?><br />
+          <td><?= $job->owner()->_html->first_name.' '.$job->owner()->_html->last_name.' ( '.$job->owner()->_html->user_name.' )' ?><br />
+				  <?= $job->owner()->_html->email_address ?><br />
+				  <?= $job->owner()->address()->_html->phone_number ?><br />
 				  [<a href="<?= HTW.'admin/loginAs/'.$job->owner_id.'/' ?>" target="_blank">login as user</a>]</td>
           <td><?= $job->estimated_start_date ?></td>
           <td><?= $job->estimated_end_date ?></td>
-          <td><?= $job->subcategory()->category()->name ?> &raquo; <?= $job->subcategory()->name ?></td>
+          <td><?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?></td>
           <td><?= commaDelimit( $job->skills(),'name' ) ?></td>
           <td><a href="<?= HTW.'freelance/jobs/candidates/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></td>
           </tr>

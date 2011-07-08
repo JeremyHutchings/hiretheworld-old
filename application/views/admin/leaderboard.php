@@ -86,7 +86,7 @@
 					foreach ($leaderboardObject->_participants as $participant):?>
 				<tr>
 					<td class="first"><?=$participant->getRank()?></td>
-					<td><?=$participant->getName()?></td>
+					<td><?=$participant->_html->getName()?></td>
 					<td><?=$participant->getAmount()?></td>
 					<td><?=$participant->getPercent()?></td>
 				</tr>
@@ -114,7 +114,7 @@
         data.addRows(<?= count($leaderboardObject->_participants)?>);
         var i = 0;
 		<? foreach ($leaderboardObject->_participants as $participant):?>
-        	data.setValue(i, 0, <?="'".$participant->getName()."'"?>);
+        	data.setValue(i, 0, <?="'".$participant->_html->getName()."'"?>);
         	data.setValue(i, 1, <?=$participant->getAmount()?>);
         	i++;
         <? endforeach ?>
@@ -132,7 +132,7 @@
       <? if($month_count >= 4): ?>
 		  data.addColumn('string', 'Month');
 		  <? foreach($leaderboardObject->_participants as $participant):?>
-	      	data.addColumn('number', <?="'".$participant->getName()."'" ?>);
+	      	data.addColumn('number', <?="'".$participant->_html->getName()."'" ?>);
 	      <? endforeach ?>
 	      data.addColumn('number', 'Total');
 	      data.addRows(<?=$month_count?>);
@@ -153,7 +153,7 @@
        <? elseif($week_count >=3): ?>
        	  data.addColumn('string', 'Week');
 		  <? foreach($leaderboardObject->_participants as $participant):?>
-	      	data.addColumn('number', <?="'".$participant->getName()."'" ?>);
+	      	data.addColumn('number', <?="'".$participant->_html->getName()."'" ?>);
 	      <? endforeach ?>
 	      data.addColumn('number', 'Total');
 	      data.addRows(<?=$week_count?>);
@@ -174,7 +174,7 @@
        	<? elseif($day_count >=2): ?>
        	data.addColumn('string', 'Day');
 		  <? foreach($leaderboardObject->_participants as $participant):?>
-	      	data.addColumn('number', <?="'".$participant->getName()."'" ?>);
+	      	data.addColumn('number', <?="'".$participant->_html->getName()."'" ?>);
 	      <? endforeach ?>
 	      data.addColumn('number', 'Total');
 	      data.addRows(<?=$day_count?>);

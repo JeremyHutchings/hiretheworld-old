@@ -33,7 +33,7 @@
       <? $feedbackScore = $assignment->feedbackScore('provider') ?>
       <tr>
         <td class="span-6">
-          <strong><a href="<?= HTW.'freelance/jobs/view/'.$assignment->job()->id.'/' ?>" class="header-sm" title="View Job"><?= $assignment->job()->title ?></a></strong>
+          <strong><a href="<?= HTW.'freelance/jobs/view/'.$assignment->job()->id.'/' ?>" class="header-sm" title="View Job"><?= $assignment->job()->_html->title ?></a></strong>
         </td>
         <td class="span-4">
           <strong>
@@ -53,7 +53,7 @@
             <div class="tooltip"><?= $assignment->feedbackScoreText('provider') ?></div>
           </div>
           <div class="span-10 last">
-            <?= nl2br($assignment->feedbackCommentsProvider()) ?>
+            <?= nl2br($assignment->_html->feedbackCommentsProvider()) ?>
           </div>
         </td>
       </tr> 
@@ -68,10 +68,10 @@
       <? if (!empty($feedbackScore)):  ?>
       <tr>
         <td class="span-6">
-          <strong><a href="<?= HTW.'/designtourney/project/'.url_title($entry->project_name).'/entries/'.$entry->project_id ?>" class="header-sm" title="View Contest"><?= $entry->project_name ?></a></strong>
+          <strong><a href="<?= HTW.'/designtourney/project/'.url_title($entry->_html->project_name).'/entries/'.$entry->project_id ?>" class="header-sm" title="View Contest"><?= $entry->_html->project_name ?></a></strong>
         </td>
         <td class="span-4">
-          <strong><?= $entry->project_type ?></strong>
+          <strong><?= $entry->_html->project_type ?></strong>
         </td>
         <td class="span-4">
           <strong><?= money($entry->prize_amount) ?></strong>
@@ -83,7 +83,7 @@
             <div class="tooltip"><?= $projectwinnerObject->feedbackScoreText($user) ?></div>
           </div>
           <div class="span-10 last">
-            <?= nl2br($projectwinnerObject->feedbackCommentsProvider()) ?>
+            <?= nl2br($projectwinnerObject->_html->feedbackCommentsProvider()) ?>
           </div>
         </td>
       </tr> 

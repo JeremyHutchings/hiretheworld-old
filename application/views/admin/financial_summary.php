@@ -96,7 +96,7 @@
     <? $liabilities = 0; ?>
     <? foreach( $financial_summary as $user_summary ) : ?>
     <tr>
-      <td style="word-wrap: break-word; max-width: 65px;"><a href="<?= HTW.'admin/loginAs/'.$user_summary->user_id.'/' ?>" target="_blank"><?=$user_summary->user_name?></a></td>
+      <td style="word-wrap: break-word; max-width: 65px;"><a href="<?= HTW.'admin/loginAs/'.$user_summary->user_id.'/' ?>" target="_blank"><?=$user_summary->_html->user_name?></a></td>
       <td><?=money($user_summary->total_refunds)?></td>
       <td><?=money($user_summary->total_assignments)?></td>
       <td><?=money($user_summary->total_contest_income)?></td>

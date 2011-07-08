@@ -33,8 +33,8 @@
       <br />
       [ <a href="<?= site_url('designtourney/projects/publish/'.$project->id.'/manual') ?>" title="Start Project" class="publish">Start</a> ]
     </td>
-		<td class="owner"><a href="#" class="details" title="Dtails|Email: <strong><?= $project->owner()->email_address ?></strong><br />Country: <strong><?= $project->owner()->country()->name ?></strong><br />Heard about us through: <strong><?= $project->survey()->referral()->name ?></strong><br />Address: <strong><?= $project->survey()->address() ?></strong>"><?= $project->owner()->user_name ?></a></td>
-		<td class="name"><a href="<?= site_url('designtourney/project/'.url_title($project->name).'/brief/'.$project->id) ?>"><?= $project->name ?></a></td>
+		<td class="owner"><a href="#" class="details" title="Dtails|Email: <strong><?= $project->owner()->_html->email_address ?></strong><br />Country: <strong><?= $project->owner()->country()->_html->name ?></strong><br />Heard about us through: <strong><?= $project->survey()->referral()->_html->name ?></strong><br />Address: <strong><?= $project->survey()->_html->address() ?></strong>"><?= $project->owner()->_html->user_name ?></a></td>
+		<td class="name"><a href="<?= site_url('designtourney/project/'.url_title($project->_html->name).'/brief/'.$project->id) ?>"><?= $project->_html->name ?></a></td>
 		<td class="end_date"><?= format($project->end_date(),'M j, Y') ?></td>
 		<td class="total">$<?= number_format($project->amount(),2) ?></td>
 		<td class="prize">$<?= number_format($project->prize,2) ?></td>

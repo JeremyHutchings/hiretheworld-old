@@ -8,7 +8,7 @@
       <tbody>
       <? foreach($applications as $application): $application = $applicationObject->load($application) ?>
         <tr>
-          <td><a href="<?= HTW.'freelance/jobs/view/'.$application->job_id ?>" title="View Posting"><?= $application->job()->title ?></a></td>
+          <td><a href="<?= HTW.'freelance/jobs/view/'.$application->job_id ?>" title="View Posting"><?= $application->job()->_html->title ?></a></td>
           <td><?= $application->status() ?></td>
           <td><?= $application->bid('full',$this->auth_user) ?></td>
         </tr>

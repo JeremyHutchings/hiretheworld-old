@@ -94,7 +94,7 @@
                 <table class="">
                   <? foreach($projectTypes as $projectType):  ?>
                     <tr>
-                      <td class="first"><?= $projectType->name ?></td>
+                      <td class="first"><?= $projectType->_html->name ?></td>
                       <td class="span-3"><?= money($dt[$projectType->id]['revenue']) ?></td>
                       <td class="span-3"><?= money($dt[$projectType->id]['cogs']) ?></td>
                       <td class="span-3"><?= money($dt[$projectType->id]['tax']) ?></td>
@@ -144,7 +144,7 @@
               <? foreach( $categories as $category ): ?>
                 <? if( $expenses[$category->id] > 0 ): ?>
                   <div class="span-5 prepend-7">
-                    <strong>- <?= $category->name ?></strong>:
+                    <strong>- <?= $category->_html->name ?></strong>:
                   </div>
                   <div class="span-3 last">
                     <?= money( $expenses[$category->id] ) ?>
@@ -208,7 +208,7 @@
             <? if( isset( $expenses[$category->id]->amount ) ): $monthly_burn += $expenses[$category->id]->amount ?>
               <div class="span-5">
                 <div class="span-3">
-                  <strong><?= $category->name ?></strong>
+                  <strong><?= $category->_html->name ?></strong>
                 </div>
                 <div class="span-2 last">
                   <?= money($expenses[$category->id]->amount) ?>
@@ -299,7 +299,7 @@
 	      data.addColumn('number', 'Number of Completed Contests');
 	      data.addRows(<?=$month_count?>);
 		  <? for($i=0; $i<$month_count; $i++): ?>
-    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->monthObjects[$i]->getName()."'"?>);
+    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->monthObjects[$i]->_html->getName()."'"?>);
     	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->monthObjects[$i]->getRevenue()?>);
     	      data.setValue(<?=$i?>, 2, <?=$chartDataObject->monthObjects[$i]->getIncome()?>);
     	      data.setValue(<?=$i?>, 3, <?=$chartDataObject->monthObjects[$i]->getNumCompletedContests()?>);
@@ -314,7 +314,7 @@
 	      data.addColumn('number', 'Number of Completed Contests');
 	      data.addRows(<?=$week_count?>);
 		  <? for($i=0; $i<$week_count; $i++): ?>
-    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->weekObjects[$i]->getName()."'"?>);
+    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->weekObjects[$i]->_html->getName()."'"?>);
     	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->weekObjects[$i]->getRevenue()?>);
     	      data.setValue(<?=$i?>, 2, <?=$chartDataObject->weekObjects[$i]->getIncome()?>);
     	      data.setValue(<?=$i?>, 3, <?=$chartDataObject->weekObjects[$i]->getNumCompletedContests()?>);
@@ -329,7 +329,7 @@
 	      data.addColumn('number', 'Number of Completed Contests');
 	      data.addRows(<?=$day_count?>);
 		  <? for($i=0; $i<$day_count; $i++): ?>
-    		  data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->dayObjects[$i]->getName()."'"?>);
+    		  data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->dayObjects[$i]->_html->getName()."'"?>);
     	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->dayObjects[$i]->getRevenue()?>);
     	      data.setValue(<?=$i?>, 2, <?=$chartDataObject->dayObjects[$i]->getIncome()?>);
     	      data.setValue(<?=$i?>, 3, <?=$chartDataObject->dayObjects[$i]->getNumCompletedContests()?>);
@@ -349,7 +349,7 @@
 	      data.addColumn('number', 'Number of Completed Contests');
 	      data.addRows(<?=$month_count?>);
 		  <? for($i=0; $i<$month_count; $i++): ?>
-	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->monthObjects[$i]->getName()."'"?>);
+	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->monthObjects[$i]->_html->getName()."'"?>);
 	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->monthObjects[$i]->getNumCompletedContests()?>);
 	      <? endfor ?>
 
@@ -360,7 +360,7 @@
 	      data.addColumn('number', 'Number of Completed Contests');
 	      data.addRows(<?=$week_count?>);
 		  <? for($i=0; $i<$week_count; $i++): ?>
-    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->weekObjects[$i]->getName()."'"?>);
+    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->weekObjects[$i]->_html->getName()."'"?>);
     	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->weekObjects[$i]->getNumCompletedContests()?>);
 	      <? endfor ?>
        	  var chart = new google.visualization.LineChart(document.getElementById('chart_div2'));
@@ -371,7 +371,7 @@
    	      data.addColumn('number', 'Number of Completed Contests');
    	      data.addRows(<?=$day_count?>);
    		  <? for($i=0; $i<$day_count; $i++): ?>
-     		  data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->dayObjects[$i]->getName()."'"?>);
+     		  data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->dayObjects[$i]->_html->getName()."'"?>);
      	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->dayObjects[$i]->getNumCompletedContests()?>);
    	      <? endfor ?>
       	  var chart = new google.visualization.LineChart(document.getElementById('chart_div2'));

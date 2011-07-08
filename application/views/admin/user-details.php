@@ -15,7 +15,7 @@
   <tbody>
 	<? foreach($project_funds as $fund): ?>
 		<tr>
-			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/brief/'.$fund->project_id) ?>"><?= $fund->project_name ?></a></td>
+			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->_html->project_name).'/brief/'.$fund->project_id) ?>"><?= $fund->_html->project_name ?></a></td>
 			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>	
 			<td class="span-5"><?= format($fund->date,'M j, Y') ?></td>	
 	    <? 
@@ -58,9 +58,9 @@
   <tbody>
 	<? foreach($affiliate_funds as $fund): ?>
 		<tr>
-			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/brief/'.$fund->project_id) ?>"><?= $fund->project_name ?></a></td>
+			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->_html->project_name).'/brief/'.$fund->project_id) ?>"><?= $fund->_html->project_name ?></a></td>
 			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>	
-			<td class="span-2"><a href="<?= site_url('affiliate') ?>"><?= $fund->code ?></a></td>
+			<td class="span-2"><a href="<?= site_url('affiliate') ?>"><?= $fund->_html->code ?></a></td>
 			<td class="span-4"><?= format($fund->date,'M j, Y') ?></td>
       <? 
         if( $fund->status == user::$_FUND_REQUEST_CHAR )
@@ -101,7 +101,7 @@
   <tbody>
 	<? foreach($referral_funds as $fund): ?>
 		<tr>
-			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/brief/'.$fund->project_id) ?>"><?= $fund->project_name ?></a></td>
+			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->_html->project_name).'/brief/'.$fund->project_id) ?>"><?= $fund->_html->project_name ?></a></td>
 			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>	
 			<td class="span-5"><?= format($fund->date,'M j, Y') ?></td>
       <? 

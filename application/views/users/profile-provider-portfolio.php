@@ -17,7 +17,7 @@
 <? endif ?>
   <div class="span-24 last portalContent" id="portfolioGrid">
   <? foreach ($portfolio as $cur): ?>
-    <div class="portfolioBox">
+      <div class="portfolioBox">
 
       <? if (!$cur->image): ?>
       <div class="portfolioPlaceholder"></div>
@@ -54,7 +54,7 @@
         </p>
         <p>
           <span class="header-lg">Project Description</span>
-          <?= $cur->description ?>
+          <?= _htmltransform($cur->description) ?>
         </p>
       </div>
     </div>

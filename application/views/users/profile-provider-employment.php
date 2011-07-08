@@ -33,14 +33,14 @@
       ?>
       <?= $br ?>
       <div id="<?= "view_$key" ?>" class="span-16 last rowNormal">
-        <div class="span-11"><strong><?= $employment->company ?></strong></div>
+        <div class="span-11"><strong><?= $employment->_html->company ?></strong></div>
         <div class="span-5 align-right last">
             <?= dateShort($employment->start_date) ?>
             &nbsp;-&nbsp;
             <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
         </div>
-        <div class="span-16 last"><?= $employment->position ?></div>
-        <div class="span-14 last prepend-top"><?= nl2br($employment->description) ?></div>
+        <div class="span-16 last"><?= $employment->_html->position ?></div>
+        <div class="span-14 last prepend-top"><?= nl2br($employment->_html->description) ?></div>
         <div class="profileActions hide">
           <a href="#" class="action" id="<?= "btnedit_$key" ?>">
             <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />
@@ -63,14 +63,14 @@
     <? foreach($fr_user->employments() as $employment): $employment = $employmentObject->load($employment) ?>
       <?= $br ?>
       <div class="span-16 last rowNormal">
-        <div class="span-11"><strong><?= $employment->company ?></strong></div>
+        <div class="span-11"><strong><?= $employment->_html->company ?></strong></div>
         <div class="span-5 align-right last">
             <?= dateShort($employment->start_date) ?>
             &nbsp;-&nbsp;
             <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
         </div>
-        <div class="span-16 last"><?= $employment->position ?></div>
-        <div class="span-14 last prepend-top"><?= nl2br($employment->description) ?></div>
+        <div class="span-16 last"><?= $employment->_html->position ?></div>
+        <div class="span-14 last prepend-top"><?= nl2br($employment->_html->description) ?></div>
       </div>
       <? $br = '<hr class="span-16"/>'; ?>
    <? endforeach ?>

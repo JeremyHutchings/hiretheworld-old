@@ -22,11 +22,11 @@
       <? if( $edit ): ?>
         <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
       <? endif ?>
-      <img src="<?= $user->avatar() ?>" alt="<?= $user->displayName() ?>" />
+      <img src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
       <? $badge = $user->htwApproved(); ?>
       <? if ($badge): ?>
         <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-        <span class="approval_badge_tooltip"><?= $badge->description ?></span>
+        <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
       <? endif ?>
       <? if( $edit ): ?>
         </a>
@@ -37,7 +37,7 @@
     <? endif ?>
   </div>
   <div class="span-21">
-    <span class="push-1 profileName"><?= $user->displayName() ?></span>
+    <span class="push-1 profileName"><?= $user->_html->displayName() ?></span>
     <? if( $edit ): ?>
       <? if( $user->show_name ): ?>
         <a href="<?= site_url('users/toggleName') ?>" class="span-3 help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
@@ -48,8 +48,8 @@
     <div id="view_location" class="span-11 last right align-right profile-provider-<?=$editable?>">
       <? if(!isNull($user->address()->country()->name)): ?>
         <div class="span-11" id="location_text"> <? // The things here are in reverse order so it would float to the right correctly ?>
-          <div class="right">&nbsp;<img id="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->flag()) ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" /></div>
-          <div class="right" id="location_country_name"><?= $user->address()->country()->name ?></div>
+          <div class="right">&nbsp;<img id="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" /></div>
+          <div class="right" id="location_country_name"><?= $user->address()->country()->_html->name ?></div>
           <div class="right"><strong>Location:</strong>&nbsp;</div>
         </div>
         <? if( $edit ): ?>
@@ -67,7 +67,7 @@
       <a href="#" class="profile-provider-editable-button" id="edit-title">
         <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
       </a>
-      <span class="profileTitle" id="title_text"><?= $user->title ?></span>
+      <span class="profileTitle" id="title_text"><?= $user->_html->title ?></span>
       <?= form_textarea(array("name"=>"title","id"=>"title_edit_box","style"=>"resize: none","value"=>"Enter your new position title here...")); ?>
       <a href="#" class="profile-provider-button left" id="cancel-title">Cancel</a>
       <a href="#" class="profile-provider-button" id="save-title">Save</a>
@@ -78,7 +78,7 @@
       <a href="#" class="profile-provider-editable-button" id="edit-objective">
         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
       </a>
-      <span class="header-sm" id="objective_text"><?= $user->description ?></span>
+      <span class="header-sm" id="objective_text"><?= $user->_html->description ?></span>
       <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new description here...","maxlength"=>"200")); ?>
       <span class="span-15 left" id="objective_caption">You have 200 characters remaining.</span>
       <a href="#" class="profile-provider-button left" id="cancel-objective">Cancel</a>
@@ -88,7 +88,7 @@
       <div id="view_primary_role" class="profile-provider-<?=$editable?>">
         <div id="primary_role_content" class="profile-provider-editable-content">
           <dt>Primary Role:</dt>
-          <dd id="primary_role_text"><?= $user->role()->name ?></dd>
+          <dd id="primary_role_text"><?= $user->role()->_html->name ?></dd>
         </div> 
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-primary_role">

@@ -63,7 +63,7 @@
           <li class="heading">FREELANCE JOBS</li>
 					<? if ( isset( $footer_jobs ) ): ?>
 						<? foreach ($footer_jobs as $job): ?>
-							<li><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->title ?></a></li>
+							<li><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->_html->title ?></a></li>
 						<? endforeach ?>
 					<? endif; ?>
 					<li><a href="<?= HTW.'freelance/jobs/browse-by-category/ ' ?>">More&hellip;</a></li>

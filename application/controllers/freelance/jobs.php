@@ -86,7 +86,7 @@ class Jobs extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $this->candidate->inviteMsg();
+      $data['invMsg'] = $this->candidate->_html->inviteMsg();
 
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
