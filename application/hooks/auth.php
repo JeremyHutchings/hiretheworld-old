@@ -36,5 +36,3 @@ function load_user()
     $ci->auth_user->save();
   }
 }
-
-?>

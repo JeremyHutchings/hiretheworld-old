@@ -9,250 +9,247 @@
  */
 class Message extends BaseModel
 {
-  // db attributes;
-  /** @var integer messages id */
-  var $id;
-  /** @var string */
-  var $subject;
-  /** @var string */
-  var $body;
-  /** @var string */
-  var $file;
-  /** @var integer */
-  var $thread_id;
-  /** @var integer */
-  var $sender_id;
-  /** @var integer */
-  var $receiver_id;
-  /** @var integer */
-  var $sender_deleted;
-  /** @var integer */
-  var $receiver_deleted;
-  /** @var integer */
-  var $read;
-  /** @var datetime */
-  var $date_sent;
+	// db attributes;
+	/** @var integer messages id */
+	var $id;
+	/** @var string */
+	var $subject;
+	/** @var string */
+	var $body;
+	/** @var string */
+	var $file;
+	/** @var integer */
+	var $thread_id;
+	/** @var integer */
+	var $sender_id;
+	/** @var integer */
+	var $receiver_id;
+	/** @var integer */
+	var $sender_deleted;
+	/** @var integer */
+	var $receiver_deleted;
+	/** @var integer */
+	var $read;
+	/** @var datetime */
+	var $date_sent;
 
-  // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_table;
-  /** @var static string */
-  static $_FILE_BUCKET = 'messages-files';
+	// Any NON-DB Attribute MUST start with _
+	/** @var string table name */
+	var $_table;
+	/** @var static string */
+	static $_FILE_BUCKET = 'messages-files';
 
-  /** messages constructor */
-  function __construct()
-  {
-    parent::__construct();
-    $this->_table = 'messages';
-  }
+	/** messages constructor */
+	function __construct()
+	{
+		parent::__construct();
+		$this->_table = 'messages';
+	}
 
-  /**
-   * Returns the messages in $receiver_id's inbox.
-   *
-   * @param integer $receiver_id
-   *
-   * @return array : stdClass (messages)
-   */
-  public function inbox($receiver_id)
-  {
-    $query = "
-      SELECT m1.*, senders.user_name as sender, receivers.user_name as receiver
-      FROM messages m1
-      JOIN
-      (
-        SELECT thread_id, MAX(date_sent) as date_sent
-        FROM messages m2
-        WHERE (m2.receiver_id = $receiver_id AND m2.receiver_deleted = 0)
-        OR (m2.sender_id = $receiver_id AND m2.sender_deleted = 0)
-        GROUP BY thread_id
-      ) threads
-      ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
-      JOIN users senders ON senders.id = m1.sender_id
-      JOIN users receivers ON receivers.id = m1.receiver_id
-      ORDER BY m1.date_sent desc
-      ";
+	/**
+	 * Returns the messages in $receiver_id's inbox.
+	 *
+	 * @param integer $receiver_id
+	 *
+	 * @return array : stdClass (messages)
+	 */
+	public function inbox($receiver_id)
+	{
+		$query = "
+			SELECT m1.*, senders.user_name as sender, receivers.user_name as receiver
+			FROM messages m1
+			JOIN
+			(
+				SELECT thread_id, MAX(date_sent) as date_sent
+				FROM messages m2
+				WHERE (m2.receiver_id = $receiver_id AND m2.receiver_deleted = 0)
+				OR (m2.sender_id = $receiver_id AND m2.sender_deleted = 0)
+				GROUP BY thread_id
+			) threads
+			ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
+			JOIN users senders ON senders.id = m1.sender_id
+			JOIN users receivers ON receivers.id = m1.receiver_id
+			ORDER BY m1.date_sent desc
+			";
 
-    $messages = $this->db->query( $query );
-    return $messages->result();
-  }
+		$messages = $this->db->query( $query );
+		return $messages->result();
+	}
 
-  /**
-   * Returns the messages sent by $sender_id.
-   *
-   * @param integer $sender_id
-   *
-   * @return array : stdClass (messages)
-   */
-  public function sent($sender_id)
-  {
-    $query = "
-      SELECT messages.*, senders.user_name AS sender, receivers.user_name AS receiver
-      FROM messages
-      JOIN users senders ON senders.id = messages.sender_id
-      JOIN users receivers ON receivers.id = messages.receiver_id
-      WHERE messages.sender_id = $sender_id AND messages.sender_deleted = 0
-      ORDER BY messages.date_sent DESC
-      ";
+	/**
+	 * Returns the messages sent by $sender_id.
+	 *
+	 * @param integer $sender_id
+	 *
+	 * @return array : stdClass (messages)
+	 */
+	public function sent($sender_id)
+	{
+		$query = "
+			SELECT messages.*, senders.user_name AS sender, receivers.user_name AS receiver
+			FROM messages
+			JOIN users senders ON senders.id = messages.sender_id
+			JOIN users receivers ON receivers.id = messages.receiver_id
+			WHERE messages.sender_id = $sender_id AND messages.sender_deleted = 0
+			ORDER BY messages.date_sent DESC
+			";
 
-    $messages = $this->db->query( $query );
-    return $messages->result();
-  }
+		$messages = $this->db->query( $query );
+		return $messages->result();
+	}
 
-  /**
-   * Returns up to $number messages that are unread.
-   *
-   * @param integer $user_id
-   * @param integer $number
-   *
-   * @return array : stdClass (messages)
-   */
-  public function unread($user_id, $number = 3)
-  {
-    $query = "
-      SELECT messages.*, senders.user_name AS sender
-      FROM messages
-      JOIN users senders ON senders.id = messages.sender_id
-      WHERE messages.receiver_id = $user_id AND messages.receiver_deleted = 0 and messages.read = 0
-      ORDER BY messages.date_sent DESC
-      LIMIT 0, $number
-      ";
+	/**
+	 * Returns up to $number messages that are unread.
+	 *
+	 * @param integer $user_id
+	 * @param integer $number
+	 *
+	 * @return array : stdClass (messages)
+	 */
+	public function unread($user_id, $number = 3)
+	{
+		$query = "
+			SELECT messages.*, senders.user_name AS sender
+			FROM messages
+			JOIN users senders ON senders.id = messages.sender_id
+			WHERE messages.receiver_id = $user_id AND messages.receiver_deleted = 0 and messages.read = 0
+			ORDER BY messages.date_sent DESC
+			LIMIT 0, $number
+			";
 
-    $messages = $this->db->query( $query );
-    return $messages->result();
-  }
+		$messages = $this->db->query( $query );
+		return $messages->result();
+	}
 
-  /**
-   * Returns $user_id's deleted messages.
-   *
-   * @param integer $user_id
-   *
-   * @return array : stdClass (messages)
-   */
-  public function trash($user_id)
-  {
-    $query = "
-      SELECT messages.*, senders.user_name AS sender, receivers.user_name AS receiver
-      FROM messages
-      JOIN users senders ON senders.id = messages.sender_id
-      JOIN users receivers ON receivers.id = messages.receiver_id
-      WHERE (messages.sender_id = $user_id AND messages.sender_deleted = 1)
-         OR (messages.receiver_id = $user_id AND messages.receiver_deleted = 1)
-      ORDER BY messages.date_sent DESC
-      ";
+	/**
+	 * Returns $user_id's deleted messages.
+	 *
+	 * @param integer $user_id
+	 *
+	 * @return array : stdClass (messages)
+	 */
+	public function trash($user_id)
+	{
+		$query = "
+			SELECT messages.*, senders.user_name AS sender, receivers.user_name AS receiver
+			FROM messages
+			JOIN users senders ON senders.id = messages.sender_id
+			JOIN users receivers ON receivers.id = messages.receiver_id
+			WHERE (messages.sender_id = $user_id AND messages.sender_deleted = 1)
+				 OR (messages.receiver_id = $user_id AND messages.receiver_deleted = 1)
+			ORDER BY messages.date_sent DESC
+			";
 
-    $messages = $this->db->query( $query );
-    return $messages->result();
-  }
+		$messages = $this->db->query( $query );
+		return $messages->result();
+	}
 
-  /**
-   * Returns the next unset thread_id.
-   *
-   * @return integer
-   */
-  public function thread_id()
-  {
-    $this->db->select_max('thread_id');
-    $result = $this->db->get('messages');
-    return $result->row()->thread_id + 1;
-  }
+	/**
+	 * Returns the next unset thread_id.
+	 *
+	 * @return integer
+	 */
+	public function thread_id()
+	{
+		$this->db->select_max('thread_id');
+		$result = $this->db->get('messages');
+		return $result->row()->thread_id + 1;
+	}
 
-  /**
-   * Returns the sender of this message.
-   *
-   * @return array : stdClass (users)
-   */
-  public function sender()
-  {
-    $index = '_sender_'.$this->sender_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('htw_user',$name,true);
-      $CI->$name->read( $this->sender_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns the sender of this message.
+	 *
+	 * @return array : stdClass (users)
+	 */
+	public function sender()
+	{
+		$index = '_sender_'.$this->sender_id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			$name = $index.'_model';
+			$CI= & get_instance();
+			$CI->load->model('htw_user',$name,true);
+			$CI->$name->read( $this->sender_id );
+			$this->_custom_vars[$index] = true;
+			$this->$index = $CI->$name;
+		}
+		return $this->$index;
+	}
 
-  /**
-   * Returns the receiver of this message.
-   *
-   * @return array : stdClass (users)
-   */
-  public function receiver()
-  {
-    $index = '_receiver_'.$this->receiver_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('htw_user',$name,true);
-      $CI->$name->read( $this->receiver_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns the receiver of this message.
+	 *
+	 * @return array : stdClass (users)
+	 */
+	public function receiver()
+	{
+		$index = '_receiver_'.$this->receiver_id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+			$name = $index.'_model';
+			$CI= & get_instance();
+			$CI->load->model('htw_user',$name,true);
+			$CI->$name->read( $this->receiver_id );
+			$this->_custom_vars[$index] = true;
+			$this->$index = $CI->$name;
+		}
+		return $this->$index;
+	}
 
-  /**
-   * Returns all messages with $thread_id.
-   *
-   * @param integer $thread_id
-   *
-   * @return array : stdClass (messages)
-   */
-  public function readByThread($thread_id)
-  {
-    $this->db->select('messages.*, LEFT(messages.body,80) as excerpt, users.user_name as sender',false)->join('users','users.id=messages.sender_id');
-    return $this->get( array('thread_id'=>$thread_id), array('thread_id,date_sent'=>'asc') );
-  }
+	/**
+	 * Returns all messages with $thread_id.
+	 *
+	 * @param integer $thread_id
+	 *
+	 * @return array : stdClass (messages)
+	 */
+	public function readByThread($thread_id)
+	{
+		$this->db->select('messages.*, LEFT(messages.body,80) as excerpt, users.user_name as sender',false)->join('users','users.id=messages.sender_id');
+		return $this->get( array('thread_id'=>$thread_id), array('thread_id,date_sent'=>'asc') );
+	}
 
-  /** Marks the message as read. */
-  public function markRead()
-  {
-    $this->db->where( array('thread_id'=>$this->thread_id,'receiver_id'=>$this->receiver_id) );
-    $this->db->update('messages',array('read'=>1));
-  }
+	/** Marks the message as read. */
+	public function markRead()
+	{
+		$this->db->where( array('thread_id'=>$this->thread_id,'receiver_id'=>$this->receiver_id) );
+		$this->db->update('messages',array('read'=>1));
+	}
 
-  /**
-   * Saves an image file for current portfolio item.
-   *
-   * @param {array} $file_data: file data to be saved
-   *
-   * @return boolean
-   */
-  public function saveFile($file_data)
-  {
-    $CI = & get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    $contents = file_get_contents($file_data['full_path']);
+	/**
+	 * Saves an image file for current portfolio item.
+	 *
+	 * @param {array} $file_data: file data to be saved
+	 *
+	 * @return boolean
+	 */
+	public function saveFile($file_data)
+	{
+		$CI = & get_instance();
+		$CI->load->library('s3');
+		$CI->load->helper('file');
+		$contents = file_get_contents($file_data['full_path']);
 
-    if( $CI->s3->putObject($file_data['file_name'],$contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), NULL, true) )
-    {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
-  }
+		if( $CI->s3->putObject($file_data['file_name'],$contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), NULL, true) )
+		{
+			$this->file = $file_data['file_name'];
+			unlink($file_data['full_path']);
+			return true;
+		}
+		else
+		{
+			return false;
+		}
+	}
 
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+		$valid = true;
+		if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+		return $valid;
 	}
 }
-?>
