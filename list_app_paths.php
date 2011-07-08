@@ -22,7 +22,10 @@
   // application directory
   $appdir = './application';
 
+  //////////////////////////////////////////////////////////////////////
+
   // stores list of application directories
+  // - stored in array keys for faster lookup
   $appdirs = array();
 
   // read top level directory
@@ -43,6 +46,13 @@
   $files = scandir("$appdir/controllers");
   foreach ($files as $file)
   {
+    // force excluded files
+    switch ($file)
+    {
+      case 'index.html';
+        continue 2;
+    }
+
     $path_parts = pathinfo($file);
     $basename = $path_parts['filename'];
 
