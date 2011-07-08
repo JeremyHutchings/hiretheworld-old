@@ -169,7 +169,7 @@ $(function(){
       }
     });
   }
-  var onEditHandler = function(){
+  var onEditHandler = function(){  
       if( $('input[name="present"]').is(':checked') )
         $('select[name="end_month"],select[name="end_year"]').parent().hide();
     
@@ -179,16 +179,13 @@ $(function(){
         if( $(this).is(':checked') )
           $('input[name="end_date"]').val('(NULL)');
       });
-      $('select[name="start_month"],select[name="start_year"],select[name="end_month"],select[name="end_year"]').change(function(ev)
-      {
-        var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
-        if( $('input[name="present"]').is(':checked') )
-          var end_date = '(NULL)';
-        else
-          var end_date = $('select[name="end_year"]').val()+'-'+$('select[name="end_month"]').val()+'-01';
-        $('input[name="start_date"]').val(start_date);
-        $('input[name="end_date"]').val(end_date);
-      });
+      var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
+      if( $('input[name="present"]').is(':checked') )
+        var end_date = '(NULL)';
+      else
+        var end_date = $('select[name="end_year"]').val()+'-'+$('select[name="end_month"]').val()+'-01';
+      $('input[name="start_date"]').val(start_date);
+      $('input[name="end_date"]').val(end_date);
   };
   var onEdit = {
     employment: onEditHandler,
