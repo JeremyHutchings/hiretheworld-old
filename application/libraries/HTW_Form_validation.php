@@ -413,6 +413,11 @@ class HTW_Form_validation extends CI_Form_validation {
       return true;
   }
   
+  function valid_verification_amount($num)
+  {
+    return ( is_float($num) or is_int($num) );
+  }
+  
   // --------------------------------------------------------------------
   // bug fixes for codeigniter (overrides)
   // --------------------------------------------------------------------

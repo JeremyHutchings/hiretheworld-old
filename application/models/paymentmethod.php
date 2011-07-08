@@ -302,7 +302,7 @@ class PaymentMethod extends BaseModel
       $this->session->set_validationmsg('Verification Amount is required');
       $valid = false;
     }
-    elseif( !$this->_ov->valid_positive_money( $this->verification_amount ) )
+    elseif( !$this->_ov->valid_verification_amount( $this->verification_amount ) )
     {
       $this->session->set_validationmsg('Invalid Verification Amount');
       $valid = false;
@@ -315,16 +315,6 @@ class PaymentMethod extends BaseModel
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
       $this->session->set_validationmsg('Invalid Date');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->amount ) )
-    {
-      $this->session->set_validationmsg('Amount is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->valid_money( $this->amount ) )
-    {
-      $this->session->set_validationmsg('Invalid Amount');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -352,7 +342,7 @@ class PaymentMethod extends BaseModel
       $this->session->set_validationmsg('Primary is required');
       $valid = false;
     }
-    elseif( !$this->_ov->is_natural_no_zero( $this->primary ) )
+    elseif( !$this->_ov->is_natural( $this->primary ) )
     {
       $this->session->set_validationmsg('Invalid Primary');
       $valid = false;
