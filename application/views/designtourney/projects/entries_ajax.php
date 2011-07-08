@@ -157,12 +157,10 @@
           <li class="name-div"> <a href="<?= HTW.'freelancer-profile/'.$entry->designer()->user_name.'/' ?>" title="view <?= $entry->designer()->user_name ?>'s profile">
             <?= $entry->designer()->trimmedUsername() ?>
             </a> </li>
-          <? if ($entry->designer()->address()->country()->name != ''): ?>
-          <li class="country-div" title="<?= $entry->designer()->address()->country()->name ?>"> <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->flag() ?>" /></li>
-          <? endif ?>
+          <li class="country-div" title="<?= $entry->designer()->address()->country()->name ?>"> <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->flag() ?>" /> </li>
           <li class="del-div" onClick ="return confirm('Are you sure you wish to delete this entry?')">
             <? if($this->auth_user->owns($entry) and !$entry->deleted and !$entry->isWinner()): ?>
-              <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="delete">delete</a>
+              <a href="<?= HTW.'designtourney/entries/delete/'.$entry->id ?>" title="delete">delete</a>
             <? endif ?>
           </li>
         </ul>
@@ -217,15 +215,3 @@
               <? elseif( $entry->rating > -1 and !$entry->deleted ): ?>
               <? for( $k=1; $k<=5; $k++): ?>
               <?= form_radio('rating_'.$entry->id,$k, $entry->rating == $k,'class="star"') ?>
-              <? endfor ?>
-              <? endif ?>
-            </li>
-          <? endif ?>
-        </ul>
-      </div>
-    </li>
-  <? endif ?>
-  <? endforeach ?>
-</ul>
-<? endif ?>
-<? endif ?>
