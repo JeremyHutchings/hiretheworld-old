@@ -4,7 +4,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" <?php echo facebook_xmlns()?>>
 	<head>
 		<title>Facebook Connect Example</title>
-		
+
 		<style type="text/css">
 
 		body {
@@ -43,7 +43,7 @@
 		}
 
 		</style>
-		
+
 		<?php if (!empty($opengraph)):?>
 			<?php echo facebook_opengraph_meta($opengraph);?>
 		<?php endif;?>
@@ -56,7 +56,7 @@
 		<?php else:?>
 			<img class="avatar" src="<?php echo facebook_picture('me')?>" />
 			<?php $user = $this->facebook->user();?>
-			<h2><?php echo $user->name?> ( <a href="<?php echo site_url('facebook_test/logout')?>">Logout</a> )</h2>
+			<h2><?php echo $user->_html->name?> ( <a href="<?php echo site_url('facebook_test/logout')?>">Logout</a> )</h2>
 			<fb:like></fb:like>
 			<?php $result = $this->facebook->call('get', 'me', array('metadata' => 1));?>
 			<pre>

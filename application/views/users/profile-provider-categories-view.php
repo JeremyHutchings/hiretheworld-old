@@ -14,7 +14,7 @@
   <? $br = ""; ?>
   <? foreach($user->categories() as $category): $category = $categoryObject->load($category) ?>
     <?= $br ?>
-    <div class="span-5 append-bottom last"><strong><?= $category->name ?></strong></div>
+    <div class="span-5 append-bottom last"><strong><?= $category->_html->name ?></strong></div>
     <div class="span-12 append-bottom last"><?= commaDelimit($user->subcategories($category),'name') ?></div>
     <? $br = '<hr class="span-16" />'; ?>
   <? endforeach ?> 

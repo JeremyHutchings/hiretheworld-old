@@ -3,7 +3,7 @@
     <h1><?= $page_title ?></h1>
     <div id="sub-tabs">
       <ul>
-        <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= HTW.'employer-profile/'.$user->user_name.'/overview' ?>">Overview</a></li>
+        <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= HTW.'employer-profile/'.$user->_html->user_name.'/overview' ?>">Overview</a></li>
       </ul>
     </div>
     

@@ -16,11 +16,11 @@
       <? if( $edit ): ?>
         <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
       <? endif ?>
-      <img src="<?= $user->avatar() ?>" alt="<?= $user->displayName() ?>" />
+      <img src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
       <? $badge = $user->htwApproved(); ?>
       <? if ($badge): ?>
         <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-        <span class="approval_badge_tooltip"><?= $badge->description ?></span>
+        <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
       <? endif ?>
       <? if( $edit ): ?>
         </a>
@@ -32,7 +32,7 @@
   </div>
   <div class="span-21">
     <div class="span-15 profileNameTitle">
-      <span class="profileName"><?= $user->displayName() ?></span>
+      <span class="profileName"><?= $user->_html->displayName() ?></span>
       <? if( $edit ): ?>
         <? if( $user->show_name ): ?>
           <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
@@ -44,8 +44,8 @@
     <div class="span-6 profileLocation last align-right">
       <? if(!isNull($user->address()->country()->name)): ?>
       <strong>Location:</strong>&nbsp;
-      <?= $user->address()->country()->name ?>
-      <img class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->flag()) ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" />
+      <?= $user->address()->country()->_html->name ?>
+      <img class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
       <? endif ?>
     </div>
   </div>

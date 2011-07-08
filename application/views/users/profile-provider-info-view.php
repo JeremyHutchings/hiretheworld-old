@@ -1,11 +1,11 @@
 <? // FREELANCER PERSONAL INFO ?>
 <div id="profileTop" class="span-24 append-bottom">
-  
+
   <? $editable = 'uneditable'; // Used for setting the css so hover does nothing when user cannot edit anything
      if( $this->auth_user->id == $user->id ):
        $editable = 'editable';
      endif ?>
-  
+
   <? if( $edit ): ?>
     <div class="span-24 infoEdit align-right  append-bottom">
       <a href="<?= site_url('users/contactInformation') ?>" class="action">
@@ -22,11 +22,11 @@
       <? if( $edit ): ?>
         <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
       <? endif ?>
-      <img src="<?= $user->avatar() ?>" alt="<?= $user->displayName() ?>" />
+      <img src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
       <? $badge = $user->htwApproved(); ?>
       <? if ($badge): ?>
         <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-        <span class="approval_badge_tooltip"><?= $badge->description ?></span>
+        <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
       <? endif ?>
       <? if( $edit ): ?>
         </a>
@@ -38,7 +38,7 @@
   </div>
   <div class="span-21">
     <div class="span-15 profileNameTitle">
-      <span class="profileName"><?= $user->displayName() ?></span>
+      <span class="profileName"><?= $user->_html->displayName() ?></span>
       <? if( $edit ): ?>
         <? if( $user->show_name ): ?>
           <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
@@ -47,22 +47,22 @@
         <? endif ?>
       <? endif ?>
     </div>
-    
+
     <div class="span-6 profileLocation last align-right">
       <? if(!isNull($user->address()->country()->name)): ?>
       <strong>Location:</strong>&nbsp;
-      <?= $user->address()->country()->name ?>
-      <img class="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->flag()) ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" />
+      <?= $user->address()->country()->_html->name ?>
+      <img class="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
       <? endif ?>
     </div>
-    
+
     <div id="view_title" class="span-10 last profile-provider-<?=$editable?>">
       <a href="#" class="profile-provider-editable-button" id="edit-title">
         <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
       </a>
       <span class="profileTitle" id="title_text">
-        <? if ( strlen($user->title) > 0 ): ?>
-          <?= $user->title ?>
+        <? if ( strlen($user->_html->title) > 0 ): ?>
+          <?= $user->_html->title ?>
         <? elseif ( $user->id != $this->auth_user->id ): ?>
           &nbsp;
         <? else: ?>
@@ -80,8 +80,8 @@
         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
       </a>
       <span class="header-sm" id="objective_text">
-        <? if ( strlen($user->description) > 0 ): ?>
-          <?= $user->description ?>
+        <? if ( strlen($user->_html->description) > 0 ): ?>
+          <?= $user->_html->description ?>
         <? elseif ( $user->id != $this->auth_user->id ): ?>
           &nbsp;
         <? else: ?>
@@ -98,15 +98,15 @@
         <div id="primary_role_content" class="profile-provider-editable-content">
           <dt>Primary Role:</dt>
           <dd id="primary_role_text">
-            <? if ( strlen($user->role()->name) > 0 ): ?>
-              <?= $user->role()->name ?>
+            <? if ( strlen($user->role()->_html->name) > 0 ): ?>
+              <?= $user->role()->_html->name ?>
             <? elseif ( $user->id != $this->auth_user->id ): ?>
               &nbsp;
             <? else: ?>
               <i>Enter your <br />primary role here...</i>
             <? endif ?>
           </dd>
-        </div> 
+        </div>
         <? if( $edit ): ?>
         <a href="#" class="profile-provider-editable-button" id="edit-primary_role">
           <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />

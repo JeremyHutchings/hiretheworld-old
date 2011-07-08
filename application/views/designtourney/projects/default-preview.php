@@ -1,5 +1,5 @@
-<? if ( $this->auth_user->hasCompleted('email') ) 
-    $nextStep = HTW.'designtourney/projects/payment/'.$project->id; 
+<? if ( $this->auth_user->hasCompleted('email') )
+    $nextStep = HTW.'designtourney/projects/payment/'.$project->id;
   else
     $nextStep = HTW.'designtourney/projects/waitEmailConfirmation/'.$project->id; ?>
 <div id="contest-preview">
@@ -77,7 +77,7 @@
           <strong>Contest summary</strong>
         </div>
         <div class="span-23 last">
-          <?= $project->public_description ?>
+          <?= $project->_html->public_description ?>
         </div>
       </div>
       <div class="span-7 font-dark">
@@ -86,7 +86,7 @@
             <strong class="font-dark">Project type</strong>
           </div>
           <div class="span-6 font-dark append-bottom last">
-            <?= ($project->projectType()->description == '')? $project->projectType()->name : $project->projectType()->description ?>
+            <?= ($project->projectType()->_html->description == '')? $project->projectType()->_html->name : $project->projectType()->_html->description ?>
           </div>
         </div>
         <div class="span-6 box last">
@@ -94,7 +94,7 @@
             <strong class="font-dark">Project name</strong>
           </div>
           <div class="span-6 font-dark append-bottom last">
-            <?= $project->name ?>
+            <?= $project->_html->name ?>
           </div>
         </div>
         <? $leftquestions = $project->getBriefQuestions(0); ?>
@@ -103,10 +103,10 @@
           <div class="span-6 box last">
             <div class="span-6 font-dark">
 
-              <strong class="font-dark"><? echo $question->brief_statement ?></strong>
+              <strong class="font-dark"><? echo _htmltransform($question->brief_statement) ?></strong>
             </div>
             <div class="span-6 font-dark append-bottom last">
-              <?= $project->getAnswer($question->id) ?>
+              <?= $project->_html->getAnswer($question->id) ?>
             </div>
           </div>
           <? endif?>
@@ -126,22 +126,22 @@
             <strong class="font-dark">Final file formats required</strong>
           </div>
           <div class="span-6 font-dark append-bottom last">
-            <?= commaDelimit( $project->fileFormats(), 'name' ) ?>
+            <?= commaDelimit( $project->_html->fileFormats(), 'name' ) ?>
           </div>
         </div>
       </div>
       <div class="span-15 prepend-1 last">
       <? $rightquestions = $project->getBriefQuestions(1); ?>
       <? foreach ($rightquestions as $question): ?>
-      <? if ($project->getAnswer($question->id) != null): ?>
+      <? if ($project->_html->getAnswer($question->id) != null): ?>
 
         <div class="span-15 font-dark append-bottom last">
           <div class="span-15 last box">
             <div class="span-15 last">
-              <strong class="font-dark"><? echo $question->brief_statement?></strong>
+              <strong class="font-dark"><? echo _htmltransform($question->brief_statement) ?></strong>
             </div>
             <div class="span-15 append-bottom last">
-              <?= nl2br(auto_link($project->getAnswer($question->id),'url',true)) ?>
+              <?= nl2br(auto_link($project->_html->getAnswer($question->id),'url',true)) ?>
             </div>
           </div>
         </div>
@@ -158,10 +158,10 @@
             <div class="span-15 append-bottom last">
               <? foreach( $project->styles() as $style): ?>
                 <div class="span-15 last">
-                  <strong><?= $style->name ?></strong>
+                  <strong><?= _htmltransform($style->name) ?></strong>
                 </div>
                 <div class="span-15 last">
-                  <? eval("?>".$style->description."<?"); ?>
+                  <? eval("?>"._htmltransform($style->description)."<?"); ?>
                 </div>
               <? endforeach ?>
             </div>

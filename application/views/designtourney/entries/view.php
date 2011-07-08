@@ -5,7 +5,7 @@
       <div class="span-6 append-1">
         <a href="#" id="message-designer" class="action">Send designer a message</a>
         <?= form_hidden('receiver_id',$entry->designer()->id) ?>
-        <?= form_hidden('receiver_name',$entry->designer()->displayName())  ?>
+        <?= form_hidden('receiver_name',$entry->designer()->_html->displayName())  ?>
       </div>
     <? endif ?>
     <? if( $this->auth_user->owns($entry->project()) or $this->auth_user->id == $entry->designer_id ): ?>
@@ -21,12 +21,12 @@
 
     <? if(!empty($entry->description)): ?>
       <h5>Description:</h5>
-      <p><?= html_entity_decode($entry->description) ?></p>
+      <p><?= $entry->_html->description ?></p>
     <? endif ?>
 
     <? if(!empty($entry->disclaimer)): ?>
       <h5>Disclaimer:</h5>
-      <p><?= html_entity_decode($entry->disclaimer) ?></p>
+      <p><?= $entry->_html->disclaimer ?></p>
     <? endif ?>
 
     <div class="discussion-div span-24 last">

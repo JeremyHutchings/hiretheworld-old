@@ -365,7 +365,7 @@ class Users extends CI_Controller {
       $this->fr_user->releaseIncompleteApplications();
     }
 
-    if ($project_id) // Design Contests
+    if ($project_id) // user has participated as a client somewhere
     {
       if ($site_id == 2) // Design Contests
       {
@@ -379,7 +379,7 @@ class Users extends CI_Controller {
       {
         $this->session->set_usermsg(2,'Your email address has been confirmed. Double check your job posting and publish it when you\'re ready!');
         $path = 'freelance/jobs/edit/'.$project_id;
-        $this->history->push($path);
+        $this->history->push($path);   
       }
       //$this->auth_user->saveLastProject(); // Clean up
     }

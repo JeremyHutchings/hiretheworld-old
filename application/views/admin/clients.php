@@ -24,10 +24,10 @@
 <? foreach($clients as $client): ?>
 <? $client = $userObject->load($client); ?>
 	<tr>
-		<td class="span-4"><?= $client->user_name ?></td>
-		<td class="span-4"><?= $client->name ?></td>
-		<td class="span-4"><?= $client->email_address ?></td>
-		<td class="span-5"><?= $client->country()->name ?></td>
+		<td class="span-4"><?= $client->_html->user_name ?></td>
+		<td class="span-4"><?= $client->_html->name ?></td>
+		<td class="span-4"><?= $client->_html->email_address ?></td>
+		<td class="span-5"><?= $client->country()->_html->name ?></td>
 		<td class="span-2"><?= $client->confirmed? 'Yes' : 'No' ?></td>
 		<td class="span-4"><?= format($client->registration_date,'M j, Y') ?></td>
 		<? if( $client->numberOfTourneysStarted() > 0 ) $started = 'started'; else $started=''; ?>
