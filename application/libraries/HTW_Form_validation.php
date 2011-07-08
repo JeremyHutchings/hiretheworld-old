@@ -384,6 +384,22 @@ class HTW_Form_validation extends CI_Form_validation {
 			return true;
 	}
 	
+	function is_numeric_not_required($num)
+	{
+		if ( isset($num) )
+			return $this->is_numeric($num);
+		else
+			return true;
+	}
+	
+	function is_positive_not_required($num)
+	{
+		if ( isset($num) )
+			return ( $this->is_numeric($num) and $num>=0);
+		else
+			return true;
+	}
+	
 	// --------------------------------------------------------------------
 	// bug fixes for codeigniter (overrides)
 	// --------------------------------------------------------------------
