@@ -37,29 +37,22 @@
     <? endif ?>
   </div>
   <div class="span-21">
-    <span class="push-1 profileName"><?= $user->displayName() ?></span>
-    <? if( $edit ): ?>
-      <? if( $user->show_name ): ?>
-        <a href="<?= site_url('users/toggleName') ?>" class="span-3 help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
-      <? else: ?>
-        <a href="<?= site_url('users/toggleName') ?>" class="span-3 help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
-      <? endif ?>
-    <? endif ?>
-    <div id="view_location" class="span-11 last right align-right profile-provider-<?=$editable?>">
-      <? if(!isNull($user->address()->country()->name)): ?>
-        <div class="span-11" id="location_text"> <? // The things here are in reverse order so it would float to the right correctly ?>
-          <div class="right">&nbsp;<img id="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->flag()) ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" /></div>
-          <div class="right" id="location_country_name"><?= $user->address()->country()->name ?></div>
-          <div class="right"><strong>Location:</strong>&nbsp;</div>
-        </div>
-        <? if( $edit ): ?>
-          <a href="#" class="profile-provider-editable-button" id="edit-location">
-            <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
-          </a>
-          <?= form_dropdown('country_id',$countries,$this->auth_user->address()->country_id,'id="location_edit_box"') ?>
-          <a href="#" class="profile-provider-button" id="save-location">Save</a>
-          <a href="#" class="profile-provider-button" id="cancel-location">Cancel</a>
+    <div class="span-15 profileNameTitle">
+      <span class="profileName"><?= $user->displayName() ?></span>
+      <? if( $edit ): ?>
+        <? if( $user->show_name ): ?>
+          <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
+        <? else: ?>
+          <a href="<?= site_url('users/toggleName') ?>" class="help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
         <? endif ?>
+      <? endif ?>
+    </div>
+    
+    <div class="span-6 profileLocation last align-right">
+      <? if(!isNull($user->address()->country()->name)): ?>
+      <strong>Location:</strong>&nbsp;
+      <?= $user->address()->country()->name ?>
+      <img class="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->flag()) ?>" alt="flag of <?= $user->address()->country()->name ?>" title="<?= $user->address()->country()->name ?>" />
       <? endif ?>
     </div>
     

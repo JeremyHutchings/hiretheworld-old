@@ -232,14 +232,6 @@ dl#fact-list div dd
 {
   padding: 10px 20px 0px 20px;
 }
-#view_location.profile-provider-editable
-{
-  position: relative;
-  left: 10px;
-  padding: 2px 7px 10px 2px;
-  height: 50px;
-  font-size: 14px;
-}
 #view_objective.profile-provider-editable:hover, #view_objective.profile-provider-editable-highlighted-box
 {
   position: relative;
@@ -256,24 +248,10 @@ dl#fact-list div dd
   top: -7px;
   left: -34px;
 }
-
-#view_location.profile-provider-editable:hover, #view_location.profile-provider-editable-highlighted-box
-{
-  position: relative;
-  left: 10px;
-  padding: 0px 5px 8px 0px;
-  height: 50px;
-  font-size: 14px;
-}
 #edit-objective.profile-provider-editable-button
 {
   top: 5px;
   left: 800px;
-}
-#edit-location.profile-provider-editable-button
-{
-  top: -28px;
-  left: -390px;
 }
 .profile-provider-editable, .profile-provider-uneditable
 {
@@ -351,11 +329,6 @@ dl#fact-list div dd
   top: 28px;
 }
 
-#cancel-location
-{
-  margin-top: 3px;
-}
-
 #primary_role_edit_box
 {
   position: relative;
@@ -363,14 +336,6 @@ dl#fact-list div dd
   width: 200px;
   left: -3px;
   top: -40px;
-}
-
-#location_edit_box
-{
-  position: relative;
-  display: none;
-  top: 5px;
-  left: 0px;
 }
 
 #availability_edit_box, #hourly_rate_edit_box, #english_proficiency_edit_box
@@ -432,25 +397,18 @@ dl#fact-list div dd
   top: -8px;
 }
 
-#flag
+.flag
 {
   width: 32px;
   height: 20px;
-}
-
-#location_text .right
-{
-  height: 25px;
-  line-height:20px;
-  margin-top:7px
 }
 
 #view_title.profile-provider-editable, #view_title.profile-provider-uneditable
 {
   position: relative;
   height: 32px;
-  top: -35px;
   padding: 2px 5px 2px 0px;
+  margin-bottom: 10px;
 }
 
 #view_title.profile-provider-editable span
@@ -465,7 +423,8 @@ dl#fact-list div dd
   position: relative;
   padding: 0;
   font-size: 14px;
-  top: -31px;
+  top: 4px;
+  margin-bottom: 10px;
 }
 
 #view_title.profile-provider-editable-highlighted-box
