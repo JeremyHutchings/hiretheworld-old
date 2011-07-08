@@ -70,11 +70,36 @@
     $static_ext = '';
     $static_ext_element = each($static_ext_elements);
 
+    // If a file already has an extension, see if it is one of the
+    // supported extensions.
     $static_file = realpath($mkt_path_static . $request_uri);
-    while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
+    if ( $static_file && ( ! is_dir($static_file) ) )
     {
-      $static_ext = $static_ext_element['key'];
-      $static_file = realpath($mkt_path_static . $request_uri . '.' . $static_ext);
+      // either the file has no extension, or an extension was already
+      // provided
+      $path_parts = pathinfo($static_file);
+
+      // override extension if it is a known type
+      if (isset($path_parts['extension']))
+      {
+        $ext = $path_parts['extension'];
+        if (isset($static_ext_elements[$ext]))
+        {
+          $static_ext = $ext;
+        }
+
+      }
+
+    }
+    else
+    {
+      // search one of the supported extensions
+      while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
+      {
+        $static_ext = $static_ext_element['key'];
+        $static_file = realpath($mkt_path_static . $request_uri . '.' . $static_ext);
+      }
+
     }
 
     // security check to see if we're below the marketing root path
@@ -84,7 +109,7 @@
         (strncmp($mkt_path, $static_file, strlen($mkt_path)) == 0)
        )
     {
-      $static_cfg = $static_ext_element['value'];
+      $static_cfg = $static_ext_elements[$static_ext];
 
       if ($static_cfg->mime)
       {
