@@ -232,11 +232,11 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function jobs($status = 'all')
+  public function jobs($status = 'all', $includePrivate = false)
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->get($this->id, $status);
+    return $CI->job->get($this->id, $status, false, false, $includePrivate);
   }
 
   /**
@@ -260,10 +260,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function recentJobs($status = 'all')
+  public function recentJobs($status = 'all', $includePrivate = false)
   {
     $this->db->limit(5);
-    return $this->jobs($status);
+    return $this->jobs($status, $includePrivate);
   }
 
   /**

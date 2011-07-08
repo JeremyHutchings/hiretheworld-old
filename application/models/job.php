@@ -442,6 +442,10 @@ class Job extends BaseModel
     {
       return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
     }
+    elseif ( $this->isAwaitingConfirmation() )
+    {
+      return 'Ready to publish? <a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '"> click here </a>';
+    }
     else
     {
       return '';
@@ -606,7 +610,19 @@ class Job extends BaseModel
    */
   public function isAwaitingEmail()
   {
-    return ( $this->status == self::$_STATUS['awaitingEmail'] );
+    return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 0 );
+  }
+  
+  /**
+   * Returns 'true' if a job was stopped from publishing because the user's email was not confirmed but now really is confirmed
+   *
+   * @return boolean
+   */
+   
+  public function isAwaitingConfirmation()
+  {
+    
+    return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 1 );
   }
 
   /**
