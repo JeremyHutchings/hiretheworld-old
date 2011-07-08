@@ -300,14 +300,14 @@
 									Number of entries:
 								</div>
 								<div class="span-1">
-									<?= ($contest->numberOfEntries() == 0) ? '0' : '<a href="'.contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id .'">'.$contest->numberOfEntries().'</a>'?>
+									<?= ($contest->numberOfEntries() == 0) ? '0' : '<a href="'.site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ).'">'.$contest->numberOfEntries().'</a>'?>
 								</div>
 								<? if( $contest->status('Open') and $contest->numberOfEntries() > 0 ): ?>
-									<a class="span-3 button yellow" href="<?= contestPath( $contest ) . 'entries/rate/'.$contest->id ?>">rate your entries!</a>
+									<a class="span-3 button yellow" href="<?= site_url( contest_uri( $contest ) . 'entries/rate/'.$contest->id ) ?>">rate your entries!</a>
 								<? endif; ?>
 							<? elseif ( $contest->status('Wrap Up') and $dt_user->wins($contest) ): ?>
 								<div class="span-3 prepend-11 align-right last">
-									<a class="span-3 button yellow" href="<?= contestPath( $contest ) . 'projects/wrap-up/'.$contest->id ?>"><?= ($contest->getContestType()->type === category::$_TYPES['dt_project']) ? "upload files" : "click here" ?></a>
+									<a class="span-3 button yellow" href="<?= site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id ) ?>"><?= ($contest->getContestType()->type === category::$_TYPES['dt_project']) ? "upload files" : "click here" ?></a>
 								</div>
 							<? endif ?>
 						</div>
