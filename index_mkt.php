@@ -106,6 +106,41 @@
 
   }
 
+  /*
+   * handle root document
+   *
+   * Return the name of the root file ($mkt_root) or the empty string if
+   * we are currently logged in.  If we return the empty string, the
+   * request should be handled by the application.
+   */
+  function index_mkt_handle_root($mkt_root)
+  {
+    // pre_ci.php is a cut-down library that allows us to interface with
+    // the code igniter objects that we need to bootstrap with.  It is
+    // included here to keep it out of the global scope.
+    global $application_folder;
+    require 'pre_ci.php';
+
+    $config = (object)pre_ci_load_config();
+    $dbconfig = (object)pre_ci_load_dbconfig();
+
+    $cookie = pre_ci_load_cookie($config);
+    if (count($cookie) && isset($cookie['session_id']))
+    {
+      $session_id = $cookie['session_id'];
+      $user_data = pre_ci_load_session_userdata($config, $dbconfig, $session_id);
+
+      if (isset($user_data['auth_user_id']))
+      {
+        // auth_user_id is available, which means that we're logged in
+        return $mkt_root;
+      }
+
+    }
+
+    return '';
+  }
+
   ////////////////////////////////////////////////////////
   // main entry point                                   //
   ////////////////////////////////////////////////////////
@@ -132,8 +167,11 @@
   if ($request_dir == '')
   {
     // handle special case for root
+    // - 'home' is a special name
+    $request_dir = index_mkt_handle_root('home');
   }
-  elseif ( ! isset($appdirs[$request_dir]) )
+
+  if ( ! isset($appdirs[$request_dir]) )
   {
     // divert to marketing if it is not an application directory
     $root_path = dirname(realpath(__FILE__));
