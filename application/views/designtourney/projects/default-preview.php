@@ -161,7 +161,7 @@
                   <strong><?= _htmltransform($style->name) ?></strong>
                 </div>
                 <div class="span-15 last">
-                  <? eval("?>"._htmltransform($style->description)."<?"); ?>
+                  <? eval("?>".$style->description."<?"); ?>
                 </div>
               <? endforeach ?>
             </div>
