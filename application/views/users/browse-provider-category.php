@@ -10,7 +10,7 @@
 </div>
 <div class="portalBlock span-24">
   <div class="portalHeader span-24 last">
-    <div class="span-23 prepend-1 last">Search by Categories</div>
+    <h3>Search by Categories</h3>
   </div>
   <div class="portalContent span-24">
     <? foreach($categories as $category): $category = $categoryObject->load($category) ?>

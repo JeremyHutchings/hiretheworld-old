@@ -301,7 +301,7 @@ class Jobs extends CI_Controller {
               }
               else
               {
-                $this->session->set_usermsg(2,'Congratulations, you have successfully edited your job!');
+                $this->session->set_usermsg(2,'Your job posting has been saved.');
               }
             }
           }
@@ -483,11 +483,12 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function invite($candidate_id, $job_id, $msg = NULL)
+  public function invite($candidate_id, $job_id)
   {
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
+      $msg = $this->input->get('msg');
       $this->load->model('candidate','candidate',true);
       $this->candidate->job_id = $job_id;
       $this->candidate->provider_id = $candidate_id;
