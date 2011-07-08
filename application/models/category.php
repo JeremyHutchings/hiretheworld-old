@@ -24,7 +24,17 @@ class Category extends BaseModel
 	/** @var string table name */
 	var $_table;
 	/** @var array */
-	static $_TYPES = array('category'=>1,'skill'=>2,'dt_project'=>3,'expense'=>4,'video_spec'=>5,'video_genre'=>6, 'rating'=>7, 'idea_contest'=>8, 'video_contest'=>9);
+	static $_TYPES = array(
+    'category'      =>1,
+    'skill'         =>2,
+    'dt_project'    =>3,
+    'expense'       =>4,
+    'video_spec'    =>5,
+    'video_genre'   =>6,
+    'rating'        =>7,
+    'idea_contest'  =>8,
+    'video_contest' =>9
+  );
 
 	/**
 	 * calls parent constructor to construct a table named categories
@@ -94,31 +104,9 @@ class Category extends BaseModel
 	 */
 	public function numberOfJobs()
 	{
-		$index = '_number_of_jobs_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-			if( $this->has('subcategory') )
-			{
-				$this->$index =
-					$this->db->select('count(distinct fr_jobs.id) as num')
-					->join('subcategories','fr_jobs.subcategory_id = subcategories.id')
-					->join('categories','categories.id = subcategories.category_id')
-					->where('fr_jobs.private = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND categories.id = '.$this->id)
-					->get('fr_jobs')->row()->num;
-			}
-			else
-			{
-				$this->$index =
-					$this->db->select('count(distinct fr_jobs.id) as num')
-					->join('fr_jobs_skills','fr_jobs_skills.job_id = fr_jobs.id')
-					->join('skills','skills.id = fr_jobs_skills.skill_id')
-					->where('fr_jobs.private = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND skills.category_id = '.$this->id)
-					->get('fr_jobs')->row()->num;
-			}
-
-			$this->_custom_vars[$index] = true;
-		}
-		return $this->$index;
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);      
+    return $CI->job->count( null, 'open', $this->id );
 	}
 
 	/**
@@ -128,21 +116,9 @@ class Category extends BaseModel
 	 */
 	public function jobs()
 	{
-		$index = '_jobs_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-			if( $this->has('subcategory') )
-			{
-				$this->$index = $this->db->select('fr_jobs.*')->join('subcategories','fr_jobs.subcategory_id = subcategories.id')->join('categories','categories.id = subcategories.category_id')->where('fr_jobs.private = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND categories.id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
-			}
-			else
-			{
-				$this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills','fr_jobs_skills.job_id = fr_jobs.id')->join('skills','skills.id = fr_jobs_skills.skill_id')->where('fr_jobs.private = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND skills.category_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
-			}
-
-			$this->_custom_vars[$index] = true;
-		}
-		return $this->$index;
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);      
+    return $CI->job->get( null, 'open', $this->id );
 	}
 
 	/**
@@ -220,23 +196,6 @@ class Category extends BaseModel
 		}
 		return $this->$index;
 	}
-
-	/**
-	 * returns if there is a subcategory of a specified type
-	 *
-	 * @param string $type
-	 * @return boolean true if there is at least one subcategory with the id
-	 */
-	public function has($type)
-	{
-		if( $type == 'subcategory' )
-		{
-			return $this->db->where('subcategories.category_id = '.$this->id)->get('subcategories')->num_rows() > 0;
-		}
-
-		// NEEDS RETURN
-	}
-
 
 	/**
 	 * returns project types based on the category
