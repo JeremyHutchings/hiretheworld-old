@@ -262,7 +262,6 @@ class HTW_Session extends CI_Session
    */
   function sess_update()
   {
-    $this->sess_time_to_update=5;
     // We only update the session every five minutes by default
     if (($this->userdata['last_activity'] + $this->sess_time_to_update) >= $this->now)
     {
