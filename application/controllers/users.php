@@ -1075,6 +1075,8 @@ class Users extends CI_Controller {
 
   function profile($username = '', $page = 'overview', $profile_type = NULL)
   {
+    $this->output->enable_profiler(TRUE);
+
     if ( ($username == $this->auth_user->user_name) and ($page == 'overview') ) 
     {
       redirect( 'profile' ); // if going to the (shared) overview page, it will go to profile overview page of the current view type
