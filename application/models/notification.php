@@ -789,7 +789,7 @@ class Notification extends BaseModel
         return contestPath($ci->project).'project/'.$contest->name.'/entries/'.$contest->id;
         break;
       case '52':
-        return site_url('freelance/jobs/create/');
+        return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
         break;
       case '54':
         return site_url('freelance/jobs/browse-by-category/');
@@ -1389,12 +1389,12 @@ class Notification extends BaseModel
     $data['subject'] = 'Job posting deleted';
     if( $toOwner )
     {
-      $data['body'] = 'Your job posting "'.$job->title.'" has been deleted by the admin due to rule violation.';
+      $data['body'] = 'Your job posting '.$job->title.' violated our guidelines and has been closed.';
       $this->event('52', 'hiretheworld', $data);
     }
     else
     {
-      $data['body'] = $job->title.' job you have applied to has been deleted by the admin due to rule violation.';
+      $data['body'] = 'Sorry, a job you applied for: '.$job->title.' has been closed due to violations.';
       $this->event('54', 'hiretheworld', $data);
     }
   }
