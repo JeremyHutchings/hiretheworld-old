@@ -444,7 +444,7 @@ class Job extends BaseModel
     }
     elseif ( $this->isAwaitingConfirmation() )
     {
-      return 'Ready to publish? <a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '"> click here </a>';
+      return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
     }
     else
     {
