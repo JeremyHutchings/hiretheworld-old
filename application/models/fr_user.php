@@ -291,7 +291,7 @@ class FR_User extends HTW_User
 	}
 
 	/**
-	 * makes the user interested in design contests
+	 * makes the user interested in freelance jobs
 	 */
 	public function addInterest()
 	{			
