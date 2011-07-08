@@ -179,6 +179,20 @@ class Projects extends CI_Controller
       {
         $this->session->set_usermsg(2,'Your contest brief has been successfully saved. Once you\'re ready, go ahead and continue to the next step.');
         $this->history->push( 'idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+        $this->load->model('notification','notification',true);
+          $this->notification->savedContestDraft($this->project);          
+          $ci = &get_instance();
+          $ci->load->helper('email');
+          $admins = $this->db->query("SELECT * FROM users WHERE user_type_id =".htw_user::$_USER_TYPES['Administrator'])->result();
+          foreach( $admins as $admin ) {
+            $data['user'] = $admin;
+            $data['project'] = $this->project;
+            $data['source_id'] = $this->project->id;
+            $data['subject'] = 'Saved contest draft';
+            $data['view'] = 'emails/contest-draft-lead';
+            $data['body'] = $this->project->name.' has been saved as a draft.';
+            sendEmail($data);
+          }
       }
       else
       {
