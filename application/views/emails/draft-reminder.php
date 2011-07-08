@@ -5,7 +5,7 @@
   <p>Hello <?= $user->user_name ?>,</p>
 <? endif ?>
 <p>
-  Your contest: <a href="<?= contestPath($project).'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ?>" title="View Brief"><?= $project->name ?></a> is almost ready to get started. It is currently saved in draft!
+  Your contest: <a href="<?= site_url( contest_uri($project).'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="View Brief"><?= $project->name ?></a> is almost ready to get started. It is currently saved in draft!
 </p>
 <p>
   If you have any questions, you can <a href="mailto:support@hiretheworld.com">email us</a> or you can take a look at our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries">best practices</a>

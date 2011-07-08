@@ -22,26 +22,26 @@
               <td class="span-9">
                 <? if( $project->status('Open') ): ?>
                   <? if( $project->published() ): ?>
-                    <a href="<?= contestPath( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ?>"><?= $project->name ?></a>
+                    <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->name ?></a>
                   <? elseif( $user->owns($project) ): ?>
-                    <a href="<?= contestPath( $project ) . 'projects/preview/'.$project->id ?>"><?= $project->name ?></a>
+                    <a href="<?= site_url( contest_uri( $project ) . 'projects/preview/'.$project->id ) ?>"><?= $project->name ?></a>
                   <? endif ?>
                 <? elseif( $project->status('Draft') and $user->owns($project) ): ?>
-                  <a href="<?= contestPath( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ?>" title="View Brief"><?= $project->name ?></a>
+                  <a href="<?= site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="View Brief"><?= $project->name ?></a>
                 <? elseif( $project->status('Wrap Up') and $project->winnersSelected() or $project->status('Complete') ): ?>
                   <? if( $user->owns($project) or $user->wins($project) ): ?>
-                    <a href="<?= contestPath( $project ) . 'projects/wrap-up/'.$project->id ?>"><?= $project->name ?></a>
+                    <a href="<?= site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id ) ?>"><?= $project->name ?></a>
                   <? else : ?>
-                    <a href="<?= contestPath( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ?>"><?= $project->name ?></a>
+                    <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->name ?></a>
                   <? endif ?>
                 <? elseif( $project->status('Wrap Up') ): ?>
                   <? if( $user->owns($project) ): ?>
-                    <a href="<?= contestPath( $project ) . 'entries/rate/'.$project->id ?>"><?= $project->name ?></a> 
+                    <a href="<?= site_url( contest_uri( $project ) . 'entries/rate/'.$project->id ) ?>"><?= $project->name ?></a> 
                   <? else : ?>
-                    <a href="<?= contestPath( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ?>"><?= $project->name ?></a>
+                    <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->name ?></a>
                   <? endif ?>
                 <? else: ?>
-                  <a href="<?= contestPath( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ?>"><?= $project->name ?></a>
+                  <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->name ?></a>
                 <? endif ?> 
               </td>
               <?

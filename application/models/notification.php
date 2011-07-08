@@ -704,7 +704,7 @@ class Notification extends BaseModel
         $CI =& get_instance();
         $CI->load->model('project','project',true);
         $CI->project->read($this->source_id);
-        return contestPath( $CI->project ) . 'entries/rate/' . $this->source_id;
+        return site_url( contest_uri($CI->project ) . 'entries/rate/' . $this->source_id );
       break;
       //source id here is a projectwinner id
       case '23':
@@ -713,7 +713,7 @@ class Notification extends BaseModel
         $CI->load->model('projectWinner','projectWinner',true);
         $CI->projectWinner->read($this->source_id);
         $project = $CI->projectWinner->project();
-        return contestPath( $project ) . 'projects/wrap-up/' . $project->id; 
+        return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id ); 
       break;
       // source_id here is a project ID
       case '25':
@@ -721,7 +721,7 @@ class Notification extends BaseModel
         $CI = &get_instance();
         $CI->load->model('project','project',true);
         $CI->project->read($this->source_id);
-        return contestPath( $CI->project ) . 'projects/wrap-up/' . $this->source_id;
+        return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
       break;
       // source_id here is an entry id
       case '27':
@@ -730,7 +730,7 @@ class Notification extends BaseModel
         $CI->entry->read($this->source_id);
         $CI->load->model('project','project',true);
         $CI->project = $CI->entry->project();
-        return contestPath( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner();
+        return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner());
       break;
       case '26':
       case '35':
@@ -740,7 +740,7 @@ class Notification extends BaseModel
         $CI->entry->read($this->source_id);
         $CI->load->model('project','project',true);
         $CI->project = $CI->entry->project();
-        return contestPath( $CI->project ) . 'entries/view/' . $this->source_id;
+        return site_url( contest_uri( $CI->project ) . 'entries/view/' . $this->source_id );
       break;
       case '39': // Assignment Ended for employer
         return site_url('freelance/assignments/view/'.$this->source_id);
@@ -758,7 +758,7 @@ class Notification extends BaseModel
         $CI = &get_instance();
         $CI->load->model('project','project',true);
         $CI->project->read($this->source_id);
-        return contestPath( $CI->project ) .  'project/' . url_title($CI->project->name) . '/entries/' . $this->source_id;
+        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/entries/' . $this->source_id );
       break;
       case '42':
         return site_url('viral-contests/contests/approve-pitches/'.$this->source_id);
@@ -779,14 +779,14 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project','project',true);
         $ci->project->read($contest->id);
-        return contestPath($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id;
+        return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;
       case '53':
         $contest = $this->db->select('id,name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
         $ci = &get_instance();
         $ci->load->model('project','project',true);
         $ci->project->read($contest->id);
-        return contestPath($ci->project).'project/'.$contest->name.'/entries/'.$contest->id;
+        return site_url( contest_uri($ci->project).'project/'.$contest->name.'/entries/'.$contest->id );
         break;
       case '52':
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
