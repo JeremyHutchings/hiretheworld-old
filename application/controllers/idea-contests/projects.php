@@ -712,15 +712,16 @@ class Projects extends CI_Controller
         }
         $this->payment->save();
 
-        if( $this->project->is('tp') and ENVIRONMENT == 'production' )
+        if( $this->project->is('tp') and ENVIORNMENT == 'production' )
         {
-          $this->load->library('twitter');
-          $tokens = $this->config->item('twitter_tokens');
-          $auth = $this->twitter->oauth($tokens['consumer_key'], $tokens['consumer_key_secret'], $tokens['access_token'], $tokens['access_token_secret']);
+          $this->load->library('tweet');
+          $this->config->item('tweet_access_token');
+          $this->tweet->set_tokens( array('oauth_token'=>$this->config->item('tweet_access_token'),'oauth_secret'=>$this->config->item('tweet_token_secret')) );
           $this->load->library('bitly');
           $message = money($this->project->combinedPrizeAmounts(),true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id));
-          $this->twitter->call('statuses/update', array('status' => $message));
-        }
+          $this->tweet->call('statuses/update', array('status' => $message));
+          $this->tweet->logout();
+        } 
 
         if( ENVIRONMENT == 'production' )
         {

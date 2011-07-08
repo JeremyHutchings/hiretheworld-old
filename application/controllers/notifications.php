@@ -81,8 +81,33 @@ class Notifications extends CI_Controller {
   {
     $this->checkLogged('Please log in to change your notifications settings.');
 
+    $this->load->library( array('facebook','tweet') );
     $this->auth_user->notifications = $this->auth_user->notifications;
-
+    
+    if( $this->input->get('twitter_logout') )
+    {
+      $this->tweet->logout();
+      $this->auth_user->removeToken('twitter_oauth');
+      $this->auth_user->removeToken('twitter_secret');
+      $this->session->set_usermsg(2,'You have successfully disconnected your Twitter account from your HiretheWorld account.');
+    }
+    if( $this->input->get('facebook_logout') )
+    {
+      $this->facebook->logout();
+      $this->auth_user->removeToken('facebook');  
+      $this->session->set_usermsg(2,'You have successfully disconnected your Facebook account from your HiretheWorld account.');
+    }
+    if( $this->tweet->logged_in() )
+    {
+      $this->auth_user->saveToken( $this->tweet->oauth_token(),'twitter_oauth' );
+      $this->auth_user->saveToken( $this->tweet->oauth_secret(),'twitter_secret' );
+      $this->session->set_usermsg(2,'You have successfully connected your HiretheWorld account with your Twitter account.');
+    }
+    if( $this->facebook->logged_in() )
+    {
+      $this->auth_user->saveToken( $this->facebook->access_token(),'facebook' );
+      $this->session->set_usermsg(2,'You have successfully connected your HiretheWorld account with your Facebook account.');
+    }
     $data['user'] = $this->auth_user;
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $code => $name)
@@ -112,31 +137,33 @@ class Notifications extends CI_Controller {
       $this->htw_user->read( $this->auth_user->id );
       $this->htw_user->notifications = '';
 			
+			//keep in mind for now we only have one newsletter
+			if( $this->input->post('emp_newsletter') and $this->htw_user->newsletters == 0 ) 
+			{
+				//set up newsletters and subscribe the user to our $listID list (from mailchimp account) this one is our HTW Newsletter
+				$this->load->library('MCAPI');
+				$listID = htw_user::$_MAILING_LIST_ID['htw'];
+				$emailAddr = $this->input->post('email_addr');
+				$mergevars = array ('SOURCELOC'=>'HTW');
+				$this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
+				$this->htw_user->newsletters = 1;
+			}
+			elseif ( $this->htw_user->newsletters == 1 ) //unsubscribe
+			{			
+				$this->load->library('MCAPI');
+				$listID = htw_user::$_MAILING_LIST_ID['htw'];
+				$emailAddr = $this->input->post('email_addr');
+				$mergevars = array ('SOURCELOC'=>'HTW');
+				$this->mcapi->listUnsubscribe($listID, $emailAddr);
+				$this->htw_user->newsletters = 0;
+			}
+			
+			$this->htw_user->saveNewsletters();
+
       if( $this->input->post('notifications') )
         foreach ($this->input->post('notifications') as $notification)
           $this->htw_user->notifications .= $notification.'|';
-            
-      if( in_array ( '55' , $this->input->post('notifications') ) )
-      {
-        if ( !$this->htw_user->prefers('55') ) 
-        {
-          $this->load->library('MCAPI');
-          $listID = htw_user::$_MAILING_LIST_ID['htw'];
-          $emailAddr = $this->input->post('email_addr');
-          $this->mcapi->listSubscribe( $listID, $emailAddr, $mergevars, 'html', false );
-        }
-      }
-      else 
-      {
-        if ( $this->htw_user->prefers('55') ) 
-        {
-          $this->load->library('MCAPI');
-          $listID = htw_user::$_MAILING_LIST_ID['htw'];
-          $emailAddr = $this->input->post('email_addr');
-          $this->mcapi->listUnsubscribe( $listID, $emailAddr );
-        }
-      } 
-      
+
       $this->htw_user->saveNotifications();
       $this->session->set_usermsg(2,'Your notifications settings have been saved.');
       redirect('notifications/settings');

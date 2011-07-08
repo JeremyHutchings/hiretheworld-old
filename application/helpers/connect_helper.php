@@ -38,3 +38,9 @@
 		
 		return $return;
 	}
+
+  function twitter_picture()
+  {
+    $ci = & get_instance();
+    return $ci->tweet->user()->profile_image_url_https;
+  }

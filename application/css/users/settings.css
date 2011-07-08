@@ -1,8 +1,3 @@
-
-
-
-
-
 #content .settings-profile-block
 {
   height: auto;
@@ -163,11 +158,4 @@ margin-bottom:1em;
   margin-top:40px;
   margin-left:190px;
   margin-bottom:80px;
-}
-
-
-#content .settings-profile-block .pwd-input-label .content-button
-{
-  margin-right:100px;
-
 }
