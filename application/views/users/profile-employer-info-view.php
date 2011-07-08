@@ -45,7 +45,7 @@
       <? if(!isNull($user->address()->country()->name)): ?>
       <strong>Location:</strong>&nbsp;
       <?= $user->address()->country()->_html->name ?>
-      <img src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
+      <img class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
       <? endif ?>
     </div>
   </div>

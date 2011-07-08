@@ -19,9 +19,6 @@ class HTW_Session extends CI_Session
    * - Keep the old session id around in case we have to handle race
    *   conditions.
    * - Changes are marked with the string "old_session_id_changes".
-   * - The Field addition of 'old_session_id' is NOT explicitly marked,
-   *   but it should be enough to search for the string 'old_session_id'
-   *   go see what has been changed.
    *
    * session table changes:
    * ALTER TABLE `sessions` ADD COLUMN `old_session_id` VARCHAR(40)  DEFAULT NULL COMMENT 'old session id' AFTER `user_data`,
@@ -172,6 +169,17 @@ class HTW_Session extends CI_Session
           }
         }
       }
+
+      /*
+       * begin old_session_id_changes
+       *
+       * Pull the old_session_id from the database so that we can
+       * compare the current (cookie) session id against it later.
+       */
+      $session['old_session_id'] = $row->old_session_id;
+      /*
+       * end old_session_id_changes
+       */
     }
 
     // Session is valid!
@@ -205,11 +213,22 @@ class HTW_Session extends CI_Session
     // Before continuing, we need to determine if there is any custom data to deal with.
     // Let's determine this by removing the default indexes to see if there's anything left in the array
     // and set the session data while we're at it
-    foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+    foreach (array('session_id','ip_address','user_agent','last_activity') as $val)
     {
       unset($custom_userdata[$val]);
       $cookie_userdata[$val] = $this->userdata[$val];
     }
+
+    /*
+     * begin old_session_id_changes
+     *
+     * old_session_id has its own field, but it doesn't need to go into
+     * a cookie because we'll always retrieve it from the database.
+     */
+    unset($custom_userdata['old_session_id']);
+    /*
+     * end old_session_id_changes
+     */
 
     // Did we find any custom data?  If not, we turn the empty array into a string
     // since there's no reason to serialize and store an empty array in the DB
@@ -236,44 +255,6 @@ class HTW_Session extends CI_Session
   // --------------------------------------------------------------------
 
   /**
-   * Create a new session
-   *
-   * @access  public
-   * @return  void
-   */
-  function sess_create()
-  {
-    $sessid = '';
-    while (strlen($sessid) < 32)
-    {
-      $sessid .= mt_rand(0, mt_getrandmax());
-    }
-
-    // To make the session ID even more secure we'll combine it with the user's IP
-    $sessid .= $this->CI->input->ip_address();
-
-    $this->userdata = array(
-              'session_id' => md5(uniqid($sessid, TRUE)),
-              'ip_address' => $this->CI->input->ip_address(),
-              'user_agent' => substr($this->CI->input->user_agent(), 0, 120),
-              'last_activity' => $this->now,
-              'old_session_id' => null
-              );
-
-
-    // Save the data to the DB if needed
-    if ($this->sess_use_database === TRUE)
-    {
-      $this->CI->db->query($this->CI->db->insert_string($this->sess_table_name, $this->userdata));
-    }
-
-    // Write the cookie
-    $this->_set_cookie();
-  }
-
-  // --------------------------------------------------------------------
-
-  /**
    * Update an existing session
    *
    * @access  public
@@ -293,12 +274,17 @@ class HTW_Session extends CI_Session
      * Don't need to regenerate the session if we came in by indexing to
      * the old_session_id), but send out the cookie anyway to make sure
      * that the client has a copy of the new cookie.
+     *
+     * Do an isset check first in case we're not using the database to
+     * store extra data.  The old_session_id field only exists in the
+     * database.
      */
-    if ($this->cookie_session_id === $this->userdata['old_session_id'])
+    if ((isset($this->userdata['old_session_id'])) &&
+        ($this->cookie_session_id === $this->userdata['old_session_id']))
     {
       // set cookie explicitly to only have our session data
       $cookie_data = array();
-      foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+      foreach (array('session_id','ip_address','user_agent','last_activity') as $val)
       {
         $cookie_data[$val] = $this->userdata[$val];
       }
@@ -338,7 +324,7 @@ class HTW_Session extends CI_Session
     {
       // set cookie explicitly to only have our session data
       $cookie_data = array();
-      foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+      foreach (array('session_id','ip_address','user_agent','last_activity') as $val)
       {
         $cookie_data[$val] = $this->userdata[$val];
       }
@@ -377,7 +363,7 @@ class HTW_Session extends CI_Session
         }
 
         $row = $query->row();
-        foreach (array('session_id','ip_address','user_agent','last_activity','old_session_id') as $val)
+        foreach (array('session_id','ip_address','user_agent','last_activity') as $val)
         {
           $this->userdata[$val] = $row->$val;
           $cookie_data[$val] = $this->userdata[$val];
@@ -387,7 +373,7 @@ class HTW_Session extends CI_Session
         // won't try to regenerate the cookie again on this request --
         // just in case sess_update is ever called again (which it
         // shouldn't be).
-        $this->cookie_session_id === $this->userdata['old_session_id'];
+        $this->cookie_session_id = $this->userdata['old_session_id'];
       }
       /*
        * end old_session_id_changes
@@ -623,7 +609,7 @@ class HTW_Session extends CI_Session
    */
   function set_validationmsg($msg = null, $cor_name = null, $cor_val = null, $cor_desc = null)
   {
-		return $this->set_usermsg(5, $msg);
+    return $this->set_usermsg(5, $msg);
     // todo: should call set_usermsg
     // - implementation to be determined by interaction with includes/main.php
   }

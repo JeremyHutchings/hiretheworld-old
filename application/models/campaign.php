@@ -10,59 +10,59 @@
  */
 class Campaign extends BaseModel
 {
-  // db attributes;
-  /** @var integer campaign id */
-  var $id;
-  /** @var string */
-  var $name;
+	// db attributes;
+	/** @var integer campaign id */
+	var $id;
+	/** @var string */
+	var $name;
 
-  // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_table;
+	// Any NON-DB Attribute MUST start with _
+	/** @var string table name */
+	var $_table;
 
-  /**
-   * calls parent constructor to construct a table named campaigns
-   */
-  function __construct()
-  {
-    parent::__construct();
-    $this->_table = 'campaigns';
-  }
+	/**
+	 * calls parent constructor to construct a table named campaigns
+	 */
+	function __construct()
+	{
+		parent::__construct();
+		$this->_table = 'campaigns';
+	}
 
-  /**
-   * gets the row of the specified code from the campaigns table
-   *
-   * @param string $code
-   */
-  function readByCode($code)
-  {
-    $this->load( $this->db->where( array('code'=>$code) )->get('campaigns')->row() );
-  }
+	/**
+	 * gets the row of the specified code from the campaigns table
+	 *
+	 * @param string $code
+	 */
+	function readByCode($code)
+	{
+		$this->load( $this->db->where( array('code'=>$code) )->get('campaigns')->row() );
+	}
 
-  /**
-   * adds a user's data into the users_campaigns table
-   *
-   * @param object $user
-   */
-  function addUser($user)
-  {
-    $this->db->insert('users_campaigns',array('user_id'=>$user->id,'campaign_id'=>$this->id));
-  }
+	/**
+	 * adds a user's data into the users_campaigns table
+	 *
+	 * @param object $user
+	 */
+	function addUser($user)
+	{
+		$this->db->insert('users_campaigns',array('user_id'=>$user->id,'campaign_id'=>$this->id));
+	}
 
 	public function validateChild()
 	{
 		$valid = true;
-    if( !$this->_ov->valid_id_not_required( $this->id ) )
+		if( !$this->_ov->valid_id_not_required( $this->id ) )
 		{
 			$this->session->set_validationmsg('Invalid ID');
 			$valid = false;
 		}
-    if( !$this->_ov->required( $this->name ) )
+		if( !$this->_ov->required( $this->name ) )
 		{
 			$this->session->set_validationmsg('Name is required');
 			$valid = false;
 		}
-    elseif( !$this->_ov->max_length( $this->name, 250 ) )
+		elseif( !$this->_ov->max_length( $this->name, 250 ) )
 		{
 			$this->session->set_validationmsg('Name cannot exceed max length of 250');
 			$valid = false;
@@ -72,7 +72,7 @@ class Campaign extends BaseModel
 			$this->session->set_validationmsg('Code is required');
 			$valid = false;
 		}
-    elseif( !$this->_ov->max_length( $this->code, 10 ) )
+		elseif( !$this->_ov->max_length( $this->code, 10 ) )
 		{
 			$this->session->set_validationmsg('Code cannot exceed max length of 10');
 			$valid = false;
