@@ -66,9 +66,13 @@ class Validate extends CI_Controller {
 
   function username()
 	{
+    //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);    
     $user_name = $this->input->get('user_name');
-		$permitted_chars = 'a-z 0-9~.:_-';
-    if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+$|i", $user_name) )
+		$permitted_chars = 'a-z0-9';
+    $extra_chars = ' ~.:_-';
+    if ( !preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*$|i", $user_name) )
+      $data['data'] = 'Username must contain at least one letter or number';
+    elseif ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) )
     {
       if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
         $data['data'] = true;
