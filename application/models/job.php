@@ -1096,7 +1096,7 @@ class Job extends BaseModel
 			$this->session->set_validationmsg('File cannot exceed max length of 50');
 			$valid = false;
 		}
-		if( !$this->_ov->is_nautral_no_zero( $this->owner_id ) )
+		if( !$this->_ov->is_natural_no_zero( $this->owner_id ) )
 		{
 			$this->session->set_validationmsg('Invalid Owner');
 			$valid = false;
