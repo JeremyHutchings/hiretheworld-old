@@ -291,7 +291,11 @@ class HTW_User extends BaseModel
     {
       if ($showUsername)
       {
-        return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
+        $ret = '';
+        if ( $this->first_name ) $ret .= ucfirst( $this->first_name ).' ';
+        if ( $this->last_name ) $ret  .= ucfirst( $this->last_name ).' ('.$this->user_name.')';
+        else $ret .= $this->user_name;
+        return $ret;
       }
       else
       {
