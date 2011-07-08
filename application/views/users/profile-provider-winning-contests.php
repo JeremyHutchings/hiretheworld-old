@@ -10,7 +10,7 @@
         <div class="tooltip tooltip-image">
           <img src="<?= $link ?>" alt="winning entry for <?= $entry->project()->_html->name ?>" />
           <br />
-          Winning entry for design contest <a href="<?= HTW.'designtourney/project/'.url_title($entry->project()->_html->name).'/entries/'.$entry->project()->id.'/' ?>" title="view all entries"><?= $entry->project()->_html->name ?></a>
+          Winning entry for design contest <a href="<?= HTW.'designtourney/project/'.url_title($entry->project()->name).'/entries/'.$entry->project()->id.'/' ?>" title="view all entries"><?= $entry->project()->_html->name ?></a>
         </div>
       </div> 
     <? endforeach ?>
