@@ -1,93 +1,93 @@
 <?
 class Budget_types extends BaseModel
 {
-	// db attributes;
-	var $id;
-	var $name;
-	var $fee;
-	var $min_length;
-	var $max_length;
-	var $prize_multiplier;
+  // db attributes;
+  var $id;
+  var $name;
+  var $fee;
+  var $min_length;
+  var $max_length;
+  var $prize_multiplier;
 
-	// Any NON-DB Attribute MUST start with _
-	var $_table;
+  // Any NON-DB Attribute MUST start with _
+  var $_table;
 
-	function __construct()
-	{
-		parent::__construct();
-		$this->_table = 'contest_budget_types';
-	}
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'contest_budget_types';
+  }
 
-	/**
-	 * returns an array of all budget types
-	 *
-	 * @param integer $type
-	 * @return array: array
-	 */
-	public function all()
-	{
-		return $this->db->get($this->_table)->result_array();
-	}
+  /**
+   * returns an array of all budget types
+   *
+   * @param integer $type
+   * @return array: array
+   */
+  public function all()
+  {
+    return $this->db->get($this->_table)->result_array();
+  }
 
-	/**
-	 * returns an individual budget type
-	 *
-	 * @param integer $type
-	 * @return array: array
-	 */
-	public function get($budget_type_id)
-	{
-		return $this->db->get_where($this->_table, array('id' => $budget_type_id))->row_array();
-	}
+  /**
+   * returns an individual budget type
+   *
+   * @param integer $type
+   * @return array: array
+   */
+  public function get($budget_type_id)
+  {
+    return $this->db->get_where($this->_table, array('id' => $budget_type_id))->row_array();
+  }
 
-	public function validateChild()
-	{
-		$valid = true;
-		if( !$this->_ov->valid_id_not_required( $this->id ) )
-		{
-			$this->session->set_validationmsg('Invalid ID');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->name ) )
-		{
-			$this->session->set_validationmsg('Name is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->max_length( $this->name, 255 ) )
-		{
-			$this->session->set_validationmsg('Name cannot exceed max length of 255');
-			$valid = false;
-		}
-		if( !$this->_ov->valid_money_not_required( $this->fee ) )
-		{
-			$this->session->set_validationmsg('Invalid Fee');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->min_length ) )
-		{
-			$this->session->set_validationmsg('Minimal Length is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural( $this->min_length ) )
-		{
-			$this->session->set_validationmsg('Invalid Minimal Length');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->max_length ) )
-		{
-			$this->session->set_validationmsg('Maximum Length is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural( $this->max_length ) )
-		{
-			$this->session->set_validationmsg('Invalid Maximum Length');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_no_zero_not_required( $this->prize_multiplier ) )
-		{
-			$this->session->set_validationmsg('Invalid Multiplier');
-			$valid = false;
-		}
-		return $valid;
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->name ) )
+    {
+      $this->session->set_validationmsg('Name is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->name, 255 ) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 255');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_money_not_required( $this->fee ) )
+    {
+      $this->session->set_validationmsg('Invalid Fee');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->min_length ) )
+    {
+      $this->session->set_validationmsg('Minimal Length is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural( $this->min_length ) )
+    {
+      $this->session->set_validationmsg('Invalid Minimal Length');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->max_length ) )
+    {
+      $this->session->set_validationmsg('Maximum Length is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural( $this->max_length ) )
+    {
+      $this->session->set_validationmsg('Invalid Maximum Length');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->prize_multiplier ) )
+    {
+      $this->session->set_validationmsg('Invalid Multiplier');
+      $valid = false;
+    }
+    return $valid;
+  }
 }

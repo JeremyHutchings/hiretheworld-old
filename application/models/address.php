@@ -10,235 +10,235 @@
  */
 class Address extends BaseModel
 {
-	// db attributes
-	/** @var integer address id */
-	var $id;
-	/** @var integer */
-	var $user_id;
-	/** @var string */
-	var $street;
-	/** @var string */
-	var $city;
-	/** @var string */
-	var $state;
-	/** @var string */
-	var $zip_code;
-	/** @var integer */
-	var $country_id;
-	/** @var string */
-	var $phone_number;
-	/** @var string */
-	var $date;
+  // db attributes
+  /** @var integer address id */
+  var $id;
+  /** @var integer */
+  var $user_id;
+  /** @var string */
+  var $street;
+  /** @var string */
+  var $city;
+  /** @var string */
+  var $state;
+  /** @var string */
+  var $zip_code;
+  /** @var integer */
+  var $country_id;
+  /** @var string */
+  var $phone_number;
+  /** @var string */
+  var $date;
 
-	// Any NON-DB Attribute MUST start with _
-	/** @var string table name */
-	var $_table;
+  // Any NON-DB Attribute MUST start with _
+  /** @var string table name */
+  var $_table;
 
-	/**
-	 * calls parent constructor to construct a table named addresses
-	 */
-	function __construct()
-	{
-		parent::__construct();
-		$this->_table = 'addresses';
-	}
-	
-	/**
-	 * reads an address for a given user and date
-	 *
-	 * @param {mixed} $user : a user to red the address for
-	 * @param {date}	$date : a maximum date for the address to be valid
-	 * (if null - returns the last address registered for the user)
-	 */
-	public function readForUser($user, $date = NULL)
-	{
-		if (is_object($user)) $userId = $user->id;
-		else $userId = $user;
-		
-		if ($this->user_id == $user and is_null($date)) return true;
-		
-		if ($userId)
-		{
-			if( is_null($date) ) $date = date('Y-m-d H:i:s');
-			
-			$res = $this->db->where( array('user_id'=>$userId,'date <='=>$date) )->order_by('date','desc')->limit(1)->get('addresses');//
-			if ($res->num_rows()>0)
-			{
-				$this->load($res->row());
-				return true;
-			}
-		}
-		
-		$this->clear();
-		return false;
-	}
+  /**
+   * calls parent constructor to construct a table named addresses
+   */
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'addresses';
+  }
+  
+  /**
+   * reads an address for a given user and date
+   *
+   * @param {mixed} $user : a user to red the address for
+   * @param {date}  $date : a maximum date for the address to be valid
+   * (if null - returns the last address registered for the user)
+   */
+  public function readForUser($user, $date = NULL)
+  {
+    if (is_object($user)) $userId = $user->id;
+    else $userId = $user;
+    
+    if ($this->user_id == $user and is_null($date)) return true;
+    
+    if ($userId)
+    {
+      if( is_null($date) ) $date = date('Y-m-d H:i:s');
+      
+      $res = $this->db->where( array('user_id'=>$userId,'date <='=>$date) )->order_by('date','desc')->limit(1)->get('addresses');//
+      if ($res->num_rows()>0)
+      {
+        $this->load($res->row());
+        return true;
+      }
+    }
+    
+    $this->clear();
+    return false;
+  }
 
-	/**
-	 * returns a country model positioned on the country of this address
-	 *
-	 * @return string
-	 */
-	public function country()
-	{
-		return $this->getRelatedModel('country', 'country_id');
-	}
+  /**
+   * returns a country model positioned on the country of this address
+   *
+   * @return string
+   */
+  public function country()
+  {
+    return $this->getRelatedModel('country', 'country_id');
+  }
 
-	/**
-	 * returns a country code from the current phone number
-	 *
-	 * @return null|string null if the phone number is null, otherwise string for the country code
-	 */
-	public function countryCode()
-	{
-		if( is_null($this->phone_number) )
-		{
-			return NULL;
-		}
-		else
-		{
-			$number = explode('-',$this->phone_number);
-			return $number[0];
-		}
-	}
+  /**
+   * returns a country code from the current phone number
+   *
+   * @return null|string null if the phone number is null, otherwise string for the country code
+   */
+  public function countryCode()
+  {
+    if( is_null($this->phone_number) )
+    {
+      return NULL;
+    }
+    else
+    {
+      $number = explode('-',$this->phone_number);
+      return $number[0];
+    }
+  }
 
-	/**
-	 * returns an area code from the current phone number
-	 *
-	 * @return null|string null if the phone number is null, otherwise string for the area code
-	 */
-	public function areaCode()
-	{
-		$ret = NULL;
-		if( ! is_null($this->phone_number) )
-		{
-			$number = explode('-',$this->phone_number);
-			if( array_key_exists(1, $number) )
-			{
-				$ret = $number[1];
-			}
-		}
-		return $ret;
-	}
+  /**
+   * returns an area code from the current phone number
+   *
+   * @return null|string null if the phone number is null, otherwise string for the area code
+   */
+  public function areaCode()
+  {
+    $ret = NULL;
+    if( ! is_null($this->phone_number) )
+    {
+      $number = explode('-',$this->phone_number);
+      if( array_key_exists(1, $number) )
+      {
+        $ret = $number[1];
+      }
+    }
+    return $ret;
+  }
 
-	/**
-	 * returns a phone number part from the current phone number
-	 *
-	 * @return null|string null if the phone number is null, otherwise string for the phone number part
-	 */
-	public function phoneNumber()
-	{
-		$ret = NULL;
-		if( ! is_null($this->phone_number) )
-		{
-			$number = explode('-',$this->phone_number);
-			if ( array_key_exists(2, $number) )
-			{
-				$ret = $number[2];
-			}
-		}
-		return $ret;
-	}
+  /**
+   * returns a phone number part from the current phone number
+   *
+   * @return null|string null if the phone number is null, otherwise string for the phone number part
+   */
+  public function phoneNumber()
+  {
+    $ret = NULL;
+    if( ! is_null($this->phone_number) )
+    {
+      $number = explode('-',$this->phone_number);
+      if ( array_key_exists(2, $number) )
+      {
+        $ret = $number[2];
+      }
+    }
+    return $ret;
+  }
 
-	/**
-	 * saves current address to the database
-	 *
-	 * @return boolean true if record exists in database
-	 */
-	public function save()
-	{
-		if ( $this->validate() )
-		{
-			if( $this->exists() )
-			{
-				return $this->update();
-			}
-			else
-			{
-				$active_address = $this->db->where( array('user_id'=>$this->user_id,'date < '=>date('Y-m-d H:i:s')) )->order_by('date','desc')->limit(1)->get('addresses');
-				if( $active_address->num_rows() == 1 )
-				{
-					$active_address = $active_address->row();
-					if( $this->country_id != $active_address->country_id or $this->state != $active_address->state )
-					{
-						$this->create();
-					}
-					else
-					{
-						$this->id = $active_address->id;
-						$this->update();
-					}
-				}
-				else
-				{
-					$this->create();
-				}
-			}
-		}
-	}
-	
-	function validateChild()
-	{
-		$valid = true;
-		if( !$this->_ov->valid_id_not_required( $this->id ) )
-		{
-			$this->session->set_validationmsg('Invalid ID');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->user_id ) )
-		{
-			$this->session->set_validationmsg('User is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
-		{
-			$this->session->set_validationmsg('Invalid User');
-			$valid = false;
-		}
-		if( !$this->_ov->max_length( $this->street, 500 ) )
-		{
-			$this->session->set_validationmsg('Street cannot exceed max length of 500');
-			$valid = false;
-		}
-		if( !$this->_ov->max_length( $this->city, 200 ) )
-		{
-			$this->session->set_validationmsg('City cannot exceed max length of 200');
-			$valid = false;
-		}
-		if( !$this->_ov->max_length( $this->state, 50 ) )
-		{
-			$this->session->set_validationmsg('State cannot exceed max length of 50');
-			$valid = false;
-		}
-		if( !$this->_ov->max_length( $this->zip_code, 10 ) )
-		{
-			$this->session->set_validationmsg('Zip Code cannot exceed max length of 10');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->country_id) )
-		{
-			$this->session->set_validationmsg('Country is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural_no_zero( $this->country_id ) )
-		{
-			$this->session->set_validationmsg('Invalid Country');
-			$valid = false;
-		}
-		if( !$this->_ov->max_length( $this->phone_number, 15 ) )
-		{
-			$this->session->set_validationmsg('Phone Number cannot exceed max length of 15');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->date ) )
-		{
-			$this->session->set_validationmsg('Date is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->valid_datetime( $this->date ) )
-		{
-			$this->session->set_validationmsg('Invalid Date');
-			$valid = false;
-		}
-		return $valid;
-	}
+  /**
+   * saves current address to the database
+   *
+   * @return boolean true if record exists in database
+   */
+  public function save()
+  {
+    if ( $this->validate() )
+    {
+      if( $this->exists() )
+      {
+        return $this->update();
+      }
+      else
+      {
+        $active_address = $this->db->where( array('user_id'=>$this->user_id,'date < '=>date('Y-m-d H:i:s')) )->order_by('date','desc')->limit(1)->get('addresses');
+        if( $active_address->num_rows() == 1 )
+        {
+          $active_address = $active_address->row();
+          if( $this->country_id != $active_address->country_id or $this->state != $active_address->state )
+          {
+            $this->create();
+          }
+          else
+          {
+            $this->id = $active_address->id;
+            $this->update();
+          }
+        }
+        else
+        {
+          $this->create();
+        }
+      }
+    }
+  }
+  
+  function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('User is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid User');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->street, 500 ) )
+    {
+      $this->session->set_validationmsg('Street cannot exceed max length of 500');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->city, 200 ) )
+    {
+      $this->session->set_validationmsg('City cannot exceed max length of 200');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->state, 50 ) )
+    {
+      $this->session->set_validationmsg('State cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->zip_code, 10 ) )
+    {
+      $this->session->set_validationmsg('Zip Code cannot exceed max length of 10');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->country_id) )
+    {
+      $this->session->set_validationmsg('Country is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->country_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Country');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->phone_number, 15 ) )
+    {
+      $this->session->set_validationmsg('Phone Number cannot exceed max length of 15');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->date ) )
+    {
+      $this->session->set_validationmsg('Date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_datetime( $this->date ) )
+    {
+      $this->session->set_validationmsg('Invalid Date');
+      $valid = false;
+    }
+    return $valid;
+  }
 }
