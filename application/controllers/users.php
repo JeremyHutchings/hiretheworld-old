@@ -922,6 +922,8 @@ class Users extends CI_Controller {
           $error = true;
         }
       } // if error is true, then something is wrong and we don't continue processing the data
+			else
+				unset($this->education->end_date);
       if ($error)
       {
         $this->session->set_usermsg(4,'Your education history failed to save; please make sure the time period entered is correct.');
