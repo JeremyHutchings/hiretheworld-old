@@ -13,7 +13,7 @@
           <?= form_label('Job Title:','title') ?>
           </div>
           <div class="span-10 last">
-          <?= form_input('title',set_value('title',$job->title),'class="span-10 required help"') ?>
+          <?= form_input('title',set_value('title',$job->_html->title),'class="span-10 required help"') ?>
           </div>
           <div class="tooltip">
             The job title is the first thing that freelancers see when looking at your job posting. Try to be as specific as possible.
@@ -46,7 +46,7 @@
           <?= form_label('Job Description:','description') ?>
           </div>
           <div class="span-10 last">
-          <?= form_textarea('description',set_value('description',$job->description),'class="help"') ?>
+          <?= form_textarea('description',set_value('description',$job->_html->description),'class="help"') ?>
           </div>
           <div class="tooltip">
             <ul>

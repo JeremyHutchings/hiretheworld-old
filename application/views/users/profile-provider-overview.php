@@ -49,7 +49,7 @@
             <li class="add-portfolio-item"><a href="#" id="add-english-in-profile-completeness">Add your English proficiency</a></li>
             <? endif; ?>
             <? if ( !$user->profileSectionComplete('portfolio') ): ?>
-            <li class="add-portfolio-item"><a href="<?= HTW.'freelancer-profile/'.$this->auth_user->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
+            <li class="add-portfolio-item"><a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
             <? endif; ?>
           </ul>
         </div>
@@ -81,7 +81,7 @@
       <div id="invite-box" class="invite-box-class span-6 last note append-bottom">
         <div class="invite-button span-6 last">
           <a href="#" class="invitation action large" title="Invite Freelancer">Invite to Apply</a>
-          Invite <?= $user->displayName() ?> to apply to your active job posting(s)
+          Invite <?= $user->_html->displayName() ?> to apply to your active job posting(s)
         </div>
         <div class="span-6 last invitation-details hide">
           <div class="span-6 last header-xlg">
@@ -133,7 +133,7 @@
     <? $relationship = $user->relationship('provider'); ?>
     <div class="span-7 left-profile">
       <div class="relationship span-6 last append-bottom">
-        <div class="provider-relationship-header provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
+        <div class="provider-relationship-header provider-relationship-vertical">Your relationship with <?= $user->_html->displayName() ?>:</div>
         <div class="provider-relationship-content provider-relationship-vertical">
           <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
           <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
@@ -144,10 +144,10 @@
                 <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
-                    <? if ( strlen($relationship['previously_contracted'][$i]->title) > 13 ): ?>
-                      <?= substr($relationship['previously_contracted'][$i]->title , 0, 13)."..." ?>
+                    <? if ( strlen($relationship['previously_contracted'][$i]->_html->title) > 13 ): ?>
+                      <?= substr($relationship['previously_contracted'][$i]->_html->title , 0, 13)."..." ?>
                     <? else: ?>
-                      <?= $relationship['previously_contracted'][$i]->title; ?>
+                      <?= $relationship['previously_contracted'][$i]->_html->title; ?>
                     <? endif ?>
                   </a>
                   </li>
@@ -166,10 +166,10 @@
                 <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
-                    <? if ( strlen($relationship['currently_contracted'][$i]->title) > 13 ): ?>
-                      <?= substr($relationship['currently_contracted'][$i]->title , 0, 13)."..." ?>
+                    <? if ( strlen($relationship['currently_contracted'][$i]->_html->title) > 13 ): ?>
+                      <?= substr($relationship['currently_contracted'][$i]->_html->title , 0, 13)."..." ?>
                     <? else: ?>
-                      <?= $relationship['currently_contracted'][$i]->title; ?>
+                      <?= $relationship['currently_contracted'][$i]->_html->title; ?>
                     <? endif ?>
                   </a>
                   </li>
@@ -188,10 +188,10 @@
                 <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
-                    <? if ( strlen($relationship['invited'][$i]->title) > 13 ): ?>
-                      <?= substr($relationship['invited'][$i]->title , 0, 13)."..." ?>
+                    <? if ( strlen($relationship['invited'][$i]->_html->title) > 13 ): ?>
+                      <?= substr($relationship['invited'][$i]->_html->title , 0, 13)."..." ?>
                     <? else: ?>
-                      <?= $relationship['invited'][$i]->title; ?>
+                      <?= $relationship['invited'][$i]->_html->title; ?>
                     <? endif ?>
                   </a>
                   </li>
@@ -221,7 +221,7 @@
         <? endif ?>
       </div>
       <div class="span-7 last">
-        <a href="<?= HTW.'freelancer-profile/'.$user->user_name.'/portfolio' ?>"><b>View entire Portfolio</b></a>
+        <a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/portfolio' ?>"><b>View entire Portfolio</b></a>
       </div>
     </div>
     <? endif ?>

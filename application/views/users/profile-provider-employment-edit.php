@@ -7,13 +7,13 @@
       <?= form_label('Company:','company') ?>
     </div>
     <div class="span-6 append-bottom">
-      <?= form_input('company',$employment->company,'class="required"') ?>
+      <?= form_input('company',$employment->_html->company,'class="required"') ?>
     </div>
     <div class="span-2 append-bottom">
       <?= form_label('Position:','position') ?>
     </div>
     <div class="span-6 append-bottom last">
-      <?= form_input('position',$employment->position,'class="required"') ?>
+      <?= form_input('position',$employment->_html->position,'class="required"') ?>
     </div>
     <div class="span-2 append-bottom">
       <?= form_label('From:','start_month') ?>
@@ -41,7 +41,7 @@
       <?= form_label('Description','description') ?>
     </div>
     <div class="span-17 append-bottom last">
-      <?= form_textarea('description',$employment->description,'class="required span-16" maxlength=500') ?>
+      <?= form_textarea('description',$employment->_html->description,'class="required span-16" maxlength=500') ?>
     </div>
   </div>
   <div class="date-error-message span-9">&nbsp;</div>

@@ -12,7 +12,7 @@
             Contract Title:
           </div>
           <div class="span-4 last header-lg blue">
-            <?= $assignment->job()->title ?>
+            <?= $assignment->job()->_html->title ?>
           </div>
         </div>
         <div class="span-22 prepend-1 prepend-top last">
@@ -20,7 +20,7 @@
             Freelancer:
           </div>
           <div class="span-4 last header-lg blue">
-            <?= $assignment->provider()->displayName() ?>
+            <?= $assignment->provider()->_html->displayName() ?>
           </div>
         </div>
         <div class="span-22 prepend-1 prepend-top last">
@@ -35,7 +35,7 @@
                   <?= form_radio('reason_id',$reason->id,false,'class="required"') ?>
                 </div>
                 <div class="span-12 last">
-                  <?= $reason->name ?>
+                  <?= _htmltransform($reason->name) ?>
                 </div>
               </div>
               <? endif ?>
@@ -105,7 +105,7 @@
             <? foreach( $provider_ratings as $rating ): ?>
               <div class="span-12 last">
                 <div class="span-3">
-                  <?= $rating->name ?>:
+                  <?= $rating->_html->name ?>:
                 </div>
                 <div class="span-9 last">
                   <? for( $i=1; $i<=5; $i++ ): ?>
@@ -134,7 +134,7 @@
             <? foreach( $site_ratings as $rating ): ?>
               <div class="span-10 last">
                 <div class="span-6">
-                  <?= $rating->name ?>:
+                  <?= $rating->_html->name ?>:
                 </div>
                 <div class="span-4 last">
                   <? for( $i=1; $i<=5; $i++ ): ?>

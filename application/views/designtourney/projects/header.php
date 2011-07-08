@@ -15,7 +15,7 @@
   <div class="span-6 last">
     <?= form_upload('attachment') ?>
   </div>
-  <?= form_hidden('receiver_name',$project->owner()->displayName()) ?>
+  <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
   <?= form_hidden('receiver_id',$project->owner()->id) ?>
   <?= form_hidden('ajax','1') ?>
   </form>
@@ -25,14 +25,14 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <h1><?= $project->name ?></h1>
+      <h1><?= $project->_html->name ?></h1>
       <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
         <a href="<?= HTW.'designtourney/projects/delete/'.$project->id ?>" title="delete project" class="delete-project">
           <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
         </a>
       <? endif ?>
         <ul class="project-info">
-          <li>Held by: <a href="<?= HTW.'employer-profile/'.$project->owner()->user_name.'/' ?>"><?= $project->owner()->displayName() ?></a>
+          <li>Held by: <a href="<?= HTW.'employer-profile/'.$project->owner()->_html->user_name.'/' ?>"><?= $project->owner()->_html->displayName() ?></a>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
@@ -40,7 +40,7 @@
           <li>
             Project type:
             <a href="<?= HTW.'designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1' ?>" title="view all projects in this category">
-              <?= $project->projectType()->name ?>
+              <?= $project->projectType()->_html->name ?>
             </a>
           </li>
         </ul>
@@ -81,8 +81,8 @@
           <div id="ask_div" class="tooltip">
 						Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
 						<br /><br />
-						<a href="<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->code ?>">
-							<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->code ?>
+						<a href="<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>">
+							<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>
 						</a>
           </div>
           <? if( !$project->ended() ): ?>

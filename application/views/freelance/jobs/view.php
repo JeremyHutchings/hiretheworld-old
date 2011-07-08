@@ -5,7 +5,7 @@
     <div class="span-17">
       <div class="span-17 append-bottom">
         <strong class="header-lg">Job Description</strong><br/>
-        <?= nl2br($job->description) ?>
+        <?= nl2br($job->_html->description) ?>
       </div>
       <div class="span-17 append-bottom">
         <strong class="header-lg">Skills Required</strong><br/>
@@ -85,8 +85,8 @@
       <div id="facts" class="span-6 last facts prepend-top">
         <div class="span-6 last header-lg append-bottom">Employer Facts</div>
         <div class="span-3">Location:</div>
-        <div class="span-2 header-sm"><?= $job->owner()->address()->country()->name ?></div>
-        <div class="span-1 last"><img src="<?= HTW.'application/images/flags/'.$job->owner()->address()->country()->flag() ?>" alt="flag of <?= $job->owner()->address()->country()->name ?>" title="<?= $job->owner()->address()->country()->name ?>" /></div>
+        <div class="span-2 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
+        <div class="span-1 last"><img src="<?= HTW.'application/images/flags/'.$job->owner()->address()->country()->_html->flag() ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
         <div class="span-3">Feedback:</div>
         <div class="span-3 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
         <div class="span-3">Spent:</div>
@@ -105,7 +105,7 @@
           </strong>
         </div>
         <div class="span-6 prepend-top last">
-          <a href="<?= HTW.'employer-profile/'.$job->owner()->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
+          <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
         </div>
       </div>
       <? endif ?>
@@ -117,7 +117,7 @@
       <div class="span-23 box last prepend-top">
         <div id="applicationCover" class="span-16">
           <div class="span-16 header-lg">Cover Letter:</div>
-          <div class="span-16 header-sm"><?= nl2br($candidate->cover_letter) ?></div>
+          <div class="span-16 header-sm"><?= nl2br($candidate->_html->cover_letter) ?></div>
           <? if( !isNull($candidate->file) ): ?>
           <div class="span-16 last header-sm">
             <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$candidate->file) ?>" title="file">

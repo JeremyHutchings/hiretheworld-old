@@ -31,7 +31,7 @@
                 <?= form_label('Use my Gravatar') ?>
               </div> 
               <div class="span-6 append-4 last">
-                <img src="<?= $this->auth_user->avatar(htw_user::$_AVATAR_TYPES['Gravatar.com']) ?>" alt="avatar of <?= $this->auth_user->user_name ?>" />
+                <img src="<?= $this->auth_user->avatar(htw_user::$_AVATAR_TYPES['Gravatar.com']) ?>" alt="avatar of <?= $this->auth_user->_html->user_name ?>" />
               </div>
             </div>
           </div>
@@ -40,7 +40,7 @@
               <a href="#" class="action" id="change-avatar">Save</a>
             </div>
             <div class="span-3">
-              <a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>" class="action" id="cancel-avatar">Cancel</a>
+              <a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>" class="action" id="cancel-avatar">Cancel</a>
             </div>
           </div>
         </form>

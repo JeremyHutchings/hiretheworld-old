@@ -70,7 +70,7 @@
                 <strong class="red">*</strong>
               </div>
               <div class="span-7 last">
-                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code,'class="required popup"') ?>
+                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code,'class="required popup"') ?>
               </div>
             </div>
             <div class="span-24 last prepend-top">
@@ -127,7 +127,7 @@
               </div>
               <div class="tooltip">We may call this phone number for verification purposes.</div>
             </div>
-            <?= form_hidden('email',$this->auth_user->email_address) ?>
+            <?= form_hidden('email',$this->auth_user->_html->email_address) ?>
             <?= form_hidden('orderNumber',$orderNumber) ?>
           </form>
         </div>

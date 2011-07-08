@@ -6,7 +6,7 @@
 <? endforeach ?>
 <div class="span-16" id="hire-form-div">
   <div class="span-16 last" id="form-header">
-    <div class="span-15 prepend-1 last">Hire <?= $candidate->displayName() ?></div>
+    <div class="span-15 prepend-1 last">Hire <?= $candidate->_html->displayName() ?></div>
   </div>
   <div class="span-16 last" id="form">
     <form id="hire" method="post" action="<?= HTW.'freelance/applications/hireSubmit' ?>">

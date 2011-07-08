@@ -45,13 +45,13 @@
               <? $title .= '<strong>Prize '.$i.'</strong>: '.money($prize->amount).'<br />'; $i++; ?>
             <? endforeach ?>
             <div class="span-3 append-1 small-font">
-              <a class="help" href="#" title="<?= $title ?>">+ <?= count( $project->prizes() ) - 1 ?> more prize<? if(count($project->prizes()) > 2): ?>s<? endif ?></a> 
+              <a class="help" href="#" title="<?= $title ?>">+ <?= count( $project->prizes() ) - 1 ?> more prize<? if(count($project->prizes()) > 2): ?>s<? endif ?></a>
             </div>
           <? endif ?>
         </div>
       </div>
       <div class="span-5 big-text margin-top">
-        <?= $project->numberOfEntries() ?>    
+        <?= $project->numberOfEntries() ?>
       </div>
       <div class="span-7 big-text margin-top">
         <? $date = diff($project->end_date()) ?>
@@ -73,7 +73,7 @@
           <strong>Contest summary</strong>
         </div>
         <div class="span-23 last">
-          <?= $project->public_description ?>          
+          <?= $project->_html->public_description ?>
         </div>
       </div>
       <div class="span-7 font-dark">
@@ -82,7 +82,7 @@
             <strong class="font-dark">Project type</strong>
           </div>
           <div class="span-6 font-dark append-bottom last">
-            <?= ($project->projectType()->description == '')? $project->projectType()->name : $project->projectType()->description ?>
+            <?= ($project->projectType()->_html->description == '')? $project->projectType()->_html->name : $project->projectType()->_html->description ?>
           </div>
         </div>
         <div class="span-6 box last">
@@ -90,7 +90,7 @@
             <strong class="font-dark">Project name</strong>
           </div>
           <div class="span-6 font-dark append-bottom last">
-            <?= $project->name ?>
+            <?= $project->_html->name ?>
           </div>
         </div>
         <? $leftquestions = $project->getBriefQuestions(0); ?>
@@ -98,11 +98,10 @@
         <? if ($project->getAnswer($question->id) != null): ?>
         <div class="span-6 box last">
             <div class="span-6 font-dark">
-             
-              <strong class="font-dark"><? echo $question->brief_statement ?></strong>
+              <strong class="font-dark"><? echo _htmltransform($question->brief_statement) ?></strong>
             </div>
             <div class="span-6 font-dark append-bottom last">
-              <?= $project->getAnswer($question->id) ?>
+              <?= $project->_html->getAnswer($question->id) ?>
             </div>
           </div>
         <? endif?>
@@ -122,22 +121,22 @@
       <? $rightquestions = $project->getBriefQuestions(1); ?>
       <? foreach ($rightquestions as $question): ?>
       <? if ($project->getAnswer($question->id) != null): ?>
-      
+
         <div class="span-15 font-dark append-bottom last">
           <div class="span-15 last box">
             <div class="span-15 last">
-              <strong class="font-dark"><? echo $question->brief_statement?></strong>
+              <strong class="font-dark"><? echo _htmltransform($question->brief_statement) ?></strong>
             </div>
             <div class="span-15 append-bottom last">
-              <?= nl2br(auto_link($project->getAnswer($question->id),'url',true)) ?>
+              <?= nl2br(auto_link($project->_html->getAnswer($question->id),'url',true)) ?>
             </div>
           </div>
         </div>
-      
+
       <? endif ?>
       <? endforeach ?>
-      	
-      
+
+
       <? if ($project->project_type_id == '1') :?>
       <div class="span-15 last box">
             <div class="span-15 last append-bottom">
@@ -146,10 +145,10 @@
             <div class="span-15 append-bottom last">
               <? foreach( $project->styles() as $style): ?>
                 <div class="span-15 last">
-                  <strong><?= $style->name ?></strong>
+                  <strong><?= _htmltransform($style->name) ?></strong>
                 </div>
                 <div class="span-15 last">
-                  <? eval("?>".$style->description."<?"); ?>
+                  <? eval("?>"._htmltransform($style->description)."<?"); ?>
                 </div>
               <? endforeach ?>
             </div>

@@ -27,7 +27,7 @@
             <div class="span-23 prepend-1 prepend-top">
               <div class="span-1">
                 <?= form_checkbox('all','all',set_checkbox('all','all',false)) ?>
-              </div> 
+              </div>
               <div class="span-22 last append-bottom">
                 <?= form_label('I\'m not sure what I want','all') ?>
               </div>
@@ -36,16 +36,16 @@
               <div class="span-23 prepend-1 last append-bottom">
                 <div class="span-1">
                   <?= form_checkbox('style_id[]',$style->id,$project->hasStyle($style)) ?>
-                </div> 
+                </div>
                 <div class="span-22 last">
                   <div class="span-22 last">
-                    <?= form_label($style->name,'style_id[]') ?>
+                    <?= form_label(_htmltransform($style->name),'style_id[]') ?>
                   </div>
                   <div class="span-22 last">
-                    <? eval("?>".$style->description."<?"); ?>
+                    <? eval("?>"._htmltransform($style->description)."<?"); ?>
                   </div>
                 </div>
-              </div> 
+              </div>
             <? endforeach ?>
           </div>
         </div>
@@ -61,9 +61,9 @@
             <div class="span-24 prepend-top">
               <div class="span-5 prepend-6">
                 <?= form_label('Contest Name<br />( <span class="char-count">60</span> characters remaining )','name') ?>
-              </div> 
+              </div>
               <div class="span-13 last append-bottom">
-                <?= form_input('name',$project->name,'class="span-8 required char-count help" maxlength="60"') ?>
+                <?= form_input('name',$project->_html->name,'class="span-8 required char-count help" maxlength="60"') ?>
                 <div class="tooltip">
                   Give your project a fun name but be aware this field will appear in search engines.
                 </div>
@@ -72,9 +72,9 @@
             <div class="span-24 prepend-top">
               <div class="span-5 prepend-6">
                 <?= form_label('Provide a public description of your project<br />( <span class="char-count">160</span> characters remaining )','public_description') ?>
-              </div> 
+              </div>
               <div class="span-13 last append-bottom">
-                <?= form_textarea('public_description',$project->public_description,'class="span-8 required char-count help" maxlength="160"') ?>
+                <?= form_textarea('public_description',$project->_html->public_description,'class="span-8 required char-count help" maxlength="160"') ?>
                 <div class="tooltip">
                   Concisely tell our community what you are looking to have designed. Do not share any sensitive details in this section as it will be made visible to the world.
                 </div>
@@ -83,7 +83,7 @@
             <div class="span-24 prepend-top">
               <div class="span-5 prepend-6">
                 <?= form_label('Set your budget','') ?>
-              </div> 
+              </div>
               <div class="span-13 last append-bottom">
                 <? $prizeCount = $project->numberOfPrizes(); ?>
                 <? if( $prizeCount > 0 ): $index = 1 ?>
@@ -107,7 +107,7 @@
                         <div class="tooltip">
                           <ul>
                             <li>Contests with multiple or higher value awards receive the best results.</li>
-                            <li>Minimum prize for a <?= $project->projectType()->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
+                            <li>Minimum prize for a <?= $project->projectType()->_html->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
                             <li>You may grant additional awards below the <?=  money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?> level for incentive purposes only.</li>
                           </ul>
                         </div>
@@ -130,9 +130,9 @@
                       <div class="tooltip">
                         <ul>
                           <li>Contests with multiple or higher value awards receive the best results.</li>
-                          <li>Minimum prize for a <?= $project->projectType()->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
+                          <li>Minimum prize for a <?= $project->projectType()->_html->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
                           <li>You may grant additional awards below the <?=  money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?> level for incentive purposes only.</li>
-                        </ul> 
+                        </ul>
                       </div>
                     </div>
                   </div>
@@ -156,7 +156,7 @@
             <div class="span-24">
               <div class="span-5 prepend-6">
                 <?= form_label('Choose your contest length','length') ?>
-              </div> 
+              </div>
               <div class="span-13 last append-bottom">
                 <?= form_input('length',$project->length,'class="span-3 required digits help" min="'.$budgetType['min_length'].'" max="'.$budgetType['max_length'].'" ') ?> days
                 <div class="tooltip">
@@ -222,7 +222,7 @@
               </div>
               <h1>Contest Information</h1>
             </div>
-              <? if( $project->projectType()->name == 'Small Website' ): ?>
+              <? if( $project->projectType()->_html->name == 'Small Website' ): ?>
       		  <? $maximum_pages = 4; ?>
  			  <? else: ?>
    			  <? $maximum_pages = 10; ?>
@@ -231,18 +231,18 @@
             <div class="span-24 prepend-top">
               <div class="span-6 prepend-1">
               	<? if ($question->max_length):?>
-                	<?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
-               	<? else:?>	
-                	<?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
+                	<?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+               	<? else:?>
+                	<?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
                	<? endif ?>
-              </div> 
+              </div>
               <div class="span-17 last append-bottom">
               	<? if ($question->max_length):?>
-               		<?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15 required char-count" maxlength="' . $question->max_length . '"') ?> 
+               		<?= form_textarea('question'.'_'.$question->id, $project->_html->getAnswer($question->id), 'class="span-15 required char-count" maxlength="' . $question->max_length . '"') ?>
                	<? elseif ($question->question_name == 'number_of_pages'): ?>
-              		<?= form_input('question'.'_'.$question->id, $project->getAnswer($question->id),'class="required help digits" max="'. $maximum_pages .'" title="Please specify the exact number of pages you would like designed in this contest."') ?> 	 
+              		<?= form_input('question'.'_'.$question->id, $project->_html->getAnswer($question->id),'class="required help digits" max="'. $maximum_pages .'" title="Please specify the exact number of pages you would like designed in this contest."') ?>
               	<? else: ?>
-					<?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15 required" ') ?>               	
+					<?= form_textarea('question'.'_'.$question->id, $project->_html->getAnswer($question->id), 'class="span-15 required" ') ?>
               	<? endif ?>
               	</div>
             </div>
@@ -253,32 +253,32 @@
               </div>
             </div>
             <div id="more-info" class="hidden">
-            <? foreach ($optional_questions as $question) :?>	
+            <? foreach ($optional_questions as $question) :?>
               <div class="span-24">
                 <div class="span-6 prepend-1">
-                <? if ($question->question_name == 'tagline'): ?>
-		                  <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
-		                </div> 
+                <? if (_htmltransform($question->question_name) == 'tagline'): ?>
+		                  <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+		                </div>
 		                <div class="span-17 last append-bottom">
-		                  <?= form_input('question'.'_'.$question->id,$project->getAnswer($question->id),'class="span-8"') ?> 
+		                  <?= form_input('question'.'_'.$question->id,$project->_html->getAnswer($question->id),'class="span-8"') ?>
                 <? else: ?>
                     <? if ($question->max_length):?>
-	                	<?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
-	               	<? else:?>	
-	                	<?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
+	                	<?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+	               	<? else:?>
+	                	<?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
 	               	<? endif ?>
-		            </div> 
-		            <div class="span-17 last append-bottom">  
+		            </div>
+		            <div class="span-17 last append-bottom">
 	           		<? if ($question->max_length):?>
-                		<?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15 char-count" maxlength="' . $question->max_length . '"') ?> 
-               		<? else:?>	
-	                 	<?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15"') ?> 
-	                <? endif ?>	
+                		<?= form_textarea('question'.'_'.$question->id, $project->_html->getAnswer($question->id), 'class="span-15 char-count" maxlength="' . $question->max_length . '"') ?>
+               		<? else:?>
+	                 	<?= form_textarea('question'.'_'.$question->id, $project->_html->getAnswer($question->id), 'class="span-15"') ?>
+	                <? endif ?>
                 <? endif ?>
                 </div>
               </div>
             <? endforeach?>
-              
+
             </div>
           </div>
         </div>
@@ -293,9 +293,9 @@
             <div class="span-24 prepend-top">
               <div class="span-6 prepend-1">
                 <?= form_label('Upload a file','') ?>
-              </div> 
+              </div>
               <div class="span-17 last append-bottom">
-                <?= form_upload('file_1','','class="help"') ?> 
+                <?= form_upload('file_1','','class="help"') ?>
                 <div class="tooltip">
                   Here you can upload screen shots, logos or materials that you like or dislike or any files you'd like to share with our community.
                 </div>

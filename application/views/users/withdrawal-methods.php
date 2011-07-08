@@ -37,9 +37,9 @@
           <tbody>
           <? foreach( $methods as $method ): $withdrawalMethod = $withdrawalMethodObject->load($method); ?>
             <tr>
-              <td><?= $withdrawalMethod->name() ?></td>
+              <td><?= $withdrawalMethod->_html->name() ?></td>
               <td><?= money($withdrawalMethod->fee()) ?></td>
-              <td><?= $withdrawalMethod->credentials() ?></td>
+              <td><?= $withdrawalMethod->_html->credentials() ?></td>
               <td>
                 <a href="<?= HTW.'users/deleteWithdrawalMethod/'.$method->id ?>" title="Delete" class="delete">delete</a>
               </td>
