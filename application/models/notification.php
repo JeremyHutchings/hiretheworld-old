@@ -704,7 +704,7 @@ class Notification extends BaseModel
         $CI =& get_instance();
         $CI->load->model('project','project',true);
         $CI->project->read($this->source_id);
-        return contestPath( $CI->project ) . 'entries/rate/' . $this->source_id;
+        return site_url( contest_uri($CI->project ) . 'entries/rate/' . $this->source_id );
       break;
       //source id here is a projectwinner id
       case '23':
@@ -713,7 +713,7 @@ class Notification extends BaseModel
         $CI->load->model('projectWinner','projectWinner',true);
         $CI->projectWinner->read($this->source_id);
         $project = $CI->projectWinner->project();
-        return contestPath( $project ) . 'projects/wrap-up/' . $project->id; 
+        return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id ); 
       break;
       // source_id here is a project ID
       case '25':
@@ -721,7 +721,7 @@ class Notification extends BaseModel
         $CI = &get_instance();
         $CI->load->model('project','project',true);
         $CI->project->read($this->source_id);
-        return contestPath( $CI->project ) . 'projects/wrap-up/' . $this->source_id;
+        return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
       break;
       // source_id here is an entry id
       case '27':
@@ -730,7 +730,7 @@ class Notification extends BaseModel
         $CI->entry->read($this->source_id);
         $CI->load->model('project','project',true);
         $CI->project = $CI->entry->project();
-        return contestPath( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner();
+        return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner());
       break;
       case '26':
       case '35':
@@ -740,7 +740,7 @@ class Notification extends BaseModel
         $CI->entry->read($this->source_id);
         $CI->load->model('project','project',true);
         $CI->project = $CI->entry->project();
-        return contestPath( $CI->project ) . 'entries/view/' . $this->source_id;
+        return site_url( contest_uri( $CI->project ) . 'entries/view/' . $this->source_id );
       break;
       case '39': // Assignment Ended for employer
         return site_url('freelance/assignments/view/'.$this->source_id);
@@ -758,7 +758,7 @@ class Notification extends BaseModel
         $CI = &get_instance();
         $CI->load->model('project','project',true);
         $CI->project->read($this->source_id);
-        return contestPath( $CI->project ) .  'project/' . url_title($CI->project->name) . '/entries/' . $this->source_id;
+        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/entries/' . $this->source_id );
       break;
       case '42':
         return site_url('viral-contests/contests/approve-pitches/'.$this->source_id);
@@ -779,14 +779,14 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project','project',true);
         $ci->project->read($contest->id);
-        return contestPath($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id;
+        return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;
       case '53':
         $contest = $this->db->select('id,name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
         $ci = &get_instance();
         $ci->load->model('project','project',true);
         $ci->project->read($contest->id);
-        return contestPath($ci->project).'project/'.$contest->name.'/entries/'.$contest->id;
+        return site_url( contest_uri($ci->project).'project/'.$contest->name.'/entries/'.$contest->id );
         break;
       case '52':
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
@@ -1212,9 +1212,9 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $ci->load->library('s3');
-		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf',project::$_CONTRACTS_BUCKET);
+    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf',project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-		file_put_contents('./application/tmp/'.$contract_name,$contract);
+    file_put_contents('./application/tmp/'.$contract_name,$contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
     $this->event('23', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
@@ -1231,9 +1231,9 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $ci->load->library('s3');
-		$contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf',project::$_CONTRACTS_BUCKET);
+    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf',project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-		file_put_contents('./application/tmp/'.$contract_name,$contract);
+    file_put_contents('./application/tmp/'.$contract_name,$contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
     $this->event('24', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
@@ -1409,79 +1409,79 @@ class Notification extends BaseModel
     $this->event('53', $project->site(), $data);
   }
 
-	public function validateChild()
-	{
-		$valid = true;
-		if( !$this->_ov->valid_id_not_required( $this->id ) )
-		{
-			$this->session->set_validationmsg('Invalid ID');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->user_id ) )
-		{
-			$this->session->set_validationmsg('User is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
-		{
-			$this->session->set_validationmsg('Invalid User');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->type ) )
-		{
-			$this->session->set_validationmsg('Type is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
-		{
-			$this->session->set_validationmsg('Invalid Type');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_no_zero_not_required( $this->source_id ) )
-		{
-			$this->session->set_validationmsg('Invalid Source');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->site ) )
-		{
-			$this->session->set_validationmsg('Site is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural_no_zero( $this->site ) )
-		{
-			$this->session->set_validationmsg('Invalid Site');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->body ) )
-		{
-			$this->session->set_validationmsg('Body is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->max_length( $this->body, 100 ) )
-		{
-			$this->session->set_validationmsg('Body cannot exceed max length of 100');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_not_required( $this->deleted ) )
-		{
-			$this->session->set_validationmsg('Invalid Deletion Status');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_not_required( $this->read ) )
-		{
-			$this->session->set_validationmsg('Invalid Read Status');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_not_required( $this->sticky ) )
-		{
-			$this->session->set_validationmsg('Invalid Sticky Status');
-			$valid = false;
-		}
-		if( !$this->_ov->valid_datetime_not_required( $this->date ) )
-		{
-			$this->session->set_validationmsg('Invalid Date');
-			$valid = false;
-		}
-		return $valid;
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('User is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid User');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->type ) )
+    {
+      $this->session->set_validationmsg('Type is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
+    {
+      $this->session->set_validationmsg('Invalid Type');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->source_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Source');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->site ) )
+    {
+      $this->session->set_validationmsg('Site is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->site ) )
+    {
+      $this->session->set_validationmsg('Invalid Site');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->body ) )
+    {
+      $this->session->set_validationmsg('Body is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->body, 100 ) )
+    {
+      $this->session->set_validationmsg('Body cannot exceed max length of 100');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->deleted ) )
+    {
+      $this->session->set_validationmsg('Invalid Deletion Status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->read ) )
+    {
+      $this->session->set_validationmsg('Invalid Read Status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->sticky ) )
+    {
+      $this->session->set_validationmsg('Invalid Sticky Status');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime_not_required( $this->date ) )
+    {
+      $this->session->set_validationmsg('Invalid Date');
+      $valid = false;
+    }
+    return $valid;
+  }
 }

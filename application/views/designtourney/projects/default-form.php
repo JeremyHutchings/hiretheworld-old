@@ -42,7 +42,7 @@
                     <?= form_label(_htmltransform($style->name),'style_id[]') ?>
                   </div>
                   <div class="span-22 last">
-                    <? eval("?>"._htmltransform($style->description)."<?"); ?>
+                    <? eval("?>".$style->description."<?"); ?>
                   </div>
                 </div>
               </div>

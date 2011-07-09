@@ -100,9 +100,9 @@ class Monthly_Data extends BaseModel
   {
     return $this->income;
   }
-	public function validateChild()
-	{
-		$valid = true;
-		return $valid;
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    return $valid;
+  }
 }
