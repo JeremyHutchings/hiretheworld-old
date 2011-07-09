@@ -27,10 +27,11 @@ $(function(){
       var candidate_id = $('input[name="candidate_id"]',data_div).val();
       var job_id = $('select[name="job_id"]',data_div).val();
       var invMsg = $('textarea[name="invite_msg"]', $('form.invMsgForm', data_div)).val();
-      var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id + '/' + encodeURIComponent(invMsg);
+      var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id;
       var job_name = data_div.find('select option:selected').text();
-      $.getJSON(url,function(data)
-      {
+      $.getJSON(url,
+        {msg: invMsg},
+        function(data){
         if( data === true )
         {
           invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/candidates/'+job_id+'/invited/">'+job_name+'</a>\"<br />';
