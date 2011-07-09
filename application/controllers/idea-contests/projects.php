@@ -452,6 +452,7 @@ class Projects extends CI_Controller
         $tax = 0;
         $newPrize = 0;
         $addOns = '';
+        $free_features = array();
         if( $data['features'] )
         {
           foreach( $data['features'] as $feature_id )
