@@ -450,6 +450,7 @@ class Projects extends CI_Controller {
         $tax = 0;
         $newPrize = 0;
         $addOns = '';
+        $free_features = array();
         if( $data['features'] )
         {
           foreach( $data['features'] as $feature_id )
@@ -591,7 +592,7 @@ class Projects extends CI_Controller {
   function waitEmailConfirmation($project_id)
   {
     $this->auth_user->saveLastProject($project_id, 2);
-    $this->session->set_usermsg(2,'Your contest was saved successfully. Please confirm your email, in order to launch your contest.');
+    $this->session->set_usermsg(4,'Your contest was saved successfully. Please confirm your email, in order to launch your contest.');
     redirect();
   }
 
