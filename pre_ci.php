@@ -45,9 +45,10 @@
   function pre_ci_load_dbconfig()
   {
     global $ci_dbconfig_path;
+    global $active_group;
     require $ci_dbconfig_path;
 
-    return $db[ENVIRONMENT];
+    return $db[$active_group];
   }
 
   /**
