@@ -32,6 +32,12 @@
 
   //////////////////////////////////////////////////////////////////////
 
+  // extra setup
+  define('BASEPATH', 'dummy');
+  define('ENVIRONMENT', 'local');
+
+  //////////////////////////////////////////////////////////////////////
+
   // stores list of application directories
   // - stored in array keys for faster lookup
   $appdirs = array();
@@ -45,6 +51,25 @@
     {
       $appdirs[$matches[1]] = true;
     }
+  }
+
+  // read from dynamic routes
+  // - put these in the app-paths list
+  require_once('application/config/database.php');
+
+  $db_creds = $db[$active_group];
+  $db_name = $db_creds['database'];
+  $link = mysql_connect($db_creds['hostname'], $db_creds['username'], $db_creds['password']);
+  if (!$link) {
+      die('Could not connect: ' . mysql_error());
+  }
+  mysql_select_db($db_name, $link);
+
+  $sql = "SELECT uri FROM dynamic_routes WHERE app_name = 'HTW'";
+  $result = mysql_query($sql);
+  while ($row = mysql_fetch_array($result, MYSQL_ASSOC))
+  {
+    $appdirs[$row['uri']] = true;
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -92,7 +117,6 @@
   }
 
   // read config from routes
-  define('BASEPATH', 'dummy');
   include("$mktappdir/config/routes.php");
 
   foreach ($route as $file => $mapped)
