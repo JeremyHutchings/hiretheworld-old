@@ -670,9 +670,10 @@ class Jobs extends CI_Controller {
 
   public function subCategories($category_id)
   {
-    $this->load->model('subcategory','subCategory',true);
-    $subCategories = $this->subCategory->get( array('category_id'=>$category_id,'fr_ready'=>1) );
-    $return = array_merge(array( array('id'=>'','name'=>'Select One','category_id'=>$category_id) ),$subCategories);
+    $this->load->model('category','category',true);
+    $this->category->read($category_id);
+    $subcategories = $this->category->subcategories(true);
+    $return = array_merge(array( array('id'=>'','name'=>'Select One','category_id'=>$category_id) ),$subcategories);
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response',$data);
   }
