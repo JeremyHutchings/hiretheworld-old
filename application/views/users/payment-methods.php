@@ -170,7 +170,7 @@
           <? foreach( $methods as $method ): $paymentMethod = $paymentMethodObject->load($method) ?>
             <tr>
               <td>
-                <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->identifier ?></td>
+                <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?></td>
               <td>
                 <? if ($paymentMethod->status == 1) $class = 'red'; else $class=""; ?>
                 <div class="<?= $class ?>"><?= $paymentMethod->status() ?></div>

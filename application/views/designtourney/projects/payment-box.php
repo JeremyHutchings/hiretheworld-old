@@ -7,7 +7,7 @@
             <?= form_radio('payment_method_id',$paymentMethod->id,$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class="required"') ?>
           </div>
           <div class="span-10 last">
-            <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier) ?>
+            <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier) ?>
           </div>
         </div>
       <? endforeach ?>

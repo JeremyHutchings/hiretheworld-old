@@ -71,3 +71,4 @@ RewriteRule ^(.*)$ ./index.php/$1/ [L,QSA]
 RewriteRule blog/(.*)$ mkt/blog/$1 [L]
 
 RedirectMatch 404 /\\.svn(/|$)
+RedirectMatch 404 /\\.git(/|$)

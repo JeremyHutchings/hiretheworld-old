@@ -1,4 +1,3 @@
-
 <div id="header-yellow">
   <div class="container">
       <h1>Featured Design Contests</h1>
@@ -22,9 +21,9 @@
         <? foreach($projects as $project): $project = $projectObject->load($project) ?>
           <tr>
             <td class="span-9">
-                <strong><a href="<?= HTW.'idea-contests/project/'.url_title($project->name).'/entries/'.$project->id ?>" class="font-dark"><?= $project->name ?></a></strong>
+                <strong><a href="<?= HTW.'idea-contests/project/'.url_title($project->name).'/entries/'.$project->id ?>" class="font-dark"><?= $project->_html->name ?></a></strong>
                 <br />
-                <?= $project->public_description ?>
+                <?= $project->_html->public_description ?>
               <?
                 if( $date = diff($project->end_date()) )
                 {
@@ -42,8 +41,8 @@
               ?>
             </td>
             <td class="span-3">
-              <?= $project->projectType()->name ?>
-              <? if( $project->projectType()->name == 'Small Website' or $project->projectType()->name == 'Large Website' ): ?>
+              <?= $project->projectType()->_html->name ?>
+              <? if( $project->projectType()->_html->name == 'Small Website' or $project->projectType()->_html->name == 'Large Website' ): ?>
                 <br />( <?= $project->number_of_pages ?> pages )
               <? endif ?>
             </td>
