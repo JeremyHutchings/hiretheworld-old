@@ -52,17 +52,9 @@ class Category extends BaseModel
 	 */
 	public function subCategories($freelanceReadyOnly = false)
 	{
-		$index = '_subcategories_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-			if ($freelanceReadyOnly)
-				$result = $this->db->where( array('category_id'=>$this->id, 'fr_ready' => 1) )->get('subcategories');
-			else
-				$result = $this->db->where( array('category_id'=>$this->id) )->get('subcategories');
-			$this->_custom_vars[$index] = true;
-			$this->$index = $result->result();
-		}
-		return $this->$index;
+    $CI = &get_instance();
+    $CI->load->model('subcategory', 'subcategory', true);      
+    return $CI->subcategory->get( $this->id, $freelanceReadyOnly );
 	}
 
 	/**
@@ -131,27 +123,14 @@ class Category extends BaseModel
 		$index = '_number_of_contractors_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			if( $this->has('subcategory') )
-			{
-				$this->$index = $this->db->select('count(distinct users.id) as numrows',false)
-				->join('users_subcategories','users_subcategories.user_id=users.id')
-				->join('subcategories','users_subcategories.subcategory_id = subcategories.id')
-				->join('categories','categories.id = subcategories.category_id')
-				->join('users_types','users_types.user_id = users.id')
-				->where('users_types.type ='.htw_user::$_USER_TYPES['Provider'].' AND categories.id = '.$this->id.' AND users.search_accept = 1')
-				->get('users')
-				->row()->numrows;
-			}
-			else
-			{
-				$this->$index = $this->db->select('count(distinct users.id) as numrows',false)
-				->join('users_skills','users_skills.user_id = users.id')
-				->join('skills','skills.id = users_skills.skill_id')
-				->join('users_types','users_types.user_id = users.id')
-				->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND skills.category_id = '.$this->id.' AND users.search_accept = 1')
-				->get('users')
-				->row()->numrows;
-			}
+      $this->$index = $this->db->select('count(distinct users.id) as numrows',false)
+      ->join('users_subcategories','users_subcategories.user_id=users.id')
+      ->join('subcategories','users_subcategories.subcategory_id = subcategories.id')
+      ->join('categories','categories.id = subcategories.category_id')
+      ->join('users_types','users_types.user_id = users.id')
+      ->where('users_types.type ='.htw_user::$_USER_TYPES['Provider'].' AND categories.id = '.$this->id.' AND users.search_accept = 1')
+      ->get('users')
+      ->row()->numrows;
 
 			$this->_custom_vars[$index] = true;
 		}
