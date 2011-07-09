@@ -46,6 +46,7 @@ class Job extends BaseModel
 	var $hours_billed;
 	/** @var string */
 	var $english_req;
+	var $deleted;
 
 	// Any NON-DB Attribute MUST start with _
 	/** @var string table name */
@@ -452,21 +453,22 @@ class Job extends BaseModel
     }
   }
 
-	/**
-	 * sets a new status for the job
-	 */
-	public function setStatus($id, $status)
-	{
-		if (!is_numeric($status)) $status = self::$_STATUS[$status];
-		$this->db->update($this->_table, array('status'=>$status));
-	}
-
 	/** Closes the job, updates the job status to 'closed' and sets the close date. */
 	public function close()
 	{
 		$this->status = self::$_STATUS['closed'];
 		$this->close_date = date('Y-m-d H:i:s');
 		$this->save();
+	}
+
+	/**
+	 * soft-delete current job
+	 */
+	public function delete()
+	{
+		$this->deleted = 1;
+		$this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>1));
+    return true;
 	}
 
 	/**

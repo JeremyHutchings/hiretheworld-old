@@ -453,7 +453,7 @@
 						<a href="http://hiretheworld.zendesk.com/entries/471302-what-should-i-sign-up-as" target="_blank">What should I sign up as?</a>
 					</li>
 					<li>
-						<a href="http://hiretheworld.zendesk.com/entries/471364-how-can-i-can-contact-hiretheworld" target="_blank">How can I can contact HiretheWorld?</a>
+						<a href="http://hiretheworld.zendesk.com/entries/471364-how-can-i-can-contact-hiretheworld" target="_blank">How can I contact HiretheWorld?</a>
 					</li>
 					<? if ($this->auth_user->isProvider()): ?>
 						<li>
