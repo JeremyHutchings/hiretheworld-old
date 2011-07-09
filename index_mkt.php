@@ -209,10 +209,11 @@
   if ($request_dir == '')
   {
     // handle special case for root
+    // - index_mkt_handle_root returns '' if we're logged in
     $request_uri = index_mkt_handle_root($mkt_home_page);
   }
 
-  if ( ! isset($appdirs[$request_dir]) )
+  if ( ($request_uri != '') && ( ! isset($appdirs[$request_dir]) ) )
   {
     // divert to marketing if it is not an application directory
     $root_path = dirname(realpath(__FILE__));
