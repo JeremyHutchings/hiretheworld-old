@@ -39,16 +39,6 @@
                   </div>
                 </div>
                 <div class="ft">
-                  <? if( isset($project) and $this->auth_user->owns($project) and ( $entry->rating > -1 and !$entry->deleted  ) ): ?>
-                  <div class="not-interested">
-                    <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
-                      [ <a href="#" class="winner">winner</a> ]
-                    <? elseif( $project->ended() and $entry->isWinner() ): ?>
-                      Winner # <?= $entry->rank() ?>
-                    <? endif ?>
-                    <?= form_hidden('entry_id',$entry->id) ?>
-                  </div>
-                  <? endif ?>
                   <ul class="list-items <?= ($entry->rating > 0)? 'hidden' : '' ?>">
                     <li class="rating-div">
                       <? if( $entry->isWinner() ): ?>
@@ -96,14 +86,6 @@
                   </div>
                 </div>
                 <div class="ft">
-                  <? if( isset($project) and $this->auth_user->owns($project) and ( $entry->rating > -1 and !$entry->deleted  ) ): ?>
-                  <div class="not-interested">
-                    <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
-                      [ <a href="#" class="winner">winner</a> ]
-                    <? endif ?>
-                    <?= form_hidden('entry_id',$entry->id) ?>
-                  </div>
-                  <? endif ?>
                   <ul class="list-items <?= ($entry->rating > 0)? 'hidden' : '' ?>">
                     <li class="rating-div">
                       <? if( $entry->isWinner() ): ?>
@@ -175,14 +157,6 @@
       </div>
       <?php /** For Entry Block Foot **/ ?>
       <div class="ft">
-        <? if( isset($project) and !$project->winnersSelected() and $this->auth_user->owns($project) and ( $entry->rating > -1 and !$entry->deleted  ) and !$entry->isWinner() ): ?>
-        <div class="not-interested">
-          <? if ( $project->ended() and !$project->status('Complete') ): ?>
-            [ <a href="#" class="winner">winner</a> ]
-          <? endif ?>
-          <?= form_hidden('entry_id',$entry->id) ?>
-        </div>
-        <? endif ?>
         <ul class="list-items">
           <? if( $canViewRatings || $this->auth_user->id == $entry->designer_id): ?>
             <? if( isset($project) ): ?>
