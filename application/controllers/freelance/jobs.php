@@ -74,12 +74,12 @@ class Jobs extends CI_Controller {
     if (!$this->job->private or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
     {
       if ($this->auth_user->owns($this->job) and $this->job->isDraft()) {$this->create(null); return;}
-      
+
       $this->load->model('candidate','candidate',true);
       $this->load->model('comment','comment',true);
       $this->load->model('assignment','assignment',true);
       $this->candidate->read($this->auth_user->id,$id);
-      
+
       $data['job'] = $this->job;
       $data['candidate'] = $this->candidate;
       $data['comments'] = $this->comment->application( $this->candidate );
@@ -192,17 +192,17 @@ class Jobs extends CI_Controller {
       {
         $edit = true;
       }
-      
+
       // Automatically activates your employer account when you post a job
       $this->auth_user->addType('Client');
       // sanitize budget amount
-			
+
       $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5,1000000]|abs|round[2]');
 
       if ($this->form_validation->run() || $this->input->post('draft') == '1')
       {
         $this->job->populate($this->input);
-        
+
         if( $_FILES['attachment']['name'] != '' )
         {
           $config['upload_path'] = './application/tmp/';
@@ -243,7 +243,10 @@ class Jobs extends CI_Controller {
 
           // Setting the job status
           if( $this->job->publish_date == '(NULL)')
+          {
+            $this->job->publish_date = NULL;
             $this->job->status = job::$_STATUS['draft'];
+          }
           //elseif( !$this->auth_user->hasCompleted('company') )
           //  $this->job->status = job::$_STATUS['awaitingCompany'];
           elseif( !$this->auth_user->hasCompleted('email') )
@@ -253,10 +256,10 @@ class Jobs extends CI_Controller {
             $this->job->status = job::$_STATUS['open'];
 
           if ($this->job->estimated_start_date)
-            $this->job->estimated_start_date = date('Y-m-d H:i:s', strtotime($this->job->estimated_start_date));
+            $this->job->estimated_start_date = date('Y-m-d', strtotime($this->job->estimated_start_date));
           if ($this->job->estimated_end_date)
-            $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime($this->job->estimated_end_date));
-            
+            $this->job->estimated_end_date = date('Y-m-d', strtotime($this->job->estimated_end_date));
+
           $this->job->save();
           $this->job->saveSkills($this->input->post('skills'));
 
@@ -353,19 +356,19 @@ class Jobs extends CI_Controller {
 
   /**
    * Notifies the active applicants for a job that the employer has changed the criteria for the job.
-   * 
+   *
    * @param $id : The job id
    */
   private function jobChangeNotification($id)
   {
     $this->load->model('candidate','candidate',true);
     $this->load->model('notification','notification',true);
-    
+
     // read the job
     $this->job->read($id);
-    
+
     $candidates = $this->candidate->allForJob($this->job, 'active');
-    
+
     foreach( $candidates as $candidate )
     {
       $this->notification->jobCriteriaChange($this->job, $candidate);
@@ -424,11 +427,11 @@ class Jobs extends CI_Controller {
       redirect('users/login');  // checked message and aware of problems
     }
   }
-  
+
   public function adminDelete($id)
   {
     $this->job->read($id);
-    if( $this->auth_user->isAdministrator()) 
+    if( $this->auth_user->isAdministrator())
     {
       $this->job->delete();
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
@@ -497,7 +500,7 @@ class Jobs extends CI_Controller {
     }
     else
       $data['data'] = false;
-      
+
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response',$data);
   }
