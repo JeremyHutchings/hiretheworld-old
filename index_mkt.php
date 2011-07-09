@@ -28,6 +28,53 @@
   require_once('app_paths.php');
 
   /*
+   * send cache control headers
+   *
+   * scoped in this file so that the function is available everywhere
+   *
+   * $data is the data stream to calculate an e-tag for - the e-tag is
+   *   the md5 of $data
+   * $max_age is the cache age in seconds (default at 86400 seconds)
+   */
+  function index_mkt_cache_headers($data = NULL, $last_modified = NULL, $max_age = NULL)
+  {
+    $HTTPDateFormat = 'D, d M Y H:i:s';
+
+    $request_headers = apache_request_headers();
+
+    $max_age = is_null($max_age) ? 86400 : $max_age;
+    header("Cache-Control: max-age=$max_age");
+
+    $expires = gmdate($HTTPDateFormat, time() + $max_age);
+    header("Expires: $expires GMT");
+
+    if ($data)
+    {
+      $etag = md5($data);
+      if ((isset($request_headers['If-None-Match'])) && ($request_headers['If-None-Match'] == "\"$etag\""))
+      {
+        header('Not Modified', true, 304);
+        exit();
+      }
+
+      header("ETag: \"$etag\"");
+    }
+
+    if ($last_modified)
+    {
+      $last_modified = gmdate($HTTPDateFormat, $last_modified);
+      if ((isset($request_headers['If-Modified-Since'])) && ($request_headers['If-Modified-Since'] == "$last_modified GMT"))
+      {
+        header('Not Modified', true, 304);
+        exit();
+      }
+
+      header("Last-Modified: $last_modified GMT");
+    }
+
+  }
+
+  /*
    * handle static files
    *
    * exit on success or fall through
@@ -130,7 +177,14 @@
 
       if ($static_cfg->direct)
       {
-        echo file_get_contents($static_file);
+        $contents = file_get_contents($static_file);
+
+        if ($static_cfg->cache)
+        {
+          index_mkt_cache_headers($contents, filemtime($static_file));
+        }
+
+        echo $contents;
       }
       else
       {
