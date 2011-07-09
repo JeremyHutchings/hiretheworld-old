@@ -111,8 +111,8 @@
     // security check to see if we're below the marketing root path
     if (
         $static_ext_element &&
-        (strlen($static_file) >= strlen($mkt_path)) &&
-        (strncmp($mkt_path, $static_file, strlen($mkt_path)) == 0)
+        (strlen($mkt_path_static) <= strlen($static_file)) &&
+        (strncmp($mkt_path_static, $static_file, strlen($mkt_path_static)) == 0)
        )
     {
       $static_cfg = $static_ext_elements[$static_ext];
