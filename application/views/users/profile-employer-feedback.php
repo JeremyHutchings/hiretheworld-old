@@ -157,7 +157,7 @@
               $status = 'Open';
           else
             $status = 'Closed';
-          $url = "/designtourney/project/"._htmltransform($activity->name)."/entries/".$activity->id;
+          $url = "/designtourney/project/".url_title($activity->name)."/entries/".$activity->id;
           break;
         case category::$_TYPES['idea_contest']:
           $class = 'idea';
@@ -166,7 +166,7 @@
               $status = 'Open';
           else
             $status = 'Closed';
-          $url = "/idea-contests/project/"._htmltransform($activity->name)."/entries/".$activity->id;
+          $url = "/idea-contests/project/".url_title($activity->name)."/entries/".$activity->id;
           break;
       }
       ?>
