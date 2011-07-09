@@ -78,7 +78,7 @@
         <? foreach($projects as $project): $project = $projectObject->load($project) ?>
           <tr>
             <td class="span-9">
-                <strong><a href="<?= contestPath( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ?>" class="font-dark"><?= $project->name ?></a></strong>
+                <strong><a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>" class="font-dark"><?= $project->name ?></a></strong>
                 <br />
                 <?= $project->public_description ?>
               <?

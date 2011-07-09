@@ -1,7 +1,7 @@
 <?= form_hidden('min_prize', $project->projectTypeMinimumPrice($project->project_type_id)); ?>
 	<div class="portalContent winner-form hidden" id="master-winner-form">
 	<div class="span 23 append-bottom">
-	<p>Are you sure you would like to choose this to be the winner?	This action cannot be undone.	When you click Confirm, the winner will be announced and will be awarded the prize amount.	If you are sure, please fill out this survey form and confirm your choice of <?= $entryObject->designer()->user_name ?> as the winner!</p>
+	<p>Are you sure you would like to choose this to be the winner?	This action cannot be undone.	When you click Confirm, the winner will be announced and will be awarded the prize amount.	If you are sure, please fill out this survey form and confirm your choice of <?= $entryObject->designer()->_html->user_name ?> as the winner!</p>
 	</div>
 	<form class="rating-form" method="post" action="<?= site_url('idea-contests/projects/saveWinner') ?>">
 		<div class="span-23 last font-dark append-bottom">
@@ -18,7 +18,7 @@
 						<? foreach( $provider_ratings as $rating ): ?>
 							<div class="span-14 last">
 								<div class="span-3">
-									<?= $rating->name ?>:
+									<?= _htmltransform($rating->name) ?>:
 								</div>
 								<div class="span-11 last">
 									<? for( $i=1; $i<=5; $i++ ): ?>
@@ -47,7 +47,7 @@
 						<? foreach( $site_ratings as $rating ): ?>
 							<div class="span-14 last">
 								<div class="span-6">
-									<?= $rating->name ?>:
+									<?= _htmltransform($rating->name) ?>:
 								</div>
 								<div class="span-8 last">
 									<? for( $i=1; $i<=5; $i++ ): ?>
@@ -108,7 +108,7 @@
 		<? endif ?>
 	<? elseif ($project->status('Complete') ): ?>
  		<div class="important prepend-top append-bottom span-24">
-		 	<p>This contest has ended. <?= $project->owner()->displayName(); ?> has chosen the winner and the prize has been awarded.	Thank you to all who participated! </p>
+		 	<p>This contest has ended. <?= $project->owner()->_html->displayName(); ?> has chosen the winner and the prize has been awarded.	Thank you to all who participated! </p>
 		</div>
 	<? endif ?>
 </div>
@@ -167,11 +167,11 @@
 					<div class=<?= ($entryObject->isWinner() and ($this->auth_user->owns($project) or $this->auth_user->owns($entryObject)) )?'"contest-winner"':'"contest-winner hidden"' ?>>
 								<img id="winner-ribbon" src="<?= site_url('application/images/idea-contest-winner.png') ?>">
 					</div>
-							<li class="entry-num"> <span> # <?= $entry->number ?> </span></li>
+							<li class="entry-num"> <span> # <?= _htmltransform($entry->number) ?> </span></li>
 							<li class="entry-date"> <span> Submitted <?= date('M d, Y H:i a', strtotime($entry->date)) ?> by: </span></li>
-							<li class="entry-user"> <a href="<?= HTW.'profile/'.$entryObject->designer()->user_name.'/' ?>" title="view <?= $entryObject->designer()->user_name ?>'s profile"><?= $entryObject->designer()->user_name ?> </a> </li>
-							<? if ($entryObject->designer()->address()->country()->name != ''): ?>
-							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>"> <img src="<?= site_url('application/images/flags/'.$entryObject->designer()->address()->country()->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" /></li>
+							<li class="entry-user"> <a href="<?= HTW.'profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile"><?= $entryObject->designer()->_html->user_name ?> </a> </li>
+							<? if ($entryObject->designer()->address()->country()->_html->name != ''): ?>
+							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->_html->name ?>"> <img src="<?= site_url('application/images/flags/'.$entryObject->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->_html->flag() ?>" /></li>
 							<? endif ?>
 				 	</ul>
 				<? if ($this->auth_user->owns($project) and !$entryObject->deleted): ?>
@@ -228,15 +228,15 @@
 						<div class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests'))? '"portalContent winner-body"': '"portalContent"' ?>>
 								<div class= <?= ($entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"description-body winner"':'"description-body add-bottom"' ?>>
 									<div class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"excerpt hidden"' : '"excerpt"' ?>"">
-										<? if (strlen($entry->description) > 120): ?>
-										<?= excerpt($entry->description,120); ?> ...
+										<? if (strlen(_htmltransform($entry->description)) > 120): ?>
+										<?= excerpt(_htmltransform($entry->description),120); ?> ...
 										<a href="#" class="show-more">( read more )</a>
 										<? else: ?>
-										<?= $entry->description; ?>
+										<?= _htmltransform($entry->description); ?>
 										<? endif ?>
 									</div>
 									<span class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"full-body"' : '"full-body hidden"' ?>>
-										<?= $entry->description; ?>
+										<?= _htmltransform($entry->description); ?>
 									</span>
 									</div>
 							</div>
