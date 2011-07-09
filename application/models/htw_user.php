@@ -1390,12 +1390,12 @@ class HTW_User extends BaseModel
 	 */
 	public function preferencesCompleteness()
 	{
-		return( ($this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0) );
+		return( !empty($this->title)
+        and !empty($this->role_id) 
+        and !empty($this->availability) 
+        and !empty($this->hourly_rate) 
+        and !empty($this->description) 
+        and !empty($this->english_lvl) );
 	}
 
 	/**

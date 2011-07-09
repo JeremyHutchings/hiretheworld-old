@@ -531,6 +531,7 @@ class Users extends CI_Controller {
 
       $this->auth_user->populate($this->input);
       $this->auth_user->save();
+      $this->auth_user->searchAcceptance();
 
       if($this->auth_user->hasCompleted('registration'))
         $this->fr_user->releaseIncompleteApplications();
