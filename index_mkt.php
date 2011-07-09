@@ -44,18 +44,24 @@
     // handle statics                                     //
     ////////////////////////////////////////////////////////
 
+    // mime: detect mime type and send headers
+    // cache: send cache headers
+    // direct: send file out directly without running through php
     $static_ext_elements = array(
       '' => (object)array(
         'mime' => true,
         'cache' => true,
+        'direct' => true,
       ),
       'php' => (object)array(
         'mime' => false,
         'cache' => false,
+        'direct' => false,
       ),
       'html' => (object)array(
         'mime' => false,
         'cache' => true,
+        'direct' => true,
       ),
     );
 
@@ -70,11 +76,36 @@
     $static_ext = '';
     $static_ext_element = each($static_ext_elements);
 
+    // If a file already has an extension, see if it is one of the
+    // supported extensions.
     $static_file = realpath($mkt_path_static . $request_uri);
-    while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
+    if ( $static_file && ( ! is_dir($static_file) ) )
     {
-      $static_ext = $static_ext_element['key'];
-      $static_file = realpath($mkt_path_static . $request_uri . '.' . $static_ext);
+      // either the file has no extension, or an extension was already
+      // provided
+      $path_parts = pathinfo($static_file);
+
+      // override extension if it is a known type
+      if (isset($path_parts['extension']))
+      {
+        $ext = $path_parts['extension'];
+        if (isset($static_ext_elements[$ext]))
+        {
+          $static_ext = $ext;
+        }
+
+      }
+
+    }
+    else
+    {
+      // search one of the supported extensions
+      while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
+      {
+        $static_ext = $static_ext_element['key'];
+        $static_file = realpath($mkt_path_static . $request_uri . '.' . $static_ext);
+      }
+
     }
 
     // security check to see if we're below the marketing root path
@@ -84,7 +115,7 @@
         (strncmp($mkt_path, $static_file, strlen($mkt_path)) == 0)
        )
     {
-      $static_cfg = $static_ext_element['value'];
+      $static_cfg = $static_ext_elements[$static_ext];
 
       if ($static_cfg->mime)
       {
@@ -95,19 +126,21 @@
 
         // send out mime header
         header("Content-Type: $mime");
-
-        // if we check the mime type, output the file directly because
-        // we know exactly what kind of file it is now
-        echo file_get_contents($static_file);
-        exit();
       }
 
-      // before we do a direct include, define the constant MKTBASEPATH
-      // that will be available to $static_file
-      define('MKTBASEPATH', $mkt_path);
+      if ($static_cfg->direct)
+      {
+        echo file_get_contents($static_file);
+      }
+      else
+      {
+        // before we do a direct include, define the constant
+        // MKTBASEPATH that will be available to $static_file
+        define('MKTBASEPATH', $mkt_path);
 
-      // direct include
-      include($static_file);
+        // direct include
+        include($static_file);
+      }
 
       // done after we go to static
       exit();
@@ -176,10 +209,11 @@
   if ($request_dir == '')
   {
     // handle special case for root
+    // - index_mkt_handle_root returns '' if we're logged in
     $request_uri = index_mkt_handle_root($mkt_home_page);
   }
 
-  if ( ! isset($appdirs[$request_dir]) )
+  if ( ($request_uri != '') && ( ! isset($appdirs[$request_dir]) ) )
   {
     // divert to marketing if it is not an application directory
     $root_path = dirname(realpath(__FILE__));

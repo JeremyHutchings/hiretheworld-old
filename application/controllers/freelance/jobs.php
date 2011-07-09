@@ -582,11 +582,8 @@ class Jobs extends CI_Controller {
       break;
       case 'subcategories':
         $this->load->model('subcategory','subcategory',true);
-        $subcategories = $this->subcategory->get( array('`id` IN ('.toList($id).')'=>NULL,'fr_ready'=>1) );
-        $subcategory_ids = array();
-        foreach( $subcategories as $subcategory )
-          $subcategory_ids[] = $subcategory->id;
-        $data['filter_parameters']['categories'] = array($subcategory->category_id);
+        $this->subcategory->read(is_array($id)?$id[0]:$id);
+        $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
         $data['filter_parameters']['subcategories'] = $id;
         $conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
         $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/subcategories/'.$id[0]);

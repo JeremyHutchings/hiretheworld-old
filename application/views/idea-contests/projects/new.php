@@ -42,9 +42,6 @@
           </div>
         </div>
       <? endforeach ?>
-      <div class="span-24 align-right">
-          <a href="#" class="action large" id="step-1">Continue</a>
-      </div>
     </div>
   </div>
 </div>

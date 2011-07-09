@@ -480,12 +480,12 @@ class Entry extends BaseModel
 			$this->session->set_validationmsg('Invalid Number');
 			$valid = false;
 		}
-		if( !$this->_ov->required( $this->extension ) )
+		/* if( !$this->_ov->required( $this->extension ) )
 		{
 			$this->session->set_validationmsg('Extension is required // if in idea contest, ignore this - david');
 			// $valid = false; // idea contest uses this for some reason
-		}
-		elseif( !$this->_ov->max_length( $this->extension, 4 ) )
+		} */
+		if( !$this->_ov->max_length( $this->extension, 4 ) )
 		{
 			$this->session->set_validationmsg('Extension cannot exceed max length of 4');
 			$valid = false;

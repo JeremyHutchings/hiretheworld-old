@@ -245,26 +245,26 @@
 							<div class="span-8 contests">
 								<? if( $contest->status('Open') ): ?>
 									<? if( $contest->published() ): ?>
-										<a href="<?= contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ?>"><?= $contest->_html->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? elseif( $dt_user->owns($contest) ): ?>
-										<a href="<?= contestPath( $contest ) . 'projects/preview/'.$contest->id ?>"><?= $contest->_html->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'projects/preview/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? endif; ?>
 								<? elseif( $contest->status('Draft') and $dt_user->owns($contest) ): ?>
-									<a href="<?= contestPath( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id ?>" title="View Brief"><?= $contest->_html->name ?></a>
+									<a href="<?= site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id ) ?>" title="View Brief"><?= $contest->_html->name ?></a>
 								<? elseif( $contest->status('Wrap Up') and $contest->winnersSelected() or $contest->status('Complete') ): ?>
 									<? if( $dt_user->owns($contest) or $dt_user->wins($contest) ): ?>
-										<a href="<?= contestPath( $contest ) . 'projects/wrap-up/'.$contest->id ?>"><?= $contest->_html->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? else : ?>
-										<a href="<?= contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ?>"><?= $contest->_html->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? endif; ?>
 								<? elseif( $contest->status('Wrap Up') ): ?>
 									<? if( $dt_user->owns($contest) ): ?>
-										<a href="<?= contestPath( $contest ) . 'entries/rate/'.$contest->id ?>"><?= $contest->_html->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'entries/rate/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? else : ?>
-										<a href="<?= contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ?>"><?= $contest->_html->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? endif; ?>
 								<? else: ?>
-									<a href="<?= contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ?>"><?= $contest->_html->name ?></a>
+									<a href="<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 								<? endif; ?>
 							</div>
 							<div class="span-6 last align-right">
@@ -300,14 +300,14 @@
 									Number of entries:
 								</div>
 								<div class="span-1">
-									<?= ($contest->numberOfEntries() == 0) ? '0' : '<a href="'.contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id .'">'.$contest->numberOfEntries().'</a>'?>
+									<?= ($contest->numberOfEntries() == 0) ? '0' : '<a href="'.site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ).'">'.$contest->numberOfEntries().'</a>'?>
 								</div>
 								<? if( $contest->status('Open') and $contest->numberOfEntries() > 0 ): ?>
-									<a class="span-3 button yellow" href="<?= contestPath( $contest ) . 'entries/rate/'.$contest->id ?>">rate your entries!</a>
+									<a class="span-3 button yellow" href="<?= site_url( contest_uri( $contest ) . 'entries/rate/'.$contest->id ) ?>">rate your entries!</a>
 								<? endif; ?>
 							<? elseif ( $contest->status('Wrap Up') and $dt_user->wins($contest) ): ?>
 								<div class="span-3 prepend-11 align-right last">
-									<a class="span-3 button yellow" href="<?= contestPath( $contest ) . 'projects/wrap-up/'.$contest->id ?>"><?= ($contest->getContestType()->type === category::$_TYPES['dt_project']) ? "upload files" : "click here" ?></a>
+									<a class="span-3 button yellow" href="<?= site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id ) ?>"><?= ($contest->getContestType()->type === category::$_TYPES['dt_project']) ? "upload files" : "click here" ?></a>
 								</div>
 							<? endif ?>
 						</div>
