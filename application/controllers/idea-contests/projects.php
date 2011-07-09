@@ -734,7 +734,7 @@ class Projects extends CI_Controller
           $this->tweet->set_tokens( array('oauth_token'=>$this->config->item('tweet_access_token'),'oauth_secret'=>$this->config->item('tweet_token_secret')) );
           $this->load->library('bitly');
           $message = money($this->project->combinedPrizeAmounts(),true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id));
-          $this->tweet->call('statuses/update', array('status' => $message));
+          $this->tweet->call('post','statuses/update', array('status' => $message));
           $this->tweet->logout();
         } 
 

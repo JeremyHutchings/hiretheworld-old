@@ -176,12 +176,12 @@
       <?php /** For Entry Block Foot **/ ?>
       <div class="ft">
         <? if( isset($project) and !$project->winnersSelected() and $this->auth_user->owns($project) and ( $entry->rating > -1 and !$entry->deleted  ) and !$entry->isWinner() ): ?>
-        <div class="not-interested">
           <? if ( $project->ended() and !$project->status('Complete') ): ?>
-            [ <a href="#" class="winner">winner</a> ]
+            <div class="not-interested">
+              [ <a href="#" class="winner">winner</a> ]
+              <?= form_hidden('entry_id',$entry->id) ?>
+            </div>
           <? endif ?>
-          <?= form_hidden('entry_id',$entry->id) ?>
-        </div>
         <? endif ?>
         <ul class="list-items">
           <? if( $canViewRatings || $this->auth_user->id == $entry->designer_id): ?>
