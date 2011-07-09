@@ -1457,9 +1457,9 @@ class Notification extends BaseModel
       $this->session->set_validationmsg('Body is required');
       $valid = false;
     }
-    elseif( !$this->_ov->max_length( $this->body, 100 ) )
+    elseif( !$this->_ov->max_length( $this->body, 1000 ) )
     {
-      $this->session->set_validationmsg('Body cannot exceed max length of 100');
+      $this->session->set_validationmsg('Body cannot exceed max length of 1000');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->deleted ) )
