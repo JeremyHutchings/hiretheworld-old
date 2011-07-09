@@ -35,6 +35,9 @@
    * $data is the data stream to calculate an e-tag for - the e-tag is
    *   the md5 of $data
    * $max_age is the cache age in seconds (default at 86400 seconds)
+   *
+   * If we can can send a 304 header, exit immediately since we won't
+   * have to do any more processing.
    */
   function index_mkt_cache_headers($data = NULL, $last_modified = NULL, $max_age = NULL)
   {
@@ -48,18 +51,8 @@
     $expires = gmdate($HTTPDateFormat, time() + $max_age);
     header("Expires: $expires GMT");
 
-    if ($data)
-    {
-      $etag = md5($data);
-      if ((isset($request_headers['If-None-Match'])) && ($request_headers['If-None-Match'] == "\"$etag\""))
-      {
-        header('Not Modified', true, 304);
-        exit();
-      }
-
-      header("ETag: \"$etag\"");
-    }
-
+    // Check last modified first so that we can skip the md5 later on if
+    // we can 304.
     if ($last_modified)
     {
       $last_modified = gmdate($HTTPDateFormat, $last_modified);
@@ -70,6 +63,19 @@
       }
 
       header("Last-Modified: $last_modified GMT");
+    }
+
+    // Generate e-tag with md5.  Not the fastest function, but it works.
+    if ($data)
+    {
+      $etag = md5($data);
+      if ((isset($request_headers['If-None-Match'])) && ($request_headers['If-None-Match'] == "\"$etag\""))
+      {
+        header('Not Modified', true, 304);
+        exit();
+      }
+
+      header("ETag: \"$etag\"");
     }
 
   }
