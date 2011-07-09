@@ -44,18 +44,24 @@
     // handle statics                                     //
     ////////////////////////////////////////////////////////
 
+    // mime: detect mime type and send headers
+    // cache: send cache headers
+    // direct: send file out directly without running through php
     $static_ext_elements = array(
       '' => (object)array(
         'mime' => true,
         'cache' => true,
+        'direct' => true,
       ),
       'php' => (object)array(
         'mime' => false,
         'cache' => false,
+        'direct' => false,
       ),
       'html' => (object)array(
         'mime' => false,
         'cache' => true,
+        'direct' => true,
       ),
     );
 
@@ -120,19 +126,21 @@
 
         // send out mime header
         header("Content-Type: $mime");
-
-        // if we check the mime type, output the file directly because
-        // we know exactly what kind of file it is now
-        echo file_get_contents($static_file);
-        exit();
       }
 
-      // before we do a direct include, define the constant MKTBASEPATH
-      // that will be available to $static_file
-      define('MKTBASEPATH', $mkt_path);
+      if ($static_cfg->direct)
+      {
+        echo file_get_contents($static_file);
+      }
+      else
+      {
+        // before we do a direct include, define the constant
+        // MKTBASEPATH that will be available to $static_file
+        define('MKTBASEPATH', $mkt_path);
 
-      // direct include
-      include($static_file);
+        // direct include
+        include($static_file);
+      }
 
       // done after we go to static
       exit();
