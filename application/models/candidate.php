@@ -457,7 +457,7 @@ class Candidate extends FR_User
   public function reapply()
   {
     $this->activity_date = date('Y-m-d H:i:s');
-    $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
+    $this->db->update('fr_candidates',array('upfront_payment'=>$this->upfront_payment,'delivery'=>$this->delivery,'bid'=>$this->bid,'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
   }
 
   /**
