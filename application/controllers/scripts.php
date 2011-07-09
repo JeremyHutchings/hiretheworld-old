@@ -5,6 +5,7 @@ class Scripts extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
+    ini_set('memory_limit','64M');
 	}
 	
 	function images()
