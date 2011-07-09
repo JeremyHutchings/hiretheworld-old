@@ -77,7 +77,7 @@
 <div class="blog-block span-24 last">
 	<?= form_hidden('project_id',$project->id) ?>
 
-	
+
 	<div class="prepend-1 span-3">
 <a class="action large btn-generate" onclick="pdf.submit();return false;" href="#">generate</a>
 </div>

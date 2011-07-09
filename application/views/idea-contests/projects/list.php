@@ -1,7 +1,7 @@
 <div id="header-yellow">
   <div class="container">
     <? if( $projectTypeObject->exists() ): ?>
-      <h1><?= ucfirst($status) ?> Idea Contests &raquo; <?= $projectTypeObject->category()->name ?> &raquo; <?= $projectTypeObject->name ?></h1>
+      <h1><?= ucfirst($status) ?> Idea Contests &raquo; <?= $projectTypeObject->category()->_html->name ?> &raquo; <?= $projectTypeObject->_html->name ?></h1>
     <? else : ?>
       <h1><?= ucfirst($status) ?> Idea Contests</h1>
     <? endif ?>
@@ -9,7 +9,7 @@
       <? if( $status == 'open' ): ?>
         <? if( $projectTypeObject->exists() ): ?>
           <div class="span-24 last space-bottom">
-            <a href="<?= str_replace('open','list',current_url()) ?>" class="font-white">Show Open and Closed "<?= $projectTypeObject->name ?>" D Contests</a>
+            <a href="<?= str_replace('open','list',current_url()) ?>" class="font-white">Show Open and Closed "<?= $projectTypeObject->_html->name ?>" D Contests</a>
           </div>
         <? endif ?>
         <div class="span-24 last">
@@ -18,7 +18,7 @@
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
           <div class="span-24 space-bottom last">
-            <a href="<?= str_replace('list','open',current_url()) ?>" class="font-white">Show Open "<?= $projectTypeObject->name ?>" Idea Contests Only</a>
+            <a href="<?= str_replace('list','open',current_url()) ?>" class="font-white">Show Open "<?= $projectTypeObject->_html->name ?>" Idea Contests Only</a>
           </div>
         <? endif ?>
         <div class="span-24 last">
@@ -36,14 +36,14 @@
           $projectTypes = $category->projectTypes();
         ?>
         <div class="span-6 project-category append-bottom">
-          <h5 class="font-white"><?= $category->name ?></h5>
+          <h5 class="font-white"><?= $category->_html->name ?></h5>
           <? foreach($projectTypes as $projectType): ?>
             <? $projectType = $projectTypeObject->load($projectType); ?>
             <div class="span-5 space-bottom">
               <? if( $status == 'open' ): ?>
-                <a href="<?= HTW.'idea-contests/projects/open/'.strtolower($category->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->name.' design' ?>" class="font-white"><?=$projectType->name ?></a>
+                <a href="<?= HTW.'idea-contests/projects/open/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
               <? else: ?>
-                <a href="<?= HTW.'idea-contests/projects/list/'.strtolower($category->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->name.' design' ?>" class="font-white"><?=$projectType->name ?></a>
+                <a href="<?= HTW.'idea-contests/projects/list/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
               <? endif ?>
             </div>
             <div class="span-1 last font-white"><?= $projectType->numberOfProjects($status) ?></div>
@@ -78,13 +78,13 @@
         <? foreach($projects as $project): $project = $projectObject->load($project) ?>
           <tr>
             <td class="span-9">
-                <strong><a href="<?= contestPath( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ?>" class="font-dark"><?= $project->name ?></a></strong>
+                <strong><a href="<?= contestPath( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ?>" class="font-dark"><?= $project->_html->name ?></a></strong>
                 <br />
-                <?= $project->public_description ?>
+                <?= $project->_html->public_description ?>
               <?
                 if( $date = diff($project->end_date()) )
                 {
-        
+
                   if($date->days > 0 and $date->hours > 0)
                     $remaining_time = $date->days.' days '.$date->hours.' hours';
                   elseif($date->days > 0)
@@ -99,8 +99,8 @@
               ?>
             </td>
             <td class="span-3">
-              <?= $project->projectType()->name ?>
-              <? if( $project->projectType()->name == 'Small Website' or $project->projectType()->name == 'Large Website' ): ?>
+              <?= $project->projectType()->_html->name ?>
+              <? if( $project->projectType()->_html->name == 'Small Website' or $project->projectType()->_html->name == 'Large Website' ): ?>
                 <br />( <?= $project->number_of_pages ?> pages )
               <? endif ?>
             </td>

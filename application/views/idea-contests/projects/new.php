@@ -27,15 +27,15 @@
       <? foreach( $categories as $category ): $category = $categoryObject->load($category) ?>
         <div class="span-24 append-bottom">
           <div class="span-3">
-            <h3><?= $category->name ?></h3>
+            <h3><?= $category->_html->name ?></h3>
           </div>
           <div class="span-21 last">
-            <? foreach( $category->projectTypes() as $projectType ): $projectType = $projectTypeObject->load($projectType) ?> 
+            <? foreach( $category->projectTypes() as $projectType ): $projectType = $projectTypeObject->load($projectType) ?>
               <div class="span-6 box">
                 <div class="span-6 last">
                   <?= form_hidden('project_type_id',$projectType->id,false) ?>
-                  <h4><?= $projectType->name ?></h4>
-                  <?= $projectType->description ?>
+                  <h4><?= $projectType->_html->name ?></h4>
+                  <?= $projectType->_html->description ?>
                 </div>
               </div>
             <? endforeach ?>

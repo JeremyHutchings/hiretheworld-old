@@ -21,14 +21,14 @@
         </tr>
       </thead>
       <tbody>
-      
+
 			<? foreach($projects as $project): ?>
 			<? $project = $projectObject->load($project); ?>
         <tr class="own" >
          <td class="span-7">
-    		<a href="<?= HTW.'idea-contests/project/'.url_title($project->name).'/entries/'.$project->id ?>"><?= $project->name ?></a>
+    		<a href="<?= HTW.'idea-contests/project/'.url_title($project->name).'/entries/'.$project->id ?>"><?= $project->_html->name ?></a>
 		</td>
-		<? 
+		<?
 			if( $date = diff($project->end_date()) )
 			{
 				if($date->days > 0 and $date->hours > 0)
