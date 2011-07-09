@@ -1414,7 +1414,7 @@ class Projects extends CI_Controller {
 				$this->notification->contestEndedEarly($this->project, $guy);
 			}
 		}
-    redirect('designtourney/project/'.$this->project->name.'/entries/'.$project_id);
+    redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$project_id);
 	}
 
 
