@@ -19,8 +19,11 @@
                 <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
-                    <? if ( strlen($relationship['previously_contracted'][$i]->_html->title) > 13 ): ?>                      <?= substr($relationship['previously_contracted'][$i]->_html->title , 0, 13)."..." ?>                    <? else: ?>
-                      <?= $relationship['previously_contracted'][$i]->_html->title; ?>                    <? endif ?>
+                    <? if ( strlen($relationship['previously_contracted'][$i]->_html->title) > 13 ): ?>
+                       <?= substr($relationship['previously_contracted'][$i]->_html->title , 0, 13)."..." ?>
+                    <? else: ?>
+                      <?= $relationship['previously_contracted'][$i]->_html->title; ?>
+                    <? endif ?>
                   </a>
                   </li>
                 <? endfor ?>
@@ -38,8 +41,11 @@
                 <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
-                    <? if ( strlen($relationship['currently_contracted'][$i]->_html->title) > 13 ): ?>                      <?= substr($relationship['currently_contracted'][$i]->_html->title , 0, 13)."..." ?>                    <? else: ?>
-                      <?= $relationship['currently_contracted'][$i]->_html->title; ?>                    <? endif ?>
+                    <? if ( strlen($relationship['currently_contracted'][$i]->_html->title) > 13 ): ?>
+                      <?= substr($relationship['currently_contracted'][$i]->_html->title , 0, 13)."..." ?> 
+                    <? else: ?>
+                      <?= $relationship['currently_contracted'][$i]->_html->title; ?>                    
+                    <? endif ?>
                   </a>
                   </li>
                 <? endfor ?>
@@ -57,8 +63,11 @@
                 <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
-                    <? if ( strlen($relationship['invited'][$i]->_html->title) > 13 ): ?>                      <?= substr($relationship['invited'][$i]->_html->title , 0, 13)."..." ?>                    <? else: ?>
-                      <?= $relationship['invited'][$i]->_html->title; ?>                    <? endif ?>
+                    <? if ( strlen($relationship['invited'][$i]->_html->title) > 13 ): ?>
+                      <?= substr($relationship['invited'][$i]->_html->title , 0, 13)."..." ?>
+                    <? else: ?>
+                      <?= $relationship['invited'][$i]->_html->title; ?>
+                    <? endif ?>
                   </a>
                   </li>
                 <? endfor ?>
@@ -77,10 +86,10 @@
       <div class="span-7 last header-lg">Feedback</div>
       <? $clientRatings = rating::clientRatings($user) ?>
       <? foreach( $clientRatings as $clientRating ):?>
-        <div class="span-3"><?=_htmltransform($clientRating->name)?></div>
+        <div class="span-3 last"><?=_htmltransform($clientRating->name)?></div>
         <div class="span-4"><?= starRating($clientRating->value) ?></div>
-      <? endforeach ?>
-    </div>
+        <? endforeach ?>
+      </div>
     <div id="activitySummary" class="span-7 append-bottom">
       <div class="span-4 last">Member Since</div>
       <div class="span-3 last"><?= dateShort($user->registration_date) ?></div>
