@@ -10,7 +10,7 @@
         <li><a href="<?= site_url('admin/refunds') ?>">Refunds</a></li>
         <li><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
         <li><a href="<?= site_url('admin/leaderboard') ?>">Leaderboard</a></li>
-        <li><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
+        <li><a href="<?=site_url('admin/jobs') ?>">Open Jobs</a></li>
       </ul>
     </div>
   </div>

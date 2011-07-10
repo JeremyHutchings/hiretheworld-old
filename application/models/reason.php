@@ -24,8 +24,6 @@ class Reason extends BaseModel
   var $_table;
   /** @var static array */
   static $_TYPES = array('assignment_termination'=>1);
-  /** @var static array */
-  static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3);
 
   /** reasons constructor */
   function __construct()
@@ -41,7 +39,7 @@ class Reason extends BaseModel
    */
   public function assignmentTermination()
   {
-    return $this->db->where( array('type'=>self::$_TYPES['assignment_termination'],'site'=>self::$_SITES['freelance']) )->get($this->_table)->result();
+    return $this->db->where( array('type'=>self::$_TYPES['assignment_termination'],'site'=>config_item('sites')->freelance) )->get($this->_table)->result();
   }
 
 	public function validateChild()

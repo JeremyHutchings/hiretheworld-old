@@ -662,7 +662,7 @@ class Candidate extends FR_User
     $xlist = $this->db
       ->select('fr_candidates.job_id')
       ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
+      ->where('fr_job.deleted=0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
       ->get()->result();
 
     $arr = array();
