@@ -1228,7 +1228,7 @@ class HTW_User extends BaseModel
 	public function avatar($avatar_type = NULL)
 	{
 		$CI = &get_instance();
-		$pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png';
+		$pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
 
 		if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
 
