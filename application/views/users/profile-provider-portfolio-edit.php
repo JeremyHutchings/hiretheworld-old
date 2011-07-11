@@ -23,7 +23,7 @@
           <?= form_label('Project Title:','title') ?>
         </div>
         <div class="span-15 last">
-          <?= form_input('title',$portfolio->_html->title,'class="required span-15"') ?>
+          <?= form_input('title',$portfolio->_html->title,'class="required span-15" maxlength="128"') ?>
         </div>
       </div>
       <div class="span-22 prepend-1 append-1 last append-bottom">
