@@ -28,6 +28,58 @@
   require_once('app_paths.php');
 
   /*
+   * handle root document
+   *
+   * Return the name of the root file ($mkt_root) or the empty string if
+   * we are currently logged in.  If we return the empty string, the
+   * request should be handled by the application.
+   */
+  function index_mkt_handle_root($mkt_root)
+  {
+    // pre_ci.php is a cut-down library that allows us to interface with
+    // the code igniter objects that we need to bootstrap with.  It is
+    // included here to keep it out of the global scope.
+    global $application_folder;
+    require_once('pre_ci.php');
+
+    $config = (object)pre_ci_load_config();
+    $dbconfig = (object)pre_ci_load_dbconfig();
+
+    $cookie = pre_ci_load_cookie($config);
+    if (count($cookie) && isset($cookie['session_id']))
+    {
+      $session_id = $cookie['session_id'];
+      $user_data = pre_ci_load_session_userdata($config, $dbconfig, $session_id);
+
+      if (isset($user_data['auth_user_id']))
+      {
+        // auth_user_id is available, which means that we're logged in
+        return '';
+      }
+
+    }
+
+    return $mkt_root;
+  }
+
+  /*
+   * scan dynamic routes
+   *
+   * return true if $request_uri is a dynamic route
+   */
+  function index_mkt_dynamic_route_exists($request_uri)
+  {
+    global $application_folder;
+    require_once('pre_ci.php');
+
+    $dbconfig = (object)pre_ci_load_dbconfig();
+
+    $data = pre_ci_get_dynamic_route($dbconfig, $request_uri, 'HTW');
+
+    return (count($data) > 0);
+  }
+
+  /*
    * send cache control headers
    *
    * scoped in this file so that the function is available everywhere
@@ -208,41 +260,6 @@
 
   }
 
-  /*
-   * handle root document
-   *
-   * Return the name of the root file ($mkt_root) or the empty string if
-   * we are currently logged in.  If we return the empty string, the
-   * request should be handled by the application.
-   */
-  function index_mkt_handle_root($mkt_root)
-  {
-    // pre_ci.php is a cut-down library that allows us to interface with
-    // the code igniter objects that we need to bootstrap with.  It is
-    // included here to keep it out of the global scope.
-    global $application_folder;
-    require 'pre_ci.php';
-
-    $config = (object)pre_ci_load_config();
-    $dbconfig = (object)pre_ci_load_dbconfig();
-
-    $cookie = pre_ci_load_cookie($config);
-    if (count($cookie) && isset($cookie['session_id']))
-    {
-      $session_id = $cookie['session_id'];
-      $user_data = pre_ci_load_session_userdata($config, $dbconfig, $session_id);
-
-      if (isset($user_data['auth_user_id']))
-      {
-        // auth_user_id is available, which means that we're logged in
-        return '';
-      }
-
-    }
-
-    return $mkt_root;
-  }
-
   ////////////////////////////////////////////////////////
   // main entry point                                   //
   ////////////////////////////////////////////////////////
@@ -273,7 +290,10 @@
     $request_uri = index_mkt_handle_root($mkt_home_page);
   }
 
-  if ( ($request_uri != '') && ( ! isset($appdirs[$request_dir]) ) )
+  if ( ($request_uri != '') &&
+       ( ! isset($appdirs[$request_dir]) ) &&
+       ( ! index_mkt_dynamic_route_exists($request_uri) )
+     )
   {
     // divert to marketing if it is not an application directory
     $root_path = dirname(realpath(__FILE__));
