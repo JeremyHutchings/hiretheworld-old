@@ -1,6 +1,9 @@
+<html>
+<body>
+
 <table style="margin:10px;border-collapse:collapse;font-size:10px">
   <tr>
-    <td width="150"><img src="/application/images/htw-logo.png" /></td>
+    <td width="150"><img src=<?= site_url("/application/images/htw_b_sm.png") ?> /></td>
     <td width="150"><h1>Invoice</h1></td>
   </tr>
   <tr>
@@ -15,7 +18,7 @@
     <td>
       <strong>Date: </strong><?= format( $financial->date ) ?><br />
       <strong>Invoice #: </strong><?= $financial->id ?><br />
-      <strong>GST / HST #: </strong>82814 8668 RT0001 
+      <strong>GST / HST #: </strong>82814 8668 RT0001
     </td>
   </tr>
   <tr>
@@ -168,3 +171,6 @@ table.invoice-list td.c5
   <tr><td style="padding-top: 15px">&nbsp;</td></tr>
   <tr><td style="padding-left:180px"><strong>Thank you for your business</strong></td></tr>
 </table>
+
+</body>
+</html>
