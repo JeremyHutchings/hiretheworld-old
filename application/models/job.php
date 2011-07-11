@@ -1134,7 +1134,7 @@ class Job extends BaseModel
 			$this->session->set_validationmsg('Invalid Estimated End Date');
 			$valid = false;
 		}
-		if( !$this->_ov->max_length( $this->file, 60 ) )
+		if( !$this->_ov->max_length( $this->file, 50 ) )
 		{
 			$this->session->set_validationmsg('File cannot exceed max length of 50');
 			$valid = false;
