@@ -240,7 +240,7 @@ class Message extends BaseModel
       $this->session->set_validationmsg('Body is required');
       $valid = false;
     }
-    if( !$this->_ov->max_length( $this->file ) )
+    if( !$this->_ov->max_length( $this->file, 50 ) )
     {
       $this->session->set_validationmsg('File cannot exceed max length of 50');
       $valid = false;
