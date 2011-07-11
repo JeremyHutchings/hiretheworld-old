@@ -63,15 +63,20 @@ input[name='search']
   padding: 4px;
 }
 
+.provider-result-box-top-content
+{
+  padding: 1.5em;
+  width: 100%;
+}
+
 /* adding margin-top to invite button (i.e. not using align-right in custom.css)
    because button is too close to a long objective  */
 
 .invite-button a.action, a.action-right
 {
-  margin-top: 18px;
-  margin-right: 0;
-  margin-left: 10px;
-  float: right;
+  position: relative;
+  top: 5px;
+  left: 600px;
 }
 
 /* mini success feedback box when employer has invited freelancer to a job */
@@ -83,6 +88,8 @@ input[name='search']
   margin-top: 18px;
   padding: 0.5em;
   float: right;
+  position: relative;
+  left: -40px;
 }
 
 .invited-x

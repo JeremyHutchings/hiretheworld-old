@@ -6,7 +6,7 @@
 <div id="content" class="container">
   <form id="contact-form" method="post" action="<?= site_url('users/processPreferences') ?>">
     <div class="span-24 append-1 align-right last prepend-top">
-      <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->user_name ?>">Cancel</a>
+      <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->_html->user_name ?>">Cancel</a>
       <a class="btn-submit action large" href="#">Save</a>
     </div>
     <div class="portalBlock span-24 prepend-top">
@@ -25,7 +25,7 @@
             Write your title carefully as it will be shown in results of employer's searches.
           </div>
         </div>
-          
+
         <div class="span-24 last prepend-top">
           <div class="span-7 align-right header-lg">
             <?= form_label('Primary Role:','role_id') ?>
@@ -37,7 +37,7 @@
             Please choose the role that best describes you.
           </div>
         </div>
-         
+
         <div class="span-24 last prepend-top">
           <div class="span-7 align-right header-lg">
             <?= form_label('Availability','availability') ?>&nbsp;<b class="hint">(hours/week)</b><b>:</b>
@@ -46,25 +46,25 @@
             <?= form_input('availability',$this->auth_user->availability,'class="number"') ?>
           </div>
         </div>
-        
+
         <div class="span-24 last prepend-top">
           <div class="span-7 align-right header-lg">
             <?= form_label('Preferred Hourly Rate','hourly_rate') ?>&nbsp;<b class="hint">(USD/hour)</b><b>:</b>
           </div>
           <div class="span-5">
             <?= form_input('hourly_rate',$this->auth_user->hourly_rate,'class="number"') ?>
-          </div>        
+          </div>
         </div>
-        
+
         <div class="span-24 last prepend-top">
           <div class="span-7 align-right header-lg">
             <?= form_label('About Me','description') ?>
           </div>
           <div class="span-16">
             <?= form_textarea('description',$this->auth_user->description,'class="span-14 last", id="objective_edit_box", maxlength="200"') ?>
-          </div>        
+          </div>
         </div>
-          
+
         <div class="span-22 prepend-1 append-1 prepend-top">
           <div class="span-6 align-right header-lg">
             <?= form_label('English Proficiency:','english_lvl') ?>
@@ -87,9 +87,9 @@
                 <option value="">No</option>
                  <? foreach( $locations as $location ): $location = $locationObject->load($location) ?>
                   <? if( $location->numberOfOrganisations() > 0 ): ?>
-                    <optgroup label="<?= $location->name ?>">
+                    <optgroup label="<?= $location->_html->name ?>">
                       <? foreach( $location->organisations() as $organisation ): ?>
-                        <option value="<?= $organisation->id ?>" <? if ($this->vt_user->organisation_id == $organisation->id) echo 'selected'; ?>><?= $organisation->name ?></option>
+                        <option value="<?= $organisation->id ?>" <? if ($this->vt_user->organisation_id == $organisation->id) echo 'selected'; ?>><?= $organisation->_html->name ?></option>
                       <? endforeach ?>
                     </optgroup>
                   <? endif ?>
@@ -111,7 +111,7 @@
       </div>
     </div>
     <div class="span-24 align-right last prepend-top">
-      <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->user_name ?>">Cancel</a>
+      <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->_html->user_name ?>">Cancel</a>
       <a class="btn-submit action large" href="#">Save</a>
     </div>
     <?= form_hidden('redirect', $redirect) ?>

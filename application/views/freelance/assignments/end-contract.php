@@ -105,7 +105,7 @@
             <? foreach( $provider_ratings as $rating ): ?>
               <div class="span-12 last">
                 <div class="span-3">
-                  <?= $rating->_html->name ?>:
+                  <?= _htmltransform($rating->name) ?>:
                 </div>
                 <div class="span-9 last">
                   <? for( $i=1; $i<=5; $i++ ): ?>
@@ -134,7 +134,7 @@
             <? foreach( $site_ratings as $rating ): ?>
               <div class="span-10 last">
                 <div class="span-6">
-                  <?= $rating->_html->name ?>:
+                  <?= _htmltransform($rating->name) ?>:
                 </div>
                 <div class="span-4 last">
                   <? for( $i=1; $i<=5; $i++ ): ?>
