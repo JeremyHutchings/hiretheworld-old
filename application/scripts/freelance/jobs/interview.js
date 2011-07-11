@@ -30,7 +30,7 @@ $(function()
       }
     }
 	});
-	
+
   $('a.scroll-to-interview-thread').click(function() {
      var elementClicked = $(this).attr("href");
      var destination = $(elementClicked).offset().top;
