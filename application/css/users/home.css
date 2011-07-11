@@ -59,7 +59,7 @@ a.button.yellow
   color: black;
   border: #fdc000 1px solid;
 }
-span.status.wrap-up, span.status.almost
+span.wrap-up, span.almost
 {
   color: red;
 }
