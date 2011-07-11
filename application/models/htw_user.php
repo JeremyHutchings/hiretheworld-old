@@ -937,42 +937,48 @@ class HTW_User extends BaseModel
 	 * @return array $relationship : Holds an array for each of "previously contracted", "currently contracted" and "invited"
 	 */
 	public function relationship($role = 'provider')
-	{ 
+	{
 		if ($this->auth_user->loggedIn())
-		{		
-			$this->load->model('candidate','candidate',true);
-			if ($role == 'provider')
-			{
-				$owner_id = $this->auth_user->id;
-				$provider_id = $this->id;
-			}
-			else if ($role == 'client')
-			{
-				$owner_id = $this->id;
-				$provider_id = $this->auth_user->id;
-			}
+		{
+      $index = '_relationship_'.$this->auth_user->id.'_'.$this->id.'_'.$role;
+      if( !isset($this->_custom_vars[$index]) )
+      {
+        $this->load->model('candidate','candidate',true);
+        if ($role == 'provider')
+        {
+          $owner_id = $this->auth_user->id;
+          $provider_id = $this->id;
+        }
+        else if ($role == 'client')
+        {
+          $owner_id = $this->id;
+          $provider_id = $this->auth_user->id;
+        }
 
-			$relationship = array();
+        $relationship = array();
 
-			$relationship['previously_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
-				->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
-				->where('reason_id != 4') // 4 indicates rejected jobs
-				->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
-				->order_by('fr_assignments.start_date','desc')->get('fr_assignments')->result();
+        $relationship['previously_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
+          ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+          ->where('reason_id != 4') // 4 indicates rejected jobs
+          ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+          ->order_by('fr_assignments.start_date','desc')->get('fr_assignments')->result();
 
-			$relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
-				->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
-				->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
-				->join('fr_candidates','fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
-				->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
-				->order_by('fr_assignments.start_date','desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
+        $relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
+          ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+          ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+          ->join('fr_candidates','fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
+          ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
+          ->order_by('fr_assignments.start_date','desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
 
-			$relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
-				->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
-				->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id,'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
-				->order_by('fr_candidates.activity_date','desc')->get('fr_candidates')->result();
+        $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
+          ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
+          ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id,'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
+          ->order_by('fr_candidates.activity_date','desc')->get('fr_candidates')->result();
 
-			return $relationship;
+        $this->$index = $relationship;
+        $this->_custom_vars[$index] = true;
+      }
+      return $this->$index;
 		}
 	}
 
@@ -1391,10 +1397,10 @@ class HTW_User extends BaseModel
 	public function preferencesCompleteness()
 	{
 		return( !empty($this->title)
-        and !empty($this->role_id) 
-        and !empty($this->availability) 
-        and !empty($this->hourly_rate) 
-        and !empty($this->description) 
+        and !empty($this->role_id)
+        and !empty($this->availability)
+        and !empty($this->hourly_rate)
+        and !empty($this->description)
         and !empty($this->english_lvl) );
 	}
 
@@ -1989,7 +1995,7 @@ class HTW_User extends BaseModel
 
 	/**
 	 * Returns a sorted list of users; includes a first_char column to allow easy segmentation by letter
-	 * 
+	 *
 	 * @access public
 	 * @return array
 	 */
@@ -2035,7 +2041,7 @@ class HTW_User extends BaseModel
 
   /** Returns the connection tokens for the user ( facebook or twitter tokens ).
     * @param string $type
-    * @return $tokens string 
+    * @return $tokens string
     */
 
   function token($type)
@@ -2065,7 +2071,7 @@ class HTW_User extends BaseModel
       $type = 'twitter_oauth';
     }
     return count( $this->token($type) ) > 0;
-  }   
+  }
 
 	public function getActivities()
 	{
@@ -2075,7 +2081,7 @@ class HTW_User extends BaseModel
 			$this->$index = $this->db->query("SELECT * FROM
 				(
 					SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
-					FROM dt_projects 
+					FROM dt_projects
 					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
 					JOIN categories ON dt_project_types.category_id = categories.id
 					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
@@ -2091,7 +2097,7 @@ class HTW_User extends BaseModel
 				ORDER BY `date` DESC;")->result();
 			$this->_custom_vars[$index] = true;
 		}
-		return $this->$index;				
+		return $this->$index;
 	}
 
 	public function getRatings()
@@ -2102,7 +2108,7 @@ class HTW_User extends BaseModel
 			$this->$index = $this->db->query("SELECT * FROM
 				(
 					SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
-					FROM dt_projects 
+					FROM dt_projects
 					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
 					JOIN categories ON dt_project_types.category_id = categories.id
 					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
@@ -2121,7 +2127,7 @@ class HTW_User extends BaseModel
 				WHERE owner_id = ".$this->user->id.";")->result();
 			$this->_custom_vars[$index] = true;
 		}
-		return $this->$index;				
+		return $this->$index;
 	}
 
 	public function validateChild()
@@ -2233,9 +2239,9 @@ class HTW_User extends BaseModel
 			$valid = false;
 		}
 		/*
-		
+
 		there should not be any weights coming thru
-		
+
 		if( !$this->_ov->is_numeric_not_required( $this->rating_weight_client ) )
 		{
 			$this->session->set_validationmsg('Invalid Client Rating Weight');
