@@ -307,7 +307,7 @@
                       <p><strong>Entry Discussion</strong></p>
                     </div>
                     <div class="span-22 last">
-                      <?= form_textarea('body','','class="span-24 required"') ?>
+                      <?= form_textarea('body','','class="span-22 required"') ?>
                     </div>
                     <div class="span-22 align-right prepend-top last">
                       <a href="#" class="action large submit-comment">Submit</a>
