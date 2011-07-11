@@ -77,7 +77,7 @@
 		<?= form_hidden('entry_id', $entryObject->id); ?>
 		<?= form_hidden('project_id', $project->id); ?>
 		<?= form_hidden('first_winner', empty($winners) ? '1' : '0'); ?>
-		
+
 		</form>
 </div>
 <div class="span-24 entries-list last">
@@ -182,7 +182,7 @@
 										<li class="far-right">
 											<img src="<?= site_url('application/images/stars/stars-idea-5.png') ?>" />
 										</li>
-									<? else: ?>	
+									<? else: ?>
 									<li class="far-right">
 		 								<span class="simplerating" data-rating="<?= $entryObject->rating?>">
 		 										<? for( $i=0; $i<5; $i++ ): ?>
@@ -228,19 +228,19 @@
 						<div class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests'))? '"portalContent winner-body"': '"portalContent"' ?>>
 								<div class= <?= ($entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"description-body winner"':'"description-body add-bottom"' ?>>
 									<div class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"excerpt hidden"' : '"excerpt"' ?>"">
-										<? if (strlen($entry->_html->description) > 120): ?>
-										<?= excerpt($entry->_html->description,120); ?> ...
+										<? if (strlen(_htmltransform($entry->description)) > 120): ?>
+										<?= excerpt(_htmltransform($entry->description),120); ?> ...
 										<a href="#" class="show-more">( read more )</a>
 										<? else: ?>
-										<?= $entry->_html->description ?>
+										<?= _htmltransform($entry->description) ?>
 										<? endif ?>
 									</div>
 									<span class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"full-body"' : '"full-body hidden"' ?>>
-										<?= $entry->_html->description ?>
+										<?= _htmltransform($entry->description) ?>
 									</span>
 									</div>
 							</div>
-						<a href="#" class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests') or (strlen($entry->description) < 120))? '"expand-link hidden"' : '"expand-link"'?>>expand </a>
+						<a href="#" class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests') or (strlen(_htmltransform($entry->description)) < 120))? '"expand-link hidden"' : '"expand-link"'?>>expand </a>
 						<? else: ?>
 							<div class="portalContent" >
 								<div class="description-body add-bottom">

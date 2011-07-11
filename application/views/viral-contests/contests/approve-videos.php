@@ -1,6 +1,6 @@
 <? $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="approve-videos">
-  <? $this->load->view('contests/admin-header') ?>	
+  <? $this->load->view('contests/admin-header') ?>
 	<div class="span-24 prepend-top last">
 		<div class="span-7 prepend-top">
 			<h1>
@@ -30,7 +30,7 @@
       <? foreach($entries as $entry): $entry = $entryObject->load($entry) ?>
         <div class="span-8 portalBlock video_frame">
           <div class="prepend-1 portalHeader">
-            <?= $count++; ?>. <?= $entry->title; ?>
+            <?= $count++; ?>. <?= $entry->_html->title; ?>
           </div>
           <div class="portalContent">
             <div class="span-7 video_left">
@@ -48,17 +48,17 @@
 								<strong>
 									Submitted by:
 								</strong>
-								<a href="<?= HTW.'freelancer-profile/'.$entry->user()->user_name ?>" title="view profile">
-									<?= $entry->user()->user_name ?>
+								<a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name ?>" title="view profile">
+									<?= $entry->user()->_html->user_name ?>
 								</a>
-              </div> 
+              </div>
             </div>
             <div class="span-7 last hidden video_right">
               <strong>
 								Description:
 							</strong>
               <div class="description">
-                <?= nl2br($entry->description) ?>
+                <?= nl2br($entry->_html->description) ?>
               </div>
             </div>
             <div class="listFilter">
@@ -122,12 +122,12 @@
               </div>
               <form method="post" action="<?= HTW.'viral-contests/entries/decline' ?>" method="post" class="approve-msg">
                 <p class="prepend-1">
-                  Please choose your reason for declining: 
+                  Please choose your reason for declining:
                 </p>
                 <div class="prepend-1">
                   <? foreach( vt_entry::$_RESPONSE as $reply ): $reply = (object)$reply ?>
                     <?= form_radio('response_id', $reply->id,false,"class=\"span-1 radio{$reply->id}\" required") ?>
-                    <?= form_label($reply->title,'response_id',array('class'=>"span-22 last")) ?>
+                    <?= form_label($reply->_html->title,'response_id',array('class'=>"span-22 last")) ?>
                   <? endforeach ?>
                   <?= form_textarea(array('name'=>'reason', 'placeholder'=>'Please briefly explain the violation that led to the dissapproval.', 'class'=>'required help span-14','title'=>'Try to be specific as possible in your explanation. Adding the specific time in the video that the objection occured is also helpful.')) ?>
                   <?= form_hidden('id', $entry->id) ?>
