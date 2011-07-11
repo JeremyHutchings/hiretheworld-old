@@ -57,7 +57,7 @@
       <? $rightquestions = $project->getBriefQuestions(1); ?>
       <? foreach ($rightquestions as $question): ?>
       <? if ($project->getAnswer($question->id) != null): ?>
-        <div class="span-16 font-dark append-bottom last">
+        <div class="span-16 font-dark last">
           <div class="span-16 last box">
             <div class="span-15 last">
               <strong class="font-dark"><? echo _htmltransform($question->brief_statement) ?></strong>
