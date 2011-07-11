@@ -1,7 +1,10 @@
+<html>
+<head></head>
+<body>
 <? $assignment = $financial->source(); ?>
 <table style="margin:10px;border-collapse:collapse;font-size:10px;">
   <tr>
-    <td width="150"><img src="/application/images/htw-logo.png" /></td>
+    <td width="150"><img src=<?= site_url("/application/images/htw-logo.png") ?> /></td>
     <td width="150"><h1>Invoice</h1></td>
   </tr>
   <tr>
@@ -24,7 +27,6 @@
       <?= $assignment->job()->owner()->_html->first_name.' '.$assignment->job()->owner()->_html->last_name ?> ( <?= $assignment->job()->owner()->_html->user_name ?> )<br />
       <?= $assignment->job()->owner()->_html->company_name ?>
     </td>
-    <td
     <td width="150">&nbsp;</td>
   </tr>
   <tr>
@@ -145,3 +147,6 @@ table.invoice-list td.c5
   <tr><td style="padding-top: 15px">&nbsp;</td></tr>
   <tr><td style="padding-left:180px"><strong>Thank you for your business</strong></td></tr>
 </table>
+
+</body>
+</html>
