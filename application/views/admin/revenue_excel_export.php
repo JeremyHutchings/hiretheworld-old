@@ -308,7 +308,7 @@ header("Expires: 0");
                       <? foreach( $categories as $category ): ?>
                         <? if( $expenses[$category->id] > 0 ): ?>
                           <div class="span-5 prepend-7">
-                            <strong>- <?= $category->name ?></strong>: 
+                            <strong>- <?= _htmltransform($category->name) ?></strong>: 
                           </div>
                           <div class="span-3 last">
                             <?= money( $expenses[$category->id] ) ?>

@@ -881,7 +881,7 @@ class Project extends BaseModel
     }
     elseif( $user->designedFor($this) )
     {
-      $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.',`dt_entries`.`rating`,"0") as isMine',false);
+      $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.',`dt_entries`.`rating` + 1,"0") as isMine',false);
       $this->db->select('IF(`dt_projects_winners`.`prize_rank` is not null,`dt_projects_winners`.`prize_rank`,"0") as prizeRank',false);
       $this->db->select('IF(`dt_entries`.`rating` = -1,"1","0") as notInterested',false);
       $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
