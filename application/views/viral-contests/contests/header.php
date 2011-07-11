@@ -2,7 +2,7 @@
 	<div id="header-yellow">
 		<div class="container">
 			<h1>
-				<?= $contest->name ?>
+				<?= $contest->_html->name ?>
 			</h1>
 			<div class="span-12" id="sub-tabs">
 				<ul>
@@ -125,7 +125,7 @@
 					<div class="contest-event" style="margin-left: <?= $prize->width-2.5 ?>px;">
 						<div class="contest-event-popup">
 							<p>
-								<?= $prize->name; ?>
+								<?= _htmltransform($prize->name); ?>
 							</p>
 							<p>
 								Prize: <?= money($prize->amount, true); ?>
@@ -160,11 +160,11 @@
 				</div>
 			</div>
 			<div class="span-5 prepend-top">
-				<img src="<?= $contest->logo() ?>" alt="Logo for <?= $contest->name ?>" />
+				<img src="<?= $contest->logo() ?>" alt="Logo for <?= $contest->_html->name ?>" />
 			</div>
 			<div class="span-14 public-description last prepend-top">
 				<p>
-					<?= $contest->public_description ?>
+					<?= $contest->_html->public_description ?>
 				</p>
 				<p>
 					<strong>
@@ -179,13 +179,13 @@
 			</div>
 			<div class="span-5 contest-links last right prepend-top">
 				<? if ( !$this->auth_user->owns($contest) ): ?>
-					<? if ( !$this->auth_user->hasJoined($contest) ): // hasn't joined ?> 
+					<? if ( !$this->auth_user->hasJoined($contest) ): // hasn't joined ?>
 						<? if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): // in employer view with activated freelancer view ?>
 							<a href="<?= HTW.'users/setType/Provider/' ?>" class="action download">
 								Switch to Freelancer view to join this contest
 							</a>
 						<? elseif ( $this->auth_user->isClient() ): // in employer view without a freelancer view ?>
-							<a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>" class="action download">
+							<a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>" class="action download">
 								Activate your Freelancer account to join this contest
 							</a>
 						<? elseif ( !$this->auth_user->loggedIn() ): // not logged in ?>
@@ -206,7 +206,7 @@
 								Switch to Freelancer view to submit to this contest
 							</a>
 						<? elseif ( $this->auth_user->isClient() ): // in employer view without a freelancer view ?>
-							<a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>" class="action download">
+							<a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>" class="action download">
 								Activate your Freelancer account to submit to this contest
 							</a>
 						<? else: // in the right view to submit ?>

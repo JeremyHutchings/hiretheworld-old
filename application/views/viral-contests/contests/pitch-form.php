@@ -10,7 +10,7 @@
 		</p>
 	</div>
 	<div class="span-24 prepend-top">
-		<form id="pitch-form" method="post" action="<?= HTW.'viral-contests/contests/processPitch' ?>" enctype="multipart/form-data">			
+		<form id="pitch-form" method="post" action="<?= HTW.'viral-contests/contests/processPitch' ?>" enctype="multipart/form-data">
 			<div class="span-24 last">
 				<div class="span-4 append-1">
 					<?= form_label('Title','title',array('class'=>'span-4 required')) ?>
@@ -33,11 +33,11 @@
 				</div>
 				<? foreach( $spec_categories as $category ): $category = $categoryObject->load($category) ?>
 					<div class="category">
-						<strong class="category-label"><?= $category->name ?></strong>
+						<strong class="category-label"><?= $category->_html->name ?></strong>
 						<? foreach( $category->videoSpecs() as $spec ): $spec = $specObject->load($spec) ?>
-							<div class="span-4"> 
+							<div class="span-4">
 								<?= form_checkbox('specs[]','',false) ?>
-								<strong><?= $spec->name ?></strong>
+								<strong><?= $spec->_html->name ?></strong>
 							</div>
 						<? endforeach ?>
 					</div>
