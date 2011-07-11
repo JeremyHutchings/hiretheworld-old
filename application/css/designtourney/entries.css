@@ -328,4 +328,9 @@ color:#363636;
   word-wrap: break-word; 
   white-spcae: pre-line;
 }
+.tooltip img
+{
+  width:100%;
+  height:auto;
+}
 

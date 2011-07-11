@@ -9,7 +9,7 @@
       <? foreach($contacts as $contact): ?>
       <? if( isset($contact->email) and trim($contact->email) != ''): ?>
         <?= form_label(_htmltransform($contact->name).' ( '._htmltransform($contact->email).' )','contacts[]') ?>
-        <?= form_checkbox('contacts[]',_htmltransform($contact->email),true) ?>
+        <?= form_checkbox('contacts[]',$contact->email,true) ?>
         <br />
       <? endif ?>
       <? endforeach ?>

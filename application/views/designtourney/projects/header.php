@@ -15,7 +15,7 @@
   <div class="span-6 last">
     <?= form_upload('attachment') ?>
   </div>
-  <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
+  <?= form_hidden('receiver_name',$project->owner()->displayName()) ?>
   <?= form_hidden('receiver_id',$project->owner()->id) ?>
   <?= form_hidden('ajax','1') ?>
   </form>

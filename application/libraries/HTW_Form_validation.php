@@ -415,7 +415,7 @@ class HTW_Form_validation extends CI_Form_validation {
   
   function valid_verification_amount($num)
   {
-    return ( is_float($num) or is_int($num) );
+    return ( is_numeric($num) );
   }
   
   // --------------------------------------------------------------------

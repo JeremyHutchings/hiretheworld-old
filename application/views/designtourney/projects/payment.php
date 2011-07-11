@@ -299,7 +299,7 @@
           <div class="span-24 prepend-top last">
             <a href="#" class="action large" id="submit-payment">Submit Payment</a>
           </div>
-          <?= form_hidden('email',$this->auth_user->_html->email_address) ?>
+          <?= form_hidden('email',$this->auth_user->email_address) ?>
           <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
           <? if( isset($addOns) ): ?>
             <?= form_hidden('amount',$amount + $tax ) ?>

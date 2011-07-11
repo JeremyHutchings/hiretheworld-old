@@ -285,7 +285,8 @@
     {
       if (mysql_select_db($dbconfig->database, $link))
       {
-        $request_uri = mysql_real_escape_string(preg_replace('/^\//', '', $request_uri));
+        $request_uri = preg_replace('/^\/?(.+?)\/?$/', '$1', $request_uri);
+        $request_uri = mysql_real_escape_string($request_uri);
         $sql = "SELECT controller, method FROM dynamic_routes WHERE uri = '$request_uri' LIMIT 1";
 
         $result = mysql_query($sql);
