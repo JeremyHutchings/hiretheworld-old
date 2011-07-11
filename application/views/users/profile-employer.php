@@ -273,7 +273,7 @@
               <? if( $rating->id == $activity->id && $activity->activity_type == $rating->activity_type ): ?>
                 <? if ($rating->assignment_id)
                 {
-                  $score = round(rating::score($user->id, $rating->assignment_id));
+                  $score = rating::score($user->id, $rating->assignment_id);
                 }
                 else
                 {
