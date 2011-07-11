@@ -119,7 +119,7 @@
   if ($this->auth_user->designedFor($project)) {
     $entries = $project->entries(null, 1, 'dt_entries.deleted = 0', null, $this->auth_user);
   } elseif ($this->auth_user->owns($project)) {
-    $entries = $project->entries();
+    $entries = $project->entries(NULL,NULL);
   } else {
     $entries = $project->getAllEntries();
   }

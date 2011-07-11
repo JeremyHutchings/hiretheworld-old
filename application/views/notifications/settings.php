@@ -56,7 +56,7 @@
 <div class="span-24">
   <? if( $this->auth_user->isConnected('facebook') ): ?>
     <p class="connect">
-      Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+      Connected as <?= $this->facebook->user( $this->auth_user )->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
       <br />
       <a href="<?= site_url('notifications/settings/?facebook_logout=1') ?>">Disconnect from Facebook</a>
     </p>
@@ -67,7 +67,7 @@
   <? endif ?>
   <? if( $this->auth_user->isConnected('twitter') ): ?>
     <p class="connect">
-      Connected as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
+      Connected as <?= $this->tweet->user( $this->auth_user )->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
       <br />
       <a href="<?= site_url('notifications/settings/?twitter_logout=1') ?>">Disconnect from Twitter</a>
     </p>
