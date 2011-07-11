@@ -74,8 +74,11 @@
 
     $dbconfig = (object)pre_ci_load_dbconfig();
 
+    $request_uri = ltrim($request_uri,'/');
+    
     $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
-
+    
+    
     return (count($data) > 0);
   }
 

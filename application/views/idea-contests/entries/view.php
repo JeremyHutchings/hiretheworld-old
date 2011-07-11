@@ -41,7 +41,7 @@
 				</li>
 				<? if ($entryObject->designer()->address()->country()->_html->name != ''): ?>
 				<li class="country-div" title="<?= $entryObject->designer()->address()->country()->_html->name ?>">
-					<img src="<?= site_url('idea-contests/application/images/flags/'.$entryObject->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->_html->flag() ?>" />
+					<img src="<?= site_url('/application/images/flags/'.$entryObject->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->_html->flag() ?>" />
 				</li>
 				<? endif ?>
 		 	</ul>

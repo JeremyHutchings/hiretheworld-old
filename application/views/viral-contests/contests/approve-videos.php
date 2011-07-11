@@ -38,7 +38,7 @@
                 <img src="<?= $entry->thumbnail(); ?>" class="preview" />
                 <img src="<?= site_url('application/images/play.png') ?>" class="play-icon" />
                 <div class="hidden">
-                  <iframe width="470" height="297" src="https://www.youtube.com/embed/<?= $entry->identifier ?>" frameborder="0" allowfullscreen></iframe>
+                  <iframe width="470" height="297" src="https://www.youtube.com/embed/<?= $entry->_html->identifier ?>" frameborder="0" allowfullscreen></iframe>
                 </div>
 								<strong>
 									Submitted on:
