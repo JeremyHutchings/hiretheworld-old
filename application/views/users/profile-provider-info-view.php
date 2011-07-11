@@ -1,5 +1,5 @@
 <? // FREELANCER PERSONAL INFO ?>
-<div id="profileTop" class="span-24 append-bottom">
+<div id="profileTop" class="span-24">
 
   <? $editable = 'uneditable'; // Used for setting the css so hover does nothing when user cannot edit anything
      if( $this->auth_user->id == $user->id ):
@@ -93,7 +93,7 @@
       <a href="#" class="profile-provider-button left" id="cancel-objective">Cancel</a>
       <a href="#" class="profile-provider-button" id="save-objective">Save</a>
     </div>
-    <dl id="fact-list" class="span-24 prepend-top append-bottom last">
+    <dl id="fact-list" class="span-24 last">
       <div id="view_primary_role" class="profile-provider-<?=$editable?>">
         <div id="primary_role_content" class="profile-provider-editable-content">
           <dt>Primary Role:</dt>

@@ -10,7 +10,7 @@
 	<? foreach ($entries as $entry): $entry = $entryObject->load($entry) ?>
 			<div class="entry span-24 last portalBlock">
 				<div class="portalHeader prepend-1">
-					<?= $entry->title; ?>
+					<?= $entry->_html->title; ?>
 					<span class="submit_time append-1">
 						<strong>Submitted: </strong>
 						<?= form_hidden('entry-submit-date',date("F j, Y", strtotime($entry->date))) ?>
@@ -19,12 +19,12 @@
 				</div>
 				<div class="portalBlurp">
 					<div class="span-2 last status-image">
-						<img src="/application/images/entry-<?= $entry->status()->name ?>.png" />
+						<img src="/application/images/entry-<?= $entry->status()->_html->name ?>.png" />
 					</div>
 					<div class="span-21 last reason">
-						<?= $entry->status()->message ?>
+						<?= $entry->status()->_html->message ?>
 						<? if ( $entry->is('rejected') ): ?>
-							<?= $entry->response()->body ?>
+							<?= $entry->response()->_html->body ?>
 						<? endif; ?>
 						<br />
 						<? if ( !$entry->is('withdrawn') and !empty($entry->reason) ): ?>
@@ -35,7 +35,7 @@
 				</div>
 				<div class="portalContent">
 					<div class="video-entry span-12 video_thumbnail append-bottom">
-						<iframe width="470" height="297" src="https://www.youtube.com/embed/<?= $entry->identifier ?>" frameborder="0" class="append-bottom" allowfullscreen></iframe>
+						<iframe width="470" height="297" src="https://www.youtube.com/embed/<?= $entry->_html->identifier ?>" frameborder="0" class="append-bottom" allowfullscreen></iframe>
 					</div>
 					<div class="span-11 grey video_description last">
 						<div class="span-5">
@@ -44,30 +44,30 @@
 							</strong>
 							<br />
 							<span class="rating">
-								Client Rating: 
+								Client Rating:
 								<img class="" src="/application/images/stars/stars-<?= $entry->rating ?>.png" />
 							</span>
 						</div>
 						<div class="span-3 video_info">
 							<strong>
-								Views: 
+								Views:
 							</strong>
 							<?= $entry->numberOfViews(); ?>
 							<br />
 							<strong>
-								Comments: 
+								Comments:
 							</strong>
 							<?= $entry->numberOfComments(); ?>
 							<br />
 							<strong>
-								Votes: 
+								Votes:
 							</strong>
 							<?= $entry->numberOfVotes(); ?>
 							<br />
 						</div>
 						<div class="span-3 last">
 						<? if ($entry->is('approved')): ?>
-							<a href="<?= HTW.'viral-contests/contests/entries/'.$entry->contest_id.'#'.$entry->identifier; ?>" class="action">
+							<a href="<?= HTW.'viral-contests/contests/entries/'.$entry->contest_id.'#'.$entry->_html->identifier; ?>" class="action">
 								View Contest
 							</a>
 						<? endif; ?>
@@ -76,7 +76,7 @@
 					<div class="span-11 prepend-top">
 						<strong>Description: </strong>
 						<p>
-							<?= $entry->description ?>
+							<?= $entry->_html->description ?>
 						</p>
 						<strong>Tags: </strong>
 						<?= commaDelimit( $entry->tags(),'name' ) ?>
@@ -210,7 +210,7 @@
 		<? foreach ($pitches as $pitch): $pitch = $pitchObject->load($pitch) ?>
 			<div class="entry span-24 portalBlock last">
 				<div class="portalHeader">
-					<?= ++$counter; ?>. <?= $pitch->title; ?>
+					<?= ++$counter; ?>. <?= $pitch->_html->title; ?>
 				</div>
 				<div class="portalBlurp">
 					<div class="span-2 last status-image">
@@ -225,15 +225,15 @@
 						<br />
 						<? if ( !empty($pitch->reason) ): ?>
 							<strong>Reason: </strong>
-							<?= $pitch->reason ?>
+							<?= $pitch->_html->reason ?>
 						<? endif ?>
 					</div>
 				</div>
 				<div class="portalContent">
 					<div class="span-16 pitch_left">
 						<strong>Posted by: </strong>
-              <a href="<?= HTW.'freelancer-profile/'.$pitch->user()->user_name ?>" title="view profile">
-							  <?= $pitch->user()->user_name ?>
+              <a href="<?= HTW.'freelancer-profile/'.$pitch->user()->_html->user_name ?>" title="view profile">
+							  <?= $pitch->user()->_html->user_name ?>
               </a>
 						<strong class="prepend-2">Submitted on: </strong>
 						<?= date("F j, Y ", strtotime($pitch->submit_date)); ?>
@@ -241,7 +241,7 @@
 							<strong>Description: </strong>
 						</div>
 						<div class="description-body append-bottom">
-							<?= $pitch->description ?>
+							<?= $pitch->_html->description ?>
 						</div>
 					</div>
 					<div class="span-7 last pitch_right">
@@ -253,7 +253,7 @@
 						<div class="prepend-top">
 							<strong>Additional URLs:</strong>
 							<br />
-							<?= auto_link( nl2br($pitch->additional_info) ); ?>
+							<?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
 						</div>
 					</div>
 					<? if ($pitch->statusName($pitch->status) == 'queued'): ?>

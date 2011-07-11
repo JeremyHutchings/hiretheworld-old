@@ -74,7 +74,7 @@
 
     $dbconfig = (object)pre_ci_load_dbconfig();
 
-    $data = pre_ci_get_dynamic_route($dbconfig, $request_uri, 'HTW');
+    $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
 
     return (count($data) > 0);
   }

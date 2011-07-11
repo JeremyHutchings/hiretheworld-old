@@ -1101,15 +1101,10 @@ class Users extends CI_Controller {
 
   function profile($username = '', $page = 'overview', $profile_type = NULL)
   {
-    if( ! $this->auth_user->loggedIn() )
+    if( !$username and !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9,'Please log in to access your profile.');
       redirect('users/login');
-      return;
-    }
-    elseif ( ($username === $this->auth_user->user_name) and ($page === 'overview') )
-    {
-      redirect( 'profile' ); // if going to the (shared) overview page, it will go to profile overview page of the current view type
       return;
     }
     if (!$username) $username = $this->auth_user->user_name;

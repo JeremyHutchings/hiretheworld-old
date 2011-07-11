@@ -12,7 +12,7 @@
 			After you submit your entry, the employer will first approve the video before it becomes an official entry for the contest. This extra step is made to ensure that entries uploaded are appropriate for the intended audiences. If you are concerned about your entry being refused, you can choose to <a href="<?= HTW.'viral-contests/contests/submit-pitch'.$contest->id ?>">submit a pitch first.</a>
 		</p>
 		<p>
-			You will receive a notification in your dashboard once your video has been approved, at which 
+			You will receive a notification in your dashboard once your video has been approved, at which
 			point you can begin sharing your video to your family and friends!
 		</p>
 	</div>
@@ -36,7 +36,7 @@
 					</p>
 				</div>
 				<?= form_textarea('description','','id="special" class="required span-8"'); ?>
-			</div>			
+			</div>
 			<div class="span-24 prepend-top">
 				<div class="span-4 append-1">
 					<?= form_label('Tags','tags',array('class'=>'span-4 required')) ?>
@@ -65,10 +65,10 @@
 				<?= form_upload('file','','class="required" id="video-file"') ?>
 				<div class="span-24"></div>
 				<div class="span-8 prepend-5">
-					The maximum video size that can be uploaded is 2GB. Don't worry, 
-					if your video is selected as a winner and original or larger sized formats are required, 
-					they will be transferred directly to the employer without this size cap. To see what 
-					file formats we accept, 
+					The maximum video size that can be uploaded is 2GB. Don't worry,
+					if your video is selected as a winner and original or larger sized formats are required,
+					they will be transferred directly to the employer without this size cap. To see what
+					file formats we accept,
 					<a href="http://hiretheworld.zendesk.com/entries/20024977-what-kind-of-video-formats-are-accepted" target="_blank">click here</a>.
 				</div>
 			</div>
