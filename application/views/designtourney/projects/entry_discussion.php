@@ -10,7 +10,7 @@
 
       <hr />
       <div class="span-24 last">
-        <div class="span-10">
+        <div class="span-12">
           <strong class="font-dark">Entry Discussion</strong>
         </div>
         <div class="span-5 prepend-7 last font-dark">
@@ -22,7 +22,7 @@
           <?
             $comment = $commentObject->load($comment);
           ?>
-          <div class="span-21 last box comment <?= ($comment->user_id == $entry->project()->owner_id)? 'owner' : '' ?>">
+          <div class="span-23 last box comment <?= ($comment->user_id == $entry->project()->owner_id)? 'owner' : '' ?>">
             <div class="span-5 comment-profile-box" id="discussion">
               <div class="span-5">
                 <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
@@ -52,12 +52,12 @@
       <? if( $this->auth_user->loggedIn() ): ?>
         <div class="span-24 last">
           <form id="formcomment-form" action="<?= site_url('designtourney/design/add/comment') ?>" method="post">
-            <?= form_textarea('body') ?>
+            <?= form_textarea('body', '', 'class="span-24"') ?>
             <?= form_hidden('project_id',$project->id) ?>
             <?= form_hidden('user_id',$this->auth_user->id) ?>
             <?= form_hidden('designer_id',$designer->id) ?>
             <?= form_hidden('entry_id',$entry->id) ?>
-            <div class="span-22 align-right last prepend-top">
+            <div class="span-22 align-left last prepend-top">
               <a class="btn-post-comment action large" href="#">Submit</a>
             </div>
           </form>
