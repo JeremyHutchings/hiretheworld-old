@@ -1578,6 +1578,7 @@ class Users extends CI_Controller {
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->date = $this->paymentMethod->date;
         $this->payment->type = payment::$_TYPES['payment method'];
+        $this->payment->site = $this->config->item('sites')->hiretheworld;
         $this->payment->save();
 
         $this->load->model('notification','notification',true);
