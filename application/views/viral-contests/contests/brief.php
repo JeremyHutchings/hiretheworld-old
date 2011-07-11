@@ -79,7 +79,7 @@
 						 - Bassano Images<br />
 						 - Bassano Movie Clips<br />
 						 - HiretheWorld Closing Image<br />
-            <? if( $this->auth_user->isProvider() ): ?>             
+            <? if( $this->auth_user->isProvider() ): ?>
               <a href="https://s3.amazonaws.com/htw/vt-directors-packages/Bassano.rar"><strong>Download Director's Package</strong></a>
             <? endif ?>
 					</p>
@@ -120,11 +120,11 @@
 					</p>
 					<p>
 						<strong>Target Gender</strong><br>
-						No Preference 
+						No Preference
 					</p>
 					<p>
 						<strong>Target Income</strong><br>
-						$30,000+ 
+						$30,000+
 					</p>
 					<p>
 						<strong>Target Psychographics</strong><br>
@@ -232,7 +232,7 @@
 			2. Click "Send Money" from the top bar<br/>
 			3. Enter the following information:<br>
 			<span class="prepend-1">
-				To: paypal@designtourney.com<br/>				
+				To: paypal@designtourney.com<br/>
 			</span>
 			<span class="prepend-1">
 				Amount: $10<br/>
