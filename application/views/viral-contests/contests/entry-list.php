@@ -10,16 +10,16 @@
 		<? list($width, $height) = getimagesize($entry->thumbnail());?>
 			<div class="span-4 last preview">
 				<div class="hover-info span-4 last">
-					<strong><?= $entry->title ?></strong>
+					<strong><?= $entry->_html->title ?></strong>
 					<br />
 					Rank: <?= $entry->viralRank() ?>
 					<br />
-					<?= $entry->user()->user_name ?>
+					<?= $entry->user()->_html->user_name ?>
 				</div>
 				<div class="now-playing span-4 last">
 					Now Playing
 				</div>
-				<img src="<?= $entry->thumbnail() ?> " class="preview" alt="<?= $entry->identifier ?>" title="<?= $entry->title ?>"/>
+				<img src="<?= $entry->thumbnail() ?> " class="preview" alt="<?= $entry->_html->identifier ?>" title="<?= $entry->_html->title ?>"/>
 				<?= form_hidden('rank',$entry->viralRank()) ?>
 				<?= form_hidden('rating',$entry->rating) ?>
 				<?= ($this->auth_user->owns( $entry->contest() ))? form_hidden('allow_rating',1) : form_hidden('allow_rating',0) ?>

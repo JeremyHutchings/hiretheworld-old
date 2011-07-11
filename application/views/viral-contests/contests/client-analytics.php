@@ -61,11 +61,11 @@
               <? for( $week_number = 1; $week_number <= $contest->duration('week',array('upload_period','tracking_period')); $week_number++ ): $winner = $contest->weeklyWinner($week_number) ?>
                 <td style="width: <?= round(870/$contest->duration('week',array('upload_period','tracking_period')),1) ?>px;" class="weekly-winners">
                 <? if( $winner->exists() ): ?>
-                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$winner->identifier ?>">
+                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$winner->_html->identifier ?>">
                     <img src="<?= $winner->thumbnail() ?>" />
                   </a>
-                  <a href="<?= HTW.'freelancer-profile/'.$winner->user()->user_name ?>">
-                    <?= $winner->user()->user_name ?>
+                  <a href="<?= HTW.'freelancer-profile/'.$winner->user()->_html->user_name ?>">
+                    <?= $winner->user()->_html->user_name ?>
                   </a>
                 <? else: ?>
                   --
@@ -77,17 +77,17 @@
             <table class="overall-winners-row">
               <tr>
                 <? for( $week_number = 1; $week_number <= $contest->duration('week',array('upload_period','tracking_period')); $week_number++ ): ?>
-                  <? 
+                  <?
                     $date = strtotime( $contest->periodStart('upload_period') );
                     $date = date('Y-m-d H:i:s',strtotime('+ '.$week_number.' weeks',$date));
-                    $leader = $contest->leader($date); 
+                    $leader = $contest->leader($date);
                   ?>
                   <td style="width: <?= round(870/$contest->duration('week',array('upload_period','tracking_period')),1) ?>px;" class="overall-winners">
                     <? if( $date > $today ): ?>
                       --
                     <? elseif( $leader->exists() ): ?>
                       <img src="<?= $contest->leader($date)->thumbnail() ?>" />
-                      <a href="<?= HTW.'freelancer-profile/'.$leader->user()->user_name ?>"><?= $leader->user()->user_name ?></a>
+                      <a href="<?= HTW.'freelancer-profile/'.$leader->user()->_html->user_name ?>"><?= $leader->user()->_html->user_name ?></a>
                     <? else: ?>
                       --
                     <? endif ?>
@@ -137,11 +137,11 @@
                 <div class="rank-cell cell-item"><?= $c++ ?></div>
                 <div class="name-cell cell-item">
                   <? $entry = $entryObject->load($entry) ?>
-                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->identifier ?>">
+                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier ?>">
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
-                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->user_name?>">
-                    <?= $entry->user()->user_name ?>
+                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
+                    <?= $entry->user()->_html->user_name ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item">
@@ -170,11 +170,11 @@
                 <div class="rank-cell cell-item"><?= $c++ ?></div>
                 <div class="name-cell cell-item">
                   <? $entry = $entryObject->load($entry) ?>
-                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->identifier ?>">
+                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier ?>">
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
-                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->user_name?>">
-                    <?= $entry->user()->user_name ?>
+                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
+                    <?= $entry->user()->_html->user_name ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->numberOfComments() ?></div>
@@ -201,11 +201,11 @@
                 <div class="rank-cell cell-item"><?= $c++ ?></div>
                 <div class="name-cell cell-item">
                   <? $entry = $entryObject->load($entry) ?>
-                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->identifier ?>">
+                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier ?>">
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
-                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->user_name?>">
-                    <?= $entry->user()->user_name ?>
+                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
+                    <?= $entry->user()->_html->user_name ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->numberOfViews() ?></div>
@@ -232,11 +232,11 @@
                 <div class="rank-cell cell-item"><?= $c++ ?></div>
                 <div class="name-cell cell-item">
                   <? $entry = $entryObject->load($entry) ?>
-                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->identifier ?>">
+                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier ?>">
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
-                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->user_name?>">
-                    <?= $entry->user()->user_name ?>
+                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
+                    <?= $entry->user()->_html->user_name ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->socialPoints( $entry->date, $today ) ?></div>
@@ -248,7 +248,7 @@
       <div class="span-8 last">
         <span class="analytics-category">
           <img src="<?= site_url('application/images/viral-analytics-icons-votes.png') ?>" />
-          Top Feedback Points 
+          Top Feedback Points
         </span>
         <div class="portalBlock">
           <div class="portalHeader">
@@ -263,11 +263,11 @@
                 <div class="rank-cell cell-item"><?= $c++ ?></div>
                 <div class="name-cell cell-item">
                   <? $entry = $entryObject->load($entry) ?>
-                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->identifier ?>">
+                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier ?>">
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
-                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->user_name?>">
-                    <?= $entry->user()->user_name ?>
+                  <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
+                    <?= $entry->user()->_html->user_name ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->feedbackPoints($entry->date,$today) ?></div>
