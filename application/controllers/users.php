@@ -67,7 +67,7 @@ class Users extends CI_Controller {
     $data['email_address'] = '';
     $this->load->library('facebook');
     $this->load->library('tweet');
-    
+
     if( $this->input->get('facebook_logout') )
     {
       $this->session->set_usermsg(2,'You have successfully disconnected your Facebook account from your HiretheWorld account.');
@@ -159,7 +159,7 @@ class Users extends CI_Controller {
    */
   function add()
   {
-	$this->load->library('facebook');
+  $this->load->library('facebook');
     $this->load->library('tweet');
     //echo $this->user->defaultNotifications();exit;
     // load mailchimp api -- we'll need it whether or not the user is subscribing
@@ -379,7 +379,7 @@ class Users extends CI_Controller {
       {
         $this->session->set_usermsg(2,'Your email address has been confirmed. Double check your job posting and publish it when you\'re ready!');
         $path = 'freelance/jobs/edit/'.$project_id;
-        $this->history->push($path);   
+        $this->history->push($path);
       }
       //$this->auth_user->saveLastProject(); // Clean up
     }
@@ -1101,20 +1101,26 @@ class Users extends CI_Controller {
 
   function profile($username = '', $page = 'overview', $profile_type = NULL)
   {
-    if ( ($username == $this->auth_user->user_name) and ($page == 'overview') )
+    if( ! $this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9,'Please log in to access your profile.');
+      redirect('users/login');
+      return;
+    }
+    elseif ( ($username === $this->auth_user->user_name) and ($page === 'overview') )
     {
       redirect( 'profile' ); // if going to the (shared) overview page, it will go to profile overview page of the current view type
       return;
     }
     if (!$username) $username = $this->auth_user->user_name;
-    if ($username == $this->auth_user->user_name)
+    if ($username === $this->auth_user->user_name)
     {
       $this->history->clear();
       $this->history->push($this->uri->uri_string());
     }
     if( $this->user->readFromUsername($username) )
     {
-      if ($this->auth_user->id == $this->user->id)
+      if ($this->auth_user->id === $this->user->id)
         $data['edit'] = true;
       else
         $data['edit'] = false;
