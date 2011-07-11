@@ -9,7 +9,7 @@ $(function()
       {
         success: function(data)
         {
-          if( data == true )
+          if( data.status == true )
           {
             $(form).clearForm();
             $.modal.close();
@@ -20,7 +20,8 @@ $(function()
             $.modal.close();
           }
         }
-      });
+      },
+      dataType: 'json');
     }
   });
 	$('div.full-message').not(':last').hide();
