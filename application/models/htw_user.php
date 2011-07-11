@@ -1814,9 +1814,9 @@ class HTW_User extends BaseModel
 				return $this->confirmed and $this->hasCompleted('company');
 			elseif( $this->isProvider() )
 			{
-				if( $this->isInterestedIn('freelance') )
+				/*if( $this->isInterestedIn('freelance') )
 					return $this->confirmed and $this->hasCompleted('contact') and $this->hasCompleted('interests');
-				else
+				else*/
 					return $this->confirmed and $this->hasCompleted('contact');
 			}
 			break;
