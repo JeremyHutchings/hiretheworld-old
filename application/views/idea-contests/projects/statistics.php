@@ -7,7 +7,7 @@
   <span class="bar-container" style="width: <?= floor($rated_5/$total_rated*350) ?>px"></span> <?=$rated_5?>
 </div>
 <div class="stats-score-container span-10">
-  <span class="star-container">4</span><span class="star-container"><img src="<?= site_url('application/images/projects/1stars-small.png)' ?>" /></span>
+  <span class="star-container">4</span><span class="star-container"><img src="<?= site_url('application/images/projects/1stars-small.png') ?>" /></span>
   <span class="bar-container" style="width: <?= floor($rated_4/$total_rated*350) ?>px"></span> <?=$rated_4?>
 </div>
 <div class="stats-score-container span-10">
