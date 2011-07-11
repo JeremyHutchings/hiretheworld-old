@@ -61,7 +61,7 @@
           <? if( !$candidate->isHired($job) and !$candidate->isInvited($job) and !$candidate->isArchived($job) ): ?>
             <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id) ?>" title="interview candidate" class="interview action">View Full Application</a>
             <a href="<?= site_url('freelance/applications/reject/'.$job->id.'/'.$candidate->provider_id) ?>" title="reject application" class="action reject">Reject</a>
-            <?= form_hidden('candidate_name',$candidate->_html->displayName()) ?>
+            <?= form_hidden('candidate_name',$candidate->displayName()) ?>
             <?= form_hidden('candidate_id',$candidate->id) ?>
           <? elseif( $candidate->isHired($job) ): ?>
             <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id.'/') ?>" title="View Contract" class="action">View Contract</a>

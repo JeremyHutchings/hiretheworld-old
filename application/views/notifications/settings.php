@@ -28,7 +28,7 @@
     </div>
     <div class="span-24 last"><hr /></div>
   <? endforeach ?>
-	
+
 	<!-- NEWSLETTER -->
 	<div class="span-24 last groupHeader">
 		<h3 class="span-9 notification-settings-pointer-cursor"><span class="expandToggle"></span> <?= ucfirst( 'Newsletters' ) ?></h3>
@@ -43,12 +43,12 @@
 		</div>
 	</div>
 	<div class="span-24 last"><hr /></div>
-	
+
   <div class="span-3 prepend-21 last">
     <a class="btn-submit action large" href="#">Submit</a>
   </div>
-	
-	<?= form_hidden('email_addr', $this->auth_user->_html->email_address) ?>
+
+	<?= form_hidden('email_addr', $this->auth_user->email_address) ?>
 </form>
 
 <!-- facebook and twitter connect -->
@@ -63,7 +63,7 @@
   <? else: ?>
     <a href="<?= $this->facebook->login_url() ?>" class="connect">
       <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect to Facebook" />
-    </a> 
+    </a>
   <? endif ?>
   <? if( $this->auth_user->isConnected('twitter') ): ?>
     <p class="connect">

@@ -70,7 +70,7 @@
           <? if( !$candidate->isHired($job) and !$candidate->isRejected($job) ): ?>
             <div class="span-3">
               <a href="<?= HTW.'freelance/applications/reject/'.$job->id.'/'.$candidate->provider_id ?>" title="Decline Application" class="action reject">Reject</a>
-              <?= form_hidden('candidate_name',$candidate->_html->displayName()) ?>
+              <?= form_hidden('candidate_name',$candidate->displayName()) ?>
               <?= form_hidden('candidate_id',$candidate->id) ?>
             </div>
           <? endif ?>
