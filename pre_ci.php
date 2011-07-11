@@ -287,7 +287,7 @@
       {
         $request_uri = mysql_real_escape_string(preg_replace('/^\//', '', $request_uri));
         $app_name = mysql_real_escape_string(strtoupper($app_name));
-        $sql = "SELECT controller, method FROM dynamic_routes WHERE uri = '$request_uri' AND app_name = '$app_name' LIMIT 1";
+        $sql = "SELECT controller, method FROM dynamic_routes WHERE uri = '$request_uri' LIMIT 1";
 
         $result = mysql_query($sql);
         if ($result)
