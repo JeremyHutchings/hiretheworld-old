@@ -872,7 +872,7 @@ class Project extends BaseModel
    * @access public
    * @return array
    */
-  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, dt_user $user = NULL)
+  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, $user = NULL)
   {
     if( !isset($user) )
     {
