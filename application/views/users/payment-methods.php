@@ -127,7 +127,7 @@
               </div>
               <div class="tooltip">We may call this phone number for verification purposes.</div>
             </div>
-            <?= form_hidden('email',$this->auth_user->_html->email_address) ?>
+            <?= form_hidden('email',$this->auth_user->email_address) ?>
             <?= form_hidden('orderNumber',$orderNumber) ?>
           </form>
         </div>
