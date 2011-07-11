@@ -272,12 +272,12 @@
 									Status:
 								</strong>
 								<? if( $contest->status('Wrap Up') ): ?>
-									<? if( $this->auth_user->isClient() ): ?>
-										<span class="status wrap-up">
+									<? if( $dt_user->wins($contest) ): ?>
+										Congrats! You Won!
+                  <? else: ?>
+                    <span class="status wrap-up">
 											Wrap Up
 										</span>
-									<? elseif( $dt_user->wins($contest) ): ?>
-										Congrats! You Won!
 									<? endif ?>
 								<? elseif( $contest->status('Open') ): ?>
 									<? if( !$contest->published() ): ?>
