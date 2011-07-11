@@ -368,7 +368,7 @@
 							</div>
 							<div class="span-8 approval-profile-box" id="home_current_contracts">
 								<? $this->auth_user->isClient() ? $person = $assignment->provider() : $person = $assignment->client() ?>
-								<a href="<?= HTW.'profile/'.$person->_html->user_name ?>"><img src="<?= $person->avatar() ?>" class="freelancer-avatar" width="40" height="40" /><?= $person->_html->displayName() ?></a>
+								<a href="<?= HTW.'freelancer-profile/'.$person->_html->user_name ?>"><img src="<?= $person->avatar() ?>" class="freelancer-avatar" width="40" height="40" /><?= $person->_html->displayName() ?></a>
                 <? $badge = $person->htwApproved() ?>
                 <? if ($badge): ?>
                   <img src="<?= $badge->small_url(); ?>" class="approval_badge" id="home_current_contracts"/>
