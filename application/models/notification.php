@@ -442,7 +442,6 @@ class Notification extends BaseModel
       'label' => 'Contest Ended Early',
       'code'  => 'd',
       'email' => 'emails/contest-complete-early',
-      'email_forced' => true,
       'user'  => 'p',
       'default' => true
     ), 
@@ -786,7 +785,7 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project','project',true);
         $ci->project->read($contest->id);
-        return site_url( contest_uri($ci->project).'project/'.$contest->name.'/entries/'.$contest->id );
+        return site_url( contest_uri($ci->project).'project/'.url_title($contest->name).'/entries/'.$contest->id );
         break;
       case '52':
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';

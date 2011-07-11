@@ -7,9 +7,10 @@ $(function()
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       $(form).ajaxSubmit(
       {
+        dataType: 'json',
         success: function(data)
         {
-          if( data == true )
+          if( data.status == true )
           {
             $(form).clearForm();
             $.modal.close();

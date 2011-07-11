@@ -41,7 +41,7 @@ $('.simplerating').each(function(){
 	        var base_url = $('#base_url').val();
 	        
 	        $.post(
-	        	base_url + 'entries/saveRating',
+	        	base_url + 'idea-contests/entries/saveRating',
 	        	{
 	        		entry_id: $this.closest('.pitch_frame').attr('id'),
 	        		rating: $parent.data('rating')	

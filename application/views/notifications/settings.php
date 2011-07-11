@@ -37,7 +37,7 @@
 </form>
 
 <!-- facebook and twitter connect -->
-
+<? /* ?>
 <div class="span-24">
   <? if( $this->auth_user->isConnected('facebook') ): ?>
     <p class="connect">
@@ -61,5 +61,7 @@
       <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect to Twitter" />
     </a>
   <? endif ?>
+  <div class="note span-24 prepend-top">We do not publish anything to your Facebook or Twitter feeds yet. You will be able to select your Facebook and Twitter settings in the near future!</div>
+<? */ ?>
 </div>
 
