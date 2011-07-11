@@ -279,7 +279,7 @@
                 {
                   $score = 0;
                 }?>
-                <div class="rating"><?= starRating($score) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.HTW.'application/images/icon/icon-questionmark.png'.'" class="questionmark"/></a></div>
+                <div class="rating"><?= starRating(round($score)) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.HTW.'application/images/icon/icon-questionmark.png'.'" class="questionmark"/></a></div>
                 <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : '<div class="no-rating"> Not Rated Yet</div>'?></div>
                 <div class="feedback append-bottom"><? if($score>0) echo (_htmltransform($rating->body)) ? _htmltransform($rating->body): 'No comment has been given' ?></div>
               <? endif ?>
