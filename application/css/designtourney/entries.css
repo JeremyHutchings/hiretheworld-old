@@ -323,3 +323,8 @@ color:#363636;
   float: left;
  
 }
+.tooltip img
+{
+  width:100%;
+  height:auto;
+}
