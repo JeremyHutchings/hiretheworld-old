@@ -18,10 +18,9 @@
     </div>
     <div class="mdd-message-body">
       <a href="<?= site_url('messages/view/'.$message->id) ?>">
-        <?= get_class ($message) ?>
-        <div class="mdd-message-sender"><?= _htmltransform($message->sender) ?></div>
+        <div class="mdd-message-sender"><?= $message->sender ?></div>
         <div class="mdd-message-date"><?= dateShort($message->date_sent) ?></div><br/>
-        <div class="mdd-message-text"><?= _htmltransform($message->body) ?></div>
+        <div class="mdd-message-text"><?= $message->body ?></div>
       </a>
     </div>
   </div>
