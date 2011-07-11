@@ -7,19 +7,19 @@
       <?= form_label('School:','school') ?>
     </div>
     <div class="span-13 append-bottom">
-      <?= form_input('school',$education->_html->school,'class="required"') ?>
+      <?= form_input('school',$education->school,'class="required"') ?>
     </div>
     <div class="span-3 append-bottom">
       <?= form_label('Area of Study:','area_of_study') ?>
     </div>
     <div class="span-6 append-bottom last">
-      <?= form_input('area_of_study',$education->_html->area_of_study,'class="required"') ?>
+      <?= form_input('area_of_study',$education->area_of_study,'class="required"') ?>
     </div>
     <div class="span-2 append-bottom">
       <?= form_label('Degree:','degree') ?>
     </div>
     <div class="span-5 append-bottom last">
-      <?= form_input('degree',$education->_html->degree,'class="required"') ?>
+      <?= form_input('degree',$education->degree,'class="required"') ?>
     </div>
     <div class="span-2 append-bottom">
       <?= form_label('From:','start_month') ?>
@@ -47,7 +47,7 @@
       <?= form_label('Description','description') ?>
     </div>
     <div class="span-17 append-bottom last">
-      <?= form_textarea('description',$education->_html->description,'class="required span-16" maxlength=500') ?>
+      <?= form_textarea('description',$education->description,'class="required span-16" maxlength=500') ?>
     </div>
   </div>
   <div class="date-error-message span-9">&nbsp;</div>

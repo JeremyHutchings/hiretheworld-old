@@ -35,7 +35,7 @@
                 <?php /** For Entry Block Body **/ ?>
                 <div class="bd font-dark"> <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
                   <div class="tooltip"> <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
-                    <div class="text-left font-white"><?= wordwrap($entry->description, 50, '<br />', true).'<br /><hr />'.wordwrap($entry->disclaimer, 50, '<br />', true) ?></div>
+                    <div class="text-left font-white word-wrap"><?= $entry->description.'<br /><hr />'.$entry->disclaimer ?></div>
                   </div>
                 </div>
                 <div class="ft">
@@ -92,7 +92,7 @@
                 <?php /** For Entry Block Body **/ ?>
                 <div class="bd"> <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
                   <div class="tooltip"> <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
-                    <div class="text-left font-white"><?= wordwrap($entry->description, 50, '<br />', true).'<br /><hr />'.wordwrap($entry->disclaimer, 50, '<br />', true) ?></div>
+                    <div class="text-left font-white word-wrap"><?= $entry->description.'<br /><hr />'.$entry->disclaimer ?></div>
                   </div>
                 </div>
                 <div class="ft">
@@ -149,7 +149,7 @@
               else
                 $href = HTW.'designtourney/entries/view/'.$entry->id;
             ?>
-            <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= wordwrap($entry->description, 50, '<br />', true) ?>"> #
+            <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>"> #
             <?= $entry->number?>
             </a>
           </li>
@@ -170,7 +170,7 @@
       <?php /** For Entry Block Body **/ ?>
       <div class="bd"> <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" ><img class="image_preview" src="<?= $rel ?>" alt="#<?= $entry->number ?>" /></a>
         <div class="tooltip gray18_tooltip_adapter"> <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
-          <div class="text-left font-white"><?= wordwrap($entry->description, 50, '<br />', true).'<br /><hr />'.wordwrap($entry->disclaimer, 50, '<br />', true) ?></div>
+          <div class="text-left font-white word-wrap"><?= $entry->description.'<br /><hr />'.$entry->disclaimer ?></div>
         </div>
       </div>
       <?php /** For Entry Block Foot **/ ?>

@@ -27,7 +27,7 @@
 				<?= form_label('Email') ?>
 			</div>
 			<div class="span-6 last">
-				<?= form_input('email_address',$this->auth_user->_html->email_address,'class="required email"') ?>
+				<?= form_input('email_address',$this->auth_user->email_address,'class="required email"') ?>
 			</div>
 			<div class="span-3 last">
 				<a href="#" class="action" id="submit-form">Resend</a>

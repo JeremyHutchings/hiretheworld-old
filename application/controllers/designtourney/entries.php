@@ -106,9 +106,6 @@ class Entries extends CI_Controller {
         $this->entry->number = $this->entry->number();
         $this->entry->position = $this->project->numberOfEntries('unrated');
         $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-        if( $this->entry->description == '<br />' ) {
-          unset($this->entry->description);
-        }
         $this->entry->disclaimer = $this->input->post('disclaimer');
 
         $this->entry->date = date('Y-m-d H:i:s');

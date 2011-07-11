@@ -21,7 +21,7 @@
               <?= form_label('Company Name:','company_name') ?>
             </div>
             <div class="span-16 last">
-              <?= form_input('company_name',$this->auth_user->_html->company_name,'class="required help span-4"'); ?>
+              <?= form_input('company_name',$this->auth_user->company_name,'class="required help span-4"'); ?>
             </div>
             <div class="tooltip">
               If you do not have a company, please use your name.
@@ -43,14 +43,14 @@
         <div class="span-24 prepend-1 append-1 prepend-top">
           <div class="span-8 align-right header-lg">First Name:</div>
           <div class="span-9 last">
-            <?= form_input('first_name',$this->auth_user->_html->first_name,'class="required span-4"') ?>
+            <?= form_input('first_name',$this->auth_user->first_name,'class="required span-4"') ?>
           </div>
         </div>
 
         <div class="span-24 prepend-1 append-1 prepend-top">
           <div class="span-8 align-right header-lg">Last Name:</div>
           <div class="span-7 last">
-            <?= form_input('last_name',$this->auth_user->_html->last_name,'class="required span-4"') ?>
+            <?= form_input('last_name',$this->auth_user->last_name,'class="required span-4"') ?>
           </div>
         </div>
         
@@ -68,7 +68,7 @@
             <?= form_label('Address:','street', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-14 last">
-            <?= form_input('street',$this->auth_user->address()->_html->street,'class="required span-8"') ?>
+            <?= form_input('street',$this->auth_user->address()->street,'class="required span-8"') ?>
           </div>
         </div>
       
@@ -77,7 +77,7 @@
             <?= form_label('City:','city', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-14 last">
-            <?= form_input('city',$this->auth_user->address()->_html->city,'class="required span-8"') ?>
+            <?= form_input('city',$this->auth_user->address()->city,'class="required span-8"') ?>
           </div>
         </div>
       
@@ -86,7 +86,7 @@
             <?= form_label('Zip / Postal Code:','zip_code', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-14 last">
-            <?= form_input('zip_code',$this->auth_user->address()->_html->zip_code,'class="required span-4"') ?>
+            <?= form_input('zip_code',$this->auth_user->address()->zip_code,'class="required span-4"') ?>
           </div>
         </div>
       
@@ -98,7 +98,7 @@
             <? if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
               <?= form_dropdown('state',$provinces,$this->auth_user->address()->_html->state,'class="required span-8"') ?>
             <? else: ?>
-              <?= form_input('state',$this->auth_user->address()->_html->state,'class="required span-4"') ?>
+              <?= form_input('state',$this->auth_user->address()->state,'class="required span-4"') ?>
             <? endif ?>
           </div>
         </div>
@@ -113,7 +113,7 @@
               <?= form_input('country_code',$this->auth_user->address()->countryCode(),'class="span-1 required digits"') ?>
               <?= form_input('area_code',$this->auth_user->address()->areaCode(),'class="span-2 required digits"') ?>
               <?= form_input('number',$this->auth_user->address()->phoneNumber(),'class="span-5 required digits"') ?>
-              <?= form_hidden('phone_number',$this->auth_user->address()->_html->phone_number) ?>
+              <?= form_hidden('phone_number',$this->auth_user->address()->phone_number) ?>
             </div>
           </div>
         </div>
@@ -125,6 +125,6 @@
     </div>
     <?= form_hidden('redirect', $redirect) ?>
     <?= form_hidden('user_id',$this->auth_user->id) ?>
-		<?= form_hidden('email_addr', $this->auth_user->_html->email_address) ?>
+		<?= form_hidden('email_addr', $this->auth_user->email_address) ?>
   </form>
 </div>
