@@ -65,7 +65,7 @@
 			<?= form_label('Country','country') ?>
 		</div>
 		<div class="span-5 space last">
-			<?= form_input('country',set_value('country',$this->project->owner()->country()->_html->name)) ?>
+			<?= form_input('country',set_value('country',$this->project->owner()->country()->name)) ?>
 		</div>
 	</div>
 

@@ -94,8 +94,7 @@ class HTW_Router extends CI_Router {
 
     require_once BASEPATH.'database/DB.php';
     $db = &DB();
-
-    $dynamic_route = $db->where( array('uri'=>$segments[0],'app_name'=>APPNAME) )->get('dynamic_routes');
+    $dynamic_route = $db->where( array('uri'=>$segments[0]) )->get('dynamic_routes');
 
     if( $dynamic_route->num_rows() == 1 )
     {
