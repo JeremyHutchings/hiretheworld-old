@@ -173,9 +173,13 @@ class HTW_Session extends CI_Session
       /*
        * begin old_session_id_changes
        *
+       * Pull the session_id from the database to populate the curent
+       * session id because the old one is stale.
+       *
        * Pull the old_session_id from the database so that we can
        * compare the current (cookie) session id against it later.
        */
+      $session['session_id'] = $row->session_id;
       $session['old_session_id'] = $row->old_session_id;
       /*
        * end old_session_id_changes

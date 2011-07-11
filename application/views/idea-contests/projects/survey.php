@@ -5,7 +5,7 @@
 	<div class="span-22 prepend-1 font-dark last prepend-top">
 		<p>Please fill out the information below to download your files:</p>
 	</div>
-  
+
   <div class="span-24 font-blue">
 		<div class="span-5 prepend-1">
 			<?= form_label('First Name','first_name') ?>
@@ -32,7 +32,7 @@
 			<?= form_input('address',set_value('address')) ?>
 		</div>
 	</div>
-	
+
 	<div class="span-24 font-blue">
 		<div class="span-5 prepend-1">
 			<?= form_label('City','city') ?>
@@ -41,7 +41,7 @@
 			<?= form_input('city',set_value('city')) ?>
 		</div>
 	</div>
-	
+
 	<div class="span-24 font-blue">
 		<div class="span-5 prepend-1">
 			<?= form_label('Province / State','state') ?>
@@ -50,7 +50,7 @@
 			<?= form_input('state',set_value('state')) ?>
 		</div>
 	</div>
-	
+
 	<div class="span-24 font-blue">
 		<div class="span-5 prepend-1">
 			<?= form_label('Zip / Postal Code','zip_code') ?>
@@ -59,7 +59,7 @@
 			<?= form_input('zip_code',set_value('zip_code')) ?>
 		</div>
 	</div>
-	
+
 	<div class="span-24 font-blue">
 		<div class="span-5 prepend-1">
 			<?= form_label('Country','country') ?>
@@ -68,7 +68,7 @@
 			<?= form_input('country',set_value('country',$this->project->owner()->country()->name)) ?>
 		</div>
 	</div>
-	
+
 	<div class="span-24 font-blue">
 		<div class="span-5 prepend-1">
 			<?= form_label('How did you hear about us','referral_id') ?>
@@ -91,6 +91,6 @@
 			<?= form_hidden('project_id',$project->id) ?>
 			<?= form_hidden('user_id',$project->owner()->id) ?>
 			<a class="btn-post-comment" href="#" onclick="survey.submit();return false;"> </a>
-		</div>  
+		</div>
   </div>
 </form>

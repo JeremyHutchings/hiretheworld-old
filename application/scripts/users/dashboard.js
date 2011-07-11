@@ -1,7 +1,5 @@
 $(function()
 {
-  console.log('hi');
-
   var user_id = $('input[name="user_id"][type="hidden"]').val();
   $('form#email-form').validate(
   {

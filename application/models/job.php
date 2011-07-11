@@ -46,6 +46,7 @@ class Job extends BaseModel
 	var $hours_billed;
 	/** @var string */
 	var $english_req;
+	var $deleted;
 
 	// Any NON-DB Attribute MUST start with _
 	/** @var string table name */
@@ -122,7 +123,7 @@ class Job extends BaseModel
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false)
+	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
 	{
 		$filterOwner = $this->prepareFilter( $owner );
 		$filterStatus = $this->statusFilter( $status );
@@ -133,6 +134,9 @@ class Job extends BaseModel
 								.'_'.(isset($filterCategory)?$filterCategory:'none')
 								.'_'.(isset($filterSubcategory)?$filterSubcategory:'none');
 		if ( !$includePrivate ) $index .= '_private';
+		if ( $includeDeleted and $includeLive ) $index .= '_all';
+		elseif ( $includeDeleted ) $index .= '_deleted';
+		else $index .= '_live';
 
 		if ( !isset($this->_custom_vars[$index]) )
 		{
@@ -159,6 +163,9 @@ class Job extends BaseModel
 			}
 
 			if ( !$includePrivate ) $this->db->where( 'fr_jobs.private = 0' );
+
+			if ( $includeDeleted and !$includeLive ) $this->db->where( 'fr_jobs.deleted = 1' );
+			elseif ( !$includeDeleted and $includeLive ) $this->db->where( 'fr_jobs.deleted = 0' );
 			
 			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'publish_date','DESC' )->get()->result();
 		}
@@ -176,7 +183,7 @@ class Job extends BaseModel
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false)
+	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
 	{
 		$filterOwner = $this->prepareFilter( $owner );
 		$filterStatus = $this->statusFilter( $status );
@@ -187,6 +194,9 @@ class Job extends BaseModel
 								.'_'.(isset($filterCategory)?$filterCategory:'none')
 								.'_'.(isset($filterSubcategory)?$filterSubcategory:'none');
 		if ( !$includePrivate ) $index .= '_private';
+		if ( $includeDeleted and $includeLive ) $index .= '_all';
+		elseif ( $includeDeleted ) $index .= '_deleted';
+		else $index .= '_live';
 
 		if ( !isset($this->_custom_vars[$index]) )
 		{
@@ -213,6 +223,9 @@ class Job extends BaseModel
 			}
 
 			if ( !$includePrivate ) $this->db->where( 'fr_jobs.private = 0' );
+
+			if ( $includeDeleted and !$includeLive ) $this->db->where( 'fr_jobs.deleted = 1' );
+			elseif ( !$includeDeleted and $includeLive ) $this->db->where( 'fr_jobs.deleted = 0' );
 
 			$this->_custom_vars[$index] = $this->db->select( 'count(distinct '.$this->_table.'.id) cnt' )->from( $this->_table )->get()->row()->cnt;
 		}
@@ -287,7 +300,7 @@ class Job extends BaseModel
 		$xlist = $this->db
 			->select('fr_candidates.job_id, fr_candidates.provider_id')
 			->from($this->_table)->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
-			->where('(fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3))')
+			->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3))')
 			->group_by('fr_candidates.job_id, fr_candidates.provider_id')
 			->get()->result();
 
@@ -452,21 +465,32 @@ class Job extends BaseModel
     }
   }
 
-	/**
-	 * sets a new status for the job
-	 */
-	public function setStatus($id, $status)
-	{
-		if (!is_numeric($status)) $status = self::$_STATUS[$status];
-		$this->db->update($this->_table, array('status'=>$status));
-	}
-
 	/** Closes the job, updates the job status to 'closed' and sets the close date. */
 	public function close()
 	{
 		$this->status = self::$_STATUS['closed'];
 		$this->close_date = date('Y-m-d H:i:s');
 		$this->save();
+	}
+
+	/**
+	 * soft-delete current job
+	 */
+	public function delete()
+	{
+		$this->deleted = 1;
+		$this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>1));
+    return true;
+	}
+
+	/**
+	 * restore soft-deleted job
+	 */
+	public function restore()
+	{
+		$this->deleted = 1;
+		$this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>0));
+    return true;
 	}
 
 	/**
@@ -765,6 +789,7 @@ class Job extends BaseModel
 				$this->db->limit( 20,($page - 1) * 20);
 			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
 			$this->db->where('fr_jobs.private = 0 ');
+			$this->db->where('fr_jobs.deleted = 0 ');
 			if( !isNull($condition) )
 				$this->db->where($condition,'',false);
 			$this->$index =
@@ -793,6 +818,7 @@ class Job extends BaseModel
 			$this->db->limit( 6);
 			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
 			$this->db->where('fr_jobs.private = 0 ');
+			$this->db->where('fr_jobs.deleted = 0 ');
 			$this->db->group_by('fr_jobs.publish_date DESC');
 			$this->$index = $this->db->select('fr_jobs.id, fr_jobs.title')->get('fr_jobs')->result();
 			$this->_custom_vars[$index] = true;
@@ -823,6 +849,7 @@ class Job extends BaseModel
 		{
 			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
 			$this->db->where('fr_jobs.private = 0 ');
+			$this->db->where('fr_jobs.deleted = 0 ');
 			if( !isNull($condition) )
 			{
 				$this->db->where($condition,'',false);

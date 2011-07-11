@@ -167,7 +167,7 @@
 					<div class=<?= ($entryObject->isWinner() and ($this->auth_user->owns($project) or $this->auth_user->owns($entryObject)) )?'"contest-winner"':'"contest-winner hidden"' ?>>
 								<img id="winner-ribbon" src="<?= site_url('application/images/idea-contest-winner.png') ?>">
 					</div>
-							<li class="entry-num"> <span> # <?= _htmltransform($entry->number) ?> </span></li>
+							<li class="entry-num"> <span> # <?= $entry->number ?> </span></li>
 							<li class="entry-date"> <span> Submitted <?= date('M d, Y H:i a', strtotime($entry->date)) ?> by: </span></li>
 							<li class="entry-user"> <a href="<?= HTW.'profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile"><?= $entryObject->designer()->_html->user_name ?> </a> </li>
 							<? if ($entryObject->designer()->address()->country()->_html->name != ''): ?>
@@ -228,15 +228,15 @@
 						<div class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests'))? '"portalContent winner-body"': '"portalContent"' ?>>
 								<div class= <?= ($entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"description-body winner"':'"description-body add-bottom"' ?>>
 									<div class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"excerpt hidden"' : '"excerpt"' ?>"">
-										<? if (strlen(_htmltransform($entry->description)) > 120): ?>
-										<?= excerpt(_htmltransform($entry->description),120); ?> ...
+										<? if (strlen($entry->_html->description) > 120): ?>
+										<?= excerpt($entry->_html->description,120); ?> ...
 										<a href="#" class="show-more">( read more )</a>
 										<? else: ?>
-										<?= _htmltransform($entry->description); ?>
+										<?= $entry->_html->description ?>
 										<? endif ?>
 									</div>
 									<span class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"full-body"' : '"full-body hidden"' ?>>
-										<?= _htmltransform($entry->description); ?>
+										<?= $entry->_html->description ?>
 									</span>
 									</div>
 							</div>

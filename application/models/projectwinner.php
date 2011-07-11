@@ -130,7 +130,7 @@ class ProjectWinner extends BaseModel
     }
     elseif ($userType == 'provider' or $userType == 'pr')
     {
-      return rating::score($this->entry()->disigner_id, $this->id);
+      return rating::score($this->entry()->designer_id, $this->id);
     }
     else
     {

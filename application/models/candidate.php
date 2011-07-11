@@ -457,7 +457,7 @@ class Candidate extends FR_User
   public function reapply()
   {
     $this->activity_date = date('Y-m-d H:i:s');
-    $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
+    $this->db->update('fr_candidates',array('upfront_payment'=>$this->upfront_payment,'delivery'=>$this->delivery,'bid'=>$this->bid,'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
   }
 
   /**
@@ -662,7 +662,7 @@ class Candidate extends FR_User
     $xlist = $this->db
       ->select('fr_candidates.job_id')
       ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
+      ->where('fr_job.deleted=0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
       ->get()->result();
 
     $arr = array();

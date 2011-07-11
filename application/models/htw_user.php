@@ -1390,12 +1390,12 @@ class HTW_User extends BaseModel
 	 */
 	public function preferencesCompleteness()
 	{
-		return( ($this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0)
-			and ($this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0) );
+		return( !empty($this->title)
+        and !empty($this->role_id) 
+        and !empty($this->availability) 
+        and !empty($this->hourly_rate) 
+        and !empty($this->description) 
+        and !empty($this->english_lvl) );
 	}
 
 	/**
@@ -2084,7 +2084,7 @@ class HTW_User extends BaseModel
 					UNION
 					SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget, publish_date as `date`
 					FROM fr_jobs
-					WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
+					WHERE fr_jobs.deleted=0 and (`status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled'].")
 					GROUP BY fr_jobs.id
 				) AS t1
 				WHERE owner_id = ".$this->id."
@@ -2116,7 +2116,7 @@ class HTW_User extends BaseModel
 					LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
 					LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
 					LEFT OUTER JOIN comments ON t4.comment_id = comments.id
-					WHERE `status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled']."
+					WHERE fr_jobs.deleted=0 and (`status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled'].")
 				) AS t2
 				WHERE owner_id = ".$this->user->id.";")->result();
 			$this->_custom_vars[$index] = true;

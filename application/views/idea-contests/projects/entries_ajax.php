@@ -7,7 +7,7 @@
         <?= $contest->numberOfVideos() ?>
       </span>
 		</div>
-		<div class="span-3 append-1">							
+		<div class="span-3 append-1">
 			<a href="<?= HTW.'idea-contests/contests/approve-pitches/'.$contest->id ?>" class="current">Pitch Queue</a>
       <span class="remaining-count">
         <?= $contest->numberOfPitches() ?>
@@ -73,7 +73,7 @@
                 <strong>Additional URLs:</strong>
                 <br />
                 <?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
-              </div>							
+              </div>
             </div>
 						<div class="span-3 prepend-top append-bottom hidden reply-link">
 							<a href="#" class="action reply_button">Reply</a>

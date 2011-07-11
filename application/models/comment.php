@@ -25,8 +25,6 @@ class Comment extends BaseModel
   var $deleted;
 
   /** @var array */
-  static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3);
-  /** @var array */
   static $_FILE_BUCKET = 'comment-files';
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -196,17 +194,7 @@ class Comment extends BaseModel
    */
   public function author()
   {
-    $index = '_author_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('htw_user',$name,true);
-      $CI->$name->read( $this->user_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'user_id');
   }
 
   /**

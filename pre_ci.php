@@ -45,9 +45,10 @@
   function pre_ci_load_dbconfig()
   {
     global $ci_dbconfig_path;
+    global $active_group;
     require $ci_dbconfig_path;
 
-    return $db[ENVIRONMENT];
+    return $db[$active_group];
   }
 
   /**
@@ -249,6 +250,52 @@
           if ($row)
           {
             $data = pre_ci_unserialize($row['user_data']);
+          }
+
+          mysql_free_result($result);
+        }
+
+      }
+
+      mysql_close($link);
+    }
+
+    return $data;
+  }
+
+  /**
+   * Get dynamic route
+   *
+   * Get dynamic route from the database.  {$request_uri, $app_name} is
+   * a unique index.
+   *
+   * Return an array (controller, method) if found, or empty array
+   *
+   * @access  public (pre-ci)
+   * @param string
+   * @param string
+   * @return  array
+   */
+  function pre_ci_get_dynamic_route($dbconfig, $request_uri, $app_name)
+  {
+    $data = array();
+
+    $link = mysql_connect($dbconfig->hostname, $dbconfig->username, $dbconfig->password);
+    if ($link)
+    {
+      if (mysql_select_db($dbconfig->database, $link))
+      {
+        $request_uri = mysql_real_escape_string(preg_replace('/^\//', '', $request_uri));
+        $app_name = mysql_real_escape_string(strtoupper($app_name));
+        $sql = "SELECT controller, method FROM dynamic_routes WHERE uri = '$request_uri' AND app_name = '$app_name' LIMIT 1";
+
+        $result = mysql_query($sql);
+        if ($result)
+        {
+          $row = mysql_fetch_array($result, MYSQL_ASSOC);
+          if ($row)
+          {
+            $data = array($row['controller'], $row['method']);
           }
 
           mysql_free_result($result);

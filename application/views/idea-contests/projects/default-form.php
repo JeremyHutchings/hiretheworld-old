@@ -63,7 +63,7 @@
                 <?= form_label('Contest Name<br />( <span class="char-count">60</span> characters remaining )','name') ?>
               </div>
               <div class="span-13 last append-bottom">
-                <?= form_input('name',$project->_html->name,'class="span-8 required char-count help" maxlength="60"') ?>
+                <?= form_input('name',$project->name,'class="span-8 required char-count help" maxlength="60"') ?>
                 <div class="tooltip">
                   Give your project a fun name but be aware this field will appear in search engines.
                 </div>
@@ -74,7 +74,7 @@
                 <?= form_label('Provide a public description of your project<br />( <span class="char-count">160</span> characters remaining )','public_description') ?>
               </div>
               <div class="span-13 last append-bottom">
-                <?= form_textarea('public_description',$project->_html->public_description,'class="span-8 required char-count help" maxlength="160"') ?>
+                <?= form_textarea('public_description',$project->public_description,'class="span-8 required char-count help" maxlength="160"') ?>
                 <div class="tooltip">
                   Concisely tell our community what you are looking to have designed. Do not share any sensitive details in this section as it will be made visible to the world.
                 </div>
@@ -238,11 +238,11 @@
               </div>
               <div class="span-17 last append-bottom">
               	<? if ($question->max_length):?>
-               		<?= form_textarea('question'.'_'.$question->id, $project->_html->getAnswer($question->id), 'class="span-15 required char-count" maxlength="' . $question->max_length . '"') ?>
+               		<?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15 required char-count" maxlength="' . $question->max_length . '"') ?>
                	<? elseif ($question->question_name == 'number_of_pages'): ?>
-              		<?= form_input('question'.'_'.$question->id, $project->_html->getAnswer($question->id),'class="required help digits" max="'. $maximum_pages .'" title="Please specify the exact number of pages you would like designed in this contest."') ?>
+              		<?= form_input('question'.'_'.$question->id, $project->getAnswer($question->id),'class="required help digits" max="'. $maximum_pages .'" title="Please specify the exact number of pages you would like designed in this contest."') ?>
               	<? else: ?>
-					<?= form_textarea('question'.'_'.$question->id, $project->_html->getAnswer($question->id), 'class="span-15 required" ') ?>
+					<?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15 required" ') ?>
               	<? endif ?>
               	</div>
             </div>
@@ -260,7 +260,7 @@
 		                  <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
 		                </div>
 		                <div class="span-17 last append-bottom">
-		                  <?= form_input('question'.'_'.$question->id,$project->_html->getAnswer($question->id),'class="span-8"') ?>
+		                  <?= form_input('question'.'_'.$question->id,$project->getAnswer($question->id),'class="span-8"') ?>
                 <? else: ?>
                     <? if ($question->max_length):?>
 	                	<?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
@@ -270,9 +270,9 @@
 		            </div>
 		            <div class="span-17 last append-bottom">
 	           		<? if ($question->max_length):?>
-                		<?= form_textarea('question'.'_'.$question->id, $project->_html->getAnswer($question->id), 'class="span-15 char-count" maxlength="' . $question->max_length . '"') ?>
+                		<?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15 char-count" maxlength="' . $question->max_length . '"') ?>
                		<? else:?>
-	                 	<?= form_textarea('question'.'_'.$question->id, $project->_html->getAnswer($question->id), 'class="span-15"') ?>
+	                 	<?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15"') ?>
 	                <? endif ?>
                 <? endif ?>
                 </div>

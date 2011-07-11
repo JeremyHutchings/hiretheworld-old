@@ -163,17 +163,7 @@ class Message extends BaseModel
    */
   public function sender()
   {
-    $index = '_sender_'.$this->sender_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('htw_user',$name,true);
-      $CI->$name->read( $this->sender_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'sender_id');
   }
 
   /**
@@ -183,17 +173,7 @@ class Message extends BaseModel
    */
   public function receiver()
   {
-    $index = '_receiver_'.$this->receiver_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('htw_user',$name,true);
-      $CI->$name->read( $this->receiver_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'receiver_id');
   }
 
   /**

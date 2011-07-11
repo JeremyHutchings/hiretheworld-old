@@ -25,14 +25,14 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <h1><?= $project->name ?></h1>
+      <h1><?= $project->_html->name ?></h1>
       <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
         <a href="<?= site_url('idea-contests/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project">
           <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
         </a>
       <? endif ?>
         <ul class="project-info">
-          <li>Held by: <a href="<?= site_url('profile/'.$project->owner()->user_name.'/') ?>"><?= $project->owner()->displayName() ?></a>
+          <li>Held by: <a href="<?= site_url('profile/'.$project->owner()->_html->user_name.'/') ?>"><?= $project->owner()->_html->displayName() ?></a>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
@@ -40,7 +40,7 @@
           <li>
             Project type:
             <a href="<?= site_url('idea-contests/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
-              <?= $project->projectType()->name ?>
+              <?= $project->projectType()->_html->name ?>
             </a>
           </li>
         </ul>
@@ -67,7 +67,7 @@
         <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
           <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask Your Friends</a></li>
           <div id="ask_div" class="tooltip">
-            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->code) ?></a>
+            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?></a>
           </div>
           <? if( !$project->ended() ): ?>
             <li><a href="#" class="close">End Contest</a></li>

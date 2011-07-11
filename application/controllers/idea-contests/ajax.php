@@ -1,9 +1,9 @@
 <?
 class Ajax extends CI_Controller {
 
-	function Ajax()
+	function __construct()
 	{
-		parent::__consturct();	
+		parent::__construct();	
 	}
   
   function withdrawalFee($type)

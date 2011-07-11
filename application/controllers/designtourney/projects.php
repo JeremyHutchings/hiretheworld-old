@@ -450,6 +450,7 @@ class Projects extends CI_Controller {
         $tax = 0;
         $newPrize = 0;
         $addOns = '';
+        $free_features = array();
         if( $data['features'] )
         {
           foreach( $data['features'] as $feature_id )
@@ -591,7 +592,7 @@ class Projects extends CI_Controller {
   function waitEmailConfirmation($project_id)
   {
     $this->auth_user->saveLastProject($project_id, 2);
-    $this->session->set_usermsg(2,'Your contest was saved successfully. Please confirm your email, in order to launch your contest.');
+    $this->session->set_usermsg(4,'Your contest was saved successfully. Please confirm your email, in order to launch your contest.');
     redirect();
   }
 
@@ -728,18 +729,18 @@ class Projects extends CI_Controller {
         }
         $this->payment->save();
 
-        if( $this->project->is('tp') and ENVIORNMENT == 'production' )
+        if( $this->project->is('tp') and ENVIRONMENT == 'production' )
         {
           $this->load->library('tweet');
           $this->config->item('tweet_access_token');
-          $this->tweet->set_tokens( array('oauth_token'=>$this->config->item('tweet_access_token'),'oauth_secret'=>$this->config->item('tweet_token_secret')) );
+          $this->tweet->set_tokens( array('oauth_token'=>$this->config->item('tweet_access_token'),'oauth_token_secret'=>$this->config->item('tweet_token_secret')) );
           $this->load->library('bitly');
           $message = money($this->project->combinedPrizeAmounts(),true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id));
-          $this->tweet->call('statuses/update', array('status' => $message));
+          $this->tweet->call('post','statuses/update', array('status' => $message));
           $this->tweet->logout();
         }
 
-        if( ENVIORNMENT == 'production' )
+        if( ENVIRONMENT == 'production' )
         {
           $data['user']->email_address = 'payments@hiretheworld.com';
           $data['payment'] = $this->payment;
@@ -1413,7 +1414,7 @@ class Projects extends CI_Controller {
 				$this->notification->contestEndedEarly($this->project, $guy);
 			}
 		}
-    redirect('designtourney/project/'.$this->project->name.'/entries/'.$project_id);
+    redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$project_id);
 	}
 
 

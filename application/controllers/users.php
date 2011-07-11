@@ -531,6 +531,7 @@ class Users extends CI_Controller {
 
       $this->auth_user->populate($this->input);
       $this->auth_user->save();
+      $this->auth_user->searchAcceptance();
 
       if($this->auth_user->hasCompleted('registration'))
         $this->fr_user->releaseIncompleteApplications();
@@ -1193,7 +1194,7 @@ class Users extends CI_Controller {
       // Employers
       else
       {
-        $data['view'] = 'users/profile-employer-view';
+        $data['view'] = 'users/profile-employer';
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
