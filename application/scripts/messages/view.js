@@ -18,7 +18,6 @@ $(function()
           else
           {
             $.modal.close();
-            alert(data); 
           }
         }
       });
