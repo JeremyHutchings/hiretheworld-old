@@ -42,6 +42,11 @@
     </div>
   </div>
   <div class="container">
+    <? if ($job->deleted): ?>
+    <div class="span-17">
+      <strong class="red big-text">This job is deleted</strong>
+    </div>
+    <? endif ?>
     <div class="span-24 prepend-top">
       <div class="span-5"><strong>Category:</strong></div>
       <div class="span-3"><strong>Visibility:</strong></div>

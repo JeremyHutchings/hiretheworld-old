@@ -12,7 +12,7 @@
         <li><a href="<?= site_url('admin/refunds') ?>">Refunds</a></li>
         <li><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
         <li><a href="<?= site_url('admin/leaderboard') ?>">Leaderboard</a></li>
-        <li class="current"><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
+        <li class="current"><a href="<?=site_url('admin/jobs') ?>">Open Jobs</a></li>
       </ul>
     </div>
   </div>
@@ -34,8 +34,15 @@
         <? foreach( $jobs as $job ): $job = $jobObject->load($job) ?>
           <tr>
           <td class="first"><?= $job->_html->title ?><br />
+					<? if ($job->deleted): ?>
+					<strong class="red">[deleted]</strong><br/>
+					<? endif ?>
 				  <a href="<?= HTW.'/freelance/jobs/view/'.$job->id ?>">view</a> |
+					<? if ($job->deleted): ?>
+					<a href="<?= HTW.'/freelance/jobs/adminRestore/'.$job->id ?>" class="delete">restore</a></td>
+					<? else: ?>
 				  <a href="<?= HTW.'/freelance/jobs/adminDelete/'.$job->id ?>" class="delete">delete</a></td>
+					<? endif ?>
           <td><?= money($job->budget) ?></td>
           <td><?= $job->owner()->_html->first_name.' '.$job->owner()->_html->last_name.' ( '.$job->owner()->_html->user_name.' )' ?><br />
 				  <?= $job->owner()->_html->email_address ?><br />

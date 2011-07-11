@@ -30,6 +30,11 @@
     </div>
   </div>
   <div class="container">
+    <? if ($job->deleted): ?>
+    <div class="span-17">
+      <strong class="red big-text">This job is deleted</strong>
+    </div>
+    <? endif ?>
     <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
       <? if ($candidate->isPending($job)): ?>
         <div id="notification-message-container">

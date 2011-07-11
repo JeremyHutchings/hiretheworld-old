@@ -64,7 +64,7 @@
     <table class="span-23 last feedback">
       <tr><th>Contest</th><th>Type</th><th>Prize</th><th>Feedback</th></tr>
       <? foreach( $dt_user->feedback() as $entry): $projectwinnerObject->read($entry->winner_id); ?>
-      <? $feedbackScore = $projectwinnerObject->feedbackScore($user) ?>
+      <? $feedbackScore = $projectwinnerObject->feedbackScore('provider') ?>
       <? if (!empty($feedbackScore)):  ?>
       <tr>
         <td class="span-6">

@@ -1194,7 +1194,7 @@ class Users extends CI_Controller {
       // Employers
       else
       {
-        $data['view'] = 'users/profile-employer-view';
+        $data['view'] = 'users/profile-employer';
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }

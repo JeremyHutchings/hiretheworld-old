@@ -274,9 +274,10 @@ class BaseModel extends CI_Model
   protected function getRelatedModel($modelClass, $propertyName)
   {
     $CI= & get_instance();
-    $CI->load->model($modelClass,$modelClass,true);
-    $CI->$modelClass->read( $this->$propertyName );
-    return $CI->$modelClass;
+    $index = '_'.$modelClass;
+    $CI->load->model($modelClass,$index,true);
+    $CI->{'_'.$modelClass}->read( $this->$propertyName );
+    return $CI->$index;
   }
 
   /**

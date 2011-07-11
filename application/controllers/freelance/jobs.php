@@ -71,7 +71,12 @@ class Jobs extends CI_Controller {
   public function view($id)
   {
     $this->job->read($id);
-    if (!$this->job->private or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
+    if ( $this->job->deleted and ! $this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(9,'The job posting you are trying to access has been deleted.');
+      redirect();
+    }
+    elseif (!$this->job->private or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
     {
       if ($this->auth_user->owns($this->job) and $this->job->isDraft()) {$this->create(null); return;}
 
@@ -99,7 +104,7 @@ class Jobs extends CI_Controller {
     elseif ($this->auth_user->loggedIn())
     {
       $this->session->set_usermsg(4,'Sorry, you don\'t have permission to access this private job posting.');
-      redirect('home');
+      redirect();
     }
     else
     {
@@ -437,13 +442,29 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
       $this->load->model('notification','notification',true);
 			$this->notification->adminDelete($this->job, $this->job->owner());
-      $all = $this->job->candidates();
+      $all = $this->job->candidates('active');
       $this->load->model('HTW_user', 'user', true);
 			foreach($all as $guy)
 			{
         $user = $this->user->load($guy);
 				$this->notification->adminDelete($this->job, $user, false);
 			}
+      redirect('admin/jobs');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+  }
+
+  public function adminRestore($id)
+  {
+    $this->job->read($id);
+    if( $this->auth_user->isAdministrator())
+    {
+      $this->job->restore();
+      $this->session->set_usermsg(2, "You have successfully restored ".$this->job->title.".");
       redirect('admin/jobs');
     }
     else
