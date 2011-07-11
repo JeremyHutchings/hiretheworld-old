@@ -1206,7 +1206,7 @@ class Users extends CI_Controller {
       }
       if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open')>0 )
       {
-        $openJobs = $this->job->get($this->auth_user,'applicable');
+        $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
 
@@ -1344,7 +1344,7 @@ class Users extends CI_Controller {
     if( $this->auth_user->numberOfJobs('open') > 0 )
     {
       $this->load->model('job','job',true);
-      $openJobs = $this->job->get($this->auth_user,'applicable');
+      $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
       $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
@@ -1374,7 +1374,7 @@ class Users extends CI_Controller {
       $keyword = $this->input->post('keyword');
     $data['contractors'] = $this->fr_user->search( $keyword,$page );
     $data['contractorObject'] = $this->fr_user;
-    $data['openings'] = prepare_for_dropdown( $this->job->get($this->auth_user,'applicable'),'title','id' );
+    $data['openings'] = prepare_for_dropdown( $this->job->get($this->auth_user,'applicable',null,null,true),'title','id' );
 
     $data['page_title'] = '';
     $data['page'] = 'Search contractors in '.$keyword;
