@@ -323,3 +323,9 @@ color:#363636;
   float: left;
  
 }
+#entries .word-wrap
+{
+  word-wrap: break-word; 
+  white-spcae: pre-line;
+}
+
