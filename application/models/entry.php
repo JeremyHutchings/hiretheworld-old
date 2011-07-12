@@ -98,20 +98,14 @@ class Entry extends BaseModel
 	 */
 	public function designer()
 	{ 
-		$index = '_designer_'.$this->designer_id;
-    $name = $index.'_model';
-    
+		$index = '_designer_'.$this->designer_id.'_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-      $this->_custom_vars[$index] = true;
       if ( $this->project()->isType( 'dt_project' ) )
-      {
         $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
-      }
       if ( $this->project()->isType( 'idea_contest' ) )
-      {
         $this->$index = $this->getRelatedModel( 'it_user', 'designer_id' );
-      }
+      $this->_custom_vars[$index] = true;
 		}
 		return $this->$index;
 	}
