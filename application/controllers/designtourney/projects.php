@@ -111,7 +111,8 @@ class Projects extends CI_Controller {
     if( $this->input->post('id') )
       $this->project->read( $this->input->post('id') );
     $this->project->initializeProject($this->input->post('project_type_id'), $this->input->post('budget_type_id'));
-
+    $this->project->project_type_id = $this->input->post('project_type_id');
+    
     $this->load->model('budget_types');
     $budgetType = $this->budget_types->get($this->input->post('budget_type_id'));
     $projectMinPrice = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
