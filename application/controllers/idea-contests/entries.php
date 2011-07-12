@@ -52,14 +52,14 @@ class Entries extends CI_Controller {
     }
     else
     {
-			$this->session->set_usermsg(9, 'Please log in to submit an entry.');
-			redirect('users/login');  
+      $this->session->set_usermsg(9, 'Please log in to submit an entry.');
+      redirect('users/login');
     }
   }
 
   function process()
   {
-    if( $this->auth_user->loggedIn() ) 
+    if( $this->auth_user->loggedIn() )
     {
       $this->load->model('project','project',true);
       $this->project->read( $this->input->post('project_id') );
@@ -75,13 +75,13 @@ class Entries extends CI_Controller {
         $this->it_user->read($this->auth_user->id);
         $this->it_user->addInterest();
         $this->auth_user->addType('Provider');
-        
+
         $this->load->model('project','project',true);
         $this->project->read($this->input->post('project_id'));
         $this->entry->populate( $this->input );
 
         $this->entry->number = $this->entry->number();
-        $this->entry->description = str_replace('"','&quot;',trim($this->entry->description).$this->input->post('disclaimer'));
+        $this->entry->description = trim($this->entry->description);
         $this->entry->position = $this->project->numberOfEntries('unrated');
 
         if( $this->entry->description == '<br />' )
@@ -143,7 +143,7 @@ class Entries extends CI_Controller {
       $data['designer'] = $this->entry->designer();
       $data['single_entry'] = true;
       $data['entry'] = $this->entry;
-			$data['entryObject'] = $this->entryObject;
+      $data['entryObject'] = $this->entryObject;
       $data['commentObject'] = $this->comment;
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['project'] = $this->project;
@@ -279,8 +279,8 @@ class Entries extends CI_Controller {
     else
     {
       $this->entry->deleted = 1;
-			// setting the rating to -99 so that it can be more easily sorted in idea contests and be pushed to the bottom
-			$this->entry->rating = -99;
+      // setting the rating to -99 so that it can be more easily sorted in idea contests and be pushed to the bottom
+      $this->entry->rating = -99;
       $this->entry->save();
       $this->load->model('project','project',true);
       $this->project->read( $this->entry->project_id );
