@@ -80,7 +80,7 @@
           <div class="span-10 last">
             <?= starRating(round($feedbackScore,0)) ?>
             <a href="#" class="feedback help"><img src="<?= HTW.'application/images/icon/icon-questionmark.png' ?>" /></a>
-            <div class="tooltip"><?= $projectwinnerObject->feedbackScoreText($user) ?></div>
+            <div class="tooltip"><?= $projectwinnerObject->feedbackScoreText('provider') ?></div>
           </div>
           <div class="span-10 last">
             <?= nl2br($projectwinnerObject->_html->feedbackCommentsProvider()) ?>

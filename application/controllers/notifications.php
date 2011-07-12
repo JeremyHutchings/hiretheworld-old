@@ -138,25 +138,26 @@ class Notifications extends CI_Controller {
       $this->htw_user->notifications = '';
 			
 			//keep in mind for now we only have one newsletter
-			if( $this->input->post('emp_newsletter') and $this->htw_user->newsletters == 0 ) 
-			{
-				//set up newsletters and subscribe the user to our $listID list (from mailchimp account) this one is our HTW Newsletter
-				$this->load->library('MCAPI');
-				$listID = htw_user::$_MAILING_LIST_ID['htw'];
-				$emailAddr = $this->input->post('email_addr');
-				$mergevars = array ('SOURCELOC'=>'HTW');
-				$this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
-				$this->htw_user->newsletters = 1;
-			}
-			elseif ( $this->htw_user->newsletters == 1 ) //unsubscribe
-			{			
-				$this->load->library('MCAPI');
-				$listID = htw_user::$_MAILING_LIST_ID['htw'];
-				$emailAddr = $this->input->post('email_addr');
-				$mergevars = array ('SOURCELOC'=>'HTW');
-				$this->mcapi->listUnsubscribe($listID, $emailAddr);
-				$this->htw_user->newsletters = 0;
-			}
+			if( in_array ( '55' , $this->input->post('notifications') ) )
+      {
+        if ( !$this->auth_user->prefers('55') ) 
+        {
+          $this->load->library('MCAPI');
+          $listID = htw_user::$_MAILING_LIST_ID['htw'];
+          $emailAddr = $this->input->post('email_addr');
+          $this->mcapi->listSubscribe( $listID, $emailAddr, $mergevars, 'html', false );
+        }
+      }
+      else 
+      {
+        if ( $this->auth_user->prefers('55') ) 
+        {
+          $this->load->library('MCAPI');
+          $listID = htw_user::$_MAILING_LIST_ID['htw'];
+          $emailAddr = $this->input->post('email_addr');
+          $this->mcapi->listUnsubscribe( $listID, $emailAddr );
+        }
+      }  
 			
       if( $this->input->post('notifications') )
         foreach ($this->input->post('notifications') as $notification)

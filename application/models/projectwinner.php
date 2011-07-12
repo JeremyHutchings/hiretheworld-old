@@ -113,12 +113,11 @@ class ProjectWinner extends BaseModel
   }
 
   /**
-   * Returns the feedback score for the project winner.
+   * returns the feedback score for the given user on the current assignment
    *
-   * @param user object $user
-   * @param boolean $enforce_rules : default TRUE
+   * @param {string} $userType : 'client' or 'provider'
    *
-   * @return integer
+   * @return float
    */
   public function feedbackScore($userType)
   {
@@ -139,20 +138,22 @@ class ProjectWinner extends BaseModel
   }
 
   /**
-   * Returns a string which indicates the feedback score for the project winner.
+   * returns the user's feedback score for an assignment if it has been scored, otherwise returns a message stating it's awaiting feedback
    *
-   * @param user object $user
-   * @param boolean $enforce_rules : default TRUE
+   * @param {string} $userType : 'client' or 'provider'
    *
-   * @return string $text
+   * @return string
    */
   public function feedbackScoreText($userType)
   {
     $score = $this->feedbackScore($userType);
-
-    if ($score)
+    if ($score and ($userType == 'client' or $userType == 'cl'))
     {
-      $text = 'Designer has scored '.round($score,2).'/5 on this contest';
+      $text = 'Employer has scored '.round($score, 2).'/5 on this contest';
+    }
+    elseif ($score and ($userType == 'provider' or $userType == 'pr'))
+    {
+      $text = 'Designer has scored '.round($score, 2).'/5 on this contest';
     }
     else
     {
