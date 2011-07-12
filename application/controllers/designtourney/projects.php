@@ -324,7 +324,7 @@ class Projects extends CI_Controller {
         $this->load->model('paymentmethod','paymentMethod',true);
         $this->load->library('pagination');
         $config['per_page'] = 1;
-        $config['uri_segment'] = 6;
+        $config['uri_segment'] = 7;
         $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
         $config['base_url'] = site_url('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
         $this->pagination->initialize($config);
