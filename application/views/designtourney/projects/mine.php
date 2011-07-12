@@ -33,7 +33,7 @@
             </thead>
             <tbody>
               <? foreach($projects as $project): ?>
-              <? if ($user->isProvider() and $user->id == $project->owner_id): // $project is stdClass, so owns() function does not work ?>
+              <? if ($user->isProvider() and $user->id == $project->owner_id): // $project is an stdClass, so owns() function does not work ?>
                 <? $projectObject->clear($project) ?>
               <? else: ?>
               <? $project = $projectObject->load($project); $budgetType = $project->budgetType(); ?>
