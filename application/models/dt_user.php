@@ -494,9 +494,9 @@ class DT_User extends HTW_User {
     }
   }
   
-  public function rated($object, $type = 'user', $site = NULL)
+  public function rated($object, $type = 'user', $site = 'designtourney')
   {
-    return parent::rated($object,$type,'designtourney'); 
+    return parent::rated($object,$type,$site); 
   }
   
    /**

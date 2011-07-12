@@ -1495,12 +1495,40 @@ class Project extends BaseModel
     {
       $name = $index.'_model';
       $CI= & get_instance();
-      $CI->load->model('dt_user',$name,true);
+      
+      $site = $this->site_type();
+      if ($site == 'designtourney')
+      {
+        $CI->load->model('dt_user',$name,true);
+      }
+      else if ($site == 'idea_contests')
+      {
+        $CI->load->model('it_user',$name,true);
+      }
       $CI->$name->read( $this->owner_id );
       $this->_custom_vars[$index] = true;
       $this->$index = $CI->$name;
     }
     return $this->$index;
+  }
+  // public function owner() // potentially clean up the code with this
+  // {
+    // if ( $this->isType( 'dt_project' ) )
+      // return $this->getRelatedModel( 'dt_user', 'user_id' );
+    // if ( $this->isType( 'idea_contest' ) )
+      // return $this->getRelatedModel( 'it_user', 'user_id' );
+  // }
+  
+  function site_type()
+  {
+    if ($this->project_type_id < 29)
+    {
+      return 'designtourney';
+    }
+    else if ( ($this->project_type_id >= 29) and ($this->project_type_id < 33) )
+    {
+      return 'idea_contests';
+    }
   }
 
   /**

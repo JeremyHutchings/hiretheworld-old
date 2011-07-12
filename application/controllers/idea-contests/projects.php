@@ -1167,6 +1167,7 @@ class Projects extends CI_Controller
 
   function saveRating( $projectWinner = null)
   {
+  echo "<pre>";
     if ( is_null( $projectWinner) ) {
       $this->load->model('projectwinner','projectWinner',true);
       $this->projectWinner->read( $this->input->post('project_winner_id') );
