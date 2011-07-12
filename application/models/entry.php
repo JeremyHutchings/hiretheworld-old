@@ -91,42 +91,30 @@ class Entry extends BaseModel
 		return $this->number;
 	}
 
-	/**
+  	/**
 	 * Returns the dt_user object of the designer who made this entry.
 	 *
 	 * @return dt_user Object
 	 */
 	public function designer()
-	{
+	{ 
 		$index = '_designer_'.$this->designer_id;
     $name = $index.'_model';
+    
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$CI= & get_instance();
-      
-      $site = $this->project()->site_type();
-      if ($site == 'designtourney')
+      $this->_custom_vars[$index] = true;
+      if ( $this->project()->isType( 'dt_project' ) )
       {
-        $CI->load->model('dt_user',$name,true);
+        $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
       }
-      else if ($site == 'idea_contests')
+      if ( $this->project()->isType( 'idea_contest' ) )
       {
-        $CI->load->model('it_user',$name,true);
+        $this->$index = $this->getRelatedModel( 'it_user', 'designer_id' );
       }
-			$CI->$name->read( $this->designer_id );
-			$this->_custom_vars[$index] = true;
-			$this->$index = $CI->$name;
 		}
 		return $this->$index;
 	}
-  
-  // public function designer()
-  // {
-    // if ( $this->project()->isType( 'dt_project' ) )
-      // return $this->getRelatedModel( 'dt_user', 'designer_id' );
-    // if ( $this->project()->isType( 'idea_contest' ) )
-      // return $this->getRelatedModel( 'it_user', 'designer_id' );
-  // }
 
 	/**
 	 * Return the prize rank for this entry. Returns false on failure.
