@@ -33,6 +33,9 @@
             </thead>
             <tbody>
               <? foreach($projects as $project): ?>
+              <? if ($user->isProvider() and $user->id == $project->owner_id): // $project is an stdClass, so owns() function does not work ?>
+                <? $projectObject->clear($project) ?>
+              <? else: ?>
               <? $project = $projectObject->load($project); $budgetType = $project->budgetType(); ?>
                 <tr>
                   <td class="span-1">
@@ -86,6 +89,7 @@
                   <td class="span-4 last"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
                 </tr>
                 <? $projectObject->clear($project) ?>
+                <? endif ?>
               <? endforeach ?>
             </tbody>
           </table>

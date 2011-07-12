@@ -6,7 +6,7 @@
         $style_sheets = array_merge($assets['style_sheets'],$base_styles);
         foreach( $style_sheets as $sheet )
           $this->carabiner->css( site_url('application/css/'.$sheet.'?vers='.$this->config->item('version'),true),'all' );
-        $this->carabiner->css( site_url('application/css/print.css?vers='.$this->config->item('version'),true),'print' );
+        //$this->carabiner->css( site_url('application/css/print.css?vers='.$this->config->item('version'),true),'print' );
         $this->carabiner->display('css');
       }
       else
