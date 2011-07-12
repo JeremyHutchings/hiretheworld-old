@@ -17,7 +17,7 @@
         <ul>
           <li class="current design"><a href="<?= HTW.'designtourney/projects/new/' ?>">Design Contests</a></li>
           <li class="idea"><a href="<?= HTW.'idea-contests/projects/new/' ?>">Idea Contests</a></li>
-          <li class="video"><a href="#">Video Contests</a></li>
+          <li class="video"><a href="<?= HTW.'viral-contests/contests/new/' ?>">Video Contests</a></li>
           <li class="sound"><a href="#">Sound Contests</a></li>
         </ul>
       </div>

@@ -16,6 +16,29 @@ class Contests extends CI_Controller {
 	{
 	}
 
+  function newContest()
+  {
+    if( $this->auth_user->loggedIn())
+    {
+      $data['project'] = $this->project;
+      $this->load->model('category','category',true);
+      $this->load->model('projectType','projectType',true);
+      $data['projectTypeObject'] = $this->projectType;
+      $data['categoryObject'] = $this->category;
+      $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
+      $data['view'] = 'projects/new';
+      $data['assets'] = get_assets('projects/newProject');
+      $data['page_title'] = 'Start a New Contest';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
+      redirect('users/login');
+    }
+  }
+  
 	function brief($id)
 	{
 		$this->contest->read($id);
