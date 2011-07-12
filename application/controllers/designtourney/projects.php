@@ -4,7 +4,7 @@ class Projects extends CI_Controller {
 
   function __construct()
   {
-		parent::__construct();	
+    parent::__construct();
     $this->config->setSite('designtourney');
     $this->load->helper( array('form','date','s3_auth','number','string') );
     $this->load->library('form_validation');
@@ -154,7 +154,7 @@ class Projects extends CI_Controller {
       {
         // Adding client view to the user if it is not activated
         $this->auth_user->addType('Client');
-        
+
         $paid_features = array();
         $free_features = array();
         foreach( $this->project->features('existing') as $feature )
@@ -185,7 +185,7 @@ class Projects extends CI_Controller {
           $this->session->set_usermsg(2,'Your contest brief has been successfully saved. Once you\'re ready, go ahead and continue to the next step.');
           $this->history->push('designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
           $this->load->model('notification','notification',true);
-          $this->notification->savedContestDraft($this->project);          
+          $this->notification->savedContestDraft($this->project);
           $ci = &get_instance();
           $ci->load->helper('email');
           $admins = $this->db->query("SELECT * FROM users WHERE user_type_id =".htw_user::$_USER_TYPES['Administrator'])->result();
@@ -464,7 +464,7 @@ class Projects extends CI_Controller {
             }
             else
             {
-              $free_features[] = $feature_id; 
+              $free_features[] = $feature_id;
             }
           }
           $this->project->save();
@@ -608,8 +608,10 @@ class Projects extends CI_Controller {
       switch( $type )
       {
         case 'credit card':
+          // recalculate amount from data (and don't trust the browser)
+          $amount = $this->project->amount();
+
           $this->load->library('beanstream');
-          $amount = $this->input->post('amount');
           if( is_numeric($this->input->post('payment_method_id')) )
           {
             $this->paymentMethod->read($this->input->post('payment_method_id'));
@@ -903,7 +905,7 @@ class Projects extends CI_Controller {
     if( is_numeric($project_type_id) )
       $this->projectType->read($project_type_id);
     $data['projects'] = $this->project->paidProjects( $page_number, $project_type_id , $status, category::$_TYPES['dt_project'] );
-		$data['category_type'] = category::$_TYPES['dt_project'];	
+    $data['category_type'] = category::$_TYPES['dt_project'];
     $data['view'] = 'projects/list';
     $data['page'] = 'list';
     $data['projectObject'] = $this->project;
@@ -943,7 +945,7 @@ class Projects extends CI_Controller {
     $this->load->model('entry','entry',true);
     $data['project']  = $this->project;
     $data['projects'] = $this->project->featured();
-		$data['container_bucket'] = $this->config->item('container_bucket');
+    $data['container_bucket'] = $this->config->item('container_bucket');
     $data['view'] = 'projects/list-featured';
     $data['page'] = 'list';
     $data['projectObject'] = $this->project;
@@ -960,7 +962,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9,'Please log before watching this contest.');
       redirect('users/login');
-    }    
+    }
     $this->project->read( $project_id );
     $this->auth_user->watch($this->project);
 
@@ -1397,25 +1399,25 @@ class Projects extends CI_Controller {
 
     $this->load->view('projects/entries_ajax',$data);
   }
-  
+
   function closeContest($project_id)
-	{
-		$this->project->read($project_id);
-		if( $this->auth_user->owns($this->project) )
-		{
-			$this->project->endContest();
-			$this->load->model('notification','notification',true);
-			$this->notification->contestEnded($this->project);
+  {
+    $this->project->read($project_id);
+    if( $this->auth_user->owns($this->project) )
+    {
+      $this->project->endContest();
+      $this->load->model('notification','notification',true);
+      $this->notification->contestEnded($this->project);
       $all = $this->project->listParticipants();
       $this->load->model('HTW_user', 'user', true);
-			foreach($all as $guy)
-			{
+      foreach($all as $guy)
+      {
         $user = $this->user->load($guy);
-				$this->notification->contestEndedEarly($this->project, $guy);
-			}
-		}
+        $this->notification->contestEndedEarly($this->project, $guy);
+      }
+    }
     redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$project_id);
-	}
+  }
 
 
 

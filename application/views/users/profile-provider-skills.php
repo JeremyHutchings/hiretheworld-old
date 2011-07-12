@@ -23,9 +23,9 @@
     <div id="skillsSubheader" class="subheader span-16">
       <div class="span-3"><strong>Skill</strong></div>
       <div class="span-2"><strong>Level</strong></div>
-      <div class="span-2"><strong>Experience</strong></div>
+      <div class="span-2"><strong >Exp. (Years)</strong></div>
       <div class="span-2"><strong>Last Used</strong></div>
-      <div class="span-7 last"><strong>Description</strong></div>
+      <div class="span-5 last"><strong>Description</strong></div>
       <hr class="span-16" />
     </div>
   <? foreach($user->skills() as $skill): $skill = $skillObject->load($skill); ?>

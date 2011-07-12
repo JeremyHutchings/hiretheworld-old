@@ -497,12 +497,13 @@ class Scripts extends CI_Controller {
 
   function fixUserSearchAcceptance()
   {
-    set_time_limit(300);
+    set_time_limit(3000);
     $this->load->model('htw_user','user',true);
     
     $list = $this->user->all();
     foreach( $list as $user )
     {
+      $this->user->clear();
       $this->user->read($user->id);
       $this->user->searchAcceptance();
     }

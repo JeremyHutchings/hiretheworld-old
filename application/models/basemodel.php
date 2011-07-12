@@ -116,6 +116,7 @@ class BaseModel extends CI_Model
       $query = $this->db->get_where($this->_table,array('id'=>$id));
       if( $query->num_rows() == 1 )
       {
+        /** @todo clear the model before population OR clear individual fields if populated with null */
         $this->populate( $query->row_array() );
         return true;
       }

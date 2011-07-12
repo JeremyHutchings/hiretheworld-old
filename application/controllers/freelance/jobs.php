@@ -13,11 +13,7 @@ class Jobs extends CI_Controller {
 
   function index($tab = 'open')
   {
-    if( $this->auth_user->isProvider() ) // Redirect to the applications tab for freelancers
-    {
-      redirect('freelance/applications/');
-    }
-    else if( $this->auth_user->isClient() ) // Redirect to the jobs tab for employers
+    if( $this->auth_user->loggedIn() )
     {
       $this->history->push('freelance/jobs/'.$tab.'/');
 
@@ -299,7 +295,7 @@ class Jobs extends CI_Controller {
             else
             {
               $this->history->push('freelance/jobs/'.$this->job->id.'/');
-              /** @todo: this method should be invoked from the job model after a successful save if the status == open*/
+              /** @todo: this method should be invoked from the job model after successful save if the status == open*/
               if (!$edit)
               {
                 $this->session->set_usermsg(2,'Congratulations, your job has now been posted!');

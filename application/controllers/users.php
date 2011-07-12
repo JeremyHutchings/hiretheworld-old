@@ -1429,7 +1429,6 @@ class Users extends CI_Controller {
       }
       elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )
         $html = $this->load->view('users/freelance-invoice', $data, true);
-      $this->load->helper('pdf');
       pdf_create($html,'invoice-'.$this->payment->id,true);
     }
     else
@@ -1578,6 +1577,7 @@ class Users extends CI_Controller {
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->date = $this->paymentMethod->date;
         $this->payment->type = payment::$_TYPES['payment method'];
+        $this->payment->site = $this->config->item('sites')->hiretheworld;
         $this->payment->save();
 
         $this->load->model('notification','notification',true);

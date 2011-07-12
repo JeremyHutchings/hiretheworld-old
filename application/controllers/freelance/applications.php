@@ -15,10 +15,6 @@ class Applications extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( $this->auth_user->isClient() ) // Redirect to the job tab for employers
-      {
-        redirect('freelance/jobs/');
-      }
       $this->history->push('freelance/applications/'.$tab.'/');
       
       $data['applicationObject'] = $this->candidate;
@@ -175,6 +171,7 @@ class Applications extends CI_Controller {
         $this->candidate->provider_id = $this->auth_user->id;
         $this->candidate->apply();
         $this->candidate->read($this->candidate->provider_id,$this->candidate->job_id);
+        $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification','notification',true);
         if ($invited)
           $this->notification->invitationAccepted($this->candidate);

@@ -15,8 +15,12 @@
   // to make sure that they are not trying to access a path at a higher
   // level than the path we are currently on.
 
-  // Marketing home page: this is the page we serve if a request comes
-  // in for the domain root.  Remember to include leading forward slash!
+  // Marketing home (static) page: this is the page we serve if a
+  // request comes in for the domain root.  Remember to include leading
+  // forward slash!
+  //
+  // If this page does not exist in mkt/static, we will divert to the
+  // marketing application's handler for the root page.
   $mkt_home_page = '/mkthome';
 
   // paths for the marketing wrapper
@@ -75,10 +79,9 @@
     $dbconfig = (object)pre_ci_load_dbconfig();
 
     $request_uri = ltrim($request_uri,'/');
-    
+
     $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
-    
-    
+
     return (count($data) > 0);
   }
 
@@ -290,6 +293,10 @@
   {
     // handle special case for root
     // - index_mkt_handle_root returns '' if we're logged in
+    // - this works because $request_uri is only considered by the mkt
+    //   static handler.  If the static handler falls through, the mkt
+    //   application handler grabs its own version of the url (and does
+    //   not use $request_uri).
     $request_uri = index_mkt_handle_root($mkt_home_page);
   }
 

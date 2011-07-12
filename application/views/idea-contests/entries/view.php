@@ -3,7 +3,7 @@
 	<div class="container">
 		<? if( $this->auth_user->owns($entryObject->project()) ): ?>
 			<div class="span-6 append-1">
-				<a href="#" id="message-designer" class="action">Send designer a message</a>
+				<a href="#" id="message-designer" class="action">Send freelancer a message</a>
 				<?= form_hidden('receiver_id',$entryObject->designer()->id) ?>
 				<?= form_hidden('receiver_name',$entryObject->designer()->_html->displayName())	?>
 			</div>
