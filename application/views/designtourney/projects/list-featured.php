@@ -14,7 +14,7 @@
 		</p>
 		<? foreach ( $projects as $project ): ?>
 			<? $project = $projectObject->load($project); ?>
-			<? $entries = $project->entries(null,null,array('deleted'=>'0')); ?>
+			<? $entries = $project->entries(null,null,array('deleted'=>'0', 'rating >'=>'-1')); ?>
 			<?
 				if ( count($entries) > 0 )
 				{

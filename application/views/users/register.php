@@ -81,7 +81,7 @@
           
           <div class="span-10 prepend-9 append-bottom">
             <div class="span-1" style="margin-top: 5px;">
-              <?= form_checkbox(array('name'=>'newsletter', 'id'=>'newsletter', 'checked'=>'checked')); ?>
+              <?= form_checkbox(array('name'=>'newsletter', 'id'=>'newsletter', 'checked'=>'checked', 'value'=>'1')); ?>
             </div>
             <div class="span-8">
               <label for="newsletter">Send me the HireTheWorld Newsletter!</label>
