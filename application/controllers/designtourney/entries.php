@@ -109,6 +109,7 @@ class Entries extends CI_Controller {
         $this->entry->disclaimer = $this->input->post('disclaimer');
 
         $this->entry->date = date('Y-m-d H:i:s');
+        $this->entry->rating = 0;
         $this->entry->save();
         $this->load->model('notification','notification',true);
         $this->notification->newEntries($this->entry->project());

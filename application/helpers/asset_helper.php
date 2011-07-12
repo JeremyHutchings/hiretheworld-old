@@ -545,7 +545,8 @@ function get_assets($path)
     /* assets for blog controller */
     case 'blog':
       $assets['category'] = 'blog';
-  
+      $assets['scripts'] = array('jquery/form.js');
+    break;
     /* assets for admin controller */
     case 'admin/financial_summary':
       $assets['style_sheets'] = array('HTW/modal.css');
