@@ -1,12 +1,12 @@
 <h3>Withdrawal Request Received</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   A new withdrawal request was just received:
 </p>
 <p>
   <strong>Amount: <?= money($withdrawal->amount) ?></strong><br />
-  <strong>Method: <?= $withdrawal->method()->name() ?></strong><br />
-  <strong>Credentials: <?= $withdrawal->method()->credentials() ?></strong>
+  <strong>Method: <?= $withdrawal->method()->_html->name() ?></strong><br />
+  <strong>Credentials: <?= $withdrawal->method()->_html->credentials() ?></strong>
 <p>
   If you don't recognize this activity, please contact us immediately via email ( support@hiretheworld.com ) or phone ( 1-888-771-9675 ).
 </p>

@@ -1,11 +1,11 @@
 <h3>Design Contest Complete - Final Contract Attached</h3>
 <p><a href="<?= HTW ?>">HiretheWorld</a></p>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-	This is an email receipt to notify you that your design contest "<?= $project->name ?>" has been completed.
+	This is an email receipt to notify you that your design contest "<?= $project->_html->name ?>" has been completed.
 </p>
 <p>
-	Please find a copy of the contract transferring ownership of the logo from <?= $designer->displayName() ?> to yourself attached to this email.
+	Please find a copy of the contract transferring ownership of the logo from <?= $designer->_html->displayName() ?> to yourself attached to this email.
 </p>
 <p>
 	Good luck on your next contest or job!
