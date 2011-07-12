@@ -39,15 +39,15 @@ class Candidate extends FR_User
   static $_DELIVERY = array(1=>'Less than 1 week',2=>'Less than 1 month',3=>'1 to 3 months',4=>'3 to 6 months',5=>'More than 6 months');
   /** @var array */
   static $_APP_STATUS = array(
-    'applied'       => 1,
-    'interviewing'  => 2,
-    'rejected'      => 3,
-    'invited'       => 4,
-    'accepted'      => 5,
-    'withdrawn'     => 6,
-    'hired'         => 7,
-    'pending'       => 8,
-    'draft'         => 9
+    'applied' => 1,
+    'interviewing' => 2,
+    'rejected' => 3,
+    'invited' => 4,
+    'accepted' => 5,
+    'withdrawn' => 6,
+    'hired' => 7,
+    'pending' => 8,
+    'draft' => 9
   );
   /** @var string */
   static $_FILE_BUCKET = 'fr-candidates-files';
@@ -457,7 +457,7 @@ class Candidate extends FR_User
   public function reapply()
   {
     $this->activity_date = date('Y-m-d H:i:s');
-    $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
+    $this->db->update('fr_candidates',array('upfront_payment'=>$this->upfront_payment,'delivery'=>$this->delivery,'bid'=>$this->bid,'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
   }
 
   /**
@@ -662,7 +662,7 @@ class Candidate extends FR_User
     $xlist = $this->db
       ->select('fr_candidates.job_id')
       ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
+      ->where('fr_job.deleted=0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
       ->get()->result();
 
     $arr = array();
@@ -697,17 +697,9 @@ class Candidate extends FR_User
     return true;
   }
 
-	public function validate()
-	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    return $valid;
+  }
 }
-?>

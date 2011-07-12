@@ -16,12 +16,12 @@
   <? foreach($categories as $category): $category = $categoryObject->load($category) ?>
     <div class="span-22 last prepend-1 append-1 category">
       <div class="span-22 last">
-        <b><a href="<?= site_url('contractors/browse-by-skill/'.for_url($category->name).'/'.$category->id) ?>" title="Browse contractors in <?= $category->name ?>" class="large"><?= $category->name ?> (<?= $category->numberOfcontractors() ?>) </a></b>
+        <b><a href="<?= site_url('contractors/browse-by-skill/'.for_url($category->_html->name).'/'.$category->id) ?>" title="Browse contractors in <?= $category->_html->name ?>" class="large"><?= $category->_html->name ?> (<?= $category->numberOfcontractors() ?>) </a></b>
       </div>
       <div class="span-21 prepend-1 append-bottom last">
         <? foreach($category->skills() as $skill): $skill = $skillObject->load($skill) ?>
           <div class="span-5">
-            <a href="<?= site_url('contractors/browse-by-skill/'.for_url($category->name).'/'.for_url($skill->name).'/'.$skill->id) ?>" title="Browse contractors in <?= $skill->name ?>"><?= $skill->name ?> (<?= $skill->numberOfcontractors() ?>) </a>
+            <a href="<?= site_url('contractors/browse-by-skill/'.for_url($category->_html->name).'/'.for_url($skill->_html->name).'/'.$skill->id) ?>" title="Browse contractors in <?= $skill->_html->name ?>"><?= $skill->_html->name ?> (<?= $skill->numberOfcontractors() ?>) </a>
           </div>
         <? endforeach ?>
       </div>

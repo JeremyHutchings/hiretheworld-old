@@ -44,18 +44,18 @@
           <? $badge = $candidate->htwApproved(); ?>
           <? if ($badge): ?>
             <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-            <span class="approval_badge_tooltip"><?= $badge->description ?></span>
+            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
           <? endif ?>
         </div>
       </div>
       <div class="span-19 last container">
         <div class="span-10 last header-lg">
           <? if (!$candidate->isHired($job)):  ?>
-          <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id) ?>" title="view candidate"><strong><?= $candidate->displayName(false) ?></strong></a>,
+          <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
           <? else: ?>
-          <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>" title="view candidate"><strong><?= $candidate->displayName(false) ?></strong></a>,
+          <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
           <? endif ?>
-          <strong class="header-sm"><?= $candidate->title ?></strong>
+          <strong class="header-sm"><?= $candidate->_html->title ?></strong>
         </div>
         <div class="span-9 align-right last">
           <? if( !$candidate->isHired($job) and !$candidate->isInvited($job) and !$candidate->isArchived($job) ): ?>
@@ -71,7 +71,7 @@
           <?= form_label('Bid') ?>: <?= $candidate->bid('full',$this->auth_user) ?>
         </div>
         <div class="span-12 prepend-top last">
-          <?= form_label('Cover Letter') ?>: <?= nl2br($candidate->previewCoverLetter()) ?>
+          <?= form_label('Cover Letter') ?>: <?= nl2br($candidate->_html->previewCoverLetter()) ?>
           <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id) ?>" title="view candidate">more</a>
         </div>
         </div>

@@ -68,26 +68,28 @@ $(function(){
       var candidate_id = $('input[name="candidate_id"]',data_div).val();
       var job_id = $('select[name="job_id"]',data_div).val();
       var invMsg = $('textarea[name="invite_msg"]', $('form.invMsgForm', data_div)).val();
-      var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id + '/' + encodeURIComponent(invMsg);
+      var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id;
       var job_name = data_div.find('select option:selected').text();
-      $.getJSON(url,function(data)
-      {
-        if( data === true )
-        {
-          invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/candidates/'+job_id+'/invited/">'+job_name+'</a>\"<br />';
-          invite_msg_div.append(invite_msg).show();
-          // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
-          data_div.find('select option:selected').remove();
-          // clear message text
-          $('textarea[name="invite_msg"]', box).val("");
-          // hides invite buttons (except for invited message) if no more jobs ("Select One ..." option always there)
-          if ( $('option',box).size() == 1 )
+      $.getJSON(url,
+        {msg: invMsg},
+        function(data){
+          if( data === true )
           {
-            data_div.parents('.invitation-details').slideUp().siblings('.invite-button').slideUp();
+            invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/candidates/'+job_id+'/invited/">'+job_name+'</a>\"<br />';
+            invite_msg_div.append(invite_msg).show();
+            // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
+            data_div.find('select option:selected').remove();
+            // clear message text
+            $('textarea[name="invite_msg"]', box).val("");
+            // hides invite buttons (except for invited message) if no more jobs ("Select One ..." option always there)
+            if ( $('option',box).size() == 1 )
+            {
+              data_div.parents('.invitation-details').slideUp().siblings('.invite-button').slideUp();
+            }
           }
+          $.modal.close();
         }
-        $.modal.close();
-      });
+      );
     }
   });
 

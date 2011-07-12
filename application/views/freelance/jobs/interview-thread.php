@@ -8,26 +8,26 @@
   <? if( count($comments) > 0 ): ?>
     <? if( $candidate->isHired($job) ): ?>
       <? if( $this->auth_user->owns($job) ): ?>
-        <h2 class="align-left">Conversation between you and <?= $candidate->displayName() ?></h2>
+        <h2 class="align-left">Conversation between you and <?= $candidate->_html->displayName() ?></h2>
       <? else : ?>
-        <h2 class="align-left">Conversation between you and <?= $job->owner()->displayName() ?></h2>
+        <h2 class="align-left">Conversation between you and <?= $job->owner()->_html->displayName() ?></h2>
       <? endif ?>
     <? elseif ( $candidate->hasApplied($job) ): ?>
       <? if( $this->auth_user->owns($job) ): ?>
-        <h2 class="align-left">Interview <?= $candidate->displayName() ?></h2>
+        <h2 class="align-left">Interview <?= $candidate->_html->displayName() ?></h2>
       <? else : ?>
-        <h2 class="align-left">Respond to <?= $job->owner()->displayName() ?></h2>
+        <h2 class="align-left">Respond to <?= $job->owner()->_html->displayName() ?></h2>
       <? endif ?>
     <? endif ?>
   <? else : ?>
     <? if ( $candidate->isHired($job) or $candidate->isPending($job) ): ?>
       <? if( $this->auth_user->owns($job) ): ?>
-        <h2 class="align-left">Send message to <?= $candidate->displayName() ?></h2>
+        <h2 class="align-left">Send message to <?= $candidate->_html->displayName() ?></h2>
       <? else : ?>
-        <h2 class="align-left">Send message to <?= $job->owner()->displayName() ?></h2>
+        <h2 class="align-left">Send message to <?= $job->owner()->_html->displayName() ?></h2>
       <? endif ?>
     <? elseif( $candidate->hasApplied($job) and $this->auth_user->owns($job) ): ?>
-      <h2 class="align-left">Interview <?= $candidate->displayName() ?></h2>
+      <h2 class="align-left">Interview <?= $candidate->_html->displayName() ?></h2>
     <? endif ?>
   <? endif ?>
 </div>
@@ -38,11 +38,11 @@
     $comment->file = $file; ?>
     <div class="comment">
 		
-      <div class="sender span-3 clickable append-bottom <?= $comment->author()->user_name == $this->auth_user->user_name ? 'black':'' ?> ">
-        <?= $comment->author()->displayName() ?>
+      <div class="sender span-3 clickable append-bottom <?= $comment->author()->_html->user_name == $this->auth_user->_html->user_name ? 'black':'' ?> ">
+        <?= $comment->author()->_html->displayName() ?>
       </div>
       <div class="span-14 excerpt clickable">
-        <?= strip_tags(excerpt($comment->body,100)) ?>...
+        <?= strip_tags(excerpt($comment->_html->body,100)) ?>...
       </div>
       <div class="filler span-14 clickable">&nbsp;</div>
       <div class="text-right expand span-5 last date">
@@ -50,7 +50,7 @@
       </div>
       <div class="span-24 append-bottom last full-comment">
         <div class="span-24 last">
-          <?= nl2br($comment->body) ?>
+          <?= nl2br($comment->_html->body) ?>
         </div>
       <? if($comment->user_id != $this->auth_user->id): ?>
         <div class="span-24 last prepend-top">

@@ -49,7 +49,7 @@
             <li class="add-portfolio-item"><a href="#" id="add-english-in-profile-completeness">Add your English proficiency</a></li>
             <? endif; ?>
             <? if ( !$user->profileSectionComplete('portfolio') ): ?>
-            <li class="add-portfolio-item"><a href="<?= HTW.'freelancer-profile/'.$this->auth_user->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
+            <li class="add-portfolio-item"><a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
             <? endif; ?>
           </ul>
         </div>
@@ -81,7 +81,7 @@
       <div id="invite-box" class="invite-box-class span-6 last note append-bottom">
         <div class="invite-button span-6 last">
           <a href="#" class="invitation action large" title="Invite Freelancer">Invite to Apply</a>
-          Invite <?= $user->displayName() ?> to apply to your active job posting(s)
+          Invite <?= $user->_html->displayName() ?> to apply to your active job posting(s)
         </div>
         <div class="span-6 last invitation-details hide">
           <div class="span-6 last header-xlg">
@@ -133,53 +133,68 @@
     <? $relationship = $user->relationship('provider'); ?>
     <div class="span-7 left-profile">
       <div class="relationship span-6 last append-bottom">
-        <div class="provider-relationship-header" id="provider-relationship-vertical">Your relationship with <?= $user->displayName() ?>:</div>
-        <div class="provider-relationship-content" id="provider-relationship-vertical">
+        <div class="provider-relationship-header provider-relationship-vertical">Your relationship with <?= $user->_html->displayName() ?>:</div>
+        <div class="provider-relationship-content provider-relationship-vertical">
           <div class="provider-relationship-counter"><?= count( $relationship['previously_contracted'] ) ?></div>
           <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
           Previously Contracted
           <? if (count( $relationship['previously_contracted'] )>0): ?>
             <div class="provider-content-tooltip">
-              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['previously_contracted'])) ?>">
+              <ul class="provider-content-list container provider-tooltip-vertical">
                 <? for ($i=0; $i < min(5, sizeof($relationship['previously_contracted'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/assignments/view/'.$relationship['previously_contracted'][$i]->assignment_id) ?>">
-                    <?= $relationship['previously_contracted'][$i]->title ?></li>
+                    <? if ( strlen(_htmltransform($relationship['previously_contracted'][$i]->title)) > 13 ): ?>
+                      <?= substr(_htmltransform($relationship['previously_contracted'][$i]->title) , 0, 13)."..." ?>
+                    <? else: ?>
+                      <?= _htmltransform($relationship['previously_contracted'][$i]->title); ?>
+                    <? endif ?>
                   </a>
+                  </li>
                 <? endfor ?>
               </ul>
             </div>
           <? endif ?>
         </div>
-        <div class="provider-relationship-content" id="provider-relationship-vertical">
+        <div class="provider-relationship-content provider-relationship-vertical">
           <div class="provider-relationship-counter"><?= count( $relationship['currently_contracted'] ) ?></div>
           <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
           Currently Contracted
           <? if (count( $relationship['currently_contracted'] )>0): ?>
             <div class="provider-content-tooltip">
-              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['currently_contracted'])) ?>">
+              <ul class="provider-content-list container provider-tooltip-vertical">
                 <? for ($i=0; $i < min(5, sizeof($relationship['currently_contracted'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
-                    <?= $relationship['currently_contracted'][$i]->title ?></li>
+                    <? if ( strlen(_htmltransform($relationship['currently_contracted'][$i]->title)) > 13 ): ?>
+                      <?= substr(_htmltransform($relationship['currently_contracted'][$i]->title) , 0, 13)."..." ?>
+                    <? else: ?>
+                      <?= _htmltransform($relationship['currently_contracted'][$i]->title); ?>
+                    <? endif ?>
                   </a>
+                  </li>
                 <? endfor ?>
               </ul>
             </div>
           <? endif ?>
         </div>
-        <div class="provider-relationship-content" id="provider-relationship-vertical">
+        <div class="provider-relationship-content provider-relationship-vertical">
           <div class="provider-relationship-counter"><?= count( $relationship['invited'] ) ?></div>
           <img class="provider-relationship-arrow" src="<?= site_url('application/images/arrow-black-right.png') ?>" />
           Invited
           <? if (count( $relationship['invited'] )>0): ?>
             <div class="provider-content-tooltip">
-              <ul id="provider-tooltip-vertical" class="provider-content-list items-<?= min(5, sizeof($relationship['invited'])) ?>">
+              <ul class="provider-content-list container provider-tooltip-vertical">
                 <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
                   <li>
                   <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
-                    <?= $relationship['invited'][$i]->title ?></li>
+                    <? if ( strlen(_htmltransform($relationship['invited'][$i]->title)) > 13 ): ?>
+                      <?= substr(_htmltransform($relationship['invited'][$i]->title) , 0, 13)."..." ?>
+                    <? else: ?>
+                      <?= _htmltransform($relationship['invited'][$i]->title); ?>
+                    <? endif ?>
                   </a>
+                  </li>
                 <? endfor ?>
               </ul>
             </div>
@@ -206,7 +221,7 @@
         <? endif ?>
       </div>
       <div class="span-7 last">
-        <a href="<?= HTW.'freelancer-profile/'.$user->user_name.'/portfolio' ?>"><b>View entire Portfolio</b></a>
+        <a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/portfolio' ?>"><b>View entire Portfolio</b></a>
       </div>
     </div>
     <? endif ?>

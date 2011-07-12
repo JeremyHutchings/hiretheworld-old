@@ -13,16 +13,12 @@ class Jobs extends CI_Controller {
 
   function index($tab = 'open')
   {
-    if( $this->auth_user->isProvider() ) // Redirect to the applications tab for freelancers
-    {
-      redirect('freelance/applications/');
-    }
-    else if( $this->auth_user->isClient() ) // Redirect to the jobs tab for employers
+    if( $this->auth_user->loggedIn() )
     {
       $this->history->push('freelance/jobs/'.$tab.'/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get($this->auth_user, $tab);
+      $data['jobs'] = $this->job->get($this->auth_user, $tab, false, false, true);
 
       $data['view'] = 'list-view';
       $data['view_tab'] = 'jobs/'.$tab;
@@ -71,22 +67,27 @@ class Jobs extends CI_Controller {
   public function view($id)
   {
     $this->job->read($id);
-    if (!$this->job->private or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
+    if ( $this->job->deleted and ! $this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(9,'The job posting you are trying to access has been deleted.');
+      redirect();
+    }
+    elseif (!$this->job->private or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
     {
       if ($this->auth_user->owns($this->job) and $this->job->isDraft()) {$this->create(null); return;}
-      
+
       $this->load->model('candidate','candidate',true);
       $this->load->model('comment','comment',true);
       $this->load->model('assignment','assignment',true);
       $this->candidate->read($this->auth_user->id,$id);
-      
+
       $data['job'] = $this->job;
       $data['candidate'] = $this->candidate;
       $data['comments'] = $this->comment->application( $this->candidate );
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $this->candidate->inviteMsg();
+      $data['invMsg'] = $this->candidate->_html->inviteMsg();
 
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
@@ -99,7 +100,7 @@ class Jobs extends CI_Controller {
     elseif ($this->auth_user->loggedIn())
     {
       $this->session->set_usermsg(4,'Sorry, you don\'t have permission to access this private job posting.');
-      redirect('home');
+      redirect();
     }
     else
     {
@@ -192,24 +193,17 @@ class Jobs extends CI_Controller {
       {
         $edit = true;
       }
-      
+
       // Automatically activates your employer account when you post a job
       $this->auth_user->addType('Client');
       // sanitize budget amount
-			
+
       $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5,1000000]|abs|round[2]');
 
       if ($this->form_validation->run() || $this->input->post('draft') == '1')
       {
         $this->job->populate($this->input);
 
-        if (time_compare($this->job->estimated_start_date,'<',date("Y-m-d")) or 
-            time_compare($this->job->estimated_end_date,'<',$this->job->estimated_start_date) or 
-            time_compare($this->job->estimated_end_date,'<',date("Y-m-d")))
-        {
-          $errors = TRUE;
-        }
-        
         if( $_FILES['attachment']['name'] != '' )
         {
           $config['upload_path'] = './application/tmp/';
@@ -250,7 +244,10 @@ class Jobs extends CI_Controller {
 
           // Setting the job status
           if( $this->job->publish_date == '(NULL)')
+          {
+            $this->job->publish_date = NULL;
             $this->job->status = job::$_STATUS['draft'];
+          }
           //elseif( !$this->auth_user->hasCompleted('company') )
           //  $this->job->status = job::$_STATUS['awaitingCompany'];
           elseif( !$this->auth_user->hasCompleted('email') )
@@ -258,6 +255,11 @@ class Jobs extends CI_Controller {
           /** @todo: set the job to an awaitingModeration stage instead of the open stage */
           else
             $this->job->status = job::$_STATUS['open'];
+
+          if ($this->job->estimated_start_date)
+            $this->job->estimated_start_date = date('Y-m-d', strtotime($this->job->estimated_start_date));
+          if ($this->job->estimated_end_date)
+            $this->job->estimated_end_date = date('Y-m-d', strtotime($this->job->estimated_end_date));
 
           $this->job->save();
           $this->job->saveSkills($this->input->post('skills'));
@@ -293,7 +295,7 @@ class Jobs extends CI_Controller {
             else
             {
               $this->history->push('freelance/jobs/'.$this->job->id.'/');
-              /** @todo: this method should be invoked from the job model after a successful save if the status == open*/
+              /** @todo: this method should be invoked from the job model after successful save if the status == open*/
               if (!$edit)
               {
                 $this->session->set_usermsg(2,'Congratulations, your job has now been posted!');
@@ -301,16 +303,12 @@ class Jobs extends CI_Controller {
               }
               else
               {
-                $this->session->set_usermsg(2,'Congratulations, you have successfully edited your job!');
+                $this->session->set_usermsg(2,'Your job posting has been saved.');
               }
             }
           }
           redirect();
         }
-        else
-					show_error("???");exit;
-          $this->create( $errors );
-					show_error("HEY");
       }
       else
       {
@@ -359,19 +357,19 @@ class Jobs extends CI_Controller {
 
   /**
    * Notifies the active applicants for a job that the employer has changed the criteria for the job.
-   * 
+   *
    * @param $id : The job id
    */
   private function jobChangeNotification($id)
   {
     $this->load->model('candidate','candidate',true);
     $this->load->model('notification','notification',true);
-    
+
     // read the job
     $this->job->read($id);
-    
+
     $candidates = $this->candidate->allForJob($this->job, 'active');
-    
+
     foreach( $candidates as $candidate )
     {
       $this->notification->jobCriteriaChange($this->job, $candidate);
@@ -430,23 +428,39 @@ class Jobs extends CI_Controller {
       redirect('users/login');  // checked message and aware of problems
     }
   }
-  
+
   public function adminDelete($id)
   {
     $this->job->read($id);
-    if( $this->auth_user->isAdministrator()) 
+    if( $this->auth_user->isAdministrator())
     {
-      //$this->job->delete();
+      $this->job->delete();
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
       $this->load->model('notification','notification',true);
 			$this->notification->adminDelete($this->job, $this->job->owner());
-      $all = $this->job->candidates();
+      $all = $this->job->candidates('active');
       $this->load->model('HTW_user', 'user', true);
 			foreach($all as $guy)
 			{
         $user = $this->user->load($guy);
 				$this->notification->adminDelete($this->job, $user, false);
 			}
+      redirect('admin/jobs');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+  }
+
+  public function adminRestore($id)
+  {
+    $this->job->read($id);
+    if( $this->auth_user->isAdministrator())
+    {
+      $this->job->restore();
+      $this->session->set_usermsg(2, "You have successfully restored ".$this->job->title.".");
       redirect('admin/jobs');
     }
     else
@@ -483,11 +497,12 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function invite($candidate_id, $job_id, $msg = NULL)
+  public function invite($candidate_id, $job_id)
   {
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
+      $msg = $this->input->get('msg');
       $this->load->model('candidate','candidate',true);
       $this->candidate->job_id = $job_id;
       $this->candidate->provider_id = $candidate_id;
@@ -502,7 +517,7 @@ class Jobs extends CI_Controller {
     }
     else
       $data['data'] = false;
-      
+
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response',$data);
   }
@@ -587,11 +602,8 @@ class Jobs extends CI_Controller {
       break;
       case 'subcategories':
         $this->load->model('subcategory','subcategory',true);
-        $subcategories = $this->subcategory->get( array('`id` IN ('.toList($id).')'=>NULL,'fr_ready'=>1) );
-        $subcategory_ids = array();
-        foreach( $subcategories as $subcategory )
-          $subcategory_ids[] = $subcategory->id;
-        $data['filter_parameters']['categories'] = array($subcategory->category_id);
+        $this->subcategory->read(is_array($id)?$id[0]:$id);
+        $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
         $data['filter_parameters']['subcategories'] = $id;
         $conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
         $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/subcategories/'.$id[0]);
@@ -678,9 +690,10 @@ class Jobs extends CI_Controller {
 
   public function subCategories($category_id)
   {
-    $this->load->model('subcategory','subCategory',true);
-    $subCategories = $this->subCategory->get( array('category_id'=>$category_id,'fr_ready'=>1) );
-    $return = array_merge(array( array('id'=>'','name'=>'Select One','category_id'=>$category_id) ),$subCategories);
+    $this->load->model('category','category',true);
+    $this->category->read($category_id);
+    $subcategories = $this->category->subcategories(true);
+    $return = array_merge(array( array('id'=>'','name'=>'Select One','category_id'=>$category_id) ),$subcategories);
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response',$data);
   }

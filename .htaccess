@@ -1,5 +1,10 @@
 RewriteEngine on
 
+# move the blog to mkt/blog
+# - this rule needs to be before the force-https rules or else we will
+#   have a redirection loop
+RewriteRule blog/(.*)$ mkt/blog/$1 [L]
+
 #Force WWW in URL
 RewriteCond %{HTTP_HOST} ^hiretheworld\.com
 RewriteCond %{HTTPS} =on
@@ -67,7 +72,5 @@ RewriteRule ^(.*)$ ./index.php/$1/ [L,QSA]
     mod_gzip_item_exclude           rspheader       Content-Type:image/*
 </IfModule>
 
-# move the blog to mkt/blog
-RewriteRule blog/(.*)$ mkt/blog/$1 [L]
-
-RedirectMatch 404 /\\.svn(/|$)
+# 404 on all hidden files (not just svn and git anymore)
+RedirectMatch 404 /\\.[^/]+?(/|$)

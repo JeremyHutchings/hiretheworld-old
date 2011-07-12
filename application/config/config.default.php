@@ -365,7 +365,7 @@ if( ENVIRONMENT == 'production' )
 else
   $config['container_bucket'] = 'htwdev';
 
-$config['version'] = '1.9.5';
+$config['version'] = '2.0.0';
 $config['sites'] = (object) array(
   'hiretheworld'    => 1,
   'designtourney'   => 2,
@@ -381,11 +381,6 @@ $config['siteFolders'] = array(
   4   => 'idea-contests',
   5   => 'viral-contests'
 );
-
-$config['twitter_tokens']['consumer_key'] = 'KbHGbScsmW5QY6PjupxovQ';
-$config['twitter_tokens']['consumer_key_secret'] = 'hzOSl9mhnsRu8QXAqztGqpPvKaM0AlhzTTFigvjlEkQ';
-$config['twitter_tokens']['access_token'] = '56950995-HUaFnGlhl9VwWLpMVvgVDmvRQSAFqlqXYWNRKGSR0';
-$config['twitter_tokens']['access_token_secret'] = 'H3jWBZVrhLIYfh2Nofh6iPmqNExqXfKdyNGhpo9KQ';
 
 if ( ENVIRONMENT == 'production' )
 {

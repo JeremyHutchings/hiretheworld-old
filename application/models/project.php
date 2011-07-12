@@ -872,7 +872,7 @@ class Project extends BaseModel
    * @access public
    * @return array
    */
-  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, dt_user $user = NULL)
+  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, $user = NULL)
   {
     if( !isset($user) )
     {
@@ -881,7 +881,7 @@ class Project extends BaseModel
     }
     elseif( $user->designedFor($this) )
     {
-      $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.',`dt_entries`.`rating`,"0") as isMine',false);
+      $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.',`dt_entries`.`rating` + 1,"0") as isMine',false);
       $this->db->select('IF(`dt_projects_winners`.`prize_rank` is not null,`dt_projects_winners`.`prize_rank`,"0") as prizeRank',false);
       $this->db->select('IF(`dt_entries`.`rating` = -1,"1","0") as notInterested',false);
       $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
@@ -1494,11 +1494,16 @@ class Project extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('dt_user',$name,true);
-      $CI->$name->read( $this->owner_id );
+      if ($this->isType('dt_project'))
+      {
+        $this->$index = $this->getRelatedModel( 'dt_user', 'owner_id' );
+      }
+      else if ($this->isType('idea_contest'))
+      {
+        $this->$index = $this->getRelatedModel( 'it_user', 'owner_id' );
+      }
       $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
+      
     }
     return $this->$index;
   }
@@ -2194,14 +2199,7 @@ class Project extends BaseModel
 	
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+    $valid = true;
+		return $valid;
 	}
 }

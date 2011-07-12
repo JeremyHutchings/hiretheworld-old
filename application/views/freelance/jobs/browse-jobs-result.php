@@ -11,7 +11,7 @@
   <div class="box span-17">
     <div class="span-17 last">
       <div class="span-12 header-lg">
-        <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="view job summary"><strong><?= $job->title ?></strong></a>
+        <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="view job summary"><strong><?= $job->_html->title ?></strong></a>
       </div>
       <div class="span-5 align-right append-bottom last">
         <?
@@ -33,14 +33,14 @@
       <div class="span-4"><strong>Estimated End Date:</strong></div>
       <div class="span-8 last">&nbsp;<?= dateShort($job->estimated_end_date) ?></div>
       <div class="span-4"><strong>Listed In:</strong></div>
-      <div class="span-8 last">&nbsp;<?= $job->subcategory()->category()->name ?> &raquo; <?= $job->subcategory()->name ?></div>
+      <div class="span-8 last">&nbsp;<?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?></div>
       <div class="span-4"><strong>Skills:</strong></div>
       <div class="span-8 last">&nbsp;<?= commaDelimit( $job->skills(),'name' ) ?></div>
-      <div class="span-12 prepend-top"><?= nl2br($job->description) ?></div>
+      <div class="span-12 prepend-top"><?= nl2br($job->_html->description) ?></div>
     </div>
     <div class="span-5 last ">
       <div class="span-5 last">
-        <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->user_name ?>" ><?= $job->owner()->displayName() ?></a></strong>
+        <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
       </div>
       <div class="span-5 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
       <div class="span-5 last">Spent:&nbsp;<strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>

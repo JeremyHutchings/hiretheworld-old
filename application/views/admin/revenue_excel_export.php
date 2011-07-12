@@ -44,7 +44,7 @@ header("Expires: 0");
                         <table class="">
                           <? foreach($projectTypes as $projectType):  ?>
                             <tr>
-                              <td class="first"><?= $projectType->name ?></td>
+                              <td class="first"><?= _htmltransform($projectType->name) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['revenue']) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['cogs']) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['tax']) ?></td>
@@ -94,7 +94,7 @@ header("Expires: 0");
                       <? foreach( $categories as $category ): ?>
                         <? if( $expenses[$category->id] > 0 ): ?>
                           <div class="span-5 prepend-7">
-                            <strong>- <?= $category->name ?></strong>: 
+                            <strong>- <?= _htmltransform($category->name) ?></strong>: 
                           </div>
                           <div class="span-3 last">
                             <?= money( $expenses[$category->id] ) ?>
@@ -118,7 +118,7 @@ header("Expires: 0");
                    <? foreach( $categories as $category ): ?>
                      <? if( isset( $expenses[$category->id]->amount ) ): $monthly_burn += $expenses[$category->id]->amount ?>
                   		<tr>
-                  			<td><strong><?= $category->name ?></strong></td>
+                  			<td><strong><?= _htmltransform($category->name) ?></strong></td>
                   			<td><?= money($expenses[$category->id]->amount) ?></td>
                   		</tr>
                      <? endif ?>
@@ -192,7 +192,7 @@ header("Expires: 0");
               	<? if($month_count >= 4): ?>
         		  <? for($i=0; $i<$month_count; $i++): ?>
         		  	<tr>
-            	      <td><?=$chartDataObject->monthObjects[$i]->getName()?></td>
+            	      <td><?=$chartDataObject->monthObjects[$i]->_html->getName()?></td>
             	      <td><?=$chartDataObject->monthObjects[$i]->getRevenue()?></td>
             	      <td><?=$chartDataObject->monthObjects[$i]->getIncome()?></td>
             	      <td><?=$chartDataObject->monthObjects[$i]->getNumCompletedContests()?></td>
@@ -201,7 +201,7 @@ header("Expires: 0");
                <? elseif($week_count >=4): ?>
         		  <? for($i=0; $i<$week_count; $i++): ?>
             	      <tr>
-            	      <td><?=$chartDataObject->weekObjects[$i]->getName()?></td>
+            	      <td><?=$chartDataObject->weekObjects[$i]->_html->getName()?></td>
             	      <td><?=$chartDataObject->weekObjects[$i]->getRevenue()?></td>
             	      <td><?=$chartDataObject->weekObjects[$i]->getIncome()?></td>
             	      <td><?=$chartDataObject->weekObjects[$i]->getNumCompletedContests()?></td>
@@ -210,7 +210,7 @@ header("Expires: 0");
                	<? elseif($day_count >=2): ?>
         		  <? for($i=0; $i<$day_count; $i++): ?>
             		 <tr>
-            	      <td><?=$chartDataObject->dayObjects[$i]->getName()?></td>
+            	      <td><?=$chartDataObject->dayObjects[$i]->_html->getName()?></td>
             	      <td><?=$chartDataObject->dayObjects[$i]->getRevenue()?></td>
             	      <td><?=$chartDataObject->dayObjects[$i]->getIncome()?></td>
             	      <td><?=$chartDataObject->dayObjects[$i]->getNumCompletedContests()?></td>
@@ -258,7 +258,7 @@ header("Expires: 0");
                         <table class="">
                           <? foreach($projectTypes as $projectType):  ?>
                             <tr>
-                              <td class="first"><?= $projectType->name ?></td>
+                              <td class="first"><?= _htmltransform($projectType->name) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['revenue']) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['cogs']) ?></td>
                               <td class="span-3"><?= money($dt[$projectType->id]['tax']) ?></td>
@@ -308,7 +308,7 @@ header("Expires: 0");
                       <? foreach( $categories as $category ): ?>
                         <? if( $expenses[$category->id] > 0 ): ?>
                           <div class="span-5 prepend-7">
-                            <strong>- <?= $category->name ?></strong>: 
+                            <strong>- <?= _htmltransform($category->name) ?></strong>: 
                           </div>
                           <div class="span-3 last">
                             <?= money( $expenses[$category->id] ) ?>
@@ -332,7 +332,7 @@ header("Expires: 0");
                    <? foreach( $categories as $category ): ?>
                      <? if( isset( $expenses[$category->id]->amount ) ): $monthly_burn += $expenses[$category->id]->amount ?>
                   		<tr>
-                  			<td><strong><?= $category->name ?></strong></td>
+                  			<td><strong><?= _htmltransform($category->name) ?></strong></td>
                   			<td><?= money($expenses[$category->id]->amount) ?></td>
                   		</tr>
                      <? endif ?>
@@ -406,7 +406,7 @@ header("Expires: 0");
               	<? if($month_count >= 4): ?>
         		  <? for($i=0; $i<$month_count; $i++): ?>
         		  	<tr>
-            	      <td><?=$chartDataObject->monthObjects[$i]->getName()?></td>
+            	      <td><?=$chartDataObject->monthObjects[$i]->_html->getName()?></td>
             	      <td><?=$chartDataObject->monthObjects[$i]->getRevenue()?></td>
             	      <td><?=$chartDataObject->monthObjects[$i]->getIncome()?></td>
             	      <td><?=$chartDataObject->monthObjects[$i]->getNumCompletedContests()?></td>
@@ -415,7 +415,7 @@ header("Expires: 0");
                <? elseif($week_count >=4): ?>
         		  <? for($i=0; $i<$week_count; $i++): ?>
             	      <tr>
-            	      <td><?=$chartDataObject->weekObjects[$i]->getName()?></td>
+            	      <td><?=$chartDataObject->weekObjects[$i]->_html->getName()?></td>
             	      <td><?=$chartDataObject->weekObjects[$i]->getRevenue()?></td>
             	      <td><?=$chartDataObject->weekObjects[$i]->getIncome()?></td>
             	      <td><?=$chartDataObject->weekObjects[$i]->getNumCompletedContests()?></td>
@@ -424,7 +424,7 @@ header("Expires: 0");
                	<? elseif($day_count >=2): ?>
         		  <? for($i=0; $i<$day_count; $i++): ?>
             		 <tr>
-            	      <td><?=$chartDataObject->dayObjects[$i]->getName()?></td>
+            	      <td><?=$chartDataObject->dayObjects[$i]->_html->getName()?></td>
             	      <td><?=$chartDataObject->dayObjects[$i]->getRevenue()?></td>
             	      <td><?=$chartDataObject->dayObjects[$i]->getIncome()?></td>
             	      <td><?=$chartDataObject->dayObjects[$i]->getNumCompletedContests()?></td>

@@ -3,11 +3,11 @@
     <h1><?= $page_title ?></h1>
     <div id="sub-tabs">
       <ul>
-        <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= HTW.'freelancer-profile/'.$user->user_name.'/overview' ?>">Overview</a></li>
+        <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/overview' ?>">Overview</a></li>
         <? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObject->all($user)) > 0 ) ): ?>
-          <li class="<?= ($page=='portfolio')? 'current':'' ?>"><a href="<?= HTW.'freelancer-profile/'.$user->user_name.'/portfolio' ?>">Portfolio</a></li>
+          <li class="<?= ($page=='portfolio')? 'current':'' ?>"><a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/portfolio' ?>">Portfolio</a></li>
         <? endif ?>
-        <li class="<?= ($page=='feedback')? 'current':'' ?>"><a href="<?= HTW.'freelancer-profile/'.$user->user_name.'/feedback' ?>">Feedback</a></li>
+        <li class="<?= ($page=='feedback')? 'current':'' ?>"><a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/feedback' ?>">Feedback</a></li>
       </ul>
     </div>
     

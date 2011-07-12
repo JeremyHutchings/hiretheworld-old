@@ -163,17 +163,7 @@ class Message extends BaseModel
    */
   public function sender()
   {
-    $index = '_sender_'.$this->sender_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('htw_user',$name,true);
-      $CI->$name->read( $this->sender_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'sender_id');
   }
 
   /**
@@ -183,17 +173,7 @@ class Message extends BaseModel
    */
   public function receiver()
   {
-    $index = '_receiver_'.$this->receiver_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('htw_user',$name,true);
-      $CI->$name->read( $this->receiver_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'receiver_id');
   }
 
   /**
@@ -242,17 +222,89 @@ class Message extends BaseModel
     }
   }
 
-	public function validateChild()
-	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->subject, 50 ) )
+    {
+      $this->session->set_validationmsg('Subject cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->body ) )
+    {
+      $this->session->set_validationmsg('Body is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->file, 50 ) )
+    {
+      $this->session->set_validationmsg('File cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->thread_id ) )
+    {
+      $this->session->set_validationmsg('Thread is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->thread_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Thread');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->sender_id ) )
+    {
+      $this->session->set_validationmsg('Sender is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->sender_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Sender');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->receiver_id ) )
+    {
+      $this->session->set_validationmsg('Receiver is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->receiver_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Receiver');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->sender_deleted ) )
+    {
+      $this->session->set_validationmsg('Invalid Sender Deletion Status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->receiver_deleted ) )
+    {
+      $this->session->set_validationmsg('Invalid Receiver Deleteion Status');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->read ) )
+    {
+      $this->session->set_validationmsg('Read Status is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_not_required( $this->read ) )
+    {
+      $this->session->set_validationmsg('Invalid Read Status');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->date_sent ) )
+    {
+      $this->session->set_validationmsg('Date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_datetime( $this->date_sent ) )
+    {
+      $this->session->set_validationmsg('Invalid Date');
+      $valid = false;
+    }
+    return $valid;
+  }
 }
-?>

@@ -299,18 +299,80 @@ class Payment extends BaseModel
       }
     }
   }
-	
-	public function validateChild()
-	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
-	}
+  
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->source_id ) )
+    {
+      $this->session->set_validationmsg('Source is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->source_id ) )
+    {
+      $this->session->set_validationmsg('Invalid Source');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->site ) )
+    {
+      $this->session->set_validationmsg('Site is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->site ) )
+    {
+      $this->session->set_validationmsg('Invalid Site');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->amount ) )
+    {
+      $this->session->set_validationmsg('Amount is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_money( $this->amount ) )
+    {
+      $this->session->set_validationmsg('Invalid Amount');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->date ) )
+    {
+      $this->session->set_validationmsg('Date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_datetime( $this->date ) )
+    {
+      $this->session->set_validationmsg('Invalid Date');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->type ) )
+    {
+      $this->session->set_validationmsg('Type is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
+    {
+      $this->session->set_validationmsg('Invalid Type');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->note, 250 ) )
+    {
+      $this->session->set_validationmsg('Note cannot exceed max length of 250');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->funded ) )
+    {
+      $this->session->set_validationmsg('Invalid Funded Status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->subtype ) )
+    {
+      $this->session->set_validationmsg('Invalid Subtype');
+      $valid = false;
+    }
+    return $valid;
+  }
 }
-?>

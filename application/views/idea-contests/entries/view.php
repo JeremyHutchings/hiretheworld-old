@@ -3,9 +3,9 @@
 	<div class="container">
 		<? if( $this->auth_user->owns($entryObject->project()) ): ?>
 			<div class="span-6 append-1">
-				<a href="#" id="message-designer" class="action">Send designer a message</a>
+				<a href="#" id="message-designer" class="action">Send freelancer a message</a>
 				<?= form_hidden('receiver_id',$entryObject->designer()->id) ?>
-				<?= form_hidden('receiver_name',$entryObject->designer()->displayName())	?>
+				<?= form_hidden('receiver_name',$entryObject->designer()->_html->displayName())	?>
 			</div>
 		<? endif ?>
 		<? if( $this->auth_user->owns($entryObject->project()) or $this->auth_user->id == $entryObject->designer_id ): ?>
@@ -13,13 +13,13 @@
 				<a href="#" id="comment" class="action">Leave a comment</a>
 			</div>
 		<? endif ?>
-	<div id="text-entries" class="span-24 meat prepend-top">
+	<div id="text-entries" class="span-24 prepend-top">
 		<? $entry = $entryObject->load($entry) ?>
 		<div class="span-24 portalBlock pitch_frame" id="<?= $entryObject->id ?>" >
 			<div class="portalHeader">
 				<ul class="<?= ($entryObject->isWinner())? "left-items winner" : "left-items"?>">
 					<div class="<?= ($entryObject->isWinner())? 'contest-winner' : 'contest-winner hidden' ?>">
-						<img id="winner-ribbon" src="<?= HTW. 'application/images/idea-contest-winner.png' ?>">
+						<img id="winner-ribbon" src="<?= site_url('application/images/idea-contest-winner.png') ?>">
 					</div>
 				<li class="entry-num">
 					<span>
@@ -35,22 +35,24 @@
 					</span>
 				</li>
 				<li class="entry-user">
-					<a href="<?= HTW.'profile/'.$entryObject->designer()->user_name.'/' ?>" title="view <?= $entryObject->designer()->user_name ?>'s profile">
-						<?= $entryObject->designer()->user_name ?>
+					<a href="<?= HTW.'profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile">
+						<?= $entryObject->designer()->_html->user_name ?>
 					</a>
 				</li>
-				<li class="country-div" title="<?= $entryObject->designer()->address()->country()->name ?>">
-					<img src="<?= HTW.'idea-contests/application/images/flags/'.$entryObject->designer()->address()->country()->flag() ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->flag() ?>" />
+				<? if ($entryObject->designer()->address()->country()->_html->name != ''): ?>
+				<li class="country-div" title="<?= $entryObject->designer()->address()->country()->_html->name ?>">
+					<img src="<?= site_url('/application/images/flags/'.$entryObject->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->_html->flag() ?>" />
 				</li>
+				<? endif ?>
 		 	</ul>
 		<? if ($this->auth_user->owns($entryObject->project())): ?>
 					<div class="header-right">
 						<ul>
 
 	 							<? if( $entryObject->isWinner() ): ?>
-	 								<img src="<?= HTW.'application/images/stars/stars-idea-5.png' ?>" />
+	 								<img src="<?= site_url('application/images/stars/stars-idea-5.png') ?>" />
 	 							<? else: ?>
-	 							<li><a href="<?= HTW.'idea-contests/entries/view/'.$entryObject->id ?>" class="entry-discussion-link">(view entry discussion)</a></li>
+	 							<li><a href="<?= site_url('idea-contests/entries/view/'.$entryObject->id) ?>" class="entry-discussion-link">(view entry discussion)</a></li>
 								<li class="far-right">
 	 								<span class="simplerating" data-rating="<?= $entryObject->rating?>">
 	 										<? for( $i=0; $i<5; $i++ ): ?>
@@ -76,7 +78,7 @@
 						<li>
 							<? if (!$entryObject->deleted and !$entryObject->isWinner()): ?>
 							<div class="span-2 last">
-									<a href="<?= HTW.'idea-contests/entries/delete/'.$entryObject->id ?>" title="delete">delete</a>
+									<a href="<?= site_url('idea-contests/entries/delete/'.$entryObject->id) ?>" title="delete">delete</a>
 							</div>
 							<? endif ?>
 						</li>
@@ -89,7 +91,7 @@
 			<div class="portalContent">
 						<div class="<?= ($entryObject->isWinner())? "description-body winner add-bottom" : "description-body add-bottom"?>">
 							<div class= "excerpt">
-								<?= $entryObject->description; ?>
+								<?= $entryObject->_html->description; ?>
 							</div>
 						</div>
 					</div>

@@ -46,7 +46,7 @@
                     <th class="span-7"><?= $feature['name'] ?></th>
                     <td><em>Included</em></td>
                   </tr>
-                <? endif ?> 
+                <? endif ?>
               <? endforeach ?>
             </tbody>
           </table>
@@ -83,7 +83,7 @@
             <img src="<?= site_url('application/images/amex.png') ?>" alt="AMEX" />
             <img src="<?= site_url('application/images/paypal.png') ?>" alt="PayPal" />
           </div>
-        </div> 
+        </div>
       <? else: ?>
         <div class="span-24 prepend-top">
           <div class="span-24">
@@ -125,7 +125,7 @@
             </div>
             <div class="span-17 last">
               <?= money(project::$_EXTENSION_FEE) ?>
-            </div> 
+            </div>
           <? endif ?>
           <div class="span-24 prepend-top">
             <hr />
@@ -166,7 +166,7 @@
             </div>
           <? endif ?>
         </div>
-        
+
         <div class="span-24 prepend-top">
           <a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
           <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
@@ -189,9 +189,9 @@
             <div class="span-24 last">
               <div class="span-2">
                 <?= form_radio('payment_method_id',$paymentMethod->id,$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class="required"') ?>
-              </div>      
+              </div>
               <div class="span-22 last">
-                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier) ?>
+                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier) ?>
               </div>
             </div>
           <? endforeach ?>
@@ -242,7 +242,7 @@
                 <?= form_label('Country','countryCode') ?>
               </div>
               <div class="span-20 last">
-                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code) ?>
+                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
               </div>
             </div>
             <div class="span-24 prepend-top">
@@ -255,7 +255,7 @@
             </div>
             <div class="span-24 prepend-top">
               <div class="span-4">
-                <?= form_label('Address 2','address2') ?> 
+                <?= form_label('Address 2','address2') ?>
               </div>
               <div class="span-20 last">
                 <?= form_input('address2','') ?>

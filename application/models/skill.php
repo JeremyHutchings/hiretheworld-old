@@ -91,7 +91,7 @@ class Skill extends BaseModel
     $index = '_jobs_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->join('fr_jobs_skills','fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->count_all_results('fr_jobs');
+      $this->$index = $this->db->join('fr_jobs_skills','fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->count_all_results('fr_jobs');
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -110,7 +110,7 @@ class Skill extends BaseModel
       $name = $index.'_model';
       $CI = &get_instance();
       $CI->load->model('job',$name,true);
-      $this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills','fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
+      $this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills','fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -161,15 +161,7 @@ class Skill extends BaseModel
 
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+    $valid = true;
+    return $valid;
 	}
 }
-?>

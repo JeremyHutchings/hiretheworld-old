@@ -2,8 +2,8 @@
   <div id="header-yellow">
     <div class="container">
       <h1 class="span-15 no-float">
-        <?= $job->title ?><br/>
-        <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->user_name ?>" ><?= $job->owner()->displayName() ?></a></strong>
+        <?= $job->_html->title ?><br/>
+        <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
       </h1>
       <div class="span-24">
         <? if ($this->auth_user->owns($job)): ?>
@@ -30,6 +30,11 @@
     </div>
   </div>
   <div class="container">
+    <? if ($job->deleted): ?>
+    <div class="span-17">
+      <strong class="red big-text">This job is deleted</strong>
+    </div>
+    <? endif ?>
     <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
       <? if ($candidate->isPending($job)): ?>
         <div id="notification-message-container">
@@ -37,7 +42,7 @@
             <div class="notification-message-content">
               <strong>Congratulations!</strong><br />
               <div class="span-17">
-                <a href="<?= HTW.'employer-profile/'.$job->owner()->user_name ?>"><strong><? echo $job->owner()->displayName(); ?></strong></a> wants to hire you for this job project: <strong><? echo $job->title ?></strong>. Do you wish to accept the assignment?
+                <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job project: <strong><? echo $job->_html->title ?></strong>. Do you wish to accept the assignment?
               </div>
               <div style="padding-bottom:39px">
                 <a href="<?= HTW.'freelance/applications/hireConfirm/'.$job->id ?>" class="action span-1 large">Yes</a>
@@ -53,7 +58,7 @@
           <div class="notification-message-container notification-class-general">
             <a class="notification-message-x" href="#">X</a>
             <div class="notification-message-content">
-              <strong>When <?= $job->owner()->displayName() ?> invited you to apply for this job, they added the following message:</strong><br />
+              <strong>When <?= $job->owner()->_html->displayName() ?> invited you to apply for this job, they added the following message:</strong><br />
               <?= $invMsg ?>
             </div>
           </div>
@@ -72,9 +77,9 @@
     </div>
     <div class="span-24">
       <div class="span-5">
-        <?= $job->subcategory()->category()->name ?>
+        <?= $job->subcategory()->category()->_html->name ?>
         <br /><?= form_label('Subcategory') ?>
-        <br/><?= $job->subcategory()->name ?>
+        <br/><?= $job->subcategory()->_html->name ?>
       </div>
       <div class="span-3"><?= $job->visibility() ?></div>
       <div class="span-5 big-text"><?= money($job->budget,true) ?></div>

@@ -51,7 +51,7 @@ function get_assets($path)
 			
 			/* assets for entries controller */
 			case 'entries/add':
-        $assets['style_sheets'] = array('HTW/tooltip.css','designtourney/header.css');
+        $assets['style_sheets'] = array('HTW/tooltip.css','designtourney/header.css','designtourney/discussion.css');
 				$assets['scripts'] = array('jquery/prompt.js','jquery/tooltip.js','jquery/validate.js','jquery/form.js','designtourney/entries/form.js','jquery/validate.js','jquery/modal.js','designtourney/projects/view.js');
 				$assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
@@ -102,7 +102,7 @@ function get_assets($path)
       break;
 			case 'projects/wrapUp':
 				$assets['style_sheets'] = array('HTW/tooltip.css','designtourney/header.css','designtourney/wrap-up.css','HTW/rating.css','designtourney/discussion.css');
-				$assets['scripts'] = array('jquery/tooltip.js','jquery/rating.js','jquery/validate.js','jquery/form.js','designtourney/projects/view.js', 'designtourney/projects/wrap-up.js'); 
+				$assets['scripts'] = array('jquery/tooltip.js','jquery/rating.js','jquery/validate.js','jquery/form.js','designtourney/projects/view.js', 'designtourney/projects/wrap-up.js','jquery/modal.js'); 
 				$assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
 			break;
@@ -178,7 +178,7 @@ function get_assets($path)
   
     /* assets for entries controller */
     case 'entries/add':
-      $assets['style_sheets'] = array('HTW/tooltip.css','idea-contests/header.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css','idea-contests/header.css','idea-contests/discussion.css');
       $assets['scripts'] = array('jquery/prompt.js','jquery/tooltip.js','jquery/validate.js','jquery/form.js','idea-contests/entries/form.js','jquery/validate.js','jquery/modal.js','idea-contests/projects/view.js');
       $assets['category'] = 'projects';
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
@@ -401,7 +401,7 @@ function get_assets($path)
       break;
     case 'notifications/settings':
       $assets['scripts'] = array('notifications/settings.js','jquery/tristatecheck.min.js');
-      $assets['style_sheets'] = array('HTW/tri-state-checkbox.css');
+      $assets['style_sheets'] = array('HTW/tri-state-checkbox.css','users/connect.css');
       $assets['category'] = 'notifications';
       break;
   
@@ -412,7 +412,7 @@ function get_assets($path)
       $assets['scripts'] = array('users/dashboard.js');
       break;
     case 'users/register':
-      $assets['style_sheets'] = array('home/login-registration.css');
+      $assets['style_sheets'] = array('home/login-registration.css','users/connect.css');
       $assets['scripts'] = array('users/register.js');
       break;
     case 'users/login':
@@ -437,7 +437,8 @@ function get_assets($path)
       $assets['scripts'] = array('users/balance.js');
     break;
     case 'users/forgot':
-      $assets['style_sheets'] = array('projects/common.css','users/register.css');
+      $assets['style_sheets'] = array('users/common.css');
+      $assets['scripts'] = array('users/forgot.js');
     break;
     case 'users/team':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/prompt.css','HTW/autocomplete.css','users/team.css');
@@ -515,9 +516,6 @@ function get_assets($path)
       $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
       $assets['scripts'] = array('users/balance.js');
       break;
-    case 'users/forgot':
-      $assets['scripts'] = array('users/forgot.js');
-      break;
   
   /************************************************************************
    * FREELANCE
@@ -573,7 +571,7 @@ function get_assets($path)
     /* assets for assignments controller */
     case 'freelance/assignments/view':
       $assets['style_sheets'] = array('HTW/header.css','HTW/portal.css','users/profile.css','freelance/view.css','freelance/assignment-details.css','freelance/interview.css');
-      $assets['scripts'] = array('freelance/assignments/view.js','freelance/jobs/interview.js');
+      $assets['scripts'] = array('freelance/assignments/view.js','freelance/jobs/interview.js','jquery/modal.js');
       $assets['category'] = 'my jobs';
     break;
     case 'freelance/assignments/form-pay':

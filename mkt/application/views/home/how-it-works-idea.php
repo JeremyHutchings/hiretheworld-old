@@ -47,7 +47,7 @@
         <a class="how-it-works-blue-link" href="<?= HTW.'users/register/?register_action=start-an-idea-contest' ?>">start your contest now</a>
       </div>
       <div class=" how-it-works-large-button left" id="how-it-works-large-white">
-        <a class="how-it-works-white-link" href="<?= HTW.'designtourney/projects/' ?>">browse other contests</a>
+        <a class="how-it-works-white-link" href="<?= HTW.'idea-contests/projects/' ?>">browse other contests</a>
       </div>
     </div>
 
@@ -78,7 +78,7 @@
         <a class="how-it-works-blue-link" href="<?= HTW.'users/register/?register_action=start-an-idea-contest' ?>">start your contest now</a>
       </div>
       <div class=" how-it-works-large-button left" id="how-it-works-large-white">
-        <a class="how-it-works-white-link" href="<?= HTW.'designtourney/projects/' ?>">browse other contests</a>
+        <a class="how-it-works-white-link" href="<?= HTW.'idea-contests/projects/' ?>">browse other contests</a>
       </div>
     </div>
   </div>

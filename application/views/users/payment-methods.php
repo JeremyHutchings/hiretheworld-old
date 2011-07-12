@@ -70,7 +70,7 @@
                 <strong class="red">*</strong>
               </div>
               <div class="span-7 last">
-                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code,'class="required popup"') ?>
+                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code,'class="required popup"') ?>
               </div>
             </div>
             <div class="span-24 last prepend-top">
@@ -170,7 +170,7 @@
           <? foreach( $methods as $method ): $paymentMethod = $paymentMethodObject->load($method) ?>
             <tr>
               <td>
-                <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->identifier ?></td>
+                <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?></td>
               <td>
                 <? if ($paymentMethod->status == 1) $class = 'red'; else $class=""; ?>
                 <div class="<?= $class ?>"><?= $paymentMethod->status() ?></div>

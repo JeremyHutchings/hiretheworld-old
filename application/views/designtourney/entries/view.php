@@ -21,12 +21,12 @@
 
     <? if(!empty($entry->description)): ?>
       <h5>Description:</h5>
-      <p><?= html_entity_decode($entry->description) ?></p>
+      <p><?= $entry->_html->description ?></p>
     <? endif ?>
 
     <? if(!empty($entry->disclaimer)): ?>
       <h5>Disclaimer:</h5>
-      <p><?= html_entity_decode($entry->disclaimer) ?></p>
+      <p><?= $entry->_html->disclaimer ?></p>
     <? endif ?>
 
     <div class="discussion-div span-24 last">

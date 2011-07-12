@@ -1,6 +1,9 @@
+<html>
+<body>
+
 <table style="margin:10px;border-collapse:collapse;font-size:10px">
   <tr>
-    <td width="150"><img src="/application/images/htw-logo.png" /></td>
+    <td width="150"><img src=<?= site_url("/application/images/htw_b_sm.png") ?> /></td>
     <td width="150"><h1>Invoice</h1></td>
   </tr>
   <tr>
@@ -15,14 +18,14 @@
     <td>
       <strong>Date: </strong><?= format( $financial->date ) ?><br />
       <strong>Invoice #: </strong><?= $financial->id ?><br />
-      <strong>GST / HST #: </strong>82814 8668 RT0001 
+      <strong>GST / HST #: </strong>82814 8668 RT0001
     </td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
       <strong>Bill to: </strong><br />
-      <?= $project->owner()->first_name.' '.$project->owner()->last_name ?> ( <?= $project->owner()->user_name ?> )<br />
-      <?= $project->owner()->company_name ?><br />
+      <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?> ( <?= $project->owner()->_html->user_name ?> )<br />
+      <?= $project->owner()->_html->company_name ?><br />
     </td>
     <td width="150">&nbsp;</td>
   </tr>
@@ -106,7 +109,7 @@ table.invoice-list td.c5
   <? if( $listing_fee ): ?>
     <tr>
       <td class="content">1</td>
-      <td class="content" colspan="2">Listing fee for "<?= $project->name ?>"</td>
+      <td class="content" colspan="2">Listing fee for "<?= $project->_html->name ?>"</td>
       <td class="content"><?= money( $listing_fee ) ?></td>
       <td class="content"><?= money( $listing_fee ) ?></td>
     </tr>
@@ -114,7 +117,7 @@ table.invoice-list td.c5
   <? if( $commission ): ?>
     <tr>
       <td class="content">1</td>
-      <td class="content" colspan="2">Creative Contest commission for "<?= $project->name ?>"</td>
+      <td class="content" colspan="2">Creative Contest commission for "<?= $project->_html->name ?>"</td>
       <td class="content"><?= money( $commission ) ?></td>
       <td class="content"><?= money( $commission ) ?></td>
     </tr>
@@ -123,7 +126,7 @@ table.invoice-list td.c5
     <? foreach($features as $feature): $feature_fee += $feature['price'] ?>
       <tr>
         <td class="content">1</td>
-        <td class="content" colspan="2"><?= $feature['name'] ?> fee for "<?= $project->name ?>"</td>
+        <td class="content" colspan="2"><?= $feature['name'] ?> fee for "<?= $project->_html->name ?>"</td>
         <td class="content"><?= money( $feature['price']) ?></td>
         <td class="content"><?= money( $feature['price']) ?></td>
       </tr>
@@ -132,7 +135,7 @@ table.invoice-list td.c5
   <? if( $extension_fee ): ?>
     <tr>
       <td class="content">1</td>
-      <td class="content" colspan="2">Contest Extension fee for "<?= $project->name ?>"</td>
+      <td class="content" colspan="2">Contest Extension fee for "<?= $project->_html->name ?>"</td>
       <td class="content"><?= money( $extension_fee ) ?></td>
       <td class="content"><?= money( $extension_fee ) ?></td>
     </tr>
@@ -168,3 +171,6 @@ table.invoice-list td.c5
   <tr><td style="padding-top: 15px">&nbsp;</td></tr>
   <tr><td style="padding-left:180px"><strong>Thank you for your business</strong></td></tr>
 </table>
+
+</body>
+</html>

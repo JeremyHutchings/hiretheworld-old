@@ -15,12 +15,128 @@
   // to make sure that they are not trying to access a path at a higher
   // level than the path we are currently on.
 
-  require_once('app_paths.php');
+  // Marketing home (static) page: this is the page we serve if a
+  // request comes in for the domain root.  Remember to include leading
+  // forward slash!
+  //
+  // If this page does not exist in mkt/static, we will divert to the
+  // marketing application's handler for the root page.
+  $mkt_home_page = '/mkthome';
 
   // paths for the marketing wrapper
   $mkt_path = 'mkt';
   $mkt_path_static = 'mkt/static';
   $mkt_path_app = 'mkt/application';
+
+  // read in list of application paths (directly into array $appdirs)
+  require_once('app_paths.php');
+
+  /*
+   * handle root document
+   *
+   * Return the name of the root file ($mkt_root) or the empty string if
+   * we are currently logged in.  If we return the empty string, the
+   * request should be handled by the application.
+   */
+  function index_mkt_handle_root($mkt_root)
+  {
+    // pre_ci.php is a cut-down library that allows us to interface with
+    // the code igniter objects that we need to bootstrap with.  It is
+    // included here to keep it out of the global scope.
+    global $application_folder;
+    require_once('pre_ci.php');
+
+    $config = (object)pre_ci_load_config();
+    $dbconfig = (object)pre_ci_load_dbconfig();
+
+    $cookie = pre_ci_load_cookie($config);
+    if (count($cookie) && isset($cookie['session_id']))
+    {
+      $session_id = $cookie['session_id'];
+      $user_data = pre_ci_load_session_userdata($config, $dbconfig, $session_id);
+
+      if (isset($user_data['auth_user_id']))
+      {
+        // auth_user_id is available, which means that we're logged in
+        return '';
+      }
+
+    }
+
+    return $mkt_root;
+  }
+
+  /*
+   * scan dynamic routes
+   *
+   * return true if $request_uri is a dynamic route
+   */
+  function index_mkt_dynamic_route_exists($request_uri)
+  {
+    global $application_folder;
+    require_once('pre_ci.php');
+
+    $dbconfig = (object)pre_ci_load_dbconfig();
+
+    $request_uri = ltrim($request_uri,'/');
+
+    $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
+
+    return (count($data) > 0);
+  }
+
+  /*
+   * send cache control headers
+   *
+   * scoped in this file so that the function is available everywhere
+   *
+   * $data is the data stream to calculate an e-tag for - the e-tag is
+   *   the md5 of $data
+   * $max_age is the cache age in seconds (default at 86400 seconds)
+   *
+   * If we can can send a 304 header, exit immediately since we won't
+   * have to do any more processing.
+   */
+  function index_mkt_cache_headers($data = NULL, $last_modified = NULL, $max_age = NULL)
+  {
+    $HTTPDateFormat = 'D, d M Y H:i:s';
+
+    $request_headers = apache_request_headers();
+
+    $max_age = is_null($max_age) ? 86400 : $max_age;
+    header("Cache-Control: max-age=$max_age");
+
+    $expires = gmdate($HTTPDateFormat, time() + $max_age);
+    header("Expires: $expires GMT");
+
+    // Check last modified first so that we can skip the md5 later on if
+    // we can 304.
+    if ($last_modified)
+    {
+      $last_modified = gmdate($HTTPDateFormat, $last_modified);
+      if ((isset($request_headers['If-Modified-Since'])) && ($request_headers['If-Modified-Since'] == "$last_modified GMT"))
+      {
+        header('Not Modified', true, 304);
+        exit();
+      }
+
+      header("Last-Modified: $last_modified GMT");
+    }
+
+    // Generate e-tag with md5.  Not the fastest function, but it works.
+    if ($data)
+    {
+      $etag = md5($data);
+      if ((isset($request_headers['If-None-Match'])) && ($request_headers['If-None-Match'] == "\"$etag\""))
+      {
+        header('Not Modified', true, 304);
+        exit();
+      }
+
+      header("ETag: \"$etag\"");
+    }
+
+  }
 
   /*
    * handle static files
@@ -39,18 +155,24 @@
     // handle statics                                     //
     ////////////////////////////////////////////////////////
 
+    // mime: detect mime type and send headers
+    // cache: send cache headers
+    // direct: send file out directly without running through php
     $static_ext_elements = array(
       '' => (object)array(
         'mime' => true,
         'cache' => true,
+        'direct' => true,
       ),
       'php' => (object)array(
         'mime' => false,
         'cache' => false,
+        'direct' => false,
       ),
       'html' => (object)array(
         'mime' => false,
         'cache' => true,
+        'direct' => true,
       ),
     );
 
@@ -65,21 +187,46 @@
     $static_ext = '';
     $static_ext_element = each($static_ext_elements);
 
+    // If a file already has an extension, see if it is one of the
+    // supported extensions.
     $static_file = realpath($mkt_path_static . $request_uri);
-    while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
+    if ( $static_file && ( ! is_dir($static_file) ) )
     {
-      $static_ext = $static_ext_element['key'];
-      $static_file = realpath($mkt_path_static . $request_uri . '.' . $static_ext);
+      // either the file has no extension, or an extension was already
+      // provided
+      $path_parts = pathinfo($static_file);
+
+      // override extension if it is a known type
+      if (isset($path_parts['extension']))
+      {
+        $ext = $path_parts['extension'];
+        if (isset($static_ext_elements[$ext]))
+        {
+          $static_ext = $ext;
+        }
+
+      }
+
+    }
+    else
+    {
+      // search one of the supported extensions
+      while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
+      {
+        $static_ext = $static_ext_element['key'];
+        $static_file = realpath($mkt_path_static . $request_uri . '.' . $static_ext);
+      }
+
     }
 
     // security check to see if we're below the marketing root path
     if (
         $static_ext_element &&
-        (strlen($static_file) >= strlen($mkt_path)) &&
-        (strncmp($mkt_path, $static_file, strlen($mkt_path)) == 0)
+        (strlen($mkt_path_static) <= strlen($static_file)) &&
+        (strncmp($mkt_path_static, $static_file, strlen($mkt_path_static)) == 0)
        )
     {
-      $static_cfg = $static_ext_element['value'];
+      $static_cfg = $static_ext_elements[$static_ext];
 
       if ($static_cfg->mime)
       {
@@ -90,15 +237,28 @@
 
         // send out mime header
         header("Content-Type: $mime");
-
-        // if we check the mime type, output the file directly because
-        // we know exactly what kind of file it is now
-        echo file_get_contents($static_file);
-        exit();
       }
 
-      // direct include
-      include($static_file);
+      if ($static_cfg->direct)
+      {
+        $contents = file_get_contents($static_file);
+
+        if ($static_cfg->cache)
+        {
+          index_mkt_cache_headers($contents, filemtime($static_file));
+        }
+
+        echo $contents;
+      }
+      else
+      {
+        // before we do a direct include, define the constant
+        // MKTBASEPATH that will be available to $static_file
+        define('MKTBASEPATH', $mkt_path);
+
+        // direct include
+        include($static_file);
+      }
 
       // done after we go to static
       exit();
@@ -132,8 +292,18 @@
   if ($request_dir == '')
   {
     // handle special case for root
+    // - index_mkt_handle_root returns '' if we're logged in
+    // - this works because $request_uri is only considered by the mkt
+    //   static handler.  If the static handler falls through, the mkt
+    //   application handler grabs its own version of the url (and does
+    //   not use $request_uri).
+    $request_uri = index_mkt_handle_root($mkt_home_page);
   }
-  elseif ( ! isset($appdirs[$request_dir]) )
+
+  if ( ($request_uri != '') &&
+       ( ! isset($appdirs[$request_dir]) ) &&
+       ( ! index_mkt_dynamic_route_exists($request_uri) )
+     )
   {
     // divert to marketing if it is not an application directory
     $root_path = dirname(realpath(__FILE__));

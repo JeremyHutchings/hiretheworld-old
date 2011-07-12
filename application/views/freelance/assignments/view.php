@@ -24,7 +24,7 @@
     <? // LEFT SECTION ?>
     <div class="span-8 container">
       <div class="span-3 last">
-        <img class="center" src="<?= $contractor->avatar() ?>" alt="<?= $contractor->displayName() ?>" />
+        <img class="center" src="<?= $contractor->avatar() ?>" alt="<?= $contractor->_html->displayName() ?>" />
         <? $badge = $contractor->htwApproved() ?>
         <? if ($badge): ?>
           <img src="<?= $badge->url(); ?>" class="approval_badge" id="assignment"/>
@@ -33,16 +33,16 @@
       </div>
       <div class="span-5 last">
         <div class="span-5 last profileName">
-            <?= $contractor->displayName(true) ?>
+            <?= $contractor->_html->displayName(true) ?>
         </div>
         <div class="span-5 profileLocation last prepend-top">
-          <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->flag()) ?>" alt="flag of <?= $contractor->address()->country()->name ?>" title="<?= $contractor->address()->country()->name ?>" />
+          <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_html->flag()) ?>" alt="flag of <?= $contractor->address()->country()->_html->name ?>" title="<?= $contractor->address()->country()->_html->name ?>" />
           <span class="header-lg">
-            <?= $contractor->address()->country()->name ?>
+            <?= $contractor->address()->country()->_html->name ?>
           </span>
         </div>
         <div class="span-5 last prepend-top">
-          <a href="<?= site_url('employer-profile/'.$contractor->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+          <a href="<?= site_url('employer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
         </div>
       </div>
     </div>
@@ -84,9 +84,9 @@
         <div class="span-15 last">
           <div class="span-11 header-xlg"><strong>Payments</strong></div>
           <? if ($candidate->status == candidate::$_APP_STATUS['pending']): ?>
-            <div class="span-12 header-lg"><? echo $assignment->provider()->displayName().' has not accepted your job offer yet.' ?></div>
+            <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has not accepted your job offer yet.' ?></div>
           <? elseif ($candidate->status == candidate::$_APP_STATUS['withdrawn']): ?>
-            <div class="span-12 header-lg"><? echo $assignment->provider()->displayName().' has withdrawn from this assignment.' ?></div>
+            <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has withdrawn from this assignment.' ?></div>
           <? elseif ($candidate->status == candidate::$_APP_STATUS['hired']): ?>
             <? if ( $this->auth_user->owns($job) and !$assignment->isEnded() ): ?>
             <div class="span-4 align-right last">
@@ -121,7 +121,7 @@
         <div class="span-8 prepend-1 prepend-top append-bottom">
           <? foreach ($client_ratings as $cur): ?>
           <div class="span-7">
-            <div class="span-3"><?= $cur->name ?></div>
+            <div class="span-3"><?= _htmltransform($cur->name) ?></div>
             <div class="span-3 align-right"><?= starRating($cur->value) ?></div>
           </div>
           <? endforeach ?>
@@ -145,7 +145,7 @@
         <div class="span-8 prepend-1 prepend-top append-bottom">
           <? foreach ($provider_ratings as $cur): ?>
           <div class="span-7">
-            <div class="span-3"><?= $cur->name ?></div>
+            <div class="span-3"><?= _htmltransform($cur->name) ?></div>
             <div class="span-3 align-right"><?= starRating($cur->value) ?></div>
           </div>
           <? endforeach ?>

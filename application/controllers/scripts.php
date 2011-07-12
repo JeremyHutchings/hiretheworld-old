@@ -5,6 +5,7 @@ class Scripts extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
+    ini_set('memory_limit','64M');
 	}
 	
 	function images()
@@ -496,15 +497,37 @@ class Scripts extends CI_Controller {
 
   function fixUserSearchAcceptance()
   {
-    set_time_limit(300);
+    set_time_limit(3000);
     $this->load->model('htw_user','user',true);
     
     $list = $this->user->all();
     foreach( $list as $user )
     {
+      $this->user->clear();
       $this->user->read($user->id);
       $this->user->searchAcceptance();
     }
+  }
+  
+  function mailChimpSubscribeAll()
+  {
+    $this->load->model('htw_user','user', true);
+    $result = $this->user->db->select("email_address as 'EMAIL', first_name as 'FNAME', last_name as 'LNAME', 'HTW' as 'SOURCELOC', '1' as 'HTWUSER'", FALSE)
+      ->from('users')
+      ->where('id in ( SELECT users_types.user_id FROM users_types WHERE users_types.type = 1 )', NULL, FALSE)
+      ->order_by('lname asc')
+      ->limit('100')->get()->result();
+     
+    echo "<pre>";
+    var_export( $result );
+    echo "</pre>";
+      
+    $this->load->library('MCAPI');
+    $listID = htw_user::$_MAILING_LIST_ID['htw'];
+    $this->mcapi->listBatchSubscribe( $listID, $result, false, true);
+    
+    if ( $this->mcapi->errorCode )
+      echo $this->mcapi->errorCode . "\n" . $this->mcapi->errorMessage;
   }
 }
   	

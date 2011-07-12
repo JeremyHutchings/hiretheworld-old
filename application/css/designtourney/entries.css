@@ -212,7 +212,6 @@ color:#363636;
 	display:block;
 	height: 174px;
   vertical-align: middle;
-  display: table-cell;
 }
 
 #entries .entries-block .bd a img
@@ -324,3 +323,14 @@ color:#363636;
   float: left;
  
 }
+#entries .word-wrap
+{
+  word-wrap: break-word; 
+  white-spcae: pre-line;
+}
+.tooltip img
+{
+  width:100%;
+  height:auto;
+}
+

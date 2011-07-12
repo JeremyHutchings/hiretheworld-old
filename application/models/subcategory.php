@@ -29,6 +29,35 @@ class SubCategory extends BaseModel
     parent::__construct();
     $this->_table = 'subcategories';
   }
+	
+	/**
+	 * Returns a list of all subcategories filtered by given parameters
+	 *
+	 * @param {mixed} $category : parent category object or ID
+	 * @param {mixed} $freelanceReadyOnly : a freelance readiness flag
+	 *
+	 * @return {array} : a list of subcategories satisfying giving filters
+	 */
+	public function get($category = null, $freelanceReadyOnly = false)
+	{
+		$filterCategory = $this->prepareFilter( $category );
+		$index = 'list_'.(isset($filterCategory)?$filterCategory:'none');
+		if ( $freelanceReadyOnly ) $index .= '_ready';
+
+		if ( !isset($this->_custom_vars[$index]) )
+		{
+			if ( isset($filterCategory) )
+			{
+				if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
+				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
+			}
+
+			if ( !$freelanceReadyOnly ) $this->db->where( 'subcategories.fr_ready = 1' );
+			
+			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'name','ASC' )->get()->result();
+		}
+		return $this->_custom_vars[$index];
+	}
 
   /**
    * Returns the category object this subcategory belongs to.
@@ -110,15 +139,7 @@ class SubCategory extends BaseModel
 
 	public function validateChild()
 	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
+    $valid = true;
+    return $valid;
 	}
 }
-?>

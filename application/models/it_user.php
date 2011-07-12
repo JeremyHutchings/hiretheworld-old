@@ -42,7 +42,7 @@ class IT_User extends DT_User
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
-    return $CI->notification->allInGroup('d');
+    return $CI->notification->defaultFor('d');
   }
 
   /**
@@ -60,21 +60,21 @@ class IT_User extends DT_User
 
   public function rated($object, $type = 'user', $site = NULL)
   {
-    return parent::rated($object,$type,'idea-contests'); 
+    return parent::rated($object,$type,'idea_contests'); 
   }
 
-	public function validateChild()
-	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
-	}
-
+  public function validateChild()
+  {
+    $valid = true;
+    return $valid;
+  }
+  
+  public function entriesPerProject($project)
+  {
+    return $this->db
+      ->where( array( 'designer_id' => $this->id,
+                      'project_id' => $project->id,
+                      'deleted' => 0) )
+      ->count_all_results('dt_entries');
+  }
 }
-?>

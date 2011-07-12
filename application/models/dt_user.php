@@ -87,7 +87,7 @@ class DT_User extends HTW_User {
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
-    return $CI->notification->allInGroup('d');
+    return $CI->notification->defaultFor('d');
   }
 
   /**
@@ -494,9 +494,9 @@ class DT_User extends HTW_User {
     }
   }
   
-  public function rated($object, $type = 'user', $site = NULL)
+  public function rated($object, $type = 'user', $site = 'designtourney')
   {
-    return parent::rated($object,$type,'designtourney'); 
+    return parent::rated($object,$type,$site); 
   }
   
    /**
@@ -521,18 +521,10 @@ class DT_User extends HTW_User {
       ->get('dt_projects')
       ->result();
   }
-	
-	public function validateChild()
-	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
-	}
+  
+  public function validateChild()
+  {
+    $valid = true;
+    return $valid;
+  }
 }
-?>

@@ -48,7 +48,8 @@ $(function(){
       });
       $('a.btn-submit-skills').click(function(ev){
         ev.preventDefault();
-        $('form#skills-form').submit();
+        if($('form#skills-form').valid())
+          $('form#skills-form').submit();
       });
     });
   });
@@ -57,9 +58,9 @@ $(function(){
     hideAllEdits();
     $("#employmentAdd").load($('#base_url').val()+'users/edit_employment', function(){
       $("#employmentAdd").show();
+      onEdit.employment();
       $("#employmentEditView").hide();
       $("#employmentEditHeader").show();
-      onEdit.employment();
       $('html, body').animate({scrollTop: $("#employmentView").offset().top}, 500);
       $("#cancel-employment, .cancel-employment").click(function(ev){
         ev.preventDefault();
@@ -70,7 +71,7 @@ $(function(){
       
       $('a.btn-submit-employment').click(function(ev){
         ev.preventDefault();
-
+        onEdit.employment();
         var formObj = $('form#employment-form');        
         if (formObj.valid())
         {
@@ -85,9 +86,9 @@ $(function(){
     hideAllEdits();
     $("#educationAdd").load($('#base_url').val()+'users/edit_education', function(){
       $("#educationAdd").show();
+      onEdit.education();
       $("#educationEditView").hide();
       $("#educationEditHeader").show();
-      onEdit.education();
       $('html, body').animate({scrollTop: $("#educationView").offset().top}, 500);
       $("#cancel-education, .cancel-education").click(function(ev){
         ev.preventDefault();
@@ -97,7 +98,7 @@ $(function(){
       });
       $('a.btn-submit-education').click(function(ev){
         ev.preventDefault();
-
+        onEdit.education();
         var formObj = $('form#education-form');        
         if (formObj.valid())
         {
@@ -168,7 +169,7 @@ $(function(){
       }
     });
   }
-  var onEditHandler = function(){
+  var onEditHandler = function(){  
       if( $('input[name="present"]').is(':checked') )
         $('select[name="end_month"],select[name="end_year"]').parent().hide();
     
@@ -178,20 +179,18 @@ $(function(){
         if( $(this).is(':checked') )
           $('input[name="end_date"]').val('(NULL)');
       });
-      $('select[name="start_month"],select[name="start_year"],select[name="end_month"],select[name="end_year"]').change(function(ev)
-      {
-        var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
-        if( $('input[name="present"]').is(':checked') )
-          var end_date = '(NULL)';
-        else
-          var end_date = $('select[name="end_year"]').val()+'-'+$('select[name="end_month"]').val()+'-01';
-        $('input[name="start_date"]').val(start_date);
-        $('input[name="end_date"]').val(end_date);
-      });
+      var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
+      if( $('input[name="present"]').is(':checked') )
+        var end_date = '(NULL)';
+      else
+        var end_date = $('select[name="end_year"]').val()+'-'+$('select[name="end_month"]').val()+'-01';
+      $('input[name="start_date"]').val(start_date);
+      $('input[name="end_date"]').val(end_date);
   };
   var onEdit = {
     employment: onEditHandler,
-    education: onEditHandler
+    education: onEditHandler,
+    educationOrEmployment: onEditHandler // handles when it is unsure which of the two it is specifying
   };
   var showEdit = function (section, key){
     return function(ev){
@@ -220,11 +219,23 @@ $(function(){
         $("a.btn-submit-"+section).click(function(ev){
           ev.preventDefault();
           
+          if ( (section == 'employment') || (section == 'education') )
+          {
+            onEdit.educationOrEmployment(); // when it is these two sections, then call the onEdit function
+          }
+          
           var formObj = $("form#"+section+"-form");
           if (formObj.valid())
           {
             // validateDate does a form submit inside an ajax success handler
-            validateDate(formObj);
+            if (section != 'skills')
+            {
+              validateDate(formObj);
+            }
+            else // skills does not have date validations
+            {
+              formObj.submit(); 
+            }
           }
         });
         if (section in onEdit) onEdit[section]();
@@ -234,7 +245,7 @@ $(function(){
   }
   var hideAllEdits = function(){
     var sections = ['skills','employment','education'];
-    var top_sections = ['primary_role', 'availability', 'hourly_rate', 'english_proficiency', 'location'];
+    var top_sections = ['primary_role', 'availability', 'hourly_rate', 'english_proficiency'];
 
     // Hiding categories and the top row of editables
     for (var i in top_sections){
@@ -284,7 +295,6 @@ $(function(){
   $('#edit-availability').click(edit_profile_button);
   $('#edit-hourly_rate').click(edit_profile_button);
   $('#edit-english_proficiency').click(edit_profile_button);
-  $('#edit-location').click(edit_profile_button);
   $('#edit-objective').click(edit_profile_button);
 
   $('#add-title-in-profile-completeness').click(function(ev) {
@@ -322,7 +332,6 @@ $(function(){
   $('#cancel-availability').click(cancel_profile_button);
   $('#cancel-hourly_rate').click(cancel_profile_button);
   $('#cancel-english_proficiency').click(cancel_profile_button);
-  $('#cancel-location').click(cancel_profile_button);
   $('#cancel-objective').click(cancel_profile_button);
   
   $('#save-primary_role').click(
@@ -458,24 +467,6 @@ $(function(){
         }
       });
       toggleClose('english_proficiency');
-    }
-  )
-  
-  $('#save-location').click(
-    function(ev){
-      ev.preventDefault();
-      var data = $("#location_edit_box option:selected").val();
-      $.ajax({
-        url: $('#base_url').val()+'users/setFreelancerProfile/location/'+data,
-        context: document.body,
-        dataType: 'json',
-        success: function(data){
-          $('#location_country_name').text($("#location_edit_box option:selected").text());
-          $('#flag').attr('src', $('#base_url').val()+'application/images/flags/'+data.flag);
-          $('#flag').css('display','inline-block');
-        }
-      });
-      toggleClose('location');
     }
   )
   

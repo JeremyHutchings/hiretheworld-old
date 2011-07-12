@@ -16,12 +16,6 @@
   border: 1px solid #609ED0;
 }
 
-.provider-result-box-top-content
-{
-  padding: 1.5em;
-  height: 170px;
-}
-
 .browse-provider-relationship
 {
   border-radius: 0px 0px 5px 5px;
@@ -41,6 +35,16 @@
   height: 20px;
 }
 
+#horizontal-previously-contracted-tooltip
+{
+  left: -17px;
+}
+
+#horizontal-currently-contracted-tooltip
+{
+  left: -14px;
+}
+
 .provider-relationship-header
 {
   font-weight: bold;
@@ -53,9 +57,10 @@
   max-width: 200px;
 }
 
-#provider-relationship-vertical
+.provider-relationship-vertical
 {
   margin-bottom: 5px;
+  min-width: 200px;
 }
 
 .provider-relationship-counter
@@ -82,34 +87,9 @@
   list-style-type: none;
   color: #fff;
   background: #2e2424;
-  padding: 7px 0px 10px 10px;
+  padding: 7px 10px 10px 10px;
   position: relative;
   width: 100px;
-}
-
-.items-1
-{
-  height: 12px;
-}
-
-.items-2
-{
-  height: 30px;
-}
-
-.items-3
-{
-  height: 45px;
-}
-
-.items-4
-{
-  height: 65px;
-}
-
-.items-5
-{
-  height:90px;
 }
 
 .provider-content-list a, .provider-content-list a:visited
@@ -129,9 +109,9 @@
   display: none;
 }
 
-#provider-tooltip-vertical
+.provider-tooltip-vertical
 {
   position: relative;
-  left: -110px;
-  top: -10px;
+  left: -40px;
+  z-index: 10;
 }

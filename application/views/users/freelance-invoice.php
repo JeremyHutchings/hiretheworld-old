@@ -1,7 +1,10 @@
+<html>
+<body>
+
 <? $assignment = $financial->source(); ?>
 <table style="margin:10px;border-collapse:collapse;font-size:10px;">
   <tr>
-    <td width="150"><img src="/application/images/htw-logo.png" /></td>
+    <td width="150"><img src=<?= site_url("/application/images/htw_b_sm.png") ?> /></td>
     <td width="150"><h1>Invoice</h1></td>
   </tr>
   <tr>
@@ -21,16 +24,15 @@
   <tr>
     <td width="150" style="padding-top:20px;">
       <strong>Bill to: </strong><br />
-      <?= $assignment->job()->owner()->first_name.' '.$assignment->job()->owner()->last_name ?> ( <?= $assignment->job()->owner()->user_name ?> )<br />
-      <?= $assignment->job()->owner()->company_name ?>
+      <?= $assignment->job()->owner()->_html->first_name.' '.$assignment->job()->owner()->_html->last_name ?> ( <?= $assignment->job()->owner()->_html->user_name ?> )<br />
+      <?= $assignment->job()->owner()->_html->company_name ?>
     </td>
-    <td
     <td width="150">&nbsp;</td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
-      <strong><?= $assignment->job()->title ?></strong><br />
-      <?= $financial->note ?>
+      <strong><?= $assignment->job()->_html->title ?></strong><br />
+      <?= $financial->_html->note ?>
     </td>
   </tr>
 </table>
@@ -111,7 +113,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="content">1</td>
-    <td class="content" colspan="3">Payment for Freelance Assignment "<?= $assignment->provider_title ?>"</td>
+    <td class="content" colspan="3">Payment for Freelance Assignment "<?= $assignment->_html->provider_title ?>"</td>
     <td class="content"><?= money( abs( $financial->amount($assignment->job()->owner()) ) ) ?></td>
   </tr>
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
@@ -122,7 +124,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Payment to <?=$assignment->provider()->displayName() ?></td>
+    <td class="content" colspan="2">Payment to <?=$assignment->provider()->_html->displayName() ?></td>
     <td class="content"><?= money( $financial->amount - $assignment->fee($financial) ) ?></td>
   </tr>
   <tr>
@@ -145,3 +147,6 @@ table.invoice-list td.c5
   <tr><td style="padding-top: 15px">&nbsp;</td></tr>
   <tr><td style="padding-left:180px"><strong>Thank you for your business</strong></td></tr>
 </table>
+
+</body>
+</html>

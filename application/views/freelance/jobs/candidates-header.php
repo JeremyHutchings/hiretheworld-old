@@ -4,18 +4,18 @@
       <div class="span-24">
         <h1 class="word-wrap span-16">
           <? if( $page == 'form' ): ?>
-            Apply for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->title ?></a>
+            Apply for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->_html->title ?></a>
           <? elseif( $page == 'candidates' ): ?>
-            Candidates for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->title ?></a>
+            Candidates for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->_html->title ?></a>
           <? elseif( $page == 'candidate' ): ?>
-            Application of <?= $candidate->displayName() ?> for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->title ?></a>
+            Application of <?= $candidate->_html->displayName() ?> for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->_html->title ?></a>
           <? elseif( $page == 'interview' ): ?>
-            Interview <?= $candidate->displayName() ?> for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->title ?></a>
+            Interview <?= $candidate->_html->displayName() ?> for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->_html->title ?></a>
           <? elseif( $page == 'hire' ): ?>
-            Hire <?= $candidate->displayName() ?> for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->title ?></a>
+            Hire <?= $candidate->_html->displayName() ?> for <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>"><?= $job->_html->title ?></a>
           <? endif ?>
           <br />
-          <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->user_name ?>" ><?= $job->owner()->displayName() ?></a></strong>
+          <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
         </h1>
   
         <? if ($this->auth_user->owns($job) and $this->auth_user->isClient()): ?>
@@ -42,6 +42,11 @@
     </div>
   </div>
   <div class="container">
+    <? if ($job->deleted): ?>
+    <div class="span-17">
+      <strong class="red big-text">This job is deleted</strong>
+    </div>
+    <? endif ?>
     <div class="span-24 prepend-top">
       <div class="span-5"><strong>Category:</strong></div>
       <div class="span-3"><strong>Visibility:</strong></div>
@@ -55,16 +60,16 @@
     </div>
     <div class="span-24">
       <div class="span-5">
-        <?= $job->subcategory()->category()->name ?>
+        <?= $job->subcategory()->category()->_html->name ?>
         <br /><?= form_label('Subcategory') ?>
-        <br/><?= $job->subcategory()->name ?>
+        <br/><?= $job->subcategory()->_html->name ?>
       </div>
       <div class="span-3"><?= $job->visibility() ?></div>
       <div class="span-5 big-text"><?= money($job->budget,true) ?></div>
       <div class="span-5 append-4 last"><?= dateShort($job->estimated_end_date) ?></div>
     </div>
     <div class="span-23 prepend-top last">
-      <?= nl2br(excerpt($job->description,300)) ?> ...
+      <?= nl2br(excerpt($job->_html->description,300)) ?> ...
       <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>">( view job posting )</a>
     </div>
     <div class="span-23 prepend-top last">

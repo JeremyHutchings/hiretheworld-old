@@ -36,17 +36,17 @@
     <? foreach($members as $member): $member = $memberObject->load($member) ?>
       <div class="span-7">
         <div class="span-4">
-          <?= $member->displayName() ?>
+          <?= $member->_html->displayName() ?>
         </div>
         <div class="span-7">
           <img src="<?= $member->avatar() ?>" alt="avatar" />
         </div>
         <div class="span-3 last">
           <a href="#" class="message action" title="send message">send message</a>
-          <?= form_hidden('member_name',$member->user_name) ?>
+          <?= form_hidden('member_name',$member->_html->user_name) ?>
         </div>
       </div>
-      <? $member_names[] = array('user_name'=>$member->user_name,'id'=>$member->id); ?>
+      <? $member_names[] = array('user_name'=>$member->_html->user_name,'id'=>$member->id); ?>
     <? endforeach ?>
     <?= form_hidden('member_names',json_encode($member_names)) ?>
   </div>

@@ -8,7 +8,7 @@
       <br />
       <? foreach($contacts as $contact): ?>
       <? if( isset($contact->email) and trim($contact->email) != ''): ?>
-        <?= form_label($contact->name.' ( '.$contact->email.' )','contacts[]') ?>
+        <?= form_label(_htmltransform($contact->name).' ( '._htmltransform($contact->email).' )','contacts[]') ?>
         <?= form_checkbox('contacts[]',$contact->email,true) ?>
         <br />
       <? endif ?>
@@ -26,7 +26,7 @@
       <?= form_submit('Send','submit') ?>
       <div class="content-button right">
         <a class="btn-submit" href="#" onclick="form.submit();return false;"></a>
-      </div>    
+      </div>
       <?= form_hidden('url',$url) ?>
     </div>
   </div>

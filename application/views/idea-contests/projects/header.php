@@ -1,5 +1,5 @@
 <div id="message-box" class="hidden">
-  <form id="message-form" method="post" action="<?= HTW.'messages/send' ?>" enctype="multipart/form-data">
+  <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
   <div class="span-3">
     <?= form_label('Subject','subject') ?>
   </div>
@@ -25,40 +25,40 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <h1><?= $project->name ?></h1>
+      <h1><?= $project->_html->name ?></h1>
       <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
-        <a href="<?= HTW.'idea-contests/projects/delete/'.$project->id ?>" title="delete project" class="delete-project">
-          <img src="<?= HTW.'application/images/delete.png' ?>" alt="delete" />
+        <a href="<?= site_url('idea-contests/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project">
+          <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
         </a>
       <? endif ?>
         <ul class="project-info">
-          <li>Held by: <a href="<?= HTW.'profile/'.$project->owner()->user_name.'/' ?>"><?= $project->owner()->displayName() ?></a>
+          <li>Held by: <a href="<?= site_url('profile/'.$project->owner()->_html->user_name.'/') ?>"><?= $project->owner()->_html->displayName() ?></a>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
           </li>
           <li>
             Project type:
-            <a href="<?= HTW.'idea-contests/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1' ?>" title="view all projects in this category">
-              <?= $project->projectType()->name ?>
+            <a href="<?= site_url('idea-contests/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
+              <?= $project->projectType()->_html->name ?>
             </a>
           </li>
         </ul>
         <div id="sub-tabs">
         <ul>
           <? if( $this->project->published() ): ?>
-            <li <?= ($page== "entries")? 'class="current"' : '' ?>><a href="<?= HTW.'idea-contests/project/'.url_title($project->name).'/entries/'.$project->id ?>">Entries</a></li>
+            <li <?= ($page== "entries")? 'class="current"' : '' ?>><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/entries/'.$project->id) ?>">Entries</a></li>
           <? endif ?>
-          <li <?= ($page== "brief")? 'class="current"' : '' ?>><a href="<?= HTW.'idea-contests/project/'.url_title($project->name).'/brief/'.$project->id ?>">Idea Brief</a></li>
+          <li <?= ($page== "brief")? 'class="current"' : '' ?>><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Idea Brief</a></li>
           <? if( $this->auth_user->owns($project) ): ?>
             <? if( $project->published() and !$project->status('Complete') ): ?>
               <li <?= ($page == 'addons')? 'class="current"' : '' ?>>
-                <a href="<?= HTW.'idea-contests/projects/add-ons/'.$project->id ?>">Add-Ons</a>
+                <a href="<?= site_url('idea-contests/projects/add-ons/'.$project->id) ?>">Add-Ons</a>
               </li>
             <? endif ?>
           <? elseif( $project->published() and !$this->auth_user->owns($project) and !$project->ended() ): ?>
             <li <?= ($page == "add")? 'class="current"' : '' ?>>
-              <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>">Submit Entry</a>
+              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit Entry</a>
             </li>
           <? endif ?>
         </ul>
@@ -67,21 +67,21 @@
         <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
           <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask Your Friends</a></li>
           <div id="ask_div" class="tooltip">
-            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= HTW.'idea-contests/projects/vote/'.$project->id.'/'.$project->code ?>"><?= HTW.'idea-contests/projects/vote/'.$project->id.'/'.$project->code ?></a>
+            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?></a>
           </div>
           <? if( !$project->ended() ): ?>
             <li><a href="#" class="close">End Contest</a></li>
             <div id="close_div" class="tooltip">
               Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
               <br /><br />
-              <a href="<?= HTW.'idea-contests/projects/closeContest/'.$project->id ?>" class="action right">
+              <a href="<?= site_url('idea-contests/projects/closeContest/'.$project->id) ?>" class="action right">
                 End Contest
               </a>
             </div>
           <?endif ?>
         <? endif ?>
         <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
-          <li><a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="update">Update Brief</a>
+          <li><a href="<?= site_url('idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="update">Update Brief</a>
         <? endif ?>
         <? if( $project->published() ): ?>
           <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>

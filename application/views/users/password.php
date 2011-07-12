@@ -41,7 +41,7 @@
             <a href="#" class="btn-submit-password action" id="change-password">Change Password</a>
           </div>
           <div class="span-3">
-            <a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>" class="action" id="cancel-password">Cancel</a>
+            <a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>" class="action" id="cancel-password">Cancel</a>
           </div>
         </div>
         </form>

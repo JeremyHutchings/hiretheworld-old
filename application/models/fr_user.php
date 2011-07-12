@@ -22,19 +22,19 @@ class FR_User extends HTW_User
   /** @var array */
   static $_FILTERS = array(
     array(
-      'name'    => 'categories',
-      "type"    => "checkbox",
-      "label"   => "Categories",
-      "all"     => "All Categories",
-      'multiple'=> 'false'
+      'name' => 'categories',
+      "type" => "checkbox",
+      "label" => "Categories",
+      "all" => "All Categories",
+      'multiple' => 'false'
     ),
     array(
-      'name'    => 'subcategories',
-      "type"    => "checkbox",
-      "label"   => "Subcategories",
-      "all"     => "All Subcategories",
-      'parent'  => 'categories',
-      'multiple'=> 'true'
+      'name' => 'subcategories',
+      "type" => "checkbox",
+      "label" => "Subcategories",
+      "all" => "All Subcategories",
+      'parent' => 'categories',
+      'multiple' => 'true'
     )
     /*array(
       'name'    => 'feedback',
@@ -287,11 +287,11 @@ class FR_User extends HTW_User
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
-    return $CI->notification->allInGroup('j').$CI->notification->allInGroup('c');
+    return $CI->notification->defaultFor('j').$CI->notification->defaultFor('c');
   }
 
   /**
-   * makes the user interested in design contests
+   * makes the user interested in freelance jobs
    */
   public function addInterest()
   {      
@@ -368,17 +368,9 @@ class FR_User extends HTW_User
     return parent::rated($object,$type,'freelance'); 
   }
 
-	public function validateChild()
-	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    return $valid;
+  }
 }
-?>

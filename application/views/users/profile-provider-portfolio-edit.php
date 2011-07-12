@@ -2,7 +2,7 @@
   <div class="portalHeaderEdit span-24">
     <h3><?= ($portfolio->id)?'Edit Portfolio Item':'Add a Portfolio Item' ?></h3>
     <div class="span-3">
-      <a href="<?= HTW.'freelancer-profile/'.$this->auth_user->user_name.'/portfolio' ?>" class="action">Cancel</a>
+      <a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio' ?>" class="action">Cancel</a>
     </div>
     <div class="span-3">
       <a href="#" class="action save-portfolio">Save</a>
@@ -23,7 +23,7 @@
           <?= form_label('Project Title:','title') ?>
         </div>
         <div class="span-15 last">
-          <?= form_input('title',$portfolio->title,'class="required span-15"') ?>
+          <?= form_input('title',$portfolio->title,'class="required span-15" maxlength="128"') ?>
         </div>
       </div>
       <div class="span-22 prepend-1 append-1 last append-bottom">
@@ -83,7 +83,7 @@
 				<a href="#" class="action save-portfolio">Save</a>
 			</div>
 			<div class="span-3 last">
-				<a href="<?= HTW.'freelancer-profile/'.$this->auth_user->user_name.'/portfolio' ?>" class="action">Cancel</a>
+				<a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio' ?>" class="action">Cancel</a>
 			</div>
 		</div>
   </div>

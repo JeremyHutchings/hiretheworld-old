@@ -135,27 +135,35 @@
       <a href="#" class="collapse-list hidden">[ - ]</a>
       <strong>User List</strong>
       <div class="user-list hidden">
-        <p>Click on a user to login as them.</p>
+        <p>You know the drill: Click on a user to login as them; click on a letter to skip to user names starting with that letter; press ctrl+f to search.</p>
         <? #echo '<pre>'.var_export($users, true).'</pre>'; ?>
         <?
           $this_segment = $users['0']['first_char'];
-          echo '<div class="portalBlock span-5">';
-          echo '<div class="portalHeader span-5"><h3>'.$this_segment.'</h3></div>';
-          echo '<div class="portalContent span-5">';
+          $segments = '<div class="span-22"><a name="top" /><h3><a href="#'.$this_segment.'">'.$this_segment.'</a></h3> &middot; ';
+          $user_list = '<div class="portalBlock span-5">';
+          $user_list .= '<div class="portalHeader span-5"><h3><a name="'.$this_segment.'">'.$this_segment.'</a></h3></div>';
+          $user_list .= '<div class="portalContent span-5">';
           
           foreach($users as $user):
             if ($user['first_char'] <> $this_segment) {
-              echo '</div>';
-              echo '</div>';
+              $user_list .= '</div>';
+              $user_list .= '</div>';
               $this_segment = $user['first_char'];
-              echo '<div class="portalBlock span-5">';
-              echo '<div class="portalHeader span-5"><h3>'.$this_segment.'</h3></div>';
-              echo '<div class="portalContent span-5">';
+              $segments .= '<h3><a href="#'.$this_segment.'">'.$this_segment.'</a></h3> &middot; ';
+              $user_list .= '<div class="portalBlock span-5">';
+              $user_list .= '<div class="portalHeader span-5"><h3><a name="'.$this_segment.'">'.$this_segment.'</a></h3> <a href="#top" title="Back to Top">&uarr;</a></div>';
+              $user_list .= '<div class="portalContent span-5">';
+              $sep = '';
             }
-            echo '<a href="'.HTW.'admin/loginAs/'.$user['id'].'/" target="_blank">'.$user['user_name'].'</a> ';
+            $user_list .= '<a href="'.HTW.'admin/loginAs/'.$user['id'].'/" target="_blank">'.$user['user_name'].'</a> &middot; ';
           endforeach;
-          echo '</div>';
-          echo '</div>';
+          $user_list .= '</div>';
+          $user_list .= '</div>';
+          $segments .= '</div>';
+
+          echo $segments;
+          echo '<br /><br /><hr />';
+          echo $user_list;
         ?>
       </div>
     </div>

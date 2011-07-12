@@ -5,9 +5,9 @@
         <div class="span-12 last">
           <div class="span-2">
             <?= form_radio('payment_method_id',$paymentMethod->id,$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class="required"') ?>
-          </div>      
+          </div>
           <div class="span-10 last">
-            <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier) ?>
+            <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier) ?>
           </div>
         </div>
       <? endforeach ?>
@@ -59,7 +59,7 @@
             <?= form_label('Country','countryCode') ?>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code) ?>
+            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
           </div>
         </div>
         <div class="span-11 prepend-top last">
@@ -72,7 +72,7 @@
         </div>
         <div class="span-11 prepend-top last">
           <div class="span-4">
-            <?= form_label('Address 2','address2') ?> 
+            <?= form_label('Address 2','address2') ?>
           </div>
           <div class="span-7 last">
             <?= form_input('address2','') ?>

@@ -51,17 +51,34 @@ class Country extends BaseModel
     $this->load( $this->db->where( array('code'=>$code) )->get($this->_table)->row() );
   }
 
-	public function validateChild()
-	{
-	
-		// add in validation rules
-	
-		/*$this->load->library('form_validation');
-		$this->form_validation->set_rules('id', 'ID', 'is_natural_no_zero');
-		...
-		return ( $this->form_validation->run() );*/
-		
-		return true; // delete when validation rules exists
-	}
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->code ) )
+    {
+      $this->session->set_validationmsg('Code is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->code, 2 ) )
+    {
+      $this->session->set_validationmsg('Code cannot exceed max length of 2');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->name ) )
+    {
+      $this->session->set_validationmsg('Name is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->name, 60 ) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 60');
+      $valid = false;
+    }
+    return $valid;
+  }
 }
-?>

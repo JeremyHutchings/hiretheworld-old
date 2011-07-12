@@ -89,19 +89,17 @@ class BaseModel extends CI_Model
    */
   public function save()
   {
-		if ( $this->validate() )
-		{
-			if ( $this->exists() )
-			{
-				return $this->update();
-			}
-			else
-			{
-				return $this->create();
-			}
-		}
-		else
-			$this->session->set_usermsg(4, strip_tags(validation_errors()));
+    if ( $this->validate() )
+    {
+      if ( $this->exists() )
+      {
+        return $this->update();
+      }
+      else
+      {
+        return $this->create();
+      }
+    }
   }
 
   /**
@@ -118,6 +116,7 @@ class BaseModel extends CI_Model
       $query = $this->db->get_where($this->_table,array('id'=>$id));
       if( $query->num_rows() == 1 )
       {
+        /** @todo clear the model before population OR clear individual fields if populated with null */
         $this->populate( $query->row_array() );
         return true;
       }
@@ -172,6 +171,34 @@ class BaseModel extends CI_Model
     {
       return $query->result();
     }
+  }
+
+  /**
+   * prepares a filter for get/count function: generates a string containing a single ID or
+   * a set of comma-separated IDs to be passed to 'where' clause
+   *
+   * @param {mixed} $conditions : an object, a single id or an array of objects/IDs for filtering
+   *
+   * @return {string|numeric}
+   */
+  protected function prepareFilter( $conditions )
+  {
+    if ( !isset($conditions) ) return null;
+    
+    if ( is_object($conditions) ) return $conditions->id;
+    elseif ( is_array($conditions) )
+    {
+      $div = '';
+      $ret = '';
+      foreach ( $conditions as $cur )
+      {
+        $val = $this->prepareFilter( $cur );
+        if ( isset($val) ) $ret .= $div.$val;
+      }
+      return $ret;
+    }
+    elseif ( is_numeric( $conditions ) ) return $conditions;
+    else return null;
   }
 
   /**
@@ -248,9 +275,10 @@ class BaseModel extends CI_Model
   protected function getRelatedModel($modelClass, $propertyName)
   {
     $CI= & get_instance();
-    $CI->load->model($modelClass,$modelClass,true);
-    $CI->$modelClass->read( $this->$propertyName );
-    return $CI->$modelClass;
+    $index = '_'.$modelClass;
+    $CI->load->model($modelClass,$index,true);
+    $CI->{'_'.$modelClass}->read( $this->$propertyName );
+    return $CI->$index;
   }
 
   /**
@@ -260,28 +288,28 @@ class BaseModel extends CI_Model
    */
   public function populate($input)
   {
-		$fields = $this->fields();
-		if( is_object($input) )
-		{
-			foreach($fields as $field)
-			{
-				$value = trim( $input->get_post($field,true) );
-				if( $value !== false and $value != '' )
-				{
-					$this->$field = $value;
-				}
-			}
-		}
-		elseif( is_array($input) )
-		{
-			foreach($fields as $field)
-			{
-				if( isset($input[$field]) and trim($input[$field]) != '' )
-				{
-					$this->$field = $input[$field];
-				}
-			}
-		}
+    $fields = $this->fields();
+    if( is_object($input) )
+    {
+      foreach($fields as $field)
+      {
+        $value = trim( $input->get_post($field,true) );
+        if( $value !== false and $value != '' )
+        {
+          $this->$field = $value;
+        }
+      }
+    }
+    elseif( is_array($input) )
+    {
+      foreach($fields as $field)
+      {
+        if( isset($input[$field]) and trim($input[$field]) != '' )
+        {
+          $this->$field = $input[$field];
+        }
+      }
+    }
   }
 
   /**
@@ -452,17 +480,16 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
-	public function validate()
-	{
+  public function validate()
+  {
     $ci = &get_instance();
     $ci->load->library('form_validation');
     $this->_ov = &$ci->form_validation;
-		return $this->validateChild();
-	}
-
-  public function validateChild()
-  {
-    return true; 
+    return $this->validateChild();
   }
-	
+
+  function validateChild()
+  {
+    return false;
+  }
 }

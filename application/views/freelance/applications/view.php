@@ -5,7 +5,7 @@
     <? // LEFT SECTION ?>
     <div id="profileLeft" class="span-7 container">
       <div class="span-5 prepend-top prepend-1 append-1">
-        <a href="<?= HTW.'freelancer-profile/'.$candidate->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
+        <a href="<?= HTW.'freelancer-profile/'.$candidate->_html->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
       </div>
       <? $this->feedback = $candidate->feedbackFull('provider'); ?>
       <? $this->load->view("users/profile-provider-ratings"); ?>
@@ -33,7 +33,7 @@
     <div id="profileRight" class="span-16 box last prepend-1">
       <? if ( ! $candidate->isInvited($job) or $candidate->isWithdrawn($job) ): ?>
         <div class="span-16 last header-lg">Cover Letter:</div>
-        <div class="span-16 last header-sm"><?= nl2br($candidate->cover_letter) ?></div>
+        <div class="span-16 last header-sm"><?= nl2br($candidate->_html->cover_letter) ?></div>
         <? if( !isNull($candidate->file) ): ?>
           <div class="span-16 last header-sm">
             <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$candidate->file) ?>" title="file">

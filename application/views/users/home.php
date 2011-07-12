@@ -4,7 +4,7 @@
 	<?= form_hidden('user_id',$this->auth_user->id) ?>
 	<div class="span-18">
 		<p>
-			We have already sent you a confirmation email to <strong><?= $this->auth_user->email_address ?></strong>.
+			We have already sent you a confirmation email to <strong><?= $this->auth_user->_html->email_address ?></strong>.
 		</p>
 		<p>
 			If you haven't received it:
@@ -85,14 +85,14 @@
 						<ul>
 							<? if( $this->auth_user->isClient() ): ?>
 								<li class="<?= ($this->auth_user->hasCompleted('company'))? 'done' : 'new' ?>">
-									<a href="<?= HTW.'users/contactInformation' ?>" title="Contact Information">Fill Out Your Contact Information</a>
+									<a href="<?= site_url('users/contactInformation') ?>" title="Contact Information">Fill Out Your Contact Information</a>
 								</li>
 								<li class="<?= ($this->auth_user->confirmed)? 'done' : 'new' ?>">
 									<a href="<?= site_url('users/confirm-email') ?>" title="Confirm Your Email" id="confirm-email">Confirm Your Email</a>
 								</li>
 							<? elseif( $this->auth_user->isProvider() ): ?>
 								<li class="<?= ($this->auth_user->hasCompleted('contact'))? 'done' : 'new' ?>">
-									<a href="<?= HTW.'users/contact-information/home' ?>" title="Fill Out Your Personal Information">Fill Out Your Personal Information</a>
+									<a href="<?= site_url('users/contact-information/home') ?>" title="Fill Out Your Personal Information">Fill Out Your Personal Information</a>
 								</li>
 								<? if (false): // if( $this->auth_user->isInterestedIn('freelance') ): don't use this for now; interests is combined into contactInfo page ?>
 									<li class="<?= ($this->auth_user->hasCompleted('interests'))? 'done' : 'new' ?>">
@@ -109,19 +109,19 @@
 				<div class="span-15 portalFoot">
 					<? if( $this->auth_user->isClient() ): ?>
 						<div class="register-footer">
-							<a class="action large" href="<?= HTW.'designtourney/projects/new/'?>">Start a New Contest</a>
+							<a class="action large" href="<?= site_url('designtourney/projects/new/')?>">Start a New Contest</a>
 							<span class="inline-block">
 								or
 							</span>
-							<a class="action large" href="<?= HTW.'freelance/jobs/create/'?>">Post a New Job</a>
+							<a class="action large" href="<?= site_url('freelance/jobs/create/')?>">Post a New Job</a>
 						</div>
 					<? elseif( $this->auth_user->isProvider() ): ?>
 						<div class="register-footer">
-							<a class="action large" href="<?= HTW.'designtourney/projects/open/'?>">View Current Contests</a>
+							<a class="action large" href="<?= site_url('designtourney/projects/open/')?>">View Current Contests</a>
 							<span class="inline-block">
 								or
 							</span>
-							<a class="action large" href="<?= HTW.'freelance/jobs/browse-by-category/'?>">Search for Job</a>
+							<a class="action large" href="<?= site_url('freelance/jobs/browse-by-category/')?>">Search for Job</a>
 						</div>
 					<? endif; ?>
 				</div>
@@ -138,10 +138,10 @@
 						<? foreach($notifications as $notification): ?>
 							<div class="span-14 <?= $notification->read ? '' : 'bold' ?>">
 								<div title="Delete Notification" class="span-1 last">
-									<a href="<?= HTW.'notifications/delete/'.$notification->id.'/home' ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>" /></a>
+									<a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>" /></a>
 								</div>
 								<div class="span-10 last">
-									<a href="<?= HTW.'notification/'.$notification->id ?>" title="view notification" class="notification"><?= $notification->body ?></a>
+									<a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= _htmltransform($notification->body) ?></a>
 								</div>
 								<div class="span-3 last align-right">
 									<?= dateShort($notification->date) ?>
@@ -153,9 +153,9 @@
 							You have no new notifications.
 					<? endif; ?>
 					<div class="span-4 prepend-10 bottomLink">
-						<a href="<?= HTW.'notifications' ?>">All Notifications</a>
+						<a href="<?= site_url('notifications') ?>">All Notifications</a>
 						|
-						<a href="<?= HTW.'messages' ?>">Inbox</a>
+						<a href="<?= site_url('messages') ?>">Inbox</a>
 					</div>
 				</div>
 			</div>
@@ -173,18 +173,18 @@
 							Interviews:
 						</div>
 						<div class="span-2 last">
-							<a href="<?= HTW.'freelance/applications/interviewing' ?>"><?= $fr_user->numberOfApplications('interviewing') ?></a>
+							<a href="<?= site_url('freelance/applications/interviewing') ?>"><?= $fr_user->numberOfApplications('interviewing') ?></a>
 						</div>
 						<div class="span-3 last">
 							Sent Applications:
 						</div>
 						<div class="span-2 last">
-							<a href="<?= HTW.'freelance/applications/applied' ?>"><?= $fr_user->numberOfApplications('applied') ?></a>
+							<a href="<?= site_url('freelance/applications/applied') ?>"><?= $fr_user->numberOfApplications('applied') ?></a>
 						</div>
 					</div>
 				</div>
 				<div class="portalFoot span-15 align-right">
-					<a href="<?= HTW.'freelance/jobs/browse-by-category/' ?>" class="action">Search for Jobs</a>
+					<a href="<?= site_url('freelance/jobs/browse-by-category/') ?>" class="action">Search for Jobs</a>
 				</div>
 			</div>
 		<? endif; ?>
@@ -202,7 +202,7 @@
 							<? $hr ? '<hr class="span-14 prepend-top" />' : '' ?>
 							<div class="span-14">
 								<div class="span-8 last">
-									<a href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $job->title ?></a>
+									<a href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $job->_html->title ?></a>
 								</div>
 								<div class="span-2 last">
 									<?= $job->visibility() ?>
@@ -225,8 +225,8 @@
 					<? endif ?>
 				</div>
 				<div class="portalFoot span-15 align-right">
-					<a href="<?= HTW.'contractors/browse-by-category/' ?>" class="otheraction">Search Contractors</a>
-					<a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a New Job</a>
+					<a href="<?= site_url('contractors/browse-by-category/') ?>" class="otheraction">Search Contractors</a>
+					<a href="<?= site_url('freelance/jobs/create/') ?>" class="action">Post a New Job</a>
 				</div>
 			</div>
 		<? endif; // MY CONTESTS ?>
@@ -245,26 +245,26 @@
 							<div class="span-8 contests">
 								<? if( $contest->status('Open') ): ?>
 									<? if( $contest->published() ): ?>
-										<a href="<?= contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ?>"><?= $contest->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? elseif( $dt_user->owns($contest) ): ?>
-										<a href="<?= contestPath( $contest ) . 'projects/preview/'.$contest->id ?>"><?= $contest->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'projects/preview/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? endif; ?>
 								<? elseif( $contest->status('Draft') and $dt_user->owns($contest) ): ?>
-									<a href="<?= contestPath( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id ?>" title="View Brief"><?= $contest->name ?></a>
+									<a href="<?= site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id ) ?>" title="View Brief"><?= $contest->_html->name ?></a>
 								<? elseif( $contest->status('Wrap Up') and $contest->winnersSelected() or $contest->status('Complete') ): ?>
 									<? if( $dt_user->owns($contest) or $dt_user->wins($contest) ): ?>
-										<a href="<?= contestPath( $contest ) . 'projects/wrap-up/'.$contest->id ?>"><?= $contest->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? else : ?>
-										<a href="<?= contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ?>"><?= $contest->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? endif; ?>
 								<? elseif( $contest->status('Wrap Up') ): ?>
 									<? if( $dt_user->owns($contest) ): ?>
-										<a href="<?= contestPath( $contest ) . 'entries/rate/'.$contest->id ?>"><?= $contest->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'entries/rate/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? else : ?>
-										<a href="<?= contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ?>"><?= $contest->name ?></a>
+										<a href="<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 									<? endif; ?>
 								<? else: ?>
-									<a href="<?= contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ?>"><?= $contest->name ?></a>
+									<a href="<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?>"><?= $contest->_html->name ?></a>
 								<? endif; ?>
 							</div>
 							<div class="span-6 last align-right">
@@ -272,12 +272,12 @@
 									Status:
 								</strong>
 								<? if( $contest->status('Wrap Up') ): ?>
-									<? if( $this->auth_user->isClient() ): ?>
-										<span class="status wrap-up">
+									<? if( $dt_user->wins($contest) ): ?>
+										Congrats! You Won!
+                  <? else: ?>
+                    <span class="status wrap-up">
 											Wrap Up
 										</span>
-									<? elseif( $dt_user->wins($contest) ): ?>
-										Congrats! You Won!
 									<? endif ?>
 								<? elseif( $contest->status('Open') ): ?>
 									<? if( !$contest->published() ): ?>
@@ -300,14 +300,14 @@
 									Number of entries:
 								</div>
 								<div class="span-1">
-									<?= ($contest->numberOfEntries() == 0) ? '0' : '<a href="'.contestPath( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id .'">'.$contest->numberOfEntries().'</a>'?>
+									<?= ($contest->numberOfEntries() == 0) ? '0' : '<a href="'.site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ).'">'.$contest->numberOfEntries().'</a>'?>
 								</div>
 								<? if( $contest->status('Open') and $contest->numberOfEntries() > 0 ): ?>
-									<a class="span-3 button yellow" href="<?= contestPath( $contest ) . 'entries/rate/'.$contest->id ?>">rate your entries!</a>
+									<a class="span-3 button yellow" href="<?= site_url( contest_uri( $contest ) . 'entries/rate/'.$contest->id ) ?>">rate your entries!</a>
 								<? endif; ?>
 							<? elseif ( $contest->status('Wrap Up') and $dt_user->wins($contest) ): ?>
 								<div class="span-3 prepend-11 align-right last">
-									<a class="span-3 button yellow" href="<?= contestPath( $contest ) . 'projects/wrap-up/'.$contest->id ?>"><?= ($contest->getContestType()->type === category::$_TYPES['dt_project']) ? "upload files" : "click here" ?></a>
+									<a class="span-3 button yellow" href="<?= site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id ) ?>"><?= ($contest->getContestType()->type === category::$_TYPES['dt_project']) ? "upload files" : "click here" ?></a>
 								</div>
 							<? endif ?>
 						</div>
@@ -340,7 +340,7 @@
 					<div class="progressFill hide"></div>
 				</div>
 				<span>
-					<a href="<?= HTW.'freelancer-profile/'.$this->auth_user->user_name ?>">Complete your profile</a>
+					<a href="<?= site_url('freelancer-profile/'.$this->auth_user->_html->user_name) ?>">Complete your profile</a>
 					to improve your chances of getting an interview.
 				</span>
 			</div>
@@ -358,7 +358,7 @@
 						<? foreach($assignments as $assignment): $assignment = $assignmentObject->load($assignment); ?>
 							<?= $hr ? '<hr class="prepend-top" />' : '' ?>
 							<div class="span-4">
-								<a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract"><?= $assignment->job()->title ?></a>
+								<a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract"><?= $assignment->job()->_html->title ?></a>
 							</div>
 							<div class="span-4 align-right last">
 								Started on <?= format($assignment->start_date, 'M d') ?>
@@ -368,7 +368,7 @@
 							</div>
 							<div class="span-8 approval-profile-box" id="home_current_contracts">
 								<? $this->auth_user->isClient() ? $person = $assignment->provider() : $person = $assignment->client() ?>
-								<a href="<?= HTW.'profile/'.$person->user_name ?>"><img src="<?= $person->avatar() ?>" class="freelancer-avatar" width="40" height="40" /><?= $person->displayName() ?></a>
+								<a href="<?= HTW.'freelancer-profile/'.$person->_html->user_name ?>"><img src="<?= $person->avatar() ?>" class="freelancer-avatar" width="40" height="40" /><?= $person->_html->displayName() ?></a>
                 <? $badge = $person->htwApproved() ?>
                 <? if ($badge): ?>
                   <img src="<?= $badge->small_url(); ?>" class="approval_badge" id="home_current_contracts"/>
@@ -395,14 +395,14 @@
 				<div class="portalContent">
 					<? if ($this->auth_user->isProvider() and count($this->auth_user->withdrawalMethods()) == 0): ?>
 						<div class="urgent span-9">
-							<a href="<?= HTW.'financials/withdrawals/'?>">Add a withdrawal method now.</a>
+							<a href="<?= site_url('financials/withdrawals/')?>">Add a withdrawal method now.</a>
 						</div>
 					<? elseif ($this->auth_user->isClient() and count($this->auth_user->paymentMethods()) == 0): ?>
 						<div class="urgent span-9">
 							<p>
 								If you want to hire someone, you need a verified payment method.
 							</p>
-							<a href="<?= HTW.'financials/payments/'?>">Please enter your payment method now.</a>
+							<a href="<?= site_url('financials/payments/')?>">Please enter your payment method now.</a>
 						</div>
 					<? endif; ?>
 					<table class="plain">
@@ -434,7 +434,7 @@
 							</tr>
 						<? endif; ?>
 					</table>
-					<a class="bottomLink append-bottom" href="<?= HTW.'financials/' ?>">View Financial Activities</a>
+					<a class="bottomLink append-bottom" href="<?= site_url('financials/') ?>">View Financial Activities</a>
 				</div>
 			</div>
 		<? endif; // HELP ?>
@@ -453,7 +453,7 @@
 						<a href="http://hiretheworld.zendesk.com/entries/471302-what-should-i-sign-up-as" target="_blank">What should I sign up as?</a>
 					</li>
 					<li>
-						<a href="http://hiretheworld.zendesk.com/entries/471364-how-can-i-can-contact-hiretheworld" target="_blank">How can I can contact HiretheWorld?</a>
+						<a href="http://hiretheworld.zendesk.com/entries/471364-how-can-i-can-contact-hiretheworld" target="_blank">How can I contact HiretheWorld?</a>
 					</li>
 					<? if ($this->auth_user->isProvider()): ?>
 						<li>

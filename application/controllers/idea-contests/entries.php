@@ -52,35 +52,43 @@ class Entries extends CI_Controller {
     }
     else
     {
-			$this->session->set_usermsg(9, 'Please log in to submit an entry.');
-			redirect('users/login');  
+      $this->session->set_usermsg(9, 'Please log in to submit an entry.');
+      redirect('users/login');
     }
   }
 
   function process()
   {
-    if( $this->auth_user->loggedIn() ) {
-
-      if ( $this->entry->entriesPerProject() < 10 )
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('project','project',true);
+      $this->project->read( $this->input->post('project_id') );
+      if( $this->auth_user->owns( $this->project ) )
+      {
+        $this->session->set_usermsg(4,'You can\'t submit an entry for your contest');
+        redirect('projects/'. url_title($this->project->name). '/entries/'.$this->project->id);
+      }
+      elseif ( $this->auth_user->entriesPerProject( $this->project ) < 10 )
       {
         // Activate the freelancer and design contest account views
         $this->load->model('it_user','it_user',true);
         $this->it_user->read($this->auth_user->id);
         $this->it_user->addInterest();
         $this->auth_user->addType('Provider');
-        
+
         $this->load->model('project','project',true);
         $this->project->read($this->input->post('project_id'));
         $this->entry->populate( $this->input );
 
         $this->entry->number = $this->entry->number();
-        $this->entry->description = str_replace('"','&quot;',trim($this->entry->description).$this->input->post('disclaimer'));
+        $this->entry->description = trim($this->entry->description);
         $this->entry->position = $this->project->numberOfEntries('unrated');
 
         if( $this->entry->description == '<br />' )
           unset($this->entry->description);
 
         $this->entry->date = date('Y-m-d H:i:s');
+        $this->entry->rating = 0;
         $this->entry->save();
 
         $this->load->model('notification','notification',true);
@@ -92,7 +100,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4,'There was a problem with the file you tried to upload. Please make sure that your file is a GIF, JPG, or PNG image file, is less than 4MB in file size, and does not exceed 1280x1280 pixels.');
+        $this->session->set_usermsg(4,'You can submit a maximum of 10 entries per Idea Contest.  If you want to submit another entry, please delete one first!');
         redirect('idea-contests/entries/add/'.$this->input->post('project_id'));
       }
     }
@@ -136,7 +144,7 @@ class Entries extends CI_Controller {
       $data['designer'] = $this->entry->designer();
       $data['single_entry'] = true;
       $data['entry'] = $this->entry;
-			$data['entryObject'] = $this->entryObject;
+      $data['entryObject'] = $this->entryObject;
       $data['commentObject'] = $this->comment;
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['project'] = $this->project;
@@ -272,8 +280,8 @@ class Entries extends CI_Controller {
     else
     {
       $this->entry->deleted = 1;
-			// setting the rating to -99 so that it can be more easily sorted in idea contests and be pushed to the bottom
-			$this->entry->rating = -99;
+      // setting the rating to -99 so that it can be more easily sorted in idea contests and be pushed to the bottom
+      $this->entry->rating = -99;
       $this->entry->save();
       $this->load->model('project','project',true);
       $this->project->read( $this->entry->project_id );

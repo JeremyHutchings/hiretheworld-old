@@ -25,20 +25,20 @@
         <div class="span-23 last box comment <?= ($comment->user_id == $entry->project()->owner_id)? 'owner' : '' ?>">
           <div class="span-5 comment-profile-box" id="discussion">
             <div class="span-5">
-              <a href="<?= site_url('profile/'.$comment->author()->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->user_name?></a>
+              <a href="<?= site_url('profile/'.$comment->_html->author()->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
               <p><? print time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
             </div>
             <div class="span-5">
-              <a href="<?= site_url('profile/'.$comment->author()->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->user_name ?>" /></a>
+              <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
               <? $badge = $comment->author()->htwApproved(); ?>
               <? if ($badge): ?>
                 <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-                <span class="approval_badge_tooltip"><?= $badge->description ?></span>
+                <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
               <? endif ?>
             </div>
           </div>
           <div class="span-15 append-bottom">
-            <?= nl2br(auto_link($comment->body,'url',true)) ?>
+            <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
           </div>
           <? if( $this->auth_user->owns($comment) ): ?>
             <div class="span-2 last">
@@ -52,7 +52,7 @@
     <? if( $this->auth_user->loggedIn() ): ?>
       <div class="span-24 last">
         <form id="formcomment-form" action="<?= site_url('idea-contests/design/add/comment') ?>" method="post">
-          <?= form_textarea('body') ?>
+          <?= form_textarea('body','','class="span-24"') ?>
           <?= form_hidden('project_id',$project->id) ?>
           <?= form_hidden('user_id',$this->auth_user->id) ?>
           <?= form_hidden('designer_id',$designer->id) ?>

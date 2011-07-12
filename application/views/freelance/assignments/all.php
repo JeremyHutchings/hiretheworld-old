@@ -11,9 +11,9 @@
         $assignment = $assignmentObject->load($assignment);
       ?>
         <tr>
-          <td><a href="<?= HTW.'freelance/assignments/view/'.$assignment->job_id.'/active/#'.$assignment->id ?>" title="View assignment details"><?= $assignment->provider_title ?></a></td>
+          <td><a href="<?= HTW.'freelance/assignments/view/'.$assignment->job_id.'/active/#'.$assignment->id ?>" title="View assignment details"><?= $assignment->_html->provider_title ?></a></td>
           <td><?= $assignment->status() ?></td>
-          <td><?= $assignment->provider()->displayName() ?></td>
+          <td><?= $assignment->provider()->_html->displayName() ?></td>
           <td><?= $assignment->terms($this->auth_user,'full') ?></td>
         </tr>
       <? endforeach ?>

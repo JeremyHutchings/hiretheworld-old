@@ -39,7 +39,7 @@
                 </div>
                 <div class="span-22 last">
                   <div class="span-22 last">
-                    <?= form_label($style->name,'style_id[]') ?>
+                    <?= form_label(_htmltransform($style->name),'style_id[]') ?>
                   </div>
                   <div class="span-22 last">
                     <? eval("?>".$style->description."<?"); ?>
@@ -107,7 +107,7 @@
                         <div class="tooltip">
                           <ul>
                             <li>Contests with multiple or higher value awards receive the best results.</li>
-                            <li>Minimum prize for a <?= $project->projectType()->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
+                            <li>Minimum prize for a <?= $project->projectType()->_html->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
                             <li>You may grant additional awards below the <?=  money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?> level for incentive purposes only.</li>
                           </ul>
                         </div>
@@ -130,7 +130,7 @@
                       <div class="tooltip">
                         <ul>
                           <li>Contests with multiple or higher value awards receive the best results.</li>
-                          <li>Minimum prize for a <?= $project->projectType()->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
+                          <li>Minimum prize for a <?= $project->projectType()->_html->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
                           <li>You may grant additional awards below the <?=  money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?> level for incentive purposes only.</li>
                         </ul>
                       </div>
@@ -224,7 +224,7 @@
               </div>
               <h1>Contest Information</h1>
             </div>
-              <? if( $project->projectType()->name == 'Small Website' ): ?>
+              <? if( $project->projectType()->_html->name == 'Small Website' ): ?>
             <? $maximum_pages = 4; ?>
         <? else: ?>
           <? $maximum_pages = 10; ?>
@@ -233,15 +233,15 @@
             <div class="span-24 prepend-top">
               <div class="span-6 prepend-1">
                 <? if ($question->max_length):?>
-                  <?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+                  <?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
                 <? else:?>
-                  <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
+                  <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
                 <? endif ?>
               </div>
               <div class="span-17 last append-bottom">
                 <? if ($question->max_length):?>
                   <?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15 required char-count" maxlength="' . $question->max_length . '"') ?>
-                <? elseif ($question->question_name == 'number_of_pages'): ?>
+                <? elseif (_htmltransform($question->question_name) == 'number_of_pages'): ?>
                   <?= form_input('question'.'_'.$question->id, $project->getAnswer($question->id),'class="required help digits" max="'. $maximum_pages .'" title="Please specify the exact number of pages you would like designed in this contest."') ?>
                 <? else: ?>
           <?= form_textarea('question'.'_'.$question->id, $project->getAnswer($question->id), 'class="span-15 required" ') ?>
@@ -258,16 +258,16 @@
             <? foreach ($optional_questions as $question) :?>
               <div class="span-24 prepend-top">
                 <div class="span-6 prepend-1 append-bottom">
-                <? if ($question->question_name == 'tagline'): ?>
-                      <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
+                <? if (_htmltransform($question->question_name) == 'tagline'): ?>
+                      <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
                     </div>
                     <div class="span-17 last append-bottom">
                       <?= form_input('question'.'_'.$question->id,$project->getAnswer($question->id),'class="span-8"') ?>
                 <? else: ?>
                     <? if ($question->max_length):?>
-                    <?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+                    <?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
                   <? else:?>
-                    <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
+                    <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
                   <? endif ?>
                 </div>
                 <div class="span-17 last append-bottom">
@@ -317,7 +317,7 @@
               </div>
               <div class="span-17 last append-bottom">
                 <div class="span-17 last">
-                  <? echo $project->projectType()->name ?> projects usually require <strong><?= commaDelimit($project->fileFormats(),'name') ?></strong> Files.
+                  <? echo $project->projectType()->_html->name ?> projects usually require <strong><?= commaDelimit($project->fileFormats(),'name') ?></strong> Files.
                 </div>
                 <div class="span-17 last">
                   <a href="#" id="add-file-format">Add file formats</a>

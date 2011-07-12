@@ -26,11 +26,11 @@
       <? elseif( $this->auth_user->isClient() ): ?>
         <div id="viewCurrent">Your Current View:</div>
         <div id="viewType">Employer</div>
-        <div id="viewSwitch"><a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>">Activate your Freelancer account</a></div>
+        <div id="viewSwitch"><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">Activate your Freelancer account</a></div>
       <? elseif( $this->auth_user->isProvider() ): ?>
         <div id="viewCurrent">Your Current View:</div>
         <div id="viewType">Freelancer</div>
-        <div id="viewSwitch"><a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>">Activate your Employer account</a></div>
+        <div id="viewSwitch"><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">Activate your Employer account</a></div>
       <? endif ?>
     <? endif ?>
 
@@ -190,13 +190,13 @@
         </li>
         <? // Profile section ?>
         <li class="right <?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>">
-          <a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>" class="aTop">
-            <?= $this->auth_user->user_name ?> 
+          <a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>" class="aTop">
+            <?= $this->auth_user->_html->user_name ?> 
             <img class="normal" src="<?= HTW.'application/images/navigation/nav-profile.png' ?>" />
             <img class="invert hide" src="<?= HTW.'application/images/navigation/nav-profile-active.png' ?>" />
           </a>
           <ul>
-            <li><a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>">Profile</a></li>
+            <li><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">Profile</a></li>
             <? if( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
               <li><a href="<?= HTW.'users/setType/Provider/' ?>">
                 <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Switch to Freelancer
@@ -206,11 +206,11 @@
                 <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Switch to Employer
               </a></li>
             <? elseif ($this->auth_user->isClient() ): ?>
-              <li><a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>">
+              <li><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">
                 <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Activate Freelancer Account
               </a></li>
             <? elseif ($this->auth_user->isProvider() ): ?>
-              <li><a href="<?= HTW.'profile/'.$this->auth_user->user_name.'/' ?>">
+              <li><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">
                 <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Activate Employer Account
               </a></li>
             <? endif ?>
