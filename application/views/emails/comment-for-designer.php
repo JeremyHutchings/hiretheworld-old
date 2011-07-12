@@ -1,7 +1,7 @@
 <h3>Comment on Your Entry</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  Awesome! The Project Leader of "<?= $project->name ?>" has taken the time to comment on your submission. This level of interest is normally a very good sign and shows that you have caught the Project Leader's attention.
+  Awesome! The Project Leader of "<?= $project->_html->name ?>" has taken the time to comment on your submission. This level of interest is normally a very good sign and shows that you have caught the Project Leader's attention.
 </p>
 <p>
   You can view the <a href="<?= site_url('entries/view/'.$entry->id) ?>">comments</a> here:

@@ -1,5 +1,5 @@
 <h3>Contest Started</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   Congratulations, your contest has officially started! Submissions are currently being generated from over 100 countries from around the world.
 </p>
@@ -11,7 +11,7 @@
     <strong>Provide lots of feedback as often as possible</strong>: You can increase the quality and quantity of entries by interacting frequently with your designers. Project leaders who provide comments on every design submitted and consistently provide star rating to their project's entries will get the most out of a contest. Try to be active at least once a day, but more is better.
   </li>
   <li>
-    <strong>Attract attention to your contest</strong>: You can raise the profile of your contest by trying the following viral marketing techniques: 
+    <strong>Attract attention to your contest</strong>: You can raise the profile of your contest by trying the following viral marketing techniques:
     <ul>
       <li>
         <strong>Tweet your contest</strong>: Use Twitter to get public opinion, provide feedback and attract designers.

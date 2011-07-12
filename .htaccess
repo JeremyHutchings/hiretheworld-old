@@ -1,5 +1,9 @@
 RewriteEngine on
 
+# move the blog to mkt/blog
+RewriteRule blog/(.*)$ mkt/blog/$1 [L]
+
+
 #Force WWW in URL
 RewriteCond %{HTTP_HOST} ^hiretheworld\.com
 RewriteCond %{HTTPS} =on
@@ -67,8 +71,6 @@ RewriteRule ^(.*)$ ./index.php/$1/ [L,QSA]
     mod_gzip_item_exclude           rspheader       Content-Type:image/*
 </IfModule>
 
-# move the blog to mkt/blog
-RewriteRule blog/(.*)$ mkt/blog/$1 [L]
 
 RedirectMatch 404 /\\.svn(/|$)
 RedirectMatch 404 /\\.git(/|$)

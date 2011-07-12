@@ -316,7 +316,7 @@ class Projects extends CI_Controller
         $this->load->model('paymentmethod','paymentMethod',true);
         $this->load->library('pagination');
         $config['per_page'] = 1;
-        $config['uri_segment'] = 6;
+        $config['uri_segment'] = 7;
         $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
         $config['base_url'] = site_url('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
         $this->pagination->initialize($config);
@@ -914,7 +914,7 @@ class Projects extends CI_Controller
     $data['status'] = $status;
     if( $this->projectType->exists() )
     {
-      $config['uri_segment'] = 6;
+      $config['uri_segment'] = 7;
       $category = strtolower(url_title($this->projectType->category()->name));
       $projectType = strtolower(url_title($this->projectType->name));
 
@@ -925,7 +925,7 @@ class Projects extends CI_Controller
     else
     {
       $config['base_url'] = site_url('idea-contests/projects/list/all-categories');
-      $config['uri_segment'] = 4;
+      $config['uri_segment'] = 5;
     }
 
     $config['total_rows'] = floor($this->project->numberOfPaidProjects($this->projectType->id, $status, $data['category_type']) / 15 + 1);
