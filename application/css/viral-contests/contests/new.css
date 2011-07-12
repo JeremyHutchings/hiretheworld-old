@@ -55,7 +55,7 @@
 }
 .benefits
 {
-  list-style-image: url("/application/images/check.png");
+  list-style-image: url("/application/images/checkmark.png");
 }
 .benefits > li
 {
