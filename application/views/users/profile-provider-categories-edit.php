@@ -10,7 +10,7 @@
   </div>
   <div class="portalContent span-17 container">
     <div class="notice span-14 append-bottom prepend-1 append-1">
-      <strong id="counter">You can choose a maximum of 12 categories</strong>
+      <strong id="counter">You can choose a maximum of 2 items</strong>
     </div>
     <? foreach($categories as $category): $category = $categoryObject->load($category) ?>
     <div class="span-16 last category">
