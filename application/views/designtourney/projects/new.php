@@ -5,12 +5,10 @@
   <div id="budget-box">
     <? #include('budget_box.php'); ?>
   </div>
-
   <div id="header-yellow">
     <div class="container">
       <h1>Select Your Contest Type:</h1>
       <div class="coming-soon-arrow">
-        <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
         <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
       </div>
       <div id="sub-tabs" class="icons">
@@ -36,7 +34,7 @@
                 <div class="span-6 last">
                   <?= form_hidden('project_type_id',$projectType->id,false) ?>
                   <h4><?= $projectType->_html->name ?></h4>
-                  <?= $projectType->description ?>
+                  <?= $projectType->_html->description ?>
                 </div>
               </div>
             <? endforeach ?>

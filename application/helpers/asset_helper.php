@@ -265,16 +265,48 @@ function get_assets($path)
 		switch($path)
 		{
 		  case 'home/home':
-        $assets['scripts'] = array('viral-contests/videos/swfobject.js','viral-contests/videos/videos.js');
-      break;
+        $assets['scripts']=
+          array(
+            'viral-contests/videos/swfobject.js',
+            'viral-contests/videos/videos.js'
+          );
+        break;
       case 'home/plot':
-        $assets['scripts'] = array('jquery/plot.js','plot.js','jquery/pieRenderer.js');
-        $assets['style_sheets'] = array('HTW/plot.css');
-      break;
+        $assets['scripts']=
+          array(
+            'jquery/plot.js',
+            'plot.js',
+            'jquery/pieRenderer.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/plot.css'
+          );
+        break;
       case 'home/intro':
-        $assets['scripts'] = array('home/intro.js','jquery/tooltip.js');
-        $assets['style_sheets'] = array('home/intro.css','HTW/portal.css','HTW/tooltip.css');
-      break;
+        $assets['scripts']=
+          array(
+            'home/intro.js',
+            'jquery/tooltip.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'home/intro.css',
+            'HTW/portal.css',
+            'HTW/tooltip.css'
+          );
+        break;
+      case 'contests/new':
+        $assets['scripts']=
+          array(
+            'viral-contests/contests/new.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'viral-contests/contests/new.css',
+            'HTW/custom.css'
+          );
+        break;
 			case 'contests/brief':
         $assets['scripts'] = array('jquery/form.js','jquery/jqdialog.js','jquery/modal.js','jquery/sharethis.js','viral-contests/contests/header.js','viral-contests/contests/brief.js');
         $assets['external_scripts'] = array('https://ws.sharethis.com/button/buttons.js');
@@ -587,7 +619,5 @@ function get_assets($path)
       break;
     }
   }
-  
   return $assets;
 }
-?>
