@@ -304,7 +304,8 @@ function get_assets($path)
         $assets['style_sheets']=
           array(
             'viral-contests/contests/new.css',
-            'HTW/custom.css'
+            'HTW/custom.css',
+            'HTW/portal.css'
           );
         break;
 			case 'contests/brief':

@@ -17,12 +17,28 @@
   </div>
   <div id="content" class="prepend-top">
     <div class="container">
-      <h2 class="prepend-top">Choose the video project you want to get started:</h2>
+      <h2 class="prepend-top append-bottom">Choose the video project you want to get started:</h2>
       <div class="span-11">
-        asdf
+        <div class="portalBlock">
+          <div class="portalHeader">
+            <span class="prepend-small2">
+              Video Contest
+            </span>
+          </div>
+          <div class="portalContent">
+          </div>
+        </div>
       </div>
       <div class="span-11 prepend-2 last">
-        asdf
+        <div class="portalBlock">
+          <div class="portalHeader">
+            <span class="prepend-small2">
+              Viral Video Contest
+            </span>
+          </div>
+          <div class="portalContent">
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -180,6 +180,8 @@ input.span-24, textarea.span-24 {width:938px;}
 .append-21 {padding-right:840px;}
 .append-22 {padding-right:880px;}
 .append-23 {padding-right:920px;}
+.prepend-small {padding-left:5px !important;}
+.prepend-small2 {padding-left:10px !important;}
 .prepend-1 {padding-left:40px;}
 .prepend-2 {padding-left:80px;}
 .prepend-3 {padding-left:120px;}
