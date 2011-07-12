@@ -1166,10 +1166,9 @@ class Projects extends CI_Controller
       redirect('idea-contests/entries/rate/'.$this->project->id.'/');
     }
   }
-
+  
   function saveRating( $projectWinner = null)
   {
-  echo "<pre>";
     if ( is_null( $projectWinner) ) {
       $this->load->model('projectwinner','projectWinner',true);
       $this->projectWinner->read( $this->input->post('project_winner_id') );
