@@ -1342,6 +1342,9 @@ a.widget_recent_entries {
 	border: none;
 }
 #primary {
+  border-radius: 5px;
+  border: 1px solid #BBB;
+  width: 238px;
 }
 #secondary {
 }
@@ -1497,6 +1500,7 @@ code {
 		border: none;
 	}
 }
+
 div.fblike_button {
 	margin-left: 0 !important;
 }
