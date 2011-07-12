@@ -1166,7 +1166,7 @@ class Projects extends CI_Controller
       redirect('idea-contests/entries/rate/'.$this->project->id.'/');
     }
   }
-
+  
   function saveRating( $projectWinner = null)
   {
     if ( is_null( $projectWinner) ) {

@@ -842,8 +842,7 @@ class HTW_User extends BaseModel
 			{
 				$CI = &get_instance();
 				$CI->load->model('rating','rating',true);
-
-				$this->$index = $CI->rating->rated($this->id, $object);
+				$this->$index = $CI->rating->rated($this->id, $object, $site);
 			}
 			elseif( $type == 'site' )
 			{
