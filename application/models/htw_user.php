@@ -1386,7 +1386,9 @@ class HTW_User extends BaseModel
 	 */
 	public function minProfileCompleteness()
 	{
-		return( (count($this->skills()) > 0) and (count($this->education()) > 0) and (count($this->employments()) > 0) );
+		return( (count($this->skills()) > 0)
+				and (count($this->education()) > 0)
+				and (count($this->employments()) > 0) );
 	}
 
 	/**
