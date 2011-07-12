@@ -495,7 +495,7 @@ class Entry extends BaseModel
 			$this->session->set_validationmsg('Extension cannot exceed max length of 4');
 			$valid = false;
 		}
-		if( !$this->_ov->is_natural_not_required( $this->rating ) )
+		if( !$this->_ov->integer( $this->rating ) )
 		{
 			$this->session->set_validationmsg('Invalid Rating');
 			$valid = false;
