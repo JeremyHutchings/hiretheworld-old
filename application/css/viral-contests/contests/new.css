@@ -1,0 +1,29 @@
+#sub-tabs li.design a {
+	background: #000 url("/application/images/subnav-inactive-design.png") no-repeat;
+}
+#sub-tabs li.design a:hover {
+	background: #000 url("/application/images/subnav-inactive-hover-design.png") no-repeat;
+}
+
+#sub-tabs li.idea a {
+	background: #000 url("/application/images/subnav-inactive-idea.png") no-repeat;
+}
+#sub-tabs li.idea a:hover {
+	background: #000 url("/application/images/subnav-inactive-hover-idea.png") no-repeat;
+}
+#sub-tabs li.current.video a,
+#sub-tabs li.current.video a:hover {
+	background: #fff url("/application/images/icon-active-video.png") no-repeat;
+}
+#sub-tabs li.video a {
+	background: #000 url("/application/images/subnav-inactive-video.png") no-repeat;
+}
+#sub-tabs li.video a:hover {
+	background: #000 url("/application/images/subnav-inactive-hover-video.png") no-repeat;
+}
+#sub-tabs li.sound a {
+	background: #000 url("/application/images/subnav-inactive-sound.png") no-repeat;
+}
+#sub-tabs li.sound a:hover {
+	background: #000 url("/application/images/subnav-inactive-hover-sound.png") no-repeat;
+}
