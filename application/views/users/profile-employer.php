@@ -267,7 +267,7 @@
               break;
           }
           ?>
-          <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
+          <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
               <hr class="span-16 activity-separator"/>
             <div class="instance-info span-8">
               <div class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
