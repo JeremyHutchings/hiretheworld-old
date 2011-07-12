@@ -1,5 +1,5 @@
 <h3><?= $project->_html->name ?> Has Ended</h3>
-<p>Hello <?= $user->_html->first_name ?>,</p>
+<p>Hello <?= _htmltransform($user->first_name) ?>,</p>
 <p>
   The employer has decided to end the contest: "<a href="<?= site_url( contest_uri($project).'project/'.$project->_html->name.'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>" early and award the winner faster! You will be notified in a separate email if you are the winner.
 </p>
