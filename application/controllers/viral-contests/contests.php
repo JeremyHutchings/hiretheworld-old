@@ -39,21 +39,21 @@ class Contests extends CI_Controller {
       $data['assets'] = get_assets('contests/create');
       if ( $type == 'video')
       {
-        echo 'asdf';
+        $data['page_title'] = 'Start a New Video Contest';
+        $data['page_description'] = '';
+        $this->load->view('includes/main',$data);
       }
       elseif ( $type == 'viral' )
       {
-        echo 'asdf';
+        $data['page_title'] = 'Start a New Viral Contest';
+        $data['page_description'] = '';
+        $this->load->view('includes/main',$data);
       }
       else
       {
         $this->session->set_usermsg(4, 'Invalid Contest Type');
         redirect('viral-contests/contests/new');
       }
-      //$data['assets'] = get_assets('contests/new');
-      //$data['page_title'] = 'Start a New Contest';
-      //$data['page_description'] = '';
-      //$this->load->view('includes/main',$data);
     }
     else
     {

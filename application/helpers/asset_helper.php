@@ -308,21 +308,20 @@ function get_assets($path)
             'HTW/portal.css'
           );
         break;
-      case 'projects/create':
+      case 'contests/create':
         $assets['scripts']=
           array(
             'jquery/ui.js',
             'jquery/tooltip.js',
             'jquery/progressbar.js',
-            'idea-contests/projects/form.js',
-            'idea-contests/projects/prizes.js',
+            'viral-contests/contests/create.js',
             'jquery/validate.js'
           );
         $assets['style_sheets']=
           array(
             'HTW/ui.css',
             'HTW/tooltip.css',
-            'idea-contests/form.css'
+            'viral-contests/contests/create.css'
           );
         break;
       case 'contests/brief':
@@ -378,35 +377,165 @@ function get_assets($path)
           );
         break;
       case 'contests/clientAnalytics':
-        $assets['scripts'] = array('jquery/datepicker.js','jquery/form.js','jquery/jqdialog.js','jquery/modal.js','jquery/sharethis.js','viral-contests/contests/header.js','viral-contests/contests/client-analytics.js','jquery/rating.js');
-        $assets['external_scripts'] = array('https://ws.sharethis.com/button/buttons.js','https://www.google.com/jsapi');
-        $assets['style_sheets'] = array('HTW/pagination.css','HTW/portal.css','HTW/jqdialog.css','HTW/modal.css','viral-contests/contests/header.css','viral-contests/contests/client-analytics.css','HTW/rating.css','HTW/plot.css');
-      break;
+        $assets['scripts']=
+          array(
+            'jquery/datepicker.js',
+            'jquery/form.js',
+            'jquery/jqdialog.js',
+            'jquery/modal.js',
+            'jquery/sharethis.js',
+            'viral-contests/contests/header.js',
+            'viral-contests/contests/client-analytics.js',
+            'jquery/rating.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/pagination.css',
+            'HTW/portal.css',
+            'HTW/jqdialog.css',
+            'HTW/modal.css',
+            'viral-contests/contests/header.css',
+            'viral-contests/contests/client-analytics.css',
+            'HTW/rating.css',
+            'HTW/plot.css'
+          );
+        $assets['external_scripts']=
+          array(
+            'https://ws.sharethis.com/button/buttons.js',
+            'https://www.google.com/jsapi'
+          );
+        break;
       case 'contests/myPitches':
-        $assets['scripts'] = array('jquery/datepicker.js','jquery/form.js','jquery/tooltip.js','jquery/validate.js','jquery/jqdialog.js','jquery/modal.js','jquery/sharethis.js','viral-contests/contests/header.js','viral-contests/contests/my-pitches-page.js');
-        $assets['external_scripts'] = array('https://ws.sharethis.com/button/buttons.js','https://www.google.com/jsapi');
-        $assets['style_sheets'] = array('HTW/portal.css','HTW/jqdialog.css','HTW/modal.css','viral-contests/contests/header.css','viral-contests/contests/my-pitches-page.css','HTW/tooltip.css');
-      break;
+        $assets['scripts']=
+          array(
+            'jquery/datepicker.js',
+            'jquery/form.js',
+            'jquery/tooltip.js',
+            'jquery/validate.js',
+            'jquery/jqdialog.js',
+            'jquery/modal.js',
+            'jquery/sharethis.js',
+            'viral-contests/contests/header.js',
+            'viral-contests/contests/my-pitches-page.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/portal.css',
+            'HTW/jqdialog.css',
+            'HTW/modal.css',
+            'viral-contests/contests/header.css',
+            'viral-contests/contests/my-pitches-page.css',
+            'HTW/tooltip.css'
+          );
+        $assets['external_scripts']=
+          array(
+            'https://ws.sharethis.com/button/buttons.js',
+            'https://www.google.com/jsapi'
+          );
+        break;
       case 'contests/submitPitch':
-        $assets['scripts'] = array('jquery/tooltip.js','jquery/validate.js','jquery/jqdialog.js','jquery/modal.js','jquery/sharethis.js','viral-contests/contests/header.js','viral-contests/contests/pitch-form.js');
-        $assets['external_scripts'] = array('https://ws.sharethis.com/button/buttons.js');
-        $assets['style_sheets'] = array('HTW/jqdialog.css','HTW/modal.css','viral-contests/contests/header.css','viral-contests/contests/pitch-form.css','HTW/tooltip.css');
-      break;
+        $assets['scripts']=
+          array(
+            'jquery/tooltip.js',
+            'jquery/validate.js',
+            'jquery/jqdialog.js',
+            'jquery/modal.js',
+            'jquery/sharethis.js',
+            'viral-contests/contests/header.js',
+            'viral-contests/contests/pitch-form.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/jqdialog.css',
+            'HTW/modal.css',
+            'viral-contests/contests/header.css',
+            'viral-contests/contests/pitch-form.css',
+            'HTW/tooltip.css'
+          );
+        $assets['external_scripts']=
+          array(
+            'https://ws.sharethis.com/button/buttons.js'
+          );
+        break;
       case 'contests/uploadEntry':
-        $assets['scripts'] = array('jquery/fileUpload.js','jquery/tooltip.js','jquery/validate.js','jquery/jqdialog.js','jquery/modal.js','jquery/sharethis.js','viral-contests/contests/header.js','viral-contests/contests/video-form.js');
-        $assets['external_scripts'] = array('https://ws.sharethis.com/button/buttons.js');
-        $assets['style_sheets'] = array('HTW/jqdialog.css','HTW/modal.css','viral-contests/contests/header.css','viral-contests/contests/video-form.css','HTW/tooltip.css');
-      break;
+        $assets['scripts']=
+          array(
+            'jquery/fileUpload.js',
+            'jquery/tooltip.js',
+            'jquery/validate.js',
+            'jquery/jqdialog.js',
+            'jquery/modal.js',
+            'jquery/sharethis.js',
+            'viral-contests/contests/header.js',
+            'viral-contests/contests/video-form.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/jqdialog.css',
+            'HTW/modal.css',
+            'viral-contests/contests/header.css',
+            'viral-contests/contests/video-form.css',
+            'HTW/tooltip.css'
+          );
+        $assets['external_scripts']=
+          array(
+            'https://ws.sharethis.com/button/buttons.js'
+          );
+        break;
       case 'contests/approvePitches':
-        $assets['scripts'] = array('jquery/form.js','jquery/tooltip.js','jquery/validate.js','jquery/jqdialog.js','jquery/modal.js','jquery/sharethis.js','viral-contests/contests/header.js','viral-contests/contests/approve-pitches.js');
-        $assets['external_scripts'] = array('https://ws.sharethis.com/button/buttons.js');
-        $assets['style_sheets'] = array('HTW/portal.css','HTW/jqdialog.css','HTW/modal.css','viral-contests/contests/header.css','viral-contests/contests/approve-pitches.css','HTW/tooltip.css');
-      break;
+        $assets['scripts']=
+          array(
+            'jquery/form.js',
+            'jquery/tooltip.js',
+            'jquery/validate.js',
+            'jquery/jqdialog.js',
+            'jquery/modal.js',
+            'jquery/sharethis.js',
+            'viral-contests/contests/header.js',
+            'viral-contests/contests/approve-pitches.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/portal.css',
+            'HTW/jqdialog.css',
+            'HTW/modal.css',
+            'viral-contests/contests/header.css',
+            'viral-contests/contests/approve-pitches.css',
+            'HTW/tooltip.css'
+          );
+        $assets['external_scripts']=
+          array(
+            'https://ws.sharethis.com/button/buttons.js'
+          );
+        break;
       case 'contests/approveVideos':
-        $assets['scripts'] = array('jquery/form.js','jquery/tooltip.js','jquery/validate.js','jquery/jqdialog.js','jquery/modal.js','jquery/sharethis.js','viral-contests/contests/header.js','viral-contests/contests/approve-videos.js','jquery/rating.js');
-        $assets['external_scripts'] = array('https://ws.sharethis.com/button/buttons.js');
-        $assets['style_sheets'] = array('HTW/portal.css','HTW/jqdialog.css','HTW/modal.css','viral-contests/contests/header.css','viral-contests/contests/approve-videos.css','HTW/tooltip.css','HTW/rating.css');
-      break;
+        $assets['scripts']=
+          array(
+            'jquery/form.js',
+            'jquery/tooltip.js',
+            'jquery/validate.js',
+            'jquery/jqdialog.js',
+            'jquery/modal.js',
+            'jquery/sharethis.js',
+            'viral-contests/contests/header.js',
+            'viral-contests/contests/approve-videos.js',
+            'jquery/rating.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/portal.css',
+            'HTW/jqdialog.css',
+            'HTW/modal.css',
+            'viral-contests/contests/header.css',
+            'viral-contests/contests/approve-videos.css',
+            'HTW/tooltip.css',
+            'HTW/rating.css'
+          );
+        $assets['external_scripts']=
+          array(
+            'https://ws.sharethis.com/button/buttons.js'
+          );
+        break;
     }
   }
   else
