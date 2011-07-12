@@ -437,7 +437,8 @@ function get_assets($path)
       $assets['scripts'] = array('users/balance.js');
     break;
     case 'users/forgot':
-      $assets['style_sheets'] = array('projects/common.css','users/register.css');
+      $assets['style_sheets'] = array('users/common.css');
+      $assets['scripts'] = array('users/forgot.js');
     break;
     case 'users/team':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/prompt.css','HTW/autocomplete.css','users/team.css');
@@ -514,9 +515,6 @@ function get_assets($path)
     case 'users/balance':
       $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
       $assets['scripts'] = array('users/balance.js');
-      break;
-    case 'users/forgot':
-      $assets['scripts'] = array('users/forgot.js');
       break;
   
   /************************************************************************
