@@ -8,7 +8,7 @@ function checkMsg() {
 
       unreadMessages = data;
 
-      if (data!=0) {
+      if (data!==0) {
         $('#countUnreadMessages').html(data).show();
         $('#navMessages').removeClass('nothingNew');
       }
@@ -19,14 +19,14 @@ function checkMsg() {
 
       setTimeout(checkMsg, checkTimeout);
     });
-};
+}
 
 function checkNotifications(){
   $.get('/users/newNotifications', function(data) {
       data = parseInt(data);
       data = isNaN(data) ? 0 : data;
 
-      if (data!=0) {
+      if (data!==0) {
         $('#countUnreadNotifications').html(data).show();
         $('#navNotifications').removeClass('nothingNew');
       }
@@ -37,11 +37,11 @@ function checkNotifications(){
 
       setTimeout(checkNotifications, checkTimeout);
     });
-};
+}
 
 function hideTopMessages(ev){
   $('#messagesDropdown').unbind('hover').hide();
-};
+}
 
 function getTopMessages(ev){
   var dd = $('#messagesDropdown');
@@ -52,7 +52,7 @@ function getTopMessages(ev){
             }, hideTopMessages)
       .show();
     }
-};
+}
 
 function repositioning(ev){
   if ($('#navNotifications').is('a'))
@@ -61,14 +61,14 @@ function repositioning(ev){
     var countNotifications = $('#countUnreadNotifications');
     countNotifications.offset({left: left});
 
-    var left = $('#navMessages').offset().left+$('#navMessages').width()+5;
+    left = $('#navMessages').offset().left+$('#navMessages').width()+5;
     $('#countUnreadMessages').offset({left: left});
 
     $('.messageCount').css('visibility', 'visible');
 
     $('#messagesDropdown').offset({left: $('#navMessages').parent().width()-$('#messagesDropdown').width()+1});
   }
-};
+}
 
 function setNotificationMessage(type, msg)
 {
@@ -89,7 +89,7 @@ function queueNotificationMessage(type, msg)
   }
 
   var global_message_container = $('#global-message');
-  if (global_message_container.length == 0)
+  if (global_message_container.length === 0)
   {
     global_message_container = $('<div id="global-message" class="hidden"><div class="hidden"></div></div>');
     $('body').append(global_message_container);
@@ -108,10 +108,10 @@ function queueNotificationMessage(type, msg)
 function displayNotificationMessage()
 {
   var global_message_container = $('#global-message');
-  if (global_message_container.length == 1)
+  if (global_message_container.length === 1)
   {
     var notification_message_container = $('#notification-message-container');
-    if (notification_message_container.length == 1)
+    if (notification_message_container.length === 1)
     {
       // notifications already exist
       notification_message_container.html('');
@@ -122,7 +122,7 @@ function displayNotificationMessage()
       var content_container;
 
       var header_yellow_container = $('#header-yellow');
-      if (header_yellow_container.length == 1)
+      if (header_yellow_container.length === 1)
       {
         content_container = $('<div class="container"></div>');
         header_yellow_container.after(content_container);
@@ -130,7 +130,7 @@ function displayNotificationMessage()
       else
       {
         content_container = $('#content');
-        if (content_container.attr('class').split(/\s+/).indexOf('container') == -1)
+        if (content_container.attr('class').split(/\s+/).indexOf('container') === -1)
         {
           content_container = $('.container', content_container).first();
         }
@@ -160,6 +160,12 @@ function displayNotificationMessage()
   }
 }
 
+function hideDropdown()
+{
+  $('#help ul:first').css('visibility', 'hidden');
+  $('#comm ul:first').css('visibility', 'hidden');
+}
+
 function clickDropdown(ev) {
   /* not sure why this is required, but ie7 js positioning does funny things without it */
   var nowDate = new Date();
@@ -172,7 +178,7 @@ function clickDropdown(ev) {
 
   var ulFirst = $('ul:first',this);
 
-  if (ulFirst.css('visibility') == 'visible')
+  if (ulFirst.css('visibility') === 'visible')
   {
     // hide if visible
     hideDropdown();
@@ -192,12 +198,6 @@ function clickDropdown(ev) {
     ulFirst.css('visibility', 'visible');
     ulFirst.offset( { top: btnOffset.top + btnHeight, left: btnOffset.left + btnWidth - ulFirst.outerWidth() } );
   }
-}
-
-function hideDropdown()
-{
-  $('#help ul:first').css('visibility', 'hidden');
-  $('#comm ul:first').css('visibility', 'hidden');
 }
 
 $(function() {
@@ -256,13 +256,17 @@ $(function() {
   $('#goBack').click(function(ev) {
       ev.preventDefault();
       window.history.back();
-    })
+    });
 
-  if( $('#countUnreadMessages').html() != '0' )
+  if( $('#countUnreadMessages').html() !== '0' )
+  {
     $('#countUnreadMessages').show();
+  }
 
-  if( $('#countUnreadNotifications').html() != '0' )
+  if( $('#countUnreadNotifications').html() !== '0' )
+  {
     $('#countUnreadNotifications').show();
+  }
 
   $("#help").click(clickDropdown);
   $("#comm").click(clickDropdown);
@@ -283,7 +287,7 @@ $(function() {
     ev.stopPropagation();
   });
   $('#searchText').keypress(function(ev) {
-    if (ev.which == 13)
+    if (ev.which === 13)
     {
       $('#searchBtn').click();
       ev.preventDefault();

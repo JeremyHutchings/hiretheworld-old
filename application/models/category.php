@@ -53,7 +53,7 @@ class Category extends BaseModel
 	public function subCategories($freelanceReadyOnly = false)
 	{
     $CI = &get_instance();
-    $CI->load->model('subcategory', 'subcategory', true);      
+    $CI->load->model('subcategory', 'subcategory', true);
     return $CI->subcategory->get( $this->id, $freelanceReadyOnly );
 	}
 
@@ -97,8 +97,8 @@ class Category extends BaseModel
 	public function numberOfJobs()
 	{
     $CI = &get_instance();
-    $CI->load->model('job', 'job', true);      
-    return $CI->job->count( null, 'open', $this->id );
+    $CI->load->model('job', 'job', true);
+    return $CI->job->count( null, job::$_STATUS['open'], $this->id );
 	}
 
 	/**
@@ -109,7 +109,7 @@ class Category extends BaseModel
 	public function jobs()
 	{
     $CI = &get_instance();
-    $CI->load->model('job', 'job', true);      
+    $CI->load->model('job', 'job', true);
     return $CI->job->get( null, 'open', $this->id );
 	}
 

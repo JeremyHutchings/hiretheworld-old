@@ -50,6 +50,7 @@ $(function()
 		ev.preventDefault();
 		var winner_body = $(this).closest('.pitch_frame').find('.description-body'),
 		pitch_frame = $(this).closest('.pitch_frame');
+    $('#winner-candidate').text( $('.entry-user',$(this).closest('.portalHeader')).text() );
 		
 		$('.portalContent', pitch_frame).addClass('winner-body');
 		
