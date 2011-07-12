@@ -1,7 +1,7 @@
 <h3>Job Criteria Change</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  The job criteria for <?= $job->title ?>, created by <?= $job->owner()->displayName() ?>, has been changed!<br>
+  The job criteria for <?= $job->_html->title ?>, created by <?= $job->owner()->_html->displayName() ?>, has been changed!<br>
   Please be sure to check the new criteria to ensure your satisfaction with the job.
 </p>
 <p>

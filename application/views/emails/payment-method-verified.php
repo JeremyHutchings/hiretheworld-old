@@ -1,10 +1,10 @@
 <h3>Payment Method Verified</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   Your payment method was successfully verified:
 </p>
 <p>
-  <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->identifier ?></strong>
+  <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->_html->identifier ?></strong>
 </p>
 <!--<p>
   <? if( $paymentMethod->requiresManualVerification() ): ?>
