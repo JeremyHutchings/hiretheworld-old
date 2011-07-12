@@ -3,9 +3,10 @@
     <h1><?= $page_title ?></h1>
     <div id="sub-tabs">
       <ul>
-      <? if( $this->auth_user->isProvider() ): ?>
+      <? if( $this->auth_user->numberOfApplications()>0 or $this->auth_user->isProvider() ): ?>
         <li class="<?= ($page=='applications')? 'current':'' ?>"><a href="<?= HTW.'freelance/applications/' ?>">My Applications</a></li>
-      <? else: ?>
+      <? endif ?>
+      <? if ( $this->auth_user->numberOfJobs()>0 or $this->auth_user->isClient()  ): ?>
         <li class="<?= ($page=='jobs')? 'current':'' ?>"><a href="<?= HTW.'freelance/jobs/' ?>">My Job Postings</a></li>
       <? endif ?>
         <li class="<?= ($page=='assignments')? 'current':'' ?>"><a href="<?= HTW.'freelance/assignments/' ?>">My Contracts</a></li>
