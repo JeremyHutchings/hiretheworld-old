@@ -35,31 +35,38 @@ class Contests extends CI_Controller {
   {
     if( $this->auth_user->loggedIn())
     {
-      $data['view'] = 'contests/create';
-      $data['assets'] = get_assets('contests/create');
       if ( $type == 'video')
       {
         $data['page_title'] = 'Start a New Video Contest';
         $data['page_description'] = '';
-        $this->load->view('includes/main',$data);
       }
       elseif ( $type == 'viral' )
       {
         $data['page_title'] = 'Start a New Viral Contest';
         $data['page_description'] = '';
-        $this->load->view('includes/main',$data);
+        
       }
       else
       {
         $this->session->set_usermsg(4, 'Invalid Contest Type');
         redirect('viral-contests/contests/new');
       }
+      $data['is_viral'] = ( $type == 'viral' );
+      $data['view'] = 'contests/create';
+      $data['assets'] = get_assets('contests/create');
+      $data['contest'] = $this->contest;
+      $this->load->view('includes/main',$data);
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before starting a contest.');
       redirect('users/login');
     }
+  }
+  
+  function process()
+  {
+  
   }
   
 	function brief($id)
