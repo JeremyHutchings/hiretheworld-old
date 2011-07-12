@@ -589,12 +589,15 @@ class Job extends BaseModel
 	 */
 	public function isFilled()
 	{
-		if( !isset($this->_custom_vars['_isFilled']) )
-		{
-			$this->_isFilled = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS NULL)')->get('fr_assignments')->num_rows() > 0;
-			$this->_custom_vars['_isFilled'] = true;
-		}
-		return $this->_isFilled;
+  
+    $index = '_is_filled_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS NULL)')->get('fr_assignments')->num_rows() > 0;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+
 	}
 
 	/**
@@ -656,13 +659,14 @@ class Job extends BaseModel
 	 */
 	public function file()
 	{
-		if( !isset($this->_custom_vars['_file']) )
-		{
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
 			$result = $this->db->where( array('job_id'=>$this->id) )->get('fr_jobs_files');
-			$this->_custom_vars['_files'] = true;
-			$this->_files = $result->result();
-		}
-		return $this->_files;
+      $this->$index = $result->result();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
 	}
 
 	/**

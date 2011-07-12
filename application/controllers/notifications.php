@@ -158,8 +158,6 @@ class Notifications extends CI_Controller {
 				$this->htw_user->newsletters = 0;
 			}
 			
-			$this->htw_user->saveNewsletters();
-
       if( $this->input->post('notifications') )
         foreach ($this->input->post('notifications') as $notification)
           $this->htw_user->notifications .= $notification.'|';

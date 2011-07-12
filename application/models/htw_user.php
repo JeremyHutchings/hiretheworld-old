@@ -842,8 +842,7 @@ class HTW_User extends BaseModel
 			{
 				$CI = &get_instance();
 				$CI->load->model('rating','rating',true);
-
-				$this->$index = $CI->rating->rated($this->id, $object);
+				$this->$index = $CI->rating->rated($this->id, $object, $site);
 			}
 			elseif( $type == 'site' )
 			{
@@ -1386,7 +1385,9 @@ class HTW_User extends BaseModel
 	 */
 	public function minProfileCompleteness()
 	{
-		return( (count($this->skills()) > 0) and (count($this->education()) > 0) and (count($this->employments()) > 0) );
+		return( (count($this->skills()) > 0)
+				and (count($this->education()) > 0)
+				and (count($this->employments()) > 0) );
 	}
 
 	/**
@@ -1814,9 +1815,9 @@ class HTW_User extends BaseModel
 				return $this->confirmed and $this->hasCompleted('company');
 			elseif( $this->isProvider() )
 			{
-				if( $this->isInterestedIn('freelance') )
+				/*if( $this->isInterestedIn('freelance') )
 					return $this->confirmed and $this->hasCompleted('contact') and $this->hasCompleted('interests');
-				else
+				else*/
 					return $this->confirmed and $this->hasCompleted('contact');
 			}
 			break;
@@ -2001,14 +2002,6 @@ class HTW_User extends BaseModel
 	 */
 	public function getUsersList() {
 		return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'NULL\') as user_name, coalesce(nullif(first_name, \'\'), \'NULL\') as first_name, coalesce(nullif(last_name, \'\'), \'NULL\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'NULL\') as first_char from users order by first_char, user_name;')->result_array();
-	}
-
-	/** update the users table with the newsletters value where the user id matches
-	 *	for now we only have one newsletter
-	 *
-	 */
-	function saveNewsletters() {
-		$this->db->update('users',array('newsletters'=>$this->newsletters), array('id'=>$this->id));
 	}
 
 	/**
