@@ -1,9 +1,9 @@
 <h3>Assignment Started</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $author->displayName() ?> has commented on the contract for "<?= $assignment->job()->title ?>":
+  <?= $author->_html->displayName() ?> has commented on the contract for "<?= $assignment->job()->_html->title ?>":
 </p>
-<p><?= nl2br($comment->body) ?></p>
+<p><?= nl2br($comment->_html->body) ?></p>
 <hr />
 <p>
   To reply to this message, follow the link below:

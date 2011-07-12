@@ -1503,3 +1503,16 @@ div.fblike_button {
 #ui-datepicker-div {
 	display: none;
 }
+
+#content ul, #content ol {
+  margin-left: 20px !important;
+}
+#content li {
+  padding-left: 0.5em !important;
+}
+#content ul {
+  list-style: disc !important;
+}
+#content ol {
+  list-style: decimal !important;
+}

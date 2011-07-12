@@ -518,3 +518,13 @@ function remove_more_jump_link($link) {
    return $link;
 }
 add_filter('the_content_more_link', 'remove_more_jump_link');
+
+// exlude the press release and in the news categories from the blogroll
+function myFilter($query) {
+	if ($query->is_feed) {
+		$query->set('cat','-141,-142');
+	}
+
+return $query;
+}
+add_filter('pre_get_posts','myFilter');

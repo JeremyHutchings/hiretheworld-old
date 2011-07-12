@@ -1,9 +1,9 @@
-<h3>You Received a New Message in "<?= $job->title ?>"</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<h3>You Received a New Message in "<?= $job->_html->title ?>"</h3>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $sender->displayName() ?> has sent you a message about the job "<?= $job->title ?>":
+  <?= $sender->_html->displayName() ?> has sent you a message about the job "<?= $job->_html->title ?>":
 </p>
-<p><?= nl2br($comment->body) ?></p>
+<p><?= nl2br($comment->_html->body) ?></p>
 <hr />
 <p>
   To reply to this message, follow the link below:
