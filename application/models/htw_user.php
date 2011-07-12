@@ -2003,14 +2003,6 @@ class HTW_User extends BaseModel
 		return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'NULL\') as user_name, coalesce(nullif(first_name, \'\'), \'NULL\') as first_name, coalesce(nullif(last_name, \'\'), \'NULL\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'NULL\') as first_char from users order by first_char, user_name;')->result_array();
 	}
 
-	/** update the users table with the newsletters value where the user id matches
-	 *	for now we only have one newsletter
-	 *
-	 */
-	function saveNewsletters() {
-		$this->db->update('users',array('newsletters'=>$this->newsletters), array('id'=>$this->id));
-	}
-
 	/**
 	 * Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
 	 * @return integer
