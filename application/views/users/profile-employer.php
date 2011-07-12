@@ -239,6 +239,9 @@
               else
                 $activity->type = 'Hourly Wage';
               $url = "/freelance/jobs/".$activity->id;
+              $activity->title = $activity->name;
+              $activityObject = $jobObject->load($activity);
+              $activityName = $activityObject->_html->title;
               break;
             case category::$_TYPES['dt_project']:
               $class = 'design';
@@ -248,6 +251,8 @@
               else
                 $status = 'Closed';
               $url = "/designtourney/project/".url_title($activity->name)."/entries/".$activity->id;
+              $activityObject = $projectObject->load($activity);
+              $activityName = $activityObject->_html->name;
               break;
             case category::$_TYPES['idea_contest']:
               $class = 'idea';
@@ -257,13 +262,15 @@
               else
                 $status = 'Closed';
               $url = "/idea-contests/project/".url_title($activity->name)."/entries/".$activity->id;
+              $activityObject = $projectObject->load($activity);
+              $activityName = $activityObject->_html->name;
               break;
           }
           ?>
           <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= $counter ?>">
               <hr class="span-16 activity-separator"/>
             <div class="instance-info span-8">
-              <div class="instance-title"><a href="<?=$url?>"><?= _htmltransform($activity->name) ?></a></div>
+              <div class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
               <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
               <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
               <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
