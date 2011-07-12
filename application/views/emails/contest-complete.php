@@ -1,7 +1,7 @@
 <h3>Your Contest Has Ended</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  Your contest, "<?= $project->name ?>", has ended. Please take a few minutes to review and rate the submissions for your <a href="<?= site_url('entries/rate/'.$project->id) ?>">contest</a> and choose a winner:<br />
+  Your contest, "<?= $project->_html->name ?>", has ended. Please take a few minutes to review and rate the submissions for your <a href="<?= site_url('entries/rate/'.$project->id) ?>">contest</a> and choose a winner:<br />
   <a href="<?= site_url('entries/rate/'.$project->id) ?>"><?= site_url('entries/rate/'.$project->id) ?></a>
 </p>
 <p>

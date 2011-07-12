@@ -1,7 +1,7 @@
 <h3>You Won a Contest!</h3>
-<p>Congratulations, <?= $user->first_name ?>!</p>
+<p>Congratulations, <?= $user->_html->first_name ?>!</p>
 <p>
-  Your have won an award for the "<?= $project->name ?>" contest hosted by <?= $project->owner()->displayName() ?>.
+  Your have won an award for the "<?= $project->_html->name ?>" contest hosted by <?= $project->owner()->_html->displayName() ?>.
 </p>
 <? if( $project->prize($prize_rank)->amount >= $minimum_prize ): ?>
   <p>

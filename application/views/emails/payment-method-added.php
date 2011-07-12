@@ -1,10 +1,10 @@
 <h3>Payment Method Added</h3>
-<p>Hello <?= $user->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   A new payment method was just added to your financial account:
 </p>
 <p>
-  <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->identifier ?></strong>
+  <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->_html->identifier ?></strong>
 </p>
 <!--<p>
   <? if( $paymentMethod->requiresManualVerification() ): ?>
