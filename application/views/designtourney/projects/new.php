@@ -36,7 +36,7 @@
                 <div class="span-6 last">
                   <?= form_hidden('project_type_id',$projectType->id,false) ?>
                   <h4><?= $projectType->_html->name ?></h4>
-                  <?= $projectType->description ?>
+                  <?= $projectType->_html->description ?>
                 </div>
               </div>
             <? endforeach ?>
