@@ -1149,6 +1149,7 @@ class Users extends CI_Controller {
       $data['projectwinnerObject'] = $this->projectwinner;
 
       $data['projectObject'] = $this->project;
+      $data['jobObject'] = $this->job;
 
       $data['activities'] = $this->user->getActivities();
 
