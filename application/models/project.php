@@ -1044,7 +1044,15 @@ class Project extends BaseModel
    */
   public function averageComments()
   {
-    return round($this->db->select('AVG(`comments_amount`) AS average_comments FROM (SELECT COUNT(`dt_projects_comments`.`id`) AS comments_amount FROM `dt_projects` JOIN `dt_projects_comments` ON `dt_projects_comments`.`project_id`=`dt_projects`.`id` GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_comments);
+    return round($this->db
+    ->select('AVG(`comments_amount`) AS average_comments 
+          FROM (SELECT COUNT(`dt_projects_comments`.`id`) AS comments_amount
+            FROM `dt_projects` 
+              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
+              JOIN `dt_projects_comments` ON `dt_projects_comments`.`project_id`=`dt_projects`.`id` 
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_comments);
   }
 
   /**
@@ -1054,7 +1062,15 @@ class Project extends BaseModel
    */
   public function averageEntryCount()
   {
-    return round($this->db->select('AVG(`designer_amount`) AS average_designers FROM (SELECT COUNT(`dt_entries`.`designer_id`) AS designer_amount FROM `dt_projects` JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
+    return round($this->db
+    ->select('AVG(`designer_amount`) AS average_designers 
+          FROM (SELECT COUNT(`dt_entries`.`designer_id`) AS designer_amount 
+            FROM `dt_projects` 
+              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
+              JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` 
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
   /**
@@ -1064,7 +1080,15 @@ class Project extends BaseModel
    */
   public function averageDesignerCount()
   {
-    return round($this->db->select('AVG(`designer_amount`) AS average_designers FROM (SELECT COUNT(DISTINCT `dt_entries`.`designer_id`) AS designer_amount FROM `dt_projects` JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
+    return round($this->db
+    ->select('AVG(`designer_amount`) AS average_designers 
+          FROM (SELECT COUNT(DISTINCT `dt_entries`.`designer_id`) AS designer_amount 
+            FROM `dt_projects` 
+              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
+              JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` 
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
   /**
@@ -1074,7 +1098,15 @@ class Project extends BaseModel
    */
   public function averageAwardAmount()
   {
-    return round($this->db->select('AVG(`award_amount`) AS average_award_amount FROM (SELECT SUM(`dt_prizes`.`amount`) AS award_amount FROM `dt_projects` JOIN `dt_prizes` ON `dt_prizes`.`project_id`=`dt_projects`.`id` GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_award_amount);
+    return round($this->db
+    ->select('AVG(`award_amount`) AS average_award_amount 
+          FROM (SELECT SUM(`dt_prizes`.`amount`) AS award_amount 
+            FROM `dt_projects` 
+              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
+              JOIN `dt_prizes` ON `dt_prizes`.`project_id`=`dt_projects`.`id` 
+                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_award_amount);
   }
 
   /**
