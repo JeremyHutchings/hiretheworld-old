@@ -1,7 +1,8 @@
 <?= form_hidden('min_prize', $project->projectTypeMinimumPrice($project->project_type_id)); ?>
+    
 	<div class="portalContent winner-form hidden" id="master-winner-form">
 	<div class="span 23 append-bottom">
-	<p>Are you sure you would like to choose this to be the winner?	This action cannot be undone.	When you click Confirm, the winner will be announced and will be awarded the prize amount.	If you are sure, please fill out this survey form and confirm your choice of <?= $entryObject->designer()->_html->user_name ?> as the winner!</p>
+	<p>Are you sure you would like to choose this to be the winner?	This action cannot be undone.	When you click Confirm, the winner will be announced and will be awarded the prize amount.	If you are sure, please fill out this survey form and confirm your choice of <span id="winner-candidate">&nbsp;</span> as the winner!</p>
 	</div>
 	<form class="rating-form" method="post" action="<?= site_url('idea-contests/projects/saveWinner') ?>">
 		<div class="span-23 last font-dark append-bottom">
