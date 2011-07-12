@@ -88,6 +88,7 @@ class Entries extends CI_Controller {
           unset($this->entry->description);
 
         $this->entry->date = date('Y-m-d H:i:s');
+        $this->entry->rating = 0;
         $this->entry->save();
 
         $this->load->model('notification','notification',true);
