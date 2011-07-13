@@ -34,22 +34,22 @@
             <div class="option">
               <?= form_label('Type of Video', 'video_type', array('class'=>'medium span-7')); ?>
 							<div class="span-7 last">
-								<?= form_radio('video_type', 'no_preference', true, 'class="span-2"'); ?>
+								<?= form_radio('video_type', 'no_preference', true); ?>
 								No Preference
 							</div>
 							<div class="span-7 last">
-								<?= form_radio('video_type', 'filmed', false, 'class="span-2"'); ?>
-								<img src="<?= HTW.'application/images/contest-winner-ribbon.png'; ?>" />
+								<?= form_radio('video_type', 'filmed', false); ?>
+								<img src="<?= HTW.'application/images/video-type-fil.png'; ?>" />
 								Filmed
 							</div>
 							<div class="span-7 last">
-								<?= form_radio('video_type', 'animated', false, 'class="span-2"'); ?>
-								<img src="<?= HTW.'application/images/contest-winner-ribbon.png'; ?>" />
+								<?= form_radio('video_type', 'animated', false); ?>
+								<img src="<?= HTW.'application/images/video-type-ani.png'; ?>" />
 								Animated
 							</div>
 							<div class="span-7 last">
-								<?= form_radio('video_type', 'motion_typography', false, 'class="span-2"'); ?>
-								<img src="<?= HTW.'application/images/contest-winner-ribbon.png'; ?>" />
+								<?= form_radio('video_type', 'motion_typography', false); ?>
+								<img src="<?= HTW.'application/images/video-type-typ.png'; ?>" />
 								Motion Typography
 							</div>
             </div>
@@ -57,20 +57,33 @@
           <div class="span-7 prepend-1 last">
             <div class="option">
 							<?= form_label('Length of Video', 'video_length', array('class'=>'medium span-7')); ?>
-							<div class="slider prepend-1 span-5">
+							<div class="slider prepend-quarter span-6">
 								Drag the slider:
-								<div id="video-length-slider" class="span-5 prepend-top"></div>
+								<div id="video-length-slider" class="span-6 prepend-top"></div>
 								<div class="digital">00:30</div>
+								<div class="span-3 center">minutes</div>
+								<div class="span-3 last center">seconds</div>
 							</div>
             </div>
           </div>
           <div class="span-7 prepend-1 last">
             <div class="option">
 							<?= form_label('Your Budget', 'contest_budget', array('class'=>'medium span-7')); ?>
+							<div class="prizes prepend-quarter span-6">
+								<div class="span-3">Prize 1</div>
+								<div class="span-3 last"><?= form_input(array('name'=>'contest_prize', 'class'=>'span-3 last')); ?></div>
+								<div class="span-3">Prize 2 (optional)</div>
+								<div class="span-3 last"><?= form_input(array('name'=>'addit_prize_1', 'class'=>'span-3 last')); ?></div>
+								<a href="#">(+) Add an award</a>
+							</div>
             </div>
           </div>
         </div>
       </div>
+    </div>
+    <div class="right prepend-top">
+      <a href="#" class="action large save">Save for later</a>
+      <a href="#" class="action large confirm last">Continue to next step</a>
     </div>
   <?= form_close(); ?>
 </div>
