@@ -1,3 +1,8 @@
+<?
+  // send cache control headers to invalidate caches on all dynamic pages
+  header('Cache-Control: no-cache, must-revalidate, max-age=0', true);
+  header('Pragma: no-cache', true);
+?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <? if (isset($jsData)) $this->jsData = $jsData; else $this->jsData = array(); ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
@@ -90,7 +95,7 @@
 
   <? include('basic_javascript.php'); ?>
 
-    <? if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' ): ?>
+    <? if( ENVIRONMENT == 'production' ): ?>
       <script type="text/javascript">
 
       var _gaq = _gaq || [];

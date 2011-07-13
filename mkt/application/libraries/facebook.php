@@ -2,7 +2,7 @@
 
 	class facebook {
 		
-		private $_graph_url;
+		private $_api_url;
 		private $_api_key;
 		private $_api_secret;
 		private $_errors = array();
@@ -15,10 +15,9 @@
 			$this->_obj->load->library('session');
 			$this->_obj->load->config('facebook');
 			$this->_obj->load->helper('url');
-			$this->_obj->load->helper('facebook');
+			$this->_obj->load->helper('connect');
 			
-			$this->_graph_url 	= $this->_obj->config->item('facebook_graph_url');
-      $this->_fql_url = $this->_obj->config->item('facebook_fql_url');
+			$this->_api_url 	= $this->_obj->config->item('facebook_api_url');
 			$this->_api_key 	= $this->_obj->config->item('facebook_app_id');
 			$this->_api_secret 	= $this->_obj->config->item('facebook_api_secret');
 			
@@ -30,6 +29,11 @@
 		{
 			return $this->session->logged_in();
 		}
+
+    public function access_token()
+    {
+      return $this->session->get_token('access_token'); 
+    }
 		
 		public function login($scope = NULL)
 		{
@@ -46,17 +50,22 @@
 			return $this->session->logout();
 		}
 		
-		public function user()
+		public function user( $user = null )
 		{
+      if( $user )
+      {
+        $this->session->set('access_token',$user->token('facebook')->token);
+        $this->session->set('token_expiry',time() - 60);
+      }
 			return $this->session->get();
 		}
 
     public function call_fql( $data = array() )
     {
-      return $this->connection->get($this->_fql_url,$data); 
+      return $this->call('get',$this->_fql_url,$data);
     }
-	  
-		public function call_graph($method, $uri, $data = array())
+  
+    public function call($method, $uri, $data = array(), $user = null)
 		{
 			$response = FALSE;
 			
@@ -65,11 +74,11 @@
 				switch ( $method )
 				{
 					case 'get':
-						$response = $this->connection->get($this->append_token($this->_graph_url.$uri));
+						$response = $this->connection->get($this->append_token($this->_api_url.$uri));
 					break;
 					
 					case 'post':
-						$response = $this->connection->post($this->append_token($this->_graph_url.$uri), $data);
+						$response = $this->connection->post($this->append_token($this->_api_url.$uri), $data);
 					break;
 				}
 			}
@@ -82,6 +91,7 @@
 					echo $e;
 				}
 			}
+			
 			return $response;
 		}
 		
@@ -153,6 +163,7 @@
 				
 				$url = substr($url, 0, -1);
 			}
+			
 			$this->_initConnection($url);
 			$response = $this->_addCurl($url, $params);
 
@@ -194,6 +205,7 @@
 				do {
 					$mch = curl_multi_exec($this->_mch, $active);
 				} while ( $mch === CURLM_CALL_MULTI_PERFORM );
+				
 				return $this->_getResponse($key);
 			}
 			else
@@ -224,6 +236,7 @@
 					if ( isset($this->_responses[$key]) )
 					{
 						$response = new facebookResponse( (object) $this->_responses[$key] );
+						
 						if ( $response->__resp->code !== 200 )
 						{
 							$error = $response->__resp->code.' | Request Failed';
@@ -232,6 +245,7 @@
 							{
 								$error .= ' - '.$response->__resp->data->error->type.' - '.$response->__resp->data->error->message;
 							}
+							
 							throw new facebookException($error);
 						}
 						
@@ -326,18 +340,13 @@
 			$this->_api_key 	= $this->_obj->config->item('facebook_app_id');
 			$this->_api_secret 	= $this->_obj->config->item('facebook_api_secret');
 			
-			$this->_token_url 	= $this->_obj->config->item('facebook_graph_url').$this->_token_url;
-			$this->_user_url 	= $this->_obj->config->item('facebook_graph_url').$this->_user_url;
+			$this->_token_url 	= $this->_obj->config->item('facebook_api_url').$this->_token_url;
+			$this->_user_url 	= $this->_obj->config->item('facebook_api_url').$this->_user_url;
+			$this->_fql_url = $this->_obj->config->item('facebook_fql_url');
 			
 			$this->_set('scope', $this->_obj->config->item('facebook_default_scope'));
 			
 			$this->connection = new facebookConnection();
-			
-			if ( !$this->logged_in() )
-			{
-				 // Initializes the callback to this page URL.
-				$this->set_callback();
-			}
 			
 		}
 		
@@ -348,12 +357,15 @@
 		
 		public function logout()
 		{
-			$this->_unset('token');
+			$this->_unset('access_token');
+			$this->_unset('token_expiry');
 			$this->_unset('user');
 		}
 		
 		public function login_url($scope = NULL)
 		{
+      if( !$this->_get('callback') )
+        $this->set_callback();
 			$url = "http://www.facebook.com/dialog/oauth?client_id=".$this->_api_key.'&redirect_uri='.urlencode($this->_get('callback'));
 			
 			if ( empty($scope) )
@@ -383,6 +395,11 @@
 				
 			return redirect($url);
 		}
+
+    public function get_token()
+    {
+      return $this->_get('access_token');
+    }
 		
 		public function get()
 		{
@@ -408,17 +425,18 @@
 		
 		private function _find_token()
 		{
-			$token = $this->_get('token');
-			
-			if ( !empty($token) )
+			$access_token= $this->_get('access_token');
+			$token_expiry = $this->_get('token_expiry');
+		  	
+			if ( !empty($access_token) )
 			{
-				if ( !empty($token->expires) && intval($token->expires) >= time() )
+				if ( !empty($token_expiry) && intval($token_expiry) >= time() )
 				{
 					// Problem, token is expired!
 					return $this->logout();
 				}
-				
-				$this->_set('token', $token);
+				$this->_set('access_token', $access_token);
+				$this->_set('token_expiry', $token_expiry);
 				return $this->_token_string();
 			}
 			
@@ -450,7 +468,8 @@
 					$token->expires = strval(time() + intval($token->expires));
 				}
 				
-				$this->_set('token', $token);
+				$this->_set('access_token', $token->access_token);
+				$this->_set('token_expiry', $token->expires);
 				redirect($this->_strip_query());
 			}
 			
@@ -462,6 +481,11 @@
 			$key = '_facebook_'.$key;
 			return $this->_obj->session->userdata($key);
 		}
+
+    public function set($key,$data)
+    {
+      $this->_set($key,$data); 
+    }
 		
 		private function _set($key, $data)
 		{
@@ -482,12 +506,12 @@
 		
 		private function _token_string()
 		{
-			return 'access_token='.$this->_get('token')->access_token;
+			return 'access_token='.$this->_get('access_token');
 		}
 		
 		public function append_token($url)
 		{
-			if ( $this->_get('token') ) $url .= '?'.$this->_token_string();
+			if ( $this->_get('access_token') ) $url .= '?'.$this->_token_string();
 			
 			return $url;
 		}

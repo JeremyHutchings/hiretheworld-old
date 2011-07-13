@@ -1,12 +1,12 @@
 <!-- Styles  -->
     <?
       $base_styles = array('HTW/screen.css','HTW/custom.css','HTW/dropdown.css','HTW/ui.css');
-      if($_SERVER['HTTP_HOST'] == 'www.hiretheworld.com')
+      if( ENVIRONMENT == 'production' )
       { 
         $style_sheets = array_merge($assets['style_sheets'],$base_styles);
         foreach( $style_sheets as $sheet )
           $this->carabiner->css( site_url('application/css/'.$sheet.'?vers='.$this->config->item('version'),true),'all' );
-        $this->carabiner->css( site_url('application/css/print.css?vers='.$this->config->item('version'),true),'print' );
+        //$this->carabiner->css( site_url('application/css/print.css?vers='.$this->config->item('version'),true),'print' );
         $this->carabiner->display('css');
       }
       else

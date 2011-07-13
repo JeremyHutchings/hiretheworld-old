@@ -1,35 +1,15 @@
-<?php header("HTTP/1.1 404 Not Found"); ?>  
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<title>404 Page Not Found</title>
-<style type="text/css">
-
-body {
-background-color:	#fff;
-margin:				40px;
-font-family:		Lucida Grande, Verdana, Sans-serif;
-font-size:			12px;
-color:				#000;
-}
-
-#content  {
-border:				#999 1px solid;
-background-color:	#fff;
-padding:			20px 20px 12px 20px;
-}
-
-h1 {
-font-weight:		normal;
-font-size:			14px;
-color:				#990000;
-margin: 			0 0 4px 0;
-}
-</style>
+  <title>Uh oh! Something went wrong...</title>
+  <link rel="stylesheet" href="/application/css/HTW/screen.css" type="text/css" />
+  <link rel="stylesheet" href="/application/css/HTW/custom.css" type="text/css" />
 </head>
 <body>
-	<div id="content">
-		<h1><?php echo $heading; ?></h1>
-		<?php echo $message; ?>
-	</div>
+  <div id="missing-container" class="center">
+  <h4 class="missing-header">Well, this is strange...</h4>
+  <h1 class="missing-header">The page is missing!</h1>
+  <h4>We swear we don't know what happened, but<br>you can return to the <a href="<?= HTW ?>">homepage here</a>.</h4>
+  </div>
 </body>
 </html>

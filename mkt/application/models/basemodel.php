@@ -31,6 +31,8 @@ class BaseModel extends CI_Model
   var $_custom_vars = array();
   /** @var array */
   var $_retain = array();
+  /** @var object */
+  var $_ov = null;
 
   /**
    * calls parent constructor and initializes encoding helpers
@@ -68,8 +70,15 @@ class BaseModel extends CI_Model
     }
 
     // pass through the __get function
-    $ci = &get_instance();
-    return $ci->$name;
+    if (property_exists($this, $name))
+    {
+      return $this->$name;
+    }
+    else
+    {
+      $ci = &get_instance();
+      return $ci->$name;
+    }
   }
 
   /**
@@ -80,13 +89,16 @@ class BaseModel extends CI_Model
    */
   public function save()
   {
-    if ( $this->exists() )
+    if ( $this->validate() )
     {
-      return $this->update();
-    }
-    else
-    {
-      return $this->create();
+      if ( $this->exists() )
+      {
+        return $this->update();
+      }
+      else
+      {
+        return $this->create();
+      }
     }
   }
 
@@ -104,6 +116,7 @@ class BaseModel extends CI_Model
       $query = $this->db->get_where($this->_table,array('id'=>$id));
       if( $query->num_rows() == 1 )
       {
+        /** @todo clear the model before population OR clear individual fields if populated with null */
         $this->populate( $query->row_array() );
         return true;
       }
@@ -161,6 +174,46 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * prepares a filter for get/count function: generates a string containing a single ID or
+   * a set of comma-separated IDs to be passed to 'where' clause
+   *
+   * @param {mixed} $conditions : an object, a single id or an array of objects/IDs for filtering
+   *
+   * @return {string|numeric}
+   */
+  protected function prepareFilter( $conditions )
+  {
+    if ( !isset($conditions) ) return null;
+    
+    if ( is_object($conditions) ) return $conditions->id;
+    elseif ( is_array($conditions) )
+    {
+      $div = '';
+      $ret = '';
+      foreach ( $conditions as $cur )
+      {
+        $val = $this->prepareFilter( $cur );
+        if ( isset($val) ) $ret .= $div.$val;
+      }
+      return $ret;
+    }
+    elseif ( is_numeric( $conditions ) ) return $conditions;
+    else return null;
+  }
+
+  /**
+   * counts records in model's table 
+   *
+   * @param {string} $field : a table field to count. Set to 'id' by default
+   * 
+   * @return {integer}
+   */
+  public function count( $field = 'id' )
+  {
+    return $this->db->select( 'count(distinct '.$this->_table.'.'.$field.') cnt' )->get( $this->_table )->row()->cnt;
+  }
+
+  /**
    * returns all records in table matching specified conditions as a query
    * result object (or the query result as an array) in an optionally
    * specified order
@@ -208,6 +261,24 @@ class BaseModel extends CI_Model
   public function attributes()
   {
     return $this->values(true);
+  }
+  
+  /**
+   * returns a model object for a given property of the current model
+   * positionned on that property value
+   *
+   * @param {string} $modelClass : a name of the resulting model class
+   * @param {string} $propertyName : a name of this object's property containing id for the resulting model
+   *
+   * @return {object}
+   */
+  protected function getRelatedModel($modelClass, $propertyName)
+  {
+    $CI= & get_instance();
+    $index = '_'.$modelClass.'_'.$propertyName;
+    $CI->load->model($modelClass,$index,true);
+    $CI->{$index}->read( $this->$propertyName );
+    return $CI->$index;
   }
 
   /**
@@ -409,5 +480,16 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
+  public function validate()
+  {
+    $ci = &get_instance();
+    $ci->load->library('form_validation');
+    $this->_ov = &$ci->form_validation;
+    return $this->validateChild();
+  }
+
+  function validateChild()
+  {
+    return false;
+  }
 }
-?>

@@ -83,7 +83,7 @@
       if( $financial->is( 'assignment' ) or $financial->is('freelance final payment') )
         return 'Credit transfer to '.$financial->source()->provider()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->provider_title.'</a>';
       elseif( $financial->is('design contest fee') or $financial->is('idea contest fee') )
-        return 'Creative Contest fee for <a href="' . contestPath( $financial->source() ) . 'project/'.url_title($financial->source()->name).'/brief/'.$financial->source()->id.'/' .'" title="view design contest">'. $financial->source()->name .'</a>';
+        return 'Creative Contest fee for <a href="' . site_url(contest_uri( $financial->source() ) . 'project/'.url_title($financial->source()->name).'/brief/'.$financial->source()->id.'/') .'" title="view design contest">'. $financial->source()->name .'</a>';
       elseif( $financial->is('withdrawal') )
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )
@@ -94,7 +94,7 @@
       if( $financial->is( 'assignment' ) )
         return 'Credit transfer from '.$financial->source()->job()->owner()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->provider_title.'</a>';
       elseif( $financial->is('design contest') or $financial->is('idea contest'))
-        return 'Credit transfer from '. $financial->source()->project()->owner()->displayName() .' for <a href="' . contestPath( $financial->source()->project() ) . 'project/'.url_title($financial->source()->project()->name).'/entries/'.$financial->source()->project()->id.'/' .'" title="go to project">'. $financial->source()->project()->name .'</a>';
+        return 'Credit transfer from '. $financial->source()->project()->owner()->displayName() .' for <a href="' . site_url(contest_uri( $financial->source()->project() ) . 'project/'.url_title($financial->source()->project()->name).'/entries/'.$financial->source()->project()->id.'/') .'" title="go to project">'. $financial->source()->project()->name .'</a>';
       elseif( $financial->is('withdrawal') )
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )

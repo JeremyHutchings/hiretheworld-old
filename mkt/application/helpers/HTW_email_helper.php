@@ -2,7 +2,7 @@
   
 	function sendEmail($data, $bcc = TRUE)
 	{
-    if ( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' or $_SERVER['HTTP_HOST'] == 'beta.hiretheworld.com')
+    if ( ENVIRONMENT == 'production' )
       $config = array(
         'mailtype'=>'html',
         'newline' => "\r\n"
@@ -22,8 +22,10 @@
 		$ci->email->clear();
 		$ci->email->initialize($config);
 		$ci->email->from('noreply@hiretheworld.com','HiretheWorld Team');
-    if( $bcc )
+    if( $bcc === TRUE )
       $ci->email->bcc('noreply@hiretheworld.com');
+    elseif( $bcc )
+      $ci->email->bcc( $bcc );
 		$ci->email->to($data['user']->email_address);
 		$ci->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
 		$ci->email->subject($data['subject']);
@@ -34,7 +36,7 @@
 
   function sendMassEmail($view, $data)
 	{
-    if ( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' or $_SERVER['HTTP_HOST'] == 'beta.hiretheworld.com')
+    if ( ENVIRONMENT == 'production' )
       $config = array(
         'mailtype'=>'html',
         'newline' => "\r\n"
@@ -49,14 +51,21 @@
         'mailtype'=>'html',
         'newline' => "\r\n"
       );
+
     $ci = &get_instance();
     $ci->load->library('email');
 		$ci->email->clear();
 		$ci->email->initialize($config);
-		$ci->email->from('noreply@hiretheworld.com','HiretheWorld Team');
+    if( !isset($data['from']) )
+      $ci->email->from('noreply@hiretheworld.com','HiretheWorld Team');
+    else
+      $ci->email->from($data['from']['email_address'],$data['from']['name']);
     $ci->email->to('noreply@hiretheworld.com');
     $ci->email->bcc($data['recipients']);
-		$ci->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
+    if( !isset($data['reply_to']) )
+      $ci->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
+    else
+      $ci->email->reply_to($data['reply_to']['email_address'],$data['reply_to']['name']);
     $ci->email->subject($data['subject']);
     $data['view'] = $view;
     $ci->email->message( $ci->load->view('emails/email',$data,true) );

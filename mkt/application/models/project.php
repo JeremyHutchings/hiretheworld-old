@@ -872,7 +872,7 @@ class Project extends BaseModel
    * @access public
    * @return array
    */
-  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, dt_user $user = NULL)
+  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, $user = NULL)
   {
     if( !isset($user) )
     {
@@ -881,7 +881,7 @@ class Project extends BaseModel
     }
     elseif( $user->designedFor($this) )
     {
-      $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.',`dt_entries`.`rating`,"0") as isMine',false);
+      $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.',`dt_entries`.`rating` + 1,"0") as isMine',false);
       $this->db->select('IF(`dt_projects_winners`.`prize_rank` is not null,`dt_projects_winners`.`prize_rank`,"0") as prizeRank',false);
       $this->db->select('IF(`dt_entries`.`rating` = -1,"1","0") as notInterested',false);
       $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
@@ -1044,7 +1044,15 @@ class Project extends BaseModel
    */
   public function averageComments()
   {
-    return round($this->db->select('AVG(`comments_amount`) AS average_comments FROM (SELECT COUNT(`dt_projects_comments`.`id`) AS comments_amount FROM `dt_projects` JOIN `dt_projects_comments` ON `dt_projects_comments`.`project_id`=`dt_projects`.`id` GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_comments);
+    return round($this->db
+    ->select('AVG(`comments_amount`) AS average_comments 
+          FROM (SELECT COUNT(`dt_projects_comments`.`id`) AS comments_amount
+            FROM `dt_projects` 
+              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
+              JOIN `dt_projects_comments` ON `dt_projects_comments`.`project_id`=`dt_projects`.`id` 
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_comments);
   }
 
   /**
@@ -1054,7 +1062,15 @@ class Project extends BaseModel
    */
   public function averageEntryCount()
   {
-    return round($this->db->select('AVG(`designer_amount`) AS average_designers FROM (SELECT COUNT(`dt_entries`.`designer_id`) AS designer_amount FROM `dt_projects` JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
+    return round($this->db
+    ->select('AVG(`designer_amount`) AS average_designers 
+          FROM (SELECT COUNT(`dt_entries`.`designer_id`) AS designer_amount 
+            FROM `dt_projects` 
+              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
+              JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` 
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
   /**
@@ -1064,7 +1080,15 @@ class Project extends BaseModel
    */
   public function averageDesignerCount()
   {
-    return round($this->db->select('AVG(`designer_amount`) AS average_designers FROM (SELECT COUNT(DISTINCT `dt_entries`.`designer_id`) AS designer_amount FROM `dt_projects` JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
+    return round($this->db
+    ->select('AVG(`designer_amount`) AS average_designers 
+          FROM (SELECT COUNT(DISTINCT `dt_entries`.`designer_id`) AS designer_amount 
+            FROM `dt_projects` 
+              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
+              JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` 
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
   /**
@@ -1074,7 +1098,15 @@ class Project extends BaseModel
    */
   public function averageAwardAmount()
   {
-    return round($this->db->select('AVG(`award_amount`) AS average_award_amount FROM (SELECT SUM(`dt_prizes`.`amount`) AS award_amount FROM `dt_projects` JOIN `dt_prizes` ON `dt_prizes`.`project_id`=`dt_projects`.`id` GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_award_amount);
+    return round($this->db
+    ->select('AVG(`award_amount`) AS average_award_amount 
+          FROM (SELECT SUM(`dt_prizes`.`amount`) AS award_amount 
+            FROM `dt_projects` 
+              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
+              JOIN `dt_prizes` ON `dt_prizes`.`project_id`=`dt_projects`.`id` 
+                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_award_amount);
   }
 
   /**
@@ -1494,11 +1526,16 @@ class Project extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('dt_user',$name,true);
-      $CI->$name->read( $this->owner_id );
+      if ($this->isType('dt_project'))
+      {
+        $this->$index = $this->getRelatedModel( 'dt_user', 'owner_id' );
+      }
+      else if ($this->isType('idea_contest'))
+      {
+        $this->$index = $this->getRelatedModel( 'it_user', 'owner_id' );
+      }
       $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
+      
     }
     return $this->$index;
   }
@@ -1576,13 +1613,12 @@ class Project extends BaseModel
   }
 
   /**
-   * Returns at most 8 featured projects, ordered by most active projects with farthest end dates.
+   * Returns all featured projects, ordered by most active projects with farthest end dates.
    *
    * @return array : stdClass (dt_projects)
    */
   public function featured()
   {
-    $this->db->limit(8);
     $projects = $this->get( array('featured'=>'1','start_date !='=>'NULL'), array('active'=>'desc','end_date'=>'desc') );
     return $projects;
   }
@@ -2156,6 +2192,46 @@ class Project extends BaseModel
     if( $this->projectType()->category()->is('idea_contest') )
       return 'idea_contests';
   }
+  
+  public function endContest()
+  {
+    $new_length = diff(date('Y-m-d H:i:s'),$this->start_date)->days;
+    $this->db->update('dt_projects',array('status'=>self::$_STATUS['Wrap Up'], 'length'=>$new_length),array('id'=>$this->id));
+  }
+  
+  public function listParticipants()
+  {
+    return $this->db->select('users.*')->join('users','dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
+  }
+	
+	public function remainingTime()
+	{
+		if( $date = diff( $this->end_date() ) )
+		{
+			if ( $date->days > 0 and $date->hours > 0 )
+				return $date->days.' days '.$date->hours.' hours';
+			elseif ( $date->days > 0 )
+				return $date->days.' days';
+			elseif ( $date->hours > 0 )
+				return $date->hours.' hours';
+			elseif ( $date->minutes > 0 )
+				return $date->minutes.' minutes';
+			else
+				return 0;
+		}
+	}
 
+  public function isType($type)
+  {
+    $ci = &get_instance();
+    $ci->load->model('category');
+    $contest_type = $this->getContestType();
+    return category::$_TYPES[$type] == $contest_type->type;
+  }
+	
+	public function validateChild()
+	{
+    $valid = true;
+		return $valid;
+	}
 }
-?>

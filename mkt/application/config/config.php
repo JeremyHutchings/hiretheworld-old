@@ -14,7 +14,7 @@
 | path to your installation.
 |
 */
-if( ENVIRONMENT == 'producntion')
+if( ENVIRONMENT == 'production')
   $config['base_url']	= 'https://'.$_SERVER['HTTP_HOST'].'/';
 else
   $config['base_url'] = 'http://'.$_SERVER['HTTP_HOST'].'/';
@@ -381,11 +381,6 @@ $config['siteFolders'] = array(
   4   => 'idea-contests',
   5   => 'viral-contests'
 );
-
-$config['twitter_tokens']['consumer_key'] = 'KbHGbScsmW5QY6PjupxovQ';
-$config['twitter_tokens']['consumer_key_secret'] = 'hzOSl9mhnsRu8QXAqztGqpPvKaM0AlhzTTFigvjlEkQ';
-$config['twitter_tokens']['access_token'] = '56950995-HUaFnGlhl9VwWLpMVvgVDmvRQSAFqlqXYWNRKGSR0';
-$config['twitter_tokens']['access_token_secret'] = 'H3jWBZVrhLIYfh2Nofh6iPmqNExqXfKdyNGhpo9KQ';
 
 if ( ENVIRONMENT == 'production' )
 {

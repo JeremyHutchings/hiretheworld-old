@@ -87,7 +87,7 @@ class DT_User extends HTW_User {
   {
     $CI = &get_instance();
     $CI->load->model('notification','notification',true);
-    return $CI->notification->allInGroup('d');
+    return $CI->notification->defaultFor('d');
   }
 
   /**
@@ -493,6 +493,38 @@ class DT_User extends HTW_User {
       return $this->db->select('dt_projects.*')->where('dt_projects.owner_id = '.$this->id)->limit(5)->order_by('dt_projects.start_date','DESC')->get('dt_projects')->result();
     }
   }
-
+  
+  public function rated($object, $type = 'user', $site = 'designtourney')
+  {
+    return parent::rated($object,$type,$site); 
+  }
+  
+   /**
+   * returns an array of design projects that the user must be notified about
+   *
+   * @return array: stdObject
+   */
+  public function newProjects()
+  {
+    $ci = & get_instance();
+    $ci->load->model('category');
+    $ci->load->model('project');
+    return $this->db->select('dt_projects.*')
+      ->select('ADDDATE(dt_projects.start_date,dt_projects.length) as end_date',false)
+      ->join('dt_project_types','dt_project_types.id=dt_projects.project_type_id')
+      ->join('categories','dt_project_types.category_id=categories.id')
+      ->where('categories.type',category::$_TYPES['dt_project'])
+      ->where('dt_projects.start_date >=',$this->lastNotified())
+      ->where('dt_projects.status',project::$_STATUS['Open'])
+      ->where('ADDDATE(dt_projects.start_date,dt_projects.length) >',date('Y-m-d H:i:s'))
+      ->order_by('end_date','desc')
+      ->get('dt_projects')
+      ->result();
+  }
+  
+  public function validateChild()
+  {
+    $valid = true;
+    return $valid;
+  }
 }
-?>

@@ -4,78 +4,63 @@ class Home extends CI_Controller {
   function __construct()
   {
     parent::__construct();
+    $this->config->setSite('hiretheworld');
     $this->load->helper( array('form','date') );
   }
 
-  function facebook()
+  function index($user=NULL)
   {
-    $this->load->library('facebook');
-    $opengraph =  array(
-                'type'        => 'website',
-                'title'       => 'My Awesome Site',
-                'url'       => site_url(),
-                'image'       => '',
-                'description'   => 'The best site in the whole world'
-              );
-
-      $this->load->vars('opengraph', $opengraph);
-      $this->load->view('facebook');
-
-  }
-  function facebook_login()
+    $this->history->clear();
+    $this->history->push('home');
+    if( $this->auth_user->loggedIn() )
     {
-      // This is the easiest way to keep your code up-to-date. Use git to checkout the
-      // codeigniter-facebook repo to a location outside of your site directory.
-      //
-      // Add the 'application' directory from the repo as a package path:
-      // $this->load->add_package_path('/var/www/haughin.com/codeigniter-facebook/application/');
-      //
-      // Then when you want to grab a fresh copy of the code, you can just run a git pull
-      // on your codeigniter-facebook directory.
+      $this->session->unset_userdata('action', null);
 
-      if ( !$this->facebook->logged_in() )
+      $this->load->model('fr_user','fr_user',true);
+      $this->load->model('dt_user','dt_user',true);
+      $this->fr_user->read($this->auth_user->id);
+      $this->dt_user->read($this->auth_user->id);
+      $this->load->model('notification','notification',true);
+      $this->load->model('assignment','assignment',true);
+      $this->load->model('project','project',true);
+
+      if( $this->auth_user->isClient() )
       {
-        // From now on, when we call login() or login_url(), the auth
-        // will redirect back to this url.
-
-        $this->facebook->set_callback(site_url('facebook_test'));
-
-        // Header redirection to auth.
-
-        $this->facebook->login();
-
-        // You can alternatively create links in your HTML using
-        // $this->facebook->login_url(); as the href parameter.
+        $this->load->model('job','job',true);
+        $data['jobs'] = $this->fr_user->recentJobs('all', true);
+        $data['jobObject'] = $this->job;
       }
       else
       {
-        redirect('facebook_test');
+        $this->load->model('candidate','candidate',true);
+        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
+        $data['applicationObject'] = $this->candidate;
       }
-    }
 
-    function facebook_logout()
+      $data['now'] = date('Y-m-d H:i:s',now());
+      $data['assignments'] = $this->fr_user->recentActiveAssignments();
+      $data['contests'] = $this->dt_user->recentProjects();
+      $data['htw_user'] = $this->auth_user;
+      $data['dt_user'] = $this->dt_user;
+      $data['fr_user'] = $this->fr_user;
+      $data['contestObject'] = $this->project;
+      $data['notifications'] = $this->notification->forUser( $this->auth_user,5 );
+      $data['notificationObject'] = $this->notification;
+      $data['assignmentObject'] = $this->assignment;
+      $data['view'] = 'users/home';
+      $data['assets'] = get_assets('users/home');
+      $data['page_title'] ='My Home';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
+    }
+    else
     {
-      $this->facebook->logout();
-      redirect('facebook_test');
+      $data['view'] = 'home/index';
+      $data['assets'] = get_assets('home/index');
+      $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
     }
-
-  function index($user=NULL)
-  {
-    $this->load->model('dt_user','dt_user',true);
-    $this->dt_user->read($this->auth_user->id);
-    $data['dt_user'] = $this->dt_user;
-    $this->load->helper(array('url','s3_auth'));
-    $this->load->model('project','project',true);
-    $this->load->model('entry','entry',true);
-    $data['projects'] = $this->project->featured();
-    $data['projectObject'] = $this->project;
-    $data['entryObject'] = $this->entry;
-    $data['entries'] = $this->entry->featured(0,6);
-    $data['view'] = 'home/index';
-    $data['assets'] = get_assets('home/index');
-    $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
-    $data['page_description'] = '';
-    $this->load->view('includes/main',$data);
   }
 
   function howItWorks($section = 'design')
@@ -84,19 +69,19 @@ class Home extends CI_Controller {
     $data['assets'] = get_assets('home/howItWorks');
     if ($section == 'design')
     {
-    $data['page_title'] = 'How Design Contests Work';
+      $data['page_title'] = 'How Design Contests Work';
     }
     if ($section == 'freelance')
     {
-    $data['page_title'] = 'How Freelance Jobs Work';
+      $data['page_title'] = 'How Freelance Jobs Work';
     }
     if ($section == 'idea')
     {
-    $data['page_title'] = 'How Idea Contests Work';
+      $data['page_title'] = 'How Idea Contests Work';
     }
     if ($section == 'video')
     {
-    $data['page_title'] = 'How Viral Video Contests Work';
+      $data['page_title'] = 'How Viral Video Contests Work';
     }
 
     $data['page_description'] = '';
@@ -161,12 +146,12 @@ class Home extends CI_Controller {
     if (isset($status->error))
     {
       $this->session->set_usermsg(4,'Sorry, something went wrong and your question has not been submitted. Please try again.');
-      redirect(HTW.'contact-us');
+      redirect('contact-us');
     }
     else
     {
       $this->session->set_usermsg(2,'Thank you, your question has been submitted and we will get back to you shortly.');
-      redirect(HTW.'contact-us');
+      redirect('contact-us');
     }
   }
 
