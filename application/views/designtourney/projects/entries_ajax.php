@@ -142,12 +142,17 @@
             <?
               $bucket = $entry->project()->thumbsBucket();
               $container = $this->config->item('container_bucket');
-              $rel = get_link($container,$bucket.'/'.$entry->name());
 
               if( $entry->deleted )
-                  $href = '#';
+              {
+                $rel = get_link($container,'static'.'/withdrawn.png');
+                $href = '#';
+              }
               else
+              {
+                $rel = get_link($container,$bucket.'/'.$entry->name());
                 $href = HTW.'designtourney/entries/view/'.$entry->id;
+              }
             ?>
             <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>"> #
             <?= $entry->number?>
