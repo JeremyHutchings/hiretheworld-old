@@ -1,221 +1,61 @@
-#brief table
+#content .section
 {
-	border-collapse: collapse;
-	text-align: center;
-	border: 1px solid #0090DA;
+  border: 1px solid #362e2d;
+  border-radius: 10px;
 }
-#brief .portalHeader
+#content .section-head
 {
-	padding-left: 13px;
+  background: #362e2d;
+  border-radius: 8px 8px 0 0;
 }
-#brief .red-text
+#content .contest-type
 {
-	color: red;
-	font-weight: bold;
-}
-#brief .portion-title
-{
-	font-size: 20px;
-	font-weight: bold;
-	padding-bottom: 10px;
-}
-#brief .listFilter
-{
-	padding-bottom: 10px;
-}
-#brief .back-to-top
-{
-	font-size: 13px;
-	margin-bottom: 10px;
-	text-align: right;
-}
-#brief .css-arrow
-{
-  border-style: dashed;
-  border-color: transparent;
-  border-width: 0.8em;
-  display: -moz-inline-box;
-  display: inline-block;
-  font-size: 15px;
-  height: 0;
-  line-height: 0;
-  position: relative;
-  vertical-align: top;
-  width: 0;
-	border-bottom-width: 1em;
-  border-bottom-style: solid;
-  border-bottom-color: #0987BE;
-  bottom: 0.25em;
-	margin-left: 5px;
-	margin-top: -8px;
-}
-#brief .prize-black-bg
-{
-	background: black;
-	color: white;
-	padding-left: 7px;
-}
-#brief .prize-white-bg
-{
-	background: transparent;
-	color: black;
-	padding-left: 7px;
-}
-#brief .client-color
-{
-	background: #FF2E2D;
-	width: 13px;
-	margin-right:0;
-}
-#brief .viral-color
-{
-	background: #0090DA;
-	width: 13px;
-	margin-right: 0;
-}
-#brief .sharing-color
-{
-	background: #00C129;
-	width: 13px;
-	margin-right: 0;
-}
-#brief .total-color
-{
-	background: transparent;
-	width: 13px;
-	margin-right: 0;
-}
-#brief .prize-label
-{
-	padding-bottom: 3px;
-	font-size: 16px;
-}
-#brief .money
-{
-	text-align: right;
-	padding-right: 5px;
-}
-#brief .add-border-top
-{
-	border-top: 1px solid black;
-}
-#brief .center
-{
-	margin: 0 auto;
-}
-#brief .extra-padding
-{
-	padding: 5px 0;
-}
-#brief .more-details
-{
-	padding-left: 10px;
-	padding-right: 10px;
-	display: inline;
-	margin-left: 5px;
-}
-#brief .points-details
-{
-	display: none;
-}
-#brief .promote-advice
-{
-	text-align: center;
-	text-decoration: underline;
-	font-weight: bold;
-	font-size: 20px;
-}
-#brief .bonus-table tr
-{
-	font-size: 11px;
-}
-#brief .bonus-table tr:first-child td, #brief .timeline-table tr:first-child td
-{
-	background-color: #0090DA !important;
-	color: white;
-	font-weight: bold;
-}
-#brief .bonus-table td, #brief .timeline-table td
-{
-	padding:0;
-	border-bottom: 1px solid #0090DA;
-}
-#brief .bonus-table td
-{
-	text-align: center;
-}
-#brief .bonus-table tr td:first-child, #brief .timeline-table tr td:first-child
-{
-	padding-left: 5px;
-	font-weight: bold;
-	text-align: left;
-}
-#brief .share-rank-toggler
-{
-	background: #00C129 url('/application/images/header-CTA-green.png') repeat-x;
-}
-
-#contest-form .section {
-    border-radius: 10px;
-    -moz-border-radius: 8px;
-    border: 1px solid #362e2d;
-}
-
-
-#contest-form .section-header {
-    background: #362e2d;
-    border-radius: 6px 6px 0 0;
-    -moz-border-radius: 6px 6px 0 0;
-    padding: 8px;
-}
-
-#contest-form .section-header h1 {
-    color: #fff;
-    font: 27px Arial, Helvetica, sans-serif;
-    padding: 0;
-    margin: 0;
-    letter-spacing: .01em;
-}
-
-
-
-#contest-form .section-header p {
-    color: #fff;
-    font: 15px Arial, Helvetica, sans-serif;
-    padding: 0;
-    margin: 0;
-}
-
-#contest-form .section-header a {
-    color: #0978be;
-    font: 15px Arial, Helvetica, sans-serif;
-    padding: 0;
-    margin: 0;
-    text-decoration: underline;
-}
-
-
-#contest-form .section-header a:hover {
-    color: #0978be;
-    font: 15px Arial, Helvetica, sans-serif;
-    padding: 0;
-    margin: 0;
-    text-decoration: underline;
-}
-
-#contest-form textarea
-{
-  height: 100px; 
-}
-
-.design-contest-header {
   background: url('/application/images/icon-brief-video.png') no-repeat left center;
+  text-transform: uppercase;
   color: #FFDC00;
-  height: 100%;
   border-right: 1px solid white;
   padding-left: 45px;
-  margin-top: -2px;
-  font-size: 18px;
-  line-height: 18px;
-  text-transform: uppercase;
+  font: 18px/18px Arial, Helvetica, sans-serif;
+  margin: 5px 0 0 15px;
+}
+#content .section-title
+{
+  color: white;
+  font: 27px Arial, Helvetica, sans-serif;
+  padding-left: 10px;
+  float: left;
+  margin: 7px 0;
+}
+#content .section-body label
+{
+  text-align: right;
+  font-weight: bold;
+}
+#content .giant
+{
+  font: 25px/25px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#content .medium
+{
+  font: 18px/18px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#content .unit
+{
+  font: 14px/14px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  padding-left: 10px;
+}
+#content .option label
+{
+  text-align: left;
+  padding: 10px 0 0 10px;
+}
+#content .option
+{
+  border: 1px solid lightgrey;
+  min-height: 300px;
 }

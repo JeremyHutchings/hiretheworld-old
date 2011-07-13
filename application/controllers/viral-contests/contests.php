@@ -44,7 +44,6 @@ class Contests extends CI_Controller {
       {
         $data['page_title'] = 'Start a New Viral Contest';
         $data['page_description'] = '';
-        
       }
       else
       {
