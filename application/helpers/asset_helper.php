@@ -545,7 +545,6 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js');
       $assets['category'] = 'my jobs';
     break;
-  
     /* assets for jobs controller */
     case 'freelance/jobs/create':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/autocomplete.css','HTW/tooltip.css','freelance/form.css');
@@ -554,7 +553,7 @@ function get_assets($path)
     break;
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/interview.css','freelance/candidates.css');
-      $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
+      $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/candidates.js');
       $assets['category'] = 'my jobs';
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
     break;
