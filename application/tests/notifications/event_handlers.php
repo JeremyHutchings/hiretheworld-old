@@ -50,6 +50,7 @@ class EventHandlersTest extends UnitTestCase
     $job->_html = new Readonly_htmlentities($job, null, true, ENT_QUOTES, 'UTF-8');
     $job->id = 123;
     $job->title = 'Bland Job Title';
+    $job->returnsByReference('owner',$provider);
 
     // set up mock assignment object
     $assignment->_html = new Readonly_htmlentities($assignment, null, true, ENT_QUOTES, 'UTF-8');
