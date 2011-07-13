@@ -16,6 +16,6 @@
   <p><strong>Comments</strong>: <?= nl2br($comment) ?></p>
   <? endif ?>
 <p>
-  Please take the time to leave your <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">employer feedback</a> as this will help future freelancers decide which employers to work with.
+  Please take the time to leave your <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">employer feedback</a> as this will help future contractors decide which employers to work with.
 </p>
 <? endif ?>
