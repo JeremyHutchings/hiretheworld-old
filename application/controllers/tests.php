@@ -5,13 +5,15 @@ class Tests extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
-    $this->load->library('simpletester');
   }
 
   public function run($suite)
   {
-    var_dump($suite);
-    exit;
+    $params['testDir'] = 'application/tests/'.$suite;
+    $params['testTitle'] = $suite;
+    $params['fileExtension'] = 'php';
+    $params['reporter'] = 'HtmlReporter';
+    $this->load->library('simpletester',$params);
   }
 
 }
