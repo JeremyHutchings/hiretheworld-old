@@ -3,6 +3,7 @@ RewriteEngine on
 # move the blog to mkt/blog
 # - this rule needs to be before the force-https rules or else we will
 #   have a redirection loop
+RewriteRule blog$ mkt/blog/ [L]
 RewriteRule blog/(.*)$ mkt/blog/$1 [L]
 
 #Force WWW in URL
