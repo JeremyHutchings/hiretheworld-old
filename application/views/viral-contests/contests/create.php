@@ -60,6 +60,7 @@
 							<div class="slider prepend-1 span-5">
 								Drag the slider:
 								<div id="video-length-slider" class="span-5 prepend-top"></div>
+								<div class="digital">00:30</div>
 							</div>
             </div>
           </div>

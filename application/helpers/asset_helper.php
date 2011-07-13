@@ -321,7 +321,9 @@ function get_assets($path)
           array(
             'HTW/ui.css',
             'HTW/tooltip.css',
-            'viral-contests/contests/create.css'
+            'viral-contests/contests/create.css',
+						'viral-contests/contests/ds-font.css',
+						'viral-contests/contests/jquery-ui-1.8.14.custom.css'
           );
         break;
       case 'contests/brief':
