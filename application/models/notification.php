@@ -20,6 +20,7 @@ class Notification extends BaseModel
   var $read;
   /** @var integer */
   var $sticky;
+  var $date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
