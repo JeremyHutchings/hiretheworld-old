@@ -1274,12 +1274,14 @@ class Users extends CI_Controller {
       }
     }
 
+    $conditions = array();
+    $subcategories = '';
+
     if( !is_array($id) )
       $id = array($id);
     switch( $type )
     {
       case 'categories':
-        $conditions = array(); // start creating the conditions array
         if( count($id) > 0 )
         {
           $id = $id[0];
@@ -1293,7 +1295,9 @@ class Users extends CI_Controller {
         $this->subcategory->read(is_array($id)?$id[0]:$id);
         $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
         $data['filter_parameters']['subcategories'] = $id;
-        $conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
+        $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
+        //$conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
+        $subcategories = $id;
         $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
         break;
     }
@@ -1321,7 +1325,7 @@ class Users extends CI_Controller {
     if( count( $conditions ) > 0 )
       $conditions = implode(' AND ',$conditions);
 
-    $data['contractors'] = $this->fr_user->contractors( $conditions, $page_number );
+    $data['contractors'] = $this->fr_user->contractors( $conditions, $subcategories, $page_number );
     $data['contractorObject'] = $this->fr_user;
 
     $pagination['uri_segment'] = 5;
