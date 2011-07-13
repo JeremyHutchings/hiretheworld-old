@@ -214,7 +214,7 @@
 									Number of applicants:
 								</div>
 								<div class="span-2 last">
-									<a href="<?= site_url('freelance/jobs/candidates/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
+									<a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
 								</div>
 								<div class="span-8 last">&nbsp;</div>
 							</div>
