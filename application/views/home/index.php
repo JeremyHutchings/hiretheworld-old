@@ -98,7 +98,7 @@
                   <img src="<?= site_url('application/images/icons-numbers-1.png') ?>" alt="step 1" />
                 </div>
                 <p>
-                  Say you have a job you would like to hire a freelancer for. Simply start by posting a job.
+                  Say you have a job you would like to hire a contractor for. Simply start by posting a job.
                 </p>
               </li>
               <li>

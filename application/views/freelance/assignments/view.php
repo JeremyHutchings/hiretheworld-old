@@ -116,7 +116,7 @@
 
       <div class="portalBlock span-24 prepend-top" id="feedback">
         <div class="portalHeader span-24">
-          <h3>Freelancer Feedback for Employer</h3>
+          <h3>Contractor Feedback for Employer</h3>
         </div>
         <div class="span-8 prepend-1 prepend-top append-bottom">
           <? foreach ($client_ratings as $cur): ?>
@@ -140,7 +140,7 @@
 
       <div class="portalBlock span-24 prepend-top" id="feedback">
         <div class="portalHeader span-24">
-          <h3>Employer Feedback for Freelancer</h3>
+          <h3>Employer Feedback for Contractor</h3>
         </div>
         <div class="span-8 prepend-1 prepend-top append-bottom">
           <? foreach ($provider_ratings as $cur): ?>
