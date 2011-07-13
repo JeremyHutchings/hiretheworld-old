@@ -312,7 +312,7 @@ function get_assets($path)
         $assets['scripts']=
           array(
             'jquery/ui.js',
-            'jquery/tooltip.js',
+            'jquery/slider.js',
             'jquery/progressbar.js',
             'viral-contests/contests/create.js',
             'jquery/validate.js'

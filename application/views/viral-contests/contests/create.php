@@ -33,16 +33,39 @@
           <div class="span-7 prepend-third last">
             <div class="option">
               <?= form_label('Type of Video', 'video_type', array('class'=>'medium span-7')); ?>
+							<div class="span-7 last">
+								<?= form_radio('video_type', 'no_preference', true, 'class="span-2"'); ?>
+								No Preference
+							</div>
+							<div class="span-7 last">
+								<?= form_radio('video_type', 'filmed', false, 'class="span-2"'); ?>
+								<img src="<?= HTW.'application/images/contest-winner-ribbon.png'; ?>" />
+								Filmed
+							</div>
+							<div class="span-7 last">
+								<?= form_radio('video_type', 'animated', false, 'class="span-2"'); ?>
+								<img src="<?= HTW.'application/images/contest-winner-ribbon.png'; ?>" />
+								Animated
+							</div>
+							<div class="span-7 last">
+								<?= form_radio('video_type', 'motion_typography', false, 'class="span-2"'); ?>
+								<img src="<?= HTW.'application/images/contest-winner-ribbon.png'; ?>" />
+								Motion Typography
+							</div>
             </div>
           </div>
           <div class="span-7 prepend-1 last">
             <div class="option">
-            <?= form_label('Length of Video', 'video_length', array('class'=>'medium span-7')); ?>
+							<?= form_label('Length of Video', 'video_length', array('class'=>'medium span-7')); ?>
+							<div class="slider prepend-1 span-5">
+								Drag the slider:
+								<div id="video-length-slider" class="span-5 prepend-top"></div>
+							</div>
             </div>
           </div>
           <div class="span-7 prepend-1 last">
             <div class="option">
-            <?= form_label('Your Budget', 'contest_budget', array('class'=>'medium span-7')); ?>
+							<?= form_label('Your Budget', 'contest_budget', array('class'=>'medium span-7')); ?>
             </div>
           </div>
         </div>

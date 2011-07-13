@@ -8,4 +8,8 @@ $(function(){
     ev.preventDefault();
   });
   
+	$('#video-length-slider').slider({
+		
+	});
+	
 });
