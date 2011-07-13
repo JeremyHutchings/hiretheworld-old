@@ -52,7 +52,7 @@ class SubCategory extends BaseModel
 				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
 			}
 
-			if ( !$freelanceReadyOnly ) $this->db->where( 'subcategories.fr_ready = 1' );
+			if ( $freelanceReadyOnly ) $this->db->where( 'subcategories.fr_ready = 1' );
 
 			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'name','ASC' )->get()->result();
 		}
