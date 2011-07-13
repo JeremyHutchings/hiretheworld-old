@@ -15,6 +15,12 @@ class Campaign extends BaseModel
   var $id;
   /** @var string */
   var $name;
+  /** @var string */
+  var $code;
+  /** @var string */
+  var $email;
+  /** @var datetime */
+  var $expiry;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
