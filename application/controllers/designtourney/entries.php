@@ -314,7 +314,7 @@ class Entries extends CI_Controller {
 		$this->entry->read( $id );
 		if( !$this->auth_user->owns($this->entry) )
 		{
-			$this->session->set_usermsg(9,'Please log in as this entry\'s freelancer before deleting it.');
+			$this->session->set_usermsg(9,'Please log in as this entry\'s provider before deleting it.');
 			redirect('users/login'); // checked message and aware of problems
 		}
 		else

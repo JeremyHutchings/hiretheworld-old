@@ -67,7 +67,7 @@
 									</p>
 								<? elseif ($this->auth_user->hasCompleted('contact') and ($this->auth_user->numberOfJobs()>0)): ?>
 									<p class="urgent-content-p">
-										Don't worry! Your job posting has been successfully saved.	We just need you to confirm your email before publishing your job post. This is done to ensure that you will get the appropriate notifications when freelancers apply for your job. Please check your email inbox for our confirmation email!
+										Don't worry! Your job posting has been successfully saved.	We just need you to confirm your email before publishing your job post. This is done to ensure that you will get the appropriate notifications when contractors apply for your job. Please check your email inbox for our confirmation email!
 									</p>
 								<? else: ?>
 									<p class="urgent-content-p">
@@ -457,7 +457,7 @@
 					</li>
 					<? if ($this->auth_user->isProvider()): ?>
 						<li>
-							<a href="http://hiretheworld.zendesk.com/entries/472357-what-does-it-cost-to-be-freelancer" target="_blank">What does it cost to be freelancer?</a>
+							<a href="http://hiretheworld.zendesk.com/entries/472357-what-does-it-cost-to-be-freelancer" target="_blank">What does it cost to be contractor?</a>
 						</li>
 						<li>
 							<a href="http://hiretheworld.zendesk.com/entries/472458-i-won-how-do-i-get-paid" target="_blank">I won! How do I get paid?</a>
