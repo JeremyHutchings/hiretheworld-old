@@ -58,7 +58,7 @@
                 <a href="<?= HTW.'designtourney/entries/rate/'.$project->id ?>">Wrap Up</a>
               <? endif ?>
             </li>
-            <? if( $project->published() and !$project->status('Complete') ): ?>
+            <? if( $project->published() and !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
               <li <?= ($page == 'addons')? 'class="current"' : '' ?>>
                 <a href="<?= HTW.'designtourney/projects/add-ons/'.$project->id ?>">Add-Ons</a>
               </li>

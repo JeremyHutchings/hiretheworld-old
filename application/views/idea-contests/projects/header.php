@@ -51,7 +51,7 @@
           <? endif ?>
           <li <?= ($page== "brief")? 'class="current"' : '' ?>><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Idea Brief</a></li>
           <? if( $this->auth_user->owns($project) ): ?>
-            <? if( $project->published() and !$project->status('Complete') ): ?>
+            <? if( $project->published() and !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
               <li <?= ($page == 'addons')? 'class="current"' : '' ?>>
                 <a href="<?= site_url('idea-contests/projects/add-ons/'.$project->id) ?>">Add-Ons</a>
               </li>
