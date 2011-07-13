@@ -18,9 +18,9 @@
           <div class="section span-24">
             <div class="section-header">
               <div class="span-3 design-contest-header">
-                <?= $is_viral ? 'Viral' : 'Video' ?> Contest
+                <?= $type ?> Contest
               </div>
-              <h1>Styles you like</h1>
+              <h1>Basic Contest Information</h1>
             </div>
             <div class="span-23 prepend-1 prepend-top">
               <div class="span-1">

@@ -209,7 +209,7 @@
 }
 
 .design-contest-header {
-  background: url(/application/images/icon-brief-design.png) no-repeat left center;
+  background: url('/application/images/icon-brief-video.png') no-repeat left center;
   color: #FFDC00;
   height: 100%;
   border-right: 1px solid white;

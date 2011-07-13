@@ -51,6 +51,7 @@ class Contests extends CI_Controller {
         $this->session->set_usermsg(4, 'Invalid Contest Type');
         redirect('viral-contests/contests/new');
       }
+      $data['type'] = $type;
       $data['is_viral'] = ( $type == 'viral' );
       $data['view'] = 'contests/create';
       $data['assets'] = get_assets('contests/create');
