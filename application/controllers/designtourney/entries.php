@@ -324,11 +324,6 @@ class Entries extends CI_Controller {
 			$this->load->model('project','project',true);
 			$this->project->read( $this->entry->project_id );
 
-			$container = $this->config->item('container_bucket');
-			$bucket = $this->project->thumbsBucket();
-
-			$this->entry->watermark('withdrawn');
-
 			$this->session->set_usermsg(2,'You have successfully withdrawn your entry.');
 			redirect($this->history->pop());
 		}
