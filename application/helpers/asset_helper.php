@@ -553,7 +553,7 @@ function get_assets($path)
     break;
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/interview.css','freelance/candidates.css');
-      $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/candidates.js');
+      $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js','freelance/jobs/candidates.js');
       $assets['category'] = 'my jobs';
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
     break;
