@@ -60,8 +60,7 @@
             This job's needs and requirements are: ...<br/><br/>
             Other scope or requirements that freelancers will need to know include: ...<br/><br/>
             The specific expertise that I require for this project to be a success is/are: ...<br/><br/>
-            My expected timeframe for delivery is: ...<br/><br/>
-            My preferred communication tools include: ...
+            My expected timeframe for delivery is: ...
             </p>
 			    </div>
         </div>
