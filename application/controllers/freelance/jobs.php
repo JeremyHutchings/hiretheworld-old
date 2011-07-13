@@ -123,14 +123,6 @@ class Jobs extends CI_Controller {
 			$data['workloads'] = $this->workloads();
 			$data['skills'] = $this->skills();
 			$data['job'] = $this->job;
-			if(empty($this->job->description))
-			{
-				$this->job->description = 'This job\'s needs and requirements are:'.chr(13).chr(13);
-				$this->job->description .= 'Other scope or requirements that freelancers will need to know include:'.chr(13).chr(13);
-				$this->job->description .= 'The specific expertise that I require for this project to be a success is/are:'.chr(13).chr(13);
-				$this->job->description .= 'My expected timeframe for delivery is:'.chr(13).chr(13);
-				$this->job->description .= 'My preferred communication tools include:'.chr(13);
-			}
 			$data['error'] = $error;
 			$data['view'] = 'jobs/form';
 

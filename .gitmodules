@@ -1,0 +1,3 @@
+[submodule "mkt"]
+	path = mkt
+	url = ssh://git@hiretheworld.repositoryhosting.com/hiretheworld/htw-mkt.git

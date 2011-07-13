@@ -29,7 +29,7 @@ class SubCategory extends BaseModel
     parent::__construct();
     $this->_table = 'subcategories';
   }
-	
+
 	/**
 	 * Returns a list of all subcategories filtered by given parameters
 	 *
@@ -52,8 +52,8 @@ class SubCategory extends BaseModel
 				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
 			}
 
-			if ( !$freelanceReadyOnly ) $this->db->where( 'subcategories.fr_ready = 1' );
-			
+			if ( $freelanceReadyOnly ) $this->db->where( 'subcategories.fr_ready = 1' );
+
 			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'name','ASC' )->get()->result();
 		}
 		return $this->_custom_vars[$index];
@@ -77,8 +77,8 @@ class SubCategory extends BaseModel
   public function numberOfJobs()
   {
     $CI = &get_instance();
-    $CI->load->model('job', 'job', true);      
-    return $CI->job->count( null, 'open', null, $this->id );
+    $CI->load->model('job', 'job', true);
+    return $CI->job->count( null, job::$_STATUS['open'], null, $this->id );
   }
 
   /**
@@ -89,7 +89,7 @@ class SubCategory extends BaseModel
   public function jobs()
   {
     $CI = &get_instance();
-    $CI->load->model('job', 'job', true);      
+    $CI->load->model('job', 'job', true);
     return $CI->job->get( null, 'open', null, $this->id );
   }
 

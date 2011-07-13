@@ -84,9 +84,6 @@ class Entries extends CI_Controller {
         $this->entry->description = trim($this->entry->description);
         $this->entry->position = $this->project->numberOfEntries('unrated');
 
-        if( $this->entry->description == '<br />' )
-          unset($this->entry->description);
-
         $this->entry->date = date('Y-m-d H:i:s');
         $this->entry->rating = 0;
         $this->entry->save();
