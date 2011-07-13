@@ -55,7 +55,15 @@
               <li>Ask for portfolios and other work samples.</li>
               <li>Do not post your contact information.</li>
             </ul>
-          </div>
+            <p>
+            <strong>Job description template (example)</strong><br/><br/>
+            This job's needs and requirements are: ...<br/><br/>
+            Other scope or requirements that freelancers will need to know include: ...<br/><br/>
+            The specific expertise that I require for this project to be a success is/are: ...<br/><br/>
+            My expected timeframe for delivery is: ...<br/><br/>
+            My preferred communication tools include: ...
+            </p>
+			    </div>
         </div>
 
         <div class="span-22 prepend-1 append-1 last append-bottom">

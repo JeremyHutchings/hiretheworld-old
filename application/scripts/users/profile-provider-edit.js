@@ -2,7 +2,7 @@ $(function(){
   var ct;
   var counter = function(){
     ct = 2-$("input:checked").length;
-    $("#counter").html("You have "+ct+" categories remaining to select");
+    $("#counter").html("You have "+ct+" item(s) remaining to select");
   }
   $(':checkbox').live('click',function(ev){
     if (ct==0&&$(this).is(":checked")) return false;
