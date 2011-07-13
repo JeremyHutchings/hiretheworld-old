@@ -48,7 +48,7 @@ $(function(){
 		}
 	});
 	
-  $('span', '.section').live('click', function(ev){
+  $('span, img', '.section').live('click', function(ev){
     ev.preventDefault();
     $('input[type="radio"]', $(this).closest('div')).click();
   });

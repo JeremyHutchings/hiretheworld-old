@@ -1,15 +1,6 @@
 <?
-/**
- * the vt_contest model
- *
- * This class manages the table for vt_contests.
- *
- * @package application
- * @subpackage models
- */
 class VT_Contest extends BaseModel
 {
-  // db attributes;
   var $id;
   var $user_id;
   var $name;
@@ -22,13 +13,103 @@ class VT_Contest extends BaseModel
   var $tracking_period;
   var $prize_period;
 
-  // Any NON-DB Attribute MUST start with _
   var $_table;
-  static $_PRIZES = array(
-                      array('id'=>1,'name'=>'Final Prizes'),
-                      array('id'=>2,'name'=>'Early Entry')
-                      );
   static $_LOGOS_BUCKET = 'vt-contests-logos';
+  static $_PRIZES =
+    array(
+      array(
+        'id'=>1,
+        'name'=>'Final Prizes'
+      ),
+      array(
+        'id'=>2,
+        'name'=>'Early Entry'
+      )
+    );
+  static $_CAMPAIGN_SUBJECTS =
+    array(
+      'product'=>'Product',
+      'service'=>'Service',
+      'public'=>'Public cause or issue',
+      'other'=>'Other'
+    );
+  static $_VIDEO_TYPES =
+    array(
+      array(
+        'name'=>'no_preference',
+        'label'=>'No Preference',
+        'img'=>null
+      ),
+      array(
+        'name'=>'filmed',
+        'label'=>'Filmed',
+        'img'=>'application/images/video-type-fil.png'
+      ),
+      array(
+        'name'=>'animated',
+        'label'=>'Animated',
+        'img'=>'application/images/video-type-ani.png'
+      ),
+      array(
+        'name'=>'motion_typography',
+        'label'=>'Motion Typography',
+        'img'=>'application/images/video-type-typ.png'
+      )
+    );
+  static $_COMPANY_INFO_TEXTAREAS =
+    array(
+      array(
+        'name'=>'public_proj_descrip',
+        'label'=>'Public Description of the Project',
+        'explaination'=>null,
+        'max'=>200
+      ),
+      array(
+        'name'=>'brand_info',
+        'label'=>'Brand Information',
+        'explaination'=>null,
+        'max'=>300
+      )
+    );
+  static $_VIDEO_MSG_TEXTAREAS =
+    array(
+      array(
+        'name'=>'video_theme',
+        'label'=>'Would you like to suggest a theme for your video?',
+        'explaination'=>null,
+        'max'=>200
+      ),
+      array(
+        'name'=>'key_msg',
+        'label'=>'Primary Key Message of Your Campaign',
+        'explaination'=>'If you had only one sentence to communicate your key message to your target audience, what would it be?',
+        'max'=>200
+      ),
+      array(
+        'name'=>'key_msg2',
+        'label'=>'Secondary Key Message of Your Campaign',
+        'explaination'=>null,
+        'max'=>200
+      ),
+      array(
+        'name'=>'target_market',
+        'label'=>'Target Market',
+        'explaination'=>'Describe the audience that you are trying to target with your campaign.',
+        'max'=>500
+      ),
+      array(
+        'name'=>'desired_action',
+        'label'=>'Desired Action',
+        'explaination'=>'Describe the desired action you would like the audience to take after watching your video.',
+        'max'=>200
+      ),
+      array(
+        'name'=>'desired_reaction',
+        'label'=>'Desired Reaction',
+        'explaination'=>'Describe how you would like your audience to feel after watching your video?',
+        'max'=>200
+      )
+    );
 
   function __construct()
   {
@@ -594,9 +675,9 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     return $valid;
-	}
+  }
 }

@@ -45,31 +45,13 @@
           <div class="span-7 prepend-third last">
             <div class="option">
               <?= form_label('Type of Video', 'video_type', array('class'=>'medium span-7')); ?>
-              <div class="span-7 last">
-                <?= form_radio('video_type', 'no_preference', true); ?>
-                <span>No Preference</span>
-              </div>
-              <div class="span-7 last">
-                <?= form_radio('video_type', 'filmed', false); ?>
-                <span>
-                  <img src="<?= HTW.'application/images/video-type-fil.png'; ?>" />
-                  Filmed
-                </span>
-              </div>
-              <div class="span-7 last">
-                <?= form_radio('video_type', 'animated', false); ?>
-                <span>
-                  <img src="<?= HTW.'application/images/video-type-ani.png'; ?>" />
-                  Animated
-                </span>
-              </div>
-              <div class="span-7 last">
-                <?= form_radio('video_type', 'motion_typography', false); ?>
-                <span>
-                  <img src="<?= HTW.'application/images/video-type-typ.png'; ?>" />
-                  Motion Typography
-                </span>
-              </div>
+              <? foreach( $contestObj::$_VIDEO_TYPES as $video): ?>
+                <div class="span-7 last">
+                  <?= form_radio('video_type', $video['name']); ?>
+                  <?= $video['img'] != null ? '<img src="'.HTW.$video['img'].'" />' : ''; ?>
+                  <span><?= $video['label']; ?></span>
+                </div>
+              <? endforeach; ?>
             </div>
           </div>
           <div class="span-7 prepend-1 last">
@@ -140,20 +122,28 @@
           <?= form_label('Subject of your Video Campaign', 'campaign_subject', array('class'=>'span-8')); ?>
         </div>
         <div class="span-15 prepend-1 last append-bottom">
-          <?= form_dropdown(); ?>
+          <?= form_dropdown('campaign_subject', $contestObj::$_CAMPAIGN_SUBJECTS, '', 'class="span-6"'); ?>
         </div>
-        <div class="span-7 prepend-1 align-right append-bottom">
-          <?= form_label('Public Description of the Project<br /><span class="chars_left">(200 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last append-bottom">
-          <?= form_textarea(); ?>
-        </div>
-        <div class="span-7 prepend-1 align-right">
-          <?= form_label('Public Description of the Project<br /><span class="chars_left">(300 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last">
-          <?= form_textarea(); ?>
-        </div>
+        <? foreach($contestObj::$_COMPANY_INFO_TEXTAREAS as $textarea): ?>
+          <? $explaination = $textarea['explaination'] != null ? '<span class="input_description">'.$textarea['explaination'].'</span><br />' : ''; ?>
+          <div class="span-7 prepend-1 align-right append-bottom">
+            <?=
+              form_label(
+                $textarea['label'].
+                '<br />'.
+                $explaination.
+                '<span class="chars_left">'.
+                  '('.$textarea['max'].' characters left)'.
+                '</span>',
+                'campaign_subject',
+                array('class'=>'span-8')
+              );
+            ?>
+          </div>
+          <div class="span-15 prepend-1 last append-bottom">
+            <?= form_textarea(array('name'=>$textarea['name'], 'class'=>'span-12')); ?>
+          </div>
+        <? endforeach; ?>
       </div>
     </div>
     <div class="right prepend-top">
@@ -170,44 +160,43 @@
         </div>
       </div>
       <div class="section-body span-24 append-bottom">
-        <div class="prepend-1 span-7 align-right append-bottom">
-          <?= form_label('Would you like to suggest a theme for your video?<br /><span class="chars_left">(300 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
+        <? foreach($contestObj::$_VIDEO_MSG_TEXTAREAS as $textarea): ?>
+          <? $explaination = $textarea['explaination'] != null ? '<span class="input_description">'.$textarea['explaination'].'</span><br />' : ''; ?>
+          <div class="span-7 prepend-1 align-right append-bottom">
+            <?=
+              form_label(
+                $textarea['label'].
+                '<br />'.
+                $explaination.
+                '<span class="chars_left">'.
+                  '('.$textarea['max'].' characters left)'.
+                '</span>',
+                'campaign_subject',
+                array('class'=>'span-8')
+              );
+            ?>
+          </div>
+          <div class="span-15 prepend-1 last append-bottom">
+            <?= form_textarea(array('name'=>$textarea['name'], 'class'=>'span-12')); ?>
+          </div>
+        <? endforeach; ?>
+        <div class="span-7 prepend-1 align-right append-bottom">
+          <?= form_label('Sexual Content<br /><span class="input_description">Nudity is not allowed in any HiretheWorld '.$type.' contests.</span><br />', 'sexual_content', array('class'=>'span-8')); ?>
         </div>
         <div class="span-15 prepend-1 last append-bottom">
-          <?= form_textarea(); ?>
+          <?= form_dropdown('campaign_subject', $contestObj::$_CAMPAIGN_SUBJECTS, '', 'class="span-6"'); ?>
         </div>
         <div class="span-7 prepend-1 align-right append-bottom">
-          <?= form_label('Primary Key Message of Your Campaign<br /><span class="input_description">If you had only one sentence to communicate your key message to your target audience, what would it be?</span><br /><span class="chars_left">(300 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
+          <?= form_label('Language', 'language', array('class'=>'span-8')); ?>
         </div>
         <div class="span-15 prepend-1 last append-bottom">
-          <?= form_textarea(); ?>
+          <?= form_dropdown('campaign_subject', $contestObj::$_CAMPAIGN_SUBJECTS, '', 'class="span-6"'); ?>
         </div>
         <div class="span-7 prepend-1 align-right append-bottom">
-          <?= form_label('Secondary Key Message of Your Campaign<br /><span class="chars_left">(200 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
+          <?= form_label('Tone and Manner<br /><span class="input_description">Select the ones that best describe the tone and manner of your contest.</span><br />', 'tone_and_manner', array('class'=>'span-8')); ?>
         </div>
         <div class="span-15 prepend-1 last append-bottom">
-          <?= form_textarea(); ?>
-        </div>
-        <div class="span-7 prepend-1 align-right append-bottom">
-          <?= form_label('Target Market<br /><span class="input_description">Describe the audience that you are trying to target with your campaign.</span><br /><span class="chars_left">(500 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last append-bottom">
-          <?= form_textarea(); ?>
-Geographic: Global, North America, Europe, Australia, Asia, South America, Africa, Middle East
-Specific Country (subcategory?? Some easy way of selecting)
-Age:
-Sex:
-Income:
-Psychographics:
-(Interests, activities, opinion)
-Other Insights about your target market:
-
-        </div>
-        <div class="span-7 prepend-1 align-right append-bottom">
-          <?= form_label('Desired Action<br /><span class="input_description">Describe the desired action you would like the audience to take after watching your video.</span><br /><span class="chars_left">(500 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last append-bottom">
-          <?= form_textarea(); ?>
+          <?= form_dropdown('campaign_subject', $contestObj::$_CAMPAIGN_SUBJECTS, '', 'class="span-6"'); ?>
         </div>
       </div>
     </div>

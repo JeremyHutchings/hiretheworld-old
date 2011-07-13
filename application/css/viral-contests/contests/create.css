@@ -99,3 +99,7 @@
 {
   font-weight: normal;
 }
+#content textarea
+{
+  height: 200px;
+}
