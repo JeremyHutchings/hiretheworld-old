@@ -87,3 +87,15 @@
 {
 	margin-bottom: 5px;
 }
+.prizes > div
+{
+  vertical-align: middle;
+}
+.more_awards
+{
+  line-height: 50px;
+}
+.chars_left, .input_description
+{
+  font-weight: normal;
+}

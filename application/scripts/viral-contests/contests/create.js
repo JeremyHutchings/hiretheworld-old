@@ -11,14 +11,30 @@ function custom_convert(val){
 	return custom_format(minute)+":"+custom_format(sec);
 }
 
+function addit_prize(count)
+{
+  var html = '<div class="span-3 append-bottom">Prize '+(count+1)+' (optional)</div>';
+  html += '<div class="span-3 append-bottom last"><input type="text" name="addit_prize_'+count+'" class="span-3 last"></div>';
+  return html;
+}
+
 $(function(){
+
+  var count=2;
 
   $('.save').click(function(ev){
     ev.preventDefault();
+		$('#vt').submit();
   });
 
   $('.confirm').click(function(ev){
     ev.preventDefault();
+  });
+  
+  $('.more_awards').live('click', function(ev){
+    ev.preventDefault();
+    $('.prizes').append(addit_prize(count));
+    count++;
   });
   
 	$('#video-length-slider').slider({
@@ -27,8 +43,14 @@ $(function(){
 		max: 600,
 		step: 30,
 		slide: function(event, ui){
+      $('input[name="video_length"]').val(ui.value);
 			$('.digital').html(custom_convert(ui.value));
 		}
 	});
 	
+  $('span', '.section').live('click', function(ev){
+    ev.preventDefault();
+    $('input[type="radio"]', $(this).closest('div')).click();
+  });
+  
 });

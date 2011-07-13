@@ -66,7 +66,8 @@ class Contests extends CI_Controller {
   
   function process()
   {
-  
+		echo '<pre>';
+		var_dump($_POST);
   }
   
 	function brief($id)
