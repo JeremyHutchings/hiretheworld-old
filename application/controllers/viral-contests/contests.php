@@ -68,10 +68,15 @@ class Contests extends CI_Controller {
   
   function process()
   {
+    $config['upload_path'] = './application/tmp/';
+    $config['max_size'] = '10240';
+    $config['encrypt_name'] = true;
+    $config['allowed_types'] = '*';
+    $this->load->library('upload', $config);
 		echo '<pre>';
     $obj = $this->contest;
     $obj->populate($_POST);
-    $prizes = $tone_and_manner = $must_haves = array();
+    $prizes = $tone_and_manner = $must_haves = $files = array();
     foreach($_POST as $key=>$val)
     {
       if( substr($key, 0, strlen('contest_prize')) == 'contest_prize' )
@@ -79,7 +84,23 @@ class Contests extends CI_Controller {
       if( substr($key, 0, strlen('tone_and_manner')) == 'tone_and_manner' )
         $tone_and_manner[] = $val;
       if( substr($key, 0, strlen('must_have')) == 'must_have' )
-        $must_haves[] = $val;
+      {
+        $must_haves[] = $val == 'other' ? $this->input->post('other_must_have') : $val;
+      }
+    }
+    foreach($_FILES as $key=>$val)
+    {
+      if( substr($key, 0, strlen('file')) == 'file' )
+      {
+        if( !$this->upload->do_upload($key) )
+          $errors = $this->upload->display_errors();
+        else
+          $files[] = $this->upload->data();
+      }
+    }
+    foreach($files as $file)
+    {
+      $obj->_files[] = $file['file_name'];
     }
     $file_formats = explode(',', $this->input->post('file_formats'));
     $obj->user_id = $this->auth_user->id;
@@ -89,7 +110,7 @@ class Contests extends CI_Controller {
     $obj->_tone_and_manner = $tone_and_manner;
     $obj->_must_haves = $must_haves;
     print_r($obj);
-		print_r($_POST);
+    $obj->save();
   }
   
 	function brief($id)

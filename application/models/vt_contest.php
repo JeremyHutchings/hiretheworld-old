@@ -165,7 +165,7 @@ Other Insights:';
     parent::__construct();
     $this->_table = 'vt_contests';
   }
-
+  
   public function periodStart($period, $format='M j')
   {
     $index = '_period_start_'.$period.'_'.$format.'_'.$this->id;

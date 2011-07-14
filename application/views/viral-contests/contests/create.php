@@ -289,7 +289,7 @@
                 <?= form_checkbox('must_have_'.$mh_name, $mh_name, false, 'class="span-1"'); ?>
                 <span class="span-14 last">
                   <?= $mh_label; ?>
-                  <?= $mh_name == 'other' ? '<br />'.form_input(array('name'=>'must_have_other_specified', 'class'=>'span-3 last')) : ''; ?>
+                  <?= $mh_name == 'other' ? '<br />'.form_input(array('name'=>'other_must_have', 'class'=>'span-3 last')) : ''; ?>
                 </span>
               </div>
             <? endforeach; ?>
