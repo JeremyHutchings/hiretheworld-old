@@ -17,7 +17,7 @@
         </div>
         <div class="span-22 prepend-1 prepend-top last">
           <div class="span-7 header-lg align-right">
-            Freelancer:
+            Contractor:
           </div>
           <div class="span-4 last header-lg blue">
             <?= $assignment->provider()->_html->displayName() ?>
@@ -94,12 +94,12 @@
         <h3>Feedback</h3>
       </div>
       <div class="portalContent note" style="clear: both">
-        We hope you had a pleasant experience using HireTheWorld. To complete and close this job, please fill out the following short feedback on your freelancer and our services. Thank you.
+        We hope you had a pleasant experience using HireTheWorld. To complete and close this job, please fill out the following short feedback on your contractor and our services. Thank you.
       </div>
       <div class="portalContent span-24">
         <div class="span-22 prepend-1 prepend-top last">
           <div class="span-7 header-lg align-right">
-            <?= form_label('Freelancer Feedback:') ?>
+            <?= form_label('Contractor Feedback:') ?>
           </div>
           <div class="span-13 last">
             <? foreach( $provider_ratings as $rating ): ?>
@@ -119,7 +119,7 @@
 
         <div class="span-22 prepend-1 prepend-top last">
           <div class="span-7 header-lg align-right">
-            <?= form_label('Freelancer Comments:') ?>
+            <?= form_label('Contractor Comments:') ?>
           </div>
           <div class="span-10 last">
             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>

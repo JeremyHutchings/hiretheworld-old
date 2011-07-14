@@ -77,13 +77,13 @@
             <div class="span-24">
                 <table class="span-24">
               <tr>
-                <th class="first span-12" COLSPAN="2">Freelancers</th>
-                <th COLSPAN="2" class="span-12 last">Active Freelancers (logged in within 30 days before <?= format($end_date,'M j, Y') ?>)</th>
+                <th class="first span-12" COLSPAN="2">Contractors</th>
+                <th COLSPAN="2" class="span-12 last">Active Contractor (logged in within 30 days before <?= format($end_date,'M j, Y') ?>)</th>
               </tr>
               <tr>
-                <td class="first"><strong>Total New Freelancers</strong></td>
+                <td class="first"><strong>Total New Contractors</strong></td>
                 <td><?=$total_new_users ?></td>
-                <td><strong>Total Active New Freelancers</strong></td>
+                <td><strong>Total Active New Contractors</strong></td>
                 <td><?=$total_active_new_users ?></td>
               </tr>
               <tr>
@@ -91,9 +91,9 @@
                 <td COLSPAN="2"><div id="chart_div2"></div> *Note: The graph displays the number of active users at the time, not those who are still active today.</td>
               </tr>
               <tr>
-                <td class="first"><strong>Total Freelancers</strong></td>
+                <td class="first"><strong>Total Contractors</strong></td>
                 <td><?=$total_users ?></td>
-                <td><strong>Total Active Freelancers</strong></td>
+                <td><strong>Total Active Contractors</strong></td>
                 <td><?=$total_active_users ?></td>
               </tr>
               <tr>
@@ -205,16 +205,16 @@
           <? 
           switch ($d){
            case "1":
-            echo "data".$d.".addColumn('number', 'Total New Freelancers');";
+            echo "data".$d.".addColumn('number', 'Total New Contractors');";
             break;
            case "2":
-            echo "data".$d.".addColumn('number', 'Total Active New Freelancers');";
+            echo "data".$d.".addColumn('number', 'Total Active New Contractors');";
             break;
            case "3":
-            echo "data".$d.".addColumn('number', 'Total Freelancers');";
+            echo "data".$d.".addColumn('number', 'Total Contractors');";
             break; 
            case "4":
-            echo "data".$d.".addColumn('number', 'Total Active Freelancers');";
+            echo "data".$d.".addColumn('number', 'Total Active Contractors');";
             break;
           }?>
           <?="data".$d?>.addRows(<?=$rows?>);

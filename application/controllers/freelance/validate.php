@@ -23,7 +23,7 @@ class Validate extends CI_Controller {
     $this->history->exclude();
     if( !$this->auth_user->isProvider() )
     {
-      $this->session->set_usermsg(4,'Please log in or create an account as a freelancer first.');
+      $this->session->set_usermsg(4,'Please log in or create an account as a contractor first.');
       $data['data'] = site_url('users/login');
     }
     elseif( $this->auth_user->hasCompleted('registration') )

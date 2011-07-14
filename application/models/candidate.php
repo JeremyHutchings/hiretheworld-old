@@ -237,7 +237,7 @@ class Candidate extends FR_User
   }
 
   /**
-   *
+   * updates the status of the candidate to 'invited'
    */
   public function invite()
   {
@@ -251,6 +251,7 @@ class Candidate extends FR_User
     {
       $this->db->update('fr_candidates',array('status'=>self::$_APP_STATUS['invited'],'activity_date'=>date('Y-m-d H:i:s')),array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
     }
+    error_log('asd');
   }
 
   /**

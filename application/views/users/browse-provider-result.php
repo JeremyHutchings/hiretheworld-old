@@ -108,7 +108,7 @@
               </div>
             </div>
             <div class="prepend-3 span-10 prepend-top append-bottom">
-              <a href="#" class="action send-invitation">Invite Freelancer</a>
+              <a href="#" class="action send-invitation">Invite Contractor</a>
               <a href="#" class="action cancel-invitation">Cancel Invitation</a>
             </div>
           </div>
