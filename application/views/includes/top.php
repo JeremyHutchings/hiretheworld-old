@@ -18,18 +18,18 @@
       <? if( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
         <div id="viewCurrent">Your Current View:</div>
         <div id="viewType">Employer</div>
-        <div id="viewSwitch"><a href="<?= HTW.'users/setType/Provider/' ?>">Switch to Freelancer view</a></div>
+        <div id="viewSwitch"><a href="<?= HTW.'users/setType/Provider/' ?>">Switch to Contractor view</a></div>
       <? elseif( $this->auth_user->isProvider() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Client']) ): ?>
         <div id="viewCurrent">Your Current View:</div>
-        <div id="viewType">Freelancer</div>
+        <div id="viewType">Contractor</div>
         <div id="viewSwitch"><a href="<?= HTW.'users/setType/Client/' ?>">Switch to Employer view</a></div>
       <? elseif( $this->auth_user->isClient() ): ?>
         <div id="viewCurrent">Your Current View:</div>
         <div id="viewType">Employer</div>
-        <div id="viewSwitch"><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">Activate your Freelancer account</a></div>
+        <div id="viewSwitch"><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">Activate your Contractor account</a></div>
       <? elseif( $this->auth_user->isProvider() ): ?>
         <div id="viewCurrent">Your Current View:</div>
-        <div id="viewType">Freelancer</div>
+        <div id="viewType">Contractor</div>
         <div id="viewSwitch"><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">Activate your Employer account</a></div>
       <? endif ?>
     <? endif ?>
@@ -136,7 +136,7 @@
         <? endif ?>
         <ul>
           <li><a href="<?= HTW.'freelance/jobs/browse-by-category/' ?>">Find Jobs</a></li>
-          <li><a href="<?= HTW.'contractors/browse-by-category/' ?>">Find Freelancers</a></li>
+          <li><a href="<?= HTW.'contractors/browse-by-category/' ?>">Find Contractors</a></li>
           <li>
             <? if( $this->auth_user->isProvider() ): ?>
               <a href="<?= HTW.'designtourney/projects/open/' ?>">Browse Contests</a>
@@ -199,7 +199,7 @@
             <li><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">Profile</a></li>
             <? if( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
               <li><a href="<?= HTW.'users/setType/Provider/' ?>">
-                <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Switch to Freelancer
+                <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Switch to Contractor
               </a></li>
             <? elseif( $this->auth_user->isProvider() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Client']) ): ?>
               <li><a href="<?= HTW.'users/setType/Client/' ?>">
@@ -207,7 +207,7 @@
               </a></li>
             <? elseif ($this->auth_user->isClient() ): ?>
               <li><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">
-                <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Activate Freelancer Account
+                <img src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" /> Activate Contractor Account
               </a></li>
             <? elseif ($this->auth_user->isProvider() ): ?>
               <li><a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>">

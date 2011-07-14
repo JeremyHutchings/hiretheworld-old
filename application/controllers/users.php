@@ -651,7 +651,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before selecting your job categories.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before selecting your job categories.');
       redirect('users/login');
     }
   }
@@ -762,7 +762,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before editing your skills.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before editing your skills.');
       redirect('users/login');
     }
   }
@@ -787,7 +787,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before saving your skills.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before saving your skills.');
       redirect('users/login');
     }
   }
@@ -810,7 +810,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before deleting your skill.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before deleting your skill.');
       redirect('users/login');
     }
   }
@@ -835,7 +835,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before editing your employment history.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before editing your employment history.');
       redirect('users/login');
     }
   }
@@ -874,7 +874,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before saving your employment history.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before saving your employment history.');
       redirect('users/login');
     }
   }
@@ -893,7 +893,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before deleting your employment history record.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before deleting your employment history record.');
       redirect('users/login');
     }
   }
@@ -929,7 +929,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before editing your education.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before editing your education.');
       redirect('users/login');
     }
   }
@@ -967,7 +967,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before saving your education.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before saving your education.');
       redirect('users/login');
     }
   }
@@ -986,7 +986,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before deleting your education record.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before deleting your education record.');
       redirect('users/login');
     }
   }
@@ -1015,7 +1015,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before editing your portfolio.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before editing your portfolio.');
       redirect('users/login');
     }
   }
@@ -1054,7 +1054,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before saving your portfolio.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before saving your portfolio.');
       redirect('users/login');
     }
   }
@@ -1072,7 +1072,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Please log in as a freelancer before deleting your portfolio item.');
+      $this->session->set_usermsg(4,'Please log in as a contractor before deleting your portfolio item.');
       redirect('users/login');
     }
   }
@@ -1155,7 +1155,7 @@ class Users extends CI_Controller {
 
       $data['ratings'] = $this->user->getRatings();
 
-      // Providers (Freelancers)
+      // Providers (Freelancers, Contractors)
       if ($this->user->isProvider())
       {
         $this->load->model('portfolio','portfolio',true);
@@ -1244,7 +1244,7 @@ class Users extends CI_Controller {
     $data['view'] = 'users/browse-view';
     $data['view_tab'] = 'users/browse-provider-category';
     $data['page'] = 'provider-category';
-    $data['page_title'] = 'Browse Freelancers';
+    $data['page_title'] = 'Browse Contractors';
     $data['page_subtitle'] = ' ';
     $data['page_description'] = '';
 
@@ -1278,12 +1278,14 @@ class Users extends CI_Controller {
       }
     }
 
+    $conditions = array();
+    $subcategories = '';
+
     if( !is_array($id) )
       $id = array($id);
     switch( $type )
     {
       case 'categories':
-        $conditions = array(); // start creating the conditions array
         if( count($id) > 0 )
         {
           $id = $id[0];
@@ -1297,7 +1299,9 @@ class Users extends CI_Controller {
         $this->subcategory->read(is_array($id)?$id[0]:$id);
         $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
         $data['filter_parameters']['subcategories'] = $id;
-        $conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
+        $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
+        //$conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
+        $subcategories = $id;
         $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
         break;
     }
@@ -1325,7 +1329,7 @@ class Users extends CI_Controller {
     if( count( $conditions ) > 0 )
       $conditions = implode(' AND ',$conditions);
 
-    $data['contractors'] = $this->fr_user->contractors( $conditions, $page_number );
+    $data['contractors'] = $this->fr_user->contractors( $conditions, $subcategories, $page_number );
     $data['contractorObject'] = $this->fr_user;
 
     $pagination['uri_segment'] = 5;
@@ -1336,7 +1340,7 @@ class Users extends CI_Controller {
     $data['pagination'] = $this->pagination;
 
     if( count($data['contractors']) == 0 )
-      $data['error'] = 'No freelancers matched your search criteria.';
+      $data['error'] = 'No contractors matched your search criteria.';
 
     if( $this->auth_user->numberOfJobs('open') > 0 )
     {
@@ -1349,7 +1353,7 @@ class Users extends CI_Controller {
     $data['page_number'] = $page_number;
 
     $data['assets'] = get_assets('users/browse');
-    $data['page_title'] = 'Browse Freelancers';
+    $data['page_title'] = 'Browse Contractors';
     $data['page_subtitle'] = ' ';
     $data['page_description'] = '';
     $data['view'] = 'users/browse-view';
@@ -1387,7 +1391,7 @@ class Users extends CI_Controller {
     $this->load->library('pagination',$pagination);
     $data['pagination'] = $this->pagination;
     if( $this->fr_user->numberOfContractors($keyword,'search') == 0 )
-      $data['error'] = 'No freelancers matched your search keyword';
+      $data['error'] = 'No contractors matched your search keyword';
 
     $this->load->view('includes/main',$data);
   }

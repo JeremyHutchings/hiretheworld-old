@@ -102,7 +102,7 @@ class Assignments extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9,'Please log in as this job\'s employer or freelancer before viewing this page.');
+      $this->session->set_usermsg(9,'Please log in as this job\'s employer or contractor before viewing this page.');
       redirect('users/login');
     }
   }
@@ -211,7 +211,7 @@ class Assignments extends CI_Controller {
     else
     {
       $data['data'] = false;
-      $this->session->set_usermsg(4,'Sorry, you cannot leave feedback because you are not the freelancer hired for this assignment.');
+      $this->session->set_usermsg(4,'Sorry, you cannot leave feedback because you are not the contractor hired for this assignment.');
     }
 
     redirect('freelance/assignments/view/'.$this->assignment->id);
@@ -270,7 +270,7 @@ class Assignments extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4,'Sorry, you cannot leave feedback because you are not the freelancer hired for this assignment.');
+        $this->session->set_usermsg(4,'Sorry, you cannot leave feedback because you are not the contractor hired for this assignment.');
         redirect('home');
       }
     }
