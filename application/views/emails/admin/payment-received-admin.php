@@ -2,7 +2,7 @@
   <div class="span-22 prepend-1 append-1 prepend-top append-bottom last">
     <h3>Payment Received</h3>
     <p>
-      Woot boys. Payment of <?= money($payment->amount) ?> came in:	
+      Payment of <?= money($payment->amount) ?> came in:	
     </p>
     <p>
       Method: <?= $payment->source()->cardType() ?>
