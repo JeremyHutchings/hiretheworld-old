@@ -236,12 +236,18 @@ class Users extends CI_Controller {
           $data['user'] = $this->user;
           if( $this->campaign->hasEmail() )
           {
-        exit;
-            $data['subject'] = $campaign->email_subject;
-            $data['view'] = $campaign->email_body;
+            $data['subject'] = $this->campaign->email_subject;
+            $data['view'] = campaign::$_EMAIL_FOLDER.$this->campaign->email_file;
             if( isset( $this->campaign->email_attachment ) )
-              $data['attachment'] = get_link( config_item('container_bucket'),'static',$this->campaign->email_attachment );
-            sendEmail($data);
+            {
+              $this->load->library('s3');
+              $attachment = $this->s3->getObject($this->campaign->email_attachment,'static');
+              $attachment_name = time().'-'.$this->campaign->email_attachment; 
+              file_put_contents('./application/tmp/'.$attachment_name,$attachment);
+              $data['attachment'] = './application/tmp/'.$attachment_name;
+              sendEmail($data);
+              unlink('./application/tmp/'.$attachment_name);
+            }
           }
         }
         $this->session->unset_userdata('campaign_id');

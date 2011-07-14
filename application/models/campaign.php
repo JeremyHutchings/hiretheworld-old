@@ -29,7 +29,8 @@ class Campaign extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-
+  
+  static $_EMAIL_FOLDER = 'emails/campaigns/';
   /**
    * calls parent constructor to construct a table named campaigns
    */
