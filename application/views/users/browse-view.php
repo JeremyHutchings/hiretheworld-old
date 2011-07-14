@@ -7,7 +7,7 @@
           <a href="<?= HTW.'freelance/jobs/browse-by-category' ?>" title="Browse Jobs">Browse Jobs</a>
         </li>
         <li <?= ($page=='provider-category')?'class="current"':'' ?>>
-          <a href="<?= HTW.'contractors/browse-by-category' ?>" title="Browse Freelancers">Browse Freelancers</a>
+          <a href="<?= HTW.'contractors/browse-by-category' ?>" title="Browse Contractors">Browse Contractors</a>
         </li>
       </ul>
     </div>
