@@ -1430,7 +1430,7 @@ class Users extends CI_Controller {
         $data['features'] = $this->project->features('paid',$this->payment->date);
         foreach( $data['features'] as $feature )
           $data['feature_fee'] += $feature['price'];
-        if( $this->project->extended )
+        if( $this->project->extended == $this->payment->date )
           $data['extension_fee'] = project::$_EXTENSION_FEE;
         $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'];
         $data['total'] = $data['subtotal'] + ( $data['subtotal'] * $this->project->taxRate() ) +$data['prize_amount'] - $data['commission'];
