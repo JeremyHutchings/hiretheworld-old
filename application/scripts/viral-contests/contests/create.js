@@ -37,6 +37,16 @@ $(function(){
     count++;
   });
   
+  $('.format_adder').live('click', function(ev){
+    ev.preventDefault();
+    $('.file_formats').html('<input type="text" name="video_formats" value=".MPEG4, .MOV, .AVI" class="span-6 last">');
+  });
+  
+  $('.file_adder').live('click', function(ev){
+    ev.preventDefault();
+    //$('.file_formats').html('<input type="text" name="video_formats" value=".MPEG4, .MOV, .AVI" class="span-6 last">');
+  });
+  
 	$('#video-length-slider').slider({
 		value: 30,
 		min: 30,
@@ -48,9 +58,9 @@ $(function(){
 		}
 	});
 	
-  $('span, img', '.section').live('click', function(ev){
+  /*$('span, img', '.section').live('click', function(ev){
     ev.preventDefault();
     $('input[type="radio"]', $(this).closest('div')).click();
-  });
+  });*/
   
 });

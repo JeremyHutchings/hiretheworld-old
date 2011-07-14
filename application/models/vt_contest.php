@@ -42,10 +42,10 @@ class VT_Contest extends BaseModel
     );
   static $_LANGUAGE =
     array(
-      'ASDF'=>'ASDF',
-      'QWER'=>'QWER',
-      'SDFG'=>'SDFG',
-      'XCVB'=>'XCVB'
+      'no_preference'=>'No Preference',
+      'g'=>'G',
+      'pg'=>'PG-13',
+      'edgy'=>'Edgy, but not R-rated'
     );
   static $_TONE_AND_MANNER =
     array(
@@ -56,6 +56,16 @@ class VT_Contest extends BaseModel
       'professional'=>'Professional',
       'silly'=>'Silly',
       'no_preference'=>'No Preference - Be Creative!'
+    );
+  static $_MUST_HAVES =
+    array(
+      'logo'=>'Your Logo',
+      'closing_animation'=>'Closing Animation',
+      'graphic'=>'Graphic',
+      'slogan'=>'Slogan',
+      'copy'=>'Copy',
+      'follow_script'=>'Follow our Script',
+      'other'=>'Other - Please specify:'
     );
   static $_VIDEO_TYPES =
     array(

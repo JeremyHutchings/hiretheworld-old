@@ -49,7 +49,7 @@
                 <div class="span-7 last">
                   <?= form_radio('video_type', $video['name']); ?>
                   <?= $video['img'] != null ? '<img src="'.HTW.$video['img'].'" />' : ''; ?>
-                  <span><?= $video['label']; ?></span>
+                  <span class="align-top"><?= $video['label']; ?></span>
                 </div>
               <? endforeach; ?>
             </div>
@@ -241,7 +241,65 @@
         </div>
       </div>
       <div class="section-body span-24 append-bottom">
-        asdf
+        <div class="span-8 prepend-1 align-right append-bottom">
+          <?= form_label('Upload files', 'contest_files', array('class'=>'span-8')); ?>
+        </div>
+        <div class="span-15 last append-bottom">
+          <div class="span-15 last append-bottom">
+            <?= form_upload('contest_files','','') ?>
+            <br />
+            <a href="#" class="file_adder">(+) Add more files</a>
+          </div>
+        </div>
+        <div class="span-8 prepend-1 align-right append-bottom">
+          <?= form_label('Specify which file formats you will need', 'video_formats', array('class'=>'span-8')); ?>
+        </div>
+        <div class="span-15 last append-bottom">
+          <div class="span-15 last append-bottom">
+            <span class="file_formats span-15">
+              .MPEG4, .MOV, .AVI
+            </span>
+            <br />
+            <a href="#" class="format_adder">(+) Add a file format</a>
+          </div>
+        </div>
+        <div class="span-8 prepend-1 align-right append-bottom">
+          <?=
+            form_label(
+              'Is there a resolution quality standar that the video must meet?<br />'.
+              '<span class="input_description">'.
+                'Higher quality restrications limit the number of directors who can compete in your contest.'.
+              '</span><br />',
+              'min_res',
+              array('class'=>'span-8')
+            );
+          ?>
+        </div>
+        <div class="span-15 last append-bottom">
+          <span class="span-1"><?= form_radio('min_res', 'no_min_res'); ?></span>
+          <span class="span-2">No</span>
+          <span class="span-1"><?= form_radio('min_res', 'yes_min_res'); ?></span>
+          <span class="span-4">
+            Yes - Please specify:<br />
+            <?= form_input(array('name'=>'min_res', 'class'=>'span-3 last')); ?>
+          </span>
+        </div>
+        <div class="span-24">
+          <div class="span-8 prepend-1 align-right append-bottom">
+            <?= form_label('Every video must have', 'must_haves', array('class'=>'span-8')); ?>
+          </div>
+          <div class="span-15 last append-bottom">
+            <? foreach( $contestObj::$_MUST_HAVES as $mh_name=>$mh_label): ?>
+              <div class="span-15 last append-bottom">
+                <?= form_checkbox('video_type', $mh_name, false, 'class="span-1"'); ?>
+                <span class="span-14 last">
+                  <?= $mh_label; ?>
+                  <?= $mh_name == 'other' ? '<br />'.form_input(array('name'=>'other_must_have', 'class'=>'span-3 last')) : ''; ?>
+                </span>
+              </div>
+            <? endforeach; ?>
+          </div>
+        </div>
       </div>
     </div>
     <div class="right prepend-top">
