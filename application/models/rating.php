@@ -106,7 +106,7 @@ class Rating extends BaseModel
     }
     else
     {
-      $beg = "r.name, v.value";
+      $beg = "r.name, SUM(v.value*v.project_weight)/SUM(v.project_weight) value";
       $end = "GROUP BY r.id, r.name";
     }
 

@@ -205,7 +205,7 @@ class Projects extends CI_Controller {
           $this->history->push( 'designtourney/project/' . url_title($this->project->name) . '/preview/' . $this->project->id);
           if (!$this->auth_user->hasCompleted('company'))
           {
-            $this->session->set_usermsg(1,'Your contest brief is looking great! Please fill in your contact info so that you can be notified when freelancers enter your contest!');
+            $this->session->set_usermsg(1,'Your contest brief is looking great! Please fill in your contact info so that you can be notified when applicants enter your contest!');
             $this->history->push( 'users/contactInformation/');
           }
         }
@@ -271,7 +271,7 @@ class Projects extends CI_Controller {
       $data['project']= $this->project;
       $data['assets'] = get_assets('projects/nda');
       $data['page_title'] = 'Contests &raquo; '.$this->project->name.' &raquo; Non-Disclosure Agreement';
-      $data['page_description'] = 'This is a professional designtourney and requires the designer to sign the Non Disclosure Agreement to compete for the prize.';
+      $data['page_description'] = 'This is a professional contest and requires the applicant to sign the Non Disclosure Agreement to compete for the prize.';
       $this->load->view('includes/main',$data);
     }
     else
@@ -745,9 +745,12 @@ class Projects extends CI_Controller {
 
         if( ENVIRONMENT == 'production' )
         {
+           $this->load->helper('email');
           $data['user']->email_address = 'payments@hiretheworld.com';
+          $data['subject'] = 'WOOT';
+          $data['view'] = 'emails/admin/payment-received-admin';
           $data['payment'] = $this->payment;
-          $this->sendEmail('payment_received_admin',$data);
+          sendEmail($data);
         }
         redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
       }
@@ -1113,7 +1116,7 @@ class Projects extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9,'Please log in as this contest\'s employer or winning freelancer before continuing to the wrap up.');
+      $this->session->set_usermsg(9,'Please log in as this contest\'s employer or winning contractor before continuing to the wrap up.');
       redirect('users/login'); // checked message and aware of problems
     }
   }
@@ -1172,7 +1175,7 @@ class Projects extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9,'Please log in as the employer before confirming the freelancer\'s files.');
+      $this->session->set_usermsg(9,'Please log in as the employer before confirming files.');
       redirect('users/login');
     }
   }
@@ -1545,36 +1548,5 @@ class Projects extends CI_Controller {
 
     return $temp;
   }
-
-  private function sendEmail($type, $data = NULL)
-  {
-    if( isset($this->email) )
-      $this->email->clear();
-    $config = array(
-      'protocol' => 'smtp',
-      'smtp_host' => 'ssl://edge27.inmotionhosting.com',
-      'smtp_port' => 465,
-      'smtp_user' => 'sendmail@hiretheworld.com',
-      'smtp_pass' => 'i~Vd=d{tJWgS',
-      'mailtype'=>'html',
-      'newline' => "\r\n"
-    );
-    $this->load->library('email');
-    $this->email->clear(true);
-    $this->email->initialize($config);
-    $this->email->from('noreply@hiretheworld.com','HiretheWorld Team');
-    $this->email->to($data['user']->email_address);
-    $this->email->bcc('noreply@hiretheworld.com');
-    $this->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
-
-    if( $type == 'payment_received_admin')
-    {
-      $this->email->subject('WOOT. Payment Received.');
-      $data['view'] = 'emails/admin/payment-received-admin';
-      $this->email->message( $this->load->view('email',$data,true) );
-    }
-    $this->email->send();
-  }
-
 }
 ?>
