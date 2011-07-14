@@ -498,6 +498,29 @@ class DT_User extends HTW_User {
   {
     return parent::rated($object,$type,$site); 
   }
+
+  /**
+   * this is now called in both design contests and idea contests, it will return the number of entries for a specific project,
+   * the daily flag set to true will restrict it so it counts entries since the beginning of the day
+   * ie if it is july 7th 16:45:21 it will count entries since july 7th 00:00:00
+   *
+   * @params project object $project, bool $daily
+   * @return int
+   */
+  
+  public function entriesPerProject($project, $daily = false)
+  {
+    if ( $daily ) 
+    {
+      $last_24_hours = date( 'Y-m-d H:i:s', strtotime('-24 hours') ); 
+      $this->db->where( array( 'date >=' => $last_24_hours ) );
+    }
+    $this->db->where( array(  'designer_id' => $this->id,
+                              'project_id' => $project->id,
+                              'deleted' => 0) );
+   
+    return $this->db->count_all_results('dt_entries');
+  }
   
    /**
    * returns an array of design projects that the user must be notified about
