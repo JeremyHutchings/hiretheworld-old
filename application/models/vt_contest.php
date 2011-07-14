@@ -33,6 +33,13 @@ class VT_Contest extends BaseModel
       'public'=>'Public cause or issue',
       'other'=>'Other'
     );
+  static $_SEXUAL_CONTENT =
+    array(
+      'no_preference'=>'No Preference',
+      'g'=>'G',
+      'pg'=>'PG-13',
+      'edgy'=>'Edgy but not R-rated'
+    );
   static $_VIDEO_TYPES =
     array(
       array(

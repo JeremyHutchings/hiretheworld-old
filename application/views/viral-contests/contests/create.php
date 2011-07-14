@@ -181,16 +181,25 @@
           </div>
         <? endforeach; ?>
         <div class="span-7 prepend-1 align-right append-bottom">
-          <?= form_label('Sexual Content<br /><span class="input_description">Nudity is not allowed in any HiretheWorld '.$type.' contests.</span><br />', 'sexual_content', array('class'=>'span-8')); ?>
+          <?=
+            form_label(
+              'Sexual Content<br />'.
+              '<span class="input_description">'.
+                'Nudity is not allowed in any HiretheWorld '.$type.' contests.'.
+              '</span><br />',
+              'sexual_content',
+              array('class'=>'span-8')
+            );
+          ?>
         </div>
         <div class="span-15 prepend-1 last append-bottom">
-          <?= form_dropdown('campaign_subject', $contestObj::$_CAMPAIGN_SUBJECTS, '', 'class="span-6"'); ?>
+          <?= form_dropdown('sexual_content', $contestObj::$_SEXUAL_CONTENT, '', 'class="span-6"'); ?>
         </div>
         <div class="span-7 prepend-1 align-right append-bottom">
           <?= form_label('Language', 'language', array('class'=>'span-8')); ?>
         </div>
         <div class="span-15 prepend-1 last append-bottom">
-          <?= form_dropdown('campaign_subject', $contestObj::$_CAMPAIGN_SUBJECTS, '', 'class="span-6"'); ?>
+          <?= form_dropdown('language', $contestObj::$_SEXUAL_CONTENT, '', 'class="span-6"'); ?>
         </div>
         <div class="span-7 prepend-1 align-right append-bottom">
           <?= form_label('Tone and Manner<br /><span class="input_description">Select the ones that best describe the tone and manner of your contest.</span><br />', 'tone_and_manner', array('class'=>'span-8')); ?>
