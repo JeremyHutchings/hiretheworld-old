@@ -32,7 +32,7 @@
 				</div>
 				<div class="span-22 prepend-top last">
 					<div class="span-8">
-						<?= form_label('Do you have any comments on the freelancer?') ?>
+						<?= form_label('Do you have any comments on the contractor?') ?>
 					</div>
 					<div class="span-14 last">
 						<?= form_textarea('comments_for_provider','','class="span-9 last"') ?>
@@ -94,7 +94,7 @@
 		<? if (!$project->winnersSelected()): ?>
 			<div class="important prepend-top append-bottom span-24">
 				<h1>Pick a Winner</h1>
-				<p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning freelancer(s) alerting them of your choice!</p>
+				<p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning applicant(s) alerting them of your choice!</p>
 				<? if( $date ): ?>
 					<div class="deadline span-24">
 						<p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winning designs.</p>

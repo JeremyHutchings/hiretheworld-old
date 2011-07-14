@@ -18,6 +18,13 @@ class Entries extends CI_Controller {
       $this->load->model('project','project',true);
       $this->project->read( $project_id );
 
+      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 ) 
+      {
+        $this->session->set_usermsg(4,'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        exit;
+      }
+
       if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
       {
         $this->session->set_usermsg(4,'You must sign the Non-Disclosure Agreement before submitting your entry.');
@@ -69,6 +76,13 @@ class Entries extends CI_Controller {
       $this->load->helper(array('path','file'));
       $this->load->model('project','project',true);
       $this->project->read($this->input->post('project_id'));
+         
+      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 ) 
+      {
+        $this->session->set_usermsg(4,'Sorry, you can submit only a maximum of 5 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        exit;
+      }
       $this->entry->populate( $this->input );
 
       $config['upload_path'] = './application/tmp/';
@@ -309,7 +323,7 @@ class Entries extends CI_Controller {
 		$this->entry->registerVote( $this->input->post('name'), 1 );
 	}
 
-	public function delete($id)
+  public function delete($id)
 	{
 		$this->entry->read( $id );
 		if( !$this->auth_user->owns($this->entry) )
@@ -321,11 +335,9 @@ class Entries extends CI_Controller {
 		{
 			$this->entry->deleted = 1;
 			$this->entry->save();
-			$this->load->model('project','project',true);
-			$this->project->read( $this->entry->project_id );
 
 			$this->session->set_usermsg(2,'You have successfully withdrawn your entry.');
-			redirect($this->history->pop());
+			redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
 		}
 	}
 

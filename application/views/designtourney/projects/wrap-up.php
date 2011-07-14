@@ -22,7 +22,7 @@
         </div>
         <div class="important prepend-top append-bottom span-24">
           <h1>Important</h1>
-          <p>Now that you have awarded your prizes you will be notified when the freelancer uploads your requested files. We suggest that wrap up should be completed within 1-2 days for most design contests (longer for websites). Make sure to send your winning freelancer a message if you require the files quickly. </p>
+          <p>Now that you have awarded your prizes you will be notified when the applicants uploads your requested files. We suggest that wrap up should be completed within 1-2 days for most design contests (longer for websites). Make sure to send your winning applicant a message if you require the files quickly. </p>
         </div>
       <? endif ?>
       <? foreach( $winners as $winner ): ?>
@@ -66,7 +66,7 @@
                 <div class="section-instructions">
                   <? if( $this->auth_user->owns($project) ): ?>
                     <? if( !$projectWinner->confirmed ): ?>
-                      <p>You will be notified when your winning freelancer uploads the requested files. You may communicate directly with your designer using the form below. When you are happy with the files, please continue to next step to confirm the files and obtain your contract.</p>
+                      <p>You will be notified when your winning applicant uploads the requested files. You may communicate directly with your designer using the form below. When you are happy with the files, please continue to next step to confirm the files and obtain your contract.</p>
                     <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
                       <p>Please fill out the feedback form below to complete the wrap up for this prize and obtain your contract.</p>
                     <? else: ?>
@@ -113,7 +113,7 @@
                         </div>
                       </form>
                     <? elseif( $this->auth_user->owns($project) ): ?>
-                      <p>Freelancer has not uploaded any files yet.</p>
+                      <p>Contractor has not uploaded any files yet.</p>
                     <? elseif( $this->auth_user->owns($projectWinner->entry()) ): ?>
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
@@ -153,7 +153,7 @@
                       <div class="span-22 last">
                         <div class="span-22 last">
                           <div class="span-22 last">
-                            <?= form_label('How would you rate the freelancer?') ?>
+                            <?= form_label('How would you rate the contractor?') ?>
                           </div>
                           <div class="span-14 prepend-8 last">
                             <? foreach( $provider_ratings as $rating ): ?>
@@ -172,7 +172,7 @@
                         </div>
                         <div class="span-22 prepend-top last">
                           <div class="span-8">
-                            <?= form_label('Do you have any comments on the freelancer?') ?>
+                            <?= form_label('Do you have any comments on the contractor?') ?>
                           </div>
                           <div class="span-14 last">
                             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>

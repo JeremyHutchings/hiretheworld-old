@@ -21,6 +21,7 @@
   
   function starRating($number)
   {
+    $number = round($number,0);
     return '<img src="/application/images/stars/stars-'.$number.'.png" alt="'.$number.' stars" />';
   }
 ?>
