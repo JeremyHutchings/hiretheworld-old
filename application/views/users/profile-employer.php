@@ -168,7 +168,7 @@
           <? $clientRatings = rating::clientRatings($user) ?>
           <? foreach( $clientRatings as $clientRating ):?>
             <div class="span-3 last"><?=_htmltransform($clientRating->name)?></div>
-            <div class="span-4"><?= starRating($clientRating->value) ?></div>
+            <div class="span-4"><?= starRating(round($clientRating->value)) ?></div>
             <? endforeach ?>
           </div>
         <div id="activitySummary" class="span-7 append-bottom">

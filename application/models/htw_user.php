@@ -711,9 +711,48 @@ class HTW_User extends BaseModel
 			$name = $index.'_model';
 			$CI = &get_instance();
 			$CI->load->model('payment',$name,true);
-			$spent = $this->db->select('SUM(amount) as amount',false)->join('fr_assignments','fr_assignments.id = payments.source_id')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where( array('fr_jobs.owner_id'=>$this->id,'payments.type'=>payment::$_TYPES['assignment']) )->get('payments')->row()->amount;
-			$refunds = $this->db->select('SUM(amount) as amount',false)->join('fr_assignments','fr_assignments.id = payments.source_id')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where( array('fr_jobs.owner_id'=>$this->id,'payments.type'=>payment::$_TYPES['refund']) )->get('payments')->row()->amount;
-			$this->$index = $spent - $refunds;
+
+			$freelance_payments = $this->db->select('payments.*')
+                                   ->join('fr_assignments','fr_assignments.id = payments.source_id')
+                                   ->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')
+                                   ->where('fr_jobs.owner_id = '.$this->id)
+                                   ->where('( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].' )')
+                                   ->get('payments')->result();
+
+      $freelance_spent = 0;
+      foreach ($freelance_payments as $freelance_payment)
+      {
+        $CI->$name->read($freelance_payment->id);
+        $freelance_spent = $freelance_spent + $CI->$name->amount($this);
+      }
+
+			$freelance_refunds = $this->db->select('payments.*')
+                                   ->join('fr_assignments','fr_assignments.id = payments.source_id')
+                                   ->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')
+                                   ->where( array('fr_jobs.owner_id'=>$this->id,'payments.type'=>payment::$_TYPES['refund']) )
+                                   ->get('payments')->result();
+                                   
+      $freelance_refunded = 0;
+      foreach ($freelance_refunds as $freelance_refund)
+      {
+        $CI->$name->read($freelance_refund->id);
+        $freelance_refunded = $freelance_refunded + $CI->$name->amount($this);
+      }
+
+      $project_payments = $this->db->select('payments.*')
+                                  ->join('dt_projects','dt_projects.id = payments.source_id')
+                                  ->where('dt_projects.owner_id = '.$this->id)
+                                  ->where('( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' )')
+                                  ->get('payments')->result();
+                                  
+      $project_spent = 0;
+      foreach ($project_payments as $project_payment)
+      {
+        $CI->$name->read($project_payment->id);
+        $project_spent = $project_spent + $CI->$name->amount($this);
+      }
+
+      $this->$index = - ($freelance_spent + $project_spent - $freelance_refunded);
 			$this->_custom_vars[$index] = true;
 		}
 		return $this->$index;
@@ -733,9 +772,46 @@ class HTW_User extends BaseModel
 			$name = $index.'_model';
 			$CI = &get_instance();
 			$CI->load->model('payment',$name,true);
-			$earned = $this->db->select('SUM(amount) as amount',false)->join('fr_assignments','fr_assignments.id = payments.source_id')->where( array('fr_assignments.provider_id'=>$this->id,'payments.type'=>payment::$_TYPES['assignment']) )->get('payments')->row()->amount;
-			$refunds = $this->db->select('SUM(amount) as amount',false)->join('fr_assignments','fr_assignments.id = payments.source_id')->where( array('fr_assignments.provider_id'=>$this->id,'payments.type'=>payment::$_TYPES['refund']) )->get('payments')->row()->amount;
-			$this->$index = $earned - $refunds;
+
+			$freelance_payments = $this->db->select('payments.id')
+                                   ->join('fr_assignments','fr_assignments.id = payments.source_id')
+                                   ->where( array('fr_assignments.provider_id'=>$this->id,'payments.type'=>payment::$_TYPES['assignment']) )
+                                   ->get('payments')->result();
+
+      $freelance_earned = 0;
+      foreach ($freelance_payments as $freelance_payment)
+      {
+        $CI->$name->read($freelance_payment->id);
+        $freelance_earned = $freelance_earned + $CI->$name->amount($this);
+      }
+
+			$freelance_refunds = $this->db->select('payments.id')
+                                   ->join('fr_assignments','fr_assignments.id = payments.source_id')
+                                   ->where( array('fr_assignments.provider_id'=>$this->id,'payments.type'=>payment::$_TYPES['refund']) )
+                                   ->get('payments')->result();
+                                   
+      $freelance_refunded = 0;
+      foreach ($freelance_refunds as $freelance_refund)
+      {
+        $CI->$name->read($freelance_refund->id);
+        $freelance_refunded = $freelance_refunded + $CI->$name->amount($this);
+      }
+
+      $project_payments = $this->db->select('payments.id')
+                                  ->join('dt_projects_winners','dt_projects_winners.id = payments.source_id')
+                                  ->join('dt_entries','dt_entries.id = dt_projects_winners.entry_id')
+                                  ->where('dt_entries.designer_id = '.$this->id)
+                                  ->where('( payments.type = '.payment::$_TYPES['design contest'].' OR payments.type = '.payment::$_TYPES['idea contest'].' )')
+                                  ->get('payments')->result();
+                                  
+      $project_earned = 0;
+      foreach ($project_payments as $project_payment)
+      {
+        $CI->$name->read($project_payment->id);
+        $project_earned = $project_earned + $CI->$name->amount($this);
+      }
+
+      $this->$index = $freelance_earned + $project_earned - $freelance_refunded;
 			$this->_custom_vars[$index] = true;
 		}
 		return $this->$index;
@@ -878,7 +954,7 @@ class HTW_User extends BaseModel
 
 	/**
 	 * Returns the user's rating summary separately for each criteria in an array.
-	 *
+	 * @param string $userType : client, provider, cl, pr
 	 * @return array : stdClass (ratings)
 	 */
 	public function feedbackFull($userType)
@@ -2034,6 +2110,22 @@ class HTW_User extends BaseModel
 		}
 	}
 
+  /**
+   * returns the number of design contests which a user has won
+   *
+   * @return integer
+   */
+  public function numberOfTourneysWon()
+  {
+    $index = '_number_of_tourneys_won_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries','dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects','dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id) )->get()->row()->nom;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+  
   /** Returns the connection tokens for the user ( facebook or twitter tokens ).
     * @param string $type
     * @return $tokens string
@@ -2081,7 +2173,7 @@ class HTW_User extends BaseModel
         $usertype = "Provider";
       }
     }
-  
+
 		$index = '_activities_'.$this->id;
 		if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
 		{
@@ -2118,16 +2210,16 @@ class HTW_User extends BaseModel
 					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
           JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
           JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
-					WHERE `dt_entries`.`designer_id` = $this->id AND (`status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete'].") 
+					WHERE `dt_entries`.`designer_id` = $this->id AND (`status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete'].")
 					GROUP BY dt_projects.id
-          
+
 					UNION
-          
+
 					SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, fr_candidates.provider_id as `owner_id`, `fr_candidates`.`status` AS `status`, budget, publish_date as `date`, reason_id
 					FROM fr_jobs
           JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
           JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-          WHERE fr_candidates.provider_id = $this->id AND fr_jobs.deleted=0 AND fr_candidates.status IN (".candidate::$_APP_STATUS['hired'].", ".candidate::$_APP_STATUS['pending'].") 
+          WHERE fr_candidates.provider_id = $this->id AND fr_jobs.deleted=0 AND fr_candidates.status IN (".candidate::$_APP_STATUS['hired'].", ".candidate::$_APP_STATUS['pending'].")
 
 					GROUP BY fr_jobs.id
 				) AS t1
@@ -2149,7 +2241,7 @@ class HTW_User extends BaseModel
         $usertype = "Provider";
       }
     }
-  
+
 		$index = '_ratings_'.$this->id;
 		if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
 		{
@@ -2176,7 +2268,7 @@ class HTW_User extends BaseModel
 				WHERE owner_id = ".$this->user->id.";")->result();
 			$this->_custom_vars[$index] = true;
 		}
-    
+
     if ( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]))
     {
       $index = $index.'_'.$usertype;
@@ -2192,9 +2284,9 @@ class HTW_User extends BaseModel
 					LEFT OUTER JOIN comments ON t3.comment_id = comments.id
           JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
 					WHERE `dt_entries`.`designer_id` = $this->id AND `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-          
+
 					UNION
-          
+
 					SELECT fr_jobs.id, provider_id as `owner_id`, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
 					FROM fr_jobs
 					LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id

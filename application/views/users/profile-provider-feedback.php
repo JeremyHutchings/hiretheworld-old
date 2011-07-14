@@ -20,7 +20,7 @@
           <? endif ?>
         </div>
         <div class="span-7 last">
-          <a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/portfolio' ?>"><b>View entire Portfolio</b></a>
+          <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>"><b>View entire Portfolio</b></a>
         </div>
       </div>
       <? endif ?>

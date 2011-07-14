@@ -64,11 +64,14 @@ class Rating extends BaseModel
   /**
    * Method performs average ratings calculation.
    *
-   * @param {mixed} $user
    * @param boolean $grouped : If 'false', returns all the rating criterias separately. Default 'true'.
-   * $param {mixed} $source
-   * $param boolean $enforce_rules
-   * $param boolean $getMax
+   * @param {mixed} $user
+   * @param string $userType: 'client', 'cl', 'provider', 'pr', determines the user types
+   * @param {mixed} $source : Filters by source, where source bould be winningEntry, assignment or 0 for everything (no filter when 0). Default 0.
+   * @param (mixed) $project : project_id, job_id, or objects
+   * @param (mixed) $site : id or string of the site (designtourney, idea_contests, viral, freelance)
+   * $param boolean $enforce_rules : When 'true', it will only display ratings that have been given
+   * $param boolean $getMax : internal flag used to determine the order of search results
    *
    * @return integer|float
    */
@@ -106,7 +109,7 @@ class Rating extends BaseModel
     }
     else
     {
-      $beg = "r.name, v.value";
+      $beg = "r.name, SUM(v.value*v.project_weight)/SUM(v.project_weight) value";
       $end = "GROUP BY r.id, r.name";
     }
 
@@ -134,7 +137,6 @@ class Rating extends BaseModel
     {
       $ret = $ret[0]->value;
     }
-
     return $ret;
   }
 
@@ -148,14 +150,7 @@ class Rating extends BaseModel
   public static function providerRatings($user)
   {
     return self::average(false, $user, 'pr');
-    
-        // provider ratings comprise idea, design contests and freelance jobs
-    
-    // $contest_ratings = $this->db->query(
-    // "select *
-     // from provider_ratings
-     // where site="
-  }
+  }  
 
   /**
    * returns average rating for the user as a provider

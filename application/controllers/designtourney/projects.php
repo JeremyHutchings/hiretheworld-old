@@ -1227,7 +1227,7 @@ class Projects extends CI_Controller {
         $this->project->payWinner($this->projectWinner->prize_rank);
         if (!$this->project->is('see') and !$this->project->is('nda'))
         {
-          $this->project->winners($this->projectWinner->prize_rank)->saveToPortfolio();
+          $this->project->winners($this->projectWinner->prize_rank)->entry()->saveToPortfolio();
         }
       }
 

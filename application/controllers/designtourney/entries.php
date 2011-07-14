@@ -10,7 +10,7 @@ class Entries extends CI_Controller {
 		$this->load->library(array('upload'));
 		$this->load->model('entry','entry',true);
 	}
-
+  
 	function add($project_id)
   {
     if( $this->auth_user->loggedIn() )
