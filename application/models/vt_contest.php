@@ -9,7 +9,18 @@ class VT_Contest extends BaseModel
   var $contest_length;
   var $video_length;
   var $enable_pitches;
-  var $public_description;
+  var $campaign_subject;
+  var $description;
+  var $brand_info;
+  var $video_theme;
+  var $primary_msg;
+  var $secondary_msg;
+  var $target_market;
+  var $desired_action;
+  var $desired_reaction;
+  var $sexual_content;
+  var $language;
+  var $min_res;
   var $logo;
   var $start_date;
   var $end_date;
@@ -19,6 +30,11 @@ class VT_Contest extends BaseModel
   var $prize_period;
 
   var $_table;
+  var $_prizes;
+  var $_file_formats;
+  var $_tone_and_manner;
+  var $_files;
+  var $_must_haves;
   static $_LOGOS_BUCKET = 'vt-contests-logos';
   static $_PRIZES =
     array(
@@ -107,7 +123,7 @@ Other Insights:';
   static $_COMPANY_INFO_TEXTAREAS =
     array(
       array(
-        'name'=>'public_proj_descrip',
+        'name'=>'description',
         'label'=>'Public Description of the Project',
         'explaination'=>null,
         'max'=>200
@@ -128,13 +144,13 @@ Other Insights:';
         'max'=>200
       ),
       array(
-        'name'=>'key_msg',
+        'name'=>'primary_msg',
         'label'=>'Primary Key Message of Your Campaign',
         'explaination'=>'If you had only one sentence to communicate your key message to your target audience, what would it be?',
         'max'=>200
       ),
       array(
-        'name'=>'key_msg2',
+        'name'=>'secondary_msg',
         'label'=>'Secondary Key Message of Your Campaign',
         'explaination'=>null,
         'max'=>200

@@ -64,13 +64,13 @@
                   Prize 1
                 </div>
                 <div class="span-3 append-bottom last">
-                  <?= form_input(array('name'=>'contest_prize', 'class'=>'span-3 last')); ?>
+                  <?= form_input(array('name'=>'contest_prize_1', 'class'=>'span-3 last')); ?>
                 </div>
                 <div class="span-3 append-bottom">
                   Prize 2 (optional)
                 </div>
                 <div class="span-3 append-bottom last">
-                  <?= form_input(array('name'=>'addit_prize_1', 'class'=>'span-3 last')); ?>
+                  <?= form_input(array('name'=>'contest_prize_2', 'class'=>'span-3 last')); ?>
                 </div>
               </div>
               <a href="#" class="prepend-quarter more_awards">(+) Add an award</a>
@@ -217,7 +217,7 @@
           <div class="span-15 last append-bottom">
             <? foreach( $contestObj::$_TONE_AND_MANNER as $tm_name=>$tm_label): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('tone_and_manner', $tm_name, false, 'class="span-1"'); ?>
+                <?= form_checkbox('tone_and_manner_'.$tm_name, $tm_name, false, 'class="span-1"'); ?>
                 <span class="span-14 last"><?= $tm_label; ?></span>
               </div>
             <? endforeach; ?>
@@ -252,12 +252,13 @@
           </div>
         </div>
         <div class="span-8 prepend-1 align-right append-bottom">
-          <?= form_label('Specify which file formats you will need', 'video_formats', array('class'=>'span-8')); ?>
+          <?= form_label('Specify which file formats you will need', 'file_formats', array('class'=>'span-8')); ?>
         </div>
         <div class="span-15 last append-bottom">
           <div class="span-15 last append-bottom">
             <span class="file_formats span-15">
-              .MPEG4, .MOV, .AVI
+              <span class="default_file_formats">.MPEG4, .MOV, .AVI</span>
+              <?= form_input(array('name'=>'file_formats', 'class'=>'span-6 last hidden', 'value'=>'.MPEG4, .MOV, .AVI')); ?>
             </span>
             <br />
             <a href="#" class="format_adder">(+) Add a file format</a>

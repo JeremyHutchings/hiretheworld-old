@@ -16,7 +16,7 @@ function custom_convert(val){
 function addit_prize(count)
 {
   var html = '<div class="span-3 append-bottom">Prize '+(count+1)+' (optional)</div>';
-  html += '<div class="span-3 append-bottom last"><input type="text" name="addit_prize_'+count+'" class="span-3 last"></div>';
+  html += '<div class="span-3 append-bottom last"><input type="text" name="contest_prize_'+count+'" class="span-3 last"></div>';
   return html;
 }
 
@@ -42,8 +42,9 @@ $(function(){
   
   $('.format_adder').live('click', function(ev){
     ev.preventDefault();
-    $('.file_formats').html('<input type="text" name="video_formats" value=".MPEG4, .MOV, .AVI" class="span-6 last">');
-    $(this).unbind().css('visibility','hidden');
+    $('input[name="file_formats"]').show();
+    $('.default_file_formats').remove();
+    $(this).remove();
   });
   
   $('.file_adder').live('click', function(ev){
