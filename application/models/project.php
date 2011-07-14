@@ -80,28 +80,28 @@ class Project extends BaseModel
   static $_STATUS = array('Draft'=>1,'Open'=>2,'Wrap Up'=>3,'Complete'=>4, 'Refund'=>5);
   /** @var static array */
   static $_FEATURES = array();
-#  static $_FEATURES = array(
-#    array('name'=>'Legal contract','code'=>'lc','id'=>1,'can_edit'=>false,'default'=>true,'price'=>35,'description'=>'We provide all the paperwork so you don\'t have to worry about it.'),
-#    array('name'=>'Group testing','code'=>'gt','id'=>2,'can_edit'=>true,'default'=>true,'price'=>5,'description'=>'Share with your co-workers, customers, friends, and family to vote on their favourite entries.'),
-#    array('name'=>'Search Engine exclusion','code'=>'see','id'=>3,'can_edit'=>true,'default'=>true,'price'=>29,'description'=>'Protect your entries by excluding it from public search engines such as Google and Bing'),
-#    array('name'=>'Non-Disclosure agreement','code'=>'nda','id'=>4,'can_edit'=>true,'default'=>true,'price'=>29,'description'=>'Every freelancer has to digitally agree to a Non-Disclosure Agreement before viewing your project details. This protects your company\'s confidential information.'),
-#    array('name'=>'Promotion to top designers','code'=>'ptd','id'=>5,'can_edit'=>true,'default'=>true,'price'=>15,'description'=>'Have your contest described in our private newsletters that we send to our top freelancers.'),
-#    array('name'=>'Privacy setting','code'=>'ps','id'=>6,'can_edit'=>true,'default'=>false,'price'=>15,'description'=>'The option of allowing your contest entries to be seen by other contestants or protected to you and your group'),
-#    array('name'=>'Twitter promotion','code'=>'tp','id'=>7,'can_edit'=>true,'default'=>true,'price'=>45,'description'=>'Have your contest promoted to over 5000 followers in the design community, including many top tier freelancers.')
-#  );
+/*  static $_FEATURES = array(
+    array('name'=>'Legal contract','code'=>'lc','id'=>1,'can_edit'=>false,'default'=>true,'price'=>35,'description'=>'We provide all the paperwork so you don\'t have to worry about it.'),
+    array('name'=>'Group testing','code'=>'gt','id'=>2,'can_edit'=>true,'default'=>true,'price'=>5,'description'=>'Share with your co-workers, customers, friends, and family to vote on their favourite entries.'),
+    array('name'=>'Search Engine exclusion','code'=>'see','id'=>3,'can_edit'=>true,'default'=>true,'price'=>29,'description'=>'Protect your entries by excluding it from public search engines such as Google and Bing'),
+    array('name'=>'Non-Disclosure agreement','code'=>'nda','id'=>4,'can_edit'=>true,'default'=>true,'price'=>29,'description'=>'Every freelancer has to digitally agree to a Non-Disclosure Agreement before viewing your project details. This protects your company\'s confidential information.'),
+    array('name'=>'Promotion to top designers','code'=>'ptd','id'=>5,'can_edit'=>true,'default'=>true,'price'=>15,'description'=>'Have your contest described in our private newsletters that we send to our top freelancers.'),
+    array('name'=>'Privacy setting','code'=>'ps','id'=>6,'can_edit'=>true,'default'=>false,'price'=>15,'description'=>'The option of allowing your contest entries to be seen by other contestants or protected to you and your group'),
+    array('name'=>'Twitter promotion','code'=>'tp','id'=>7,'can_edit'=>true,'default'=>true,'price'=>45,'description'=>'Have your contest promoted to over 5000 followers in the design community, including many top tier freelancers.')
+  );*/
   /** @var static array */
   static $_BUDGET_TYPES = array();
-#  static $_BUDGET_TYPES = array(
-#    array('id'=>1,'name'=>'Budget','fee'=>35,'features'=>array(1),'min_length'=>3,'max_length'=>14,'prize_multiplier'=>1),
-#    array('id'=>2,'name'=>'Standard','fee'=>79,'features'=>array(1,2,3,4),'min_length'=>3,'max_length'=>14,'prize_multiplier'=>1),
-#    array('id'=>3,'name'=>'Pro','fee'=>139,'features'=>array(1,2,3,4,5,6,7),'min_length'=>3,'max_length'=>30,'prize_multiplier'=>4)
-#  );
+  //static $_BUDGET_TYPES = array(
+  //  array('id'=>1,'name'=>'Budget','fee'=>35,'features'=>array(1),'min_length'=>3,'max_length'=>14,'prize_multiplier'=>1),
+  //  array('id'=>2,'name'=>'Standard','fee'=>79,'features'=>array(1,2,3,4),'min_length'=>3,'max_length'=>14,'prize_multiplier'=>1),
+  //  array('id'=>3,'name'=>'Pro','fee'=>139,'features'=>array(1,2,3,4,5,6,7),'min_length'=>3,'max_length'=>30,'prize_multiplier'=>4)
+  //);
   /** @var static array */
   static $_FEATURE_TYPES = array();
-#  static $_FEATURE_TYPES = array(
-#    array( 'name'=>'free','id'=>1 ),
-#    array( 'name'=>'paid','id'=>2 )
-#  );
+  //static $_FEATURE_TYPES = array(
+  //  array( 'name'=>'free','id'=>1 ),
+  //  array( 'name'=>'paid','id'=>2 )
+  //);
   /** @var static array */
   static $_TAXES = array(
     array('state'=>'AB','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),

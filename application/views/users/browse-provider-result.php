@@ -80,7 +80,7 @@
         <div class="span-17 last invitation-details hide prepend-top">
           <div class="span-17 last invite-header">
             <div class="span-8 prepend-3 last">
-              Invite freelancer to work
+              Invite contractor to work
             </div>
           </div>
           <div class="span-17 last invite-box">
@@ -109,7 +109,7 @@
               </div>
             </div>
             <div class="prepend-3 span-10 prepend-top append-bottom">
-              <a href="#" class="action send-invitation">Invite Freelancer</a>
+              <a href="#" class="action send-invitation">Invite Contractor</a>
               <a href="#" class="action cancel-invitation">Cancel Invitation</a>
             </div>
           </div>

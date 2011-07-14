@@ -194,11 +194,11 @@ class Contests extends CI_Controller {
 		{
 			if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
 			{
-				$this->session->set_usermsg(9,'Please switch to freelancer view before submitting your pitch.');
+				$this->session->set_usermsg(9,'Please switch to contractor view before submitting your pitch.');
 			}
 			else if ( $this->auth_user->isClient() )
 			{
-				$this->session->set_usermsg(9,'Please activate your freelancer account before submitting your pitch.');
+				$this->session->set_usermsg(9,'Please activate your contractor account before submitting your pitch.');
 				redirect('profile/'.$this->auth_user->user_name.'/');
 			}
 			else
@@ -238,11 +238,11 @@ class Contests extends CI_Controller {
 		{
 			if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
 			{
-				$this->session->set_usermsg(9,'Please switch to freelancer view before uploading your entry.');
+				$this->session->set_usermsg(9,'Please switch to contractor view before uploading your entry.');
 			}
 			else if ( $this->auth_user->isClient() )
 			{
-				$this->session->set_usermsg(9,'Please activate your freelancer account before uploading your entry.');
+				$this->session->set_usermsg(9,'Please activate your contractor account before uploading your entry.');
 				redirect('profile/'.$this->auth_user->user_name.'/');
 			}
 			else

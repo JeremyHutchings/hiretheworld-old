@@ -1076,22 +1076,19 @@ class HTW_User extends BaseModel
 	 *
 	 * @return array : stdClass (users JOIN fr_users)
 	 */
-	public function contractors($condition,$page = NULL)
+	public function contractors($condition, $subcategory, $page = NULL)
 	{
 		$index = '_contractors_'.$condition.'_'.$page;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			// $ci = &get_instance();
-			// if( $ci->auth_user->loggedIn() )
-			// $this->db->where( array('users.id !='=>$ci->auth_user->id) );
 			if( is_numeric($page) )
 				$this->db->limit( 20,($page - 1) * 20);
 			$this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
 			if( !isNull($condition) )
 				$this->db->where($condition,'',false);
 			$this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
-			$this->$index =
-				$this->db->select('users.*,users_badges.badge_id')
+      $subcategoryFilter = $this->prepareFilter($subcategory);
+      $this->db->select('users.*,users_badges.badge_id')
 				->join('users_subcategories','users_subcategories.user_id=users.id','left')
 				->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
 				->join('categories','categories.id=subcategories.category_id','left')
@@ -1100,8 +1097,12 @@ class HTW_User extends BaseModel
 				->join('users_badges','users_badges.user_id=users.id','left')
 				->join('users_types','users_types.user_id=users.id')
 				->where('(users_badges.badge_id IS NULL OR users_badges.badge_id = 1)')
-				->group_by('users.id')
-        ->order_by('users_badges.badge_id','desc')->order_by('users.rating_weight_provider','desc')
+				->group_by('users.id');
+      if ($subcategory)
+        $this->db->order_by('(subcategories.id in ('.$subcategoryFilter.'))','desc');
+			$this->$index = $this->db
+        ->order_by('users_badges.badge_id','desc')
+        ->order_by('users.rating_weight_provider','desc')
         ->get('users')->result();
 			// joining on users_badges only happens here because the information is needed for ordering the results
 			// in numberOfContractors() order is not an issue so its query is not joined on users_badges

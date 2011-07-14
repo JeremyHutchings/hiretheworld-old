@@ -41,13 +41,13 @@
           <? if ($job->isFilled()): ?>
             <div class="span-6 last prepend-top header-lg">This job has been filled</div>
             <div class="span-6 last prepend-top">
-              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Freelancers</a>
+              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Contractors</a>
               <br /><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="action large close">Close Job</a>
             </div>
           <? // JOB WAS NOT FILLED ?>
           <? elseif ($job->status != job::$_STATUS['draft']): ?>
             <div class="span-6 last prepend-top">
-              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Freelancers</a>
+              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Contractors</a>
             </div>
           <? endif ?>
 
