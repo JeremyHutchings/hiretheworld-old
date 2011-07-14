@@ -177,17 +177,7 @@ class Users extends CI_Controller {
         //update the current email address to have the "HTWUSER" field filled
         $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
       }
-    }    if(    if( $this->input->get('campaign') )
-    {
-      $this->load->model('campaign','campaign',true);
-      $this->campaign->readByCode( $this->input->get('campaign') );
-      $this->session->set_userdata('campaign_id',$this->campaign->id);
-    } $this->input->get('campaign') )
-    {
-      $this->load->model('campaign','campaign',true);
-      $this->campaign->readByCode( $this->input->get('campaign') );
-      $this->session->set_userdata('campaign_id',$this->campaign->id);
-    }
+    }        
     else
     {
       $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
@@ -246,6 +236,7 @@ class Users extends CI_Controller {
           $data['user'] = $this->user;
           if( $this->campaign->hasEmail() )
           {
+        exit;
             $data['subject'] = $campaign->email_subject;
             $data['view'] = $campaign->email_body;
             if( isset( $this->campaign->email_attachment ) )

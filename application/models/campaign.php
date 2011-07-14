@@ -20,7 +20,7 @@ class Campaign extends BaseModel
   /** @var string */
   var $email_subject;
   /** @var string */
-  var $email_body;
+  var $email_file;
   /** @var string */
   var $email_attachment;
   /** @var datetime */
@@ -66,7 +66,7 @@ class Campaign extends BaseModel
    */
   function hasEmail()
   {
-    return isset( $this->email_subject ) and isset( $this->email_body);
+    return isset( $this->email_subject ) and isset( $this->email_file);
   }
 
   /**
