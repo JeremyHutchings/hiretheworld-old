@@ -38,6 +38,8 @@ class EventHandlersTest extends UnitTestCase
     Mock::generate('Job');
     Mock::generate('Reason');
 
+    // partially mock the notification model so I can override the email helper:
+    // I don't want to get 300 emails every time this page is called!
     Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
   }
 
@@ -47,8 +49,6 @@ class EventHandlersTest extends UnitTestCase
     global $assignment, $ci, $notification;
 
     // load the test subject class and substitute its db connection with a MockDB
-    //$ci->load->model('notification');
-    //$ci->notification->db = new MockDB();
     $notification = new NotificationTestVersion();
     $notification->db = new MockDB();
 
@@ -109,14 +109,12 @@ class EventHandlersTest extends UnitTestCase
   function testAssignmentEnded()
   {
     global $assignment, $ci, $notification;
-    //$ci->notification->assignmentEnded($assignment, 'Comments from the client for the provider');
     $notification->assignmentEnded($assignment, 'Comments from client for the provider');
   }
 
   function testAssignmentStarted()
   {
     global $assignment, $ci, $notification;
-    // $ci->notification->assignmentStarted($assignment);
     $notification->assignmentStarted($assignment);
   }
 
