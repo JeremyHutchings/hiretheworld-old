@@ -308,4 +308,164 @@
 
     return $data;
   }
+
+  /**
+   * Simple data encryption using mcrypt
+   *
+   * Return false on error.
+   *
+   * @access  public
+   * @param string
+   * @return  string
+   */
+  function pre_ci_encrypt_data($data, $key)
+  {
+    $cipher = MCRYPT_RIJNDAEL_256;
+    $mode = MCRYPT_MODE_CBC;
+
+    $init_size = mcrypt_get_iv_size($cipher, $mode);
+    if ($init_size > strlen($data))
+    {
+      return FALSE;
+    }
+
+    $init_vect = mcrypt_create_iv($init_size, MCRYPT_RAND);
+    $crypttext = mcrypt_encrypt($cipher, $key, $data, $mode, $init_vect);
+
+    return $init_vect . $crypttext;
+  }
+
+  /**
+   * Simple data decryption using mcrypt
+   *
+   * Return false on error.
+   *
+   * @access  public
+   * @param string
+   * @return  string
+   */
+  function pre_ci_decrypt_data($data, $key)
+  {
+    $cipher = MCRYPT_RIJNDAEL_256;
+    $mode = MCRYPT_MODE_CBC;
+
+    $init_size = mcrypt_get_iv_size($cipher, $mode);
+    if ($init_size > strlen($data))
+    {
+      return FALSE;
+    }
+
+    $init_vect = substr($data, 0, $init_size);
+    $data = substr($data, $init_size);
+
+    return rtrim(mcrypt_decrypt($cipher, $key, $data, $mode, $init_vect), "\0");
+  }
+
+  /**
+   * Encode a campaign cookie
+   *
+   * Campaign cookies are encrypted, base64 encoded, and protected with
+   * an md5 HMAC.
+   *
+   * Campaign cookies are JSON encoded with at least the following
+   * fields:
+   * - hmac: hash hmac of the entire JSON encoded object (minus the hmac
+   *         field)
+   * - id: id of the campaign cookie
+   *
+   * This function will SET hmac in $data.
+   *
+   * Return false on error.
+   *
+   * @access  public
+   * @param object
+   * @return  string
+   */
+  function pre_ci_encode_campaign_cookie($data)
+  {
+    // convert $data into an object if it is not already an object
+    if ( ! is_object($data) )
+    {
+      if (is_array($data))
+      {
+        $data = (object)$data;
+      }
+      else
+      {
+        $data = (object)array('id' => $data);
+      }
+
+    }
+
+    // we're only interested in the encryption key
+    $config = (object)pre_ci_load_config();
+    $key = $config->encryption_key;
+
+    // unset the hmac field before json encode so that we don't take
+    // the hash of that field
+    unset($data->hmac);
+    $hmac = hash_hmac('md5', json_encode($data), $key, true);
+    $data->hmac = base64_encode($hmac);
+
+    // JSON encode $data before encryption
+    $data = json_encode($data);
+
+    // encrypt
+    $data = pre_ci_encrypt_data($data, $key);
+    if ($data)
+    {
+      return base64_encode($data);
+    }
+
+    return FALSE;
+  }
+
+  /**
+   * Decode a campaign cookie
+   *
+   * Campaign cookies are encrypted, base64 encoded, and protected with
+   * an md5 HMAC.
+   *
+   * Campaign cookies are JSON encoded with at least the following
+   * fields:
+   * - hmac: hash hmac of the entire JSON encoded object (minus the hmac
+   *         field)
+   * - id: id of the campaign cookie
+   *
+   * This function will UNSET hmac in $data.
+   *
+   * Return false on error.
+   *
+   * @access  public
+   * @param string
+   * @return  object
+   */
+  function pre_ci_decode_campaign_cookie($data)
+  {
+    $config = (object)pre_ci_load_config();
+    $key = $config->encryption_key;
+
+    $data = base64_decode($data);
+    $data = pre_ci_decrypt_data($data, $key);
+    if ($data)
+    {
+      $data = json_decode($data);
+      if ($data)
+      {
+        // unset the hmac field before json encode so that we don't take
+        // the hash of that field
+        $hmac = $data->hmac;
+        unset($data->hmac);
+
+        if (base64_encode(hash_hmac('md5', json_encode($data), $key, true)) === $hmac)
+        {
+          return $data;
+        }
+
+      }
+
+    }
+
+    return FALSE;
+  }
 ?>
