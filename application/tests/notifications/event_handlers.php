@@ -2,28 +2,37 @@
 
 echo '<p style="color: red;">This test relies heavily on the HTW_Email helper. Also, all the tests pass automatically (no asserts) -- please check actual email output. (Sorry.) Emails are being sent to lois\'s account.</p>';
 
+// include helper libraries
 require_once('application/helpers/encoding_helper.php');
+require_once('application/helpers/HTW_email_helper.php');
+
+// include classes and drivers which will be mocked
+require_once('system/database/DB.php');
 require_once('application/models/assignment.php');
 require_once('application/models/htw_user.php');
 require_once('application/models/job.php');
 require_once('application/models/reason.php');
-
-Mock::generate('Assignment');
-Mock::generate('HTW_User');
-Mock::generate('Job');
-Mock::generate('Reason');
 
 class EventHandlersTest extends UnitTestCase
 {
   function __construct()
   {
     parent::__construct('Notification/Event Handler tests');
+
+    Mock::generate('Assignment');
+    Mock::generate('HTW_User');
+    Mock::generate('Job');
+    Mock::generate('Reason');
+
+    global $ci;
+    $ci = get_instance();
+    Mock::generate(get_class($ci->db), 'MockDB');
   }
 
   // Always called before every test function
   function setUp()
   {
-    global $client, $provider, $job, $reason, $assignment;
+    global $client, $provider, $job, $reason, $assignment, $ci;
 
     $client   = new MockHTW_User();
     $provider = new MockHTW_User();
@@ -80,18 +89,25 @@ class EventHandlersTest extends UnitTestCase
 
   function testAssignmentEnded()
   {
-    global $assignment;
-    $ci =& get_instance();
+    global $assignment, $ci;
     $ci->load->model('notification');
+    $ci->notification->db = new MockDB();
     $ci->notification->assignmentEnded($assignment, 'Comments from the client for the provider');
   }
 
   function testAssignmentStarted()
   {
-    global $assignment;
-    $ci =& get_instance();
-    $ci->load->model('notification');
-    $ci->notification->assignmentStarted($assignment);
+    global $assignment, $ci;
+    // $ci->load->model('notification');
+    // $ci->notification->assignmentStarted($assignment);
+  }
+
+  function testCommentForDesigner()
+  {
+  }
+
+  function testCommentForOwner()
+  {
   }
 }
 
