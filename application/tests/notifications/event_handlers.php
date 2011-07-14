@@ -19,14 +19,14 @@ class EventHandlersTest extends UnitTestCase
   {
     parent::__construct('Notification/Event Handler tests');
 
+    global $ci;
+    $ci = get_instance();
+    Mock::generate(get_class($ci->db), 'MockDB');
+
     Mock::generate('Assignment');
     Mock::generate('HTW_User');
     Mock::generate('Job');
     Mock::generate('Reason');
-
-    global $ci;
-    $ci = get_instance();
-    Mock::generate(get_class($ci->db), 'MockDB');
   }
 
   // Always called before every test function
@@ -34,6 +34,11 @@ class EventHandlersTest extends UnitTestCase
   {
     global $client, $provider, $job, $reason, $assignment, $ci;
 
+    // load the test subject class and substitute its db connection with a MockDB
+    $ci->load->model('notification');
+    $ci->notification->db = new MockDB();
+
+    // generate mock objects
     $client   = new MockHTW_User();
     $provider = new MockHTW_User();
     $job      = new MockJob();
@@ -90,15 +95,12 @@ class EventHandlersTest extends UnitTestCase
   function testAssignmentEnded()
   {
     global $assignment, $ci;
-    $ci->load->model('notification');
-    $ci->notification->db = new MockDB();
     $ci->notification->assignmentEnded($assignment, 'Comments from the client for the provider');
   }
 
   function testAssignmentStarted()
   {
     global $assignment, $ci;
-    // $ci->load->model('notification');
     // $ci->notification->assignmentStarted($assignment);
   }
 
