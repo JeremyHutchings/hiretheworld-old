@@ -745,9 +745,12 @@ class Projects extends CI_Controller {
 
         if( ENVIRONMENT == 'production' )
         {
+           $this->load->helper('email');
           $data['user']->email_address = 'payments@hiretheworld.com';
+          $data['subject'] = 'WOOT';
+          $data['view'] = 'emails/admin/payment-received-admin';
           $data['payment'] = $this->payment;
-          $this->sendEmail('payment_received_admin',$data);
+          sendEmail($data);
         }
         redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
       }
@@ -1545,36 +1548,5 @@ class Projects extends CI_Controller {
 
     return $temp;
   }
-
-  private function sendEmail($type, $data = NULL)
-  {
-    if( isset($this->email) )
-      $this->email->clear();
-    $config = array(
-      'protocol' => 'smtp',
-      'smtp_host' => 'ssl://edge27.inmotionhosting.com',
-      'smtp_port' => 465,
-      'smtp_user' => 'sendmail@hiretheworld.com',
-      'smtp_pass' => 'i~Vd=d{tJWgS',
-      'mailtype'=>'html',
-      'newline' => "\r\n"
-    );
-    $this->load->library('email');
-    $this->email->clear(true);
-    $this->email->initialize($config);
-    $this->email->from('noreply@hiretheworld.com','HiretheWorld Team');
-    $this->email->to($data['user']->email_address);
-    $this->email->bcc('noreply@hiretheworld.com');
-    $this->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
-
-    if( $type == 'payment_received_admin')
-    {
-      $this->email->subject('WOOT. Payment Received.');
-      $data['view'] = 'emails/admin/payment-received-admin';
-      $this->email->message( $this->load->view('email',$data,true) );
-    }
-    $this->email->send();
-  }
-
 }
 ?>
