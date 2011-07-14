@@ -152,14 +152,15 @@ class FR_User extends HTW_User
   }
   
   /**
-   * returns an array of a provider's assignment objects in a descending order of end dates:
-   * the assignments are closed-(but provider has not given final feedback yet)
+   * returns a provider's assignment object based on the job id:
+   * the assignment is closed-(but provider has not given final feedback yet)
    *
+   * @param integer $job_id
    * @return array: stdObject
    */
-  public function frFeedbackAssignments()
+  public function frFeedbackAssignments( $job_id )
   {
-    return $this->db->select('fr_assignments.*,client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND (reason_id IS NOT NULL AND value IS NULL)')->order_by('end_date','DESC')->get('fr_assignments')->result();
+    return $this->db->select('fr_assignments.*,client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND (reason_id IS NOT NULL AND value IS NULL)')->where('job_id',$job_id)->get('fr_assignments')->row();
   }
 
   /**

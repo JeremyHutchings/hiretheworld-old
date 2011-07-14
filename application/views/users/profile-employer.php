@@ -275,12 +275,10 @@
               <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
               <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
               <? if( $this->auth_user->isProvider() ): ?>
-                <? foreach( $assignments as $assignment ): $assignment = $assignmentObject->load($assignment); ?>
-                  <? if( $assignment->job_id == $activity->id ): ?>
-                    <a class="span-3 button yellow" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
-                    <? break; ?>
-                  <? endif ?>
-                <? endforeach ?>
+                <? $assignment = $fr_user->frFeedbackAssignments( $activity->id ) ?>
+                <? if( $assignment ): ?>
+                  <a class="span-3 button yellow" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
+                <? endif ?>
               <? endif ?>
             </div>
             <div class="instance-details span-6">

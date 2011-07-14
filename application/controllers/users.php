@@ -1198,7 +1198,7 @@ class Users extends CI_Controller {
       {
         $this->load->model('fr_user','fr_user',true);
         $this->fr_user->read($this->auth_user->id);
-        $data['assignments'] = $this->fr_user->frFeedbackAssignments();
+        $data['fr_user'] = $this->fr_user;
         
         $data['view'] = 'users/profile-employer';
         $data['view_tab'] = "users/profile-employer-$page";
