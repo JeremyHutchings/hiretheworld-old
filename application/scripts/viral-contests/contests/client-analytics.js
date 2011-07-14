@@ -15,7 +15,7 @@ function drawChart(stats,chart_area)
 	var data = new google.visualization.DataTable();
 	data.addColumn('string');
 	data.addColumn('number','No. of Video Entries');
-	data.addColumn('number','No. of Freelancers Participating');
+	data.addColumn('number','No. of Applicants Participating');
 	$.each(stats, function(date,values)
 	{
     var num_videos = values.num_of_videos,
