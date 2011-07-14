@@ -697,7 +697,7 @@ class Notification extends BaseModel
         $ci->load->model('job',$name,true);
         $ci->$name->read($comment->job_id);
         if( $this->user()->owns( $ci->$name ) )
-          return site_url('freelance/applications/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread',true);
+          return site_url('freelance/jobs/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread',true);
         else
           return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread',true);
       break;
@@ -1025,11 +1025,11 @@ class Notification extends BaseModel
 
     $redirect_link = '';
     if( $candidate->isHired($job) )
-      $redirect_link = 'assignments/view/'.$this->candidate->assignment()->id.'/#interview-thread';
+      $redirect_link = 'freelance/assignments/view/'.$this->candidate->assignment()->id.'/#interview-thread';
     elseif($author->owns($job))
-      $redirect_link = 'jobs/view/'.$this->job->id.'/#interview-thread';
+      $redirect_link = 'freelance/jobs/view/'.$this->job->id.'/#interview-thread';
     else
-      $redirect_link = 'applications/view/'.$this->job->id.'/'.$this->candidate->id.'/#interview-thread';
+      $redirect_link = 'freelance/applications/view/'.$this->job->id.'/'.$this->candidate->id.'/#interview-thread';
 
     $data['redirect_link'] = $redirect_link;
     $this->event('17', 'freelance', $data);
