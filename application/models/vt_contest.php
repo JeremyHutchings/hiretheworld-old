@@ -4,6 +4,11 @@ class VT_Contest extends BaseModel
   var $id;
   var $user_id;
   var $name;
+  var $contest_type;
+  var $video_type;
+  var $contest_length;
+  var $video_length;
+  var $enable_pitches;
   var $public_description;
   var $logo;
   var $start_date;

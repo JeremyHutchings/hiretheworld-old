@@ -1,23 +1,13 @@
 <div id="header-yellow">
   <div class="container">
-    <h1>Fill Out Your Contest Information</h1>
+    <h1>
+      Fill Out Your Contest Information
+    </h1>
   </div>
 </div>
 <div id="content" class="container prepend-top">
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
-  <?=
-    form_open(
-      'viral-contests/contests/process',
-      array(
-        'enctype'=>'multipart/form-data',
-        'id'=>'vt'
-      ),
-      array(
-        'contest_type'=>$type,
-        'video_length'=>30
-      )
-    );
-  ?>
+  <?= form_open('viral-contests/contests/process', array('enctype'=>'multipart/form-data', 'id'=>'vt'), array('contest_type'=>$type, 'video_length'=>30)); ?>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
       <a href="#" class="action large confirm last">Continue to next step</a>
@@ -33,12 +23,12 @@
       </div>
       <div class="section-body span-24 append-bottom">
         <div class="span-24 append-bottom prepend-top">
-          <?= form_label('Contest Name', 'contest_name', array('class'=>'giant prepend-2 append-1 span-5')); ?>
-          <?= form_input(array('name'=>'contest_name', 'class'=>'giant span-14 last', 'placeholder'=>'Contest Name')); ?>
+          <?= form_label('Contest Name', 'name', array('class'=>'giant prepend-2 append-1 span-5')); ?>
+          <?= form_input(array('name'=>'name', 'class'=>'giant span-14 last', 'placeholder'=>'Contest Name')); ?>
         </div>
         <div class="span-24 append-bottom">
-          <?= form_label('Contest Deadline', 'contest_deadline', array('class'=>'medium prepend-2 append-1 span-5')); ?>
-          <?= form_input(array('name'=>'contest_deadline', 'class'=>'medium span-2 last', 'placeholder'=>'days')); ?>
+          <?= form_label('Contest Deadline', 'contest_length', array('class'=>'medium prepend-2 append-1 span-5')); ?>
+          <?= form_input(array('name'=>'contest_length', 'class'=>'medium span-2 last', 'placeholder'=>'days')); ?>
           <span class="unit">days</span>
         </div>
         <div class="span-24 append-bottom prepend-top">
@@ -227,7 +217,7 @@
           <div class="span-15 last append-bottom">
             <? foreach( $contestObj::$_TONE_AND_MANNER as $tm_name=>$tm_label): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('video_type', $tm_name, false, 'class="span-1"'); ?>
+                <?= form_checkbox('tone_and_manner', $tm_name, false, 'class="span-1"'); ?>
                 <span class="span-14 last"><?= $tm_label; ?></span>
               </div>
             <? endforeach; ?>
@@ -301,7 +291,7 @@
           <div class="span-15 last append-bottom">
             <? foreach( $contestObj::$_MUST_HAVES as $mh_name=>$mh_label): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('video_type', $mh_name, false, 'class="span-1"'); ?>
+                <?= form_checkbox('must_haves', $mh_name, false, 'class="span-1"'); ?>
                 <span class="span-14 last">
                   <?= $mh_label; ?>
                   <?= $mh_name == 'other' ? '<br />'.form_input(array('name'=>'other_must_have', 'class'=>'span-3 last')) : ''; ?>

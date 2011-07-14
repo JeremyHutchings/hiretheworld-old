@@ -68,7 +68,11 @@ class Contests extends CI_Controller {
   function process()
   {
 		echo '<pre>';
-		var_dump($_POST);
+    $obj = $this->contest;
+    $obj->populate($_POST);
+    $obj->user_id = $this->auth_user->id;
+    print_r($obj);
+		print_r($_POST);
   }
   
 	function brief($id)
