@@ -631,7 +631,7 @@ class Notification extends BaseModel
     $this->save();
 
     // Sending an email to the user if hf is wants to get email notifications about this event
-    if ($this->userWantsEmail($this->user_id,$type))
+    if ($this->userWantsEmail($data['user'],$type))
     {
       if (!array_key_exists('view',$data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
       $ci = &get_instance();

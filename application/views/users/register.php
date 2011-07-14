@@ -45,7 +45,7 @@
             <?= form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_2', 'class'=>'required', 'value'=>htw_user::$_USER_TYPES['Provider'], 'checked'=>htw_user::$_USER_TYPES['Provider'])); ?>
           </div>
           <div class="span-6">
-            <label for="user_type_id_2">Freelancer<br /> I want to work or compete in a contest</label>
+            <label for="user_type_id_2">Contractor<br /> I want to work or compete in a contest</label>
           </div>
         </div>
 

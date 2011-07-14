@@ -26,7 +26,7 @@
       </div>
       <div class="span-15 last append-bottom">
         <div class="span-4 align-right header-sm">
-          <?= form_label('Freelancer\'s Title') ?>:
+          <?= form_label('Contractor\'s Title') ?>:
         </div>
         <div class="span-11 last">
           <?= form_input('provider_title','','class="required span-10"') ?>
@@ -101,7 +101,7 @@
       <?= form_hidden('provider_id',$candidate->id) ?>
       <?= form_hidden('job_id',$job->id) ?>
       <div class="span-16 last append-bottom prepend-top">
-        <div class="span-6 prepend-6"><a class="btn-submit action large" href="#">Offer Job to Freelancer</a></div>
+        <div class="span-6 prepend-6"><a class="btn-submit action large" href="#">Offer Job to Contractor</a></div>
         <div class="span-3"><a class="btn-back action large" href="<?= HTW.'freelance/applications/view/'.$job->id.'/'.$candidate->provider_id ?>">Cancel</a></div>
       </div>
     </form>

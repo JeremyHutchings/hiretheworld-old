@@ -68,13 +68,4 @@ class IT_User extends DT_User
     $valid = true;
     return $valid;
   }
-  
-  public function entriesPerProject($project)
-  {
-    return $this->db
-      ->where( array( 'designer_id' => $this->id,
-                      'project_id' => $project->id,
-                      'deleted' => 0) )
-      ->count_all_results('dt_entries');
-  }
 }

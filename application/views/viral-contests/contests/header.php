@@ -182,11 +182,11 @@
 					<? if ( !$this->auth_user->hasJoined($contest) ): // hasn't joined ?>
 						<? if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): // in employer view with activated freelancer view ?>
 							<a href="<?= HTW.'users/setType/Provider/' ?>" class="action download">
-								Switch to Freelancer view to join this contest
+								Switch to Contractor view to join this contest
 							</a>
 						<? elseif ( $this->auth_user->isClient() ): // in employer view without a freelancer view ?>
 							<a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>" class="action download">
-								Activate your Freelancer account to join this contest
+								Activate your Contractor account to join this contest
 							</a>
 						<? elseif ( !$this->auth_user->loggedIn() ): // not logged in ?>
 						<? else: // in the right view to join ?>
@@ -203,11 +203,11 @@
 						</a>
 						<? if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): // in employer view with activated freelancer view ?>
 							<a href="<?= HTW.'users/setType/Provider/' ?>" class="action download">
-								Switch to Freelancer view to submit to this contest
+								Switch to Contractor view to submit to this contest
 							</a>
 						<? elseif ( $this->auth_user->isClient() ): // in employer view without a freelancer view ?>
 							<a href="<?= HTW.'profile/'.$this->auth_user->_html->user_name.'/' ?>" class="action download">
-								Activate your Freelancer account to submit to this contest
+								Activate your Contractor account to submit to this contest
 							</a>
 						<? else: // in the right view to submit ?>
 							<a href="<?= HTW.'viral-contests/contests/submit-pitch/'.$contest->id ?>" class="action left last">

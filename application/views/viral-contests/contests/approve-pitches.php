@@ -18,7 +18,7 @@
 	</div>
 	<div class="span-24">
 		<p class="blurp">
-			Please note that pitches are confidential between the freelancer and yourself and cannot be shared publicly.
+			Please note that pitches are confidential between the contractor and yourself and cannot be shared publicly.
 		</p>
   </div>
 	<div class="span-24 meat">
