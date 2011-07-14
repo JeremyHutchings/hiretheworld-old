@@ -86,6 +86,10 @@ class Ajax extends CI_Controller {
       $data['status'] = true;
      $data['data'] = json_encode($data);
      
+     $this->output->set_header('Access-Control-Allow-Origin: *');
+     $this->output->set_header('Access-Control-Allow-Methods: POST');
+     $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
+
      $this->load->view('ajax-response',$data);
   }
 }	
