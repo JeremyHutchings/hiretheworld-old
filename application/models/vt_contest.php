@@ -38,7 +38,24 @@ class VT_Contest extends BaseModel
       'no_preference'=>'No Preference',
       'g'=>'G',
       'pg'=>'PG-13',
-      'edgy'=>'Edgy but not R-rated'
+      'edgy'=>'Edgy, but not R-rated'
+    );
+  static $_LANGUAGE =
+    array(
+      'ASDF'=>'ASDF',
+      'QWER'=>'QWER',
+      'SDFG'=>'SDFG',
+      'XCVB'=>'XCVB'
+    );
+  static $_TONE_AND_MANNER =
+    array(
+      'family_oriented'=>'Family-oriented',
+      'edgy'=>'Edgy',
+      'funny'=>'Funny',
+      'informative'=>'Informative',
+      'professional'=>'Professional',
+      'silly'=>'Silly',
+      'no_preference'=>'No Preference - Be Creative!'
     );
   static $_VIDEO_TYPES =
     array(

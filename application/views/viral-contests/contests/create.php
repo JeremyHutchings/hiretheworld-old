@@ -126,7 +126,7 @@
         </div>
         <? foreach($contestObj::$_COMPANY_INFO_TEXTAREAS as $textarea): ?>
           <? $explaination = $textarea['explaination'] != null ? '<span class="input_description">'.$textarea['explaination'].'</span><br />' : ''; ?>
-          <div class="span-7 prepend-1 align-right append-bottom">
+          <div class="span-8 prepend-1 align-right append-bottom">
             <?=
               form_label(
                 $textarea['label'].
@@ -135,12 +135,12 @@
                 '<span class="chars_left">'.
                   '('.$textarea['max'].' characters left)'.
                 '</span>',
-                'campaign_subject',
+                $textarea['name'],
                 array('class'=>'span-8')
               );
             ?>
           </div>
-          <div class="span-15 prepend-1 last append-bottom">
+          <div class="span-15 last append-bottom">
             <?= form_textarea(array('name'=>$textarea['name'], 'class'=>'span-12')); ?>
           </div>
         <? endforeach; ?>
@@ -162,7 +162,7 @@
       <div class="section-body span-24 append-bottom">
         <? foreach($contestObj::$_VIDEO_MSG_TEXTAREAS as $textarea): ?>
           <? $explaination = $textarea['explaination'] != null ? '<span class="input_description">'.$textarea['explaination'].'</span><br />' : ''; ?>
-          <div class="span-7 prepend-1 align-right append-bottom">
+          <div class="span-8 prepend-1 align-right append-bottom">
             <?=
               form_label(
                 $textarea['label'].
@@ -171,16 +171,16 @@
                 '<span class="chars_left">'.
                   '('.$textarea['max'].' characters left)'.
                 '</span>',
-                'campaign_subject',
+                $textarea['name'],
                 array('class'=>'span-8')
               );
             ?>
           </div>
-          <div class="span-15 prepend-1 last append-bottom">
+          <div class="span-15 last append-bottom">
             <?= form_textarea(array('name'=>$textarea['name'], 'class'=>'span-12')); ?>
           </div>
         <? endforeach; ?>
-        <div class="span-7 prepend-1 align-right append-bottom">
+        <div class="span-8 prepend-1 align-right append-bottom">
           <?=
             form_label(
               'Sexual Content<br />'.
@@ -192,20 +192,38 @@
             );
           ?>
         </div>
-        <div class="span-15 prepend-1 last append-bottom">
+        <div class="span-15 last append-bottom">
           <?= form_dropdown('sexual_content', $contestObj::$_SEXUAL_CONTENT, '', 'class="span-6"'); ?>
         </div>
-        <div class="span-7 prepend-1 align-right append-bottom">
-          <?= form_label('Language', 'language', array('class'=>'span-8')); ?>
+        <div class="span-24">
+          <div class="span-8 prepend-1 align-right append-bottom">
+            <?= form_label('Language', 'language', array('class'=>'span-8')); ?>
+          </div>
+          <div class="span-15 last append-bottom">
+            <?= form_dropdown('language', $contestObj::$_LANGUAGE, '', 'class="span-6"'); ?>
+          </div>
         </div>
-        <div class="span-15 prepend-1 last append-bottom">
-          <?= form_dropdown('language', $contestObj::$_SEXUAL_CONTENT, '', 'class="span-6"'); ?>
-        </div>
-        <div class="span-7 prepend-1 align-right append-bottom">
-          <?= form_label('Tone and Manner<br /><span class="input_description">Select the ones that best describe the tone and manner of your contest.</span><br />', 'tone_and_manner', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last append-bottom">
-          <?= form_dropdown('campaign_subject', $contestObj::$_CAMPAIGN_SUBJECTS, '', 'class="span-6"'); ?>
+        <div class="span-24">
+          <div class="span-8 prepend-1 align-right append-bottom">
+            <?=
+              form_label(
+                'Tone and Manner<br />'.
+                '<span class="input_description">'.
+                  'Select the ones that best describe the tone and manner of your contest.'.
+                '</span><br />',
+                'tone_and_manner',
+                array('class'=>'span-8')
+              );
+            ?>
+          </div>
+          <div class="span-15 last append-bottom">
+            <? foreach( $contestObj::$_TONE_AND_MANNER as $tm_name=>$tm_label): ?>
+              <div class="span-15 last append-bottom">
+                <?= form_checkbox('video_type', $tm_name, false, 'class="span-1"'); ?>
+                <span class="span-14 last"><?= $tm_label; ?></span>
+              </div>
+            <? endforeach; ?>
+          </div>
         </div>
       </div>
     </div>
@@ -223,30 +241,7 @@
         </div>
       </div>
       <div class="section-body span-24 append-bottom">
-        <div class="span-8 align-right">
-          <?= form_label('Public Description of the Project<br /><span class="chars_left">(300 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last">
-          <?= form_textarea(); ?>
-        </div>
-        <div class="span-8 align-right">
-          <?= form_label('Public Description of the Project<br /><span class="chars_left">(300 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last">
-          <?= form_textarea(); ?>
-        </div>
-        <div class="span-8 align-right">
-          <?= form_label('Public Description of the Project<br /><span class="chars_left">(300 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last">
-          <?= form_textarea(); ?>
-        </div>
-        <div class="span-8 align-right">
-          <?= form_label('Brand Information<br /><span class="chars_left">(300 characters remaining)</span>', 'campaign_subject', array('class'=>'span-8')); ?>
-        </div>
-        <div class="span-15 prepend-1 last">
-          <?= form_textarea(); ?>
-        </div>
+        asdf
       </div>
     </div>
     <div class="right prepend-top">
