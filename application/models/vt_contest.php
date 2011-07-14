@@ -26,6 +26,15 @@ class VT_Contest extends BaseModel
         'name'=>'Early Entry'
       )
     );
+  static $_TARGET_MARKET_HELP =
+'Geographic:
+Specific Country:
+Age:
+Sex:
+Income:
+Psychographics (interests, activities, opinions):
+
+Other Insights:';
   static $_CAMPAIGN_SUBJECTS =
     array(
       'product'=>'Product',

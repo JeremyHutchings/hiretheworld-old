@@ -1,8 +1,10 @@
 function custom_format(val){
-	if (String(val).length === 1)
+	if (String(val).length === 1) {
 		return '0'+val;
-	else
+  }
+	else {
 		return val;
+  }
 }
 
 function custom_convert(val){
@@ -20,7 +22,8 @@ function addit_prize(count)
 
 $(function(){
 
-  var count=2;
+  var award_count=2,
+      file_count=1;
 
   $('.save').click(function(ev){
     ev.preventDefault();
@@ -33,18 +36,20 @@ $(function(){
   
   $('.more_awards').live('click', function(ev){
     ev.preventDefault();
-    $('.prizes').append(addit_prize(count));
-    count++;
+    $('.prizes').append(addit_prize(award_count));
+    award_count++;
   });
   
   $('.format_adder').live('click', function(ev){
     ev.preventDefault();
     $('.file_formats').html('<input type="text" name="video_formats" value=".MPEG4, .MOV, .AVI" class="span-6 last">');
+    $(this).unbind().css('visibility','hidden');
   });
   
   $('.file_adder').live('click', function(ev){
     ev.preventDefault();
-    //$('.file_formats').html('<input type="text" name="video_formats" value=".MPEG4, .MOV, .AVI" class="span-6 last">');
+    $('.files').append('<input type="file" name="addit_contest_file_'+file_count+'" class="span-15">');
+    file_count++;
   });
   
 	$('#video-length-slider').slider({

@@ -177,7 +177,15 @@
             ?>
           </div>
           <div class="span-15 last append-bottom">
-            <?= form_textarea(array('name'=>$textarea['name'], 'class'=>'span-12')); ?>
+            <? $placeholder = $textarea['name'] == 'target_market' ? $contestObj::$_TARGET_MARKET_HELP : '' ?>
+            <?=
+              form_textarea(
+                array(
+                  'name'=>$textarea['name'],
+                  'class'=>'span-12',
+                  'value'=>$placeholder
+                )
+              ); ?>
           </div>
         <? endforeach; ?>
         <div class="span-8 prepend-1 align-right append-bottom">
@@ -246,7 +254,9 @@
         </div>
         <div class="span-15 last append-bottom">
           <div class="span-15 last append-bottom">
-            <?= form_upload('contest_files','','') ?>
+            <span class="files span-15 append-bottom">
+              <?= form_upload('contest_files','','class="span-15"') ?>
+            </span>
             <br />
             <a href="#" class="file_adder">(+) Add more files</a>
           </div>
