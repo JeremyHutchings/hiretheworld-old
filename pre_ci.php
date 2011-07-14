@@ -362,18 +362,16 @@
   }
 
   /**
-   * Encode a campaign cookie
+   * Encode and encrypt an object
    *
-   * Campaign cookies are encrypted, base64 encoded, and protected with
-   * an md5 HMAC.
+   * These objects will be encrypted, base64 encoded, and protected with
+   * an md5 HMAC.  The object must have at least one field.
    *
-   * Campaign cookies are JSON encoded with at least the following
-   * fields:
-   * - hmac: hash hmac of the entire JSON encoded object (minus the hmac
-   *         field)
-   * - id: id of the campaign cookie
+   * This function will UNSET the hmac field in $data.
    *
-   * This function will SET hmac in $data.
+   * If $data is an array, it will be converted into an object.  If it
+   * is a simple value (e.g. int, string), an object will be generated
+   * with $data in the 'id' field.
    *
    * Return false on error.
    *
@@ -381,7 +379,7 @@
    * @param object
    * @return  string
    */
-  function pre_ci_encode_campaign_cookie($data)
+  function pre_ci_encode_encrypt_object($data)
   {
     // convert $data into an object if it is not already an object
     if ( ! is_object($data) )
@@ -421,18 +419,12 @@
   }
 
   /**
-   * Decode a campaign cookie
+   * Decode and decrypt an encoded encrypted object
    *
-   * Campaign cookies are encrypted, base64 encoded, and protected with
-   * an md5 HMAC.
+   * These objects are encrypted, base64 encoded, and protected with
+   * an md5 HMAC.  The object must have at least one field.
    *
-   * Campaign cookies are JSON encoded with at least the following
-   * fields:
-   * - hmac: hash hmac of the entire JSON encoded object (minus the hmac
-   *         field)
-   * - id: id of the campaign cookie
-   *
-   * This function will UNSET hmac in $data.
+   * This function will UNSET the hmac field in $data.
    *
    * Return false on error.
    *
@@ -440,7 +432,7 @@
    * @param string
    * @return  object
    */
-  function pre_ci_decode_campaign_cookie($data)
+  function pre_ci_decode_decrypt_object($data)
   {
     $config = (object)pre_ci_load_config();
     $key = $config->encryption_key;

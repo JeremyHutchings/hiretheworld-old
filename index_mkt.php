@@ -63,7 +63,7 @@
       require_once('pre_ci.php');
 
       $data = $_GET[$campaign_get_trigger];
-      $cookie = pre_ci_decode_campaign_cookie($data);
+      $cookie = pre_ci_decode_decrypt_object($data);
       if ($cookie)
       {
         global $campaign;
@@ -87,7 +87,7 @@
       require_once('pre_ci.php');
 
       $data = $_COOKIE[$campaign_cookie_name];
-      $cookie = pre_ci_decode_campaign_cookie($data);
+      $cookie = pre_ci_decode_decrypt_object($data);
       if ($cookie)
       {
         global $campaign;
