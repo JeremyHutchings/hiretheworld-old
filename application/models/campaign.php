@@ -18,7 +18,11 @@ class Campaign extends BaseModel
   /** @var string */
   var $code;
   /** @var string */
-  var $email;
+  var $email_subject;
+  /** @var string */
+  var $email_body;
+  /** @var string */
+  var $email_attachment;
   /** @var datetime */
   var $expiry;
 
@@ -54,6 +58,15 @@ class Campaign extends BaseModel
     $ci = & get_instance();
     $ci->load->helper('date');
     return time_compare( $this->expiry,'<',date('Y-m-d H:i:s') ); 
+  }
+
+  /**
+   * checks to see if this campaign has an email associated with it
+   *
+   */
+  function hasEmail()
+  {
+    return isset( $this->email_subject ) and isset( $this->email_body);
   }
 
   /**

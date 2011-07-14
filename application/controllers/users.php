@@ -244,9 +244,14 @@ class Users extends CI_Controller {
         {
           $this->campaign->addUser($this->user);
           $data['user'] = $this->user;
-          $data['subject'] = $campaign->email_subject;
-          $data['view'] = $campaign->email_body;
-          sendEmail($data);
+          if( $this->campaign->hasEmail() )
+          {
+            $data['subject'] = $campaign->email_subject;
+            $data['view'] = $campaign->email_body;
+            if( isset( $this->campaign->email_attachment ) )
+              $data['attachment'] = get_link( config_item('container_bucket'),'static',$this->campaign->email_attachment );
+            sendEmail($data);
+          }
         }
         $this->session->unset_userdata('campaign_id');
 
