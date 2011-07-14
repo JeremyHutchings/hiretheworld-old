@@ -1,10 +1,9 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
-echo '<p style="color: red;">This test relies heavily on the HTW_Email helper. Also, all the tests pass automatically (no asserts) -- please check actual email output. (Sorry.) Emails are being sent to lois\'s account.</p>';
+echo '<p style="color: red;">All tests pass automatically (no asserts) -- please check actual email output. (Sorry.)</p>';
 
 // include helper libraries
 require_once('application/helpers/encoding_helper.php');
-require_once('application/helpers/HTW_email_helper.php');
 
 // include classes and drivers which will be mocked
 require_once('system/database/DB.php');
@@ -12,6 +11,17 @@ require_once('application/models/assignment.php');
 require_once('application/models/htw_user.php');
 require_once('application/models/job.php');
 require_once('application/models/reason.php');
+
+require_once('application/models/notification.php');
+
+function sendEmail($data)
+{
+  echo '<strong>Subject: '.$data['subject'].'</strong><br/>';
+  echo 'To: '.$data['user']->email_address.'<br/>';
+  $ci = get_instance();
+  echo $ci->load->view('emails/email',$data,true);
+  echo '<hr />';
+}
 
 class EventHandlersTest extends UnitTestCase
 {
@@ -27,16 +37,20 @@ class EventHandlersTest extends UnitTestCase
     Mock::generate('HTW_User');
     Mock::generate('Job');
     Mock::generate('Reason');
+
+    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
   }
 
   // Always called before every test function
   function setUp()
   {
-    global $client, $provider, $job, $reason, $assignment, $ci;
+    global $assignment, $ci, $notification;
 
     // load the test subject class and substitute its db connection with a MockDB
-    $ci->load->model('notification');
-    $ci->notification->db = new MockDB();
+    //$ci->load->model('notification');
+    //$ci->notification->db = new MockDB();
+    $notification = new NotificationTestVersion();
+    $notification->db = new MockDB();
 
     // generate mock objects
     $client   = new MockHTW_User();
@@ -94,14 +108,16 @@ class EventHandlersTest extends UnitTestCase
 
   function testAssignmentEnded()
   {
-    global $assignment, $ci;
-    $ci->notification->assignmentEnded($assignment, 'Comments from the client for the provider');
+    global $assignment, $ci, $notification;
+    //$ci->notification->assignmentEnded($assignment, 'Comments from the client for the provider');
+    $notification->assignmentEnded($assignment, 'Comments from client for the provider');
   }
 
   function testAssignmentStarted()
   {
-    global $assignment, $ci;
+    global $assignment, $ci, $notification;
     // $ci->notification->assignmentStarted($assignment);
+    $notification->assignmentStarted($assignment);
   }
 
   function testCommentForDesigner()
