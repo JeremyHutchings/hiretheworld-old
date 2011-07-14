@@ -18,6 +18,13 @@ class Entries extends CI_Controller {
       $this->load->model('project','project',true);
       $this->project->read( $project_id );
 
+      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 ) 
+      {
+        $this->session->set_usermsg(4,'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        exit;
+      }
+
       if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
       {
         $this->session->set_usermsg(4,'You must sign the Non-Disclosure Agreement before submitting your entry.');
@@ -72,77 +79,75 @@ class Entries extends CI_Controller {
          
       if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 ) 
       {
-        $this->session->set_usermsg(4,'Sorry, you can submit only a maximum of 5 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time give you feedback on your entries!');
-        redirect('designtourney/entries/add/'.$this->project->id.'/');
+        $this->session->set_usermsg(4,'Sorry, you can submit only a maximum of 5 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        exit;
+      }
+      $this->entry->populate( $this->input );
+
+      $config['upload_path'] = './application/tmp/';
+      $config['allowed_types'] = 'gif|jpg|png';
+      $config['max_size'] = '4096';
+      $config['max_width'] = '1280';
+      $config['max_height'] = '1280';
+      $config['encrypt_name'] = TRUE;
+
+      // Activate the freelancer and design contest account views
+      $this->load->model('dt_user','dt_user',true);
+      $this->dt_user->read($this->auth_user->id);
+      $this->dt_user->addInterest();
+      $this->auth_user->addType('Provider');
+
+      $this->upload->initialize($config) ;
+      if ( $this->upload->do_upload('upload') )
+      {
+        $data = $this->upload->data();
+        $designer_id = $this->auth_user->id;
+
+        unset($config);
+        $config['image_library'] = 'gd2';
+        $config['quality'] = 100;
+        $config['source_image'] = $data['full_path'];
+        $this->load->library('image_lib');
+        $this->image_lib->clear();
+        $this->image_lib->initialize($config);
+        $this->image_lib->convert('png');
+        $original = $data['file_path'].$data['raw_name'].'.png';
+        if( $original != $data['full_path'] )
+          unlink($data['full_path']);
+
+        $this->entry->extension = '.png';
+        $this->entry->number = $this->entry->number();
+        $this->entry->position = $this->project->numberOfEntries('unrated');
+        $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
+        $this->entry->disclaimer = $this->input->post('disclaimer');
+
+        $this->entry->date = date('Y-m-d H:i:s');
+        $this->entry->rating = 0;
+        $this->entry->save();
+        $this->load->model('notification','notification',true);
+        $this->notification->newEntries($this->entry->project());
+
+        $this->auth_user->watch($this->project);
+
+        $this->entry->createThumb($original);
+        $this->load->library('image_lib');
+        $this->load->library('s3');
+        $contents = file_get_contents($original);
+
+        if( $this->s3->putObject($this->entry->name(),$contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
+        {
+          unlink($original);
+          $this->session->set_usermsg(2,'Your entry has been successfully submitted. Good luck!');
+          $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
+        }
       }
       else
       {
-        $this->entry->populate( $this->input );
-  
-        $config['upload_path'] = './application/tmp/';
-        $config['allowed_types'] = 'gif|jpg|png';
-        $config['max_size'] = '4096';
-        $config['max_width'] = '1280';
-        $config['max_height'] = '1280';
-        $config['encrypt_name'] = TRUE;
-
-        // Activate the freelancer and design contest account views
-        $this->load->model('dt_user','dt_user',true);
-        $this->dt_user->read($this->auth_user->id);
-        $this->dt_user->addInterest();
-        $this->auth_user->addType('Provider');
-
-        $this->upload->initialize($config) ;
-        if ( $this->upload->do_upload('upload') )
-        {
-          $data = $this->upload->data();
-          $designer_id = $this->auth_user->id;
-
-          unset($config);
-          $config['image_library'] = 'gd2';
-          $config['quality'] = 100;
-          $config['source_image'] = $data['full_path'];
-          $this->load->library('image_lib');
-          $this->image_lib->clear();
-          $this->image_lib->initialize($config);
-          $this->image_lib->convert('png');
-          $original = $data['file_path'].$data['raw_name'].'.png';
-          if( $original != $data['full_path'] )
-            unlink($data['full_path']);
-
-          $this->entry->extension = '.png';
-          $this->entry->number = $this->entry->number();
-          $this->entry->position = $this->project->numberOfEntries('unrated');
-          $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-          $this->entry->disclaimer = $this->input->post('disclaimer');
-
-          $this->entry->date = date('Y-m-d H:i:s');
-          $this->entry->rating = 0;
-          $this->entry->save();
-          $this->load->model('notification','notification',true);
-          $this->notification->newEntries($this->entry->project());
-
-          $this->auth_user->watch($this->project);
-
-          $this->entry->createThumb($original);
-          $this->load->library('image_lib');
-          $this->load->library('s3');
-          $contents = file_get_contents($original);
-
-          if( $this->s3->putObject($this->entry->name(),$contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
-          {
-            unlink($original);
-            $this->session->set_usermsg(2,'Your entry has been successfully submitted. Good luck!');
-            $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
-          }
-        }
-        else
-        {
-          $this->session->set_usermsg(4,$this->upload->display_errors());
-          redirect('designtourney/entries/add/'.$this->input->post('project_id'));
-        }
-        redirect();
+        $this->session->set_usermsg(4,$this->upload->display_errors());
+        redirect('designtourney/entries/add/'.$this->input->post('project_id'));
       }
+      redirect();
     }
     else
 		{
