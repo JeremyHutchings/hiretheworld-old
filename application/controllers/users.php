@@ -92,13 +92,6 @@ class Users extends CI_Controller {
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
 
-    if( $this->input->get('campaign') )
-    {
-      $this->load->model('campaign','campaign',true);
-      $this->campaign->readByCode( $this->input->get('campaign') );
-      $this->session->set_userdata('campaign_id',$this->campaign->id);
-    }
-
     //$this->history->push('home');
 
     if ($this->input->get('register_action') == 'start-a-contest')
@@ -184,6 +177,16 @@ class Users extends CI_Controller {
         //update the current email address to have the "HTWUSER" field filled
         $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
       }
+    }    if(    if( $this->input->get('campaign') )
+    {
+      $this->load->model('campaign','campaign',true);
+      $this->campaign->readByCode( $this->input->get('campaign') );
+      $this->session->set_userdata('campaign_id',$this->campaign->id);
+    } $this->input->get('campaign') )
+    {
+      $this->load->model('campaign','campaign',true);
+      $this->campaign->readByCode( $this->input->get('campaign') );
+      $this->session->set_userdata('campaign_id',$this->campaign->id);
     }
     else
     {
@@ -214,15 +217,6 @@ class Users extends CI_Controller {
 
     if( $this->user->save() )
     {
-      if( $campaign_id = $this->session->userdata('campaign_id') )
-      {
-        $this->load->model('campaign','campaign',true);
-        $this->campaign->read($campaign_id);
-        if( $this->campaign->exists() )
-          $this->campaign->addUser($this->user);
-        $this->session->unset_userdata('campaign_id');
-      }
-
       $this->user->notifications .= $this->user->defaultNotifications();
       $this->user->saveNotifications();
 
@@ -242,6 +236,27 @@ class Users extends CI_Controller {
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
+      if( $campaign_id = $this->session->userdata('campaign') )
+      {
+        $this->load->model('campaign','campaign',true);
+        $this->campaign->read($campaign_id);
+        if( $this->campaign->exists() and !$this->campaign->expired() )
+        {
+          $this->campaign->addUser($this->user);
+          $data['user'] = $this->user;
+          $data['subject'] = $campaign->email_subject;
+          $data['view'] = $campaign->email_body;
+          sendEmail($data);
+        }
+        $this->session->unset_userdata('campaign_id');
+
+        //unset the cookie, because they've already been saved into the database now
+        if( ENVIRONMENT == 'production' )
+          $cookie = array('name'=>'campaign','value'=>$ci->campaign->id,'expire'=>'','secure'=>true);
+        else
+          $cookie = array('name'=>'campaign','value'=>$ci->campaign->id,'expire'=>'','secure'=>false);
+        $this->input->set_cookie($cookie);
+      }
       redirect();
     }
 
