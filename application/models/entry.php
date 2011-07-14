@@ -246,6 +246,31 @@ class Entry extends BaseModel
 		}
 	}
 
+  public function saveToPortfolio()
+  {
+    $CI = &get_instance();
+    $CI->load->model('portfolio','portfolio',true);
+		$CI->load->helper('file');
+    $CI->load->library('s3');
+    
+    $bucket = $this->project()->bucket();
+		$image = $this->s3->getObject($this->name(),$bucket);
+		file_put_contents('./application/tmp/'.$this->name(),$image);
+    
+    $file_data['file_name'] = $this->name();
+    $file_data['full_path'] = './application/tmp/'.$this->name();
+    $file_data['file_type'] = get_mime_by_extension('./application/tmp/'.$this->name());
+
+    if ($this->portfolio->saveImage($file_data))
+    {
+      $this->portfolio->user_id = $this->designer()->id;
+      $this->portfolio->title = $this->project()->name;
+      $this->portfolio->category = $this->project()->getCategoryId();
+      $this->portfolio->description = 'The winning entry of the contest, automatically added to portfolio upon winning.';
+      $this->portfolio->ddate = date('Y-m-d');
+      $this->portfolio->save();
+    }
+  }
 	/**
 	 * Adds a watermark to the big image and small image files of this entry.
 	 *

@@ -148,6 +148,13 @@ class Rating extends BaseModel
   public static function providerRatings($user)
   {
     return self::average(false, $user, 'pr');
+    
+        // provider ratings comprise idea, design contests and freelance jobs
+    
+    // $contest_ratings = $this->db->query(
+    // "select *
+     // from provider_ratings
+     // where site="
   }
 
   /**

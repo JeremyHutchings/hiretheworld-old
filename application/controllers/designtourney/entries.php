@@ -294,7 +294,6 @@ class Entries extends CI_Controller {
 
       $this->load->model('notification','notification',true);
       $this->notification->winner($this->entry, $this->entry->designer());
-
       $this->session->set_usermsg(2,'Congratulations! The contest winner has now been notified via email.');
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
@@ -302,7 +301,7 @@ class Entries extends CI_Controller {
         redirect('designtourney/entries/rate/'.$this->project->id);
 		}
 	}
-
+  
 	public function voteUp()
 	{
 		$this->entry->read( $this->input->post('id') );

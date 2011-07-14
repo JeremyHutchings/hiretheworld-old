@@ -1223,7 +1223,13 @@ class Projects extends CI_Controller {
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
       elseif( $client_rating )
+      {
         $this->project->payWinner($this->projectWinner->prize_rank);
+        if (!$this->project->is('see') and !$this->project->is('nda'))
+        {
+          $this->project->winners($this->projectWinner->prize_rank)->saveToPortfolio();
+        }
+      }
 
       foreach( $this->project->winners() as $winner )
       {
