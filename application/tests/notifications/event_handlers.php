@@ -23,11 +23,12 @@ class EventHandlersTest extends UnitTestCase
   // Always called before every test function
   function setUp()
   {
-    global $client, $provider, $job, $assignment;
+    global $client, $provider, $job, $reason, $assignment;
 
     $client   = new MockHTW_User();
     $provider = new MockHTW_User();
     $job      = new MockJob();
+    $reason   = new MockReason();
     $assignment = new MockAssignment();
 
     // set up mock htw_users
@@ -53,10 +54,17 @@ class EventHandlersTest extends UnitTestCase
     $job->title = 'Bland Job Title';
     $job->returnsByReference('owner',$provider);
 
+    // set up mock reason
+    $reason->_html = new Readonly_htmlentities($reason, null, true, ENT_QUOTES, 'UTF-8');
+    $reason->name = 'Dummy reason';
+
     // set up mock assignment object
     $assignment->_html = new Readonly_htmlentities($assignment, null, true, ENT_QUOTES, 'UTF-8');
     $assignment->id = 777;
     $assignment->provider_title = 'Wee-a-boo';
+    $assignment->returns('feedbackRatings', array(
+      (object)array('name'=>'rating metric 1', 'value'=>1), 
+      (object)array('name'=>'rating metric 2','value'=>2)));
     $assignment->returnsByReference('client',$client);
     $assignment->returnsByReference('provider',$provider);
     $assignment->returnsByReference('job',$job);
@@ -72,22 +80,18 @@ class EventHandlersTest extends UnitTestCase
 
   function testAssignmentEnded()
   {
-    echo 'testAssignmentEnded... ';
     global $assignment;
     $ci =& get_instance();
     $ci->load->model('notification');
-    $ci->notification->assignmentEnded($assignment, '');
-    echo 'done.<br />';
+    $ci->notification->assignmentEnded($assignment, 'Comments from the client for the provider');
   }
 
   function testAssignmentStarted()
   {
-    echo 'testAssignmentStarted... ';
     global $assignment;
     $ci =& get_instance();
     $ci->load->model('notification');
     $ci->notification->assignmentStarted($assignment);
-    echo 'done.<br />';
   }
 }
 

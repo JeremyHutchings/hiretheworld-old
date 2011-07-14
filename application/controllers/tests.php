@@ -5,6 +5,9 @@ class Tests extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
+
+    if( ENVIRONMENT == 'production' )
+      show_404();
   }
 
   public function run($suite)
