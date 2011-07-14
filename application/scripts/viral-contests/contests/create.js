@@ -58,7 +58,10 @@ $(function(){
   });
   
   $('input[name="must_have_other_specified"]').click(function(ev){
-    $('input[name="must_have_other"]').click();
+    if ( !$('input[name="must_have_other"]').is(':checked') )
+    {
+      $('input[name="must_have_other"]').click();
+    }
   });
   
   $('.file_adder').live('click', function(ev){

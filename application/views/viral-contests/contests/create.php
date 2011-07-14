@@ -37,7 +37,7 @@
               <?= form_label('Type of Video', 'video_type', array('class'=>'medium span-7')); ?>
               <? foreach( $contestObj::$_VIDEO_TYPES as $video): ?>
                 <div class="span-7 last">
-                  <?= form_radio('video_type', $video['name']); ?>
+                  <?= form_radio('video_type', $video['name'], $video['name'] == 'no_preference' ? true : false); ?>
                   <?= $video['img'] != null ? '<img src="'.HTW.$video['img'].'" />' : ''; ?>
                   <span class="align-top"><?= $video['label']; ?></span>
                 </div>
@@ -76,13 +76,13 @@
               <br />
               (Extra $50)
             </div>
-            <div class="prepend-1 span-5">
+            <div class="prepend-1 span-10">
+              <?= form_radio('enable_pitches', 1, true); ?>
+              <span>Yes please, I'd like to hear ideas from talented videographers.</span>
+            </div>
+            <div class="span-6 last">
               <?= form_radio('enable_pitches', 0, false); ?>
               <span>No thanks, I have a script.</span>
-            </div>
-            <div class="span-11 last">
-              <?= form_radio('enable_pitches', 1, false); ?>
-              <span>Yes please, I'd like to hear ideas from talented videographers.</span>
             </div>
           </div>
         </div>
@@ -261,7 +261,7 @@
         <div class="span-8 prepend-1 align-right append-bottom">
           <?=
             form_label(
-              'Is there a resolution quality standar that the video must meet?<br />'.
+              'Is there a resolution quality standard that the video must meet?<br />'.
               '<span class="input_description">'.
                 'Higher quality restrications limit the number of directors who can compete in your contest.'.
               '</span><br />',
@@ -271,7 +271,7 @@
           ?>
         </div>
         <div class="span-15 last append-bottom">
-          <span class="span-1"><?= form_radio('toggle_min_res', 'no_min_res'); ?></span>
+          <span class="span-1"><?= form_radio('toggle_min_res', 'no_min_res', true); ?></span>
           <span class="span-2">No</span>
           <span class="span-1"><?= form_radio('toggle_min_res', 'yes_min_res'); ?></span>
           <span class="span-4">

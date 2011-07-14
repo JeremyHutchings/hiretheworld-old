@@ -4,13 +4,13 @@ class VT_Contest extends BaseModel
   var $id;
   var $user_id;
   var $name;
+  var $description;
   var $contest_type;
   var $video_type;
   var $contest_length;
   var $video_length;
   var $enable_pitches;
   var $campaign_subject;
-  var $description;
   var $brand_info;
   var $video_theme;
   var $primary_msg;
@@ -29,25 +29,17 @@ class VT_Contest extends BaseModel
   var $_files;
   var $_must_haves;
   static $_LOGOS_BUCKET = 'vt-contests-logos';
-  static $_PRIZES =
+  static $_CONTEST_TYPES =
     array(
-      array(
-        'id'=>1,
-        'name'=>'Final Prizes'
-      ),
-      array(
-        'id'=>2,
-        'name'=>'Early Entry'
-      )
+      'video'=>1,
+      'viral'=>2
     );
-  static $_TARGET_MARKET_HELP =
-'Geographic:
+  static $_TARGET_MARKET_HELP = 'Geographic:
 Specific Country:
 Age:
 Sex:
 Income:
 Psychographics (interests, activities, opinions):
-
 Other Insights:';
   static $_CAMPAIGN_SUBJECTS =
     array(
@@ -119,7 +111,7 @@ Other Insights:';
         'name'=>'description',
         'label'=>'Public Description of the Project',
         'explaination'=>null,
-        'max'=>200
+        'max'=>500
       ),
       array(
         'name'=>'brand_info',

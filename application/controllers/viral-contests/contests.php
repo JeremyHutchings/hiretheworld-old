@@ -71,7 +71,7 @@ class Contests extends CI_Controller {
 		echo '<pre>';
     $obj = $this->contest;
     $obj->populate($_POST);
-    $prizes = $tone_and_manner = $must_haves =array();
+    $prizes = $tone_and_manner = $must_haves = array();
     foreach($_POST as $key=>$val)
     {
       if( substr($key, 0, strlen('contest_prize')) == 'contest_prize' )
@@ -83,6 +83,7 @@ class Contests extends CI_Controller {
     }
     $file_formats = explode(',', $this->input->post('file_formats'));
     $obj->user_id = $this->auth_user->id;
+    $obj->contest_type = $obj::$_CONTEST_TYPES[$obj->contest_type];
     $obj->_prizes = $prizes;
     $obj->_file_formats = $file_formats;
     $obj->_tone_and_manner = $tone_and_manner;
