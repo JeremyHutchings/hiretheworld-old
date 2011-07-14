@@ -1,6 +1,6 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
-echo '<p style="color: red;">This test relies heavily on the HTW_Email helper. Also, all the tests pass automatically (no asserts) -- please check actual email output. (Sorry.)</p>';
+echo '<p style="color: red;">This test relies heavily on the HTW_Email helper. Also, all the tests pass automatically (no asserts) -- please check actual email output. (Sorry.) Emails are being sent to lois\'s account.</p>';
 
 require_once('application/helpers/encoding_helper.php');
 require_once('application/models/assignment.php');
