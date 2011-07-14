@@ -46,6 +46,17 @@ class Campaign extends BaseModel
   }
 
   /**
+   * checks to see if a campaign has already expired
+   *
+   */
+  function expired()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('date');
+    return time_compare( $this->expiry,'<',date('Y-m-d H:i:s') ); 
+  }
+
+  /**
    * adds a user's data into the users_campaigns table
    *
    * @param object $user
