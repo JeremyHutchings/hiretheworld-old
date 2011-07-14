@@ -29,7 +29,6 @@ class EventHandlersTest extends UnitTestCase
   {
     parent::__construct('Notification/Event Handler tests');
 
-    global $ci;
     $ci = get_instance();
     Mock::generate(get_class($ci->db), 'MockDB');
 
@@ -46,7 +45,7 @@ class EventHandlersTest extends UnitTestCase
   // Always called before every test function
   function setUp()
   {
-    global $assignment, $ci, $notification;
+    global $assignment, $notification;
 
     // load the test subject class and substitute its db connection with a MockDB
     $notification = new NotificationTestVersion();
@@ -108,23 +107,16 @@ class EventHandlersTest extends UnitTestCase
 
   function testAssignmentEnded()
   {
-    global $assignment, $ci, $notification;
+    global $assignment, $notification;
     $notification->assignmentEnded($assignment, 'Comments from client for the provider');
   }
 
   function testAssignmentStarted()
   {
-    global $assignment, $ci, $notification;
+    global $assignment, $notification;
     $notification->assignmentStarted($assignment);
   }
 
-  function testCommentForDesigner()
-  {
-  }
-
-  function testCommentForOwner()
-  {
-  }
 }
 
 // Full documentation at http://simpletest.org/en/overview.html
