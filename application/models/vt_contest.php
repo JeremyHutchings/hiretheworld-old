@@ -21,13 +21,6 @@ class VT_Contest extends BaseModel
   var $sexual_content;
   var $language;
   var $min_res;
-  var $logo;
-  var $start_date;
-  var $end_date;
-  var $prep_period;
-  var $upload_period;
-  var $tracking_period;
-  var $prize_period;
 
   var $_table;
   var $_prizes;

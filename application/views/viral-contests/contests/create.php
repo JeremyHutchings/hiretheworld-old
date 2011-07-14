@@ -66,12 +66,6 @@
                 <div class="span-3 append-bottom last">
                   <?= form_input(array('name'=>'contest_prize_1', 'class'=>'span-3 last')); ?>
                 </div>
-                <div class="span-3 append-bottom">
-                  Prize 2 (optional)
-                </div>
-                <div class="span-3 append-bottom last">
-                  <?= form_input(array('name'=>'contest_prize_2', 'class'=>'span-3 last')); ?>
-                </div>
               </div>
               <a href="#" class="prepend-quarter more_awards">(+) Add an award</a>
             </div>
@@ -245,7 +239,7 @@
         <div class="span-15 last append-bottom">
           <div class="span-15 last append-bottom">
             <span class="files span-15 append-bottom">
-              <?= form_upload('contest_files','','class="span-15"') ?>
+              <?= form_upload('file_1','','class="span-15"') ?>
             </span>
             <br />
             <a href="#" class="file_adder">(+) Add more files</a>
@@ -277,9 +271,9 @@
           ?>
         </div>
         <div class="span-15 last append-bottom">
-          <span class="span-1"><?= form_radio('min_res', 'no_min_res'); ?></span>
+          <span class="span-1"><?= form_radio('toggle_min_res', 'no_min_res'); ?></span>
           <span class="span-2">No</span>
-          <span class="span-1"><?= form_radio('min_res', 'yes_min_res'); ?></span>
+          <span class="span-1"><?= form_radio('toggle_min_res', 'yes_min_res'); ?></span>
           <span class="span-4">
             Yes - Please specify:<br />
             <?= form_input(array('name'=>'min_res', 'class'=>'span-3 last')); ?>
@@ -292,10 +286,10 @@
           <div class="span-15 last append-bottom">
             <? foreach( $contestObj::$_MUST_HAVES as $mh_name=>$mh_label): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('must_haves', $mh_name, false, 'class="span-1"'); ?>
+                <?= form_checkbox('must_have_'.$mh_name, $mh_name, false, 'class="span-1"'); ?>
                 <span class="span-14 last">
                   <?= $mh_label; ?>
-                  <?= $mh_name == 'other' ? '<br />'.form_input(array('name'=>'other_must_have', 'class'=>'span-3 last')) : ''; ?>
+                  <?= $mh_name == 'other' ? '<br />'.form_input(array('name'=>'must_have_other_specified', 'class'=>'span-3 last')) : ''; ?>
                 </span>
               </div>
             <? endforeach; ?>

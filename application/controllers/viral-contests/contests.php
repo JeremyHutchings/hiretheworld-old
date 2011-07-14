@@ -71,23 +71,23 @@ class Contests extends CI_Controller {
 		echo '<pre>';
     $obj = $this->contest;
     $obj->populate($_POST);
-    $prizes = $tone_and_manner = array();
+    $prizes = $tone_and_manner = $must_haves =array();
     foreach($_POST as $key=>$val)
     {
       if( substr($key, 0, strlen('contest_prize')) == 'contest_prize' )
         $prizes[] = $val;
       if( substr($key, 0, strlen('tone_and_manner')) == 'tone_and_manner' )
         $tone_and_manner[] = $val;
+      if( substr($key, 0, strlen('must_have')) == 'must_have' )
+        $must_haves[] = $val;
     }
     $file_formats = explode(',', $this->input->post('file_formats'));
     $obj->user_id = $this->auth_user->id;
     $obj->_prizes = $prizes;
     $obj->_file_formats = $file_formats;
     $obj->_tone_and_manner = $tone_and_manner;
+    $obj->_must_haves = $must_haves;
     print_r($obj);
-    print_r($prizes);
-    print_r($file_formats);
-    print_r($tone_and_manner);
 		print_r($_POST);
   }
   

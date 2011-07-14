@@ -15,7 +15,7 @@ function custom_convert(val){
 
 function addit_prize(count)
 {
-  var html = '<div class="span-3 append-bottom">Prize '+(count+1)+' (optional)</div>';
+  var html = '<div class="span-3 append-bottom">Prize '+(count)+' (optional)</div>';
   html += '<div class="span-3 append-bottom last"><input type="text" name="contest_prize_'+count+'" class="span-3 last"></div>';
   return html;
 }
@@ -23,7 +23,7 @@ function addit_prize(count)
 $(function(){
 
   var award_count=2,
-      file_count=1;
+      file_count=2;
 
   $('.save').click(function(ev){
     ev.preventDefault();
@@ -40,6 +40,8 @@ $(function(){
     award_count++;
   });
   
+  $('.more_awards').click();
+  
   $('.format_adder').live('click', function(ev){
     ev.preventDefault();
     $('input[name="file_formats"]').show();
@@ -47,9 +49,21 @@ $(function(){
     $(this).remove();
   });
   
+  $('input[value="no_min_res"]').click(function(ev){
+    $('input[name="min_res"]').val('');
+  });
+  
+  $('input[name="min_res"]').click(function(ev){
+    $('input[value="yes_min_res"]').click();
+  });
+  
+  $('input[name="must_have_other_specified"]').click(function(ev){
+    $('input[name="must_have_other"]').click();
+  });
+  
   $('.file_adder').live('click', function(ev){
     ev.preventDefault();
-    $('.files').append('<input type="file" name="addit_contest_file_'+file_count+'" class="span-15">');
+    $('.files').append('<input type="file" name="file_'+file_count+'" class="span-15">');
     file_count++;
   });
   
