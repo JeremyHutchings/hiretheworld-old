@@ -65,9 +65,12 @@
       <div class="span-24 last append-bottom">
         <div class="span-4 align-right header-lg">
           <?= form_label('Cover Letter','cover_letter') ?>
+          <? if ($this->candidate->isInvited($this->job)): ?>
+					<br /><span class="hint">(optional)</span>
+          <? endif ?>
         </div>
         <div class="span-10 last">
-          <?= form_textarea('cover_letter','','class="span-15 last required help"') ?>
+          <?= form_textarea('cover_letter','','class="span-15 last help"') ?>
         </div>
         <div class="tooltip">
           <ul>

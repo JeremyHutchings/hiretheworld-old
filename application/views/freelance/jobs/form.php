@@ -16,7 +16,7 @@
           <?= form_input('title',set_value('title',$job->title),'class="span-10 required help"') ?>
           </div>
           <div class="tooltip">
-            The job title is the first thing that freelancers see when looking at your job posting. Try to be as specific as possible.
+            The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.
           </div>
         </div>
 
@@ -58,7 +58,7 @@
             <p>
             <strong>Job description template (example)</strong><br/><br/>
             This job's needs and requirements are: ...<br/><br/>
-            Other scope or requirements that freelancers will need to know include: ...<br/><br/>
+            Other scope or requirements that contractors will need to know include: ...<br/><br/>
             The specific expertise that I require for this project to be a success is/are: ...<br/><br/>
             My expected timeframe for delivery is: ...
             </p>
@@ -110,7 +110,7 @@
           </div>
           <div class="span-10 last">
           <?= form_checkbox('private','1',set_checkbox('private','1',$job->isPrivate())) ?>
-          <span class="hint">When checked, only freelancers you invite can view the job posting</span>
+          <span class="hint">When checked, only contractors you invite can view the job posting</span>
           </div>
         </div>
 

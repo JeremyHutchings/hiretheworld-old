@@ -314,7 +314,7 @@ class Entries extends CI_Controller {
 		$this->entry->read( $id );
 		if( !$this->auth_user->owns($this->entry) )
 		{
-			$this->session->set_usermsg(9,'Please log in as this entry\'s freelancer before deleting it.');
+			$this->session->set_usermsg(9,'Please log in as this entry\'s provider before deleting it.');
 			redirect('users/login'); // checked message and aware of problems
 		}
 		else
@@ -323,11 +323,6 @@ class Entries extends CI_Controller {
 			$this->entry->save();
 			$this->load->model('project','project',true);
 			$this->project->read( $this->entry->project_id );
-
-			$container = $this->config->item('container_bucket');
-			$bucket = $this->project->thumbsBucket();
-
-			$this->entry->watermark('withdrawn');
 
 			$this->session->set_usermsg(2,'You have successfully withdrawn your entry.');
 			redirect($this->history->pop());

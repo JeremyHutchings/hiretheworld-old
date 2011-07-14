@@ -20,6 +20,7 @@ class Notification extends BaseModel
   var $read;
   /** @var integer */
   var $sticky;
+  var $date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -582,10 +583,15 @@ class Notification extends BaseModel
 
     $return = false;
 
-    if (is_object($user)) $user_id = $user->id;
-    else $user_id = $user;
-
-    $notifications = $this->db->where('id = '.$user_id)->get('users')->row()->notifications;
+    if (is_object($user)) $notifications = $user->notifications;
+    else
+    {
+      $ci = &get_instance();
+      $ci->load->model('htw_user','htw_user');
+      $ci->htw_user->clear();
+      $ci->htw_user->read($user);
+      $notifications = $ci->htw_user->notifications;;
+    }
 
     $notifications = explode('|', $notifications);
     $return = in_array($preference, $notifications);

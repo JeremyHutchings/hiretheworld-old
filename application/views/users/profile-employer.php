@@ -14,13 +14,13 @@
           <a href="<?= HTW.'users/setType/Provider/' ?>">
             <img class="normal" src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
             <img class="invert hide" src="<?= HTW.'application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
-            Switch to Freelancer view
+            Switch to Contractor view
           </a>
         <? else: ?>
           <a href="<?= HTW.'users/setType/Provider/' ?>">
             <img class="normal" src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
             <img class="invert hide" src="<?= HTW.'application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
-            Activate your Freelancer account
+            Activate your Contractor account
           </a>
         <? endif ?>
       </div>
