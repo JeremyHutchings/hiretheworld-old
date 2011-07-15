@@ -80,6 +80,11 @@ class Skill extends BaseModel
   {
     return $this->db->where('category_id IS NOT NULL')->get($this->_table)->result();
   }
+  
+  public function categorySkills($category_id)
+  {
+    return $this->db->where('category_id IS NOT NULL')->order_by('category_id = '.$category_id, "desc")->get($this->_table)->result();
+  }
 
   /**
    * Returns the number of jobs with this skill.

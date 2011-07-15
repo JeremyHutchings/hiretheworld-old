@@ -2,20 +2,6 @@ $(function()
 {
   var skills = $('input[name="all_skills"]').val();
   skills = eval('(' + skills + ')');
-  $('input[name="skills"]').autocomplete(skills,
-  {
-    multiple:true,
-    matchContains:true,
-    multipleSeparator: ', ',
-    formatItem: function(row)
-    {
-      return row.name;
-    },
-    formatResult: function(row)
-    {
-      return row.name;
-    }
-  });
   $('form#job').validate(
   {
     onkeyup: false,
@@ -69,6 +55,8 @@ $(function()
   $('select[name="category_id"]').change(function(ev)
   {
     var category_id = $(this).val();
+    
+    alert(category_id);
     var sub_select = $('select[name="subcategory_id"]');
     sub_select.html('');
     if (category_id){
@@ -83,6 +71,47 @@ $(function()
             selected = 'selected="selected"';
           var option = $('<option value="'+data[i].id+'" '+selected+'>'+data[i].name+'</option>');
           sub_select.append(option);
+        }
+      });
+      
+      $('input[name="skills"]').unautocomplete();
+      url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
+      $.getJSON(url,function(data)
+      { 
+          $('input[name="skills"]').autocomplete(data,
+          {
+            multiple:true,
+            minChars: 0,
+            matchContains:true,
+            selectFirst: false,
+            multipleSeparator: ', ',
+            formatItem: function(row)
+            {
+              return row.name;
+            },
+            formatResult: function(row)
+            {
+              return row.name;
+            }
+          });
+      });
+    }
+    else
+    {
+      $('input[name="skills"]').autocomplete(skills,
+      {
+        multiple:true,
+        minChars: 0,
+        matchContains:true,
+        selectFirst: false,
+        multipleSeparator: ', ',
+        formatItem: function(row)
+        {
+          return row.name;
+        },
+        formatResult: function(row)
+        {
+          return row.name;
         }
       });
     }
