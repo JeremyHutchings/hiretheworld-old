@@ -205,7 +205,7 @@ class Projects extends CI_Controller {
           $this->history->push( 'designtourney/project/' . url_title($this->project->name) . '/preview/' . $this->project->id);
           if (!$this->auth_user->hasCompleted('company'))
           {
-            $this->session->set_usermsg(1,'Your contest brief is looking great! Please fill in your contact info so that you can be notified when freelancers enter your contest!');
+            $this->session->set_usermsg(1,'Your contest brief is looking great! Please fill in your contact info so that you can be notified when applicants enter your contest!');
             $this->history->push( 'users/contactInformation/');
           }
         }
@@ -271,7 +271,7 @@ class Projects extends CI_Controller {
       $data['project']= $this->project;
       $data['assets'] = get_assets('projects/nda');
       $data['page_title'] = 'Contests &raquo; '.$this->project->name.' &raquo; Non-Disclosure Agreement';
-      $data['page_description'] = 'This is a professional designtourney and requires the designer to sign the Non Disclosure Agreement to compete for the prize.';
+      $data['page_description'] = 'This is a professional contest and requires the applicant to sign the Non Disclosure Agreement to compete for the prize.';
       $this->load->view('includes/main',$data);
     }
     else
@@ -1116,7 +1116,7 @@ class Projects extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9,'Please log in as this contest\'s employer or winning freelancer before continuing to the wrap up.');
+      $this->session->set_usermsg(9,'Please log in as this contest\'s employer or winning contractor before continuing to the wrap up.');
       redirect('users/login'); // checked message and aware of problems
     }
   }
@@ -1175,7 +1175,7 @@ class Projects extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9,'Please log in as the employer before confirming the freelancer\'s files.');
+      $this->session->set_usermsg(9,'Please log in as the employer before confirming files.');
       redirect('users/login');
     }
   }
