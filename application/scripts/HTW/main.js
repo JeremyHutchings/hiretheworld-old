@@ -1,5 +1,5 @@
 var unreadMessages = 0;
-var checkTimeout = 20000;
+var checkTimeout = 60000;
 
 function checkMsg() {
   $.get('/users/newMessages', function(data) {

@@ -15,10 +15,5 @@ $hook['post_controller_constructor'][] = array(
                                 'filename' => 'auth.php',
                                 'filepath' => 'hooks',
                                 ); 
-$hook['post_controller_constructor'][] = array(
-                                'function' => 'get_campaign',
-                                'filename' => 'campaign.php',
-                                'filepath' => 'hooks',
-                                );
 /* End of file hooks.php */
 /* Location: ./application/config/hooks.php */
