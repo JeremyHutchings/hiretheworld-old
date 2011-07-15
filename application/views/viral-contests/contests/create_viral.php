@@ -30,9 +30,9 @@
             <div class="option fit">
               <?= form_label('Type of Video', 'video_type', array('class'=>'medium span-15')); ?>
               <? foreach( $contestObj->member('_VIDEO_TYPES') as $video): $video = (object)$video; ?>
-                <div class="span-3-5">
+                <div class="<?= $video->id == 4 ? 'span-4 last ' : 'span-3-5' ?> prepend-top">
                   <?= form_radio('video_type', $video->id, $video->id == 1 ? true :  false, 'class="span-1"'); ?>
-                  <div class="span-2 last"><?= $video->label; ?></div>
+                  <div class="<?= $video->id == 4 ? 'span-3' : 'span-2' ?> last"><?= $video->label; ?></div>
                   <?= $video->img != null ? '<img src="'.HTW.$video->img.'" class="prepend-1"/>' : ''; ?>
                 </div>
               <? endforeach; ?>
