@@ -52,7 +52,7 @@
           <td><?= $job->estimated_end_date ?></td>
           <td><?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?></td>
           <td><?= commaDelimit( $job->skills(),'name' ) ?></td>
-          <td><a href="<?= HTW.'freelance/jobs/candidates/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></td>
+          <td><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></td>
           </tr>
         <? endforeach ?>
       </table>

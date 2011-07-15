@@ -535,7 +535,7 @@ class Applications extends CI_Controller {
       $this->load->model('notification','notification',true);
       $this->notification->rejectApplication($this->candidate, $this->auth_user);
       $this->session->set_usermsg(2,'You have successfully rejected the contractor\'s application.');
-      redirect('freelance/jobs/candidates/'.$this->job->id);
+      redirect('freelance/jobs/view/'.$this->job->id);
     }
     else
     {
