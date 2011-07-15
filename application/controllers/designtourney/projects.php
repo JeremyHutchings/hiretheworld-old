@@ -188,7 +188,7 @@ class Projects extends CI_Controller {
           $this->load->model('notification','notification',true);
           $this->notification->savedContestDraft($this->project);
           
-          if( ENVIRONMENT == 'local' )
+          if( ENVIRONMENT == 'production' )
           {
             $this->load->helper('email');
             $data['user']->email_address = 'moderation@hiretheworld.com';
