@@ -107,3 +107,9 @@
 {
   vertical-align: top;
 }
+.enable_pitches
+{
+  margin: 0;
+  font-size: 12px;
+  font-weight: bold;
+}

@@ -23,84 +23,95 @@ class VT_Contest extends BaseModel
   var $min_res;
 
   var $_table;
-  var $_prizes;
-  var $_file_formats;
-  var $_tone_and_manner;
-  var $_files;
-  var $_must_haves;
   static $_LOGOS_BUCKET = 'vt-contests-logos';
+  static $_FEATURES =
+    array(
+      array(
+        'id'=>1,
+        'name'=>'enable_pitches',
+        'cost'=>50,
+        'video'=>1,
+        'viral'=>1
+      )
+    );
+  static $_FILE_FORMATS =
+    array(
+      1=>array(
+        1=>'.MPEG4',
+        2=>'.MOV',
+        3=>'.AVI'
+      ),
+      2=>array(
+        1=>'.MPEG4',
+        2=>'.MOV',
+        3=>'.AVI'
+      )
+    );
   static $_CONTEST_TYPES =
     array(
       'video'=>1,
       'viral'=>2
     );
-  static $_TARGET_MARKET_HELP = 'Geographic:
-Specific Country:
-Age:
-Sex:
-Income:
-Psychographics (interests, activities, opinions):
-Other Insights:';
   static $_CAMPAIGN_SUBJECTS =
     array(
-      'product'=>'Product',
-      'service'=>'Service',
-      'public'=>'Public cause or issue',
-      'other'=>'Other'
+      1=>'Product',
+      2=>'Service',
+      3=>'Public cause or issue',
+      4=>'Other'
     );
   static $_SEXUAL_CONTENT =
     array(
-      'no_preference'=>'No Preference',
-      'g'=>'G',
-      'pg'=>'PG-13',
-      'edgy'=>'Edgy, but not R-rated'
+      1=>'No Preference',
+      2=>'G',
+      3=>'PG-13',
+      4=>'Edgy, but not R-rated'
     );
   static $_LANGUAGE =
     array(
-      'no_preference'=>'No Preference',
-      'g'=>'G',
-      'pg'=>'PG-13',
-      'edgy'=>'Edgy, but not R-rated'
+      1=>'No Preference',
+      2=>'G',
+      3=>'PG-13',
+      4=>'Edgy, but not R-rated'
     );
   static $_TONE_AND_MANNER =
     array(
-      'family_oriented'=>'Family-oriented',
-      'edgy'=>'Edgy',
-      'funny'=>'Funny',
-      'informative'=>'Informative',
-      'professional'=>'Professional',
-      'silly'=>'Silly',
-      'no_preference'=>'No Preference - Be Creative!'
+      1=>'Family-oriented',
+      2=>'Edgy',
+      3=>'Funny',
+      4=>'Informative',
+      5=>'Professional',
+      6=>'Silly',
+      7=>'No Preference - Be Creative!'
     );
   static $_MUST_HAVES =
     array(
-      'logo'=>'Your Logo',
-      'closing_animation'=>'Closing Animation',
-      'graphic'=>'Graphic',
-      'slogan'=>'Slogan',
-      'copy'=>'Copy',
-      'follow_script'=>'Follow our Script',
-      'other'=>'Other - Please specify:'
+      1=>'Your Logo',
+      2=>'Closing Animation',
+      3=>'Graphic',
+      4=>'Slogan',
+      5=>'Copy',
+      6=>'Follow our Script',
+      7=>'Other - Please specify:'
     );
   static $_VIDEO_TYPES =
     array(
       array(
-        'name'=>'no_preference',
+        'id'=>1,
         'label'=>'No Preference',
         'img'=>null
       ),
       array(
-        'name'=>'filmed',
+        'id'=>2,
         'label'=>'Filmed',
         'img'=>'application/images/video-type-fil.png'
       ),
       array(
-        'name'=>'animated',
+        'id'=>3,
         'label'=>'Animated',
         'img'=>'application/images/video-type-ani.png'
       ),
       array(
-        'name'=>'motion_typography',
+        'id'=>4,
         'label'=>'Motion Typography',
         'img'=>'application/images/video-type-typ.png'
       )
@@ -164,6 +175,30 @@ Other Insights:';
   {
     parent::__construct();
     $this->_table = 'vt_contests';
+  }
+  
+  function fileFormats($contest_type)
+  {
+    return implode(', ', self::$_FILE_FORMATS[$contest_type]);
+  }
+  
+  function member($member, $return_as_obj = true)
+  {
+    if ($return_as_obj)
+      return (object)self::$$member;
+    else
+      return self::$$member;
+  }
+  
+  function feature($feature_name)
+  {
+    foreach( $this->member('_FEATURES') as $feature )
+    {
+      $feature = (object)$feature;
+      if ( $feature->name == $feature_name )
+        return $feature;
+    }
+    return false;
   }
   
   public function periodStart($period, $format='M j')
