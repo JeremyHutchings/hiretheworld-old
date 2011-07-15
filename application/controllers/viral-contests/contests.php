@@ -80,7 +80,7 @@ class Contests extends CI_Controller {
     foreach($_POST as $key=>$val)
     {
       if( substr($key, 0, strlen('contest_prize')) == 'contest_prize' )
-        $prizes[] = $val;
+        $val != null ? $prizes[] = $val : '';
       if( substr($key, 0, strlen('tone_and_manner')) == 'tone_and_manner' )
         $tone_and_manner[] = $val;
       if( substr($key, 0, strlen('must_have')) == 'must_have' )
