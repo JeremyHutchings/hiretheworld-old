@@ -60,6 +60,10 @@
   min-height: 330px;
 	padding-left: 10px;
 }
+#content .fit
+{
+  min-height: 230px;
+}
 #content .option > div
 {
 	vertical-align: top;
