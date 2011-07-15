@@ -22,13 +22,13 @@
         </div>
         <div class="span-24 append-bottom prepend-top">
           <div class="span-22 prepend-1">
-            <div class="option">
+            <div class="option timeline-option">
               <?= form_label('Timeline', 'timeline', array('class'=>'medium span-22')); ?>
               <div class="span-22">
                 <?= form_label('Contest Start Date', 'start', array('class'=>'small span-4')); ?>
                 <?= form_input(array('name'=>'start_date', 'class'=>'small span-3', 'placeholder'=>'mm/dd/yyyy')); ?>
               </div>
-              <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period?>
+              <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
                 <div class="span-5 prepend-quarter period append-bottom">
                   <?= form_label($period->label, $period->name, array('class'=>'period-label small span-5 prepend-quarter')); ?>
                   <div class="span-5 prepend-quarter period-description">
@@ -42,6 +42,23 @@
               <? endforeach; ?>
               <div class="span-21 prepend-top">
                 <?= form_label('Preview your timeline', '', array('class'=>'small span-21')); ?>
+                <table class="timeline">
+                  <tr class="lengths">
+                    <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
+                      <td class="timeline-name <?= $period->name ?>"></td>
+                    <? endforeach; ?>
+                  </tr>
+                  <tr class="progress">
+                    <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
+                      <td class="progress-bar <?= $period->name ?>"></td>
+                    <? endforeach; ?>
+                  </tr>
+                  <tr class="start-dates">
+                    <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
+                      <td class="period-start <?= $period->name ?>"></td>
+                    <? endforeach; ?>
+                  </tr>
+                </table>
               </div>
             </div>
           </div>

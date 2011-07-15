@@ -1,8 +1,33 @@
-#timeline
+.timeline
 {
-  float: left;
+  margin: auto;
   width: inherit;
-  background: grey;
+  border-top: 1px solid lightgrey;
+  border-left: 1px solid lightgrey;
+  border-right: 1px solid lightgrey;
+  border-collapse: collapse;
+}
+.timeline-option
+{
+  height: 400px;
+}
+.timeline-name
+{
+  border: 1px solid lightgrey;
+  background: url('/application/images/button-silver-bg.png');
+}
+.progress-bar
+{
+  border: 1px solid lightgrey;
+  background: transparent url('/application/images/button-silver-bg.png') center !important;
+  padding: 0;
+  margin: 0;
+  height: 3px;
+}
+.period-start
+{
+  border-right: 1px solid lightgrey;
+  background: transparent;
 }
 
 

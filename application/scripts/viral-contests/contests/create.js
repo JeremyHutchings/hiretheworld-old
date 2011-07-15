@@ -82,12 +82,8 @@ $(function(){
 			$('.digital').html(custom_convert(ui.value));
 		}
 	});
-  
-  //$('input[name="start_date"]').click(function(){alert();});
-	
-  /*$('span, img', '.section').live('click', function(ev){
-    ev.preventDefault();
-    $('input[type="radio"]', $(this).closest('div')).click();
-  });*/
-  
+
+  $('input', '.period').keyup(function(){
+    $('td.'+$(this).attr('name'), 'tr.lengths').text($(this).val()+' Days');
+  });
 });
