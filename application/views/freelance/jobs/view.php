@@ -23,12 +23,11 @@
 
     <div class="span-6 last">
       <div id="note" class="span-6 last note">
-        <div class="span-3 last header-lg">Applicants</div>
-        <div class="span-3 last header-lg">
+        <div class="span-6 last header-lg">
           <? if ($this->auth_user->owns($job)): ?>
-            <strong><a href="#applicants"><?= $job->numberOfCandidates() ?></a></strong>
+            <strong><a href="#applicants" class="action">View Applicants ( <?= $job->numberOfCandidates() ?> )</a></strong>
           <? else: ?>
-            <strong><?= $job->numberOfCandidates() ?></strong>
+            <strong> Applicants: <?= $job->numberOfCandidates() ?></strong>
           <? endif ?>
         </div>
         <? // POSTING OWNER ONLY ?>
