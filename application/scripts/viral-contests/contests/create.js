@@ -70,6 +70,8 @@ $(function(){
     file_count++;
   });
   
+  $('input[name="start_date"]').datepicker();
+  
 	$('#video-length-slider').slider({
 		value: 30,
 		min: 30,
@@ -80,6 +82,8 @@ $(function(){
 			$('.digital').html(custom_convert(ui.value));
 		}
 	});
+  
+  //$('input[name="start_date"]').click(function(){alert();});
 	
   /*$('span, img', '.section').live('click', function(ev){
     ev.preventDefault();

@@ -34,22 +34,26 @@ class VT_Contest extends BaseModel
       array(
         'id'=>1,
         'name'=>'dl_period',
-        'label'=>'Download Period'
+        'label'=>'Download Period',
+        'description'=>'Videographers download the director\'s package.'
       ),
       array(
         'id'=>2,
         'name'=>'ul_period',
-        'label'=>'Upload Period'
+        'label'=>'Upload Period',
+        'description'=>'Videographers upload their videos and tracking begins.'
       ),
       array(
         'id'=>3,
         'name'=>'tracking_period',
-        'label'=>'Tracking Period'
+        'label'=>'Tracking Period',
+        'description'=>'Contest is closed for new entries and data is collected for running videos.'
       ),
       array(
         'id'=>4,
         'name'=>'prize_period',
-        'label'=>'Prize Distribution Period'
+        'label'=>'Prize Distribution Period',
+        'description'=>'Campaign is finished and prizes are distributed to the winners.'
       )
     );
   static $_FEATURES =

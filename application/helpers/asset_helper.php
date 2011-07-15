@@ -311,9 +311,8 @@ function get_assets($path)
       case 'contests/create':
         $assets['scripts']=
           array(
-            'jquery/ui.js',
+            'jquery/datepicker.js',
             'jquery/slider.js',
-            'jquery/progressbar.js',
             'viral-contests/contests/create.js',
             'jquery/validate.js'
           );
@@ -323,7 +322,6 @@ function get_assets($path)
             'HTW/tooltip.css',
             'viral-contests/contests/create.css',
 						'viral-contests/contests/ds-font.css',
-						'viral-contests/contests/jquery-ui-1.8.14.custom.css'
           );
         break;
       case 'contests/brief':

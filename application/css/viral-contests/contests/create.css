@@ -54,6 +54,14 @@ input[name="start_date"]
   margin-top: 12px !important;
   text-align: center;
 }
+.period-label
+{
+  padding-bottom: 3px !important;
+}
+.period
+{
+  height: 100px;
+}
 #content .unit
 {
   font: 14px/14px Arial, Helvetica, sans-serif;
@@ -127,4 +135,22 @@ input[name="start_date"]
   margin: 0;
   font-size: 12px;
   font-weight: bold;
+}
+.ui-state-default,
+.ui-widget-content .ui-state-default,
+.ui-state-hover,
+.ui-widget-content .ui-state-hover,
+.ui-state-focus,
+.ui-widget-content .ui-state-focus
+{
+  border: 1px solid black;
+  background: silver;
+}
+.ui-widget-content
+{
+  border: 1px solid black;
+}
+.period-description
+{
+  height: 70px;
 }

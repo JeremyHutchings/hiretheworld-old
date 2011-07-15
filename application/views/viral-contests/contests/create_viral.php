@@ -26,11 +26,17 @@
               <?= form_label('Timeline', 'timeline', array('class'=>'medium span-22')); ?>
               <div class="span-22">
                 <?= form_label('Contest Start Date', 'start', array('class'=>'small span-4')); ?>
-                <?= form_input(array('name'=>'start_date', 'class'=>'small span-4', 'placeholder'=>'mm/dd/yyyy')); ?>
+                <?= form_input(array('name'=>'start_date', 'class'=>'small span-3', 'placeholder'=>'mm/dd/yyyy')); ?>
               </div>
               <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period?>
-                <div class="span-5">
-                  <?= form_label($period->label, $period->name, array('class'=>'small span-5')); ?>
+                <div class="span-5 prepend-quarter period">
+                  <?= form_label($period->label, $period->name, array('class'=>'period-label small span-5 prepend-quarter')); ?>
+                  <div class="span-5 prepend-quarter period-description">
+                    <?= $period->description; ?>
+                  </div>
+                  <div class="span-5 prepend-quarter">
+                    <?= form_input(array('name'=>$period->name, 'class'=>'small span-2')); ?>
+                  </div>
                 </div>
               <? endforeach; ?>
             </div>
