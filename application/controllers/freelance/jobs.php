@@ -294,7 +294,7 @@ class Jobs extends CI_Controller {
             }
             else
             {
-              $this->history->push('freelance/jobs/'.$this->job->id.'/');
+              $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
               /** @todo: this method should be invoked from the job model after successful save if the status == open*/
               if (!$edit)
               {
