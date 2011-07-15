@@ -10,11 +10,12 @@
  */
 function sendEmail($data)
 {
+  echo '<div style="width: 600px; border: 0.2em solid gray; padding: 1em; margin: 1em; background: #eeeeff;">';
   echo '<strong>Subject: '.$data['subject'].'</strong><br/>';
   echo 'To: '.$data['user']->email_address.'<br/>';
   $ci = get_instance();
   echo $ci->load->view('emails/email',$data,true);
-  echo '<hr />';
+  echo '</div>';
 }
 
 ?>

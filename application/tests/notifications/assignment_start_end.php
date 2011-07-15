@@ -1,8 +1,5 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
-echo '<p style="color: red;">This test case overrides the default sendEmail() function in the HTW_email_helper in order to display the email on screen.</p>';
-echo '<p style="color: red;">All test functions pass automatically (no asserts yet) -- please check actual email output manually. (Sorry.)</p>';
-
 // include helper libraries
 require_once('application/helpers/encoding_helper.php');
 require_once('application/helpers/test_email_helper.php');
@@ -32,7 +29,7 @@ class AssignmentStartEndTest extends UnitTestCase
     parent::__construct('Notification model, AssignmentStartEnd Tests');
 
     // find out what sort of DB we are currently using and generate a mock class
-    $ci = get_instance();
+    $ci = &get_instance();
     Mock::generate(get_class($ci->db), 'MockDB');
 
     // mock up the other necessary classes
@@ -44,6 +41,11 @@ class AssignmentStartEndTest extends UnitTestCase
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
     Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    echo '<h2>In AssignmentStartEndTest. Units tested:</h2>';
+    echo '<ul>';
+    echo '<li>notification/assignmentEnded</li>';
+    echo '<li>notification/assignmentStarted</li>';
+    echo '</ul>';
   }
 
   /**
