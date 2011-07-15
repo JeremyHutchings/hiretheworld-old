@@ -32,17 +32,19 @@
         </div>
         <? // POSTING OWNER ONLY ?>
         
-        <? if ($job->isClosed()): ?>
+        <? if ($job->isClosed() and !$this->auth_user->owns($job)): ?>
           <div class="span-6 last prepend-top header-lg">This job is closed</div>
         
         <? elseif ($this->auth_user->owns($job)): ?>
           <? // JOB WAS FILLED ?>
           <? if ($job->isFilled()): ?>
             <div class="span-6 last prepend-top header-lg">This job has been filled</div>
-            <div class="span-6 last prepend-top">
-              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Contractors</a>
-              <br /><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="action large close">Close Job</a>
-            </div>
+            <? if( !$job->isClosed() ): ?>
+              <div class="span-6 last prepend-top">
+                <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Contractors</a>
+                <br /><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="action large close">Close Job</a>
+              </div>
+            <? endif ?>
           <? // JOB WAS NOT FILLED ?>
           <? elseif ($job->status != job::$_STATUS['draft']): ?>
             <div class="span-6 last prepend-top">
