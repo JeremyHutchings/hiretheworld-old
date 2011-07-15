@@ -1,3 +1,11 @@
+#timeline
+{
+  float: left;
+  width: inherit;
+  background: grey;
+}
+
+
 #content .section
 {
   border: 1px solid #362e2d;

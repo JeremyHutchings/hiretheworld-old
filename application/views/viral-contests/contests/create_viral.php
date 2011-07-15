@@ -29,16 +29,20 @@
                 <?= form_input(array('name'=>'start_date', 'class'=>'small span-3', 'placeholder'=>'mm/dd/yyyy')); ?>
               </div>
               <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period?>
-                <div class="span-5 prepend-quarter period">
+                <div class="span-5 prepend-quarter period append-bottom">
                   <?= form_label($period->label, $period->name, array('class'=>'period-label small span-5 prepend-quarter')); ?>
                   <div class="span-5 prepend-quarter period-description">
                     <?= $period->description; ?>
                   </div>
                   <div class="span-5 prepend-quarter">
                     <?= form_input(array('name'=>$period->name, 'class'=>'small span-2')); ?>
+                    <span class="unit">days</span>
                   </div>
                 </div>
               <? endforeach; ?>
+              <div class="span-21 prepend-top">
+                <?= form_label('Preview your timeline', '', array('class'=>'small span-21')); ?>
+              </div>
             </div>
           </div>
           <div class="span-15 prepend-1 prepend-top">
