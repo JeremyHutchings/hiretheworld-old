@@ -1,6 +1,9 @@
 <div id="content" class="container">
   <div class="white-background span-24 prepend-top append-bottom last">
-    <a href="http://dev.expertrating.com/HiretheWorld/">Take Test</a>
+    <form method="POST" action="http://dev.expertrating.com/HiretheWorld/">
+      <input type="hidden" name="t" value="<?= $ticket ?>" />
+      <input type="hidden" name="debug" value="<?= $parentId ?>" />
+      <input type="submit" name="submit" value="Proceed to take the Test" />
+    </form>
   </div>
 </div>
-

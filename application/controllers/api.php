@@ -42,9 +42,22 @@ class Api extends CI_Controller
 		echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
 	}
 
-  public function index()
+  public function generateTestTicket($testId)
   {
-    $data = array();
+    $this->load->library('encrypt');
+    
+    $this->encrypt->set_cipher(MCRYPT_BLOWFISH);
+    $key = '3434333334343333';
+    $parentId = '919851';
+    
+    $returnURL = 'localhost';
+    $message = 'a'.$parentId.','.$this->auth_user->id.','.$testId.','.urlencode($returnURL).','.strtotime('now');
+    
+    $data = array(
+      'parentId' => $parentId,
+      'ticket' => 'a'.urlencode(base64_encode(rtrim($this->encrypt->encode($message, $key),"\0")))
+    );
+    
     $this->load->view('expert/test-list',$data);
   }
 	
