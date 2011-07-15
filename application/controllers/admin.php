@@ -1036,38 +1036,120 @@ class Admin extends CI_Controller {
         $start_date = mktime(0,0,0,$last_month,1,$last_year);
       }
       else
-      $start_date = strtotime($start_date);
+        $start_date = strtotime($start_date);
       $start_date = date('Y-m-d H:i:s',strtotime('midnight',$start_date));
 
       if( is_null($end_date) )
-      $end_date = strtotime('23:59:59');
+        $end_date = strtotime('23:59:59');
       else
-      $end_date = strtotime($end_date);
+        $end_date = strtotime($end_date); 
       $end_date = date('Y-m-d H:i:s',strtotime('23:59:59',$end_date));
-
+      
       $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
       $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight'));
-
+      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight')); 
+      
       $this->load->model('project','project',true);
+      $this->load->model('job','job',true);
+      $this->load->model('assignment','assignment',true);
+      $this->load->model('subcategory','subcategory',true);
       $this->load->model('projectType','projectType',true);
       $this->load->model('withdrawal','withdrawal',true);
       $this->load->model('payment','payment',true);
       $this->load->model('expense','expense',true);
       $this->load->model('category','category',true);
       $this->load->model('revenue_chart_data', 'chartData', true);
-
+      
+      $subcategories = $this->subcategory->get();
+      $data['subcategories'] = $subcategories;
+      
+      $data['fr']['revenue'] = 0;
+      $data['fr']['transactions'] = 0;
+      $data['fr']['cogs'] = 0;
+      $data['fr']['income'] = 0;
+      $data['fr']['tax'] = 0;
+      $data['fr']['monthly_income'] = 0;
+      $data['fr']['weekly_income'] = 0;
+      $data['fr']['daily_income'] = 0;
+      
+      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      
+      foreach( $subcategories as $subcategory)
+      {
+        $this->subcategory->load($subcategory);
+        $data['fr'][$subcategory->id]['name'] = $subcategory->name;
+        $data['fr'][$subcategory->id]['revenue'] = 0;
+        $data['fr'][$subcategory->id]['transactions'] = 0;
+        $data['fr'][$subcategory->id]['cogs'] = 0;
+        $data['fr'][$subcategory->id]['income'] = 0;
+        $data['fr'][$subcategory->id]['tax'] = 0;
+      }
+      $count = 0;
+      foreach( $assignments as $assignment )
+      {
+        $this->payment = $this->payment->load($payments[$count]);
+        $this->assignment = $this->assignment->load($assignment);
+        $revenue = $this->payment->amount;
+        $tax = $this->assignment->tax($this->payment);
+        $income = $this->assignment->fee( $this->payment ) ;
+        $cogs = $revenue - $income - $tax;
+        $transactions = 1;
+        $count++;
+        
+        $data['fr'][$this->assignment->job()->subcategory_id]['revenue'] += $revenue;
+        $data['fr'][$this->assignment->job()->subcategory_id]['transactions'] += $transactions;
+        $data['fr'][$this->assignment->job()->subcategory_id]['cogs'] += $cogs;
+        $data['fr'][$this->assignment->job()->subcategory_id]['income'] += $income;
+        $data['fr'][$this->assignment->job()->subcategory_id]['tax'] += $tax;
+        
+        $data['fr']['transactions'] += $transactions;
+        $data['fr']['revenue'] += $revenue;
+        $data['fr']['cogs'] += $cogs;
+        $data['fr']['income'] += $income;
+        $data['fr']['tax'] += $tax;
+      }
+      
+      //Sort the Subcategories by highest revenue -> lowest revenue
+      $tempArray = array();
+      $count = 0;
+      foreach( $data['fr'] as $test)
+      {
+        if( is_array($test) )
+          $tempArray[] = $test;
+      }
+      $tmp = array();
+      foreach($tempArray as $key=>$subs)
+      {
+        if (isset($tmp[$subs['revenue']]))
+          $tmp[$subs['revenue']][] = $key;
+        else
+          $tmp[$subs['revenue']]=array($key);
+      }
+      krsort(&$tmp);
+      $sortedSubcategories = array();
+      foreach($tmp as $subtmp)
+      {
+        foreach($subtmp as $banana)
+          $sortedSubcategories[] = $tempArray[$banana];
+      }      
+      $data['sortedSubcategories'] = $sortedSubcategories;
+      
+      
       $projectTypes = $this->projectType->get( array('minimum_price IS NOT NULL'=>NULL) );
       $data['projectTypes'] = $projectTypes;
 
       $data['dt']['revenue'] = 0;
+      $data['dt']['transactions'] = 0;
       $data['dt']['cogs'] = 0;
       $data['dt']['income'] = 0;
       $data['dt']['tax'] = 0;
       $data['ic']['revenue'] = 0;
+      $data['ic']['transactions'] = 0;
       $data['ic']['cogs'] = 0;
       $data['ic']['income'] = 0;
       $data['ic']['tax'] = 0;
+      
       $data['dt']['monthly_income'] = 0;
       $data['dt']['weekly_income'] = 0;
       $data['dt']['daily_income'] = 0;
@@ -1076,28 +1158,35 @@ class Admin extends CI_Controller {
 
       foreach( $projectTypes as $projectType )
       {
+        $this->projectType = $this->projectType->load($projectType);
+        $data['dt'][$projectType->id]['name'] = $this->projectType->name;
+        $data['dt'][$projectType->id]['transactions'] = 0;
         $data['dt'][$projectType->id]['revenue'] = 0;
         $data['dt'][$projectType->id]['cogs'] = 0;
         $data['dt'][$projectType->id]['income'] = 0;
         $data['dt'][$projectType->id]['tax'] = 0;
+        $data['dt'][$projectType->id]['type'] = $this->projectType->category()->type;
       }
-
+      
       foreach( $projects as $project)
       {
         $this->project = $this->project->load($project);
-
+        $this->project->initializeProject($this->project->id, $this->project->budget_type_id);
         $revenue = $this->project->amount();
         $cogs = $this->project->combinedPrizeAmounts() - $this->project->tourneyCharge();
         $income = $this->project->fees() + $this->project->tourneyCharge();
         $tax = $this->project->tax();
+        $transactions = $this->project->numberOfPrizes();
 
+        $data['dt'][$project->project_type_id]['transactions'] += $transactions;
         $data['dt'][$project->project_type_id]['revenue'] += $revenue;
         $data['dt'][$project->project_type_id]['cogs'] += $cogs;
         $data['dt'][$project->project_type_id]['income'] += $income;
         $data['dt'][$project->project_type_id]['tax'] += $tax;
         
-        if ($project->projectType()->category()->type == category::$_TYPES['dt_project'])
+        if ($this->project->projectType()->category()->type == category::$_TYPES['dt_project'])
         {
+          $data['dt']['transactions'] += $transactions;
           $data['dt']['revenue'] += $revenue;
           $data['dt']['cogs'] += $cogs;
           $data['dt']['income'] += $income;
@@ -1105,20 +1194,46 @@ class Admin extends CI_Controller {
         }
         else
         {
+          $data['ic']['transactions'] += $transactions;
           $data['ic']['revenue'] += $revenue;
           $data['ic']['cogs'] += $cogs;
           $data['ic']['income'] += $income;
           $data['ic']['tax'] += $tax;
-        }
+         }
 
         if( $project->last_rated >= $last_day )
-        $data['dt']['daily_income'] += $income;
+          $data['dt']['daily_income'] += $income;
         if( $project->last_rated >= $last_week )
-        $data['dt']['weekly_income'] += $income;
+          $data['dt']['weekly_income'] += $income;
         if( $project->last_rated >= $last_month )
-        $data['dt']['monthly_income'] += $income;
+          $data['dt']['monthly_income'] += $income;
       }
-
+      
+      //Sort the Project Types by highest revenue -> lowest revenue
+      $tempArray = array();
+      $count = 0;
+      foreach( $data['dt'] as $test)
+      {
+        if( is_array($test) )
+          $tempArray[] = $test;
+      }
+      $tmp = array();
+      foreach($tempArray as $key=>$subs)
+      {
+        if (isset($tmp[$subs['revenue']]))
+          $tmp[$subs['revenue']][] = $key;
+        else
+          $tmp[$subs['revenue']]=array($key);
+      }
+      krsort(&$tmp);
+      $sortedProjectTypes = array();
+      foreach($tmp as $subtmp)
+      {
+        foreach($subtmp as $banana)
+          $sortedProjectTypes[] = $tempArray[$banana];
+      }      
+      $data['sortedProjectTypes'] = $sortedProjectTypes;
+      
       if( $start_date >= $last_month or $end_date <= date('Y-m-d H:i') )
       {
         $data['dt']['daily_income'] = 0;
@@ -1126,37 +1241,51 @@ class Admin extends CI_Controller {
         $data['dt']['monthly_income'] = 0;
 
         $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'],'last_rated >='=>$last_month,'last_rated <='=>date('Y-m-d H:i:s')) );
-
+        
         foreach( $projects as $project )
         {
           $this->project = $this->project->load($project);
           $income = $this->project->fees() + $this->project->tourneyCharge();
 
           if( $project->last_rated >= $last_day )
-          $data['dt']['daily_income'] += $income;
+            $data['dt']['daily_income'] += $income;
           if( $project->last_rated >= $last_week )
-          $data['dt']['weekly_income'] += $income;
+            $data['dt']['weekly_income'] += $income;
           if( $project->last_rated >= $last_month )
-          $data['dt']['monthly_income'] += $income;
+            $data['dt']['monthly_income'] += $income;
+        }
+        
+        foreach( $assignments as $assignment )
+        {
+          $this->payment = $this->payment->load($payments[key($assignments)]);
+          $this->assignment = $this->assignment->load($assignment);
+          $income = $this->assignment->fee( $this->payment );
+          
+          if( $this->payment->date >= $last_day )
+            $data['fr']['daily_income'] += $income;
+          if( $this->payment->date >= $last_week )
+            $data['fr']['weekly_income'] += $income;
+          if( $this->payment->date >= $last_month )
+            $data['fr']['monthly_income'] += $income;
         }
       }
 
       $categories =  $this->category->get( array('type'=>category::$_TYPES['expense']) );
       foreach( $categories as $category )
-      $expenses[$category->id] = 0;
+        $expenses[$category->id] = 0;
       $expenses['total'] = 0;
-
+      
       $start = strtotime($start_date);
       $end = strtotime($end_date);
 
       $month = date('m',add_date(1,'month',$start));
       $year = date('Y',add_date(1,'month',$start));
-      $start = mktime(0,0,0,$month,1,$year);
+      $start = mktime(0,0,0,$month,1,$year); 
       $start = strtotime('-1 second',$start);
-
+      
       $month = date('m',add_date(1,'month',$end));
       $year = date('Y',add_date(1,'month',$end));
-      $end = mktime(0,0,0,$month,1,$year);
+      $end = mktime(0,0,0,$month,1,$year); 
       $end = strtotime('-1 second',$end);
 
       $data_unavailable = false;
@@ -1168,7 +1297,7 @@ class Admin extends CI_Controller {
         if( $all_expenses->num_rows() == 0 )
         {
           $data_unavailable = true;
-          break;
+          break; 
         }
         foreach( $all_expenses->result() as $expense )
         {
@@ -1177,16 +1306,16 @@ class Admin extends CI_Controller {
           $end_int = strtotime($end_date);
 
           if( date('m',$expense_int) == date('m',$start_int) and date('Y',$expense_int) == date('Y',$start_int) )
-          $amount = $expense->amount * ( date('d',$expense_int) - date('d',$start_int) + 1 ) / date('d',$expense_int);
+            $amount = $expense->amount * ( date('d',$expense_int) - date('d',$start_int) + 1 ) / date('d',$expense_int);
           elseif( date('m',$expense_int) == date('m',$end_int) and date('Y',$expense_int) == date('Y',$end_int) )
-          $amount = $expense->amount * date('d',$end_int) / date('d',$expense_int);
+            $amount = $expense->amount * date('d',$end_int) / date('d',$expense_int); 
           else
-          $amount = $expense->amount;
+            $amount = $expense->amount;
           $expenses[$expense->category_id] += $amount;
           $expenses['total'] += $amount;
         }
-        $start = add_date(1,'month',$start);
-      }
+        $start = add_date(1,'month',$start); 
+      } 
 
       $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>NULL) )->get('expenses')->row()->amount;
 
@@ -1200,70 +1329,75 @@ class Admin extends CI_Controller {
       {
         $this->withdrawal->load( $withdrawal );
         if( $this->withdrawal->date >= $last_day )
-        $data['withdrawal_fees']['daily'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['daily'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
         if( $this->withdrawal->date >= $last_week )
-        $data['withdrawal_fees']['weekly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['weekly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
         if( $this->withdrawal->date >= $last_month )
-        $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
 
       }
       $numDesignContests = 0;
+      $numIdeaContests = 0;
+      $numFreelancers = 0;
+      
       $month_count = $this->chartData->detNumMonths($start_date, $end_date);
       $week_count = $this->chartData->detNumWeeks($start_date, $end_date);
       $day_count = $this->chartData->detNumDays($start_date, $end_date);
+      
       if($month_count >= 4){
-        $this->chartData->detMonthStats($start_date, $end_date);
-          foreach($this->chartData->monthObjects as $month){
-              $numDesignContests += $month->getNumCompletedContests();
-          }
+        $this->chartData->detStats($start_date, $end_date, 'month');
       }
-      elseif($week_count >=4){
-       $this->chartData->detWeekStats($start_date, $end_date);
-       foreach($this->chartData->weekObjects as $week){
-              $numDesignContests += $week->getNumCompletedContests();
-          }
+      elseif($week_count >=3){
+       $this->chartData->detStats($start_date, $end_date, 'week');
       }
-        elseif($day_count >=2){
-       $this->chartData->detDayStats($start_date, $end_date);
-       foreach($this->chartData->dayObjects as $day){
-              $numDesignContests += $day->getNumCompletedContests();
-          }
+      elseif($day_count >=2){
+       $this->chartData->detStats($start_date, $end_date, 'day');
       }
       
 
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
-      $years[$i] = $i;
-      $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December');
-
+        $years[$i] = $i;
+      $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'); 
+      
       $data['years'] = $years;
       $data['months'] = $months;
       $data['form_categories'] = prepare_for_dropdown($categories,'name','id');
       $data['expenses'] = $expenses;
       $data['monthly_burn'] = $monthly_burn;
+      
       $data['categories'] = $categories;
       $data['projectObject'] = $this->project;
       $data['projectTypeObject'] = $this->projectType;
+      
+      $data['jobObject'] = $this->job;
+      $data['subcategoryObject'] = $this->subcategory;
+      
       $data['withdrawal_fees']['total'] = $this->withdrawal->fees($start_date,$end_date);
+      
       $data['start_date'] = $start_date;
       $data['end_date'] = $end_date;
       $data['month_count'] = $month_count;
       $data['week_count'] = $week_count;
       $data['day_count'] = $day_count;
+      
       $data['data_unavailable'] = $data_unavailable;
       $data['chartDataObject'] = $this->chartData;
-      $data['numDesignContests'] = $numDesignContests;
       
-      $data['assets'] = get_assets('admin/exportToExcel');
+      $data['numDesignContests'] = $this->chartData->detNumContest($start_date, $end_date, category::$_TYPES['dt_project']);
+      $data['numIdeaContests'] = $this->chartData->detNumContest($start_date, $end_date, category::$_TYPES['idea_contest']);
+      $data['numFreelanceAssignments'] = $this->chartData->detNumFreelanceAssignments($start_date, $end_date);
+      
+      $data['assets'] = get_assets('admin/revenue');
       $data['page_description'] = '';
       $data['page_title'] = 'Revenue Report';
-      $data['view'] = '';
+      $data['view'] = 'admin/revenue';
 
-      $this->load->view('admin/revenue_excel_export',$data);
+      $this->load->view('includes/main',$data);
     }
     else
     {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
+      redirect('users/login'); 
     }
   
   }
