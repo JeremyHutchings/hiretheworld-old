@@ -531,3 +531,14 @@ div.instance-details
   margin-left: -70px;
   margin-top: -10px;
 }
+
+a.button.yellow
+{
+  background: url('/application/images/button-yellow.png') no-repeat !important;
+  text-align: center;
+  border-radius: 4px 4px 4px 4px;
+  text-decoration: none;
+  font-size: 10px;
+  color: black;
+  border: #fdc000 1px solid;
+}

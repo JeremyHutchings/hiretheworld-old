@@ -634,10 +634,22 @@ class Notification extends BaseModel
     if ($this->userWantsEmail($data['user'],$type))
     {
       if (!array_key_exists('view',$data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
-      $ci = &get_instance();
-      $ci->load->helper('email');
+      $this->loadEmailHelper();
       sendEmail($data);
     }
+  }
+
+  /**
+   * Loads the email helper library. Is needed so unit tests can intercept the
+   * sendEmail function so that emails aren't sent during tests.
+   * 
+   * @access protected
+   * @return void
+   */
+  protected function loadEmailHelper()
+  {
+    $ci = &get_instance();
+    $ci->load->helper('email');
   }
 
   /**
