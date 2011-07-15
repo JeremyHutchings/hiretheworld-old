@@ -14,8 +14,8 @@ require_once('application/models/htw_user.php');
 require_once('application/models/job.php');
 require_once('application/models/reason.php');
 
+// include the test subject class in this case so that one of its functions can be mocked (aka partial mock)
 require_once('application/models/notification.php');
-
 
 /**
  * This test case contains functions to test assignmentStarted() and
@@ -41,7 +41,7 @@ class AssignmentStartEndTest extends UnitTestCase
     Mock::generate('Reason');
     Mock::generate('Assignment');
 
-    // partially mock the notification model so I can override the email helper:
+    // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
     Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
   }
@@ -72,7 +72,7 @@ class AssignmentStartEndTest extends UnitTestCase
     $client->_html = new Readonly_htmlentities($client, null, true, ENT_QUOTES, 'UTF-8');
     $client->id = 1;
     $client->first_name = 'Zoltan';
-    $client->email_address = 'lois+zoltan_hermegemony@hiretheworld.com';
+    $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '13|14|';
     $client->returns('displayName','zoltan_hermegemony');
     $client->returns('owns',true);
@@ -80,7 +80,7 @@ class AssignmentStartEndTest extends UnitTestCase
     $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
     $provider->id = 2;
     $provider->first_name = 'Consuela';
-    $provider->email_address = 'lois+consuela_don_de_leon@hiretheworld.com';
+    $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '13|14|';
     $provider->returns('displayName','consuela_don_de_leon');
     $provider->returns('owns',false);
