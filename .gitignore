@@ -1,5 +1,6 @@
 application/config/database.php
 application/config/config.php
+application/tests/TEMPLATE*
 index.php
 *.db
 .hg/*
