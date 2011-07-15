@@ -67,11 +67,13 @@ class Campaign extends BaseModel
    */
   function hasEmail()
   {
-    return isset( $this->email_subject ) and isset( $this->email_file);
+    return isset( $this->email_subject ) and isset( $this->email_file );
   }
 
   /**
    * adds a user's data into the users_campaigns table
+   * We handle unique users on the database by having a 
+   * Unique Index on user_id, campaign_id combination
    *
    * @param object $user
    */

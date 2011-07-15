@@ -231,7 +231,7 @@
               $class = 'job';
               $contest_type = 'Job Position';
               if( $activity->status == job::$_STATUS['closed'] )
-                  $status = 'Closed';
+                $status = 'Closed';
               else
                 $status = 'Open';
               if ($activity->type == 'f' )
@@ -247,7 +247,7 @@
               $class = 'design';
               $contest_type = 'Design Contest';
               if( $activity->status == project::$_STATUS['Open'] )
-                  $status = 'Open';
+                $status = 'Open';
               else
                 $status = 'Closed';
               $url = "/designtourney/project/".url_title($activity->name)."/entries/".$activity->id;
@@ -258,7 +258,7 @@
               $class = 'idea';
               $contest_type = 'Idea Contest';
               if( $activity->status == project::$_STATUS['Open'] )
-                  $status = 'Open';
+                $status = 'Open';
               else
                 $status = 'Closed';
               $url = "/idea-contests/project/".url_title($activity->name)."/entries/".$activity->id;
@@ -274,20 +274,23 @@
               <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
               <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
               <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
+              <? if( $this->auth_user->isProvider() ): ?>
+                <? $assignment = $fr_user->frFeedbackAssignments( $activity->id ) ?>
+                <? if( $assignment ): ?>
+                  <a class="span-3 button yellow" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
+                <? endif ?>
+              <? endif ?>
             </div>
             <div class="instance-details span-6">
             <? foreach ( $ratings as $rating ): ?>
               <? if( $rating->id == $activity->id && $activity->activity_type == $rating->activity_type ): ?>
                 <? if ($rating->assignment_id)
-                {
-                  $score = rating::score($user->id, $rating->assignment_id);
-                }
-                else
-                {
-                  $score = 0;
-                }?>
+                    $score = rating::score($user->id, $rating->assignment_id);
+                  else
+                    $score = 0;
+                ?>
                 <div class="rating"><?= starRating(round($score)) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.HTW.'application/images/icon/icon-questionmark.png'.'" class="questionmark"/></a></div>
-                <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : '<div class="no-rating"> Not Rated Yet</div>'?></div>
+                <div class="tooltip">Employer has scored '.round($score, 2).'/5 on this assignment' : '<div class="no-rating">Not Rated Yet</div>'?></div>
                 <div class="feedback append-bottom"><? if($score>0) echo (_htmltransform($rating->body)) ? _htmltransform($rating->body): 'No comment has been given' ?></div>
               <? endif ?>
             <? endforeach ?>
