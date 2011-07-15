@@ -21,9 +21,37 @@ class VT_Contest extends BaseModel
   var $sexual_content;
   var $language;
   var $min_res;
+  var $start_date;
+  var $dl_period;
+  var $ul_period;
+  var $tracking_period;
+  var $prize_period;
 
   var $_table;
   static $_LOGOS_BUCKET = 'vt-contests-logos';
+  static $_PERIODS =
+    array(
+      array(
+        'id'=>1,
+        'name'=>'dl_period',
+        'label'=>'Download Period'
+      ),
+      array(
+        'id'=>2,
+        'name'=>'ul_period',
+        'label'=>'Upload Period'
+      ),
+      array(
+        'id'=>3,
+        'name'=>'tracking_period',
+        'label'=>'Tracking Period'
+      ),
+      array(
+        'id'=>4,
+        'name'=>'prize_period',
+        'label'=>'Prize Distribution Period'
+      )
+    );
   static $_FEATURES =
     array(
       array(

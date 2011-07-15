@@ -24,6 +24,15 @@
           <div class="span-22 prepend-1">
             <div class="option">
               <?= form_label('Timeline', 'timeline', array('class'=>'medium span-22')); ?>
+              <div class="span-22">
+                <?= form_label('Contest Start Date', 'start', array('class'=>'small span-4')); ?>
+                <?= form_input(array('name'=>'start_date', 'class'=>'small span-4', 'placeholder'=>'mm/dd/yyyy')); ?>
+              </div>
+              <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period?>
+                <div class="span-5">
+                  <?= form_label($period->label, $period->name, array('class'=>'small span-5')); ?>
+                </div>
+              <? endforeach; ?>
             </div>
           </div>
           <div class="span-15 prepend-1 prepend-top">
