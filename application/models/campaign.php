@@ -15,11 +15,22 @@ class Campaign extends BaseModel
   var $id;
   /** @var string */
   var $name;
+  /** @var string */
+  var $code;
+  /** @var string */
+  var $email_subject;
+  /** @var string */
+  var $email_file;
+  /** @var string */
+  var $email_attachment;
+  /** @var datetime */
+  var $expiry;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-
+  
+  static $_EMAIL_FOLDER = 'emails/campaigns/';
   /**
    * calls parent constructor to construct a table named campaigns
    */
@@ -37,6 +48,26 @@ class Campaign extends BaseModel
   function readByCode($code)
   {
     $this->load( $this->db->where( array('code'=>$code) )->get('campaigns')->row() );
+  }
+
+  /**
+   * checks to see if a campaign has already expired
+   *
+   */
+  function expired()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('date');
+    return time_compare( $this->expiry,'<',date('Y-m-d H:i:s') ); 
+  }
+
+  /**
+   * checks to see if this campaign has an email associated with it
+   *
+   */
+  function hasEmail()
+  {
+    return isset( $this->email_subject ) and isset( $this->email_file);
   }
 
   /**

@@ -3,7 +3,7 @@
     <?= form_input('search',$filter_parameters['search'],'class="required span-9"') ?>
   </div>
   <div class="span-6 submit last">
-    <a class="action" id="search-button" href="#">Search Freelancers</a>
+    <a class="action" id="search-button" href="#">Search Contractors</a>
   </div>
   <? if( !isNull($filter_parameters['search']) ): ?>
     <div class="span-15 last">
