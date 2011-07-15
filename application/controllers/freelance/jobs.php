@@ -292,6 +292,15 @@ class Jobs extends CI_Controller {
               {
                 $this->session->set_usermsg(2,'Congratulations, your job has now been posted!');
                 $this->notifyContractors($this->job->id);
+                if( ENVIRONMENT == 'production' )
+                {
+                  $this->load->helper('email');
+                  $data['user']->email_address = 'moderation@hiretheworld.com';
+                  $data['job'] = $this->job;
+                  $data['subject'] = 'New Job Posted';
+                  $data['view'] = 'emails/admin/new-job-posted';
+                  sendEmail($data,false);
+                }
               }
               else
               {
@@ -327,7 +336,7 @@ class Jobs extends CI_Controller {
 
     // find interested contractors
     $this->subcategory->read($this->job->subcategory_id);
-    $this->contractors = $this->subcategory->contractors();
+    $this->contractors = $this->subcategory->category()->contractors();
 
     $data['subcategory'] = $this->subcategory;
     $data['job'] = $this->job;

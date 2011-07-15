@@ -32,6 +32,38 @@
   require_once('app_paths.php');
 
   /*
+   * handle campaign cookies
+   *
+   * Look for the campaign 'get' code and turn it into a cookie (to be
+   * sent out to the user's browser immediately).
+   */
+  function index_mkt_handle_campaign()
+  {
+    $campaign_get_trigger = 'c';
+    $campaign_cookie_name = 'campaign';
+    $campaign_cookie_expire = 5 * 365 * 24 * 60 * 60;
+
+    // pre_ci is require'd twice for better performance
+
+    if (isset($_GET[$campaign_get_trigger]))
+    {
+      // decrypt get value and make it available in the global $campaign
+      // object, and send the campaign cookie back to the browser
+      global $application_folder;
+      require_once('pre_ci.php');
+
+      $data = trim($_GET[$campaign_get_trigger]);
+      if ($data != '')
+      {
+        $cookie = pre_ci_encode_encrypt_object($data);
+        setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
+      }
+
+    }
+
+  }
+
+  /*
    * handle root document
    *
    * Return the name of the root file ($mkt_root) or the empty string if
@@ -285,6 +317,12 @@
     exit();
   }
 
+  // handle campaign cookies for both the marketing and application
+  // pages
+  index_mkt_handle_campaign();
+
+  // decide if we want to go to the marketing or application pages based
+  // on the top level directory of the request
   $request_array = preg_split('/[\/\?]/', $request_uri);
   $request_dir = isset($request_array[1]) ? $request_array[1] : '';
   $request_dir = strtolower($request_dir);
