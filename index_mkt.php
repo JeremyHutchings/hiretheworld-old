@@ -46,8 +46,6 @@
     $campaign_cookie_name = 'campaign';
     $campaign_cookie_expire = 5 * 365 * 24 * 60 * 60;
 
-    // pre_ci is require'd twice for better performance
-
     if (isset($_GET[$campaign_get_trigger]))
     {
       // decrypt get value and make it available in the global $campaign
@@ -67,7 +65,7 @@
     elseif( isset( $_COOKIE[$campaign_cookie_name] ) )
     {
       global $application_folder;
-      require_once('pre_ci.php'); 
+      require_once('pre_ci.php');
     }
 
   }
