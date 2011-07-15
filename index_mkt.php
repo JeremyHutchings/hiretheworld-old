@@ -35,17 +35,7 @@
    * handle campaign cookies
    *
    * Look for the campaign 'get' code and turn it into a cookie (to be
-   * sent out to the user's browser immediately) if the 'get' code is
-   * valid.
-   *
-   * To support the application pages, if a valid campaign cookie is
-   * available (either from a 'get', or from a 'cookie', store it
-   * immediately in the global $campaign object.  The data fields in
-   * this object are exactly the fields encoded inside the campaign
-   * cookie itself.
-   *
-   * If a campaign cookie is not available, the global $campaign object
-   * will not be created.
+   * sent out to the user's browser immediately).
    */
   function index_mkt_handle_campaign()
   {
@@ -62,41 +52,11 @@
       global $application_folder;
       require_once('pre_ci.php');
 
-      $data = $_GET[$campaign_get_trigger];
-      $cookie = pre_ci_decode_decrypt_object($data);
-      if ($cookie)
+      $data = trim($_GET[$campaign_get_trigger]);
+      if ($data != '')
       {
-        global $campaign;
-        $campaign = $cookie;
-
-        setcookie($campaign_cookie_name, $data, time() + $campaign_cookie_expire, '/');
-      }
-      else
-      {
-        // invalid campaign cookie
-        echo "invalid campaign cookie";
-        exit();
-      }
-
-    }
-    elseif (isset($_COOKIE[$campaign_cookie_name]))
-    {
-      // decrypt cookie and make it available in the global $campaign
-      // object
-      global $application_folder;
-      require_once('pre_ci.php');
-
-      $data = $_COOKIE[$campaign_cookie_name];
-      $cookie = pre_ci_decode_decrypt_object($data);
-      if ($cookie)
-      {
-        global $campaign;
-        $campaign = $cookie;
-      }
-      else
-      {
-        // delete invalid campaign cookie
-        setcookie($campaign_cookie_name, '');
+        $cookie = pre_ci_encode_encrypt_object($data);
+        setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
       }
 
     }
