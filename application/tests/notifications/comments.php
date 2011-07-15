@@ -43,6 +43,8 @@ class CommentsTest extends UnitTestCase
     echo '<ul>';
     echo '<li>notification/commentForDesigner</li>';
     echo '<li>notification/commentForOwner</li>';
+    echo '<li>notification/wrapupCommentForDesigner</li>';
+    echo '<li>notification/wrapupCommentForOwner</li>';
     echo '</ul>';
   }
 
@@ -97,6 +99,7 @@ class CommentsTest extends UnitTestCase
     // set up mock entry object
     $entry->_html = new Readonly_htmlentities($entry, null, true, ENT_QUOTES, 'UTF-8');
     $entry->id = 777;
+    $entry->returns('isWinner',15);
     $entry->returnsByReference('designer',$designer);
     $entry->returnsByReference('project',$project);
   }
@@ -127,8 +130,19 @@ class CommentsTest extends UnitTestCase
     $notification->commentForOwner($entry);
   }
 
-  function testWrapupCommentForDesigner() {}
-  function testWrapupCommentForOwner() {}
+  function testWrapupCommentForDesigner()
+  {
+    global $entry, $notification;
+
+    $notification->wrapupCommentForDesigner($entry);
+  }
+
+  function testWrapupCommentForOwner()
+  {
+    global $entry, $notification;
+
+    $notification->wrapupCommentForOwner($entry);
+  }
 
 }
 
