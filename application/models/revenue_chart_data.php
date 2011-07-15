@@ -15,21 +15,24 @@ class Revenue_Chart_Data extends BaseModel
     parent::__construct();
   }
 
-  function detNumMonths($startDate, $endDate)
+  function detNum($startDate, $endDate, $interval)
   {
-    $query = $this->db->query("SELECT COUNT(DISTINCT MONTH(last_rated)) AS total FROM dt_projects WHERE STATUS = 4 AND last_rated >= '$startDate' AND last_rated <= '$endDate'")->result();
+    switch( $interval )
+    {
+      case 'month':
+      case 'months':
+        $query = $this->db->query("SELECT COUNT(DISTINCT MONTH(last_rated)) AS total FROM dt_projects WHERE STATUS = 4 AND last_rated >= '$startDate' AND last_rated <= '$endDate'")->result();
+        break;
+      case 'week':
+      case 'weeks':
+        $query = $this->db->query("SELECT COUNT(DISTINCT WEEK(last_rated)) AS total FROM dt_projects WHERE STATUS = 4 AND last_rated >= '$startDate' AND last_rated <= '$endDate'")->result();
+        break;
+      case 'day':
+      case 'days':
+        return diff($endDate, $startDate)->days +1;
+        break;
+    }
     return $query[0]->total;
-  }
-
-  function detNumWeeks($startDate, $endDate)
-  {
-    $query = $this->db->query("SELECT COUNT(DISTINCT WEEK(last_rated)) AS total FROM dt_projects WHERE STATUS = 4 AND last_rated >= '$startDate' AND last_rated <= '$endDate'")->result();
-    return $query[0]->total;
-  }
-
-  function detNumDays($startDate, $endDate)
-  {
-    return diff($endDate, $startDate)->days +1;
   }
 
   function detStats($startDate, $endDate, $interval)
@@ -52,7 +55,7 @@ class Revenue_Chart_Data extends BaseModel
     $ic = (string)category::$_TYPES['idea_contest'];
     if( $interval == 'day' )
     {
-      for($i=0; $i<$this->detNumDays($startDate, $endDate); $i++)
+      for($i=0; $i<$this->detNum($startDate, $endDate, 'day'); $i++)
       {
         $dataObject=
             array(
@@ -200,7 +203,8 @@ class Revenue_Chart_Data extends BaseModel
   
   public function detNumFreelanceAssignments($startDate, $endDate)
   {
-    return $this->db->count_all_results("(SELECT * FROM fr_assignments HAVING end_date >= '$startDate' and end_date <= '$endDate') as pikachu ");
+    $query = $this->db->query("SELECT COUNT(DISTINCT fr_assignments.id) num FROM fr_assignments WHERE end_date >= '$startDate' and end_date <= '$endDate'")->result();
+    return $query[0]->num;
   }
 
 	public function validateChild()

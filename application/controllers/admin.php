@@ -659,9 +659,9 @@ class Admin extends CI_Controller {
       $numIdeaContests = 0;
       $numFreelancers = 0;
       
-      $month_count = $this->chartData->detNumMonths($start_date, $end_date);
-      $week_count = $this->chartData->detNumWeeks($start_date, $end_date);
-      $day_count = $this->chartData->detNumDays($start_date, $end_date);
+      $month_count = $this->chartData->detNum($start_date, $end_date, 'month');
+      $week_count = $this->chartData->detNum($start_date, $end_date, 'week');
+      $day_count = $this->chartData->detNum($start_date, $end_date, 'day');
       
       if($month_count >= 4){
         $this->chartData->detStats($start_date, $end_date, 'month');
@@ -985,9 +985,9 @@ class Admin extends CI_Controller {
       $years[$i] = $i;
       $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December');
 
-      $month_count = $this->leaderboard->detNumMonths($start_date, $end_date);
-      $week_count = $this->leaderboard->detNumWeeks($start_date, $end_date);
-      $day_count = $this->leaderboard->detNumDays($start_date, $end_date);
+      $month_count = $this->leaderboard->detNum($start_date, $end_date, 'month');
+      $week_count = $this->leaderboard->detNum($start_date, $end_date, 'week');
+      $day_count = $this->leaderboard->detNum($start_date, $end_date, 'day');
       
       $data['years'] = $years;
       $data['months'] = $months;
