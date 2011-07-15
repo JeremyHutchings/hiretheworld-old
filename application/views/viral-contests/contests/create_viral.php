@@ -35,7 +35,7 @@
                     <?= $period->description; ?>
                   </div>
                   <div class="span-5 prepend-quarter">
-                    <?= form_input(array('name'=>$period->name, 'class'=>'small span-2')); ?>
+                    <?= form_input(array('name'=>$period->name, 'class'=>'small span-2', 'value'=>0)); ?>
                     <span class="unit">days</span>
                   </div>
                 </div>
@@ -45,17 +45,17 @@
                 <table class="timeline">
                   <tr class="lengths">
                     <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
-                      <td class="timeline-name <?= $period->name ?>"></td>
+                      <td class="<?= $period->name ?>"></td>
                     <? endforeach; ?>
                   </tr>
                   <tr class="progress">
                     <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
-                      <td class="progress-bar <?= $period->name ?>"></td>
+                      <td class="<?= $period->name ?>"></td>
                     <? endforeach; ?>
                   </tr>
                   <tr class="start-dates">
                     <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
-                      <td class="period-start <?= $period->name ?>"></td>
+                      <td class="<?= $period->name ?>"></td>
                     <? endforeach; ?>
                   </tr>
                 </table>

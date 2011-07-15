@@ -20,6 +20,20 @@ function addit_prize(count)
   return html;
 }
 
+var month=new Array(12);
+month[0]="January";
+month[1]="February";
+month[2]="March";
+month[3]="April";
+month[4]="May";
+month[5]="June";
+month[6]="July";
+month[7]="August";
+month[8]="September";
+month[9]="October";
+month[10]="November";
+month[11]="December";
+
 $(function(){
 
   var award_count=2,
@@ -70,7 +84,22 @@ $(function(){
     file_count++;
   });
   
-  $('input[name="start_date"]').datepicker();
+  $('input[name="start_date"]').datepicker({
+    onSelect: function(dateText, inst){
+      var date = new Date(dateText),
+          count = 0;
+      $('td:first', 'tr.start-dates').text(month[date.getMonth()]+' '+date.getDate());
+      
+      $('td', 'tr.start-dates').each(function(){
+        $(this).text(month[date.getMonth()]+' '+date.getDate());
+        console.log($('input[name="'+$(this).attr('class')+'"]').val());
+      });
+    },
+    minDate: new Date(),
+    showOtherMonths: true,
+    changeMonth: true,
+    changeYear: true,
+  });
   
 	$('#video-length-slider').slider({
 		value: 30,
@@ -85,5 +114,5 @@ $(function(){
 
   $('input', '.period').keyup(function(){
     $('td.'+$(this).attr('name'), 'tr.lengths').text($(this).val()+' Days');
-  });
+  }).keyup();
 });

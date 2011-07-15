@@ -11,12 +11,12 @@
 {
   height: 400px;
 }
-.timeline-name
+.lengths > td
 {
   border: 1px solid lightgrey;
   background: url('/application/images/button-silver-bg.png');
 }
-.progress-bar
+.progress > td
 {
   border: 1px solid lightgrey;
   background: transparent url('/application/images/button-silver-bg.png') center !important;
@@ -24,7 +24,7 @@
   margin: 0;
   height: 3px;
 }
-.period-start
+.start-dates > td
 {
   border-right: 1px solid lightgrey;
   background: transparent;
