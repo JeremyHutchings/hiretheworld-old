@@ -698,7 +698,7 @@ class HTW_User extends BaseModel
 	}
 
 	/**
-	 * Returns net amount user has spent (total spent - total refunded) across all sites
+	 * Returns net amount user has spent (total debits) across all sites
 	 *
 	 * @access public
 	 * @return double
@@ -708,58 +708,13 @@ class HTW_User extends BaseModel
 		$index = '_total_spent_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$name = $index.'_model';
-			$CI = &get_instance();
-			$CI->load->model('payment',$name,true);
-
-			$freelance_payments = $this->db->select('payments.*')
-                                   ->join('fr_assignments','fr_assignments.id = payments.source_id')
-                                   ->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')
-                                   ->where('fr_jobs.owner_id = '.$this->id)
-                                   ->where('( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].' )')
-                                   ->get('payments')->result();
-
-      $freelance_spent = 0;
-      foreach ($freelance_payments as $freelance_payment)
-      {
-        $CI->$name->read($freelance_payment->id);
-        $freelance_spent = $freelance_spent + $CI->$name->amount($this);
-      }
-
-			$freelance_refunds = $this->db->select('payments.*')
-                                   ->join('fr_assignments','fr_assignments.id = payments.source_id')
-                                   ->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')
-                                   ->where( array('fr_jobs.owner_id'=>$this->id,'payments.type'=>payment::$_TYPES['refund']) )
-                                   ->get('payments')->result();
-                                   
-      $freelance_refunded = 0;
-      foreach ($freelance_refunds as $freelance_refund)
-      {
-        $CI->$name->read($freelance_refund->id);
-        $freelance_refunded = $freelance_refunded + $CI->$name->amount($this);
-      }
-
-      $project_payments = $this->db->select('payments.*')
-                                  ->join('dt_projects','dt_projects.id = payments.source_id')
-                                  ->where('dt_projects.owner_id = '.$this->id)
-                                  ->where('( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' )')
-                                  ->get('payments')->result();
-                                  
-      $project_spent = 0;
-      foreach ($project_payments as $project_payment)
-      {
-        $CI->$name->read($project_payment->id);
-        $project_spent = $project_spent + $CI->$name->amount($this);
-      }
-
-      $this->$index = - ($freelance_spent + $project_spent - $freelance_refunded);
-			$this->_custom_vars[$index] = true;
+			$this->$index = -$this->totalDebits($this->registration_date,date('Y-m-d H:i:s'),null);
 		}
 		return $this->$index;
 	}
 
 	/**
-	 * Returns net amount user has earned (total earned - total refunded) across all sites
+	 * Returns net amount user has earned (total credits) across all sites
 	 *
 	 * @access public
 	 * @return double
@@ -769,50 +724,7 @@ class HTW_User extends BaseModel
 		$index = '_total_earned_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$name = $index.'_model';
-			$CI = &get_instance();
-			$CI->load->model('payment',$name,true);
-
-			$freelance_payments = $this->db->select('payments.id')
-                                   ->join('fr_assignments','fr_assignments.id = payments.source_id')
-                                   ->where( array('fr_assignments.provider_id'=>$this->id,'payments.type'=>payment::$_TYPES['assignment']) )
-                                   ->get('payments')->result();
-
-      $freelance_earned = 0;
-      foreach ($freelance_payments as $freelance_payment)
-      {
-        $CI->$name->read($freelance_payment->id);
-        $freelance_earned = $freelance_earned + $CI->$name->amount($this);
-      }
-
-			$freelance_refunds = $this->db->select('payments.id')
-                                   ->join('fr_assignments','fr_assignments.id = payments.source_id')
-                                   ->where( array('fr_assignments.provider_id'=>$this->id,'payments.type'=>payment::$_TYPES['refund']) )
-                                   ->get('payments')->result();
-                                   
-      $freelance_refunded = 0;
-      foreach ($freelance_refunds as $freelance_refund)
-      {
-        $CI->$name->read($freelance_refund->id);
-        $freelance_refunded = $freelance_refunded + $CI->$name->amount($this);
-      }
-
-      $project_payments = $this->db->select('payments.id')
-                                  ->join('dt_projects_winners','dt_projects_winners.id = payments.source_id')
-                                  ->join('dt_entries','dt_entries.id = dt_projects_winners.entry_id')
-                                  ->where('dt_entries.designer_id = '.$this->id)
-                                  ->where('( payments.type = '.payment::$_TYPES['design contest'].' OR payments.type = '.payment::$_TYPES['idea contest'].' )')
-                                  ->get('payments')->result();
-                                  
-      $project_earned = 0;
-      foreach ($project_payments as $project_payment)
-      {
-        $CI->$name->read($project_payment->id);
-        $project_earned = $project_earned + $CI->$name->amount($this);
-      }
-
-      $this->$index = $freelance_earned + $project_earned - $freelance_refunded;
-			$this->_custom_vars[$index] = true;
+			$this->$index = $this->totalCredits($this->registration_date,date('Y-m-d H:i:s'),null);
 		}
 		return $this->$index;
 	}
