@@ -57,7 +57,7 @@
         <div class="span-13 append-bottom">
           <input type="hidden" id="current_filter" />
           <div class="span-5 last left font-dark">
-            Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "oc"=>"Open Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "oj"=>"Open Jobs", "cj"=>"Closed Jobs")) ?>
+            Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "cj"=>"Closed Jobs")) ?>
           </div>
   
           <div class="span-5 last left font-dark">
@@ -67,16 +67,14 @@
       </div>
       <? $counter = 1; ?>
       <? if( empty($activities) ): ?>
-    <div class="no-activity-message no-activities"><?=$user->_html->user_name?> has not posted any jobs or started any contests.</div>
+    <div class="no-activity-message no-activities"><?=$user->_html->user_name?> has not done any jobs or entered any contests.</div>
       <? endif ?>
-    <div class="no-activity-message no-contests hidden"><?=$user->_html->user_name?> has not started any contests.</div>
-    <div class="no-activity-message no-design-contests hidden"><?=$user->_html->user_name?> has not started any design contests.</div>
-    <div class="no-activity-message no-idea-contests hidden"><?=$user->_html->user_name?> has not started any idea contests.</div>
-    <div class="no-activity-message no-open-contests hidden"><?=$user->_html->user_name?> has no open contests.</div>
-    <div class="no-activity-message no-closed-contests hidden"><?=$user->_html->user_name?> has no closed contests.</div>
-    <div class="no-activity-message no-jobs hidden"><?=$user->_html->user_name?> has not posted any jobs.</div>
-    <div class="no-activity-message no-open-jobs hidden"><?=$user->_html->user_name?> has no open job postings.</div>
-    <div class="no-activity-message no-closed-jobs hidden"><?=$user->_html->user_name?> has no closed job postings.</div>
+    <div class="no-activity-message no-contests hidden"><?=$user->_html->user_name?> has not entered any contests.</div>
+    <div class="no-activity-message no-design-contests hidden"><?=$user->_html->user_name?> has not entered any design contests.</div>
+    <div class="no-activity-message no-idea-contests hidden"><?=$user->_html->user_name?> has not entered any idea contests.</div>
+    <div class="no-activity-message no-closed-contests hidden"><?=$user->_html->user_name?> has no closed contests entries.</div>
+    <div class="no-activity-message no-jobs hidden"><?=$user->_html->user_name?> has not done any jobs.</div>
+    <div class="no-activity-message no-closed-jobs hidden"><?=$user->_html->user_name?> has no closed job assignments.</div>
       <? foreach( $activities as $activity ): ?>
         <? switch($activity->activity_type)
         {
@@ -93,7 +91,7 @@
               $activity->type = 'Fixed Budget';
             else
               $activity->type = 'Hourly Wage';
-            $url = "/freelance/jobs/".$activity->id;
+            $url = "/freelance/assignments/view/".$activity->assignment_id;
             $activity->title = $activity->name;
             $activityObject = $jobObject->load($activity);
             $activityName = $activityObject->_html->title;

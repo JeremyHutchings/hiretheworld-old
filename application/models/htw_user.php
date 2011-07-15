@@ -2116,7 +2116,7 @@ class HTW_User extends BaseModel
       $this->load->model('candidate','candidate',true);
 			$this->$index = $this->db->query("SELECT * FROM
 				(
-					SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, designer_id as `owner_id`, `status`, SUM(amount) AS `budget`, start_date AS `date`, null as `reason_id`
+					SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, designer_id as `user_id`, `status`, SUM(amount) AS `budget`, start_date AS `date`, null as `reason_id`, null as `assignment_id`
 					FROM dt_projects
 					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
 					JOIN categories ON dt_project_types.category_id = categories.id
@@ -2124,11 +2124,11 @@ class HTW_User extends BaseModel
           JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
           JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
 					WHERE `dt_entries`.`designer_id` = $this->id AND (`status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete'].")
-					GROUP BY dt_projects.id
+					GROUP BY dt_projects.id, dt_projects_winners.prize_rank
 
 					UNION
 
-					SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, fr_candidates.provider_id as `owner_id`, `fr_candidates`.`status` AS `status`, budget, publish_date as `date`, reason_id
+					SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, fr_candidates.provider_id as `user_id`, `fr_candidates`.`status` AS `status`, budget, publish_date as `date`, reason_id, fr_assignments.id as `assignment_id`
 					FROM fr_jobs
           JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
           JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
