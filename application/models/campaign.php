@@ -15,11 +15,22 @@ class Campaign extends BaseModel
   var $id;
   /** @var string */
   var $name;
+  /** @var string */
+  var $code;
+  /** @var string */
+  var $email_subject;
+  /** @var string */
+  var $email_file;
+  /** @var string */
+  var $email_attachment;
+  /** @var datetime */
+  var $expiry;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-
+  
+  static $_EMAIL_FOLDER = 'emails/campaigns/';
   /**
    * calls parent constructor to construct a table named campaigns
    */
@@ -40,7 +51,29 @@ class Campaign extends BaseModel
   }
 
   /**
+   * checks to see if a campaign has already expired
+   *
+   */
+  function expired()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('date');
+    return time_compare( $this->expiry,'<',date('Y-m-d H:i:s') ); 
+  }
+
+  /**
+   * checks to see if this campaign has an email associated with it
+   *
+   */
+  function hasEmail()
+  {
+    return isset( $this->email_subject ) and isset( $this->email_file );
+  }
+
+  /**
    * adds a user's data into the users_campaigns table
+   * We handle unique users on the database by having a 
+   * Unique Index on user_id, campaign_id combination
    *
    * @param object $user
    */
