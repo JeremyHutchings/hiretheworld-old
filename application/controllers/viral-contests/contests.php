@@ -57,7 +57,7 @@ class Contests extends CI_Controller {
       $data['type'] = $type;
       $data['is_viral'] = ( $type == 'viral' );
       $data['assets'] = get_assets('contests/create');
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
