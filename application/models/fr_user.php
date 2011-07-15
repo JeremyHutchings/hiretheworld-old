@@ -137,16 +137,30 @@ class FR_User extends HTW_User
   }
 
   /**
-   * returns an array of the five most recent active assignment objects for a provider or user in a descending order of end dates
+   * returns an array of the five most recent "active" assignment objects in a descending order of end dates:
+   * for a provider, the assignments are active and closed-(but provider has not given final feedback yet)
+   * for an employer, the assignments are active
    *
    * @return array: stdObject
    */
   public function recentActiveAssignments()
   {
     if( $this->isProvider() )
-      return $this->db->select('fr_assignments.*')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND reason_id IS NULL')->limit(5)->order_by('end_date','DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*,client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND ((reason_id IS NULL) OR (reason_id IS NOT NULL AND value IS NULL))')->limit(5)->order_by('end_date','DESC')->get('fr_assignments')->result();
     else
       return $this->db->select('fr_assignments.*')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.reason_id IS NULL')->limit(5)->order_by('end_date','DESC')->get('fr_assignments')->result();
+  }
+  
+  /**
+   * returns a provider's assignment object based on the job id:
+   * the assignment is closed-(but provider has not given final feedback yet)
+   *
+   * @param integer $job_id
+   * @return array: stdObject
+   */
+  public function frFeedbackAssignments( $job_id )
+  {
+    return $this->db->select('fr_assignments.*,client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND (reason_id IS NOT NULL AND value IS NULL)')->where('job_id',$job_id)->get('fr_assignments')->row();
   }
 
   /**
