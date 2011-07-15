@@ -87,7 +87,11 @@ class CommentsTest extends UnitTestCase
 
     // set up mock project
     $project->_html = new Readonly_htmlentities($project, null, true, ENT_QUOTES, 'UTF-8');
+    $project->id = 666;
     $project->name = 'Dummy project name';
+    $project->returns('site','idea_contests');
+    $contestType->type = 'idea_contest';
+    $project->returns('getContestType',$contestType);
     $project->returnsByReference('owner',$client);
 
     // set up mock entry object
@@ -113,7 +117,6 @@ class CommentsTest extends UnitTestCase
   {
     global $entry, $notification;
 
-    $entry->project()->returns('site','idea_contests');
     $notification->commentForDesigner($entry);
   }
 
@@ -121,7 +124,7 @@ class CommentsTest extends UnitTestCase
   {
     global $entry, $notification;
 
-    //$notification->commentForOwner($entry);
+    $notification->commentForOwner($entry);
   }
 
   function testWrapupCommentForDesigner() {}
