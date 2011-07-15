@@ -271,7 +271,7 @@
               <?= $numDesignContests ?>
             </div>
             <div class="span-3">
-              <strong>Freelancers</strong>
+              <strong>Contractors</strong>
             </div>
             <div class="span-2 last">
               <?= 0 ?>

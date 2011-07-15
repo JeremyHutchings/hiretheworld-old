@@ -92,13 +92,6 @@ class Users extends CI_Controller {
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
 
-    if( $this->input->get('campaign') )
-    {
-      $this->load->model('campaign','campaign',true);
-      $this->campaign->readByCode( $this->input->get('campaign') );
-      $this->session->set_userdata('campaign_id',$this->campaign->id);
-    }
-
     //$this->history->push('home');
 
     if ($this->input->get('register_action') == 'start-a-contest')
@@ -145,7 +138,7 @@ class Users extends CI_Controller {
     $data['view'] = 'users/register';
     $data['assets'] = get_assets('users/register');
     $data['page_title'] = 'Register &raquo; Users';
-    $data['page_description'] = 'Register at HiretheWorld to hire contractors from around the world or make money as a freelancer';
+    $data['page_description'] = 'Register at HiretheWorld to hire contractors from around the world or make money as a contractor';
     $data['page'] = 'register';
     $this->load->view('includes/main',$data);
   }
@@ -159,7 +152,7 @@ class Users extends CI_Controller {
    */
   function add()
   {
-  $this->load->library('facebook');
+    $this->load->library('facebook');
     $this->load->library('tweet');
     //echo $this->user->defaultNotifications();exit;
     // load mailchimp api -- we'll need it whether or not the user is subscribing
@@ -184,7 +177,7 @@ class Users extends CI_Controller {
         //update the current email address to have the "HTWUSER" field filled
         $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
       }
-    }
+    }        
     else
     {
       $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
@@ -214,15 +207,6 @@ class Users extends CI_Controller {
 
     if( $this->user->save() )
     {
-      if( $campaign_id = $this->session->userdata('campaign_id') )
-      {
-        $this->load->model('campaign','campaign',true);
-        $this->campaign->read($campaign_id);
-        if( $this->campaign->exists() )
-          $this->campaign->addUser($this->user);
-        $this->session->unset_userdata('campaign_id');
-      }
-
       $this->user->notifications .= $this->user->defaultNotifications();
       $this->user->saveNotifications();
 
@@ -242,6 +226,40 @@ class Users extends CI_Controller {
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
+
+      // If a campaign cookie is found then make sure it's not expired. If the campaign is
+      // still valid then associate the user with the campaign, and send out any related
+      // emails if they exits.
+      if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
+      {
+        $this->load->model('campaign','campaign',true);
+        $this->campaign->readByCode($campaign->code);
+        if( $this->campaign->exists() and !$this->campaign->expired() )
+        {
+          $this->campaign->addUser($this->user);
+          if( $this->campaign->hasEmail() )
+          {
+            $data['user'] = $this->user;
+            $data['subject'] = $this->campaign->email_subject;
+            $data['view'] = campaign::$_EMAIL_FOLDER.$this->campaign->email_file;
+            if( isset( $this->campaign->email_attachment ) )
+            {
+              $this->load->library('s3');
+              $attachment = $this->s3->getObject($this->campaign->email_attachment,'static');
+              $attachment_name = time().'-'.$this->campaign->email_attachment; 
+              file_put_contents('./application/tmp/'.$attachment_name,$attachment);
+              $data['attachment'] = './application/tmp/'.$attachment_name;
+            }
+            sendEmail($data);
+            if( isset( $this->campaign->email_attachment ) )
+              unlink('./application/tmp/'.$attachment_name);
+          }
+        }
+
+        //unset the cookie, because they've already been saved into the database now
+        $cookie = array('name'=>'campaign','value'=>$ci->campaign->id,'expire'=>'');
+        $this->input->set_cookie($cookie);
+      }
       redirect();
     }
 
@@ -1196,6 +1214,10 @@ class Users extends CI_Controller {
       // Employers
       else
       {
+        $this->load->model('fr_user','fr_user',true);
+        $this->fr_user->read($this->auth_user->id);
+        $data['fr_user'] = $this->fr_user;
+        
         $data['view'] = 'users/profile-employer';
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
@@ -1426,7 +1448,7 @@ class Users extends CI_Controller {
         $data['features'] = $this->project->features('paid',$this->payment->date);
         foreach( $data['features'] as $feature )
           $data['feature_fee'] += $feature['price'];
-        if( $this->project->extended )
+        if( $this->project->extended == $this->payment->date )
           $data['extension_fee'] = project::$_EXTENSION_FEE;
         $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'];
         $data['total'] = $data['subtotal'] + ( $data['subtotal'] * $this->project->taxRate() ) +$data['prize_amount'] - $data['commission'];
