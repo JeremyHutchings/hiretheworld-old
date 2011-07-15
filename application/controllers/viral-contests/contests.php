@@ -40,11 +40,13 @@ class Contests extends CI_Controller {
       {
         $data['page_title'] = 'Start a New Video Contest';
         $data['page_description'] = '';
+        $data['view'] = 'contests/create_video';
       }
       elseif ( $type == 'viral' )
       {
         $data['page_title'] = 'Start a New Viral Contest';
         $data['page_description'] = '';
+        $data['view'] = 'contests/create_viral';
       }
       else
       {
@@ -54,9 +56,7 @@ class Contests extends CI_Controller {
       $data['contestObj'] = $this->contest;
       $data['type'] = $type;
       $data['is_viral'] = ( $type == 'viral' );
-      $data['view'] = 'contests/create';
       $data['assets'] = get_assets('contests/create');
-      $data['contest'] = $this->contest;
       $this->load->view('includes/main',$data);
     }
     else
