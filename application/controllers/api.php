@@ -41,5 +41,11 @@ class Api extends CI_Controller
 		$this->load->helper('s3_auth');
 		echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
 	}
+
+  public function index()
+  {
+    $data = array();
+    $this->load->view('expert/test-list',$data);
+  }
 	
 }
