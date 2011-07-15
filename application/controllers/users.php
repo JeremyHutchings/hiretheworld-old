@@ -230,7 +230,7 @@ class Users extends CI_Controller {
       // If a campaign cookie is found then make sure it's not expired. If the campaign is
       // still valid then associate the user with the campaign, and send out any related
       // emails if they exits.
-      if( $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
+      if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
       {
         $this->load->model('campaign','campaign',true);
         $this->campaign->readByCode($campaign->code);
