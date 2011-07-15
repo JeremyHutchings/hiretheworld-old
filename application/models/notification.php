@@ -1145,8 +1145,8 @@ class Notification extends BaseModel
     $budget = $entry->project()->budgetType();
     $data['minimum_prize'] = $entry->project()->projectType()->minimum_price * $budget['prize_multiplier'];
     $data['source_id'] = $entry->project()->id;
-    $data['body'] = 'You Won the "' . $this->entry->project()->name .'" Contest';
-    $data['subject'] = 'You Won the "' . $this->entry->project()->name .'" Contest';
+    $data['body'] = 'You Won the "' . $entry->project()->name .'" Contest';
+    $data['subject'] = 'You Won the "' . $entry->project()->name .'" Contest';
     $this->event('29', $entry->project()->site(), $data);
   }
 
@@ -1189,8 +1189,8 @@ class Notification extends BaseModel
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
-    $data['body'] = 'Comment on your entry for "' .$this->entry->project()->name. '" Contest';
-    $data['subject'] = 'Comment on your entry for "' .$this->entry->project()->name. '" Contest';
+    $data['body'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
+    $data['subject'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
     $this->event('35', $entry->project()->site() , $data);
   }
 
@@ -1201,8 +1201,8 @@ class Notification extends BaseModel
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
-    $data['body'] = 'Entry comment for your "' .$this->entry->project()->name. '" Contest';
-    $data['subject'] = 'Entry comment for your "' .$this->entry->project()->name. '" Contest';
+    $data['body'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
+    $data['subject'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
     $this->event('36', $entry->project()->site(), $data);
   }
 
