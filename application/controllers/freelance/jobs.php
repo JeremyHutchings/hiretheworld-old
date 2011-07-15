@@ -290,15 +290,17 @@ class Jobs extends CI_Controller {
               /** @todo: this method should be invoked from the job model after successful save if the status == open*/
               if (!$edit)
               {
-                $this->load->helper('email');
                 $this->session->set_usermsg(2,'Congratulations, your job has now been posted!');
                 $this->notifyContractors($this->job->id);
-                $data['bcc'] = false;
-                $data['user']->email_address = 'arash@hiretheworld.com';
-                $data['job'] = $this->job;
-                $data['subject'] = 'New Job Posted';
-                $data['view'] = 'emails/admin/new-job-posted';
-                sendEmail($data);
+                if( ENVIRONMENT == 'production' )
+                {
+                  $this->load->helper('email');
+                  $data['user']->email_address = 'moderation@hiretheworld.com';
+                  $data['job'] = $this->job;
+                  $data['subject'] = 'New Job Posted';
+                  $data['view'] = 'emails/admin/new-job-posted';
+                  sendEmail($data,false);
+                }
               }
               else
               {
