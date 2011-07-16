@@ -2,6 +2,25 @@ Date.prototype.add = function(days){
   this.setTime(this.getTime()+days*86400000);
 };
 
+function width(n)
+{
+  return parseFloat(n*100)+'%';
+}
+
+var month=new Array(12);
+month[0]="January";
+month[1]="February";
+month[2]="March";
+month[3]="April";
+month[4]="May";
+month[5]="June";
+month[6]="July";
+month[7]="August";
+month[8]="September";
+month[9]="October";
+month[10]="November";
+month[11]="December";
+
 function custom_format(val){
 	if (String(val).length === 1) {
 		return '0'+val;
@@ -33,19 +52,6 @@ function addit_prize(count)
   return html;
 }
 
-var month=new Array(12);
-month[0]="January";
-month[1]="February";
-month[2]="March";
-month[3]="April";
-month[4]="May";
-month[5]="June";
-month[6]="July";
-month[7]="August";
-month[8]="September";
-month[9]="October";
-month[10]="November";
-month[11]="December";
 
 $(function(){
 
@@ -119,7 +125,23 @@ $(function(){
 	});
 
   $('input', '.period').keyup(function(){
+    var total=0;
     $('td.'+$(this).attr('name'), 'tr.lengths').text($(this).val()+' Days');
+    $('input', '.period').each(function(){
+      total+=parseInt($(this).val());
+    });
+    $('input', '.period').each(function(){
+      console.log($(this).val()/total*100);
+      $('td.'+$(this).attr('name')).css('width',($(this).val()/total)*100+'%');
+    });
+    if (total !== 0)
+    {
+      $('input', '.period').each(function(){
+        $('td.'+$(this).attr('name')).css('width',width($(this).val()/total));
+      });
+    }
+    console.log(total);
+    //$('td.'+$(this).attr('name')).css('width',);
     if ($('input[name="start_date"]').val())
     {
       updateTimeline(new Date($('input[name="start_date"]').val()));

@@ -15,6 +15,7 @@
 {
   border: 1px solid lightgrey;
   background: url('/application/images/button-silver-bg.png');
+  min-width: 50px;
 }
 .progress > td
 {
@@ -29,8 +30,6 @@
   border-right: 1px solid lightgrey;
   background: transparent;
 }
-
-
 #content .section
 {
   border: 1px solid #362e2d;
