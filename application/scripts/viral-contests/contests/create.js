@@ -1,3 +1,7 @@
+Date.prototype.add = function(days){
+  this.setTime(this.getTime()+days*86400000);
+};
+
 function custom_format(val){
 	if (String(val).length === 1) {
 		return '0'+val;
@@ -5,6 +9,15 @@ function custom_format(val){
 	else {
 		return val;
   }
+}
+
+function updateTimeline(dateText)
+{
+  var date = new Date(dateText);
+  $('td', 'tr.start-dates').each(function(){
+    $(this).text(month[date.getMonth()]+' '+date.getDate());
+    date.add($('input[name="'+$(this).attr('class')+'"]').val());
+  });
 }
 
 function custom_convert(val){
@@ -86,19 +99,12 @@ $(function(){
   
   $('input[name="start_date"]').datepicker({
     onSelect: function(dateText, inst){
-      var date = new Date(dateText),
-          count = 0;
-      $('td:first', 'tr.start-dates').text(month[date.getMonth()]+' '+date.getDate());
-      
-      $('td', 'tr.start-dates').each(function(){
-        $(this).text(month[date.getMonth()]+' '+date.getDate());
-        console.log($('input[name="'+$(this).attr('class')+'"]').val());
-      });
+      updateTimeline(dateText);
     },
     minDate: new Date(),
     showOtherMonths: true,
     changeMonth: true,
-    changeYear: true,
+    changeYear: true
   });
   
 	$('#video-length-slider').slider({
@@ -114,5 +120,9 @@ $(function(){
 
   $('input', '.period').keyup(function(){
     $('td.'+$(this).attr('name'), 'tr.lengths').text($(this).val()+' Days');
+    if ($('input[name="start_date"]').val())
+    {
+      updateTimeline(new Date($('input[name="start_date"]').val()));
+    }
   }).keyup();
 });

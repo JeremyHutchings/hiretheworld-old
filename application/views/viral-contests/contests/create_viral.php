@@ -40,7 +40,7 @@
                   </div>
                 </div>
               <? endforeach; ?>
-              <div class="span-21 prepend-top">
+              <div class="span-21 prepend-top prepend-quarter">
                 <?= form_label('Preview your timeline', '', array('class'=>'small span-21')); ?>
                 <table class="timeline">
                   <tr class="lengths">
