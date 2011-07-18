@@ -78,9 +78,9 @@ class Contests extends CI_Controller {
     $this->contest->populate($this->input);
     $this->contest->save();
     $file_formats = explode(',',$this->input->post('file_formats'));
+    $this->contest->saveFileFormats( $file_formats );
     $this->contest->saveTones( $this->input->post('tone_and_manner') );
     $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
-    $this->contest->saveFileFormats( $file_formats );
     //$this->contest->savePrizes( $this->input->post('prize') );
     
     if( !empty($_FILES['logo']) )

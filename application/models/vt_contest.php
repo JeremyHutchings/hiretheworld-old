@@ -533,11 +533,17 @@ class VT_Contest extends BaseModel
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
     foreach( $must_haves as $must_have )
-      $this->db->insert('vt_contests_must_haves',array('contest_id'=>$this->id,'must_have_id'=>$must_have));  
+      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
     if( $other_must_have )
     {
-      $this->db->insert( 'vt_must_haves',array('name'=>$other_must_have,'default'=>0) );
-      $this->db->insert('vt_contests_must_haves',array('contest_id'=>$this->id,'must_have_id'=>$this->db->insert_id()));
+      $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
+      $this->db->insert(
+        'vt_contests_must_haves',
+        array(
+          'contest_id'=>$this->id,
+          'must_have_id'=>$this->db->insert_id()
+        )
+      );
     }
   }
 
@@ -545,12 +551,13 @@ class VT_Contest extends BaseModel
   {
     foreach( $file_formats as $file_format )
     {
+      $file_format = trim($file_format);
       $result = $this->db->where('name',$file_format)->get('vt_file_formats');
       if( $result->num_rows() == 1 )
         $id = $result->row()->id;
       else
       {
-        $this->db->insert('vt_file_formats',array('name'=>trim($file_format),'default'=>0));
+        $this->db->insert('vt_file_formats',array('name'=>$file_format,'default'=>0));
         $id = $this->db->insert_id();
       }
       $this->db->insert('vt_contests_file_formats',array('contest_id'=>$this->id,'file_format_id'=>$id));  

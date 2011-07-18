@@ -37,7 +37,6 @@
       <a href="#" class="action submit-pitch last"><span class="upload">submit<br />pitch</span></a>
     </div>
   </div>
-  <pre class="span-24"><? var_dump($contest); ?></pre>
 	<div class="span-24">
 		<div class="span-8">
       <div class="span-8 last">

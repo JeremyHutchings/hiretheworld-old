@@ -78,8 +78,14 @@ $(function(){
   
   $('.file_adder').live('click', function(ev){
     ev.preventDefault();
-    $('.files').append('<input type="file" name="file_'+file_count+'" class="span-15">');
+    $('.files').append('<input type="file" name="file_'+file_count+'" class="span-12" /><a href="#" class="file_remover span-3 last" name="file_'+file_count+'_remover">(-) remove</a>');
     file_count++;
+  });
+  
+  $('.file_remover').live('click', function(ev){
+    ev.preventDefault();
+    $('input[name="'+$(this).attr('name').substring(0,$(this).attr('name').length-8)+'"]').remove();
+    $(this).remove();
   });
   
   $('input[name="start_date"]').datepicker({
