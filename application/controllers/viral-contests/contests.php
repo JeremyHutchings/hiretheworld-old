@@ -66,14 +66,13 @@ class Contests extends CI_Controller {
     }
   }
   
-  function process()
+  function preview()
   {
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '10240';
     $config['encrypt_name'] = true;
     $config['allowed_types'] = '*';
     $this->load->library('upload', $config);
-		echo '<pre>';
     $obj = $this->contest;
     $obj->populate($_POST);
     $prizes = $tone_and_manner = $must_haves = $files = array();
@@ -97,20 +96,38 @@ class Contests extends CI_Controller {
         else
           $files[] = $this->upload->data();
       }
+      if ( $key == 'logo' )
+      {
+        if( !$this->upload->do_upload($key) )
+          $errors = $this->upload->display_errors();
+        else
+        {
+          $obj->logo = $this->upload->data();
+          $obj->saveLogo($obj->logo);
+        }
+      }
     }
     foreach($files as $file)
     {
-      $obj->_files[] = $file['file_name'];
+      $data['files'][] = $file['file_name'];
     }
     $file_formats = explode(',', $this->input->post('file_formats'));
     $obj->user_id = $this->auth_user->id;
     $obj->contest_type = $obj::$_CONTEST_TYPES[$obj->contest_type];
-    $obj->_prizes = $prizes;
-    $obj->_file_formats = $file_formats;
-    $obj->_tone_and_manner = $tone_and_manner;
-    $obj->_must_haves = $must_haves;
-    print_r($obj);
-    $obj->save();
+    $obj->start_date = date('Y-m-d' ,strtotime($obj->start_date));
+    $data['prizes'] = $prizes;
+    $data['file_formats'] = $file_formats;
+    $data['tone_and_manner'] = $tone_and_manner;
+    $data['must_haves'] = $must_haves;
+    //$obj->save();
+    //print_r($obj);
+    //print_r($_POST);
+    $data['contest'] = $obj;
+    $data['view'] = 'contests/brief-preview';
+    $data['page_title'] = 'Brief Preview';
+    $data['page_description'] = '';
+    $data['assets'] = get_assets('contests/brief-preview');
+    $this->load->view('includes/main', $data);
   }
   
 	function brief($id)

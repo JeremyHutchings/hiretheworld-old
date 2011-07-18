@@ -5,7 +5,7 @@
 </div>
 <div id="content" class="container prepend-top">
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
-  <?= form_open('viral-contests/contests/process', array('enctype'=>'multipart/form-data', 'id'=>'vt'), array('contest_type'=>$type, 'video_length'=>30)); ?>
+  <?= form_open('viral-contests/contests/preview', array('enctype'=>'multipart/form-data', 'id'=>'vt'), array('contest_type'=>$type, 'video_length'=>30)); ?>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
       <a href="#" class="action large confirm last">Continue to next step</a>
@@ -226,6 +226,16 @@
         </div>
       </div>
       <div class="section-body span-24 append-bottom">
+        <div class="span-8 prepend-1 align-right append-bottom">
+          <?= form_label('Upload logo', 'logo', array('class'=>'span-8')); ?>
+        </div>
+        <div class="span-15 last append-bottom">
+          <div class="span-15 last">
+            <span class="files span-15 append-bottom">
+              <?= form_upload('logo','','class="span-15"') ?>
+            </span>
+          </div>
+        </div>
         <div class="span-8 prepend-1 align-right append-bottom">
           <?= form_label('Upload files', 'contest_files', array('class'=>'span-8')); ?>
         </div>

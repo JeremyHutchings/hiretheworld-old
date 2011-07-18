@@ -26,6 +26,7 @@ class VT_Contest extends BaseModel
   var $ul_period;
   var $tracking_period;
   var $prize_period;
+  var $logo;
 
   var $_table;
   static $_LOGOS_BUCKET = 'vt-contests-logos';
@@ -791,6 +792,26 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
+	public function saveLogo()
+	{
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+    $contents = file_get_contents( $this->logo['full_path'] );
+    if (
+      $ci->s3->putObject( $this->logo['file_name'],
+      $contents,
+      self::$_LOGOS_BUCKET,
+      'public-read',
+      get_mime_by_extension( $this->logo['full_path'] ),
+      null,
+      true )
+    ) {
+      unlink($this->logo['full_path']);
+    }
+    $this->logo = strtolower( $this->logo['file_name'] );
+  }
+  
   public function validateChild()
   {
     $valid = true;

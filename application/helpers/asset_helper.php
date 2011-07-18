@@ -324,6 +324,16 @@ function get_assets($path)
 						'viral-contests/contests/ds-font.css',
           );
         break;
+      case 'contests/brief-preview':
+        $assets['scripts']=
+          array(
+            'viral-contests/contests/brief-preview.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'viral-contests/contests/brief-preview.css'
+          );
+        break;
       case 'contests/brief':
         $assets['scripts']=
           array(
