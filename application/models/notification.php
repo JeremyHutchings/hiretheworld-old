@@ -960,7 +960,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $candidate;
     $data['job'] = $job;
-    $data['sender'] = $candidate->job()->owner();
+    $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been invited to apply for '.$job->title;
     $data['subject'] = 'Job Invitation';
