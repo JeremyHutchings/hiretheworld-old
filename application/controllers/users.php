@@ -1358,11 +1358,7 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-<<<<<<< Updated upstream
-    if( $this->auth_user->numberOfJobs('open') > 0 )
-=======
     if( $this->auth_user->numberOfJobs('open', true) > 0 or $this->auth_user->numberOfJobs('filled', true) > 0 )
->>>>>>> Stashed changes
     {
       $this->load->model('job','job',true);
       $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true

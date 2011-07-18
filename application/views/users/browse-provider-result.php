@@ -49,11 +49,7 @@
       </div>
     </div>
 
-<<<<<<< Updated upstream
-  <? if ($this->auth_user->numberOfJobs('open') > 0): ?>
-=======
   <? if ($this->auth_user->numberOfJobs('open', true) > 0 or $this->auth_user->numberOfJobs('filled', true) > 0): ?>
->>>>>>> Stashed changes
     <?
       // manually create the dropdown list here because we want to exclude users who have withdrawn
       $filteredJobs = array();
