@@ -46,7 +46,7 @@ class Api extends CI_Controller
   {
     $this->load->helper('expert_rating');
 
-    $returnURL = 'localhost';
+    $returnURL = site_url('api/response');
 
     // partner id isn't needed here anymore (except for debug view)
     $data = $this->config->item('expert_rating');
@@ -60,4 +60,10 @@ class Api extends CI_Controller
     $this->load->view('expert/test-list',$data);
   }
 
+  function response()
+  {
+    header ("Content-Type:text/xml");
+    echo '<response><info success="1" transcript_id="34234223" /></response>';
+    exit;
+  }
 }
