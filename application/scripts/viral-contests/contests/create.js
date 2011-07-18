@@ -16,7 +16,7 @@ function custom_convert(val){
 function addit_prize(count)
 {
   var html = '<div class="span-3 append-bottom">Prize '+(count)+' (optional)</div>';
-  html += '<div class="span-3 append-bottom last"><input type="text" name="contest_prize_'+count+'" class="span-3 last"></div>';
+  html += '<div class="span-3 append-bottom last"><input type="text" name="prize[]" class="span-3 last"></div>';
   return html;
 }
 
@@ -35,9 +35,8 @@ month[10]="November";
 month[11]="December";
 
 $(function(){
-
-  var award_count=2,
-      file_count=2;
+  
+  var file_count = 2;
 
   $('.save').click(function(ev){
     ev.preventDefault();
@@ -51,7 +50,6 @@ $(function(){
   $('.more_awards').live('click', function(ev){
     ev.preventDefault();
     $('.prizes').append(addit_prize(award_count));
-    award_count++;
   });
   
   $('.more_awards').click();
@@ -99,6 +97,7 @@ $(function(){
     showOtherMonths: true,
     changeMonth: true,
     changeYear: true,
+    dateFormat: 'yy-mm-dd'
   });
   
 	$('#video-length-slider').slider({

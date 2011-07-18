@@ -12,7 +12,7 @@
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
-        <div class="contest-type span-3"><?= $type; ?> Contest</div>
+        <div class="contest-type span-3">Viral Contest</div>
         <div class="section-title">Basic Contest Information</div>
       </div>
       <div class="section-body span-24 append-bottom">
@@ -26,7 +26,7 @@
               <?= form_label('Timeline', 'timeline', array('class'=>'medium span-22')); ?>
               <div class="span-22">
                 <?= form_label('Contest Start Date', 'start', array('class'=>'small span-4')); ?>
-                <?= form_input(array('name'=>'start_date', 'class'=>'small span-3', 'placeholder'=>'mm/dd/yyyy')); ?>
+                <?= form_input(array('name'=>'start_date', 'class'=>'small span-3', 'placeholder'=>'yyyy-mm-dd')); ?>
               </div>
               <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
                 <div class="span-5 prepend-quarter period append-bottom">
@@ -96,7 +96,7 @@
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
         <div class="contest-type span-3">
-          <?= $type; ?> Contest
+          Viral Contest
         </div>
         <div class="section-title">
           Company Information
@@ -138,7 +138,7 @@
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
         <div class="contest-type span-3">
-          <?= $type; ?> Contest
+          Viral Contest
         </div>
         <div class="section-title">
           Video Message
@@ -170,7 +170,7 @@
             form_label(
               'Sexual Content<br />'.
               '<span class="input_description">'.
-                'Nudity is not allowed in any HiretheWorld '.$type.' contests.'.
+                'Nudity is not allowed in any HiretheWorld Viral contests.'.
               '</span><br />',
               'sexual_content',
               array('class'=>'span-8')
@@ -204,7 +204,7 @@
           <div class="span-15 last append-bottom">
             <? foreach( $contestObj->member('_TONE_AND_MANNER') as $tm_id=>$tm_label): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('tone_and_manner_'.$tm_id, $tm_id, false, 'class="span-1"'); ?>
+                <?= form_checkbox('tone_and_manner[]', $tm_id, false, 'class="span-1"'); ?>
                 <span class="span-14 last"><?= $tm_label; ?></span>
               </div>
             <? endforeach; ?>
@@ -219,7 +219,7 @@
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
         <div class="contest-type span-3">
-          <?= $type; ?> Contest
+          Viral Contest
         </div>
         <div class="section-title">
           Contest Materials and Specifications
@@ -231,7 +231,7 @@
         </div>
         <div class="span-15 last append-bottom">
           <div class="span-15 last">
-            <span class="files span-15 append-bottom">
+            <span class="span-15 append-bottom">
               <?= form_upload('logo','','class="span-15"') ?>
             </span>
           </div>
@@ -255,14 +255,14 @@
           <div class="span-15 last append-bottom">
             <div class="file_formats span-15">
               <span class="default_file_formats">
-                <?= $contestObj->fileFormats(vt_contest::$_CONTEST_TYPES[$type]); ?>
+                <?= $contestObj->fileFormats($type); ?>
               </span>
               <?=
                 form_input(
                   array(
                     'name'=>'file_formats',
                     'class'=>'span-6 last hidden',
-                    'value'=>$contestObj->fileFormats(vt_contest::$_CONTEST_TYPES[$type])
+                    'value'=>$contestObj->fileFormats($type)
                   )
                 );
               ?>
@@ -296,15 +296,22 @@
             <?= form_label('Every video must have', 'must_haves', array('class'=>'span-8')); ?>
           </div>
           <div class="span-15 last append-bottom">
-            <? foreach( $contestObj->member('_MUST_HAVES') as $mh_id=>$mh_label): ?>
+            <? foreach( $contestObj->mustHaves() as $must_have): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('must_have_'.$mh_id, $mh_id, false, 'class="span-1"'); ?>
+                <?= form_checkbox('must_have[]', $must_have->id, false, 'class="span-1"'); ?>
                 <span class="span-14 last">
-                  <?= $mh_label; ?>
-                  <?= $mh_id == 7 ? '<br />'.form_input(array('name'=>'other_must_have', 'class'=>'span-3 last')) : ''; ?>
+                  <?= $must_have->name; ?>
                 </span>
               </div>
             <? endforeach; ?>
+            <div class="span-15 last append-bottom">
+              <?= form_checkbox('other','', false, 'class="span-1"'); ?>
+              <span class="span-14 last">
+                Other - Please specify
+                <br />
+                <?= form_input(array('name'=>'other_must_have', 'class'=>'span-3 last')) ?>
+              </span>
+            </div>
           </div>
         </div>
       </div>
