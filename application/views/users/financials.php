@@ -37,7 +37,7 @@
             <td><?= format($financial->date) ?></td>
             <td>
               <? if ( $this->auth_user->getsDebitedFor( $financial ) and !$financial->is('withdrawal') ): ?>
-                <a href="<?= HTW.'invoice/'.$financial->id ?>"><?= $financial->id ?></a>
+                <a href="<?= site_url('invoice/'.$financial->id) ?>"><?= $financial->id ?></a>
               <? else: ?>
                 <?= $financial->id ?>
               <? endif ?>

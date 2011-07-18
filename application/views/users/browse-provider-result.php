@@ -24,7 +24,8 @@
         <div class="span-3 last align-right">            
           <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
           <div class="tooltip">
-            Contractor has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <?= $contractor->numberOfAssignments('completed') ?> assignments
+            Contractor has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <br/><?= $contractor->numberOfAssignments('completed') ?> assignments
+            and <?= $contractor->numberOfTourneysWon(); ?> contests
           </div>
         </div>
       </div>

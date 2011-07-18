@@ -188,7 +188,7 @@ class FR_User extends HTW_User
     }
     return $this->$index;
   }
-
+  
   /**
    * checks if an assignment or job is taken by a user
    *

@@ -123,11 +123,6 @@ class Users extends CI_Controller {
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }
-    elseif ($this->history->end() != 'home')
-    {
-      $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
-      $data['hide_user_type'] = true;
-    }
 
     if( $this->input->get('video_contest') )
     {
@@ -1048,8 +1043,6 @@ class Users extends CI_Controller {
       $this->portfolio->save();
       if ($this->input->post('featured')) $this->portfolio->makeFeatured();
 
-      //if ($this->input->post('featured')) $this->portfolio->makeFeatured();
-
       if( $_FILES['image']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
@@ -1169,9 +1162,9 @@ class Users extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['jobObject'] = $this->job;
 
-      $data['activities'] = $this->user->getActivities();
+      $data['activities'] = $this->user->getActivities($profile_type);
 
-      $data['ratings'] = $this->user->getRatings();
+      $data['ratings'] = $this->user->getRatings($profile_type);
 
       // Providers (Freelancers, Contractors)
       if ($this->user->isProvider())
