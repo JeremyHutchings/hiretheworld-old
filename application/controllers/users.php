@@ -130,6 +130,11 @@ class Users extends CI_Controller {
       $data['selected_product'] = 'video';
     }
 
+    if( $data['selected_user_type'] )
+      $this->session->set_userdata('selected_user_type',$data['selected_user_type']); 
+    elseif( $this->session->userdata('selected_user_type') )
+      $data['selected_user_type'] = $this->session->userdata('selected_user_type');
+
     $data['view'] = 'users/register';
     $data['assets'] = get_assets('users/register');
     $data['page_title'] = 'Register &raquo; Users';
