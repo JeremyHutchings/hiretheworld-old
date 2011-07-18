@@ -597,6 +597,76 @@ class VT_Contest extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid User ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->name) )
+    {
+      $this->session->set_validationmsg('Name is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->name, 75 ) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 75');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->public_description, 500 ) )
+    {
+      $this->session->set_validationmsg('Public description cannot exceed max length of 500');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->logo, 50 ) )
+    {
+      $this->session->set_validationmsg('Logo cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->start_date ) )
+    {
+      $this->session->set_validationmsg('Start Date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_datetime( $this->start_date ) )
+    {
+      $this->session->set_validationmsg('Invalid Start Date');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->end_date ) )
+    {
+      $this->session->set_validationmsg('End Date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_datetime( $this->end_date ) )
+    {
+      $this->session->set_validationmsg('Invalid End Date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->prep_period ) )
+    {
+      $this->session->set_validationmsg('Invalid preparation period');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->upload_period ) )
+    {
+      $this->session->set_validationmsg('Invalid upload period');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->tracking_period ) )
+    {
+      $this->session->set_validationmsg('Invalid tracking period');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->prize_period ) )
+    {
+      $this->session->set_validationmsg('Invalid prize period');
+      $valid = false;
+    }
     return $valid;
 	}
 }
