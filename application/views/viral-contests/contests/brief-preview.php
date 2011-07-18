@@ -27,9 +27,12 @@
       </div>
       <div class="span-4">
         Entries:
+        0
       </div>
       <div class="span-5 last">
         Ends in:
+        <?= diff($contest->end_date,$contest->start_date)->days; ?> days
+        <?= diff($contest->end_date,$contest->start_date)->hours; ?> hours
       </div>
     </div>
     <div class="span-6 align-right last">

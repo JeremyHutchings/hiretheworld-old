@@ -68,6 +68,8 @@ class Contests extends CI_Controller {
   
   function preview()
   {
+    $ci = &get_instance();
+    $ci->load->helper('date');
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '10240';
     $config['encrypt_name'] = true;
@@ -76,6 +78,9 @@ class Contests extends CI_Controller {
 
     $this->contest->user_id = $this->auth_user->id;
     $this->contest->populate($this->input);
+    $days = $this->input->post('dl_period')+$this->input->post('ul_period')+$this->input->post('tracking_period')+$this->input->post('prize_period');
+    $this->contest->end_date =
+      date('Y-m-d', strtotime($this->input->post('start_date').'+'.$days.'days'));
     $this->contest->save();
     $file_formats = explode(',',$this->input->post('file_formats'));
     $this->contest->saveFileFormats( $file_formats );

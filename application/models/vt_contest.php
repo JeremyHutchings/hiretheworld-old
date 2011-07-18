@@ -27,6 +27,7 @@ class VT_Contest extends BaseModel
   var $tracking_period;
   var $prize_period;
   var $logo;
+  var $end_date;
 
   var $_table;
   static $_LOGOS_BUCKET = 'vt-contests-logos';
@@ -281,14 +282,15 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      if( $today < $this->periodStart($period,'Y-m-d H:i:s')):
+      if( $today < $this->periodStart($period,'Y-m-d H:i:s'))
         $this->$index = $this->$period.' Days';
-      else:
+      else
+      {
         $time_left = diff($this->periodEnd($period),$today);
         $this->$index = ceil( ($time_left->days * 24 + $time_left->hours) / 24 ).' Days Left';
         if ($this->$index == 0)
           $this->$index = 'Period Ended';
-      endif;
+      }
     }
     return $this->$index;
   }
@@ -335,6 +337,8 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
+  
+  
   public function periodEnd($period, $format='Y-m-d H:i:s')
   {
     $index = '_period_end_'.$period.'_'.$format.'_'.$this->id;
