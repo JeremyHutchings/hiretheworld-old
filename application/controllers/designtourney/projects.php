@@ -1182,9 +1182,10 @@ class Projects extends CI_Controller {
   {
     $this->load->model('projectwinner','projectWinner',true);
     $this->projectWinner->read( $this->input->post('project_winner_id') );
+    $this->projectWinner->has_feedback = 1;
+    $this->projectWinner->save();
 
     $this->project = $this->projectWinner->project();
-
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating','rating',true);
@@ -1226,10 +1227,6 @@ class Projects extends CI_Controller {
       elseif( $client_rating )
       {
         $this->project->payWinner($this->projectWinner->prize_rank);
-        if (!$this->project->is('see') and !$this->project->is('nda'))
-        {
-          $this->project->winners($this->projectWinner->prize_rank)->entry()->saveToPortfolio();
-        }
       }
 
       foreach( $this->project->winners() as $winner )
@@ -1241,7 +1238,13 @@ class Projects extends CI_Controller {
           break;
         }
         else
+        {
+          if (!$this->project->is('see') and !$this->project->is('nda'))
+          {
+            $this->projectWinner->entry()->saveToPortfolio();
+          }
           $this->project->status = project::$_STATUS['Complete'];
+        }
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
