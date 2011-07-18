@@ -70,10 +70,10 @@
         }
       ?>
       <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
-        <div class="invited-message-box hide">
+        <div class="invited-message-box span-17 hide">
           <a id="invited-x-text" class="invited-x" href="#">X</a>
         </div>
-        <div class="invite-button last">
+        <div class="invite-button span-17 last">
           <a href="#" class="invitation action">Invite</a>
         </div>
         <div class="span-17 last invitation-details hide prepend-top">
