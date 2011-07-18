@@ -55,8 +55,6 @@ $(function()
   $('select[name="category_id"]').change(function(ev)
   {
     var category_id = $(this).val();
-    
-    alert(category_id);
     var sub_select = $('select[name="subcategory_id"]');
     sub_select.html('');
     if (category_id){
