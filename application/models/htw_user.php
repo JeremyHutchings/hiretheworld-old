@@ -248,11 +248,11 @@ class HTW_User extends BaseModel
 	 * @access public
 	 * @return integer
 	 */
-	public function numberOfJobs($status = 'all')
+	public function numberOfJobs($status = 'all', $includePrivate = false)
 	{
 		$CI = &get_instance();
 		$CI->load->model('job', 'job', true);
-		return $CI->job->count($this->id, $status);
+		return $CI->job->count($this->id, $status, null, null, $includePrivate);
 	}
 
   /**
