@@ -54,7 +54,7 @@ class Contests extends CI_Controller {
         redirect('viral-contests/contests/new');
       }
       $data['contestObj'] = $this->contest;
-      $data['type'] = $type;
+      $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
       $data['is_viral'] = ( $type == 'viral' );
       $data['assets'] = get_assets('contests/create');
       $this->load->view('includes/main', $data);
@@ -73,56 +73,34 @@ class Contests extends CI_Controller {
     $config['encrypt_name'] = true;
     $config['allowed_types'] = '*';
     $this->load->library('upload', $config);
-    $obj = $this->contest;
-    $obj->populate($_POST);
-    $prizes = $tone_and_manner = $must_haves = $files = array();
-    foreach($_POST as $key=>$val)
+
+    $this->contest->user_id = $this->auth_user->id;
+    $this->contest->populate($this->input);
+    $this->contest->save();
+    $file_formats = explode(',',$this->input->post('file_formats'));
+    $this->contest->saveTones( $this->input->post('tone_and_manner') );
+    $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
+    $this->contest->saveFileFormats( $file_formats );
+    //$this->contest->savePrizes( $this->input->post('prize') );
+    
+    if( !empty($_FILES['logo']) )
     {
-      if( substr($key, 0, strlen('contest_prize')) == 'contest_prize' )
-        $val != null ? $prizes[] = $val : '';
-      if( substr($key, 0, strlen('tone_and_manner')) == 'tone_and_manner' )
-        $tone_and_manner[] = $val;
-      if( substr($key, 0, strlen('must_have')) == 'must_have' )
-      {
-        $must_haves[] = $val == 'other' ? $this->input->post('other_must_have') : $val;
-      }
+      if( !$this->upload->do_upload('logo') )
+        $errors = $this->upload->display_errors();
+      else
+        $this->contest->saveLogo( $this->upload->data() );
+      unset($_FILES['logo']);
     }
+    
     foreach($_FILES as $key=>$val)
     {
-      if( substr($key, 0, strlen('file')) == 'file' )
-      {
-        if( !$this->upload->do_upload($key) )
-          $errors = $this->upload->display_errors();
-        else
-          $files[] = $this->upload->data();
-      }
-      if ( $key == 'logo' )
-      {
-        if( !$this->upload->do_upload($key) )
-          $errors = $this->upload->display_errors();
-        else
-        {
-          $obj->logo = $this->upload->data();
-          $obj->saveLogo($obj->logo);
-        }
-      }
+      if( !$this->upload->do_upload($key) )
+        $errors = $this->upload->display_errors();
+      else
+        $this->contest->saveFile( $this->upload->data() );
     }
-    foreach($files as $file)
-    {
-      $data['files'][] = $file['file_name'];
-    }
-    $file_formats = explode(',', $this->input->post('file_formats'));
-    $obj->user_id = $this->auth_user->id;
-    $obj->contest_type = $obj::$_CONTEST_TYPES[$obj->contest_type];
-    $obj->start_date = date('Y-m-d' ,strtotime($obj->start_date));
-    $data['prizes'] = $prizes;
-    $data['file_formats'] = $file_formats;
-    $data['tone_and_manner'] = $tone_and_manner;
-    $data['must_haves'] = $must_haves;
-    //$obj->save();
-    //print_r($obj);
-    //print_r($_POST);
-    $data['contest'] = $obj;
+
+    $data['contest'] = $this->contest;
     $data['view'] = 'contests/brief-preview';
     $data['page_title'] = 'Brief Preview';
     $data['page_description'] = '';
