@@ -2135,9 +2135,10 @@ class HTW_User extends BaseModel
           JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
           JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
           WHERE fr_candidates.provider_id = $this->id AND fr_jobs.deleted=0 AND fr_candidates.status IN (".candidate::$_APP_STATUS['hired'].", ".candidate::$_APP_STATUS['pending'].")
-
 					GROUP BY fr_jobs.id
 				) AS t1
+        WHERE user_id = ".$this->id."
+        GROUP BY id 
 				ORDER BY `date` DESC;")->result();
 		}
 		return $this->$index;
@@ -2189,7 +2190,7 @@ class HTW_User extends BaseModel
       $index = $index.'_'.$usertype;
 			$this->$index = $this->db->query("SELECT * FROM
 				(
-					SELECT dt_projects.id, designer_id as `owner_id`, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
+					SELECT dt_projects.id, designer_id as `user_id`, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
 					FROM dt_projects
 					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
 					JOIN categories ON dt_project_types.category_id = categories.id
@@ -2202,13 +2203,14 @@ class HTW_User extends BaseModel
 
 					UNION
 
-					SELECT fr_jobs.id, provider_id as `owner_id`, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
+					SELECT fr_jobs.id, provider_id as `user_id`, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
 					FROM fr_jobs
 					LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
 					LEFT OUTER JOIN ( SELECT * FROM provider_comments WHERE provider_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
 					LEFT OUTER JOIN comments ON t4.comment_id = comments.id
 					WHERE fr_jobs.deleted=0 and fr_assignments.provider_id = $this->id
-				) AS t2 ")->result();
+				) AS t2 
+          WHERE user_id = ".$this->id." GROUP BY id;")->result();
     }
 		return $this->$index;
 	}

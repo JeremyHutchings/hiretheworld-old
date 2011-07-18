@@ -129,6 +129,7 @@
             <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
           </div>
           <div class="instance-details span-6">
+
           <? foreach ( $ratings as $rating ): ?>
             <? if( $rating->id == $activity->id && $activity->activity_type == $rating->activity_type ): ?>
               <? if ($rating->assignment_id)
