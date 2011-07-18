@@ -331,6 +331,7 @@ function get_assets($path)
           );
         $assets['style_sheets']=
           array(
+            'HTW/portal.css',
             'viral-contests/contests/brief-preview.css'
           );
         break;

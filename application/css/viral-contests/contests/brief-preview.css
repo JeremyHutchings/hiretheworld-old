@@ -8,11 +8,25 @@
 {
   width: 100%;
 }
+span.upload
+{
+  background: url("/application/images/upload-arrow.png") no-repeat left center;
+  display: block;
+  margin-left: 15px;
+  padding-left: 10px;
+}
+.package
+{
+  padding: 10px 0 !important;
+  height: 50px;
+  display: block;
+}
 .upload-entry, .submit-pitch
 {
   width: 100px;
-  padding: 0 !important;
+  padding: 10px 0 10px 0 !important;
   margin: 0;
+  vertical-align: middle;
 }
 #brief table
 {
