@@ -708,7 +708,7 @@ class HTW_User extends BaseModel
 		$index = '_total_spent_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$this->$index = -$this->totalDebits($this->registration_date,date('Y-m-d H:i:s'),null);
+			$this->$index = - $this->totalDebits($this->registration_date,date('Y-m-d H:i:s'),null);
 		}
 		return $this->$index;
 	}

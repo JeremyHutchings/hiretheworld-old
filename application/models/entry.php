@@ -272,6 +272,7 @@ class Entry extends BaseModel
       $this->portfolio->title = $this->project()->name;
       $this->portfolio->category = $CI->category->id; // the 'Design' category
       $this->portfolio->description = 'The winning entry of the contest \''.$this->project()->name.'\', automatically added to portfolio upon winning.';
+      $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/entries/'.$this->project()->id);
       $this->portfolio->ddate = date('Y-m-d');
       $this->portfolio->save();
     }
