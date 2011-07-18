@@ -186,3 +186,7 @@ input[name="start_date"]
 {
   height: 70px;
 }
+#content .prizes-body label
+{
+  padding: 3px 0 0 0;
+}

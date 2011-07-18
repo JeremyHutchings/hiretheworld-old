@@ -99,6 +99,82 @@
           <?= $type; ?> Contest
         </div>
         <div class="section-title">
+          Prizes
+        </div>
+      </div>
+      <div class="section-body span-24 append-bottom prizes-body">
+        <span class="large prepend-1">
+          Choose the prizes you would like to give out
+        </span>
+        <div class="span-22 prepend-1 prepend-top">
+          <div class="option">
+            <div class="prepend-top prepend-quarter">
+              <?= form_label('Your Choice', 'choice', array('class'=>'medium span-22')); ?>
+            </div>
+            <div class="span-7 prepend-quarter prepend-top">
+              <p>
+                Choose your favorite video to reward
+              </p>
+              <div class="choice_prizes span-7 append-bottom">
+                <?= form_label('1st Prize', 'choice_prize_1', array('class'=>'span-4')); ?>
+                <div class="span-3 last">
+                  <?= form_input(array('name'=>'choice_prize_1', 'class'=>'span-3')); ?>
+                </div>
+                <?= form_label('2nd Prize (optional)', 'choice_prize_2', array('class'=>'span-4 prepend-top')); ?>
+                <div class="span-3 prepend-top last">
+                  <?= form_input(array('name'=>'choice_prize_1', 'class'=>'span-3')); ?>
+                </div>
+              </div>
+              <a href="#" class="choice_prize_adder">(+) Add a Choice Prize</a>
+              <p class="prepend-top">
+                Reward videographers for sending in their videos early by giving out early entry prizes
+              </p>
+              <div class="choice_prizes span-7 append-bottom">
+                <?= form_label('Early Entry Prize', 'early_prize_1', array('class'=>'span-4')); ?>
+                <div class="span-3 last">
+                  <?= form_input(array('name'=>'early_prize_1', 'class'=>'span-3')); ?>
+                </div>
+              </div>
+              <a href="#" class="early_prize_adder">(+) Add an Early Entry Prize</a>
+            </div>
+            <div class="span-13 prepend-top prepend-1">
+              <p>
+                To make it easier for videographers to create videos you will love, fill out this criteria on what you are looking for the most.
+              </p>
+              <? foreach($contestObj->member('_CRITERIAS') as $key=>$crit): ?>
+                <?= form_label($crit, 'criteria_'.$key, array('class'=>'span-8 prepend-third last')); ?>
+                <div class="span-4 last">
+                  <?= form_input(array('name'=>'criteria_'.$key, 'class'=>'span-3 last')); ?>
+                  <span class="prepend-quarter">
+                    %
+                  </span>
+                </div>
+              <? endforeach; ?>
+            </div>
+          </div>
+          <div class="span-15 prepend-top">
+            <div class="option fit">
+              <?= form_label('Viral Ranking', 'viral_ranking', array('class'=>'medium span-15')); ?>
+            </div>
+          </div>
+          <div class="span-7 prepend-top last">
+            <div class="option fit">
+              <?= form_label('Sharing Prizes', 'sharing_prizes', array('class'=>'medium span-7')); ?>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="right prepend-top">
+      <a href="#" class="action large save">Save for later</a>
+      <a href="#" class="action large confirm last">Confirm and pay</a>
+    </div>
+    <div class="span-24 section prepend-top">
+      <div class="section-head span-24 append-bottom">
+        <div class="contest-type span-3">
+          <?= $type; ?> Contest
+        </div>
+        <div class="section-title">
           Company Information
         </div>
       </div>

@@ -125,6 +125,16 @@ class VT_Contest extends BaseModel
       6=>'Follow our Script',
       7=>'Other - Please specify:'
     );
+  static $_CRITERIAS =
+    array(
+      1=>'Delivers key messages',
+      2=>'Meets creative brief',
+      3=>'Maintains brand standards',
+      4=>'Targets right audience',
+      5=>'Overall appeal',
+      6=>'Popularity/virality',
+      7=>'Likelihood for people to take a desired action'
+    );
   static $_VIDEO_TYPES =
     array(
       array(

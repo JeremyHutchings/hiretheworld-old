@@ -103,6 +103,18 @@ $(function(){
     file_count++;
   });
   
+  $('.choice_prize_adder').live('click', function(ev){
+    ev.preventDefault();
+    //$('.files').append('<input type="file" name="file_'+file_count+'" class="span-15">');
+    //file_count++;
+  });
+  
+  $('.early_prize_adder').live('click', function(ev){
+    ev.preventDefault();
+    //$('.files').append('<input type="file" name="file_'+file_count+'" class="span-15">');
+    //file_count++;
+  });
+  
   $('input[name="start_date"]').datepicker({
     onSelect: function(dateText, inst){
       updateTimeline(dateText);
@@ -140,8 +152,6 @@ $(function(){
         $('td.'+$(this).attr('name')).css('width',width($(this).val()/total));
       });
     }
-    console.log(total);
-    //$('td.'+$(this).attr('name')).css('width',);
     if ($('input[name="start_date"]').val())
     {
       updateTimeline(new Date($('input[name="start_date"]').val()));

@@ -110,6 +110,7 @@ class Contests extends CI_Controller {
     $obj->_tone_and_manner = $tone_and_manner;
     $obj->_must_haves = $must_haves;
     print_r($obj);
+    print_r($_POST);
   }
   
 	function brief($id)
