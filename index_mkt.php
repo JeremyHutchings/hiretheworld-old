@@ -36,14 +36,15 @@
    *
    * Look for the campaign 'get' code and turn it into a cookie (to be
    * sent out to the user's browser immediately).
+   * Otherwise, if you find a cookie named campaign, just include the pre_ci
+   * file ( so that the decryption functions can then easily be used in the
+   * registration function of the CI App)
    */
   function index_mkt_handle_campaign()
   {
     $campaign_get_trigger = 'c';
     $campaign_cookie_name = 'campaign';
     $campaign_cookie_expire = 5 * 365 * 24 * 60 * 60;
-
-    // pre_ci is require'd twice for better performance
 
     if (isset($_GET[$campaign_get_trigger]))
     {
@@ -55,10 +56,16 @@
       $data = trim($_GET[$campaign_get_trigger]);
       if ($data != '')
       {
-        $cookie = pre_ci_encode_encrypt_object($data);
+        //set the campaign code to what gets passed through from the $_GET
+        $campaign->code = $data;
+        $cookie = pre_ci_encode_encrypt_object($campaign);
         setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
       }
-
+    }
+    elseif( isset( $_COOKIE[$campaign_cookie_name] ) )
+    {
+      global $application_folder;
+      require_once('pre_ci.php');
     }
 
   }
