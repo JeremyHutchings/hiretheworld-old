@@ -718,7 +718,7 @@ function get_assets($path)
       break;
     case 'provider/profileEdit':
       $assets['style_sheets'] = array('HTW/autocomplete.css','HTW/portal.css','users/profile.css','HTW/tooltip.css','users/profile-approval.css');
-      $assets['scripts'] = array('jquery/autocomplete.js','jquery/form.js','jquery/tooltip.js','users/profile-provider-edit.js');
+      $assets['scripts'] = array('jquery/autocomplete.js','jquery/form.js','jquery/tooltip.js','users/profile-provider-edit.js', 'users/activity-list.js','jquery/sortElements.js');
       $assets['category'] = 'settings';
       break;
   
