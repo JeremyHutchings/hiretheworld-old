@@ -187,7 +187,7 @@
               <ul class="provider-content-list container provider-tooltip-vertical">
                 <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
                   <li>
-                  <a href="<?= site_url('freelance/jobs/candidates/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
+                  <a href="<?= site_url('freelance/jobs/view/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
                     <? if ( strlen(_htmltransform($relationship['invited'][$i]->title)) > 13 ): ?>
                       <?= substr(_htmltransform($relationship['invited'][$i]->title) , 0, 13)."..." ?>
                     <? else: ?>

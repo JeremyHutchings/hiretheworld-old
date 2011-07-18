@@ -687,7 +687,7 @@ class Notification extends BaseModel
     switch($this->type)
     {
       case '2':
-        return site_url('freelance/jobs/candidates/'.$this->source_id);
+        return site_url('freelance/jobs/view/'.$this->source_id);
       break;
       case '17':  // Interview process
         $index = '_link_interview_job';
@@ -767,7 +767,7 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
       case '41': // Job Offer Rejected
-        return site_url('freelance/jobs/candidates/'.$this->source_id.'/archive');
+        return site_url('freelance/jobs/view/'.$this->source_id.'/archive');
       break;
       //source_id here is a project id
       case '28':
@@ -960,7 +960,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $candidate;
     $data['job'] = $job;
-    $data['sender'] = $candidate->job()->owner();
+    $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been invited to apply for '.$job->title;
     $data['subject'] = 'Job Invitation';
