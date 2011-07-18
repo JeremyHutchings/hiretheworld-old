@@ -36,13 +36,15 @@
             <legend>Select Your Account</legend>
           </div>
           <div class="span-1 last">
-            <?= form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_1', 'class'=>'required', 'value'=>htw_user::$_USER_TYPES['Client'], 'checked'=>htw_user::$_USER_TYPES['Client'])); ?>
+            <? if( $selected_user_type == htw_user::$_USER_TYPES['Client']) $checked = true; else $checked = false; ?>
+            <?= form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_1', 'class'=>'required', 'value'=>htw_user::$_USER_TYPES['Client'], 'checked'=>$checked)); ?>
           </div>
           <div class="span-6 last">
             <label for="user_type_id_1">Employer<br /> I want to post a job or start a contest</label>
           </div>
           <div class="span-1 last">
-            <?= form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_2', 'class'=>'required', 'value'=>htw_user::$_USER_TYPES['Provider'], 'checked'=>htw_user::$_USER_TYPES['Provider'])); ?>
+            <? if( $selected_user_type == htw_user::$_USER_TYPES['Provider']) $checked = true; else $checked = false; ?>
+            <?= form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_2', 'class'=>'required', 'value'=>htw_user::$_USER_TYPES['Provider'], 'checked'=>$checked)); ?>
           </div>
           <div class="span-6">
             <label for="user_type_id_2">Contractor<br /> I want to work or compete in a contest</label>

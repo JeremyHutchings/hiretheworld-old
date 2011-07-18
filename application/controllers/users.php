@@ -123,11 +123,6 @@ class Users extends CI_Controller {
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }
-    elseif ($this->history->end() != 'home')
-    {
-      $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
-      $data['hide_user_type'] = true;
-    }
 
     if( $this->input->get('video_contest') )
     {
