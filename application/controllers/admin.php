@@ -1,5 +1,19 @@
 <?
+/**
+ * the admin controller
+ *
+ * Manages administrative functionality and reports 
+ *
+ * @package application
+ * @subpackage controllers
+ * @todo clean up
+ */
 class Admin extends CI_Controller {
+  /**
+   * __construct
+   *
+   * class constrictor
+   */
   function __construct()
   {
     parent::__construct();  
@@ -10,18 +24,31 @@ class Admin extends CI_Controller {
       $this->session->unset_userdata('admin_id');
     }
     $this->load->helper('date');
-    #$this->output->enable_profiler(TRUE);
   }
-
+  
+  /**
+   * index
+   *
+   * a default method that is getting called when no action is specified
+   */
   function index()
   {
     redirect('admin/unpaidProjects'); 
   }
-
+  
+  /**
+   * users
+   *
+   * generates a users stats/activity summary report
+   *
+   * @param {date} $start_date
+   * @param {date} $end_date
+   */
   function users($start_date = NULL, $end_date = NULL)
   {
     if( $this->auth_user->isAdministrator() )
     {
+      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
       $this->load->helper('form');
 
       if( is_null($start_date) )
@@ -31,13 +58,15 @@ class Admin extends CI_Controller {
         $start_date = mktime(0,0,0,$last_month,1,$last_year);
       }
       else
-      $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s',strtotime('midnight',$start_date));
+        $start_date = strtotime($start_date);
+      
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
-      $end_date = strtotime('23:59:59');
+        $end_date = strtotime('23:59:59');
       else
-      $end_date = strtotime($end_date);
+        $end_date = strtotime($end_date);
+      
       $end_date = date('Y-m-d H:i:s',strtotime('23:59:59',$end_date));
 
       $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
@@ -46,24 +75,12 @@ class Admin extends CI_Controller {
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
-      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
       
-      $month_count = 0;
-      $week_count = 0;
+      $year_count = date('Y', strtotime($end_date)) - date('Y', strtotime($start_date));
+      $month_count = $year_count*12 + date('m', strtotime($end_date)) - date('m', strtotime($start_date));
+      $week_count = $year_count*52 + date('W', strtotime($end_date)) - date('W', strtotime($start_date));
       $day_count = diff($end_date, $start_date)->days +1;
       
-      $start_date_copy = $start_date;
-      while($start_date_copy <= $end_date){
-        $week_count++;
-        $start_date_copy = date('Y-m-d', add_date(1,'week',strtotime($start_date_copy)));
-      }
-      
-      $start_date_copy = $start_date;
-      while($start_date_copy <= $end_date){
-        $month_count++;
-        $start_date_copy = date('Y-m-d', add_date(1,'month',strtotime($start_date_copy)));
-      }
-
       $total_new_users = 0;
       $total_active_new_users = 0;
       $total_users = 0;
