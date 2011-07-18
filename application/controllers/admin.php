@@ -39,7 +39,7 @@ class Admin extends CI_Controller {
   /**
    * users
    *
-   * generates a users stats/activity summary report
+   * generates a summary report of contractors stats/activity 
    *
    * @param {date} $start_date
    * @param {date} $end_date
@@ -81,30 +81,15 @@ class Admin extends CI_Controller {
       $week_count = $year_count*52 + date('W', strtotime($end_date)) - date('W', strtotime($start_date));
       $day_count = diff($end_date, $start_date)->days +1;
       
-      $total_new_users = 0;
-      $total_active_new_users = 0;
-      $total_users = 0;
-      $total_active_users = 0;
-            
-      $total_new_users = $this->db->query("SELECT COUNT(*) AS total FROM users 
-                            WHERE user_type_id = 2
-                         AND users.registration_date >= '$start_date'
-                         AND users.registration_date <= '$end_date'")->result();
-            
-      $total_active_new_users = $this->db->query("SELECT COUNT(*) AS total FROM users
-                                                     WHERE user_type_id = 2
-                                                  AND users.registration_date >= '$start_date'
-                                                  AND users.registration_date <= '$end_date'
-                                                  AND users.last_active >='".date('Y-m-d',subtract_date(30,'days',strtotime($end_date)))."'")->result();
-
-      $total_users = $this->db->query("SELECT COUNT(*) AS total FROM users
-                                        WHERE user_type_id = 2
-                                     AND registration_date <= '$end_date'")->result();
-
-      $total_active_users = $this->db->query("SELECT COUNT(*) AS total FROM users 
-                                                  WHERE user_type_id = 2
-                                               AND users.registration_date <= '$end_date'
-                                               AND users.last_active >='".date('Y-m-d',subtract_date(30,'days',strtotime($end_date)))."'")->result();
+      $query =
+        "SELECT COUNT(*) as total_users, 
+               sum(if(date(users.registration_date) >= '$start_date', 1, 0)) as new_users
+          FROM users 
+         WHERE date(users.registration_date) <= '$end_date'";
+       
+      $res = $this->db->query($query)->result();
+      $total_new_users = $res[0]->new_users;
+      $total_users = $res[0]->total_users;
 
       $categories = array();
       $total_categories = array();
@@ -251,10 +236,10 @@ class Admin extends CI_Controller {
       $data['start_date'] = $start_date;
       $data['end_date'] = $end_date;
       
-      $data['total_new_users'] = $total_new_users[0]->total;
-      $data['total_active_new_users'] = $total_active_new_users[0]->total;
-      $data['total_users'] = $total_users[0]->total;
-      $data['total_active_users'] = $total_active_users[0]->total;
+      $data['total_new_users'] = $total_new_users;
+      $data['total_active_new_users'] = 0;
+      $data['total_users'] = $total_users;
+      $data['total_active_users'] = 0;
       $data['categories'] = $categories;
       $data['total_categories'] = $total_categories;
       $data['total_new_categories'] = $total_new_categories;
