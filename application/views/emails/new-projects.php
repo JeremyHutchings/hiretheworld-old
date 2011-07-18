@@ -14,7 +14,7 @@
         <li>Type of project: <?= $project->projectType()->category()->_html->name ?> - <?= $project->projectType()->_html->name ?></li>
         <li>Prize: $<?= number_format($project->combinedPrizeAmounts(),2) ?></li>
         <li>Ends: <?= diff($project->end_date())->days ?> days</li>
-        <li>Direct link to contest: <a href="<?= site_url('project/'.url_title($project->name).'/brief/'.$project->id) ?>"><?= site_url('project/'.url_title($project->name).'/brief/'.$project->id) ?></a></li>
+        <li>Direct link to contest: <a href="<?= site_url(contest_uri($project).'project/'.url_title($project->name).'/brief/'.$project->id) ?>"><?= site_url(contest_uri($project).'project/'.url_title($project->name).'/brief/'.$project->id) ?></a></li>
       </ul>
     </li>
   <? endforeach ?>
