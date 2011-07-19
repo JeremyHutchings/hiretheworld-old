@@ -228,6 +228,7 @@ class Admin extends CI_Controller {
       $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/users');
       $data['view'] = 'admin/users';
+      $data['page'] = 'users';
       $data['page_description'] = '';
       $data['page_title'] = 'Users';
       $data['userObject'] = $this->user;
@@ -283,6 +284,7 @@ class Admin extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['assets'] = get_assets('admin/unpaidProjects');
       $data['view'] = 'admin/unpaidProjects';
+      $data['page'] = 'unpaidProjects';
       $data['page_description'] = '';
       $data['page_title'] = 'Unpaid Projects';
       $this->load->view('includes/main',$data);
@@ -307,6 +309,7 @@ class Admin extends CI_Controller {
         $data['withdrawals'] = $this->withdrawal->get( array('status'=>withdrawal::$_STATUS['Requested']) );
       $data['assets'] = get_assets('admin/withdrawals');
       $data['view'] = 'admin/withdrawals';
+      $data['page'] = 'withdrawals';
       $data['page_description'] = '';
       $data['userObject'] = $this->htw_user;
             $data['financialObject'] = $this->payment;
@@ -562,6 +565,7 @@ class Admin extends CI_Controller {
       $data['page_description'] = '';
       $data['page_title'] = 'Revenue Report';
       $data['view'] = 'admin/revenue';
+      $data['page'] = 'revenue';
 
       $this->load->view('includes/main',$data);
     }
@@ -615,6 +619,7 @@ class Admin extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['assets'] = get_assets('admin/refunds');
       $data['view'] = 'admin/refunds';
+      $data['page'] = 'refunds';
       $data['page_description'] = '';
       $data['page_title'] = 'Refunds';
       $this->load->view('includes/main',$data);
@@ -792,6 +797,7 @@ class Admin extends CI_Controller {
   ORDER BY liability DESC, user_id ASC;")->result();
       $data['assets'] = get_assets('admin/financial_summary');
       $data['view'] = 'admin/financial_summary';
+      $data['page'] = 'financial_summary';
       $data['page_description'] = '';
       $data['page_title'] = 'Financial Summary';
       $data['years'] = $years;
@@ -848,6 +854,7 @@ class Admin extends CI_Controller {
       $data['leaderboardObject'] = $this->leaderboard;
       $data['assets'] = get_assets('admin/leaderboard');
       $data['view'] = 'admin/leaderboard';
+      $data['page'] = 'leaderboard';
       $data['page_description'] = '';
       $data['page_title'] = 'Leaderboard';
       $data['start_date'] = $start_date;
@@ -1231,6 +1238,7 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/jobs';
+      $data['page'] = 'jobs';
       $data['page_description'] = '';
       $data['page_title'] = 'Open Jobs';
       
@@ -1245,6 +1253,17 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
+
+  function promoCodes()
+  {
+    $data['assets'] = get_assets('admin/promoCodes');
+    $data['view'] = 'admin/promo-codes';
+      $data['page'] = 'promoCodes';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Promo Codes';
+    
+    $this->load->view('includes/main',$data); 
   }
 }  
 ?>
