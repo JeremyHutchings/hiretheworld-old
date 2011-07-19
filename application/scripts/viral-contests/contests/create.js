@@ -51,10 +51,13 @@ $(function() {
   var file_count = 2;
   $(".save").click(function(ev) {
     ev.preventDefault();
+    $('input[name="next"]').val(0);
     $("#vt").submit();
   });
   $(".confirm").click(function(ev) {
     ev.preventDefault();
+    $('input[name="next"]').val(1);
+    $("#vt").submit();
   });
   $(".more_awards").live("click", function(ev) {
     ev.preventDefault();

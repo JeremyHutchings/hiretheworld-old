@@ -18,24 +18,25 @@
       <div class="section-body span-24 append-bottom">
         <div class="span-24 append-bottom prepend-top">
           <?= form_label('Contest Name', 'name', array('class'=>'giant prepend-2 append-1 span-5')); ?>
-          <?= form_input(array('name'=>'name', 'class'=>'giant span-14 last', 'placeholder'=>'Contest Name')); ?>
+          <?= form_input(array('name'=>'name', 'value'=>isset($contestObj->name) ? $contestObj->name : '', 'class'=>'giant span-14 last')); ?>
         </div>
         <div class="span-24 append-bottom prepend-top">
           <div class="span-22 prepend-1">
             <div class="option timeline-option">
               <?= form_label('Timeline', 'timeline', array('class'=>'medium span-22')); ?>
               <div class="span-22">
-                <?= form_label('Contest Start Date', 'start', array('class'=>'small span-4')); ?>
-                <?= form_input(array('name'=>'start_date', 'class'=>'small span-3', 'placeholder'=>'yyyy-mm-dd')); ?>
+                <?= form_label('Contest Start Date', 'start_date', array('class'=>'small span-4')); ?>
+                <?= form_input(array('name'=>'start_date', 'value'=>isset($contestObj->start_date) ? $contestObj->start_date : '', 'class'=>'small span-3')); ?>
               </div>
               <? foreach($contestObj->member('_PERIODS') as $period): $period = (object)$period; ?>
                 <div class="span-5 prepend-quarter period append-bottom">
-                  <?= form_label($period->label, $period->name, array('class'=>'period-label small span-5 prepend-quarter')); ?>
+                  <? $pname = $period->name ?>
+                  <?= form_label($period->label, $pname, array('class'=>'period-label small span-5 prepend-quarter')); ?>
                   <div class="span-5 prepend-quarter period-description">
                     <?= $period->description; ?>
                   </div>
                   <div class="span-5 prepend-quarter">
-                    <?= form_input(array('name'=>$period->name, 'class'=>'small span-2', 'value'=>0)); ?>
+                    <?= form_input(array('name'=>$period->name, 'class'=>'small span-2', 'value'=>isset($contestObj->$pname) ? $contestObj->$pname : 0)); ?>
                     <span class="unit">days</span>
                   </div>
                 </div>
