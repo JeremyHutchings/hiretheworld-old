@@ -91,6 +91,7 @@ class FilesConfirmTest extends UnitTestCase
     // set up mock project
     $project->_html = new Readonly_htmlentities($project, null, true, ENT_QUOTES, 'UTF-8');
     $project->returns('site','designtourney');
+    $project->id = 777;
     $project->name = 'Real Cool Contest';
     $project->returnsByReference('owner',$client);
     $contestType->type = 'dt_project';
@@ -99,7 +100,7 @@ class FilesConfirmTest extends UnitTestCase
     // set up mock entry
     $entry->_html = new Readonly_htmlentities($entry, null, true, ENT_QUOTES, 'UTF-8');
     $entry->id = 123;
-    $entry->project_id = 777;
+    $entry->project_id = 777; // should match $project->id
     $entry->title = 'Bland Viral Project Entry Title';
     $entry->returnsByReference('project',$project);
     $entry->returnsByReference('designer',$provider);
