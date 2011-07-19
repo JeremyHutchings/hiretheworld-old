@@ -55,8 +55,14 @@
             <tbody>
               <tr>
                 <th class="span-7">Subtotal</th>
-                <td><?= money($project->amount( false )) ?></td>
+                <td><?= money($project->amount( false, false )) ?></td>
               </tr>
+              <? if ($project->hasPromoCode()): ?>
+                <tr>
+                  <th>Promotional discount</th>
+                  <td><?= money($project->adjustment()) ?></td>
+                </tr>
+              <? endif ?>
               <tr>
                 <th>Tax</th>
                 <td><?= money($project->tax()) ?></td>
@@ -67,7 +73,7 @@
               </tr>
               <tr>
                 <td>
-                  <a href="#" id="add-promo-code">Do you have a promo code?</a>
+                  <a href="#" id="add-promo-code">I have a promo code</a>
                 </td>
                 <td class="hidden">
                   <form id="promo-form" method="post">

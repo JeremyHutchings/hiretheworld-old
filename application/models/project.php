@@ -58,6 +58,8 @@ class Project extends BaseModel
   var $saved;
   /** @var integer */
   var $status;
+  /** @var integer */
+  var $promo_code_id;
   /** @var @todo not found in DB */
   var $refunded;
 
@@ -1216,12 +1218,14 @@ class Project extends BaseModel
    *
    * @return integer
    */
-  public function amount( $include_tax = true)
+  public function amount( $include_tax = true, $include_adjustments = true)
   {
+    $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee();
     if( $include_tax )
-      return $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee() + $this->tax();
-    else
-      return $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee();
+      $amount += $this->tax();
+    if( $include_adjustments ) 
+      $amount += $this->adjustment(); 
+    return $amount;
   }
 
   /**
@@ -1302,16 +1306,15 @@ class Project extends BaseModel
   }
 
   /**
-   * If there is a referral code, return the discounted price after applying the promotional discount.
-   * Returns 0 if there is no referral code.
-   * @todo cannot find $_ADMIN_FEE in the variables defined
+   * If there is a promo code, return the discounted price after applying the promotional discount.
+   * Returns 0 if there is no promo code.
    *
    * @return integer
    */
-  public function promotionalDiscount()
+  public function adjustment()
   {
-    if( $this->referralCode() )
-      return self::$_ADMIN_FEE * $this->promotionalRate();
+    if( $this->hasPromoCode() )
+      return - $this->adminFee() * $this->promoCode()->percentage / 100;
     else
       return 0;
   }
@@ -1330,7 +1333,7 @@ class Project extends BaseModel
     {
       if( is_null($item) )
       {
-        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() ) * $this->taxRate();
+        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() + $this->adjustment() ) * $this->taxRate();
         $feature_tax = $this->featuresFee() * $this->taxRate();
         $extension_tax = $this->extensionFee() * $this->taxRate();
       }
@@ -2234,6 +2237,59 @@ class Project extends BaseModel
     $ci->load->model('category');
     $contest_type = $this->getContestType();
     return category::$_TYPES[$type] == $contest_type->type;
+  }
+
+  /**
+   * Checks the database to make sure a valid promo code exists for the given code, and saves it 
+   * to the project table. 
+   *
+   * @access public
+   * @param string $code
+   */
+
+  public function savePromoCode($code)
+  {
+    $now = date('Y-m-d H:i:s');
+    $result = $this->db->select('id')->where('code',$code)->where('expiry >=',$now)->get('promo_codes');
+    if( $result->num_rows() == 1 )
+    {
+      $this->promo_code_id = $result->row()->id;
+      $this->save(); 
+    }
+    else
+    {
+      $ci = &get_instance();
+      $ci->session->set_usrmessag(4,'The promo code you entered is either invalid or expired'); 
+    }
+  }
+
+  /**
+   * Returns true if this project has a promo code associated with it 
+   *
+   * @access public
+   * @param void 
+   * @return boolean
+  */
+
+  public function hasPromoCode()
+  {
+    return is_numeric( $this->promo_code_id ); 
+  }
+
+  /**
+   * Returns the promo code stdObject associated with this project 
+   *
+   * @access public
+   * @param void 
+   * @return stdClass promo_codes
+  */
+
+  public function promoCode()
+  {
+    if( $this->hasPromoCode() )
+      return $this->db->where('id',$this->promo_code_id)->get('promo_codes')->row();
+    else
+      return false; 
   }
 	
 	public function validateChild()

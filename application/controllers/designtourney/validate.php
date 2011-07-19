@@ -10,13 +10,14 @@ class Validate extends CI_Controller {
   function promoCode()
   {
     $code = $this->input->get('promo_code'); 
-    $data['status'] = false;
+    $data['data'] = false;
 	  if( trim($code) != '' )
     {
+      $now = date('Y-m-d H:i:s');
       if( $this->db->where('code',$code)->where('expiry >=',$now)->get('promo_codes')->num_rows() == 1 )
-        $data['status'] = true;
+        $data['data'] = true;
     }
-    $data['data'] = json_encode($data);
+    $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response',$data);
   }
 

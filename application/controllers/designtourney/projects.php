@@ -502,7 +502,13 @@ class Projects extends CI_Controller {
         }
       }
       else
+      {
+        if( $code = $this->input->post('promo_code') )
+        {
+          $this->project->savePromoCode($code);   
+        }
         $data['paypal_form'] = $this->setupPayPal('initial');
+      }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
