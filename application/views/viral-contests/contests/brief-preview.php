@@ -40,12 +40,10 @@
       <a href="#" class="action submit-pitch last"><span class="upload">submit<br />pitch</span></a>
     </div>
   </div>
-	<div class="span-24">
+	<div class="span-24 prepend-top">
 		<div class="span-8">
-      <div class="span-8 last">
-        <a href="#" class="action last package span-8">download the director's package</a>
-      </div>
-			<div class="portalBlock">
+      <a href="#" class="action last package">download the director's package</a>
+			<div class="portalBlock prepend-top">
 				<div class="portalHeader">
 					Subject
 				</div>
