@@ -527,12 +527,14 @@ class VT_Contest extends BaseModel
 
   public function saveTones($tones)
   {
+    return;
     foreach( $tones as $tone )
       $this->db->insert('vt_contests_tones',array('contest_id'=>$this->id,'tone_id'=>$tone));  
   }
 
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
+    return;
     foreach( $must_haves as $must_have )
       $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
     if( $other_must_have )
@@ -567,12 +569,32 @@ class VT_Contest extends BaseModel
 
   public function savePrizes( $prizes, $type )
   {
-    foreach( $prizes as $prize )
+    foreach( $prizes as $id=>$prize_amount )
     {
-      $this->db->insert('vt_prizes',array('contest_id'=>$this->id, 'amount'=>$prize, 'type'=>$type));  
+      if ($this->db->get_where('vt_prizes', array('id'=>$id))->num_rows)
+        $this->db->update('vt_prizes', array('amount'=>$prize_amount), array('id'=>$id));
+      else
+        $this->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type));
     }
   }
 
+  public function getPrizes( $type, $how='result' )
+  {
+    if (is_string($type))
+      $type = self::$_PRIZE_TYPES[$type];
+    if ($how == 'num_rows')
+      return $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->num_rows;
+    elseif ($how == 'result')
+      if ($this->getPrizes($type, 'num_rows') == 0)
+        return false;
+      elseif ($this->getPrizes($type, 'num_rows') == 1)
+        return $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->row();
+      else
+        return $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->result();
+    else
+      return false;
+  }
+  
   public function saveSharingPoints($user)
   {
     $ci = &get_instance();

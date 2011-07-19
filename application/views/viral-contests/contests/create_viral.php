@@ -4,8 +4,13 @@
   </div>
 </div>
 <div id="content" class="container prepend-top">
+  <? if ( isset($contestObj->id) ): ?>
+    got stuff back
+  <? endif ?>
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
-  <?= form_open(HTW.'viral-contests/contests/preview', array('enctype'=>'multipart/form-data', 'id'=>'vt'), array('contest_type'=>$type, 'next'=>'', 'video_length'=>isset($contestObj->video_length) ? $contestObj->video_length : 30)); ?>
+  <? $hidden_inputs = array('contest_type'=>$type, 'next'=>'', 'video_length'=>isset($contestObj->video_length) ? $contestObj->video_length : 30); ?>
+  <? if ( isset($contestObj->id) ) $hidden_inputs['id'] = $contestObj->id; ?>
+  <?= form_open(HTW.'viral-contests/contests/preview', array('enctype'=>'multipart/form-data', 'id'=>'vt'), $hidden_inputs); ?>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
       <a href="#" class="action large confirm last">Continue to next step</a>
@@ -109,7 +114,7 @@
           Choose the prizes you would like to give out
         </span>
         <div class="span-22 prepend-1 prepend-top">
-          <div class="option">
+          <div class="option prizes-option">
             <div class="prepend-top prepend-quarter">
               <?= form_label('Your Choice', 'choice', array('class'=>'medium span-22')); ?>
             </div>
@@ -117,15 +122,40 @@
               <p>
                 Choose your favorite video to reward
               </p>
-              <div class="choice_prizes span-7 append-bottom">
-                <?= form_label('1st Prize', 'choice_prize', array('class'=>'span-4')); ?>
-                <div class="span-3 last">
-                  <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
-                </div>
-                <?= form_label('2nd Prize (optional)', 'choice_prize', array('class'=>'span-4 prepend-top')); ?>
-                <div class="span-3 prepend-top last">
-                  <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
-                </div>
+              <? $pnum = $contestObj->getPrizes('choice', 'num_rows') ?>
+              <? if ($pnum == 1) $pnum = 2 ?>
+              <div class="choice_prizes span-7 append-bottom" name="<?= $pnum ?>">
+                <? if ($contestObj->getPrizes('choice', 'num_rows')): ?>
+                  <? if ($contestObj->getPrizes('choice', 'num_rows') == 1): ?>
+                    <? $p = $contestObj->getPrizes('choice') ?>
+                    <?= form_label('1st Prize', 'choice_prize', array('class'=>'span-4')); ?>
+                    <div class="span-3 last">
+                      <?= form_input(array('name'=>'choice_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                    </div>
+                    <?= form_label('2nd Prize (optional)', 'choice_prize', array('class'=>'span-4 prepend-top')); ?>
+                    <div class="span-3 prepend-top last">
+                      <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
+                    </div>
+                  <? else: ?>
+                    <? $c=1; $op=''; ?>
+                    <? foreach ($contestObj->getPrizes('choice') as $p): ?>
+                      <?= form_label(ordinal($c).' Prize'.$op, 'choice_prize', array('class'=>'span-4')); ?>
+                      <div class="span-3 last">
+                        <?= form_input(array('name'=>'choice_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                      </div>
+                      <? $c++; $op=' (optional)'; ?>
+                    <? endforeach ?>
+                  <? endif ?>
+                <? else: ?>
+                  <?= form_label('1st Prize', 'choice_prize', array('class'=>'span-4')); ?>
+                  <div class="span-3 last">
+                    <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
+                  </div>
+                  <?= form_label('2nd Prize (optional)', 'choice_prize', array('class'=>'span-4 prepend-top')); ?>
+                  <div class="span-3 prepend-top last">
+                    <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
+                  </div>
+                <? endif ?>
               </div>
               <a href="#" class="choice_prize_adder">(+) Add a Choice Prize</a>
               <p class="prepend-top">

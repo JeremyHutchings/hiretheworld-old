@@ -121,6 +121,11 @@ label[for="early_prize_date"]
   min-height: 330px;
 	padding-left: 10px;
 }
+#content .prizes-option
+{
+  width: 858px;
+  float: left;
+}
 #content .fit
 {
   min-height: 230px;
