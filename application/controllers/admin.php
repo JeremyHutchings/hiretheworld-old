@@ -71,7 +71,7 @@ class Admin extends CI_Controller {
       $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight'));
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ ) $years[$i] = $i;
-      
+  
       $year_count = date('Y', strtotime($end_date)) - date('Y', strtotime($start_date));
       $month_count = $year_count*12 + date('m', strtotime($end_date)) - date('m', strtotime($start_date));
       $week_count = $year_count*52 + date('W', strtotime($end_date)) - date('W', strtotime($start_date));
@@ -86,87 +86,28 @@ class Admin extends CI_Controller {
       $total_active_categories = array();
       $total_new_categories = array();
       $total_new_active_categories = array();
-      
+     
       if($month_count >= 4)
       {
-        for($i=0; $i<$month_count; $i++)
-        {
-          $gchart_xname[] = "'".date('M',add_date($i,'month',strtotime($start_date)))."'";
-          $gchart_total_new_query = $this->db->query("SELECT COUNT(*) AS total FROM users
-                                  WHERE user_type_id = 2
-                            AND YEAR(registration_date) = '".date('Y',strtotime(date('Y-m-d',add_date($i,'month',strtotime($start_date)))))."' 
-                            AND MONTH(registration_date) = '".date('m',strtotime(date('Y-m-d',add_date($i,'month',strtotime($start_date)))))."'")->result();
-          $gchart_total_new[] = $gchart_total_new_query[0]->total;
-          $gchart_total_new_active_query = $this->db->query("SELECT COUNT(*) AS total FROM users
-                                      WHERE user_type_id = 2
-                                AND YEAR(registration_date) = '".date('Y',strtotime(date('Y-m-d',add_date($i,'month',strtotime($start_date)))))."' 
-                                AND MONTH(registration_date) = '".date('m',strtotime(date('Y-m-d',add_date($i,'month',strtotime($start_date)))))."'
-                                AND users.last_active >='".date('Y-m-d',subtract_date(30,'days',strtotime(date('Y-m-d',add_date($i,'month',strtotime($start_date))))))."'")->result();
-          $gchart_total_new_active[] = $gchart_total_new_active_query[0]->total;
-          $gchart_total_query = $this->db->query("SELECT COUNT(*) AS total FROM users 
-                                  WHERE user_type_id = 2
-                          AND DATEDIFF(`registration_date`, '" .date('Y-m-d',add_date($i,'month',strtotime($start_date))) ."') < 0")->result();
-          $gchart_total[] = $gchart_total_query[0]->total;
-          $gchart_total_active_query = $this->db->query("SELECT COUNT(*) AS total FROM users 
-                                      WHERE user_type_id = 2
-                              AND DATEDIFF(`registration_date`, '" .date('Y-m-d',add_date($i,'month',strtotime($start_date))) ."') < 0
-                              AND users.last_active >='".date('Y-m-d',subtract_date(30,'days',strtotime(date('Y-m-d',add_date($i,'month',strtotime($start_date))))))."'")->result();
-          $gchart_total_active[] = $gchart_total_active_query[0]->total;
-        }
+        $historyData = $this->reports->countUsersHistory('month', $start_date, $end_date);
+        $data['chartInterval'] = 'Months';
       }
       elseif($week_count >=3)
       {
-        for($i=0; $i<$week_count; $i++)
-        {
-          $gchart_xname[] = "'Week of ".date('Y-m-d',add_date($i,'week',strtotime($start_date)))."'";
-          $gchart_total_new_query = $this->db->query("SELECT COUNT(*) AS total FROM users 
-                                                     WHERE user_type_id = 2
-                                                  AND users.registration_date >= '".date('Y-m-d',add_date($i,'week',strtotime($start_date)))."'
-                                                  AND users.registration_date <= '".date('Y-m-d',add_date($i+1,'week',strtotime($start_date)))."'")->result();
-          $gchart_total_new[] = $gchart_total_new_query[0]->total;
-          $gchart_total_new_active_query = $this->db->query("SELECT COUNT(*) AS total FROM users
-                                  WHERE user_type_id = 2
-                                 AND users.registration_date >= '".date('Y-m-d',add_date($i,'week',strtotime($start_date)))."'
-                               AND users.registration_date <= '".date('Y-m-d',add_date($i+1,'week',strtotime($start_date)))."'
-                               AND users.last_active >='".date('Y-m-d',subtract_date(30,'days',strtotime(date('Y-m-d',add_date($i+1,'week',strtotime($start_date))))))."'")->result();
-          $gchart_total_new_active[] = $gchart_total_new_active_query[0]->total;
-          $gchart_total_query = $this->db->query("SELECT COUNT(*) AS total FROM users
-                              WHERE user_type_id = 2
-                           AND registration_date <= '".date('Y-m-d',add_date($i+1,'week',strtotime($start_date)))."'")->result();
-          $gchart_total[] = $gchart_total_query[0]->total;
-          $gchart_total_active_query = $this->db->query("SELECT COUNT(*) AS total FROM users 
-                                WHERE user_type_id = 2
-                             AND users.registration_date <= '".date('Y-m-d',add_date($i+1,'week',strtotime($start_date)))."'
-                             AND users.last_active >='".date('Y-m-d',subtract_date(30,'days',strtotime(date('Y-m-d',add_date($i+1,'week',strtotime($start_date))))))."'")->result();
-          $gchart_total_active[] = $gchart_total_active_query[0]->total;
-        }
+        $data['chartInterval'] = 'Weeks';
+        $historyData = $this->reports->countUsersHistory('week', $start_date, $end_date);
       }
       elseif($day_count >=2)
       {
-        for($i=0; $i<$day_count; $i++)
-        {
-          $gchart_xname[] = "'".date('Y-m-d',add_date($i,'day',strtotime($start_date)))."'";
-          $gchart_total_new_query = $this->db->query("SELECT COUNT(*) AS total FROM users 
-                                                     WHERE user_type_id = 2
-                                                  AND users.registration_date >= '".date('Y-m-d',add_date($i,'day',strtotime($start_date)))."'
-                                                  AND users.registration_date <= '".date('Y-m-d',add_date($i+1,'day',strtotime($start_date)))."'")->result();
-          $gchart_total_new[] = $gchart_total_new_query[0]->total;
-          $gchart_total_new_active_query = $this->db->query("SELECT COUNT(*) AS total FROM users
-                                  WHERE user_type_id = 2
-                                 AND users.registration_date >= '".date('Y-m-d',add_date($i,'day',strtotime($start_date)))."'
-                               AND users.registration_date <= '".date('Y-m-d',add_date($i+1,'day',strtotime($start_date)))."'
-                               AND users.last_active >='".date('Y-m-d',subtract_date(30,'days',strtotime(date('Y-m-d',add_date($i+1,'day',strtotime($start_date))))))."'")->result();
-          $gchart_total_new_active[] = $gchart_total_new_active_query[0]->total;
-          $gchart_total_query = $this->db->query("SELECT COUNT(*) AS total FROM users
-                              WHERE user_type_id = 2
-                           AND registration_date <= '".date('Y-m-d',add_date($i+1,'day',strtotime($start_date)))."'")->result();
-          $gchart_total[] = $gchart_total_query[0]->total;
-          $gchart_total_active_query = $this->db->query("SELECT COUNT(*) AS total FROM users 
-                                WHERE user_type_id = 2
-                             AND users.registration_date <= '".date('Y-m-d',add_date($i+1,'day',strtotime($start_date)))."'
-                             AND users.last_active >='".date('Y-m-d',subtract_date(30,'days',strtotime(date('Y-m-d',add_date($i+1,'day',strtotime($start_date))))))."'")->result();
-          $gchart_total_active[] = $gchart_total_active_query[0]->total;
-        }
+        $data['chartInterval'] = 'Days';
+        $historyData = $this->reports->countUsersHistory('day', $start_date, $end_date);
+      }
+
+      foreach( $historyData as $cur )
+      {
+        $gchart_xname[] = $cur->period_name;
+        $gchart_total_new[] = $cur->new_users;
+        $gchart_total[] = $cur->total_users;
       }
       
       $this->load->model('htw_user','user',true);
@@ -187,17 +128,14 @@ class Admin extends CI_Controller {
       $data['end_date'] = $end_date;
       
       $data['total_new_users'] = $total_new_users;
-      $data['total_active_new_users'] = 0;
       $data['total_users'] = $total_users;
-      $data['total_active_users'] = 0;
-      $data['categories'] = $this->reports->countUsersDetails($start_date, $end_date);
+      $data['categories'] = $this->reports->countUsersCategories($start_date, $end_date);
+      $data['campaigns'] = $this->reports->countUsersCampaigns($start_date, $end_date);
       
       $data['gchart_xname'] = $gchart_xname;
       $data['gchart_total_new'] = $gchart_total_new;
-      $data['gchart_total_new_active'] = $gchart_total_new_active;
       $data['gchart_total'] = $gchart_total;
-      $data['gchart_total_active'] = $gchart_total_active;
-      
+
       $this->load->view('includes/main',$data);
     }
     else

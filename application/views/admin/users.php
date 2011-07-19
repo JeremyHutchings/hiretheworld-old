@@ -80,28 +80,51 @@
             </tr>
           </table>
         </div>
-        <div class="user-breakdown">
-          <a href="#" class="expand">[ + ]</a>
-          <a href="#" class="collapse hidden">[ - ]</a>
-          <strong>Users Subcategory Breakdown</strong>
-          <div class="users-subcategories hidden">
-            <table class="span-24">
-              <tr>
-                <th class="first span-8">Category</th>
-                <th class="span-4">Total</th>
-                <th class="span-4">Total New</th>
-              </tr>
-              <? foreach($categories as $category): ?>
-              <? if ( !$category->subcategory ): ?>
-              <tr>
-                <td class="first"><strong><?= $category->category ?></strong></td>
-                <td><?= $category->total_users ?></td>
-                <td><?= $category->new_users ?></td>
-              </tr>
+        <h2>Expert Categories Breakdown</h2>(the numbers indicate how many people have chosen each category as their area of expertise)
+        <div class="users-subcategories">
+          <table class="span-24">
+            <tr>
+              <th class="first span-8">Category</th>
+              <th class="span-4">Total</th>
+              <th class="span-4">New</th>
+            </tr>
+            <? foreach( $categories as $category ): ?>
+            <tr>
+              <? if ( !$category->category ): ?>
+              <td class="first"><strong>TOTAL</strong></td>
+              <td><strong><?= $category->total_users ?></strong></td>
+              <td><strong><?= $category->new_users ?></strong></td>
+              <? else: ?>
+              <td class="first"><strong><?= $category->category ?></strong></td>
+              <td><?= $category->total_users ?></td>
+              <td><?= $category->new_users ?></td>
               <? endif ?>
-              <? endforeach ?>
-            </table>
-          </div>
+            </tr>
+            <? endforeach ?>
+          </table>
+        </div>
+        <h2>Campaigns Breakdown</h2>
+        <div class="users-campaigns">
+          <table class="span-24">
+            <tr>
+              <th class="first span-8">Campaign</th>
+              <th class="span-4">Total</th>
+              <th class="span-4">New</th>
+            </tr>
+            <? foreach( $campaigns as $campaign ): ?>
+            <tr>
+              <? if ( !$campaign->campaign ): ?>
+              <td class="first"><strong>TOTAL</strong></td>
+              <td><strong><?= $campaign->total_users ?></strong></td>
+              <td><strong><?= $campaign->new_users ?></strong></td>
+              <? else: ?>
+              <td class="first"><strong><?= $campaign->campaign ?></strong></td>
+              <td><?= $campaign->total_users ?></td>
+              <td><?= $campaign->new_users ?></td>
+              <? endif ?>
+            </tr>
+            <? endforeach ?>
+          </table>
         </div>
       </div>
     </div>
@@ -164,41 +187,32 @@
         var <?="data".$d?> = new google.visualization.DataTable();
       <? endforeach ?>
       <? 
-      if($month_count >= 4){
-       $interval = 'Months';
-       $rows = $month_count;
-      }
-      elseif($week_count >=3){
-       $interval = 'Weeks';
-       $rows = $week_count;
-      }
-      elseif($day_count >=2){
-       $interval = 'Days';
-       $rows = $day_count;
-      }?> 
+        $interval = $chartInterval;
+        $rows = count($gchart_total);
+      ?> 
       <? foreach ($data as $d): ?>
         <?="data".$d?>.addColumn('string', <?="'".$interval."'"?>);
         <? 
         switch ($d){
          case "1":
-          echo "data".$d.".addColumn('number', 'Total New Contractors');";
+          echo "data".$d.".addColumn('number', 'New Users');";
           break;
          case "3":
-          echo "data".$d.".addColumn('number', 'Total Contractors');";
+          echo "data".$d.".addColumn('number', 'Total Users');";
           break; 
         }?>
         <?="data".$d?>.addRows(<?=$rows?>);
     <? endforeach ?>
     <? for($i=0; $i<$rows; $i++): ?>
         <? foreach ($data as $d): ?>
-           <?="data".$d?>.setValue(<?=$i?>, 0, <?=$gchart_xname[$i]?>);
+           <?="data".$d?>.setValue(<?=$i?>, 0, '<?=$gchart_xname[$i]?>');
         <? endforeach ?>
         data1.setValue(<?=$i?>, 1,<?=$gchart_total_new[$i]?>);
         data3.setValue(<?=$i?>, 1,<?=$gchart_total[$i]?>);
     <? endfor ?>
     <? foreach ($data as $d):?>
       var <?="chart".$d?> = new google.visualization.LineChart(document.getElementById(<?="'chart_div".$d."'"?>));
-      <?="chart".$d?>.draw(<?="data".$d?>, {width: 400, height: 200, title: <?="'Company Performance by ".$interval."'"?>});
+      <?="chart".$d?>.draw(<?="data".$d?>, {width: 400, height: 200, title: <?="'Number of Users by ".$interval."'"?>});
       <? endforeach ?>
       }
 --></script>
