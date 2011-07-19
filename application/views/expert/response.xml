@@ -1,0 +1,2 @@
+<? header ("Content-Type:text/xml"); ?>
+<response><info success="1" transcript_id="34234223" /></response>
