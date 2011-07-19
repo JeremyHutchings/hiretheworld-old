@@ -654,11 +654,12 @@ class HTW_User extends BaseModel
 	 *
 	 * @param date $start_date : The start date of the credit records, used to set retrieval range.
 	 * @param date $end_date : The end date of the credit records, used to set retrieval range.
-	 * @param integer $funded : Filters the search to whether the payments are funded. Default null.
+	 * @param boolean $funded : Filters the search to whether the payments are funded. Default null.
+	 * @param boolean $include_cc: Filters the search to whether the payments include credit card payments. Default true.
 	 *
 	 * @return integer|float
 	 */
-	public function totalCredits($start_date,$end_date,$funded = NULL)
+	public function totalCredits($start_date,$end_date,$funded = NULL,$include_cc = TRUE)
 	{
 		$index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
 		$name = $index.'_model';
@@ -668,7 +669,8 @@ class HTW_User extends BaseModel
 		foreach( $this->credits($start_date,$end_date,NULL,$funded) as $credit )
 		{
 			$CI->$name->load($credit);
-			$total += $CI->$name->amount($this);
+      if( $include_cc or !$CI->$name->is('payment method') )
+			  $total += $CI->$name->amount($this);
 		}
 		return round($total,2);
 	}
@@ -708,7 +710,7 @@ class HTW_User extends BaseModel
 		$index = '_total_spent_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$this->$index = -$this->totalDebits($this->registration_date,date('Y-m-d H:i:s'),null);
+			$this->$index = - $this->totalDebits($this->registration_date,date('Y-m-d H:i:s'),null);
 		}
 		return $this->$index;
 	}
@@ -724,7 +726,7 @@ class HTW_User extends BaseModel
 		$index = '_total_earned_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$this->$index = $this->totalCredits($this->registration_date,date('Y-m-d H:i:s'),null);
+			$this->$index = $this->totalCredits($this->registration_date,date('Y-m-d H:i:s'),null,false);
 		}
 		return $this->$index;
 	}
