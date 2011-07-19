@@ -164,18 +164,57 @@
                 Reward videographers for sending in their videos early by giving out early entry prizes
               </p>
               <div class="early_prizes span-7 append-bottom" name="<?= $contestObj->getPrizes('early', 'num_rows') ?>">
-                <div class="span-3 append-1">
-                  <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
-                </div>
-                <div class="span-3 right last">
-                  <?= form_input(array('name'=>'early_prize[]', 'class'=>'span-3')); ?>
-                </div>
-                <div class="span-3 append-1">
-                  <?= form_label('by this date', 'early_prize_date', array('class'=>'tiny right')); ?>
-                </div>
-                <div class="span-3 right last">
-                  <?= form_input(array('name'=>'early_prize_date[]', 'class'=>'span-2 tiny right last')); ?>
-                </div>
+                <? if ($contestObj->getPrizes('early', 'num_rows')): ?>
+                  <? if ($contestObj->getPrizes('early', 'num_rows') == 1): ?>
+                    <? $p = $contestObj->getPrizes('early') ?>
+                    <div class="early-prize-group">
+                      <div class="span-3 append-1">
+                        <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
+                      </div>
+                      <div class="span-3 right last">
+                        <?= form_input(array('name'=>'early_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                      </div>
+                      <div class="span-3 append-1">
+                        <?= form_label('by this date', 'early_prize_date', array('class'=>'tiny right')); ?>
+                      </div>
+                      <div class="span-3 right last">
+                        <?= form_input(array('name'=>'early_prize_date['.$p->id.']', 'class'=>'span-2 tiny right last', 'value'=>$p->date)); ?>
+                      </div>
+                    </div>
+                  <? else: ?>
+                    <? foreach ($contestObj->getPrizes('early') as $p): ?>
+                      <div class="early-prize-group">
+                        <div class="span-3 append-1">
+                          <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
+                        </div>
+                        <div class="span-3 right last">
+                          <?= form_input(array('name'=>'early_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                        </div>
+                        <div class="span-3 append-1">
+                          <?= form_label('by this date', 'early_prize_date', array('class'=>'tiny right')); ?>
+                        </div>
+                        <div class="span-3 right last">
+                          <?= form_input(array('name'=>'early_prize_date['.$p->id.']', 'class'=>'span-2 tiny right last', 'value'=>$p->date)); ?>
+                        </div>
+                      </div>
+                    <? endforeach ?>
+                  <? endif ?>
+                <? else: ?>
+                  <div class="early-prize-group">
+                    <div class="span-3 append-1">
+                      <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
+                    </div>
+                    <div class="span-3 right last">
+                      <?= form_input(array('name'=>'early_prize[]', 'class'=>'span-3')); ?>
+                    </div>
+                    <div class="span-3 append-1">
+                      <?= form_label('by this date', 'early_prize_date', array('class'=>'tiny right')); ?>
+                    </div>
+                    <div class="span-3 right last">
+                      <?= form_input(array('name'=>'early_prize_date[]', 'class'=>'span-2 tiny right last')); ?>
+                    </div>
+                  </div>
+                <? endif ?>
               </div>
               <a href="#" class="early_prize_adder">(+) Add an Early Entry Prize</a>
             </div>

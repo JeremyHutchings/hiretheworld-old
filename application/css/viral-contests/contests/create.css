@@ -89,9 +89,13 @@
 }
 #content .tiny
 {
-  font: 12px/12px Arial, Helvetica, sans-serif;
+  font: 10px/10px Arial, Helvetica, sans-serif;
   vertical-align: middle;
   margin: 0;
+}
+#content .early-prize-group
+{
+  float: left;
 }
 input[name="start_date"]
 {
