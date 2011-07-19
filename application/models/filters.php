@@ -80,14 +80,63 @@ class Filters extends BaseModel
    */
   function updateDisplayOrder()
   {
+    $this->db->set('display_order', 'display_order + 1', FALSE);
+    $this->db->where('user_id', $this->user_id);
+    $this->db->update($this->_table);
+
+    $this->db->set('display_order', 1);
+    $this->db->where('id', $this->id);
+    $this->db->update($this->_table);
+
+    $this->compactDisplayOrder();
+  }
+
+  /**
+   * compact display order
+   *
+   * Compact the display order field for all filter objects belonging
+   * to the current user id.  This uses a hybrid query that might not
+   * work outside of mysql.
+   */
+  function compactDisplayOrder()
+  {
+    $sql = '
+      UPDATE ' . $this->_table . ' AS u
+      INNER JOIN
+      (SELECT @rownum := @rownum + 1 AS rank, u.id FROM ' . $this->_table . ' AS u, (SELECT @rownum := 0) AS r ORDER BY display_order) AS t
+      ON u.id = t.id
+      SET u.display_order = t.rank
+      WHERE u.user_id = ' . $this->db->escape($this->user_id);
+    $this->db->query($sql);
+  }
+
+  /**
+   * get sort order list
+   *
+   * Return the current sort order in an array
+   *
+   * @return array
+   */
+  function getSortOrder()
+  {
   }
 
   /**
    * update sort order list
    *
    * The sort order will be rotated so that $first_field becomes first.
+   * Valid fields are:
+   * - type
+   * - time (time left)
+   * - amount (prize or price)
+   * - entries
+   *
+   * If $first_field is not given, then just return the sort order.
+   *
+   * @param string
+   * @return array (new sort order)
    */
-  function updateSortOrder($first_field)
+  function updateSortOrder($first_field = null)
   {
   }
 
