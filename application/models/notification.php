@@ -586,11 +586,12 @@ class Notification extends BaseModel
     if (is_object($user)) $notifications = $user->notifications;
     else
     {
+      $name = '_htw_user_'.$user;
       $ci = &get_instance();
-      $ci->load->model('htw_user','htw_user');
-      $ci->htw_user->clear();
-      $ci->htw_user->read($user);
-      $notifications = $ci->htw_user->notifications;;
+      $ci->load->model('htw_user',$name);
+      $ci->$name->clear();
+      $ci->$name->read($user);
+      $notifications = $ci->$name->notifications;;
     }
 
     $notifications = explode('|', $notifications);

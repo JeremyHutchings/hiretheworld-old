@@ -1219,7 +1219,7 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open', true)>0 )
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('applicable', true)>0 )
       {
         $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
@@ -1357,7 +1357,7 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('open', true) > 0 or $this->auth_user->numberOfJobs('filled', true) > 0 )
+    if( $this->auth_user->numberOfJobs('applicable', true) > 0 )
     {
       $this->load->model('job','job',true);
       $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
