@@ -6,7 +6,11 @@ $(function()
     {
       promo_code:
       {
-        remote: $('#base_url').val()+'designtourney/validate/promoCode/' 
+        remote: $('#base_url').val()+'designtourney/validate/promoCode/',
+        required: function(element)
+        {
+          return $(element).is(':visible'); 
+        }
       }
     }
   })
@@ -148,7 +152,13 @@ $(function()
 
   $('a#add-promo-code').click(function(ev)
   {
+    ev.preventDefault();
     $('input[name="promo_code"]').closest('td.hidden').show();
     $('input[name="promo_code"]').focus();
+  });
+  $('a#apply-code').click(function(ev)
+  {
+    ev.preventDefault();
+    $(this).closest('form').submit();
   });
 });
