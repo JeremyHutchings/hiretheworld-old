@@ -123,7 +123,6 @@ class Users extends CI_Controller {
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }
-
     if( $this->input->get('video_contest') )
     {
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
@@ -1358,7 +1357,7 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('open', true) > 0 )
+    if( $this->auth_user->numberOfJobs('open', true) > 0 or $this->auth_user->numberOfJobs('filled', true) > 0 )
     {
       $this->load->model('job','job',true);
       $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
