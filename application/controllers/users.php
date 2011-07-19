@@ -416,7 +416,10 @@ class Users extends CI_Controller {
   {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
+    {
       redirect('home');
+      exit;
+    }
     if( $this->input->get('start-a-contest') )
       $this->session->set_userdata('start-a-contest',true);
     if ( $redirect = $this->input->get('redirect') )
