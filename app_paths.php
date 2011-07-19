@@ -46,6 +46,7 @@ $appdirs['redirect'] = 1;
 $appdirs['scripts'] = 1;
 $appdirs['system'] = 1;
 $appdirs['team'] = 1;
+$appdirs['tests'] = 1;
 $appdirs['users'] = 1;
 $appdirs['validate'] = 1;
 $appdirs['viral-contests'] = 1;

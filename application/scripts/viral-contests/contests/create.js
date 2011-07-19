@@ -48,15 +48,14 @@ function custom_convert(val){
 function addit_prize(count)
 {
   var html = '<div class="span-3 append-bottom">Prize '+(count)+' (optional)</div>';
-  html += '<div class="span-3 append-bottom last"><input type="text" name="contest_prize_'+count+'" class="span-3 last"></div>';
+  html += '<div class="span-3 append-bottom last"><input type="text" name="prize[]" class="span-3 last"></div>';
   return html;
 }
 
 
 $(function(){
-
-  var award_count=2,
-      file_count=2;
+  
+  var file_count = 2;
 
   $('.save').click(function(ev){
     ev.preventDefault();
@@ -70,7 +69,6 @@ $(function(){
   $('.more_awards').live('click', function(ev){
     ev.preventDefault();
     $('.prizes').append(addit_prize(award_count));
-    award_count++;
   });
   
   $('.more_awards').click();
@@ -99,10 +97,9 @@ $(function(){
   
   $('.file_adder').live('click', function(ev){
     ev.preventDefault();
-    $('.files').append('<input type="file" name="file_'+file_count+'" class="span-15">');
+    $('.files').append('<input type="file" name="file_'+file_count+'" class="span-12" /><a href="#" class="file_remover span-3 last" name="file_'+file_count+'_remover">(-) remove</a>');
     file_count++;
   });
-  
   $('.choice_prize_adder').live('click', function(ev){
     ev.preventDefault();
     //$('.files').append('<input type="file" name="file_'+file_count+'" class="span-15">');
@@ -113,6 +110,10 @@ $(function(){
     ev.preventDefault();
     //$('.files').append('<input type="file" name="file_'+file_count+'" class="span-15">');
     //file_count++;
+  $('.file_remover').live('click', function(ev){
+    ev.preventDefault();
+    $('input[name="'+$(this).attr('name').substring(0,$(this).attr('name').length-8)+'"]').remove();
+    $(this).remove();
   });
   
   $('input[name="start_date"]').datepicker({
@@ -122,7 +123,8 @@ $(function(){
     minDate: new Date(),
     showOtherMonths: true,
     changeMonth: true,
-    changeYear: true
+    changeYear: true,
+    dateFormat: 'yy-mm-dd'
   });
   
 	$('#video-length-slider').slider({

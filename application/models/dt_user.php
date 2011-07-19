@@ -177,22 +177,6 @@ class DT_User extends HTW_User {
   }
 
   /**
-   * returns the number of design contests which a user has won
-   *
-   * @return integer
-   */
-  public function numberOfTourneysWon()
-  {
-    $index = '_number_of_tourneys_won_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries','dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects','dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id) )->get()->row()->nom;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
    * returns an array of a user's participated design contest objects
    *
    * @return array: stdObject

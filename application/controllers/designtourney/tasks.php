@@ -29,21 +29,12 @@ class Tasks extends CI_Controller {
       }
     }
   }
-
-  /**
-   * Fetches a list of the all provider users signed up for New Contest email notifications and emails them about Design Contests that have started since we last emailed them about new contests.
-   * 
-   * @param integer start Used as the SQL Limit start paramter
-   * @param integercount Used as the SQL Limit offset paramter
-   * @access public
-   * @return null
-   */
-  
-  public function projectsStartedLastDay($start = 0,$count = NULL)
-  {
+  	
+	function projectsStartedLastDay($start = 0,$count = NULL)
+	{
     $day = date('N');
-    $this->load->model('project','project',true);
-    $this->load->model('dt_user','user',true);
+		$this->load->model('project','project',true);
+		$this->load->model('dt_user','user',true);
     if( is_numeric($count) )
       $this->user->db->limit($count,$start);
     $users = $this->user->db
@@ -55,22 +46,12 @@ class Tasks extends CI_Controller {
       ->get('users')
       ->result();
     $user_count = 0;
-    foreach($users as $user)
-    {
+		foreach($users as $user)
+		{
       $this->user->clear();
       $this->user->load($user);
       $data['user'] = $this->user;
-      $data['projects'] = $this->project->db->select('dt_projects.*')
-        ->select('ADDDATE(dt_projects.start_date,dt_projects.length) as end_date',false)
-        ->join('dt_project_types','dt_project_types.id=dt_projects.project_type_id')
-        ->join('categories','dt_project_types.category_id=categories.id')
-        ->where('categories.type',category::$_TYPES['dt_project'])
-        ->where('dt_projects.start_date >=',$this->lastNotified())
-        ->where('dt_projects.status',project::$_STATUS['Open'])
-        ->where('ADDDATE(dt_projects.start_date,dt_projects.length) >',date('Y-m-d H:i:s'))
-        ->order_by('end_date','desc')
-        ->get('dt_projects')
-        ->result();
+      $data['projects'] = $this->user->newProjects();
       $data['projectObject'] = $this->project;
       $data['view'] = 'emails/new-projects';
       $data['subject'] = 'HiretheWorld Has New Design Contests';
@@ -79,16 +60,15 @@ class Tasks extends CI_Controller {
         sendEmail($data, false);
         $user_count++;
       }
-    }
-
+		}
     $data['user_count'] = $user_count;
-    $this->user->clear;
+    $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/new-projects-sent';
     $data['subject'] = 'Cron Complete';
     sendEmail($data,false);
-  }
+	}
 
   function auto_reminder()
   {

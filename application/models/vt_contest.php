@@ -26,9 +26,12 @@ class VT_Contest extends BaseModel
   var $ul_period;
   var $tracking_period;
   var $prize_period;
+  var $logo;
+  var $end_date;
 
   var $_table;
   static $_LOGOS_BUCKET = 'vt-contests-logos';
+  static $_FILES_BUCKET = 'vt-contests-files';
   static $_PERIODS =
     array(
       array(
@@ -66,19 +69,7 @@ class VT_Contest extends BaseModel
         'viral'=>1
       )
     );
-  static $_FILE_FORMATS =
-    array(
-      1=>array(
-        1=>'.MPEG4',
-        2=>'.MOV',
-        3=>'.AVI'
-      ),
-      2=>array(
-        1=>'.MPEG4',
-        2=>'.MOV',
-        3=>'.AVI'
-      )
-    );
+
   static $_CONTEST_TYPES =
     array(
       'video'=>1,
@@ -114,16 +105,6 @@ class VT_Contest extends BaseModel
       5=>'Professional',
       6=>'Silly',
       7=>'No Preference - Be Creative!'
-    );
-  static $_MUST_HAVES =
-    array(
-      1=>'Your Logo',
-      2=>'Closing Animation',
-      3=>'Graphic',
-      4=>'Slogan',
-      5=>'Copy',
-      6=>'Follow our Script',
-      7=>'Other - Please specify:'
     );
   static $_CRITERIAS =
     array(
@@ -219,20 +200,38 @@ class VT_Contest extends BaseModel
     $this->_table = 'vt_contests';
   }
   
-  function fileFormats($contest_type)
-  {
-    return implode(', ', self::$_FILE_FORMATS[$contest_type]);
-  }
-  
-  function member($member, $return_as_obj = true)
+  public function member($member, $return_as_obj = true)
   {
     if ($return_as_obj)
       return (object)self::$$member;
     else
       return self::$$member;
   }
+
+  public function mustHaves()
+  {
+    return $this->db->where('default','1')->get('vt_must_haves')->result(); 
+  }
   
-  function feature($feature_name)
+  public function fileFormats( $contest_type, $format = true)
+  {
+    $file_formats = $this->db->where('default','1')->where('contest_type',$contest_type)->get('vt_file_formats')->result(); 
+    if( $format )
+    {
+      $return = '';
+      $comma = '';
+      foreach( $file_formats as $file_format )
+      {
+        $return .= $comma.$file_format->name;
+        $comma = ', ';
+      }
+      return $return;
+    }
+    else
+      return $file_formats;
+  }
+
+  public function feature($feature_name)
   {
     foreach( $this->member('_FEATURES') as $feature )
     {
@@ -292,14 +291,15 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      if( $today < $this->periodStart($period,'Y-m-d H:i:s')):
+      if( $today < $this->periodStart($period,'Y-m-d H:i:s'))
         $this->$index = $this->$period.' Days';
-      else:
+      else
+      {
         $time_left = diff($this->periodEnd($period),$today);
         $this->$index = ceil( ($time_left->days * 24 + $time_left->hours) / 24 ).' Days Left';
         if ($this->$index == 0)
           $this->$index = 'Period Ended';
-      endif;
+      }
     }
     return $this->$index;
   }
@@ -346,6 +346,8 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
+  
+  
   public function periodEnd($period, $format='Y-m-d H:i:s')
   {
     $index = '_period_end_'.$period.'_'.$format.'_'.$this->id;
@@ -533,6 +535,51 @@ class VT_Contest extends BaseModel
         ->num_rows();
     }
     return intval($this->$index);
+  }
+
+  public function saveTones($tones)
+  {
+    foreach( $tones as $tone )
+      $this->db->insert('vt_contests_tones',array('contest_id'=>$this->id,'tone_id'=>$tone));  
+  }
+
+  public function saveMustHaves($must_haves, $other_must_have = false)
+  {
+    foreach( $must_haves as $must_have )
+      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
+    if( $other_must_have )
+    {
+      $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
+      $this->db->insert(
+        'vt_contests_must_haves',
+        array(
+          'contest_id'=>$this->id,
+          'must_have_id'=>$this->db->insert_id()
+        )
+      );
+    }
+  }
+
+  public function saveFileFormats($file_formats)
+  {
+    foreach( $file_formats as $file_format )
+    {
+      $file_format = trim($file_format);
+      $result = $this->db->where('name',$file_format)->get('vt_file_formats');
+      if( $result->num_rows() == 1 )
+        $id = $result->row()->id;
+      else
+      {
+        $this->db->insert('vt_file_formats',array('name'=>$file_format,'default'=>0));
+        $id = $this->db->insert_id();
+      }
+      $this->db->insert('vt_contests_file_formats',array('contest_id'=>$this->id,'file_format_id'=>$id));  
+    }
+  }
+
+  public function savePrizes( $prizes )
+  {
+     
   }
 
   public function saveSharingPoints($user)
@@ -801,6 +848,50 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
+	public function saveLogo( $file )
+	{
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+    $contents = file_get_contents( $file['full_path'] );
+    if (
+      $ci->s3->putObject( 
+        $file['file_name'],
+        $contents,
+        self::$_LOGOS_BUCKET,
+        'public-read',
+        get_mime_by_extension( $file['full_path'] ),
+        null,
+        true )
+    ) {
+      unlink($file['full_path']);
+    }
+    $this->logo = strtolower( $file['file_name'] );
+    $this->save();
+  }
+
+  public function saveFile( $file )
+	{
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+    $contents = file_get_contents( $file['full_path'] );
+    if (
+      $ci->s3->putObject( 
+        $file['file_name'],
+        $contents,
+        self::$_FILES_BUCKET,
+        'public-read',
+        get_mime_by_extension( $file['full_path'] ),
+        null,
+        true )
+    ) {
+      unlink($file['full_path']);
+    }
+
+    $this->db->insert('vt_contests_files',array('contest_id'=>$this->id,'file'=>$file['file_name']));
+  }
+  
   public function validateChild()
   {
     $valid = true;
