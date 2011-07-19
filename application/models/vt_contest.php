@@ -206,6 +206,13 @@ class VT_Contest extends BaseModel
     $this->_table = 'vt_contests';
   }
   
+  public function logo()
+  {
+    $ci = &get_instance();
+    $ci->load->helper('s3_auth');
+    return get_link($this->config->item('container_bucket'), self::$_LOGOS_BUCKET.'/'.$this->logo);
+  }
+  
   public function member($member, $return_as_obj = true)
   {
     if ($return_as_obj)
@@ -336,8 +343,6 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  
-  
   public function periodEnd($period, $format='Y-m-d H:i:s')
   {
     $index = '_period_end_'.$period.'_'.$format.'_'.$this->id;
@@ -389,13 +394,6 @@ class VT_Contest extends BaseModel
       $this->$index = diff($today,$this->start_date)->days;
     }
     return $this->$index;
-  }
-
-  public function logo()
-  {
-    $ci = &get_instance();
-    $ci->load->helper('s3_auth');
-    return get_link($this->config->item('container_bucket'), self::$_LOGOS_BUCKET.'/'.$this->logo);
   }
 
   public function prizeAmount()
@@ -527,8 +525,29 @@ class VT_Contest extends BaseModel
 
   public function saveTones($tones)
   {
-    foreach( $tones as $tone )
-      $this->db->insert('vt_contests_tones',array('contest_id'=>$this->id,'tone_id'=>$tone));  
+    foreach(self::$_TONE_AND_MANNER as $tone_id=>$tone)
+    {
+      if ( in_array($tone_id, $tones) )
+      {
+        if ( ! $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
+          $this->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+      }
+      else
+      {
+        if ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
+          $this->db->delete('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+      }
+    }
+  }
+
+  public function getTones()
+  {
+    $tones = array();
+    foreach ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
+    {
+      $tones[] = $tone->tone_id;
+    }
+    return $tones;
   }
 
   public function saveCriterias($crits)
@@ -567,6 +586,25 @@ class VT_Contest extends BaseModel
     }
   }
 
+  public function getMustHaves()
+  {
+    $mhs = array();
+    foreach ( $this->db->get_where('vt_contests_must_haves', array('contest_id'=>$this->id))->result() as $mh)
+    {
+      $mhs[] = $mh->must_have_id;
+    }
+    return $mhs;
+  }
+  
+  public function getOtherMustHave()
+  {
+    $id = $this->db->get_where('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id >='=>6))->row();
+    if ($id)
+      return $this->db->get_where('vt_must_haves', array('id'=>$id->must_have_id))->row()->name;
+    else
+      return null;
+  }
+  
   public function saveFileFormats($file_formats)
   {
     foreach( $file_formats as $file_format )
@@ -600,6 +638,30 @@ class VT_Contest extends BaseModel
     }
   }
 
+  public function saveGeoBonuses($countries, $mults)
+  {
+    foreach( $countries as $id=>$country_id )
+    {
+      if ($country_id)
+      {
+        if ($this->db->get_where('vt_contests_geo_bonuses', array('id'=>$id, 'contest_id'=>$this->id, 'country_id'=>$country_id))->num_rows)
+          $this->db->update('vt_contests_geo_bonuses', array('multiplier'=>$mults[$id]), array('id'=>$id, 'contest_id'=>$this->id, 'country_id'=>$country_id));
+        else
+          $this->db->insert('vt_contests_geo_bonuses', array('contest_id'=>$this->id, 'country_id'=>$country_id, 'multiplier'=>$mults[$id]));
+      }
+    }
+  }
+  
+  public function getGeoBonuses($how='result')
+  {
+    if ($how=='result')
+      return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
+    elseif ($how='num_rows')
+      return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->num_rows;
+    else
+      return false;
+  }
+  
   public function getPrizes( $type, $how='result' )
   {
     if (is_string($type))
@@ -924,6 +986,18 @@ class VT_Contest extends BaseModel
       unlink($file['full_path']);
     }
     $this->db->insert('vt_contests_files',array('contest_id'=>$this->id,'file'=>$file['file_name']));
+  }
+  
+  public function getFiles()
+  {
+    $ci = &get_instance();
+    $ci->load->helper('s3_auth');
+    $files=array();
+    foreach($this->db->get_where('vt_contests_files', array('contest_id'=>$this->id))->result() as $file)
+    {
+      $files[] = get_link($this->config->item('container_bucket'), self::$_FILES_BUCKET.'/'.$file->file);
+    }
+    return $files;
   }
   
   public function feature($feature_name)

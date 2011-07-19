@@ -120,6 +120,10 @@ label[for="early_prize_date"]
   vertical-align: middle;
   padding-left: 10px;
 }
+#content .contest-logo
+{
+  width: 100%;
+}
 #content .option label
 {
   text-align: left;

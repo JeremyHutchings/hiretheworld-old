@@ -77,7 +77,7 @@ class Contests extends CI_Controller
   
   function preview()
   {
-    echo '<pre>';print_r($_POST);
+    //echo '<pre>';print_r($_POST);
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '10240';
     $config['encrypt_name'] = true;
@@ -93,13 +93,10 @@ class Contests extends CI_Controller
     $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
     $this->contest->savePrizes( $this->input->post('early_prize'), vt_contest::$_PRIZE_TYPES['early'], $this->input->post('early_prize_date') );
     $this->contest->savePrizes( $this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);
+    $this->contest->saveGeoBonuses( $this->input->post('country'), $this->input->post('point_multiplier'));
     $this->contest->savePrizes( $this->input->post('sharing_prize'), vt_contest::$_PRIZE_TYPES['sharing']);
-    $this->contest->saveCriterias( $this->input->post('criteria') );exit;
-    $file_formats = explode(',',$this->input->post('file_formats'));
-    $this->contest->saveFileFormats( $file_formats );
+    $this->contest->saveCriterias( $this->input->post('criteria') );
     $this->contest->saveTones( $this->input->post('tone_and_manner') );
-    $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
-    
     if( !empty($_FILES['logo']) )
     {
       if( !$this->upload->do_upload('logo') )
@@ -108,7 +105,6 @@ class Contests extends CI_Controller
         $this->contest->saveLogo( $this->upload->data() );
       unset($_FILES['logo']);
     }
-    
     foreach($_FILES as $key=>$val)
     {
       if( !$this->upload->do_upload($key) )
@@ -116,13 +112,23 @@ class Contests extends CI_Controller
       else
         $this->contest->saveFile( $this->upload->data() );
     }
-
-    $data['contest'] = $this->contest;
-    $data['view'] = 'contests/brief-preview';
-    $data['page_title'] = 'Brief Preview';
-    $data['page_description'] = '';
-    $data['assets'] = get_assets('contests/brief-preview');
-    $this->load->view('includes/main', $data);
+    $file_formats = explode(',',$this->input->post('file_formats'));
+    $this->contest->saveFileFormats( $file_formats );
+    $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
+    if ($this->input->post('next'))
+    {
+      $data['contest'] = $this->contest;
+      $data['view'] = 'contests/brief-preview';
+      $data['page_title'] = 'Brief Preview';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('contests/brief-preview');
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(2, 'saved');
+      redirect();
+    }
   }
   
 	function brief($id)

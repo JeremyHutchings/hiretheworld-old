@@ -101,7 +101,7 @@ $(function() {
   });
   $(".choice_prize_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.choice_prizes').append('<label for="choice_prize" class="span-4 prepend-top">'+ordinal(choice_prize_count)+' Prize (optional)</label><div class="span-3 prepend-top last"><input type="text" name="choice_prize[]" value="" class="span-3"></div>');
+    $('.choice_prizes').append('<label for="choice_prize" class="span-4">'+ordinal(choice_prize_count)+' Prize (optional)</label><div class="span-3 last"><input type="text" name="choice_prize[]" value="" class="span-3"></div>');
     choice_prize_count++;
   });
   $(".early_prize_adder").live("click", function(ev) {
@@ -114,18 +114,28 @@ $(function() {
   });
   $(".viral_prize_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.viral_prizes').append('<label for="viral_prize" class="span-4 prepend-top">'+ordinal(viral_prize_count)+' Prize (optional)</label><div class="span-3 prepend-top last"><input type="text" name="viral_prize[]" value="" class="span-3"></div>');
+    $('.viral_prizes').append('<label for="viral_prize" class="span-4">'+ordinal(viral_prize_count)+' Prize (optional)</label><div class="span-3 last"><input type="text" name="viral_prize[]" value="" class="span-3"></div>');
     viral_prize_count++;
   });
   $(".sharing_prize_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.sharing_prizes').append('<label for="sharing_prize" class="span-3 prepend-top">'+ordinal(sharing_prize_count)+' Prize (optional)</label><div class="span-3 prepend-top last"><input type="text" name="sharing_prize[]" value="" class="span-3"></div>');
+    $('.sharing_prizes').append('<label for="sharing_prize" class="span-3">'+ordinal(sharing_prize_count)+' Prize (optional)</label><div class="span-3 last"><input type="text" name="sharing_prize[]" value="" class="span-3"></div>');
     sharing_prize_count++;
+  });
+  $(".bonus_adder").live("click", function(ev) {
+    ev.preventDefault();
+    $('.geo_bonuses').append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">'+$('select[name="country[]"]').html()+'</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
   });
   $(".file_remover").live("click", function(ev) {
     ev.preventDefault();
     $('input[name="' + $(this).attr("name").substring(0, $(this).attr("name").length - 8) + '"]').remove();
     $(this).remove();
+  });
+  $(".logo_remover").live("click", function(ev) {
+    ev.preventDefault();
+    $('.contest-logo').closest('div').remove();
+    $(this).remove();
+    $('.logo-place').append('<input type="file" name="logo" value="" class="span-15">');
   });
   $('input[name="start_date"]').datepicker({
     onSelect: function(dateText, inst) {

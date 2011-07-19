@@ -286,17 +286,30 @@
                 <p>
                   Have control in the way your viral video contest works! In addition to the virality ranking system, give bonus points to reward specific geographic views.
                 </p>
-                <div class="prepend-half span-6 append-1 last append-bottom">
-                  <div>
-                    <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
-                    <?= form_dropdown('country[]', $countries, null, 'class="span-4 last"'); ?>
-                  </div>
-                  <div class="prepend-2">
-                    <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2')); ?>
-                    <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
-                  </div>
+                <div class="prepend-half span-6 append-1 last append-bottom geo_bonuses">
+                  <? if ($contestObj->getGeoBonuses('num_rows')): ?>
+                    <? foreach($contestObj->getGeoBonuses() as $b): ?>
+                      <div>
+                        <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
+                        <?= form_dropdown('country['.$b->id.']', $countries, array($b->country_id), 'class="span-4 last"'); ?>
+                      </div>
+                      <div class="prepend-2">
+                        <?= form_input(array('name'=>'point_multiplier['.$b->id.']', 'class'=>'span-2', 'value'=>$b->multiplier)); ?>
+                        <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
+                      </div>
+                    <? endforeach ?>
+                  <? else: ?>
+                    <div>
+                      <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
+                      <?= form_dropdown('country[]', $countries, null, 'class="span-4 last"'); ?>
+                    </div>
+                    <div class="prepend-2">
+                      <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2')); ?>
+                      <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
+                    </div>
+                  <? endif ?>
                 </div>
-                <a href="#" class="viral_prize_adder prepend-half">(+) Add a Bonus Points Rule</a>
+                <a href="#" class="bonus_adder prepend-half">(+) Add a Bonus Points Rule</a>
               </div>
             </div>
           </div>
@@ -369,7 +382,7 @@
           <?= form_label('Subject of your Video Campaign', 'campaign_subject', array('class'=>'span-8')); ?>
         </div>
         <div class="span-15 prepend-1 last append-bottom">
-          <?= form_dropdown('campaign_subject', $contestObj->member('_CAMPAIGN_SUBJECTS'), '', 'class="span-6"'); ?>
+          <?= form_dropdown('campaign_subject', $contestObj->member('_CAMPAIGN_SUBJECTS'), $contestObj->campaign_subject, 'class="span-6"'); ?>
         </div>
         <? foreach( $contestObj->member('_COMPANY_INFO_TEXTAREAS') as $textarea ): $textarea = (object)$textarea; ?>
           <? $explaination = $textarea->explaination != null ? '<span class="input_description">'.$textarea->explaination.'</span><br />' : ''; ?>
@@ -388,7 +401,8 @@
             ?>
           </div>
           <div class="span-15 last append-bottom">
-            <?= form_textarea(array('name'=>$textarea->name, 'class'=>'span-12')); ?>
+          <? $val = $textarea->name ?>
+            <?= form_textarea(array('name'=>$textarea->name, 'class'=>'span-12', 'value'=>$contestObj->$val)); ?>
           </div>
         <? endforeach; ?>
       </div>
@@ -424,7 +438,8 @@
             ?>
           </div>
           <div class="span-15 last append-bottom">
-            <?= form_textarea(array('name'=>$textarea->name, 'class'=>'span-12')); ?>
+            <? $val = $textarea->name ?>
+            <?= form_textarea(array('name'=>$textarea->name, 'class'=>'span-12', 'value'=>$contestObj->$val)); ?>
           </div>
         <? endforeach; ?>
         <div class="span-8 prepend-1 align-right append-bottom">
@@ -440,14 +455,14 @@
           ?>
         </div>
         <div class="span-15 last append-bottom">
-          <?= form_dropdown('sexual_content', $contestObj->member('_SEXUAL_CONTENT'), '', 'class="span-6"'); ?>
+          <?= form_dropdown('sexual_content', $contestObj->member('_SEXUAL_CONTENT'), $contestObj->sexual_content, 'class="span-6"'); ?>
         </div>
         <div class="span-24">
           <div class="span-8 prepend-1 align-right append-bottom">
             <?= form_label('Language', 'language', array('class'=>'span-8')); ?>
           </div>
           <div class="span-15 last append-bottom">
-            <?= form_dropdown('language', $contestObj->member('_LANGUAGE'), '', 'class="span-6"'); ?>
+            <?= form_dropdown('language', $contestObj->member('_LANGUAGE'), $contestObj->language, 'class="span-6"'); ?>
           </div>
         </div>
         <div class="span-24">
@@ -464,9 +479,10 @@
             ?>
           </div>
           <div class="span-15 last append-bottom">
+            <? $tones = $contestObj->getTones(); ?>
             <? foreach( $contestObj->member('_TONE_AND_MANNER') as $tm_id=>$tm_label): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('tone_and_manner[]', $tm_id, false, 'class="span-1"'); ?>
+                <?= form_checkbox('tone_and_manner[]', $tm_id, in_array($tm_id, $tones) ? true : false, 'class="span-1"'); ?>
                 <span class="span-14 last"><?= $tm_label; ?></span>
               </div>
             <? endforeach; ?>
@@ -493,8 +509,15 @@
         </div>
         <div class="span-15 last append-bottom">
           <div class="span-15 last">
-            <span class="span-15 append-bottom">
-              <?= form_upload('logo','','class="span-15"') ?>
+            <span class="span-15 append-bottom logo-place">
+              <? if ( $contestObj->logo ): ?>
+                <div class="span-3 append-12 append-bottom last">
+                  <img src="<?= $contestObj->logo() ?>" class="contest-logo"/>
+                </div>
+                <a href="#" class="logo_remover">(-) Remove logo</a>
+              <? else: ?>
+                <?= form_upload('logo','','class="span-15"') ?>
+              <? endif ?>
             </span>
           </div>
         </div>
@@ -504,6 +527,9 @@
         <div class="span-15 last append-bottom">
           <div class="span-15 last append-bottom">
             <span class="files span-15 append-bottom">
+              <? foreach($contestObj->getFiles() as $file): ?>
+                <a href="<?= $file ?>">file</a><br/>
+              <? endforeach ?>
               <?= form_upload('file_1','','class="span-15"') ?>
             </span>
             <br />
@@ -545,12 +571,12 @@
           ?>
         </div>
         <div class="span-15 last append-bottom">
-          <span class="span-1"><?= form_radio('toggle_min_res', 'no_min_res', true); ?></span>
+          <span class="span-1"><?= form_radio('toggle_min_res', 'no_min_res', $contestObj->min_res ? false : true); ?></span>
           <span class="span-2">No</span>
-          <span class="span-1"><?= form_radio('toggle_min_res', 'yes_min_res'); ?></span>
+          <span class="span-1"><?= form_radio('toggle_min_res', 'yes_min_res', $contestObj->min_res ? true : false); ?></span>
           <span class="span-4">
             Yes - Please specify:<br />
-            <?= form_input(array('name'=>'min_res', 'class'=>'span-3 last')); ?>
+            <?= form_input(array('name'=>'min_res', 'class'=>'span-3 last', 'value'=>$contestObj->min_res)); ?>
           </span>
         </div>
         <div class="span-24">
@@ -558,9 +584,10 @@
             <?= form_label('Every video must have', 'must_haves', array('class'=>'span-8')); ?>
           </div>
           <div class="span-15 last append-bottom">
+            <? $mhs = $contestObj->getMustHaves(); ?>
             <? foreach( $contestObj->mustHaves() as $must_have): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('must_have[]', $must_have->id, false, 'class="span-1"'); ?>
+                <?= form_checkbox('must_have[]', $must_have->id, in_array($must_have->id, $mhs), 'class="span-1"'); ?>
                 <span class="span-14 last">
                   <?= $must_have->name; ?>
                 </span>
@@ -571,7 +598,7 @@
               <span class="span-14 last">
                 Other - Please specify
                 <br />
-                <?= form_input(array('name'=>'other_must_have', 'class'=>'span-3 last')) ?>
+                <?= form_input(array('name'=>'other_must_have', 'class'=>'span-3 last', 'value'=>$contestObj->getOtherMustHave())) ?>
               </span>
             </div>
           </div>
