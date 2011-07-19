@@ -78,7 +78,7 @@ class Skill extends BaseModel
    */
   public function all()
   {
-    return $this->db->where('category_id IS NOT NULL')->get($this->_table)->result();
+    return $this->db->where('category_id IS NOT NULL')->group_by('name')->get($this->_table)->result();
   }
   
   public function categorySkills($category_id)
