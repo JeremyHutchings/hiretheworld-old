@@ -5,7 +5,9 @@
 </div>
 <div id="content" class="container prepend-top">
   <? if ( isset($contestObj->id) ): ?>
-    got stuff back
+    <div class="resume-notice prepend-top span-24 append-bottom">
+      <p class="prepend-half">Resume editing of contest info</p>
+    </div>
   <? endif ?>
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
   <? $hidden_inputs = array('contest_type'=>$type, 'next'=>'', 'video_length'=>isset($contestObj->video_length) ? $contestObj->video_length : 30); ?>
@@ -161,7 +163,7 @@
               <p class="prepend-top">
                 Reward videographers for sending in their videos early by giving out early entry prizes
               </p>
-              <div class="early_prizes span-7 append-bottom">
+              <div class="early_prizes span-7 append-bottom" name="<?= $contestObj->getPrizes('early', 'num_rows') ?>">
                 <div class="span-3 append-1">
                   <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
                 </div>
@@ -184,7 +186,7 @@
               <? foreach($contestObj->member('_CRITERIAS') as $key=>$crit): ?>
                 <?= form_label($crit, 'criteria'.$key, array('class'=>'span-8 prepend-third last')); ?>
                 <div class="span-4 last">
-                  <?= form_input(array('name'=>'criteria['.$key.']', 'class'=>'span-3 last')); ?>
+                  <?= form_input(array('name'=>'criteria['.$key.']', 'class'=>'span-3 last', 'value'=>$contestObj->criteria($key)->value)); ?>
                   <span class="prepend-quarter">
                     %
                   </span>

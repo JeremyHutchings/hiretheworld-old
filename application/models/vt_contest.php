@@ -527,14 +527,31 @@ class VT_Contest extends BaseModel
 
   public function saveTones($tones)
   {
-    return;
     foreach( $tones as $tone )
       $this->db->insert('vt_contests_tones',array('contest_id'=>$this->id,'tone_id'=>$tone));  
   }
 
+  public function saveCriterias($crits)
+  {
+    foreach( $crits as $key=>$crit )
+    {
+      if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key))->num_rows)
+        $this->db->update('vt_contests_criterias', array('value'=>$crit), array('contest_id'=>$this->id, 'criteria_id'=>$key));
+      else
+        $this->db->insert('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key, 'value'=>$crit));
+    }
+  }
+  
+  public function criteria($id)
+  {
+    if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->num_rows)
+      return $this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->row();
+    else
+      return false;
+  }
+  
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
-    return;
     foreach( $must_haves as $must_have )
       $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
     if( $other_must_have )

@@ -63,7 +63,8 @@ function addit_prize(count) {
 
 $(function() {
   var file_count = 2,
-      choice_prize_count = $('.choice_prizes').attr('name') ? parseInt($('.choice_prizes').attr('name'))+1 : 3;
+      choice_prize_count = $('.choice_prizes').attr('name') ? parseInt($('.choice_prizes').attr('name'))+1 : 3,
+      early_prize_count = $('.early_prizes').attr('name') ? parseInt($('.early_prizes').attr('name'))+1 : 2;
   $(".save").click(function(ev) {
     ev.preventDefault();
     $('input[name="next"]').val(0);

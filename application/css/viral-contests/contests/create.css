@@ -15,7 +15,13 @@
 {
   border: 1px solid lightgrey;
   background: url('/application/images/button-silver-bg.png');
-  min-width: 50px;
+  min-width: 70px;
+}
+.resume-notice
+{
+  border: 1px solid #F2E841;
+  background-color: #FEFF88;
+  padding-top: 8px;
 }
 .progress > td
 {
