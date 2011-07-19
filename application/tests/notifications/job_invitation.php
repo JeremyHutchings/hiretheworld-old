@@ -64,6 +64,7 @@ class JobInvitationTest extends UnitTestCase
 
     // generate mock objects which are used by both test functions
     $client    = new MockHTW_User();
+    $provider  = new MockHTW_User();
     $candidate = new MockCandidate();
     $job       = new MockJob();
 
@@ -76,20 +77,26 @@ class JobInvitationTest extends UnitTestCase
     $client->returns('displayName','zoltan_hermegemony');
     $client->returns('owns',true);
 
+    $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
+    $provider->id = 2;
+    $provider->first_name = 'Consuela';
+    $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
+    $provider->notifications = '20|33|';
+    $provider->returns('displayName','consuela_don_de_leon');
+
+    // set up the candidate, which should have the same info as the provider
     $candidate->_html = new Readonly_htmlentities($candidate, null, true, ENT_QUOTES, 'UTF-8');
-    $candidate->id = 2;
     $candidate->first_name = 'Consuela';
     $candidate->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $candidate->notifications = '20|33|';
-    $candidate->returns('displayName','consuela_don_de_leon');
+    $candidate->returnsByReference('job',$job);
+    $candidate->returnsByReference('provider',$provider);
 
     // set up mock job
     $job->_html = new Readonly_htmlentities($job, null, true, ENT_QUOTES, 'UTF-8');
     $job->id = 123;
     $job->title = 'Bland Job Title';
     $job->returnsByReference('owner',$client);
-
-    $candidate->returnsByReference('job',$job);
   }
 
   /**
