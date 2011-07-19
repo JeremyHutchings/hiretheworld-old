@@ -75,6 +75,7 @@ class Contests extends CI_Controller
   
   function preview()
   {
+    echo '<pre>';print_r($_POST);exit;
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '10240';
     $config['encrypt_name'] = true;
@@ -91,7 +92,8 @@ class Contests extends CI_Controller
     $this->contest->saveFileFormats( $file_formats );
     $this->contest->saveTones( $this->input->post('tone_and_manner') );
     $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
-    //$this->contest->savePrizes( $this->input->post('prize') );
+    $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
+    $this->contest->saveCriterias( $this->input->post('criteria') );
     
     if( !empty($_FILES['logo']) )
     {

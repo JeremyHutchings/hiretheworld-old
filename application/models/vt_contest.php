@@ -69,11 +69,17 @@ class VT_Contest extends BaseModel
         'viral'=>1
       )
     );
-
   static $_CONTEST_TYPES =
     array(
       'video'=>1,
       'viral'=>2
+    );
+  static $_PRIZE_TYPES =
+    array(
+      'choice'=>1,
+      'early'=>2,
+      'viral'=>3,
+      'sharing'=>4
     );
   static $_CAMPAIGN_SUBJECTS =
     array(
@@ -210,36 +216,20 @@ class VT_Contest extends BaseModel
 
   public function mustHaves()
   {
-    return $this->db->where('default','1')->get('vt_must_haves')->result(); 
+    return $this->db->where('default', 1)->get('vt_must_haves')->result(); 
   }
   
-  public function fileFormats( $contest_type, $format = true)
+  public function fileFormats($contest_type, $format = true)
   {
-    $file_formats = $this->db->where('default','1')->where('contest_type',$contest_type)->get('vt_file_formats')->result(); 
-    if( $format )
+    $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result(); 
+    if ( $format )
     {
-      $return = '';
-      $comma = '';
       foreach( $file_formats as $file_format )
-      {
-        $return .= $comma.$file_format->name;
-        $comma = ', ';
-      }
-      return $return;
+        $formats[] = $file_format->name;
+      return implode($formats, ', ');
     }
     else
       return $file_formats;
-  }
-
-  public function feature($feature_name)
-  {
-    foreach( $this->member('_FEATURES') as $feature )
-    {
-      $feature = (object)$feature;
-      if ( $feature->name == $feature_name )
-        return $feature;
-    }
-    return false;
   }
   
   public function periodStart($period, $format='M j')
@@ -405,9 +395,7 @@ class VT_Contest extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->helper('s3_auth');
-    $container = $this->config->item('container_bucket');
-    $bucket = self::$_LOGOS_BUCKET;
-    return get_link($container,$bucket.'/'.$this->logo);
+    return get_link($this->config->item('container_bucket'), self::$_LOGOS_BUCKET.'/'.$this->logo);
   }
 
   public function prizeAmount()
@@ -577,9 +565,12 @@ class VT_Contest extends BaseModel
     }
   }
 
-  public function savePrizes( $prizes )
+  public function savePrizes( $prizes, $type )
   {
-     
+    foreach( $prizes as $prize )
+    {
+      $this->db->insert('vt_prizes',array('contest_id'=>$this->id, 'amount'=>$prize, 'type'=>$type));  
+    }
   }
 
   public function saveSharingPoints($user)
@@ -888,8 +879,18 @@ class VT_Contest extends BaseModel
     ) {
       unlink($file['full_path']);
     }
-
     $this->db->insert('vt_contests_files',array('contest_id'=>$this->id,'file'=>$file['file_name']));
+  }
+  
+  public function feature($feature_name)
+  {
+    foreach( $this->member('_FEATURES') as $feature )
+    {
+      $feature = (object)$feature;
+      if ( $feature->name == $feature_name )
+        return $feature;
+    }
+    return false;
   }
   
   public function validateChild()

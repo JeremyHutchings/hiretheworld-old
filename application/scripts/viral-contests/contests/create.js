@@ -6,6 +6,20 @@ function width(n) {
   return parseFloat(n * 100) + "%";
 }
 
+function ordinal(n) {
+  var rem = n%10, str='';
+  if (rem === 1 && n !== 11) {
+    str = n+'st';
+  } else if (rem === 2 && n !== 12) {
+    str =  n+'nd';
+  } else if (rem === 3 && n !== 13) {
+    str =  n+'rd';
+  } else {
+    str =  n+'th';
+  }
+  return str;
+}
+
 var month = new Array(12);
 month[0] = "January";
 month[1] = "February";
@@ -48,7 +62,7 @@ function addit_prize(count) {
 }
 
 $(function() {
-  var file_count = 2;
+  var file_count = 2, choice_prize_count = 3;
   $(".save").click(function(ev) {
     ev.preventDefault();
     $('input[name="next"]').val(0);
@@ -88,6 +102,8 @@ $(function() {
   });
   $(".choice_prize_adder").live("click", function(ev) {
     ev.preventDefault();
+    $('.choice_prizes').append('<label for="choice_prize" class="span-4 prepend-top">'+ordinal(choice_prize_count)+' Prize (optional)</label><div class="span-3 prepend-top last"><input type="text" name="choice_prize[]" value="" class="span-3"></div>');
+    choice_prize_count++;
   });
   $(".early_prize_adder").live("click", function(ev) {
     ev.preventDefault();
@@ -108,15 +124,16 @@ $(function() {
     dateFormat: "yy-mm-dd"
   });
   $("#video-length-slider").slider({
-    value: 30,
     min: 30,
     max: 600,
+    value: $('input[name="video_length"]').val(),
     step: 30,
     slide: function(event, ui) {
       $('input[name="video_length"]').val(ui.value);
       $(".digital").html(custom_convert(ui.value));
     }
   });
+  $(".digital").html(custom_convert($("#video-length-slider").slider('value')));
   $("input", ".period").keyup(function() {
     var total = 0;
     $("td." + $(this).attr("name"), "tr.lengths").text($(this).val() + " Days");

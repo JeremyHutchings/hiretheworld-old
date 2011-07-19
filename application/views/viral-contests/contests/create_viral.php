@@ -68,7 +68,8 @@
               <?= form_label('Type of Video', 'video_type', array('class'=>'medium span-15')); ?>
               <? foreach( $contestObj->member('_VIDEO_TYPES') as $video): $video = (object)$video; ?>
                 <div class="<?= $video->id == 4 ? 'span-4 last ' : 'span-3-5' ?> prepend-top">
-                  <?= form_radio('video_type', $video->id, $video->id == 1 ? true :  false, 'class="span-1"'); ?>
+                  <? $option = isset($contestObj->video_type) ? $contestObj->video_type : 0; ?>
+                  <?= form_radio('video_type', $video->id, $option == $video->id ? true : $video->id == 1 ? true :  false, 'class="span-1"'); ?>
                   <div class="<?= $video->id == 4 ? 'span-3' : 'span-2' ?> last"><?= $video->label; ?></div>
                   <?= $video->img != null ? '<img src="'.HTW.$video->img.'" class="prepend-1"/>' : ''; ?>
                 </div>
@@ -92,7 +93,7 @@
     </div>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Confirm and pay</a>
+      <a href="#" class="action large confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -117,23 +118,31 @@
                 Choose your favorite video to reward
               </p>
               <div class="choice_prizes span-7 append-bottom">
-                <?= form_label('1st Prize', 'choice_prize_1', array('class'=>'span-4')); ?>
+                <?= form_label('1st Prize', 'choice_prize', array('class'=>'span-4')); ?>
                 <div class="span-3 last">
-                  <?= form_input(array('name'=>'choice_prize_1', 'class'=>'span-3')); ?>
+                  <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
                 </div>
-                <?= form_label('2nd Prize (optional)', 'choice_prize_2', array('class'=>'span-4 prepend-top')); ?>
+                <?= form_label('2nd Prize (optional)', 'choice_prize', array('class'=>'span-4 prepend-top')); ?>
                 <div class="span-3 prepend-top last">
-                  <?= form_input(array('name'=>'choice_prize_1', 'class'=>'span-3')); ?>
+                  <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
                 </div>
               </div>
               <a href="#" class="choice_prize_adder">(+) Add a Choice Prize</a>
               <p class="prepend-top">
                 Reward videographers for sending in their videos early by giving out early entry prizes
               </p>
-              <div class="choice_prizes span-7 append-bottom">
-                <?= form_label('Early Entry Prize', 'early_prize_1', array('class'=>'span-4')); ?>
-                <div class="span-3 last">
-                  <?= form_input(array('name'=>'early_prize_1', 'class'=>'span-3')); ?>
+              <div class="early_prizes span-7 append-bottom">
+                <div class="span-3 append-1">
+                  <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
+                </div>
+                <div class="span-3 right last">
+                  <?= form_input(array('name'=>'early_prize[]', 'class'=>'span-3')); ?>
+                </div>
+                <div class="span-3 append-1">
+                  <?= form_label('by this date', 'early_prize_date', array('class'=>'tiny right')); ?>
+                </div>
+                <div class="span-3 right last">
+                  <?= form_input(array('name'=>'early_prize_date[]', 'class'=>'span-2 tiny right last')); ?>
                 </div>
               </div>
               <a href="#" class="early_prize_adder">(+) Add an Early Entry Prize</a>
@@ -143,9 +152,9 @@
                 To make it easier for videographers to create videos you will love, fill out this criteria on what you are looking for the most.
               </p>
               <? foreach($contestObj->member('_CRITERIAS') as $key=>$crit): ?>
-                <?= form_label($crit, 'criteria_'.$key, array('class'=>'span-8 prepend-third last')); ?>
+                <?= form_label($crit, 'criteria'.$key, array('class'=>'span-8 prepend-third last')); ?>
                 <div class="span-4 last">
-                  <?= form_input(array('name'=>'criteria_'.$key, 'class'=>'span-3 last')); ?>
+                  <?= form_input(array('name'=>'criteria['.$key.']', 'class'=>'span-3 last')); ?>
                   <span class="prepend-quarter">
                     %
                   </span>
@@ -168,7 +177,7 @@
     </div>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Confirm and pay</a>
+      <a href="#" class="action large confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -210,7 +219,7 @@
     </div>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Confirm and pay</a>
+      <a href="#" class="action large confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -291,7 +300,7 @@
     </div>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Confirm and pay</a>
+      <a href="#" class="action large confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -395,7 +404,7 @@
     </div>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Confirm and pay</a>
+      <a href="#" class="action large confirm last">Continue to next step</a>
     </div>
   <?= form_close(); ?>
 </div>

@@ -81,10 +81,20 @@
   vertical-align: middle;
   margin: 0;
 }
+#content .tiny
+{
+  font: 12px/12px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
 input[name="start_date"]
 {
   margin-top: 12px !important;
   text-align: center;
+}
+label[for="early_prize_date"]
+{
+  margin-top: 4px !important;
 }
 .period-label
 {
