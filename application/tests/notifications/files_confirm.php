@@ -86,7 +86,6 @@ class FilesConfirmTest extends UnitTestCase
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '23|24|';
     $provider->returns('displayName','consuela_don_de_leon');
-    $provider->returns('owns',false);
 
     // set up mock project
     $project->_html = new Readonly_htmlentities($project, null, true, ENT_QUOTES, 'UTF-8');
