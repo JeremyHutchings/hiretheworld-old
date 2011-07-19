@@ -86,7 +86,7 @@ class Skill extends BaseModel
     return $this->db->where('category_id IS NOT NULL')
       ->order_by('category_id = '.$category_id, 'desc')
       ->order_by('name', 'asc')
-      ->distinct()
+      ->group_by('name')
       ->get($this->_table)->result();
   }
 
