@@ -70,4 +70,25 @@ class Filters extends BaseModel
     $valid = true;
     return $valid;
   }
+
+  /**
+   * update display order
+   *
+   * The display order fields for all filter objects that have the same
+   * user_id will be updated so that the currently selected filter
+   * object has the lowest display_order value.
+   */
+  function updateDisplayOrder()
+  {
+  }
+
+  /**
+   * update sort order list
+   *
+   * The sort order will be rotated so that $first_field becomes first.
+   */
+  function updateSortOrder($first_field)
+  {
+  }
+
 }
