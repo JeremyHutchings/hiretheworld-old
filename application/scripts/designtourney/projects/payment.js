@@ -1,5 +1,15 @@
 $(function()
 {
+  $('form#promo-form').validate(
+  {
+    rules:
+    {
+      promo_code:
+      {
+        remote: $('#base_url').val()+'designtourney/validate/promoCode/' 
+      }
+    }
+  })
   $('form#payment-form').validate(
   {
     rules: 
@@ -135,4 +145,10 @@ $(function()
   $('a#pay-with-cc').show();
   $('a#pay-with-paypal').show();
   $('input[type="radio"][name="payment_method_id"]:first').change(); 
+
+  $('a#add-promo-code').click(function(ev)
+  {
+    $('input[name="promo_code"]').closest('td.hidden').show();
+    $('input[name="promo_code"]').focus();
+  });
 });

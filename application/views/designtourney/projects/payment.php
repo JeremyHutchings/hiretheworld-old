@@ -65,6 +65,16 @@
                 <th>Total</th>
                 <td><?= money($project->amount()) ?></td>
               </tr>
+              <tr>
+                <td>
+                  <a href="#" id="add-promo-code">Do you have a promo code?</a>
+                </td>
+                <td class="hidden">
+                  <form id="promo-form" method="post">
+                    <?= form_input('promo_code','','class="span-2"') ?><a href="#" id="apply-code">apply</a>
+                  </form>
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>

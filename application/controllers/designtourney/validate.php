@@ -7,22 +7,16 @@ class Validate extends CI_Controller {
     $this->config->setSite('designtourney');
 	}
   
-  function referralCode()
+  function promoCode()
   {
-    $code = $this->input->get('referral_code'); 
-		if( trim($code) != '' )
-		{
-      $last_year = date('Y-m-d',strtotime('-1 Year'));
-			$query = " SELECT count(id) as return_value FROM users_codes WHERE code = '".$code."' AND start_date >= '".$last_year."'";
-			$result = $this->db->query($query)->row();
-			if( $result->return_value == 1 )
-				$data['data'] = true;
-      else
-        $data['data'] = false;
-		}
-    else
-      $data['data'] = false;
-    $data['data'] = json_encode($data['data']);
+    $code = $this->input->get('promo_code'); 
+    $data['status'] = false;
+	  if( trim($code) != '' )
+    {
+      if( $this->db->where('code',$code)->where('expiry >=',$now)->get('promo_codes')->num_rows() == 1 )
+        $data['status'] = true;
+    }
+    $data['data'] = json_encode($data);
     $this->load->view('ajax-response',$data);
   }
 
