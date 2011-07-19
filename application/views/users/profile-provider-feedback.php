@@ -129,28 +129,27 @@
             <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
           </div>
           <div class="instance-details span-6">
-          <? $applied_activities = array() ?>
-          <? foreach ( $ratings as $rating ): ?>
-            <? $applied_activities[] = '_'.$activity->activity_type.'_'.$rating->assignment_id; ?>
-          <? endforeach ?>
-          <pre>
-          <? var_dump($applied_activities); ?>
+          <? $has_rating = 'has_rating_'.str_pad($counter, 3, '0', STR_PAD_LEFT); ?>
+          <? $$has_rating = false; ?>
           <? foreach ( $ratings as $rating ): ?>
             <? if( $rating->has_feedback == 1 and $rating->id == $activity->id and $activity->activity_type == $rating->activity_type ): ?>
               <? if ($rating->assignment_id)
               {
                 $score = rating::score($user->id, $rating->assignment_id);
-
+                $$has_rating = true;
               }
-              else
-              {
-                $score = 0;
-              }?>
-              <div class="rating"><?= starRating(round($score)) ?><?=($score>0) ? '<a href="#" class="feedback help"><img src="'.site_url('application/images/icon/icon-questionmark.png').'" class="questionmark"/></a></div>
-              <div class="tooltip">Freelancer has scored '.round($score, 2).'/5 on this assignment' : '<div class="no-rating"> Not Rated Yet</div>'?></div>
-              <div class="feedback append-bottom"><? if($score>0) echo (_htmltransform($rating->body)) ? _htmltransform($rating->body): 'No comment has been given' ?></div>
+              ?>
+              <div class="rating"><?= starRating(round($score)) ?>
+              <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a></div>
+              <div class="tooltip">Freelancer has scored <?= round($score, 2) ?>/5 on this assignment</div>
+              <div class="feedback append-bottom"><?= (_htmltransform($rating->body)) ? _htmltransform($rating->body): 'No comment has been given' ?></div>
             <? endif ?>
           <? endforeach ?>
+          <? if (!$$has_rating): ?>
+            <div class="rating"><?= starRating(round(0)) ?>
+            <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a>
+            <div class="no-rating"> Not Rated Yet</div></div>
+          <? endif ?>
           </div>
         </div>
         <? $counter++ ?>

@@ -2164,7 +2164,7 @@ class HTW_User extends BaseModel
       $index = $index.'_'.$usertype;
 			$this->$index = $this->db->query("SELECT * FROM
 				(
-					SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
+					SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body, dt_projects_winners.has_feedback
 					FROM dt_projects
 					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
 					JOIN categories ON dt_project_types.category_id = categories.id
@@ -2174,7 +2174,7 @@ class HTW_User extends BaseModel
 					LEFT OUTER JOIN comments ON t3.comment_id = comments.id
 					WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
 					UNION
-					SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
+					SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body, '1' as `has_feedback`
 					FROM fr_jobs
 					LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
 					LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
