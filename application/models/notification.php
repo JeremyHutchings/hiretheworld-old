@@ -705,7 +705,7 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
       case '33':  // Invitation Accepted
-        return site_url('freelance/applications/view/'.$this->source_id);
+        return site_url('freelance/applications/view/'.$this->source_id.'/'.$this->user_id.'/');
       break;
       case '13':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);
