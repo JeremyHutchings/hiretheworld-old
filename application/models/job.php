@@ -791,7 +791,7 @@ class Job extends BaseModel
 		{
 			if( is_numeric($page) )
 				$this->db->limit( 20,($page - 1) * 20);
-			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
+			$this->db->where('fr_jobs.status = '.self::$_STATUS['open'].' or fr_jobs.status = '.self::$_STATUS['filled']);
 			$this->db->where('fr_jobs.private = 0 ');
 			$this->db->where('fr_jobs.deleted = 0 ');
 			if( !isNull($condition) )

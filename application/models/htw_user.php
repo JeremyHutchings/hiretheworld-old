@@ -198,8 +198,8 @@ class HTW_User extends BaseModel
 			->select('count(fr_assignments.id) cnt')
 			->from('fr_assignments')
 			->join('fr_jobs','fr_assignments.job_id = fr_jobs.id')
-			->where('fr_assignments.provider_id = '.$this->id.' or fr_jobs.owner_id = '.$this->id)
 			->where('fr_assignments.id = '.$contract_id)
+      ->where('(fr_assignments.provider_id = '.$this->id.' or fr_jobs.owner_id = '.$this->id.')')	
 			->get()->row()->cnt > 0;
 	}
 
