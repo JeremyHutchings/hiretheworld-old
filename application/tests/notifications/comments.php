@@ -14,8 +14,7 @@ require_once('application/models/project.php');
 require_once('application/models/notification.php');
 
 /**
- * This test case contains functions to test entryStarted() and
- * entryEnded() event handlers in the notification model.
+ * This test case contains functions to test event handlers in the notification model.
  *
  * @uses UnitTestCase
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
@@ -116,31 +115,51 @@ class CommentsTest extends UnitTestCase
 
   ///// All functions starting with "test" will be tested /////
 
+  /**
+   * testCommentForDesigner 
+   * 
+   * @access public
+   * @return void
+   */
   function testCommentForDesigner()
   {
     global $entry, $notification;
-
     $notification->commentForDesigner($entry);
   }
 
+  /**
+   * testCommentForOwner 
+   * 
+   * @access public
+   * @return void
+   */
   function testCommentForOwner()
   {
     global $entry, $notification;
-
     $notification->commentForOwner($entry);
   }
 
+  /**
+   * testWrapupCommentForDesigner 
+   * 
+   * @access public
+   * @return void
+   */
   function testWrapupCommentForDesigner()
   {
     global $entry, $notification;
-
     $notification->wrapupCommentForDesigner($entry);
   }
 
+  /**
+   * testWrapupCommentForOwner 
+   * 
+   * @access public
+   * @return void
+   */
   function testWrapupCommentForOwner()
   {
     global $entry, $notification;
-
     $notification->wrapupCommentForOwner($entry);
   }
 

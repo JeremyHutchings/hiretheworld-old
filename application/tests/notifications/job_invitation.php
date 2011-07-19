@@ -14,8 +14,7 @@ require_once('application/models/htw_user.php');
 require_once('application/models/notification.php');
 
 /**
- * This test case contains functions to test assignmentStarted() and
- * assignmentEnded() event handlers in the notification model.
+ * This test case contains functions to test event handlers in the notification model.
  *
  * @uses UnitTestCase
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
