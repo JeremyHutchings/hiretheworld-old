@@ -39,9 +39,10 @@ class JobInvitationTest extends UnitTestCase
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
     Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
-    echo '<h2>In JobInvitation. Units tested:</h2>';
+    echo '<h2>In JobInvitationTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/jobInvitation</li>';
+    echo '<li>notification/invitationAccepted</li>';
     echo '</ul>';
   }
 
@@ -71,7 +72,7 @@ class JobInvitationTest extends UnitTestCase
     $client->id = 1;
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
-    $client->notifications = '20';
+    $client->notifications = '20|33|';
     $client->returns('displayName','zoltan_hermegemony');
     $client->returns('owns',true);
 
@@ -79,7 +80,7 @@ class JobInvitationTest extends UnitTestCase
     $candidate->id = 2;
     $candidate->first_name = 'Consuela';
     $candidate->email_address = 'consuela_don_de_leon@hiretheworld.com';
-    $candidate->notifications = '20';
+    $candidate->notifications = '20|33|';
     $candidate->returns('displayName','consuela_don_de_leon');
 
     // set up mock job
@@ -104,7 +105,7 @@ class JobInvitationTest extends UnitTestCase
   ///// All functions starting with "test" will be tested /////
 
   /**
-   * Tests the assignmentEnded() function in the notification model.
+   * Tests the jobInvitation funciton in the notification model without an invitation message. 
    *
    * @access public
    * @return void
@@ -115,11 +116,29 @@ class JobInvitationTest extends UnitTestCase
     $notification->jobInvitation($job, $candidate);
   }
 
+  /**
+   * Tests the jobInvitation funciton in the notification model with an invitation message. 
+   * 
+   * @access public
+   * @return void
+   */
   function testJobInvitationWithMsg()
   {
     global $job, $candidate, $notification;
     $candidate->returns('inviteMsg','Generic invitation message which is neither captivating nor original.');
     $notification->jobInvitation($job, $candidate);
+  }
+
+  /**
+   * Tests the invitationAccepted function in the notification model. 
+   * 
+   * @access public
+   * @return void
+   */
+  function testInvitationAccepted()
+  {
+    global $candidate, $notification;
+    $notification->invitationAccepted($candidate);
   }
 
 }
