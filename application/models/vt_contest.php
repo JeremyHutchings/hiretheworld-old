@@ -647,22 +647,22 @@ class VT_Contest extends BaseModel
       $this->session->set_validationmsg('Invalid End Date');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero( $this->prep_period ) )
+    if( !$this->_ov->is_natural( $this->prep_period ) )
     {
       $this->session->set_validationmsg('Invalid preparation period');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero( $this->upload_period ) )
+    if( !$this->_ov->is_natural( $this->upload_period ) )
     {
       $this->session->set_validationmsg('Invalid upload period');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero( $this->tracking_period ) )
+    if( !$this->_ov->is_natural( $this->tracking_period ) )
     {
       $this->session->set_validationmsg('Invalid tracking period');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero( $this->prize_period ) )
+    if( !$this->_ov->is_natural( $this->prize_period ) )
     {
       $this->session->set_validationmsg('Invalid prize period');
       $valid = false;
