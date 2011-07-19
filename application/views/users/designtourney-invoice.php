@@ -146,6 +146,13 @@ table.invoice-list td.c5
     <td class="content" colspan="2">Subtotal</td>
     <td class="content"><?= money( $subtotal ) ?></td>
   </tr>
+  <? if( $adjustment > 0 ): ?>
+    <tr>
+      <td class="" colspan="2">&nbsp;</td>
+      <td class="content" colspan="2">Adjustments</td>
+      <td class="content"><?= money( $adjustment ) ?></td>
+    </tr>
+  <? endif ?>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2">Tax</td>
@@ -154,7 +161,7 @@ table.invoice-list td.c5
   <tr>
     <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2">Subtotal plus Tax</td>
-    <td class="content"><?= money( $subtotal + $subtotal * $project->taxRate() ) ?></td>
+    <td class="content"><?= money( $adjusted_subtotal + $adjusted_subtotal * $project->taxRate() ) ?></td>
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
