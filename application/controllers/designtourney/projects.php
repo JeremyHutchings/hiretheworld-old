@@ -1181,11 +1181,9 @@ class Projects extends CI_Controller {
   function saveRating()
   {
     $this->load->model('projectwinner','projectWinner',true);
-    $this->projectWinner->read( $this->input->post('project_winner_id') );
-    $this->projectWinner->has_feedback = 1;
-    $this->projectWinner->save();
-
+    $this->projectWinner->read( $this->input->post('project_winner_id') );    
     $this->project = $this->projectWinner->project();
+    
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating','rating',true);
@@ -1223,10 +1221,27 @@ class Projects extends CI_Controller {
       {
         $this->load->model('notification','notification',true);
         $this->notification->filesConfirmOwner($this->projectWinner);
+        $this->projectWinner->has_feedback = 1;
+        $this->projectWinner->save();
       }
       elseif( $client_rating )
       {
         $this->project->payWinner($this->projectWinner->prize_rank);
+        if (!$this->project->is('see') and !$this->project->is('nda'))
+        {
+          if ($this->project->oneWinnerTwoPrizes())
+          {
+            foreach( $this->project->winners() as $winner )
+            {
+              $this->projectWinner->load($winner);
+              $this->projectWinner->entry()->saveToPortfolio();
+            }
+          }
+          else
+          {
+            $this->projectWinner->entry()->saveToPortfolio();
+          }
+        }
       }
 
       foreach( $this->project->winners() as $winner )
@@ -1239,10 +1254,6 @@ class Projects extends CI_Controller {
         }
         else
         {
-          if (!$this->project->is('see') and !$this->project->is('nda'))
-          {
-            $this->projectWinner->entry()->saveToPortfolio();
-          }
           $this->project->status = project::$_STATUS['Complete'];
         }
       }

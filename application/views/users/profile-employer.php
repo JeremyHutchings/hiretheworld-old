@@ -284,24 +284,41 @@
           <div class="instance-details span-6">
           <? $has_rating = 'has_rating_'.str_pad($counter, 3, '0', STR_PAD_LEFT); ?>
           <? $$has_rating = false; ?>
+          <? $use_flag = false; ?>
+          <? if ($class != 'job' and $activityObject->oneWinnerTwoPrizes())
+             {
+               $use_flag = true;
+             }
+          ?>
           <? foreach ( $ratings as $rating ): ?>
             <? if( $rating->id == $activity->id and $activity->activity_type == $rating->activity_type ): ?>
-              <? if ($rating->assignment_id)
-              {
-                $score = rating::score($user->id, $rating->assignment_id);
-                $$has_rating = true;
-              }
-              ?>
-              <div class="rating"><?= starRating(round($score)) ?>
-              <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a></div>
-              <div class="tooltip">Freelancer has scored <?= round($score, 2) ?>/5 on this assignment</div>
-              <div class="feedback append-bottom"><?= (_htmltransform($rating->body)) ? _htmltransform($rating->body): 'No comment has been given' ?></div>
+              <? if ( $rating->assignment_id and (!$use_flag or ($use_flag and $rating->has_feedback == 1)) ): ?>
+                <? 
+                  $score = rating::score($user->id, $rating->assignment_id);
+                  $$has_rating = true;
+                ?>
+                <div class="rating"><?= starRating(round($score)) ?>
+                <? if ($score>0): ?>
+                  <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a></div>
+                  <div class="tooltip">Freelancer has scored <?= round($score, 2) ?>/5 on this assignment</div>
+                  <div class="feedback append-bottom"><?= (_htmltransform($rating->body)) ? _htmltransform($rating->body): "No comment has been given" ?></div>
+                <? else: ?>
+                  <div class="no-rating"> Not Rated Yet</div></div>
+                <? endif ?>
+              <? endif ?>
             <? endif ?>
           <? endforeach ?>
-          <? if (!$$has_rating): ?>
-            <div class="rating"><?= starRating(round(0)) ?>
-            <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a>
-            <div class="no-rating"> Not Rated Yet</div></div>
+          <? if (!$$has_rating and (!$use_flag or ($use_flag and $rating->has_feedback == 1)) ): ?>
+            <? if ($class=='job'): ?>
+              <div class="rating"><?= starRating(round(0)) ?></div>
+              <div class="no-rating"> Not Rated Yet</div>
+            <? else: ?>
+              <? $num_ratings = count($activityObject->prizes()); ?>
+              <? for ($i = 0; $i < $num_ratings; $i++): ?>
+                <div class="rating"><?= starRating(round(0)) ?></div>
+                <div class="no-rating"> Not Rated Yet</div>
+              <? endfor ?>
+            <? endif ?>
           <? endif ?>
           </div>
         </div>

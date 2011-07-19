@@ -99,12 +99,6 @@ $(function()
 		$('#current_filter').val(filter);
 	});	
 	
-  $(window).bind('load', function() {
-  
-    
-  
-  });
-	
 	$('select[name="entry_sorter"]').change(function(ev){
 		var order = $(this).val();
     switch (order) {

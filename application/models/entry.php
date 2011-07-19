@@ -265,7 +265,8 @@ class Entry extends BaseModel
     $file_data['file_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
     $file_data['file_type'] = get_mime_by_extension('./application/tmp/'.$this->name());
-
+    
+    $this->portfolio->clear();
     if ($this->portfolio->saveImage($file_data)) // Saving the temporarily stored image into the portfolio
     {
       $this->portfolio->user_id = $this->designer()->id;

@@ -1432,7 +1432,7 @@ class Project extends BaseModel
         if( $all )
           $this->$index = $this->db->select('dt_prizes.*')->where( array('project_id'=>$this->id))->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
         else
-          $this->$index = $this->db->select('dt_prizes.project_id,dt_prizes.prize_rank,dt_prizes.confirmed,dt_prizes.date,sum(amount) as amount')->where( array('project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
+          $this->$index = $this->db->select('dt_prizes.project_id,dt_prizes.prize_rank,dt_prizes.confirmed,dt_prizes.date,sum(amount) as amount, dt_entries.designer_id')->join('dt_projects_winners','dt_projects_winners.project_id = dt_prizes.project_id and dt_projects_winners.prize_rank = dt_prizes.prize_rank')->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
       }
       $this->_custom_vars[$index] = true;
     }
@@ -2025,12 +2025,34 @@ class Project extends BaseModel
     return $this->db->query($query)->row();
   }
 
+  /**
+   * Returns the category ID of this project object
+   * @return integer
+   */
   public function getCategoryId()
   {
     $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
     return $this->db->query($query)->row();
   }
 
+  /**
+   * Returns true if this project has two prizes going to the same winner. Returns false if there is only one prize, or if the prizes go to different winners.
+   * @return boolean
+   */
+  public function oneWinnerTwoPrizes()
+  {
+    $prizes = $this->prizes();
+    if (count($prizes)>1)
+    {
+      $first_prize = $prizes[0];
+      $second_prize = $prizes[1];
+      if ($first_prize->designer_id == $second_prize->designer_id)
+      {
+        return true;
+      }
+    }
+    return false;
+  }
   
   public function getContestTypeImg()
   {
