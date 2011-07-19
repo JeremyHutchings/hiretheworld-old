@@ -586,11 +586,12 @@ class Notification extends BaseModel
     if (is_object($user)) $notifications = $user->notifications;
     else
     {
+      $name = '_htw_user_'.$user;
       $ci = &get_instance();
-      $ci->load->model('htw_user','htw_user');
-      $ci->htw_user->clear();
-      $ci->htw_user->read($user);
-      $notifications = $ci->htw_user->notifications;;
+      $ci->load->model('htw_user',$name);
+      $ci->$name->clear();
+      $ci->$name->read($user);
+      $notifications = $ci->$name->notifications;;
     }
 
     $notifications = explode('|', $notifications);
@@ -705,7 +706,11 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
       case '33':  // Invitation Accepted
-        return site_url('freelance/applications/view/'.$this->source_id);
+        $name = '_candidate_'.$this->source_id;
+        $ci = &get_instance();
+        $ci->load->model('candidate',$name,true);
+        $ci->$name->read( $this->source_id );
+        return site_url('freelance/applications/view/'.$ci->$name->job_id.'/'.$ci->$name->provider_id.'/');
       break;
       case '13':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);
@@ -993,7 +998,7 @@ class Notification extends BaseModel
 
   function rejectApplication($candidate, $author)
   {
-    $data['user'] = $candidate;
+    $data['user'] = $candidate->provider();
     $data['candidate'] = $candidate;
     $data['job'] = $candidate->job();
     $data['source_id'] = $candidate->id;
@@ -1064,7 +1069,7 @@ class Notification extends BaseModel
     $data['user'] = $candidate->job()->owner();
     $data['job'] = $candidate->job();
     $data['sender'] = $author;
-    $data['source_id'] = $candidate->id;
+    $data['source_id'] = $candidate->job()->id;
     $data['body'] = $author->displayName().' has rejected your job offer for '.$candidate->job()->title;
     $data['subject'] = 'Offer for "'.$candidate->job()->title.'" was Rejected';
     $this->event('41', 'freelance', $data);

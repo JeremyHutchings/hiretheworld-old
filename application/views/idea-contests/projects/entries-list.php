@@ -170,7 +170,7 @@
 					</div>
 							<li class="entry-num"> <span> # <?= $entry->number ?> </span></li>
 							<li class="entry-date"> <span> Submitted <?= date('M d, Y H:i a', strtotime($entry->date)) ?> by: </span></li>
-							<li class="entry-user"> <a href="<?= HTW.'profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile"><?= $entryObject->designer()->_html->user_name ?> </a> </li>
+							<li class="entry-user"> <a href="<?= HTW.'freelancer-profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile"><?= $entryObject->designer()->_html->user_name ?> </a> </li>
 							<? if ($entryObject->designer()->address()->country()->_html->name != ''): ?>
 							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->_html->name ?>"> <img src="<?= site_url('application/images/flags/'.$entryObject->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->_html->flag() ?>" /></li>
 							<? endif ?>

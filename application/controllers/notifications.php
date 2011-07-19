@@ -138,7 +138,7 @@ class Notifications extends CI_Controller {
       $this->htw_user->notifications = '';
 			
 			//keep in mind for now we only have one newsletter
-			if( in_array ( '55' , $this->input->post('notifications') ) )
+			if( $this->input->post('notifications') and in_array ( '55' , $this->input->post('notifications') ) )
       {
         if ( !$this->auth_user->prefers('55') ) 
         {

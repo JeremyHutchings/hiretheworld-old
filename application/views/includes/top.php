@@ -104,9 +104,7 @@
           <a class="aTop" href="<?= HTW.'designtourney/projects/mine/' ?>">My Contests</a>
           <ul>
             <li><a href="<?= HTW.'designtourney/projects/mine/' ?>">My Contests</a></li>
-          <? if( $this->auth_user->isClient() ): ?>
             <li><a href="<?= HTW.'designtourney/projects/new/' ?>">Start a Contest</a></li>
-          <? endif ?>
           </ul>
         </li>
       <? // User not logged in ?>

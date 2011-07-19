@@ -170,7 +170,7 @@ class Applications extends CI_Controller {
         $this->candidate->populate( $this->input );
         $this->candidate->provider_id = $this->auth_user->id;
         $this->candidate->apply();
-        $this->candidate->read($this->candidate->provider_id,$this->candidate->job_id);
+        $this->candidate->read($this->candidate->provider_id,$this->candidate->job_id,false);
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification','notification',true);
         if ($invited)
@@ -530,7 +530,7 @@ class Applications extends CI_Controller {
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      $this->candidate->read($provider_id, $job_id);
+      $this->candidate->read($provider_id, $job_id,false);
       $this->candidate->reject();
       $this->load->model('notification','notification',true);
       $this->notification->rejectApplication($this->candidate, $this->auth_user);
