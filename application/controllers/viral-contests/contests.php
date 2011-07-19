@@ -1,29 +1,29 @@
 <?
-
-class Contests extends CI_Controller {
-
+class Contests extends CI_Controller
+{
 	function __construct()
 	{
 		parent::__construct();	
     $this->config->setSite('viral_contests');
     $this->load->model('vt_contest','contest',true);
     $this->load->model('vt_prize','prize',true);
-		$this->load->helper('form');
+		$this->load->helper(array('form', 'date'));
 	}
 	
-	function index($user=NULL)
-	{
-	}
+	function index($user=null)
+  {
+    // wut?
+  }
 
   function newContest()
   {
-    if( $this->auth_user->loggedIn())
+    if ( $this->auth_user->loggedIn() )
     {
       $data['view'] = 'contests/new';
       $data['assets'] = get_assets('contests/new');
       $data['page_title'] = 'Start a New Contest';
       $data['page_description'] = '';
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -31,22 +31,32 @@ class Contests extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   function create($type)
   {
-    if( $this->auth_user->loggedIn())
+    if ( $this->auth_user->loggedIn() )
     {
+      $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
+      $data['assets'] = get_assets('contests/create');
       if ( $type == 'video')
       {
         $data['page_title'] = 'Start a New Video Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_video';
+        if ( $this->auth_user->hasVT($data['type']) )
+        {
+          $this->contest->load($this->auth_user->getVT($data['type']));
+        }
       }
       elseif ( $type == 'viral' )
       {
         $data['page_title'] = 'Start a New Viral Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_viral';
+        if ( $this->auth_user->hasVT($data['type']) )
+        {
+          $this->contest->load($this->auth_user->getVT($data['type']));
+        }
       }
       else
       {
@@ -54,9 +64,6 @@ class Contests extends CI_Controller {
         redirect('viral-contests/contests/new');
       }
       $data['contestObj'] = $this->contest;
-      $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
-      $data['is_viral'] = ( $type == 'viral' );
-      $data['assets'] = get_assets('contests/create');
       $this->load->view('includes/main', $data);
     }
     else
@@ -68,8 +75,6 @@ class Contests extends CI_Controller {
   
   function preview()
   {
-    $ci = &get_instance();
-    $ci->load->helper('date');
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '10240';
     $config['encrypt_name'] = true;
@@ -575,4 +580,3 @@ class Contests extends CI_Controller {
 		}
 	}
 }
-?>

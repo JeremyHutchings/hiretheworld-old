@@ -5,7 +5,7 @@
 </div>
 <div id="content" class="container prepend-top">
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
-  <?= form_open('viral-contests/contests/preview', array('enctype'=>'multipart/form-data', 'id'=>'vt'), array('contest_type'=>$type, 'video_length'=>30)); ?>
+  <?= form_open(HTW.'viral-contests/contests/preview', array('enctype'=>'multipart/form-data', 'id'=>'vt'), array('contest_type'=>$type, 'next'=>'', 'video_length'=>isset($contestObj->video_length) ? $contestObj->video_length : 30)); ?>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
       <a href="#" class="action large confirm last">Continue to next step</a>
@@ -172,7 +172,7 @@
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
         <div class="contest-type span-3">
-          <?= $type; ?> Contest
+          Viral Contest
         </div>
         <div class="section-title">
           Company Information
