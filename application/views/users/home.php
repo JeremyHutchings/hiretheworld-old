@@ -130,7 +130,7 @@
       <div class="portalBlock span-15" id="wgtNotifications">
         <div class="portalHeader span-15">
           <h3>
-            New Notifications
+            Latest Notifications
           </h3>
         </div>
         <div class="portalContent span-15">
