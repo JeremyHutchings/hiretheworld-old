@@ -5,7 +5,7 @@
 </div>
 <div id="content" class="container prepend-top">
   <? if ( isset($contestObj->id) ): ?>
-    <div class="resume-notice prepend-top span-24 append-bottom">
+    <div class="resume-notice span-24 append-bottom">
       <p class="prepend-half">Resume editing of contest info</p>
     </div>
   <? endif ?>
@@ -286,8 +286,17 @@
                 <p>
                   Have control in the way your viral video contest works! In addition to the virality ranking system, give bonus points to reward specific geographic views.
                 </p>
-                <span class="span-2">Views in</span>
-                <div class="span-4 last">asdf</div>
+                <div class="prepend-half span-6 append-1 last append-bottom">
+                  <div>
+                    <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
+                    <?= form_dropdown('country[]', $countries, null, 'class="span-4 last"'); ?>
+                  </div>
+                  <div class="prepend-2">
+                    <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2')); ?>
+                    <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
+                  </div>
+                </div>
+                <a href="#" class="viral_prize_adder prepend-half">(+) Add a Bonus Points Rule</a>
               </div>
             </div>
           </div>

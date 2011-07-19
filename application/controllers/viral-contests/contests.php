@@ -7,6 +7,7 @@ class Contests extends CI_Controller
     $this->config->setSite('viral_contests');
     $this->load->model('vt_contest','contest',true);
     $this->load->model('vt_prize','prize',true);
+    $this->load->model('country','country',true);
 		$this->load->helper(array('form', 'date'));
 	}
 	
@@ -64,7 +65,7 @@ class Contests extends CI_Controller
         redirect('viral-contests/contests/new');
       }
       $data['contestObj'] = $this->contest;
-      //$data['prizeObj'] = $this->prize;
+      $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
       $this->load->view('includes/main', $data);
     }
     else
@@ -92,7 +93,7 @@ class Contests extends CI_Controller
     $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
     $this->contest->savePrizes( $this->input->post('early_prize'), vt_contest::$_PRIZE_TYPES['early'], $this->input->post('early_prize_date') );
     $this->contest->savePrizes( $this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);
-    $this->contest->savePrizes( $this->input->post('sharing_prize'), vt_contest::$_PRIZE_TYPES['sharing']);exit;
+    $this->contest->savePrizes( $this->input->post('sharing_prize'), vt_contest::$_PRIZE_TYPES['sharing']);
     $this->contest->saveCriterias( $this->input->post('criteria') );exit;
     $file_formats = explode(',',$this->input->post('file_formats'));
     $this->contest->saveFileFormats( $file_formats );
