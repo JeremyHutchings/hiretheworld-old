@@ -136,6 +136,11 @@ label[for="early_prize_date"]
   width: 858px;
   float: left;
 }
+#content .viral-prizes-option
+{
+  width: 578px;
+  float: left;
+}
 #content .fit
 {
   min-height: 230px;
@@ -170,10 +175,6 @@ label[for="early_prize_date"]
 .prizes > div
 {
   vertical-align: middle;
-}
-.more_awards
-{
-  line-height: 50px;
 }
 .chars_left, .input_description
 {

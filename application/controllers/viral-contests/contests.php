@@ -90,12 +90,13 @@ class Contests extends CI_Controller
       date('Y-m-d', strtotime($this->input->post('start_date').'+'.$days.'days'));
     $this->contest->save();
     $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
+    $this->contest->savePrizes( $this->input->post('early_prize'), vt_contest::$_PRIZE_TYPES['early'], $this->input->post('early_prize_date') );
+    $this->contest->savePrizes( $this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);exit;
     $this->contest->saveCriterias( $this->input->post('criteria') );exit;
     $file_formats = explode(',',$this->input->post('file_formats'));
     $this->contest->saveFileFormats( $file_formats );
     $this->contest->saveTones( $this->input->post('tone_and_manner') );
     $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
-    $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
     
     if( !empty($_FILES['logo']) )
     {

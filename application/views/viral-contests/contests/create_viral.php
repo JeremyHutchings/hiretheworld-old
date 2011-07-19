@@ -125,7 +125,7 @@
                 Choose your favorite video to reward
               </p>
               <? $pnum = $contestObj->getPrizes('choice', 'num_rows') ?>
-              <? if ($pnum == 1) $pnum = 2 ?>
+              <? if ($pnum < 2) $pnum = 2 ?>
               <div class="choice_prizes span-7 append-bottom" name="<?= $pnum ?>">
                 <? if ($contestObj->getPrizes('choice', 'num_rows')): ?>
                   <? if ($contestObj->getPrizes('choice', 'num_rows') == 1): ?>
@@ -234,13 +234,67 @@
             </div>
           </div>
           <div class="span-15 prepend-top">
-            <div class="option fit">
-              <?= form_label('Viral Ranking', 'viral_ranking', array('class'=>'medium span-15')); ?>
+            <div class="option fit viral-prizes-option">
+              <div class="prepend-top prepend-quarter append-bottom">
+                <?= form_label('Viral Ranking', 'viral_ranking', array('class'=>'medium span-15')); ?>
+              </div>
+              <div class="span-7 prepend-quarter">
+                <p>
+                  Our system give you detailed statistics of how your campaign and the videos are going. Based of a thorough ranking calculation, you can see which videos are the most viral.
+                </p>
+                <? $pnum = $contestObj->getPrizes('viral', 'num_rows') ?>
+                <? if ($pnum < 2) $pnum = 2 ?>
+                  <div class="viral_prizes span-7 append-bottom" name="<?= $pnum ?>">
+                    <? if ($contestObj->getPrizes('viral', 'num_rows')): ?>
+                      <? if ($contestObj->getPrizes('viral', 'num_rows') == 1): ?>
+                        <? $p = $contestObj->getPrizes('viral') ?>
+                        <?= form_label('1st Prize', 'viral_prize', array('class'=>'span-4')); ?>
+                        <div class="span-3 last">
+                          <?= form_input(array('name'=>'viral_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                        </div>
+                        <?= form_label('2nd Prize (optional)', 'viral_prize', array('class'=>'span-4 prepend-top')); ?>
+                        <div class="span-3 prepend-top last">
+                          <?= form_input(array('name'=>'viral_prize[]', 'class'=>'span-3')); ?>
+                        </div>
+                      <? else: ?>
+                        <? $c=1; $op=''; ?>
+                        <? foreach ($contestObj->getPrizes('viral') as $p): ?>
+                          <?= form_label(ordinal($c).' Prize'.$op, 'viral_prize', array('class'=>'span-4')); ?>
+                          <div class="span-3 last">
+                            <?= form_input(array('name'=>'viral_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                          </div>
+                          <? $c++; $op=' (optional)'; ?>
+                        <? endforeach ?>
+                      <? endif ?>
+                    <? else: ?>
+                      <?= form_label('1st Prize', 'viral_prize', array('class'=>'span-4')); ?>
+                      <div class="span-3 last">
+                        <?= form_input(array('name'=>'viral_prize[]', 'class'=>'span-3')); ?>
+                      </div>
+                      <?= form_label('2nd Prize (optional)', 'viral_prize', array('class'=>'span-4 prepend-top')); ?>
+                      <div class="span-3 prepend-top last">
+                        <?= form_input(array('name'=>'viral_prize[]', 'class'=>'span-3')); ?>
+                      </div>
+                    <? endif ?>
+                  </div>
+                <a href="#" class="viral_prize_adder">(+) Add a Viral Ranking Prize</a>
+              </div>
+              <div class="span-7 last">
+                <strong>
+                  Geographic Bonus Points
+                </strong>
+                <p>
+                  Have control in the way your viral video contest works! In addition to the virality ranking system, give bonus points to reward specific geographic views.
+                </p>
+              </div>
             </div>
+            
           </div>
           <div class="span-7 prepend-top last">
             <div class="option fit">
-              <?= form_label('Sharing Prizes', 'sharing_prizes', array('class'=>'medium span-7')); ?>
+              <div class="prepend-top prepend-quarter">
+                <?= form_label('Sharing Prizes', 'sharing_prizes', array('class'=>'medium span-7')); ?>
+              </div>
             </div>
           </div>
         </div>

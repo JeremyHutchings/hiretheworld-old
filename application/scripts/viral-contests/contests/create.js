@@ -64,7 +64,7 @@ function addit_prize(count) {
 $(function() {
   var file_count = 2,
       choice_prize_count = $('.choice_prizes').attr('name') ? parseInt($('.choice_prizes').attr('name'))+1 : 3,
-      early_prize_count = $('.early_prizes').attr('name') ? parseInt($('.early_prizes').attr('name'))+1 : 2;
+      viral_prize_count = $('.viral_prizes').attr('name') ? parseInt($('.choice_prizes').attr('name'))+1 : 3;
   $(".save").click(function(ev) {
     ev.preventDefault();
     $('input[name="next"]').val(0);
@@ -74,10 +74,6 @@ $(function() {
     ev.preventDefault();
     $('input[name="next"]').val(1);
     $("#vt").submit();
-  });
-  $(".more_awards").live("click", function(ev) {
-    ev.preventDefault();
-    $(".prizes").append(addit_prize(award_count));
   });
   $(".more_awards").click();
   $(".format_adder").live("click", function(ev) {
@@ -109,6 +105,16 @@ $(function() {
   });
   $(".early_prize_adder").live("click", function(ev) {
     ev.preventDefault();
+    $('.early_prizes').append('<div class="early-prize-group"><div class="span-3 append-1"><label for="early_prize" class="right">Early Entry Prize</label></div><div class="span-3 right last"><input type="text" name="early_prize[]" class="span-3"></div><div class="span-3 append-1"><label for="early_prize_date" class="tiny right">by this date</label></div><div class="span-3 right last"><input type="text" name="early_prize_date[]" class="span-2 tiny right last"></div></div>');
+    $('input[name^="early_prize_date"]').datepicker({
+      minDate: new Date(),
+      dateFormat: "yy-mm-dd"
+    });
+  });
+  $(".viral_prize_adder").live("click", function(ev) {
+    ev.preventDefault();
+    $('.viral_prizes').append('<label for="viral_prize" class="span-4 prepend-top">'+ordinal(viral_prize_count)+' Prize (optional)</label><div class="span-3 prepend-top last"><input type="text" name="viral_prize[]" value="" class="span-3"></div>');
+    viral_prize_count++;
   });
   $(".file_remover").live("click", function(ev) {
     ev.preventDefault();
@@ -120,9 +126,10 @@ $(function() {
       updateTimeline(dateText);
     },
     minDate: new Date(),
-    showOtherMonths: true,
-    changeMonth: true,
-    changeYear: true,
+    dateFormat: "yy-mm-dd"
+  });
+  $('input[name^="early_prize_date"]').datepicker({
+    minDate: new Date(),
     dateFormat: "yy-mm-dd"
   });
   $("#video-length-slider").slider({

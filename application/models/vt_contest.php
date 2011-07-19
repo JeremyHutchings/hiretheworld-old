@@ -584,14 +584,19 @@ class VT_Contest extends BaseModel
     }
   }
 
-  public function savePrizes( $prizes, $type )
+  public function savePrizes( $prizes, $type, $dates=array() )
   {
     foreach( $prizes as $id=>$prize_amount )
     {
-      if ($this->db->get_where('vt_prizes', array('id'=>$id))->num_rows)
-        $this->db->update('vt_prizes', array('amount'=>$prize_amount), array('id'=>$id));
-      else
-        $this->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type));
+      if ($prize_amount)
+      {
+        if ( !isset($dates[$id]) )
+          $dates[$id]=null;
+        if ($this->db->get_where('vt_prizes', array('id'=>$id, 'contest_id'=>$this->id, 'type'=>$type))->num_rows)
+          $this->db->update('vt_prizes', array('amount'=>$prize_amount, 'date'=>$dates[$id]), array('id'=>$id));
+        else
+          $this->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type, 'date'=>$dates[$id]));
+      }
     }
   }
 
