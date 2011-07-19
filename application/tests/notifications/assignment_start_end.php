@@ -91,7 +91,7 @@ class AssignmentStartEndTest extends UnitTestCase
     $job->_html = new Readonly_htmlentities($job, null, true, ENT_QUOTES, 'UTF-8');
     $job->id = 123;
     $job->title = 'Bland Job Title';
-    $job->returnsByReference('owner',$provider);
+    $job->returnsByReference('owner',$client);
 
     // set up mock assignment object
     $assignment->_html = new Readonly_htmlentities($assignment, null, true, ENT_QUOTES, 'UTF-8');
