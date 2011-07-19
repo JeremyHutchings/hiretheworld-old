@@ -75,3 +75,4 @@ RewriteRule ^(.*)$ ./index.php/$1/ [L,QSA]
 
 # 404 on all hidden files (not just svn and git anymore)
 RedirectMatch 404 /\\.[^/]+?(/|$)
+RedirectMatch 404 \.sh$
