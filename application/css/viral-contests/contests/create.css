@@ -141,6 +141,11 @@ label[for="early_prize_date"]
   width: 578px;
   float: left;
 }
+#content .sharing-options
+{
+  width: 258px;
+  float: left;
+}
 #content .fit
 {
   min-height: 230px;

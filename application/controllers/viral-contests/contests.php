@@ -91,7 +91,8 @@ class Contests extends CI_Controller
     $this->contest->save();
     $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
     $this->contest->savePrizes( $this->input->post('early_prize'), vt_contest::$_PRIZE_TYPES['early'], $this->input->post('early_prize_date') );
-    $this->contest->savePrizes( $this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);exit;
+    $this->contest->savePrizes( $this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);
+    $this->contest->savePrizes( $this->input->post('sharing_prize'), vt_contest::$_PRIZE_TYPES['sharing']);exit;
     $this->contest->saveCriterias( $this->input->post('criteria') );exit;
     $file_formats = explode(',',$this->input->post('file_formats'));
     $this->contest->saveFileFormats( $file_formats );

@@ -286,14 +286,56 @@
                 <p>
                   Have control in the way your viral video contest works! In addition to the virality ranking system, give bonus points to reward specific geographic views.
                 </p>
+                <span class="span-2">Views in</span>
+                <div class="span-4 last">asdf</div>
               </div>
             </div>
-            
           </div>
           <div class="span-7 prepend-top last">
-            <div class="option fit">
-              <div class="prepend-top prepend-quarter">
+            <div class="option fit sharing-options">
+              <div class="prepend-top prepend-quarter append-bottom">
                 <?= form_label('Sharing Prizes', 'sharing_prizes', array('class'=>'medium span-7')); ?>
+              </div>
+              <div class="span-6 prepend-quarter">
+                <p>
+                  Encourage people to share your contest and videos by rewarding the person who shares and receives the most click-throughs to your contest.
+                </p>
+                <? $pnum = $contestObj->getPrizes('sharing', 'num_rows') ?>
+                <? if ($pnum < 2) $pnum = 2 ?>
+                  <div class="sharing_prizes span-6 append-bottom" name="<?= $pnum ?>">
+                    <? if ($contestObj->getPrizes('sharing', 'num_rows')): ?>
+                      <? if ($contestObj->getPrizes('sharing', 'num_rows') == 1): ?>
+                        <? $p = $contestObj->getPrizes('sharing') ?>
+                        <?= form_label('1st Prize', 'sharing_prize', array('class'=>'span-3')); ?>
+                        <div class="span-3 last">
+                          <?= form_input(array('name'=>'sharing_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                        </div>
+                        <?= form_label('2nd Prize (optional)', 'sharing_prize', array('class'=>'span-3 prepend-top')); ?>
+                        <div class="span-3 prepend-top last">
+                          <?= form_input(array('name'=>'sharing_prize[]', 'class'=>'span-3')); ?>
+                        </div>
+                      <? else: ?>
+                        <? $c=1; $op=''; ?>
+                        <? foreach ($contestObj->getPrizes('sharing') as $p): ?>
+                          <?= form_label(ordinal($c).' Prize'.$op, 'sharing_prize', array('class'=>'span-3')); ?>
+                          <div class="span-3 last">
+                            <?= form_input(array('name'=>'sharing_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                          </div>
+                          <? $c++; $op=' (optional)'; ?>
+                        <? endforeach ?>
+                      <? endif ?>
+                    <? else: ?>
+                      <?= form_label('1st Prize', 'sharing_prize', array('class'=>'span-3')); ?>
+                      <div class="span-3 last">
+                        <?= form_input(array('name'=>'sharing_prize[]', 'class'=>'span-3')); ?>
+                      </div>
+                      <?= form_label('2nd Prize (optional)', 'sharing_prize', array('class'=>'span-3 prepend-top')); ?>
+                      <div class="span-3 prepend-top last">
+                        <?= form_input(array('name'=>'sharing_prize[]', 'class'=>'span-3')); ?>
+                      </div>
+                    <? endif ?>
+                  </div>
+                <a href="#" class="sharing_prize_adder">(+) Add a Sharing Prize</a>
               </div>
             </div>
           </div>
