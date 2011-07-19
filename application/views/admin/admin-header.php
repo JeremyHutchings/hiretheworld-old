@@ -8,5 +8,6 @@
     <li <?= ($page == 'financial_summary')? 'class="current"' : '' ?>><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
     <li <?= ($page == 'leaderboard')? 'class="current"' : '' ?>><a href="<?= site_url('admin/leaderboard') ?>" >Leaderboard</a></li>
     <li <?= ($page == 'jobs')? 'class="current"' : '' ?>><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
+    <li <?= ($page == 'promoCodes')? 'class="current"' : '' ?>><a href="<?=site_url('admin/promoCodes') ?>">Promo Codes</a></li>
   </ul>
 </div>
