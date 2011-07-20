@@ -138,9 +138,11 @@
 			<div class="span-5 last left font-dark">
 					Order By <?= form_dropdown('entry_sorter',array("hr" =>"Highest Rated", "lr" =>"Lowest Rated", "desc"=>"Newest First","asc"=>"Oldest First")) ?>
 			</div>
-			<a href="#" class="action large" id="exp">Expand All<img src="/application/images/icon-expand-white.png" class="expand-icon"/></a>
+      <? /*
+			<a href="#" class="action hidden large" id="exp">Expand All<img src="/application/images/icon-expand-white.png" class="expand-icon"/></a>
 			<a href="#" class="action large" id="col">Collapse All<img src="/application/images/icon-collapse-white.png" class="collapse-icon"/></a>
-		</div>
+      */ ?>
+    </div>
 	</div>
 	<? endif ?>
 	<? endif ?>
@@ -229,19 +231,20 @@
 						<div class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests'))? '"portalContent winner-body"': '"portalContent"' ?>>
 								<div class= <?= ($entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"description-body winner"':'"description-body add-bottom"' ?>>
 									<div class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"excerpt hidden"' : '"excerpt"' ?>"">
-										<? if (strlen(_htmltransform($entry->description)) > 120): ?>
+										<? /* if (strlen(_htmltransform($entry->description)) > 120): ?>
 										<?= excerpt(_htmltransform($entry->description),120); ?> ...
 										<a href="#" class="show-more">( read more )</a>
-										<? else: ?>
+										<? else: */ ?>
 										<?= _htmltransform($entry->description) ?>
-										<? endif ?>
+										<? // endif ?>
 									</div>
 									<span class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"full-body"' : '"full-body hidden"' ?>>
 										<?= _htmltransform($entry->description) ?>
 									</span>
 									</div>
 							</div>
-						<a href="#" class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests') or (strlen(_htmltransform($entry->description)) < 120))? '"expand-link hidden"' : '"expand-link"'?>>expand </a>
+            <? /*
+						<a href="#" class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests') or (strlen(_htmltransform($entry->description)) < 120))? '"expand-link hidden"' : '"expand-link"'?>>expand </a> */ ?>
 						<? else: ?>
 							<div class="portalContent" >
 								<div class="description-body add-bottom">

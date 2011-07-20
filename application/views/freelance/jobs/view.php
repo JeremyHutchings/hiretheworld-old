@@ -25,7 +25,7 @@
       <div id="note" class="span-6 last note">
         <div class="span-6 last header-lg">
           <? if ($this->auth_user->owns($job)): ?>
-            <strong><a href="#applicants" class="action">View Applicants ( <?= $job->numberOfCandidates() ?> )</a></strong>
+            <strong><a href="<?= site_url('freelance/jobs/view/'.$job->id.'/applied/#applicants') ?>" class="action">View Applicants ( <?= $job->numberOfCandidates('applied') ?> )</a></strong>
           <? else: ?>
             <strong> Applicants: <?= $job->numberOfCandidates() ?></strong>
           <? endif ?>
