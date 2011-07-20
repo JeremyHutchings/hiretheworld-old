@@ -145,6 +145,54 @@ class Admin extends CI_Controller {
     }
   }
 
+  /**
+   * usersList
+   *
+   * generates a list of registered users filtered by specific criteria
+   *
+   * @param {string} $filterType
+   * @param {integer} $filterValue
+   * @param {date} $start_date
+   * @param {date} $end_date
+   */
+  function listUsers($filterType = 'category', $filterValue = null, $start_date = null, $end_date = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->library('reports');
+      $this->load->model('htw_user','user',true);
+
+      $data['assets'] = get_assets('admin/users');
+      $data['view'] = 'admin/users-list';
+      $data['page_description'] = '';
+      $data['userObject'] = $this->user;
+      
+      if ( $filterType == 'category' )
+      {
+        $data['users'] = $this->reports->listUsersCategories($filterValue, $start_date, $end_date);
+        $this->load->model('category', 'category', true);
+        $this->category->read($filterValue);
+        $filterText = 'category - '.$this->category->name;
+      }
+      elseif ( $filterType == 'campaign' )
+      {
+        $data['users'] = $this->reports->listUsersCampaigns($filterValue, $start_date, $end_date);
+        $this->load->model('campaign', 'campaign', true);
+        $this->campaign->read($filterValue);
+        $filterText = 'campaign - '.$this->campaign->name;
+      }
+
+      $data['page_title'] = 'Users: '.$filterText;
+      
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login'); 
+    }
+  }
+
   function loginAs($id)
   {
     if( $this->auth_user->isAdministrator() )

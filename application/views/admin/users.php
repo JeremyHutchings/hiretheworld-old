@@ -96,8 +96,16 @@
               <td><strong><?= $category->new_users ?></strong></td>
               <? else: ?>
               <td class="first"><strong><?= $category->category ?></strong></td>
-              <td><?= $category->total_users ?></td>
-              <td><?= $category->new_users ?></td>
+              <td>
+                <a href="<?= site_url('admin/listUsers/category/'.$category->category_id) ?>">
+                  <?= $category->total_users ?>
+                </a>
+              </td>
+              <td>
+                <a href="<?= site_url('admin/listUsers/category/'.$category->category_id.'/'.$start_date.'/'.$end_date) ?>">
+                  <?= $category->new_users ?>
+                </a>
+              </td>
               <? endif ?>
             </tr>
             <? endforeach ?>
@@ -119,8 +127,16 @@
               <td><strong><?= $campaign->new_users ?></strong></td>
               <? else: ?>
               <td class="first"><strong><?= $campaign->campaign ?></strong></td>
-              <td><?= $campaign->total_users ?></td>
-              <td><?= $campaign->new_users ?></td>
+              <td>
+                <a href="<?= site_url('admin/listUsers/campaign/'.$campaign->campaign_id) ?>">
+                  <?= $campaign->total_users ?>
+                </a>
+              </td>
+              <td>
+                <a href="<?= site_url('admin/listUsers/campaign/'.$campaign->campaign_id.'/'.$start_date.'/'.$end_date) ?>">
+                  <?= $campaign->new_users ?>
+                </a>
+              </td>
               <? endif ?>
             </tr>
             <? endforeach ?>

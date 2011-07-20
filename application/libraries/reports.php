@@ -160,16 +160,17 @@ class Reports {
     $this->prepareDates($start_date, $end_date);
     
     $query = "
-      select z.name category, count(u.id) total_users,
+      select c.name category, c.id category_id, count(u.id) total_users,
               sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
          from users u
-        inner join 
-         (select us.user_id, c.name
-            from users_subcategories us, categories c, subcategories s
-           where s.id = us.subcategory_id and s.category_id=c.id
-           group by us.user_id, c.name) z on u.id=z.user_id
+         join 
+         (select us.user_id, s.category_id
+            from users_subcategories us, subcategories s
+           where s.id = us.subcategory_id 
+           group by us.user_id, s.category_id) z on u.id=z.user_id
+         join categories c on z.category_id=c.id
        where date(u.registration_date) <= '$end_date'
-       group by z.name asc with rollup";
+       group by c.name asc with rollup";
      
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();
@@ -193,7 +194,7 @@ class Reports {
     $this->prepareDates($start_date, $end_date);
    
     $query = "
-       select c.name campaign, count(u.id) total_users,
+       select c.name campaign, c.id campaign_id, count(u.id) total_users,
               sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
         from users u, users_campaigns uc, campaigns c
         where uc.campaign_id=c.id and u.id=uc.user_id
@@ -204,5 +205,66 @@ class Reports {
     $res = $ci->db->query($query)->result();
     return $res;
   } // countUsersCampaigns
-
+  
+  /**
+   * listUsersCategories
+   *
+   * Generates a list of experts in the given category ID.
+   * If dates are specified, counts only those registered within a given period
+   *
+   * @param {numbrr} $filterValue: a category ID 
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   *
+   * @return {array:object} : ->category, ->total_users, ->new_users
+   */
+  function listUsersCategories($filterValue, $start_date = null, $end_date = null)
+  {
+    $dateFilter = '';
+    if ( $start_date ) $dateFilter .= " and date(u.registration_date) >= '".date('Y-m-d', strtotime($start_date))."'";
+    if ( $end_date ) $dateFilter .= " and date(u.registration_date) <= '".date('Y-m-d', strtotime($end_date))."'";
+    
+    $query = "
+      select u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
+         from users u, users_subcategories us, subcategories s
+        where s.id = us.subcategory_id and u.id=us.user_id
+          and s.category_id = $filterValue $dateFilter
+        group by u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
+        order by u.last_active";
+     
+    $ci = &get_instance();    
+    $res = $ci->db->query($query)->result();
+    return $res;
+  } // listUsersCategories
+  
+  /**
+   * listUsersCampaigns
+   *
+   * Generates a list of users registered through the given campaign ID.
+   * If dates are specified, counts only those registered within a given period
+   *
+   * @param {numbrr} $filterValue: a campaign ID 
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   *
+   * @return {array:object} : ->category, ->total_users, ->new_users
+   */
+  function listUsersCampaigns($filterValue, $start_date = null, $end_date = null)
+  {
+    $dateFilter = '';
+    if ( $start_date ) $dateFilter .= " and date(u.registration_date) >= '".date('Y-m-d', strtotime($start_date))."'";
+    if ( $end_date ) $dateFilter .= " and date(u.registration_date) <= '".date('Y-m-d', strtotime($end_date))."'";
+    
+    $query = "
+      select u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
+         from users u, users_campaigns uc
+        where u.id=uc.user_id
+          and uc.campaign_id = $filterValue $dateFilter
+        group by u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
+        order by u.last_active";
+     
+    $ci = &get_instance();    
+    $res = $ci->db->query($query)->result();
+    return $res;
+  } // listUsersCampaigns
 }
