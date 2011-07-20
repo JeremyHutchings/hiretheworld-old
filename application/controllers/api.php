@@ -42,28 +42,4 @@ class Api extends CI_Controller
     echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
   }
 
-  public function generateTestTicket($testId)
-  {
-    $this->load->helper('expert_rating');
-
-    $returnURL = site_url('api/response');
-
-    // partner id isn't needed here anymore (except for debug view)
-    $data = $this->config->item('expert_rating');
-    $partner_id = $data['partner_id'];
-
-    $data = array(
-      'partnerId' => $partner_id,
-      'ticket' => expert_rating_encode($this->auth_user->id, $testId, $returnURL)
-    );
-
-    $this->load->view('expert/test-list',$data);
-  }
-
-  function response()
-  {
-    header ("Content-Type:text/xml");
-    echo '<response><info success="1" transcript_id="34234223" /></response>';
-    exit;
-  }
 }
