@@ -44,7 +44,8 @@
           <div class="portalContent">
             <div class="span-7 pitch_left">
               <strong>Posted by: </strong>
-              <a href="https://www.hiretheworld.com/profile/<?= $pitch->user()->_html->user_name ?>/">
+              <? $profile = ($pitch->user()->owns($contest)) ? 'employer-profile' : 'freelancer-profile' ?>
+              <a href= <?= site_url($profile.'/'.$pitch->user()->_html->user_name ?>/">
                 <?= $pitch->user()->_html->user_name; ?></a><!-- Don't put the ending a tag on newline else username link has an extra space-->
               <br/>
               <strong>Submitted on:&nbsp;</strong>

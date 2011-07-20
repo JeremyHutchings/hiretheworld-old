@@ -106,7 +106,7 @@ class Category extends BaseModel
 	{
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->count( null, job::$_STATUS['open'], $this->id );
+    return $CI->job->count( null,'applicable', $this->id );
 	}
 
 	/**
