@@ -171,9 +171,11 @@ class Entry extends BaseModel
 
 	/**
 	 * Returns the prize rank of this entry, given that this entry has won.
-	 * Gives an error if this entry is not found in dt_projects_winners.
-	 *
+   * Gives an error if this entry is not found in dt_projects_winners.
+   *
 	 * @return integer
+	 *
+   * @deprecated use rank() instead
 	 */
 	public function prizeRank()
 	{
