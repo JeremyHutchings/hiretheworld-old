@@ -1,4 +1,4 @@
-<?
+<?php
 class VT_Contest extends BaseModel
 {
   var $id;
@@ -32,6 +32,7 @@ class VT_Contest extends BaseModel
   var $_table;
   static $_LOGOS_BUCKET = 'vt-contests-logos';
   static $_FILES_BUCKET = 'vt-contests-files';
+
   static $_PERIODS =
     array(
       array(
@@ -205,27 +206,85 @@ class VT_Contest extends BaseModel
     parent::__construct();
     $this->_table = 'vt_contests';
   }
-  
+
+  public function owner()
+  {
+    $index = '_owner_'.$this->user_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('vt_user', $name, true);
+      $ci->$name->read($this->user_id);
+      $this->$index = $ci->$name;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function member($member, $cast_as_object = true)
+  {
+    if ($cast_as_object)
+      return (object)self::$$member;
+    else
+      return self::$$member;
+  }
+
   public function logo()
   {
     $ci = &get_instance();
     $ci->load->helper('s3_auth');
     return get_link($this->config->item('container_bucket'), self::$_LOGOS_BUCKET.'/'.$this->logo);
   }
-  
-  public function member($member, $return_as_obj = true)
+
+	public function saveLogo( $file )
+	{
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+    $contents = file_get_contents($file['full_path']);
+    $ext = get_mime_by_extension($file['full_path']);
+    if ($ci->s3->putObject($file['file_name'], $contents, self::$_LOGOS_BUCKET, 'public-read', $ext, null, true))
+      unlink($file['full_path']);
+    $this->logo = strtolower($file['file_name']);
+    $this->save();
+  }
+
+  public function count($of = 'entries')
   {
-    if ($return_as_obj)
-      return (object)self::$$member;
-    else
-      return self::$$member;
+    if ( $of == 'entries' )
+      return $this->db->select('COUNT(`id`) as count')->get_where('vt_entries', array('contest_id'=>$this->id))->row()->count;
+  }
+
+  public function timeLeft()
+  {
+    return diff($this->end_date, $this->start_date);
   }
 
   public function mustHaves()
   {
     return $this->db->where('default', 1)->get('vt_must_haves')->result(); 
   }
-  
+
+  public function saveMustHaves($must_haves, $other_must_have = false)
+  {
+    foreach( $must_haves as $must_have )
+      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
+    if( $other_must_have )
+    {
+      $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
+      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$this->db->insert_id()));
+    }
+  }
+
+  public function getMustHaves()
+  {
+    $mhs = array();
+    foreach ( $this->db->get_where('vt_contests_must_haves', array('contest_id'=>$this->id))->result() as $mh)
+      $mhs[] = $mh->must_have_id;
+    return $mhs;
+  }
+
   public function fileFormats($contest_type, $format = true)
   {
     $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result(); 
@@ -238,7 +297,24 @@ class VT_Contest extends BaseModel
     else
       return $file_formats;
   }
-  
+
+  public function saveFileFormats($file_formats)
+  {
+    foreach( $file_formats as $file_format )
+    {
+      $file_format = trim($file_format);
+      $result = $this->db->where('name', $file_format)->get('vt_file_formats');
+      if ( $result->num_rows() == 1 )
+        $id = $result->row()->id;
+      else
+      {
+        $this->db->insert('vt_file_formats',array('name'=>$file_format,'default'=>0));
+        $id = $this->db->insert_id();
+      }
+      $this->db->insert('vt_contests_file_formats', array('contest_id'=>$this->id, 'file_format_id'=>$id));  
+    }
+  }
+
   public function periodStart($period, $format='M j')
   {
     $index = '_period_start_'.$period.'_'.$format.'_'.$this->id;
@@ -247,10 +323,10 @@ class VT_Contest extends BaseModel
       $this->_custom_vars[$index] = true;
       switch($period)
       {
-        case 'prep_period':
+        case 'dl_period':
           $this->$index = date($format,strtotime($this->start_date));
         break;
-        case 'upload_period':
+        case 'ul_period':
           $this->$index = date($format,strtotime($this->start_date.' + '.$this->prep_period.' days'));
         break;
         case 'tracking_period':
@@ -260,21 +336,6 @@ class VT_Contest extends BaseModel
           $this->$index = date($format,strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period + $this->tracking_period).' days'));
         break;
       }
-    }
-    return $this->$index;
-  }
-
-  public function owner()
-  {
-    $index = '_owner_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('vt_user',$name,true);
-      $ci->$name->read($this->user_id);
-      $this->$index = $ci->$name;
-      $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
@@ -404,7 +465,6 @@ class VT_Contest extends BaseModel
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->select_sum('amount')->where( array('contest_id'=>$this->id) )->get('vt_prizes')->row()->amount;
     }
-
     return $this->$index;
   }
 
@@ -569,33 +629,6 @@ class VT_Contest extends BaseModel
       return false;
   }
   
-  public function saveMustHaves($must_haves, $other_must_have = false)
-  {
-    foreach( $must_haves as $must_have )
-      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
-    if( $other_must_have )
-    {
-      $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
-      $this->db->insert(
-        'vt_contests_must_haves',
-        array(
-          'contest_id'=>$this->id,
-          'must_have_id'=>$this->db->insert_id()
-        )
-      );
-    }
-  }
-
-  public function getMustHaves()
-  {
-    $mhs = array();
-    foreach ( $this->db->get_where('vt_contests_must_haves', array('contest_id'=>$this->id))->result() as $mh)
-    {
-      $mhs[] = $mh->must_have_id;
-    }
-    return $mhs;
-  }
-  
   public function getOtherMustHave()
   {
     $id = $this->db->get_where('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id >='=>6))->row();
@@ -603,23 +636,6 @@ class VT_Contest extends BaseModel
       return $this->db->get_where('vt_must_haves', array('id'=>$id->must_have_id))->row()->name;
     else
       return null;
-  }
-  
-  public function saveFileFormats($file_formats)
-  {
-    foreach( $file_formats as $file_format )
-    {
-      $file_format = trim($file_format);
-      $result = $this->db->where('name',$file_format)->get('vt_file_formats');
-      if( $result->num_rows() == 1 )
-        $id = $result->row()->id;
-      else
-      {
-        $this->db->insert('vt_file_formats',array('name'=>$file_format,'default'=>0));
-        $id = $this->db->insert_id();
-      }
-      $this->db->insert('vt_contests_file_formats',array('contest_id'=>$this->id,'file_format_id'=>$id));  
-    }
   }
 
   public function savePrizes( $prizes, $type, $dates=array() )
@@ -945,27 +961,7 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
-	public function saveLogo( $file )
-	{
-    $ci = &get_instance();
-    $ci->load->library('s3');
-    $ci->load->helper('file');
-    $contents = file_get_contents( $file['full_path'] );
-    if (
-      $ci->s3->putObject( 
-        $file['file_name'],
-        $contents,
-        self::$_LOGOS_BUCKET,
-        'public-read',
-        get_mime_by_extension( $file['full_path'] ),
-        null,
-        true )
-    ) {
-      unlink($file['full_path']);
-    }
-    $this->logo = strtolower( $file['file_name'] );
-    $this->save();
-  }
+
 
   public function saveFile( $file )
 	{

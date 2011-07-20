@@ -16,23 +16,34 @@
   </div>
   <div class="contest-header span-24 prepend-top">
     <div class="span-5">
-      <img src="<?= $contest->logo() ?>" alt="Logo for <?= $contest->name ?>" class="contest-logo" />
+      <? if ($contest->logo): ?>
+        <img src="<?= $contest->logo() ?>" class="contest-logo" />
+      <? else: ?>
+        &nbsp;
+      <? endif; ?>
     </div>
     <div class="span-13">
-      <p class="span-13 last append-bottom">
+      <p class="span-13 last append-bottom prepend-quarter">
         <?= $contest->description ?>
       </p>
-      <div class="span-4">
+      <div class="span-5 prepend-quarter">
         Prizes:
+        <div class="giant">
+          <?= money($contest->prizeAmount()) ?>
+        </div>
       </div>
-      <div class="span-4">
+      <div class="span-3 last">
         Entries:
-        0
+        <div class="giant">
+          <?= $contest->count('entries') ?>
+        </div>
       </div>
       <div class="span-5 last">
         Ends in:
-        <?= diff($contest->end_date,$contest->start_date)->days; ?> days
-        <?= diff($contest->end_date,$contest->start_date)->hours; ?> hours
+        <div class="giant">
+          <?= $contest->timeLeft()->days ?> days
+          <?= $contest->timeLeft()->hours ?> hours
+        </div>
       </div>
     </div>
     <div class="span-6 align-right last">

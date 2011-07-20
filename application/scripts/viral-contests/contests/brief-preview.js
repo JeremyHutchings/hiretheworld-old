@@ -2,7 +2,7 @@ $(function()
 {
   $('.edit').click(function(ev){
     ev.preventDefault();
-    location.replace($('.base_url').val());
+    history.go(-1);
   });
   
   $('.confirm').click(function(ev){

@@ -1,21 +1,45 @@
-.preview-notice
+#brief .giant
+{
+  font: 25px/25px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .medium
+{
+  font: 18px/18px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .small
+{
+  font: 15px/15px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .tiny
+{
+  font: 10px/10px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .preview-notice
 {
   border: 1px solid #F2E841;
   background-color: #FEFF88;
   padding-top: 8px;
 }
-.contest-logo
+#brief .contest-logo
 {
   width: 100%;
 }
-span.upload
+#brief .upload
 {
   background: url("/application/images/upload-arrow.png") no-repeat left center;
   display: block;
   margin-left: 15px;
   padding-left: 10px;
 }
-.package
+#brief .package
 {
   padding: 10px 0 !important;
   height: 50px;
