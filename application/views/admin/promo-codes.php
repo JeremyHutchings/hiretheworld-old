@@ -15,12 +15,14 @@
             <th>Code</th>
             <th>Discount</th>
             <th>Expires</th>
+            <th>Domain</th>
             <th>Actions</th>
           <? foreach( $promo_codes as $code): $code = $codeObject->load($code) ?>
             <tr>
               <td><?= $code->code ?></td>
               <td><?= $code->percentage ?>%</td>
               <td><?= format($code->expiry) ?></td>
+              <td><?= $code->domain ?></td>
               <? if( !$code->expired() ): ?>
                 <td><a href="<?= site_url('admin/expirePromo/'.$code->id) ?>">Expire</a></td>
               <? endif ?>
