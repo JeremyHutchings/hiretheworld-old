@@ -1,3 +1,35 @@
+.timeline
+{
+  margin: auto;
+  width: inherit;
+  border-top: 1px solid lightgrey;
+  border-left: 1px solid lightgrey;
+  border-right: 1px solid lightgrey;
+  border-collapse: collapse;
+}
+.timeline-option
+{
+  height: 400px;
+}
+.lengths > td
+{
+  border: 1px solid lightgrey;
+  background: url('/application/images/button-silver-bg.png');
+  min-width: 70px;
+}
+.progress > td
+{
+  border: 1px solid lightgrey;
+  background: transparent url('/application/images/button-silver-bg.png') center !important;
+  padding: 0;
+  margin: 0;
+  height: 3px;
+}
+.start-dates > td
+{
+  border-right: 1px solid lightgrey;
+  background: transparent;
+}
 #contest-header .contest-links a
 {
   padding: 10px;
@@ -40,7 +72,7 @@
 #contest-header .social-links img
 {
   cursor: pointer;
-  vertical-align:middle;   
+  vertical-align: bottom;   
 }
 #contest-header .social-links img:hover
 {

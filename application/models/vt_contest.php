@@ -222,19 +222,19 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function getDate($type)
+  public function getDate($type, $format='F j, Y')
   {
-    if ( $type == 'start' )
+    if ( $type == 'start' or $type == 'start_date' )
       return date('F j, Y', strtotime($this->start_date));
-    if ( $type == 'dl' )
+    if ( $type == 'dl' or $type == 'dl_period' )
       return $this->getDate('start');
-    if ( $type == 'ul' )
+    if ( $type == 'ul' or $type == 'ul_period' )
       return date('F j, Y', strtotime($this->getDate('start').' + '.$this->dl_period.' days'));
-    if ( $type == 'tracking' )
+    if ( $type == 'tracking' or $type == 'tracking_period' )
       return date('F j, Y', strtotime($this->getDate('dl').' + '.$this->ul_period.' days'));
-    if ( $type == 'prize' )
+    if ( $type == 'prize' or $type == 'prize_period' )
       return date('F j, Y', strtotime($this->getDate('ul').' + '.$this->tracking_period.' days'));
-    if ( $type == 'end' )
+    if ( $type == 'end' or $type == 'end_date' )
       return date('F j, Y', strtotime($this->end_date));
   }
 
