@@ -4,11 +4,6 @@
   </div>
 </div>
 <div id="content" class="container prepend-top">
-  <? if ( isset($contestObj->id) ): ?>
-    <div class="resume-notice span-24 append-bottom">
-      <p class="prepend-half">Resume editing of contest info</p>
-    </div>
-  <? endif ?>
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
   <? $hidden_inputs = array('contest_type'=>$type, 'next'=>'', 'video_length'=>isset($contestObj->video_length) ? $contestObj->video_length : 30); ?>
   <? if ( isset($contestObj->id) ) $hidden_inputs['id'] = $contestObj->id; ?>

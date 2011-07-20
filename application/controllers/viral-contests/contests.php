@@ -47,6 +47,7 @@ class Contests extends CI_Controller
         if ( $this->auth_user->hasVT($data['type']) )
         {
           $this->contest->load($this->auth_user->getVT($data['type']));
+          $this->session->set_usermsg(3, 'Resume');
         }
       }
       elseif ( $type == 'viral' )
@@ -57,6 +58,7 @@ class Contests extends CI_Controller
         if ( $this->auth_user->hasVT($data['type']) )
         {
           $this->contest->load($this->auth_user->getVT($data['type']));
+          $this->session->set_usermsg(3, 'Resume');
         }
       }
       else
@@ -126,7 +128,7 @@ class Contests extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(2, 'saved');
+      $this->session->set_usermsg(2, 'Saved');
       redirect();
     }
   }
