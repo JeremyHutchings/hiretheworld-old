@@ -1,4 +1,4 @@
-<div id="revenue">
+<div id="promo">
   <div id="header-yellow">
     <div class="container">
       <div class="span-24">
@@ -16,19 +16,35 @@
             <th>Discount</th>
             <th>Expires</th>
             <th>Actions</th>
-          <? foreach( $promo_codes as $code): ?>
+          <? foreach( $promo_codes as $code): $code = $codeObject->load($code) ?>
             <tr>
               <td><?= $code->code ?></td>
-              <td><?= $code->percentage ?></td>
+              <td><?= $code->percentage ?>%</td>
               <td><?= format($code->expiry) ?></td>
-              <td><a href="<?= site_url('admin/expirePromo/'.$code->id) ?>">Expire</a></td>
+              <? if( !$code->expired() ): ?>
+                <td><a href="<?= site_url('admin/expirePromo/'.$code->id) ?>">Expire</a></td>
+              <? endif ?>
             </tr>
           <? endforeach ?>
         </table>
       </div>
       <div class="span-24 prepend-top">
-        <form id="promo-form" method="post" action="<?= site_url('admin/addPromoCode') ?>">
-        
+        <hr />
+        <h3>Add a new Promo Code</h3>
+        <form id="promo-form" method="post" action="<?= site_url('admin/addPromo') ?>">
+          <?= form_label('Code','code') ?>
+          <?= form_input('code','','class="required" maxlength=10') ?> 
+          <br />
+          <?= form_label('Description','description') ?>
+          <?= form_textarea('description','','class="required" maxlength=250') ?> 
+          <br />
+          <?= form_label('Expiration Date','expiry') ?>
+          <?= form_input('expiry','','class="dateISO date required"') ?>
+          <br />
+          <?= form_label('Discount Percentage','percentage') ?>
+          <?= form_input('percentage','','class="required digits" min="1"') ?>
+          <br />
+          <a href="#" class="action">Submit</a>
         </form>
       </div>
     </div>

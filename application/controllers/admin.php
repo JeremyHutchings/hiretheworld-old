@@ -1485,11 +1485,21 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
     }
   }
 
-  function promoCodes()
+  /**
+   * Displays a list of all valid promo codes 
+   *
+   */
+  function promoCodes($all = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $data['promo_codes'] = $this->db->query('SELECT * FROM promo_codes')->result();
+      $this->load->model('promocode','promoCode',true);
+      $now = date('Y-m-d H:i:s');
+      if( $all )
+        $data['promo_codes'] = $this->promoCode->all();
+      else
+        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
+      $data['codeObject'] = $this->promoCode;
       $data['assets'] = get_assets('admin/promoCodes');
       $data['view'] = 'admin/promo-codes';
       $data['page'] = 'promoCodes';
@@ -1503,6 +1513,65 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
+
+  /**
+   * Expires a promo code, if the provided id is valid 
+   *
+   */
+
+  function expirePromo($id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('promocode','promoCode',true);
+      $this->promoCode->read( $id );
+      if( $this->promoCode->exists() )
+      {
+        $this->promoCode->expiry = date('Y-m-d H:i:s');
+        $this->promoCode->save();
+        $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now expired!');
+        redirect('admin/promoCodes');
+      }
+      else
+      {
+        $this->session->set_usermsg(4,'That promo code doesn\'t exist');
+        redirect('admin/promoCodes');
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+     
+  }
+
+  /**
+   * Adds a new promo code to the database 
+   *
+   */
+
+  function addPromo()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('promocode','promoCode',true);
+      $this->promoCode->populate( $this->input );
+      if( $this->promoCode->save() )
+      {
+        $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now active!');
+        redirect('admin/promoCodes');
+      }
+      else
+        redirect('admin/promoCodes');
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+     
   }
 }  
 ?>

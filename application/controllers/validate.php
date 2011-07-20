@@ -59,6 +59,10 @@ class Validate extends CI_Controller {
         if( $this->db->where( "email_address = '".$this->input->get('email_address')."'" )->from('users')->get()->num_rows() == 0 )
           $data['data'] = true;
       break;
+      case 'promo_code':
+        if( $this->db->where('code',$this->input->get('code'))->get('promo_codes')->num_rows() == 0 ) 
+          $data['data'] = true;
+      break;
     }
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response',$data);
