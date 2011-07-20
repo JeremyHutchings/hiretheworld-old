@@ -183,7 +183,7 @@ class Assignments extends CI_Controller {
         $this->assignment->end_date = date('Y-m-d H:i:s');
         $this->assignment->save();
         
-        if ( $this->input->post('comments_for_provider') )
+        if ( trim($this->input->post('comments_for_provider')) )
         {
           $this->comment->body = $this->input->post('comments_for_provider');
           $this->comment->date = date('Y-m-d H:i:s');
@@ -193,7 +193,7 @@ class Assignments extends CI_Controller {
         
         $this->notification->assignmentEnded($this->assignment, $this->input->post('comments_for_provider'));
 
-        if ( $this->input->post('comments_for_site') )
+        if ( trim($this->input->post('comments_for_site')) )
         {
           $this->comment->clear();
           $this->comment->body = $this->input->post('site_comments');
@@ -315,7 +315,7 @@ class Assignments extends CI_Controller {
 
         $this->notification->creditReceived($this->payment);
         
-        if ( $this->input->post('comments_for_client') ) 
+        if ( trim($this->input->post('comments_for_client')) ) 
         {
           $this->comment->body = $this->input->post('comments_for_client');
           $this->comment->date = date('Y-m-d H:i:s');
@@ -323,7 +323,7 @@ class Assignments extends CI_Controller {
           $this->comment->toClient($this->assignment->id,config_item('sites')->freelance);
         }
   
-        if ( $this->input->post('site_comments') )
+        if ( trim($this->input->post('site_comments')) )
         {
           $this->comment->clear();
           $this->comment->body = $this->input->post('site_comments');
