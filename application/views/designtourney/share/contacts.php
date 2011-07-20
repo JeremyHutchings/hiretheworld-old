@@ -4,7 +4,7 @@
   <div class="contact-div span-24 last">
     <div class="contact-list-div">
       <?= form_label('All','all') ?>
-      <?= form_checkbox('all','1',true) ?>
+      <?= form_checkbox(array('name'=>'all','id'=>'all','value'=>'1','checked'=>true)) ?>
       <br />
       <? foreach($contacts as $contact): ?>
       <? if( isset($contact->email) and trim($contact->email) != ''): ?>

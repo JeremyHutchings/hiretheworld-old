@@ -26,7 +26,7 @@
             </div>
             <div class="span-23 prepend-1 prepend-top">
               <div class="span-1">
-                <?= form_checkbox('all','all',set_checkbox('all','all',false)) ?>
+                <?= form_checkbox(array('name'=>'all','id'=>'all','value'=>'all','checked'=>set_checkbox('all','all',false))) ?>
               </div>
               <div class="span-22 last append-bottom">
                 <?= form_label('I\'m not sure what I want','all') ?>
@@ -35,7 +35,7 @@
             <? foreach( $styles as $style): ?>
               <div class="span-23 prepend-1 last append-bottom">
                 <div class="span-1">
-                  <?= form_checkbox('style_id[]',$style->id,$project->hasStyle($style)) ?>
+                  <?= form_checkbox(array('name'=>'style_id[]','id'=>'style_id[]','value'=>$style->id,'checked'=>$project->hasStyle($style))) ?>
                 </div>
                 <div class="span-22 last">
                   <div class="span-22 last">

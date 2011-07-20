@@ -9,7 +9,7 @@
 			<?= form_label('5 Star','5_star',array('class'=>'pdf-label prepend-1')) ?>
 		</div>
 		<div class="span-1 last">
-			<?= form_checkbox('5_star',5) ?>
+			<?= form_checkbox(array('name'=>'5_star', 'id'=>'5_star','value'=>5)) ?>
 		</div>
 	</div>
 	<div class="input span-24">
@@ -17,7 +17,7 @@
 			<?= form_label('4 Star','4_star',array('class'=>'pdf-label prepend-1')) ?>
 		</div>
 		<div class="span-1 last">
-			<?= form_checkbox('4_star',4) ?>
+			<?= form_checkbox(array('name'=>'4_star', 'id'=>'4_star','value'=>4)) ?>
 		</div>
 	</div>
 	<div class="input span-24">
@@ -25,7 +25,7 @@
 			<?= form_label('3 Star','3_star',array('class'=>'pdf-label prepend-1')) ?>
 		</div>
 		<div class="span-1 last">
-			<?= form_checkbox('3_star',3) ?>
+			<?= form_checkbox(array('name'=>'3_star', 'id'=>'3_star','value'=>3)) ?>
 		</div>
 	</div>
 	<div class="input span-24">
@@ -33,7 +33,7 @@
 			<?= form_label('2 Star','2_star',array('class'=>'pdf-label prepend-1')) ?>
 		</div>
 		<div class="span-1 last">
-			<?= form_checkbox('5_star',2) ?>
+			<?= form_checkbox(array('name'=>'2_star', 'id'=>'2_star','value'=>2)) ?>
 		</div>
 	</div>
 	<div class="input span-24">
@@ -41,7 +41,7 @@
 			<?= form_label('1 Star','1_star',array('class'=>'pdf-label prepend-1')) ?>
 		</div>
 		<div class="span-1 last">
-			<?= form_checkbox('1_star',1) ?>
+			<?= form_checkbox(array('name'=>'1_star', 'id'=>'1_star','value'=>1)) ?>
 		</div>
 	</div>
 	<div class="input span-24">
@@ -49,7 +49,7 @@
 			<?= form_label('Unrated','unrated',array('class'=>'pdf-label prepend-1')) ?>
 		</div>
 		<div class="span-1 last">
-			<?= form_checkbox('unrated',1) ?>
+			<?= form_checkbox(array('name'=>'unrated', 'id'=>'unrated','value'=>1)) ?>
 		</div>
 	</div>
 	<div class="span-24 title">

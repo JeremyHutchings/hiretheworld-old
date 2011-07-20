@@ -34,7 +34,7 @@
       <?= form_dropdown('end_year',$years,$employment->end('year')) ?>
     </div>
     <div class="span-2 append-bottom last dependancy">
-      <?= form_checkbox('present',1,is_null($employment->end_date)) ?>
+      <?= form_checkbox(array('name'=>'present','id'=>'present','value'=>1,'checked'=>is_null($employment->end_date))) ?>
       <?= form_label('Present','present') ?>
     </div>
     <div class="span-17">
