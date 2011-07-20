@@ -67,7 +67,7 @@ class Candidate extends FR_User
    * @param integer $job_id
    * @return boolean true if object is created, otherwise false
    */
-  public function read($provider_id,$job_id=null)
+  public function read($provider_id,$job_id=null,$read_parent = true)
   {
     if (is_null($job_id))
     {
@@ -81,7 +81,9 @@ class Candidate extends FR_User
     if( $query->num_rows() == 1 )
     {
       $this->populate( $query->row_array() );
-      return parent::read($provider_id);
+      if( $read_parent )
+        return parent::read($provider_id);
+      return true;
     }
     return false;
   }
@@ -259,7 +261,7 @@ class Candidate extends FR_User
    */
   public function reject()
   {
-    $this->db->where('provider_id ='.$this->id);
+    $this->db->where('provider_id ='.$this->provider_id);
     $this->db->where('job_id = '.$this->job_id);
     $this->db->update('fr_candidates',array('status'=>self::$_APP_STATUS['rejected'],'activity_date'=>date('Y-m-d H:i:s')));
   }
@@ -278,6 +280,26 @@ class Candidate extends FR_User
       $CI = & get_instance();
       $CI->load->model('job',$name,true);
       $CI->$name->read( $this->job_id );
+      $this->$index = $CI->$name;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  /**
+   * returns an instance of the fr_user model object for the candidate's provider
+   *
+   * @return string
+   */
+  public function provider()
+  {
+    $index = '_fr_user_'.$this->provider_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $CI = & get_instance();
+      $CI->load->model('fr_user',$name,true);
+      $CI->$name->read( $this->provider_id );
       $this->$index = $CI->$name;
       $this->_custom_vars[$index] = true;
     }

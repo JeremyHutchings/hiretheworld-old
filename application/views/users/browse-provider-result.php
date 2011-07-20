@@ -49,7 +49,7 @@
       </div>
     </div>
 
-  <? if ($this->auth_user->numberOfJobs('open', true) > 0): ?>
+  <? if ($this->auth_user->numberOfJobs('open', true) > 0 or $this->auth_user->numberOfJobs('filled', true) > 0): ?>
     <?
       // manually create the dropdown list here because we want to exclude users who have withdrawn
       $filteredJobs = array();
@@ -71,7 +71,7 @@
         }
       ?>
       <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
-        <div class="invited-message-box span-17 hide">
+        <div class="invited-message-box span-16 hide">
           <a id="invited-x-text" class="invited-x" href="#">X</a>
         </div>
         <div class="invite-button span-17 last">
@@ -176,7 +176,7 @@
             <ul class="provider-content-list container">
               <? for ($i=0; $i < min(5, sizeof($relationship['invited'])); $i++): ?>
                 <li>
-                <a href="<?= site_url('freelance/jobs/view/'.$relationship['invited'][$i]->job_id).'/invited/' ?>">
+                <a href="<?= site_url('freelance/jobs/view/'.$relationship['invited'][$i]->job_id).'invited/' ?>">
                   <? if ( strlen( _htmltransform($relationship['invited'][$i]->title) ) > 13 ): ?>
                     <?= substr(_htmltransform($relationship['invited'][$i]->title) , 0, 13)."..." ?>
                   <? else: ?>

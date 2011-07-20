@@ -97,7 +97,7 @@
 				<p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning applicant(s) alerting them of your choice!</p>
 				<? if( $date ): ?>
 					<div class="deadline span-24">
-						<p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winning designs.</p>
+						<p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winner(s).</p>
 					</div>
 				<? endif ?>
 			</div>
@@ -138,9 +138,11 @@
 			<div class="span-5 last left font-dark">
 					Order By <?= form_dropdown('entry_sorter',array("hr" =>"Highest Rated", "lr" =>"Lowest Rated", "desc"=>"Newest First","asc"=>"Oldest First")) ?>
 			</div>
-			<a href="#" class="action large" id="exp">Expand All<img src="/application/images/icon-expand-white.png" class="expand-icon"/></a>
+      <? /*
+			<a href="#" class="action hidden large" id="exp">Expand All<img src="/application/images/icon-expand-white.png" class="expand-icon"/></a>
 			<a href="#" class="action large" id="col">Collapse All<img src="/application/images/icon-collapse-white.png" class="collapse-icon"/></a>
-		</div>
+      */ ?>
+    </div>
 	</div>
 	<? endif ?>
 	<? endif ?>
@@ -170,7 +172,7 @@
 					</div>
 							<li class="entry-num"> <span> # <?= $entry->number ?> </span></li>
 							<li class="entry-date"> <span> Submitted <?= date('M d, Y H:i a', strtotime($entry->date)) ?> by: </span></li>
-							<li class="entry-user"> <a href="<?= HTW.'profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile"><?= $entryObject->designer()->_html->user_name ?> </a> </li>
+							<li class="entry-user"> <a href="<?= HTW.'freelancer-profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile"><?= $entryObject->designer()->_html->user_name ?> </a> </li>
 							<? if ($entryObject->designer()->address()->country()->_html->name != ''): ?>
 							<li class="country-div" title="<?= $entryObject->designer()->address()->country()->_html->name ?>"> <img src="<?= site_url('application/images/flags/'.$entryObject->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->_html->flag() ?>" /></li>
 							<? endif ?>
@@ -229,19 +231,20 @@
 						<div class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests'))? '"portalContent winner-body"': '"portalContent"' ?>>
 								<div class= <?= ($entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"description-body winner"':'"description-body add-bottom"' ?>>
 									<div class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"excerpt hidden"' : '"excerpt"' ?>"">
-										<? if (strlen(_htmltransform($entry->description)) > 120): ?>
+										<? /* if (strlen(_htmltransform($entry->description)) > 120): ?>
 										<?= excerpt(_htmltransform($entry->description),120); ?> ...
 										<a href="#" class="show-more">( read more )</a>
-										<? else: ?>
+										<? else: */ ?>
 										<?= _htmltransform($entry->description) ?>
-										<? endif ?>
+										<? // endif ?>
 									</div>
 									<span class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"full-body"' : '"full-body hidden"' ?>>
 										<?= _htmltransform($entry->description) ?>
 									</span>
 									</div>
 							</div>
-						<a href="#" class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests') or (strlen(_htmltransform($entry->description)) < 120))? '"expand-link hidden"' : '"expand-link"'?>>expand </a>
+            <? /*
+						<a href="#" class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests') or (strlen(_htmltransform($entry->description)) < 120))? '"expand-link hidden"' : '"expand-link"'?>>expand </a> */ ?>
 						<? else: ?>
 							<div class="portalContent" >
 								<div class="description-body add-bottom">

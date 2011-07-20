@@ -26,20 +26,20 @@
             </div>
             <div class="span-23 prepend-1 prepend-top">
               <div class="span-1">
-                <?= form_checkbox('all','all',set_checkbox('all','all',false)) ?>
+                <?= form_checkbox(array('name'=>'all', 'id'=>'all', 'value'=>0)); ?>
               </div>
               <div class="span-22 last append-bottom">
-                <?= form_label('I\'m not sure what I want','all') ?>
+                <label for="all">I'm not sure what I want</label>
               </div>
             </div>
             <? foreach( $styles as $style): ?>
               <div class="span-23 prepend-1 last append-bottom">
                 <div class="span-1">
-                  <?= form_checkbox('style_id[]',$style->id,$project->hasStyle($style)) ?>
+                  <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id[]', 'value'=>$style->id, 'checked'=>$project->hasStyle($style))); ?>
                 </div>
                 <div class="span-22 last">
                   <div class="span-22 last">
-                    <?= form_label(_htmltransform($style->name),'style_id[]') ?>
+                    <label for="style_id[]"><?=_htmltransform($style->name)?></label>
                   </div>
                   <div class="span-22 last">
                     <? eval("?>".$style->description."<?"); ?>
@@ -180,13 +180,22 @@
               </div>
               <div class="span-20 last">
                 <? foreach( $project->features('existing') as $feature ): ?>
+                  <? $checkboxArray = array(
+                    'name'=>'features['.$feature['id'].']', 
+                    'id'=>'features['.$feature['id'].']',
+                    'value'=>$feature['id'],
+                    'checked'=>$project->is($feature)
+                  );
+                  if(!$feature['can_edit'])
+                    $checkboxArray['disabled'] = 'disabled';
+                  ?>
                   <div class="span-19 prepend-1 append-bottom">
                     <div class="span-19 last">
                       <div class="span-1">
-                        <?= form_checkbox('features['.$feature['id'].']',$feature['id'],$project->is($feature),( !$feature['can_edit'] )? 'disabled="disabled"':'') ?>
+                        <?= form_checkbox($checkboxArray) ?>
                       </div>
                       <div class="span-18 last">
-                        <strong><?= $feature['name'] ?>:</strong> <?= $feature['description'] ?>
+                        <label for="<?='features['.$feature['id'].']'?>"><?= $feature['name'] ?> ( <?= money($feature['price'],true) ?> ):</label><?= ' '.$feature['description'] ?>
                       </div>
                     </div>
                   </div>
@@ -200,13 +209,22 @@
               </div>
               <div class="span-20 last">
                 <? foreach( $project->features('not-existing') as $feature ): ?>
+                  <? $checkboxArray = array(
+                    'name'=>'features['.$feature['id'].']', 
+                    'id'=>'features['.$feature['id'].']',
+                    'value'=>$feature['id'],
+                    'checked'=>$project->is($feature)
+                  );
+                  if(!$feature['can_edit'])
+                    $checkboxArray['disabled'] = 'disabled';
+                  ?>
                   <div class="span-19 prepend-1 append-bottom">
                     <div class="span-19 last">
                       <div class="span-1">
-                        <?= form_checkbox('features['.$feature['id'].']',$feature['id'],$project->is($feature),( !$feature['can_edit'] )? 'disabled="disabled"':'') ?>
+                        <?= form_checkbox($checkboxArray) ?>
                       </div>
                       <div class="span-18 last">
-                        <strong><?= $feature['name'] ?> ( <?= money($feature['price'],true) ?> ):</strong> <?= $feature['description'] ?>
+                        <label for="<?='features['.$feature['id'].']'?>"><?= $feature['name'] ?> ( <?= money($feature['price'],true) ?> ):</label><?= ' '.$feature['description'] ?>
                       </div>
                     </div>
                   </div>
