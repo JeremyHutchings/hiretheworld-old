@@ -85,12 +85,15 @@ class WinnerTest extends UnitTestCase
 
     // set up mock project
     $project->_html = new Readonly_htmlentities($project, null, true, ENT_QUOTES, 'UTF-8');
-    $project->returns('site','designtourney');
     $project->id = 777;
     $project->name = 'Real Cool Contest';
+    $project->returns('site','designtourney');
+    $project->returns('budgetType',array('prize_multiplier'=>1));
     $project->returnsByReference('owner',$client);
     $contestType->type = 'dt_project';
     $project->returnsByReference('getContestType',$contestType);
+    $projectType->minimum_price = 1000;
+    $project->returnsByReference('projectType',$projectType);
 
     // set up mock entry
     $entry->_html = new Readonly_htmlentities($entry, null, true, ENT_QUOTES, 'UTF-8');
@@ -119,9 +122,6 @@ class WinnerTest extends UnitTestCase
   {
     global $entry, $provider, $notification;
 
-    $entry->project()->returns('budgetType',array('prize_multiplier'=>1));
-    $projectType->minimum_price = 1000;
-    $entry->project()->returnsByReference('projectType',$projectType);
     $prize->amount = 1000;
     $entry->project()->returnsByReference('prize',$prize);
 
@@ -132,9 +132,6 @@ class WinnerTest extends UnitTestCase
   {
     global $entry, $provider, $notification;
 
-    $entry->project()->returns('budgetType',array('prize_multiplier'=>1));
-    $projectType->minimum_price = 1000;
-    $entry->project()->returnsByReference('projectType',$projectType);
     $prize->amount = 800;
     $entry->project()->returnsByReference('prize',$prize);
 
