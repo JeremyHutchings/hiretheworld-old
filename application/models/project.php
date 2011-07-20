@@ -1782,7 +1782,7 @@ class Project extends BaseModel
     $index = '_payment_'.$this->id.'_'.$prize_rank;
     $name = $index.'_model';
     $winner = $this->winners($prize_rank);
-    $prize = $this->prize($winner->entry()->prizeRank())->amount - $this->tourneyCharge($winner->entry()->prizeRank());
+    $prize = $this->prize($winner->entry()->rank())->amount - $this->tourneyCharge($winner->entry()->rank());
     $CI = &get_instance();
     $CI->load->model('payment',$name,true);
     $CI->$name->amount = $prize;
@@ -2025,6 +2025,13 @@ class Project extends BaseModel
     return $this->db->query($query)->row();
   }
 
+  public function getCategoryId()
+  {
+    $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
+    return $this->db->query($query)->row();
+  }
+
+  
   public function getContestTypeImg()
   {
     $CI =& get_instance();
@@ -2151,7 +2158,7 @@ class Project extends BaseModel
 
 #    $index = '_payment_'.$this->id;
 # $name = $index.'_model';
-#    $prize = $this->prize($winner->entry()->prizeRank())->amount - $this->tourneyCharge($winner->entry()->prizeRank());
+#    $prize = $this->prize($winner->entry()->rank())->amount - $this->tourneyCharge($winner->entry()->rank());
 
 #    $CI = &get_instance();
 #    $CI->load->model('payment',$name,true);

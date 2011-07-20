@@ -92,13 +92,6 @@ class Users extends CI_Controller {
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
 
-    if( $this->input->get('campaign') )
-    {
-      $this->load->model('campaign','campaign',true);
-      $this->campaign->readByCode( $this->input->get('campaign') );
-      $this->session->set_userdata('campaign_id',$this->campaign->id);
-    }
-
     //$this->history->push('home');
 
     if ($this->input->get('register_action') == 'start-a-contest')
@@ -130,17 +123,16 @@ class Users extends CI_Controller {
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }
-    elseif ($this->history->end() != 'home')
-    {
-      $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
-      $data['hide_user_type'] = true;
-    }
-
     if( $this->input->get('video_contest') )
     {
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['selected_product'] = 'video';
     }
+
+    if( $data['selected_user_type'] )
+      $this->session->set_userdata('selected_user_type',$data['selected_user_type']); 
+    elseif( $this->session->userdata('selected_user_type') )
+      $data['selected_user_type'] = $this->session->userdata('selected_user_type');
 
     $data['view'] = 'users/register';
     $data['assets'] = get_assets('users/register');
@@ -159,7 +151,7 @@ class Users extends CI_Controller {
    */
   function add()
   {
-  $this->load->library('facebook');
+    $this->load->library('facebook');
     $this->load->library('tweet');
     //echo $this->user->defaultNotifications();exit;
     // load mailchimp api -- we'll need it whether or not the user is subscribing
@@ -184,7 +176,7 @@ class Users extends CI_Controller {
         //update the current email address to have the "HTWUSER" field filled
         $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
       }
-    }
+    }        
     else
     {
       $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
@@ -214,15 +206,6 @@ class Users extends CI_Controller {
 
     if( $this->user->save() )
     {
-      if( $campaign_id = $this->session->userdata('campaign_id') )
-      {
-        $this->load->model('campaign','campaign',true);
-        $this->campaign->read($campaign_id);
-        if( $this->campaign->exists() )
-          $this->campaign->addUser($this->user);
-        $this->session->unset_userdata('campaign_id');
-      }
-
       $this->user->notifications .= $this->user->defaultNotifications();
       $this->user->saveNotifications();
 
@@ -242,6 +225,40 @@ class Users extends CI_Controller {
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
+
+      // If a campaign cookie is found then make sure it's not expired. If the campaign is
+      // still valid then associate the user with the campaign, and send out any related
+      // emails if they exits.
+      if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
+      {
+        $this->load->model('campaign','campaign',true);
+        $this->campaign->readByCode($campaign->code);
+        if( $this->campaign->exists() and !$this->campaign->expired() )
+        {
+          $this->campaign->addUser($this->user);
+          if( $this->campaign->hasEmail() )
+          {
+            $data['user'] = $this->user;
+            $data['subject'] = $this->campaign->email_subject;
+            $data['view'] = campaign::$_EMAIL_FOLDER.$this->campaign->email_file;
+            if( isset( $this->campaign->email_attachment ) )
+            {
+              $this->load->library('s3');
+              $attachment = $this->s3->getObject($this->campaign->email_attachment,'static');
+              $attachment_name = time().'-'.$this->campaign->email_attachment; 
+              file_put_contents('./application/tmp/'.$attachment_name,$attachment);
+              $data['attachment'] = './application/tmp/'.$attachment_name;
+            }
+            sendEmail($data);
+            if( isset( $this->campaign->email_attachment ) )
+              unlink('./application/tmp/'.$attachment_name);
+          }
+        }
+
+        //unset the cookie, because they've already been saved into the database now
+        $cookie = array('name'=>'campaign','value'=>$ci->campaign->id,'expire'=>'');
+        $this->input->set_cookie($cookie);
+      }
       redirect();
     }
 
@@ -399,7 +416,10 @@ class Users extends CI_Controller {
   {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
+    {
       redirect('home');
+      exit;
+    }
     if( $this->input->get('start-a-contest') )
       $this->session->set_userdata('start-a-contest',true);
     if ( $redirect = $this->input->get('redirect') )
@@ -1030,8 +1050,6 @@ class Users extends CI_Controller {
       $this->portfolio->save();
       if ($this->input->post('featured')) $this->portfolio->makeFeatured();
 
-      //if ($this->input->post('featured')) $this->portfolio->makeFeatured();
-
       if( $_FILES['image']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
@@ -1151,9 +1169,9 @@ class Users extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['jobObject'] = $this->job;
 
-      $data['activities'] = $this->user->getActivities();
+      $data['activities'] = $this->user->getActivities($profile_type);
 
-      $data['ratings'] = $this->user->getRatings();
+      $data['ratings'] = $this->user->getRatings($profile_type);
 
       // Providers (Freelancers, Contractors)
       if ($this->user->isProvider())
@@ -1196,11 +1214,15 @@ class Users extends CI_Controller {
       // Employers
       else
       {
+        $this->load->model('fr_user','fr_user',true);
+        $this->fr_user->read($this->auth_user->id);
+        $data['fr_user'] = $this->fr_user;
+        
         $data['view'] = 'users/profile-employer';
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open')>0 )
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('applicable', true)>0 )
       {
         $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
@@ -1338,7 +1360,7 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('open') > 0 )
+    if( $this->auth_user->numberOfJobs('applicable', true) > 0 )
     {
       $this->load->model('job','job',true);
       $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true

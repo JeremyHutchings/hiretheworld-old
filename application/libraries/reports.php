@@ -1,0 +1,275 @@
+<?php
+/**
+ * the reports library
+ *
+ * This class manages complex queries and data structures for reports
+ *
+ * @package application
+ * @subpackage libraries
+ */
+class Reports {
+  /**********************************************
+   * SUPPORT
+   **********************************************/
+  /**
+   * prepareDates
+   *
+   * format start and end dates
+   * 
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   */
+  protected function prepareDates(&$start_date, &$end_date)
+  {
+    // Check start date and set it to 'today' if it is not set yet
+    if ( !$start_date ) $start_date = date('Y-m-d');
+    else $start_date = date('Y-m-d', strtotime($start_date));
+
+    // Check end date and set it to 'today' if it is not set yet
+    if ( !$end_date ) $end_date = date('Y-m-d');
+    else $end_date = date('Y-m-d', strtotime($end_date));
+  }
+
+  /**********************************************
+   * USER ACCOUNTS STATISTICS
+   **********************************************/
+  /**
+   * countUsers
+   *
+   * Counts users' accounts that were created before the end date (total_users)
+   * and between the start and end dates (new_users)
+   *
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   *
+   * @return {object} : ->total_users, ->new_users
+   */
+  function countUsers($start_date = NULL, $end_date = NULL)
+  {    
+    $this->prepareDates($start_date, $end_date);
+    
+    $query =
+      "SELECT COUNT(*) as total_users, 
+              sum(if(date(users.registration_date) >= '$start_date', 1, 0)) as new_users
+        FROM users 
+       WHERE date(users.registration_date) <= '$end_date'";
+    
+    $ci = &get_instance();
+    $res = $ci->db->query($query)->result();
+    return $res[0];
+  } // countUsers
+  
+  /**
+   * countUsersHistory
+   *
+   * Produces a set of historical data counting number of new users
+   * signed up during each period of time (day, week, month) and a total
+   * number of users as of the end of that period
+   *
+   * @param {string} $period : 'day', 'week' or 'month'
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   *
+   * @return {array:object} : ->period_name, ->total_users, ->new_users
+   */
+  function countUsersHistory($period = 'month', $start_date = NULL, $end_date = NUL)
+  {
+    $this->prepareDates($start_date, $end_date);
+    
+    // Calculate number of users as of the start date
+    $startUsers = $this->countUsers(null, date('Y-m-d', strtotime($start_date.' -1 day')))->total_users;
+
+    // Generate a query based on a given period.
+    if( $period == 'month' )  // Monthly report
+    {
+      $keyFormat = 'Y-m';
+      $query = "
+        select date_format(registration_date, '%M %Y') period_name,
+               date_format(registration_date, '%Y-%m') array_key,
+               count(id) cnt
+          from users
+         where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
+         group by date_format(registration_date, '%Y-%m') asc";
+    }
+    elseif( $period == 'week' ) // Weekly report
+    {
+      $keyFormat = 'Y-W';
+      $query = "
+        select date_format(registration_date, 'Week %v of %x') period_name,
+               date_format(registration_date, '%x-%v') array_key,
+               count(id) cnt
+          from users
+         where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
+         group by date_format(registration_date, '%x-%v') asc";
+    }
+    elseif( $period == 'day' ) // Daily report
+    {
+      $keyFormat = 'Y-m-d';
+      $query = "
+        select date_format(registration_date, '%m/%d/%y') period_name,
+               date_format(registration_date, '%Y-%m-%d') array_key,
+               count(id) cnt
+          from users
+         where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
+         group by date_format(registration_date, '%d') asc";
+    }
+
+    // Create resulting array
+    $aRes = array();
+    
+    // Execute query
+    $ci = &get_instance();    
+    $result = $ci->db->query($query)->result();
+    $prevUsers = $startUsers;
+    $curDate = date('Y-m-d',strtotime($start_date.' -1 '.$period));
+    foreach( $result as $cur )
+    {
+      $key = $cur->array_key;
+      
+      do
+      {
+        $aRes[$key] = (object)array(
+          'period_name' => $cur->period_name,
+          'new_users'   => $cur->cnt,
+          'total_users' => $prevUsers + $cur->cnt
+        );
+        $curDate = date('Y-m-d',strtotime($curDate.' +1 '.$period));
+      }
+      while ( $key != date($keyFormat, strtotime($curDate)) );
+
+      $prevUsers += $cur->cnt;
+    }    
+    
+    return $aRes;
+  } // countUsersHistory
+  
+  /**
+   * countUsersCategories
+   *
+   * Counts users by categories of expertise. 
+   * Users that were registered before the end date are counted as total_users
+   * users that were registered between the start and end dates - as new_users
+   *
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   *
+   * @return {array:object} : ->category, ->total_users, ->new_users
+   */
+  function countUsersCategories($start_date = NULL, $end_date = NULL)
+  {    
+    $this->prepareDates($start_date, $end_date);
+    
+    $query = "
+      select c.name category, c.id category_id, count(u.id) total_users,
+              sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
+         from users u
+         join 
+         (select us.user_id, s.category_id
+            from users_subcategories us, subcategories s
+           where s.id = us.subcategory_id 
+           group by us.user_id, s.category_id) z on u.id=z.user_id
+         join categories c on z.category_id=c.id and c.type=1
+       where date(u.registration_date) <= '$end_date'
+       group by c.name asc with rollup";
+     
+    $ci = &get_instance();    
+    $res = $ci->db->query($query)->result();
+    return $res;
+  } // countUsersCategories
+  
+  /**
+   * countUsersCampaigns
+   *
+   * Counts users by campaigns. 
+   * Users that were registered before the end date are counted as total_users
+   * users that were registered between the start and end dates - as new_users
+   *
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   *
+   * @return {array:object} : ->campaign, ->total_users, ->new_users
+   */
+  function countUsersCampaigns($start_date = NULL, $end_date = NULL)
+  {    
+    $this->prepareDates($start_date, $end_date);
+   
+    $query = "
+       select c.name campaign, c.id campaign_id, count(u.id) total_users,
+              sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
+        from users u, users_campaigns uc, campaigns c
+        where uc.campaign_id=c.id and u.id=uc.user_id
+          and date(u.registration_date) <= '$end_date'
+        group by c.name asc with rollup";
+     
+    $ci = &get_instance();    
+    $res = $ci->db->query($query)->result();
+    return $res;
+  } // countUsersCampaigns
+  
+  /**
+   * listUsersCategories
+   *
+   * Generates a list of experts in the given category ID.
+   * If dates are specified, counts only those registered within a given period
+   *
+   * @param {numbrr} $filterValue: a category ID 
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   *
+   * @return {array:object} : ->category, ->total_users, ->new_users
+   */
+  function listUsersCategories($filterValue, $start_date = null, $end_date = null)
+  {
+    $ci = &get_instance();
+    $filterValue = $ci->db->escape($filterValue);
+    
+    $dateFilter = '';
+    if ( $start_date ) $dateFilter .= " and date(u.registration_date) >= '".date('Y-m-d', strtotime($start_date))."'";
+    if ( $end_date ) $dateFilter .= " and date(u.registration_date) <= '".date('Y-m-d', strtotime($end_date))."'";
+    
+    $query = "
+      select u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
+         from users u, users_subcategories us, subcategories s
+        where s.id = us.subcategory_id and u.id=us.user_id
+          and s.category_id = $filterValue $dateFilter
+        group by u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
+        order by u.last_active";
+     
+    $res = $ci->db->query($query)->result();
+    return $res;
+  } // listUsersCategories
+  
+  /**
+   * listUsersCampaigns
+   *
+   * Generates a list of users registered through the given campaign ID.
+   * If dates are specified, counts only those registered within a given period
+   *
+   * @param {numbrr} $filterValue: a campaign ID 
+   * @param {date} $start_date : a start date of the report
+   * @param {date} $end_date : a end date of the report
+   *
+   * @return {array:object} : ->category, ->total_users, ->new_users
+   */
+  function listUsersCampaigns($filterValue, $start_date = null, $end_date = null)
+  {
+    $ci = &get_instance();
+    $filterValue = $ci->db->escape($filterValue);
+
+    $dateFilter = '';
+    if ( $start_date ) $dateFilter .= " and date(u.registration_date) >= '".date('Y-m-d', strtotime($start_date))."'";
+    if ( $end_date ) $dateFilter .= " and date(u.registration_date) <= '".date('Y-m-d', strtotime($end_date))."'";
+    
+    $query = "
+      select u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
+         from users u, users_campaigns uc
+        where u.id=uc.user_id
+          and uc.campaign_id = $filterValue $dateFilter
+        group by u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
+        order by u.last_active";
+     
+    $ci = &get_instance();    
+    $res = $ci->db->query($query)->result();
+    return $res;
+  } // listUsersCampaigns
+}

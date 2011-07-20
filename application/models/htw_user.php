@@ -198,8 +198,8 @@ class HTW_User extends BaseModel
 			->select('count(fr_assignments.id) cnt')
 			->from('fr_assignments')
 			->join('fr_jobs','fr_assignments.job_id = fr_jobs.id')
-			->where('fr_assignments.provider_id = '.$this->id.' or fr_jobs.owner_id = '.$this->id)
 			->where('fr_assignments.id = '.$contract_id)
+      ->where('(fr_assignments.provider_id = '.$this->id.' or fr_jobs.owner_id = '.$this->id.')')	
 			->get()->row()->cnt > 0;
 	}
 
@@ -248,11 +248,11 @@ class HTW_User extends BaseModel
 	 * @access public
 	 * @return integer
 	 */
-	public function numberOfJobs($status = 'all')
+	public function numberOfJobs($status = 'all', $includePrivate = false)
 	{
 		$CI = &get_instance();
 		$CI->load->model('job', 'job', true);
-		return $CI->job->count($this->id, $status);
+		return $CI->job->count($this->id, $status, null, null, $includePrivate);
 	}
 
   /**
@@ -654,11 +654,12 @@ class HTW_User extends BaseModel
 	 *
 	 * @param date $start_date : The start date of the credit records, used to set retrieval range.
 	 * @param date $end_date : The end date of the credit records, used to set retrieval range.
-	 * @param integer $funded : Filters the search to whether the payments are funded. Default null.
+	 * @param boolean $funded : Filters the search to whether the payments are funded. Default null.
+	 * @param boolean $include_cc: Filters the search to whether the payments include credit card payments. Default true.
 	 *
 	 * @return integer|float
 	 */
-	public function totalCredits($start_date,$end_date,$funded = NULL)
+	public function totalCredits($start_date,$end_date,$funded = NULL,$include_cc = TRUE)
 	{
 		$index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
 		$name = $index.'_model';
@@ -668,7 +669,8 @@ class HTW_User extends BaseModel
 		foreach( $this->credits($start_date,$end_date,NULL,$funded) as $credit )
 		{
 			$CI->$name->load($credit);
-			$total += $CI->$name->amount($this);
+      if( $include_cc or !$CI->$name->is('payment method') )
+			  $total += $CI->$name->amount($this);
 		}
 		return round($total,2);
 	}
@@ -698,7 +700,7 @@ class HTW_User extends BaseModel
 	}
 
 	/**
-	 * Returns net amount user has spent (total spent - total refunded) across all sites
+	 * Returns net amount user has spent (total debits) across all sites
 	 *
 	 * @access public
 	 * @return double
@@ -708,19 +710,13 @@ class HTW_User extends BaseModel
 		$index = '_total_spent_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$name = $index.'_model';
-			$CI = &get_instance();
-			$CI->load->model('payment',$name,true);
-			$spent = $this->db->select('SUM(amount) as amount',false)->join('fr_assignments','fr_assignments.id = payments.source_id')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where( array('fr_jobs.owner_id'=>$this->id,'payments.type'=>payment::$_TYPES['assignment']) )->get('payments')->row()->amount;
-			$refunds = $this->db->select('SUM(amount) as amount',false)->join('fr_assignments','fr_assignments.id = payments.source_id')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where( array('fr_jobs.owner_id'=>$this->id,'payments.type'=>payment::$_TYPES['refund']) )->get('payments')->row()->amount;
-			$this->$index = $spent - $refunds;
-			$this->_custom_vars[$index] = true;
+			$this->$index = - $this->totalDebits($this->registration_date,date('Y-m-d H:i:s'),null);
 		}
 		return $this->$index;
 	}
 
 	/**
-	 * Returns net amount user has earned (total earned - total refunded) across all sites
+	 * Returns net amount user has earned (total credits) across all sites
 	 *
 	 * @access public
 	 * @return double
@@ -730,13 +726,7 @@ class HTW_User extends BaseModel
 		$index = '_total_earned_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$name = $index.'_model';
-			$CI = &get_instance();
-			$CI->load->model('payment',$name,true);
-			$earned = $this->db->select('SUM(amount) as amount',false)->join('fr_assignments','fr_assignments.id = payments.source_id')->where( array('fr_assignments.provider_id'=>$this->id,'payments.type'=>payment::$_TYPES['assignment']) )->get('payments')->row()->amount;
-			$refunds = $this->db->select('SUM(amount) as amount',false)->join('fr_assignments','fr_assignments.id = payments.source_id')->where( array('fr_assignments.provider_id'=>$this->id,'payments.type'=>payment::$_TYPES['refund']) )->get('payments')->row()->amount;
-			$this->$index = $earned - $refunds;
-			$this->_custom_vars[$index] = true;
+			$this->$index = $this->totalCredits($this->registration_date,date('Y-m-d H:i:s'),null,false);
 		}
 		return $this->$index;
 	}
@@ -878,7 +868,7 @@ class HTW_User extends BaseModel
 
 	/**
 	 * Returns the user's rating summary separately for each criteria in an array.
-	 *
+	 * @param string $userType : client, provider, cl, pr
 	 * @return array : stdClass (ratings)
 	 */
 	public function feedbackFull($userType)
@@ -2035,6 +2025,22 @@ class HTW_User extends BaseModel
 		}
 	}
 
+  /**
+   * returns the number of design contests which a user has won
+   *
+   * @return integer
+   */
+  public function numberOfTourneysWon()
+  {
+    $index = '_number_of_tourneys_won_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries','dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects','dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id) )->get()->row()->nom;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+  
   /** Returns the connection tokens for the user ( facebook or twitter tokens ).
     * @param string $type
     * @return $tokens string
@@ -2069,11 +2075,24 @@ class HTW_User extends BaseModel
     return count( $this->token($type) ) > 0;
   }
 
-	public function getActivities()
+	public function getActivities($usertype = null)
 	{
+    if ( !isset($usertype) )
+    {
+      if ($this->isClient())
+      {
+        $usertype = "Client";
+      }
+      else if ($this->isProvider())
+      {
+        $usertype = "Provider";
+      }
+    }
+
 		$index = '_activities_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
+		if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
 		{
+      $index = $index.'_'.$usertype;
 			$this->$index = $this->db->query("SELECT * FROM
 				(
 					SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
@@ -2093,14 +2112,55 @@ class HTW_User extends BaseModel
 				ORDER BY `date` DESC;")->result();
 			$this->_custom_vars[$index] = true;
 		}
+		if( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]) )
+		{
+      $index = $index.'_'.$usertype;
+      $this->load->model('candidate','candidate',true);
+			$this->$index = $this->db->query("SELECT * FROM
+				(
+					SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, designer_id as `user_id`, `status`, SUM(amount) AS `budget`, start_date AS `date`, null as `reason_id`, null as `assignment_id`
+					FROM dt_projects
+					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
+					JOIN categories ON dt_project_types.category_id = categories.id
+					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
+          JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+          JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
+					WHERE `dt_entries`.`designer_id` = $this->id AND (`status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete'].")
+					GROUP BY dt_projects.id, dt_projects_winners.prize_rank
+
+					UNION
+
+					SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, fr_candidates.provider_id as `user_id`, `fr_candidates`.`status` AS `status`, budget, publish_date as `date`, reason_id, fr_assignments.id as `assignment_id`
+					FROM fr_jobs
+          JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
+          JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
+          WHERE fr_candidates.provider_id = $this->id AND fr_jobs.deleted=0 AND fr_candidates.status IN (".candidate::$_APP_STATUS['hired'].", ".candidate::$_APP_STATUS['pending'].")
+
+					GROUP BY fr_jobs.id
+				) AS t1
+				ORDER BY `date` DESC;")->result();
+		}
 		return $this->$index;
 	}
 
-	public function getRatings()
+	public function getRatings($usertype = null)
 	{
+    if ( !isset($usertype) )
+    {
+      if ($this->isClient())
+      {
+        $usertype = "Client";
+      }
+      else if ($this->isProvider())
+      {
+        $usertype = "Provider";
+      }
+    }
+
 		$index = '_ratings_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
+		if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
 		{
+      $index = $index.'_'.$usertype;
 			$this->$index = $this->db->query("SELECT * FROM
 				(
 					SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
@@ -2123,9 +2183,39 @@ class HTW_User extends BaseModel
 				WHERE owner_id = ".$this->user->id.";")->result();
 			$this->_custom_vars[$index] = true;
 		}
+
+    if ( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]))
+    {
+      $index = $index.'_'.$usertype;
+			$this->$index = $this->db->query("SELECT * FROM
+				(
+					SELECT dt_projects.id, designer_id as `owner_id`, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
+					FROM dt_projects
+					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
+					JOIN categories ON dt_project_types.category_id = categories.id
+					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
+					LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+					LEFT OUTER JOIN ( SELECT * FROM provider_comments WHERE provider_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
+					LEFT OUTER JOIN comments ON t3.comment_id = comments.id
+          JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
+					WHERE `dt_entries`.`designer_id` = $this->id AND `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
+
+					UNION
+
+					SELECT fr_jobs.id, provider_id as `owner_id`, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
+					FROM fr_jobs
+					LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
+					LEFT OUTER JOIN ( SELECT * FROM provider_comments WHERE provider_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
+					LEFT OUTER JOIN comments ON t4.comment_id = comments.id
+					WHERE fr_jobs.deleted=0 and fr_assignments.provider_id = $this->id
+				) AS t2 ")->result();
+    }
 		return $this->$index;
 	}
 
+  /**********************************************
+   * FORM VALIDATION FUNCTIONALITY
+   **********************************************/
 	public function validateChild()
 	{
 		$valid = true;

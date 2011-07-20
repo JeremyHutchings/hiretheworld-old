@@ -187,17 +187,15 @@ class Projects extends CI_Controller {
           $this->history->push('designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
           $this->load->model('notification','notification',true);
           $this->notification->savedContestDraft($this->project);
-          $ci = &get_instance();
-          $ci->load->helper('email');
-          $admins = $this->db->query("SELECT * FROM users WHERE user_type_id =".htw_user::$_USER_TYPES['Administrator'])->result();
-          foreach( $admins as $admin ) {
-            $data['user'] = $admin;
+          
+          if( ENVIRONMENT == 'production' )
+          {
+            $this->load->helper('email');
+            $data['user']->email_address = 'moderation@hiretheworld.com';
             $data['project'] = $this->project;
-            $data['source_id'] = $this->project->id;
             $data['subject'] = 'Saved contest draft';
-            $data['view'] = 'emails/contest-draft-lead';
-            $data['body'] = $this->project->name.' has been saved as a draft.';
-            sendEmail($data);
+            $data['view'] = 'emails/admin/contest-draft-lead';
+            sendEmail($data,false);
           }
         }
         else
@@ -1226,7 +1224,13 @@ class Projects extends CI_Controller {
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
       elseif( $client_rating )
+      {
         $this->project->payWinner($this->projectWinner->prize_rank);
+        if (!$this->project->is('see') and !$this->project->is('nda'))
+        {
+          $this->project->winners($this->projectWinner->prize_rank)->entry()->saveToPortfolio();
+        }
+      }
 
       foreach( $this->project->winners() as $winner )
       {

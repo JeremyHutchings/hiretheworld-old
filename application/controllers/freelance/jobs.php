@@ -63,18 +63,26 @@ class Jobs extends CI_Controller {
   {
     $this->index('draft');
   }
-
-  public function view($id)
+  
+  public function view($id, $filter = 'applied')
   {
     $this->job->read($id);
-    if ( $this->job->deleted and ! $this->auth_user->isAdministrator() )
+    if ( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
       $this->session->set_usermsg(9,'The job posting you are trying to access has been deleted.');
       redirect();
     }
     elseif (!$this->job->private or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
     {
-      if ($this->auth_user->owns($this->job) and $this->job->isDraft()) {$this->create(null); return;}
+      if ( $this->auth_user->owns($this->job) and $this->job->isDraft() ) { $this->create(null); return; }
+      
+      if( $this->auth_user->owns($this->job) )
+      {
+        $data['candidates'] = $this->job->candidates( $filter );
+        $data['candidateObject'] = $this->candidate;
+        $data['page'] = 'candidates';
+        $data['filter'] = $filter;
+      }
 
       $this->load->model('candidate','candidate',true);
       $this->load->model('comment','comment',true);
@@ -286,12 +294,21 @@ class Jobs extends CI_Controller {
             }
             else
             {
-              $this->history->push('freelance/jobs/'.$this->job->id.'/');
+              $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
               /** @todo: this method should be invoked from the job model after successful save if the status == open*/
               if (!$edit)
               {
                 $this->session->set_usermsg(2,'Congratulations, your job has now been posted!');
                 $this->notifyContractors($this->job->id);
+                if( ENVIRONMENT == 'production' )
+                {
+                  $this->load->helper('email');
+                  $data['user']->email_address = 'moderation@hiretheworld.com';
+                  $data['job'] = $this->job;
+                  $data['subject'] = 'New Job Posted';
+                  $data['view'] = 'emails/admin/new-job-posted';
+                  sendEmail($data,false);
+                }
               }
               else
               {
@@ -327,7 +344,7 @@ class Jobs extends CI_Controller {
 
     // find interested contractors
     $this->subcategory->read($this->job->subcategory_id);
-    $this->contractors = $this->subcategory->contractors();
+    $this->contractors = $this->subcategory->category()->contractors();
 
     $data['subcategory'] = $this->subcategory;
     $data['job'] = $this->job;
@@ -459,33 +476,6 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
-    }
-  }
-
-  public function candidates($id, $filter = 'applied')
-  {
-    $this->job->read($id);
-    if( $this->auth_user->owns($this->job) )
-    {
-      $this->load->model('candidate','candidate',true);
-
-      $data['candidates'] = $this->job->candidates( $filter );
-      $data['job'] = $this->job;
-      $data['candidateObject'] = $this->candidate;
-
-      $data['view'] = 'jobs/candidates';
-      $data['page'] = 'candidates';
-      $data['filter'] = $filter;
-      $data['page_title'] = $this->job->title.' &raquo; Candidates';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('freelance/jobs/candidates');
-
-      $this->load->view('includes/main',$data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9,'Please log in as this job\'s employer before viewing its applicants.');
-      redirect('users/login');  // checked message and aware of problems
     }
   }
 

@@ -38,7 +38,7 @@ $(function()
      return false;
   });
 
-  $('a.interview').live('click',function(ev)
+  $('a.interview:not(".preface")').live('click',function(ev)
   {
     ev.preventDefault();
     $('textarea[name="body"]').focus();

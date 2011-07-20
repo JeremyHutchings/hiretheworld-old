@@ -46,7 +46,7 @@ $(function(){
   {
     ev.preventDefault();
     var parent = $(this).parent().hide();
-    parent.next().show();
+    parent.next().removeClass('hide');
   });
 
   $('a.cancel-invitation').live('click',function(ev)
@@ -64,7 +64,7 @@ $(function(){
     if( $('select[name="job_id"]',data_div).valid() )
     {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      var box = $(this).closest('.box');
+      var box = $(this).closest('.invitation-details:not(".hide")');
       var candidate_id = $('input[name="candidate_id"]',data_div).val();
       var job_id = $('select[name="job_id"]',data_div).val();
       var invMsg = $('textarea[name="invite_msg"]', $('form.invMsgForm', data_div)).val();
