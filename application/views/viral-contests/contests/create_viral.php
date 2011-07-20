@@ -397,7 +397,7 @@
           </div>
           <div class="span-15 last append-bottom">
           <? $val = $textarea->name ?>
-            <?= form_textarea(array('name'=>$textarea->name, 'class'=>'span-12', 'value'=>$contestObj->$val)); ?>
+            <?= form_textarea(array('name'=>$textarea->name, 'class'=>'span-12','maxlength'=>$textarea->max, 'value'=>$contestObj->$val)); ?>
           </div>
         <? endforeach; ?>
       </div>
@@ -434,7 +434,7 @@
           </div>
           <div class="span-15 last append-bottom">
             <? $val = $textarea->name ?>
-            <?= form_textarea(array('name'=>$textarea->name, 'class'=>'span-12', 'value'=>$contestObj->$val)); ?>
+            <?= form_textarea(array('name'=>$textarea->name, 'class'=>'span-12', 'maxlength'=>$textarea->max, 'value'=>$contestObj->$val)); ?>
           </div>
         <? endforeach; ?>
         <div class="span-8 prepend-1 align-right append-bottom">

@@ -66,6 +66,17 @@ $(function() {
       choice_prize_count = $('.choice_prizes').attr('name') ? parseInt($('.choice_prizes').attr('name'))+1 : 3,
       viral_prize_count = $('.viral_prizes').attr('name') ? parseInt($('.viral_prizes').attr('name'))+1 : 3,
       sharing_prize_count = $('.sharing_prizes').attr('name') ? parseInt($('.sharing_prizes').attr('name'))+1 : 3;
+  $('textarea[maxlength]').each(function(){
+    var left = parseInt($(this).attr('maxlength'))-$(this).val().length, text='';
+    $('.chars_left','label[for="'+$(this).attr('name')+'"]').text('('+left+' characters left)');
+  });
+  $('textarea[maxlength]').keyup(function(){
+    var left = parseInt($(this).attr('maxlength'))-$(this).val().length, text='';
+    $('.chars_left','label[for="'+$(this).attr('name')+'"]').text('('+left+' characters left)');
+    if (left === 0) {
+      $(this).val($(this).val().substr(0, parseInt($(this).attr('maxlength'))));
+    }
+  });
   $(".save").click(function(ev) {
     ev.preventDefault();
     $('input[name="next"]').val(0);
