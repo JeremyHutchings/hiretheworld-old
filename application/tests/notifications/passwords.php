@@ -34,7 +34,7 @@ class PasswordsTest extends UnitTestCase
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
     Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
-    echo '<h2>In Passwords. Units tested:</h2>';
+    echo '<h2>In PasswordsTests. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/passwordChange</li>';
     echo '<li>notification/passwordReset</li>';

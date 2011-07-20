@@ -63,13 +63,11 @@ class VTEntriesTest extends UnitTestCase
     // load the test subject class and substitute its db connection with a MockDB
     // also mock its return values since notification/event() does stuff with them
     $notification = new NotificationTestVersion();
-    $notification->db = $mock_where = new MockDB();
-    $notification->db->returnsByReference('where',$mock_where);
-    $mock_result = new MockCI_DB_result();
-    $mock_result->returns('num_rows',1); // this is an important row
-    $mock_row->id = 9999; // this is also an important row
-    $mock_result->returnsByReference('row',$mock_row);
-    $notification->db->returnsByReference('get',$mock_result);
+    $notification->db = new MockDB();
+    $notification->db->returnsByReference('where',new MockDB());
+    $notification->db->where(0)->returnsByReference('get',new MockCI_DB_Result());
+    $notification->db->where(0)->get(0)->returns('row',(object)(array('id'=>1)));
+    $notification->db->where(0)->get(0)->returns('num_rows',1);
 
     // generate mock objects which are used by both test functions
     $client    = new MockHTW_User();
