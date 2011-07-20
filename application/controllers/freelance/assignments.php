@@ -166,7 +166,7 @@ class Assignments extends CI_Controller {
         $this->load->model('notification','notification',true);
         $this->load->model('payment','payment',true);
         $this->load->model('rating','rating',true);
-
+        
         if( $this->input->post('amount') > 0 )
         {
           $this->payment->source_id = $this->assignment->id;
@@ -182,20 +182,27 @@ class Assignments extends CI_Controller {
         $this->assignment->reason_id = $this->input->post('reason_id');
         $this->assignment->end_date = date('Y-m-d H:i:s');
         $this->assignment->save();
-
-        $this->comment->body = $this->input->post('comments_for_provider');
-        $this->comment->date = date('Y-m-d H:i:s');
-        $this->comment->user_id = $this->assignment->job()->owner_id;
-        $this->comment->toProvider($this->assignment->id,config_item('sites')->freelance);
-
+        
+        if ( trim($this->input->post('comments_for_provider')) )
+        {
+          $this->comment->body = $this->input->post('comments_for_provider');
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->user_id = $this->assignment->job()->owner_id;
+          $this->comment->toProvider($this->assignment->id,config_item('sites')->freelance);
+        }
+        
         $this->notification->assignmentEnded($this->assignment, $this->input->post('comments_for_provider'));
 
-        $this->comment->clear();
-        $this->comment->body = $this->input->post('site_comments');
-        $this->comment->date = date('Y-m-d H:i:s');
-        $this->comment->user_id = $this->assignment->job()->owner_id;
-        $this->comment->toSite($this->assignment->id,config_item('sites')->freelance);
-
+        if ( trim($this->input->post('comments_for_site')) )
+        {
+          $this->comment->clear();
+          $this->comment->body = $this->input->post('site_comments');
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->user_id = $this->assignment->job()->owner_id;
+          $this->comment->toSite($this->assignment->id,config_item('sites')->freelance);
+        }
+        
+        
         if ($this->input->post('amount') > 0)
           $this->session->set_usermsg(2,'You have successfully made a payment and ended the assignment "'.$this->assignment->provider_title.'".');
         else
@@ -307,17 +314,23 @@ class Assignments extends CI_Controller {
         $this->payment->save();
 
         $this->notification->creditReceived($this->payment);
-
-        $this->comment->body = $this->input->post('comments_for_client');
-        $this->comment->date = date('Y-m-d H:i:s');
-        $this->comment->user_id = $this->assignment->provider_id;
-        $this->comment->toClient($this->assignment->id,config_item('sites')->freelance);
-
-        $this->comment->clear();
-        $this->comment->body = $this->input->post('site_comments');
-        $this->comment->date = date('Y-m-d H:i:s');
-        $this->comment->user_id = $this->assignment->provider_id;
-        $this->comment->toSite($this->assignment->id,config_item('sites')->freelance);
+        
+        if ( trim($this->input->post('comments_for_client')) ) 
+        {
+          $this->comment->body = $this->input->post('comments_for_client');
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->user_id = $this->assignment->provider_id;
+          $this->comment->toClient($this->assignment->id,config_item('sites')->freelance);
+        }
+  
+        if ( trim($this->input->post('site_comments')) )
+        {
+          $this->comment->clear();
+          $this->comment->body = $this->input->post('site_comments');
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->user_id = $this->assignment->provider_id;
+          $this->comment->toSite($this->assignment->id,config_item('sites')->freelance);
+        }
 
         $this->session->set_usermsg(2,'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }
