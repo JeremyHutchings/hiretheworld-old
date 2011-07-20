@@ -133,7 +133,7 @@ label[for="early_prize_date"]
 {
   border: 1px solid lightgrey;
   min-height: 330px;
-	padding-left: 10px;
+  padding-left: 10px;
 }
 #content .prizes-option
 {
@@ -156,30 +156,30 @@ label[for="early_prize_date"]
 }
 #content .option > div
 {
-	vertical-align: top;
-	padding-bottom: 10px;
+  vertical-align: top;
+  padding-bottom: 10px;
 }
 #content .option > div > img
 {
-	padding-right: 10px;
+  padding-right: 10px;
 }
 #content .digital
 {
-	font: 100px/90px 'DSDigitalBold';
-	text-align: center;
+  font: 100px/90px 'DSDigitalBold';
+  text-align: center;
 }
 #content input[type="radio"]
 {
-	float: left;
-	margin-right: 15px;
+  float: left;
+  margin-right: 15px;
 }
 .center
 {
-	text-align: center;
+  text-align: center;
 }
 .digital
 {
-	margin-bottom: 5px;
+  margin-bottom: 5px;
 }
 .prizes > div
 {

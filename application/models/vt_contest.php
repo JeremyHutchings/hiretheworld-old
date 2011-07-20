@@ -222,6 +222,22 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
+  public function getDate($type)
+  {
+    if ( $type == 'start' )
+      return date('F j, Y', strtotime($this->start_date));
+    if ( $type == 'dl' )
+      return $this->getDate('start');
+    if ( $type == 'ul' )
+      return date('F j, Y', strtotime($this->getDate('start').' + '.$this->dl_period.' days'));
+    if ( $type == 'tracking' )
+      return date('F j, Y', strtotime($this->getDate('dl').' + '.$this->ul_period.' days'));
+    if ( $type == 'prize' )
+      return date('F j, Y', strtotime($this->getDate('ul').' + '.$this->tracking_period.' days'));
+    if ( $type == 'end' )
+      return date('F j, Y', strtotime($this->end_date));
+  }
+
   public function member($member, $cast_as_object = true)
   {
     if ($cast_as_object)
@@ -237,8 +253,8 @@ class VT_Contest extends BaseModel
     return get_link($this->config->item('container_bucket'), self::$_LOGOS_BUCKET.'/'.$this->logo);
   }
 
-	public function saveLogo( $file )
-	{
+  public function saveLogo( $file )
+  {
     $ci = &get_instance();
     $ci->load->library('s3');
     $ci->load->helper('file');
@@ -696,6 +712,16 @@ class VT_Contest extends BaseModel
       return false;
   }
   
+  public function getSexualContent()
+  {
+    return self::$_SEXUAL_CONTENT[$this->sexual_content];
+  }
+  
+  public function getLanguage()
+  {
+    return self::$_LANGUAGE[$this->language];
+  }
+  
   public function getPrizes( $type, $how='result' )
   {
     if (is_string($type))
@@ -982,7 +1008,7 @@ class VT_Contest extends BaseModel
 
 
   public function saveFile( $file )
-	{
+  {
     $ci = &get_instance();
     $ci->load->library('s3');
     $ci->load->helper('file');
