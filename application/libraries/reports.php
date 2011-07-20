@@ -54,7 +54,7 @@ class Reports {
         FROM users 
        WHERE date(users.registration_date) <= '$end_date'";
     
-    $ci = &get_instance();    
+    $ci = &get_instance();
     $res = $ci->db->query($query)->result();
     return $res[0];
   } // countUsers
@@ -220,6 +220,9 @@ class Reports {
    */
   function listUsersCategories($filterValue, $start_date = null, $end_date = null)
   {
+    $ci = &get_instance();
+    $filterValue = $ci->db->escape($filterValue);
+    
     $dateFilter = '';
     if ( $start_date ) $dateFilter .= " and date(u.registration_date) >= '".date('Y-m-d', strtotime($start_date))."'";
     if ( $end_date ) $dateFilter .= " and date(u.registration_date) <= '".date('Y-m-d', strtotime($end_date))."'";
@@ -232,7 +235,6 @@ class Reports {
         group by u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
         order by u.last_active";
      
-    $ci = &get_instance();    
     $res = $ci->db->query($query)->result();
     return $res;
   } // listUsersCategories
@@ -251,6 +253,9 @@ class Reports {
    */
   function listUsersCampaigns($filterValue, $start_date = null, $end_date = null)
   {
+    $ci = &get_instance();
+    $filterValue = $ci->db->escape($filterValue);
+
     $dateFilter = '';
     if ( $start_date ) $dateFilter .= " and date(u.registration_date) >= '".date('Y-m-d', strtotime($start_date))."'";
     if ( $end_date ) $dateFilter .= " and date(u.registration_date) <= '".date('Y-m-d', strtotime($end_date))."'";
