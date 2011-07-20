@@ -553,8 +553,8 @@ function get_assets($path)
       $assets['scripts'] = array('admin/jobs.js');
       break;
     case 'admin/promoCodes':
-      $assets['style_sheets'] = array('admin/promo-codes.css','admin/admin-header.css');
-      $assets['scripts'] = array('jquery/datepicker.js','admin/promo-codes.js');
+      $assets['style_sheets'] = array('HTW/tooltip.css','admin/promo-codes.css','admin/admin-header.css');
+      $assets['scripts'] = array('jquery/datepicker.js','jquery/tooltip.js','admin/promo-codes.js');
       break;
   
      /* assets for home controller */

@@ -1,5 +1,6 @@
 $(function()
 {
+  $('.help').tooltip({position: "center right"});
   $('input.date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   $('form#promo-form').validate(
   {
