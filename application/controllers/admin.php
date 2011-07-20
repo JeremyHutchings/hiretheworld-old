@@ -1257,13 +1257,22 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
 
   function promoCodes()
   {
-    $data['assets'] = get_assets('admin/promoCodes');
-    $data['view'] = 'admin/promo-codes';
+    if( $this->auth_user->isAdministrator() )
+    {
+      $data['promo_codes'] = $this->db->query('SELECT * FROM promo_codes')->result();
+      $data['assets'] = get_assets('admin/promoCodes');
+      $data['view'] = 'admin/promo-codes';
       $data['page'] = 'promoCodes';
-    $data['page_description'] = '';
-    $data['page_title'] = 'Promo Codes';
-    
-    $this->load->view('includes/main',$data); 
+      $data['page_description'] = '';
+      $data['page_title'] = 'Promo Codes';
+      
+      $this->load->view('includes/main',$data); 
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
   }
 }  
 ?>
