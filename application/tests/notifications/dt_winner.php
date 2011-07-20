@@ -20,11 +20,11 @@ require_once('application/models/notification.php');
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
  * @license PHP Version 3.0 {@link http://www.php.net/license/3_0.txt}
  */
-class WinnerTest extends UnitTestCase
+class DTWinnerTest extends UnitTestCase
 {
   function __construct()
   {
-    parent::__construct('Notification model, Files Uploaded Tests');
+    parent::__construct('Notification model, DTWinner Tests');
 
     // find out what sort of DB we are currently using and generate a mock class
     $ci = &get_instance();
@@ -38,7 +38,7 @@ class WinnerTest extends UnitTestCase
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
     Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
-    echo '<h2>In WinnerTest. Units tested:</h2>';
+    echo '<h2>In DTWinnerTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/filesUploaded</li>';
     echo '<li>notification/winner</li>';
