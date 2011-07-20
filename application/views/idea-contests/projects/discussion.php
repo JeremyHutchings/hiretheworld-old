@@ -13,13 +13,12 @@
     </div>
     <div class="span-24 last comments prepend-top">
     <? foreach($comments as $comment): ?>
-      <?
-      $comment = $commentObject->load($comment);
-      ?>
+      <? $comment = $commentObject->load($comment) ?>
       <div class="span-23 last box comment <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
       <div class="span-5 comment-profile-box" id="discussion">
         <div class="span-5">
-        <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
+        <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
+        <a href="<?= site_url($profile.'/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
           <p><? print time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
         </div>
         <div class="span-5">
