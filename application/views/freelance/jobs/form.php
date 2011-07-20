@@ -109,8 +109,8 @@
           <?= form_label('Make job posting private:','private') ?>
           </div>
           <div class="span-10 last">
-          <?= form_checkbox('private','1',set_checkbox('private','1',$job->isPrivate())) ?>
-          <span class="hint">When checked, only contractors you invite can view the job posting</span>
+          <?= form_checkbox(array('name'=>'private', 'id'=>'private','value'=>'1','checked'=>set_checkbox('private','1',$job->isPrivate()))) ?>
+          <label for="private" class="hint" style="font-weight:normal">When checked, only contractors you invite can view the job posting</label>
           </div>
         </div>
 

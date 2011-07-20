@@ -47,17 +47,33 @@
               <?
               if( $date = diff($project->end_date()) )
                 {
-                if($date->days > 0 and $date->hours > 0)
-                  $remaining_time = $date->days.' days '.$date->hours.' hours';
-                elseif($date->days > 0)
-                  $remaining_time = $date->days.' days';
-                elseif($date->hours > 0)
-                  $remaining_time = $date->hours.' hours';
-                elseif($date->minutes > 0)
-                  $remaining_time = $date->minutes.' minutes';
-                else
-               	  $remaining_time = $project->status();
-              }
+                  if($date->days > 0 and $date->hours > 0)
+                    if($date->days == 1 and $date->hours == 1)
+                      $remaining_time = $date->days.' day '.$date->hours.' hour';
+                    elseif($date->days == 1 and $date->hours != 1)
+                      $remaining_time = $date->days.' day '.$date->hours.' hours';
+                    elseif($date->days != 1 and $date->hours == 1)
+                      $remaining_time = $date->days.' days '.$date->hours.' hour';
+                    else
+                      $remaining_time = $date->days.' days '.$date->hours.' hours';
+                  elseif($date->days > 0)
+                    if($date->days == 1)
+                      $remaining_time = $date->days.' day';
+                    else
+                      $remaining_time = $date->days.' days';
+                  elseif($date->hours > 0)
+                    if($date->hours == 1 )
+                      $remaining_time = $date->hours.' hour';
+                    else
+                      $remaining_time = $date->hours.' hours';
+                  elseif($date->minutes > 0)
+                    if($date->minutes == 1 )
+                      $remaining_time = $date->minutes.' minutes';
+                    else
+                      $remaining_time = $date->minutes.' minutes';
+                  else
+                    $remaining_time = $project->status();
+                }
 
               ?>
               <td class="span-3"><?= format($project->start_date,'M j, Y') ?></td>
