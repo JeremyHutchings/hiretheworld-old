@@ -39,7 +39,7 @@ class PromoCode extends BaseModel
   }
 
   /**
-   * gets the row of the specified code from the campaigns table
+   * gets the row of the specified code from the promo_codes table
    *
    * @param string $code
    */
@@ -49,7 +49,17 @@ class PromoCode extends BaseModel
   }
 
   /**
-   * checks to see if a campaign has already expired
+   * gets the row of the specified domain from the promo_codes table
+   *
+   * @param string $code
+   */
+  function readByDomain($domain)
+  {
+    $this->load( $this->db->where( array('domain'=>$code) )->get($this->_table)->row() );
+  }
+
+  /**
+   * checks to see if a promo_code has already expired
    *
    */
   function expired()

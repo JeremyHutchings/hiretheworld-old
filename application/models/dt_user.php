@@ -531,7 +531,7 @@ class DT_User extends HTW_User {
 
   /**
    * returns a prmo code object. if the user qualifies for a promocode object,
-   * then it read the promocode and returns it. Otherwise, it returns an empty promo code. 
+   * then it reads the promocode and returns it. Otherwise, it returns an empty promo code. 
    *
    * @return promocode: promocode
    */
@@ -546,8 +546,12 @@ class DT_User extends HTW_User {
       // explode the email and get the domain out of it
       $domain = explode('@',$this->email_address);
       $domain = $domain[1];
-
       $ci->$name->readByDomain($domain);
+
+      //if the promocode is expired, clear it.
+      if( $ci->$name->expired() )
+        $ci->$name->clear();
+
       $this->_custom_vars[$index] = $ci->$name;
     }
     return $this->_custom_vars[$index];
