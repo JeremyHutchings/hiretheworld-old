@@ -2249,16 +2249,17 @@ class Project extends BaseModel
 
   public function savePromoCode($code)
   {
-    $now = date('Y-m-d H:i:s');
-    $result = $this->db->select('id')->where('code',$code)->where('expiry >=',$now)->get('promo_codes');
-    if( $result->num_rows() == 1 )
+    $name = '_promo_code_'.$this->id;
+    $ci = &get_instance();
+    $ci->load->model('promocode',$name,true);
+    $ci->$name->readByCode($code);
+    if( $ci->$name->exists() and !$ci->$name->expired() )
     {
-      $this->promo_code_id = $result->row()->id;
+      $this->promo_code_id = $ci->$name->id;
       $this->save(); 
     }
     else
     {
-      $ci = &get_instance();
       $ci->session->set_usrmessag(4,'The promo code you entered is either invalid or expired'); 
     }
   }
@@ -2277,17 +2278,22 @@ class Project extends BaseModel
   }
 
   /**
-   * Returns the promo code stdObject associated with this project 
+   * Returns the promo code object associated with this project 
    *
    * @access public
    * @param void 
-   * @return stdClass promo_codes
+   * @return promocode promo_code
   */
 
   public function promoCode()
   {
     if( $this->hasPromoCode() )
-      return $this->db->where('id',$this->promo_code_id)->get('promo_codes')->row();
+    {
+      $name = '_promo_code_'.$this->promo_code_id.'_'.$this->id;
+      $ci = &get_instance();
+      $ci->load->model('promocode',$name,true);
+      $ci->$name->read( $this->promo_code_id );
+      return $ci->$name;
     else
       return false; 
   }

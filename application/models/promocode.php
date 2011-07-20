@@ -21,6 +21,8 @@ class PromoCode extends BaseModel
   var $expiry;
   /** @var decimal */
   var $percentage;
+  /** @var string */
+  var $domain;
 
 
   // Any NON-DB Attribute MUST start with _
