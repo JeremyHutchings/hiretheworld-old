@@ -2280,6 +2280,9 @@ class HTW_User extends BaseModel
 		// return $this->$index;
 	// }
 
+  /**********************************************
+   * FORM VALIDATION FUNCTIONALITY
+   **********************************************/
 	public function validateChild()
 	{
 		$valid = true;

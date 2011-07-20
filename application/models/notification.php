@@ -843,7 +843,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $message->receiver();
     $data['sender'] = $message->sender();
-    $data['message'] = $this->message;
+    $data['message'] = $message;
     $data['body'] = 'You have '.$data['user']->newMessages().' new messages';
     $data['subject'] = 'You Have Received a New Private Message';
     $this->event('1', 'hiretheworld', $data, true);
@@ -1030,11 +1030,11 @@ class Notification extends BaseModel
 
     $redirect_link = '';
     if( $candidate->isHired($job) )
-      $redirect_link = 'freelance/assignments/view/'.$this->candidate->assignment()->id.'/#interview-thread';
+      $redirect_link = 'freelance/assignments/view/'.$candidate->assignment()->id.'/#interview-thread';
     elseif($author->owns($job))
-      $redirect_link = 'freelance/jobs/view/'.$this->job->id.'/#interview-thread';
+      $redirect_link = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
     else
-      $redirect_link = 'freelance/applications/view/'.$this->job->id.'/'.$this->candidate->id.'/#interview-thread';
+      $redirect_link = 'freelance/applications/view/'.$job->id.'/'.$candidate->id.'/#interview-thread';
 
     $data['redirect_link'] = $redirect_link;
     $this->event('17', 'freelance', $data);
@@ -1146,7 +1146,7 @@ class Notification extends BaseModel
     $data['user'] = $designer;
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
-    $data['prize_rank'] = $entry->prizeRank();
+    $data['prize_rank'] = $entry->rank();
     $budget = $entry->project()->budgetType();
     $data['minimum_prize'] = $entry->project()->projectType()->minimum_price * $budget['prize_multiplier'];
     $data['source_id'] = $entry->project()->id;
