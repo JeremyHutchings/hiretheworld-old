@@ -245,8 +245,8 @@ dl#fact-list div dd
 #view_objective.profile-provider-editable:hover span
 {
   position: relative;
-  top: -7px;
-  left: -34px;
+  top: -26px;
+  left: 5px;
 }
 #edit-objective.profile-provider-editable-button
 {
@@ -302,7 +302,7 @@ dl#fact-list div dd
   margin-right: 10px;
   position: relative;
   top: -30px;
-  left: 170px;
+  left: 0px;
 }
 
 .profile-provider-button
@@ -406,7 +406,7 @@ dl#fact-list div dd
 #view_title.profile-provider-editable, #view_title.profile-provider-uneditable
 {
   position: relative;
-  height: 32px;
+  min-height: 32px;
   padding: 2px 5px 2px 0px;
   margin-bottom: 10px;
 }
@@ -436,13 +436,13 @@ dl#fact-list div dd
 {
   position: relative;
   top: 2px;
-  left: -35px;
+  left: 4px;
 }
 
 #edit-title.profile-provider-editable-button
 {
   top: 4px;
-  left: 361px;
+  left: 0px;
 }
 
 #title_edit_box
