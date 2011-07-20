@@ -168,7 +168,7 @@ class Reports {
             from users_subcategories us, subcategories s
            where s.id = us.subcategory_id 
            group by us.user_id, s.category_id) z on u.id=z.user_id
-         join categories c on z.category_id=c.id
+         join categories c on z.category_id=c.id and c.type=1
        where date(u.registration_date) <= '$end_date'
        group by c.name asc with rollup";
      
