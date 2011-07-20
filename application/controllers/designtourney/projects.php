@@ -507,10 +507,9 @@ class Projects extends CI_Controller {
         {
           $this->project->savePromoCode($code);   
         }
-        elseif( $this->auth_user->qualifiesForPromoCode() )
+        elseif( $code = $this->auth_user->promoCode()->exists() )
         {
-          $code = $this->auth_user->promoCode()->code; 
-          $this->project->savePromoCode($code);   
+          $this->project->savePromoCode($code->code);   
         }
         $data['paypal_form'] = $this->setupPayPal('initial');
       }

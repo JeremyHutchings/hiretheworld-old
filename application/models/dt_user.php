@@ -528,6 +528,30 @@ class DT_User extends HTW_User {
       ->get('dt_projects')
       ->result();
   }
+
+  /**
+   * returns a prmo code object. if the user qualifies for a promocode object,
+   * then it read the promocode and returns it. Otherwise, it returns an empty promo code. 
+   *
+   * @return promocode: promocode
+   */
+  public function promoCode()
+  {
+    $index = '_promo_code_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('promocode',$name,true);
+      // explode the email and get the domain out of it
+      $domain = explode('@',$this->email_address);
+      $domain = $domain[1];
+
+      $ci->$name->readByDomain($domain);
+      $this->_custom_vars[$index] = $ci->$name;
+    }
+    return $this->_custom_vars[$index];
+  }
   
   public function validateChild()
   {
