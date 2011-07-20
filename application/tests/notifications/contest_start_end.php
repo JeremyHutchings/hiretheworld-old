@@ -19,11 +19,11 @@ require_once('application/models/notification.php');
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
  * @license PHP Version 3.0 {@link http://www.php.net/license/3_0.txt}
  */
-class ContestEndedTest extends UnitTestCase
+class ContestStartEndTest extends UnitTestCase
 {
   function __construct()
   {
-    parent::__construct('Notification model, AssignmentStartEnd Tests');
+    parent::__construct('Notification model, ContestStartEnd Tests');
 
     // find out what sort of DB we are currently using and generate a mock class
     $ci = &get_instance();
@@ -36,10 +36,11 @@ class ContestEndedTest extends UnitTestCase
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
     Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
-    echo '<h2>In ContestEndedTest. Units tested:</h2>';
+    echo '<h2>In ContestStartEndTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/contestEnded</li>';
     echo '<li>notification/contestEndedEarly</li>';
+    echo '<li>notification/published</li>';
     echo '</ul>';
   }
 
@@ -69,7 +70,7 @@ class ContestEndedTest extends UnitTestCase
     $client->id = 1;
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
-    $client->notifications = '15|53|';
+    $client->notifications = '15|53|28|';
     $client->returns('displayName','zoltan_hermegemony');
     $client->returns('owns',true);
 
@@ -77,7 +78,7 @@ class ContestEndedTest extends UnitTestCase
     $provider->id = 2;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
-    $provider->notifications = '15|53|';
+    $provider->notifications = '15|53|28|';
     $provider->returns('displayName','consuela_don_de_leon');
     $provider->returns('owns',false);
 
@@ -125,6 +126,12 @@ class ContestEndedTest extends UnitTestCase
   {
     global $project, $provider, $notification;
     $notification->contestEndedEarly($project, $provider);
+  }
+
+  function testPublished()
+  {
+    global $project, $notification;
+    $notification->published($project);
   }
 
 }
