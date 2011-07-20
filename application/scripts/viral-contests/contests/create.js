@@ -20,6 +20,15 @@ function ordinal(n) {
   return str;
 }
 
+function num_only(evt) {
+  var e = window.event || evt,
+      charCode = e.which || e.keyCode;
+  if ((charCode > 47 && charCode < 58) || charCode === 8) {
+    return true;
+  }
+  return false;
+}
+
 var month = new Array(12);
 month[0] = "January";
 month[1] = "February";
@@ -66,6 +75,9 @@ $(function() {
       choice_prize_count = $('.choice_prizes').attr('name') ? parseInt($('.choice_prizes').attr('name'))+1 : 3,
       viral_prize_count = $('.viral_prizes').attr('name') ? parseInt($('.viral_prizes').attr('name'))+1 : 3,
       sharing_prize_count = $('.sharing_prizes').attr('name') ? parseInt($('.sharing_prizes').attr('name'))+1 : 3;
+  $('input[name$="period"], input[name*="prize"], input[name^="criteria"], input[name^="point_multiplier"]').live('keypress', function(){
+    return num_only(event);
+  });
   $('textarea[maxlength]').each(function(){
     var left = parseInt($(this).attr('maxlength'))-$(this).val().length, text='';
     $('.chars_left','label[for="'+$(this).attr('name')+'"]').text('('+left+' characters left)');
@@ -79,12 +91,36 @@ $(function() {
   });
   $(".save").click(function(ev) {
     ev.preventDefault();
+    $('#vt').validate({
+      rules: {
+        name: 'required',
+        start_date: 'date'
+      },
+      messages: {
+        name: 'Name is required',
+        start_date: 'Start Date must be a valid date'
+      },
+      errorLabelContainer: $('#errors')
+    });
     $('input[name="next"]').val(0);
+    window.scroll(0,0);
     $("#vt").submit();
   });
   $(".confirm").click(function(ev) {
     ev.preventDefault();
+    $('#vt').validate({
+      rules: {
+        name: 'required',
+        start_date: 'date'
+      },
+      messages: {
+        name: 'Name is required',
+        start_date: 'Start Date must be a valid date'
+      },
+      errorLabelContainer: $('#errors')
+    });
     $('input[name="next"]').val(1);
+    window.scroll(0,0);
     $("#vt").submit();
   });
   $(".more_awards").click();

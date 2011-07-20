@@ -4,6 +4,7 @@
   </div>
 </div>
 <div id="content" class="container prepend-top">
+  <div id="errors" class="span-24 prepend-top append-bottom"></div>
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
   <? $hidden_inputs = array('contest_type'=>$type, 'next'=>'', 'video_length'=>isset($contestObj->video_length) ? $contestObj->video_length : 30); ?>
   <? if ( isset($contestObj->id) ) $hidden_inputs['id'] = $contestObj->id; ?>
