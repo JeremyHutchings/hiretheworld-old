@@ -1785,7 +1785,7 @@ class Project extends BaseModel
     $index = '_payment_'.$this->id.'_'.$prize_rank;
     $name = $index.'_model';
     $winner = $this->winners($prize_rank);
-    $prize = $this->prize($winner->entry()->prizeRank())->amount - $this->tourneyCharge($winner->entry()->prizeRank());
+    $prize = $this->prize($winner->entry()->rank())->amount - $this->tourneyCharge($winner->entry()->rank());
     $CI = &get_instance();
     $CI->load->model('payment',$name,true);
     $CI->$name->amount = $prize;
@@ -2161,7 +2161,7 @@ class Project extends BaseModel
 
 #    $index = '_payment_'.$this->id;
 # $name = $index.'_model';
-#    $prize = $this->prize($winner->entry()->prizeRank())->amount - $this->tourneyCharge($winner->entry()->prizeRank());
+#    $prize = $this->prize($winner->entry()->rank())->amount - $this->tourneyCharge($winner->entry()->rank());
 
 #    $CI = &get_instance();
 #    $CI->load->model('payment',$name,true);
