@@ -250,7 +250,78 @@ class Rating extends BaseModel
   {
     return self::average(true, $user, null, $source, $project);
   }
+  
+  public function feedback($user, $project, $site)
+  {
+    $ratings = array();
+    if ($user->owns($project)) $user_type = 'client';
+    else $user_type = 'provider';
+    
+    switch ($site)
+    {
+      case 'job':
+        $CI = &get_instance();
+        $CI->load->model('comment','comment',true);
+      
+        $rating->score = self::score($user, $project);
+        $rating->comment = $CI->comment->feedbackComments($project->id, $user_type);
+       
+        if (is_object($rating->comment)) $rating->comment = $rating->comment->body;
+        else $rating->comment = null;
+        
+        $ratings[] = $rating;
+        unset($rating);
+      break;
+      case 'contest':
+        $CI = &get_instance();
+        $CI->load->model('comment','comment',true);
+        
+        foreach($project->winners() as $source)
+        {
+          if ($user_type == 'provider')
+          {
+            $this->load->model('projectwinner','projectwinner',true);
+            $this->projectwinner->read($source->id);
+            $user->owns($this->projectwinner->entry());
+          }
+          if ($user_type == 'client' or ($user->owns($this->projectwinner->entry())) )
+          {
+            $rating->score = self::score($user, $source);
+            $rating->comment = $CI->comment->feedbackComments($source->id, $user_type);
+           
+            if (is_object($rating->comment)) $rating->comment = $rating->comment->body;
+            else $rating->comment = null;
+                        
+            if ($project->oneWinnerTwoPrizes() and $rating->score > 0) $ratings[] = $rating;
+            else if (!$project->oneWinnerTwoPrizes()) $ratings[] = $rating;
+            unset($rating);
+          }
+        }
+      break;
+    }
 
+    if (sizeof($ratings) < 1)
+    {
+      $rating->score = 0;
+      $ratings[] = $rating;
+      unset($rating);
+    }
+    return $ratings;
+  }
+  
+  /**
+   * Returns the grouped average rating for a given user on a given project
+   *
+   * @param {mixed} $user: a user ID/object to check ratings for
+   * @param {mixed} $source: a source ID/object to check ratings for
+   *
+   * @return arrat: integer
+   */
+  public static function projectScore($user, $project)
+  {
+    return self::average(true, $user, null, null, $project);
+  }
+  
   /**
    * adds a rating's data for a provider into the provider_ratings table
    *

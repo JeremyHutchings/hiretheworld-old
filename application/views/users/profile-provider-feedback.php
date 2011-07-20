@@ -79,45 +79,48 @@
         <? switch($activity->activity_type)
         {
           case 'job':
+            $jobObject->read($activity->project_id);
+            $activityObject = $jobObject;
+            $activityObject->activity_type = 'job';
+            $assignmentObject->read($activity->source_id);
+            $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type);
+            
             $class = 'job';
             $contest_type = 'Job Assignment';
-            if( isset($activity->reason_id) )
-                $status = "Closed";
-            else if( $activity->status == candidate::$_APP_STATUS['hired'] )
-                $status = 'Open';
-            else if ( $activity->status == candidate::$_APP_STATUS['pending'] )
-              $status = 'Open';
-            if ($activity->type == 'f' )
-              $activity->type = 'Fixed Budget';
+            $status = 'Open';
+              
+            if ($activityObject->type == 'f' )
+              $activityObject->type = 'Fixed Budget';
             else
-              $activity->type = 'Hourly Wage';
-            $url = "/freelance/assignments/view/".$activity->assignment_id;
-            $activity->title = $activity->name;
-            $activityObject = $jobObject->load($activity);
+              $activityObject->type = 'Hourly Wage';
+            $url = "/freelance/assignments/view/".$assignmentObject->id;
             $activityName = $activityObject->_html->title;
-            break;
-          case category::$_TYPES['dt_project']:
-            $class = 'design';
-            $contest_type = 'Design Contest';
-            // if( $activity->status == project::$_STATUS['Open'] ) // Contests are always closed for freelancers if they are to show up here
-                // $status = 'Open';
-            // else
-              $status = 'Closed';
-            $url = "/designtourney/project/".url_title($activity->name)."/entries/".$activity->id;
-            $activityObject = $projectObject->load($activity);
+          break;
+
+          case 'contest':           
+            $projectObject->read($activity->project_id);
+            $activityObject = $projectObject;
+            $activityObject->type = $activityObject->projectType()->name;
+            $activityObject->budget = $activityObject->combinedPrizeAmounts();
+            $ratings = rating::feedback($user, $activityObject, $activity->activity_type);
+            
+            $status = 'Closed';
             $activityName = $activityObject->_html->name;
-            break;
-          case category::$_TYPES['idea_contest']:
-            $class = 'idea';
-            $contest_type = 'Idea Contest';
-            // if( $activity->status == project::$_STATUS['Open'] ) // Contests are always closed for freelancers if they are to show up here
-                // $status = 'Open';
-            // else
-              $status = 'Closed';
-            $url = "/idea-contests/project/".url_title($activity->name)."/entries/".$activity->id;
-            $activityObject = $projectObject->load($activity);
-            $activityName = $activityObject->_html->name;
-            break;
+            $activityObject->activity_type = $activityObject->getContestType()->type;
+            switch($activityObject->activity_type)
+            {
+              case category::$_TYPES['dt_project']:
+                $class = 'design';
+                $contest_type = 'Design Contest';
+                $url = "/designtourney/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+              break;
+              case category::$_TYPES['idea_contest']:
+                $class = 'idea';
+                $contest_type = 'Idea Contest';
+                $url = "/idea-contests/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+              break;
+            }
+          break;
         }
         ?>
         <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
@@ -125,40 +128,21 @@
           <div class="instance-info span-8">
             <div class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
             <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
-            <div class="instance-type span-7 last"><strong>Type: </strong><?= $activity->type ?></div>
-            <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activity->budget) ?></div>
+            <div class="instance-type span-7 last"><strong>Type: </strong><?= $activityObject->type ?></div>
+            <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activityObject->budget) ?></div>
           </div>
           <div class="instance-details span-6">
-          <? $has_rating = 'has_rating_'.str_pad($counter, 3, '0', STR_PAD_LEFT); ?>
-          <? $$has_rating = false; ?>
-          <? $use_flag = false; ?>
-          <? if ($class != 'job' and $activityObject->oneWinnerTwoPrizes())
-             {
-               $use_flag = true;
-             }
-          ?>          
-          <? foreach ( $ratings as $rating ): ?>
-            <? if( $rating->id == $activity->id and $activity->activity_type == $rating->activity_type ): ?>
-              <? if ( $rating->assignment_id and (!$use_flag or ($use_flag and $rating->has_feedback == 1)) ): ?>
-                <? 
-                  $score = rating::score($user->id, $rating->assignment_id);
-                  $$has_rating = true;
-                ?>
-                <div class="rating"><?= starRating(round($score)) ?>
-                <? if ($score>0): ?>
-                  <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a></div>
-                  <div class="tooltip">Freelancer has scored <?= round($score, 2) ?>/5 on this assignment</div>
-                  <div class="feedback append-bottom"><?= (_htmltransform($rating->body)) ? _htmltransform($rating->body): "No comment has been given" ?></div>
-                <? else: ?>
-                  <div class="no-rating"> Not Rated Yet</div></div>
-                <? endif ?>
-              <? endif ?>
+          
+          <? foreach ($ratings as $rating): ?>
+            <div class="rating"><?= starRating(round($rating->score)) ?>
+            <? if ( $rating->score > 0 ): ?>
+              <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a></div>
+              <div class="tooltip">The owner has scored <?= round($rating->score, 2) ?>/5 on this assignment</div>
+              <div class="feedback append-bottom"><?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?></div>
+            <? else: ?>
+              <div class="no-rating"> Not Rated Yet</div></div>
             <? endif ?>
           <? endforeach ?>
-          <? if (!$$has_rating and (!$use_flag or ($use_flag and $rating->has_feedback == 1)) ): ?>
-            <div class="rating"><?= starRating(round(0)) ?>
-            </div><div class="no-rating"> Not Rated Yet</div>
-          <? endif ?>
           </div>
         </div>
         <? $counter++ ?>

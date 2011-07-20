@@ -1221,8 +1221,6 @@ class Projects extends CI_Controller {
       {
         $this->load->model('notification','notification',true);
         $this->notification->filesConfirmOwner($this->projectWinner);
-        $this->projectWinner->has_feedback = 1;
-        $this->projectWinner->save();
       }
       elseif( $client_rating )
       {
