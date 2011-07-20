@@ -6,7 +6,7 @@
 	</h3>
 	<p>
 		<? if ($type=='view'): ?>
-			Your video <?= $entry->_html->title ?> received <?= $points ?> view pointss this week, which was tops in the whole contest! As a result, you have received <?= $bonus ?> extra points. Go ahead, stand up and gloat for a second, then go and check to see where you lie on the <a href="<?= site_url('viral-contests/contests/entries/'.$entry->contest_id.'#'.$entry->_html->identifier) ?>">overall virality points list.</a> Well done!
+			Your video <?= $entry->_html->title ?> received <?= $points ?> view points this week, which was tops in the whole contest! As a result, you have received <?= $bonus ?> extra points. Go ahead, stand up and gloat for a second, then go and check to see where you lie on the <a href="<?= site_url('viral-contests/contests/entries/'.$entry->contest_id.'#'.$entry->_html->identifier) ?>">overall virality points list.</a> Well done!
 		<? endif; ?>
 		<? if ($type=='social'): ?>
 			Your video <?= $entry->_html->title ?> received <?= $points ?> social points this week, which was tops in the whole contest! As a result, you have received <?= $bonus ?> extra points. Go ahead, scream out your window, and then go and check to see where you lie on the <a href="<?= site_url('viral-contests/contests/entries/'.$entry->contest_id.'#'.$entry->_html->identifier) ?>">overall virality points list.</a> Well done!

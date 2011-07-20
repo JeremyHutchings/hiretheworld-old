@@ -10,5 +10,5 @@
     <a href="<?= site_url(contest_uri($project).'projects/wrap-up/'.$project->id) ?>"><?= site_url(contest_uri($project).'projects/wrap-up/'.$project->id) ?></a>
   </p>
 <? else: ?>
-  <p>Since this award is lower than the minimum prize amount of <? money($minimum_prize) ?>, you will not have to do anything else. The prize has been deposited into your financial account.</p>
+  <p>Since this award is lower than the minimum prize amount of <?= money($minimum_prize) ?>, you will not have to do anything else. The prize has been deposited into your financial account.</p>
 <? endif ?>
