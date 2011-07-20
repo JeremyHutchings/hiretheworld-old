@@ -2249,13 +2249,9 @@ class Project extends BaseModel
 
   public function savePromoCode($code)
   {
-    $name = '_promo_code_'.$this->id;
-    $ci = &get_instance();
-    $ci->load->model('promocode',$name,true);
-    $ci->$name->readByCode($code);
-    if( $ci->$name->exists() and !$ci->$name->expired() )
+    if( $code->exists() and !$code->expired() )
     {
-      $this->promo_code_id = $ci->$name->id;
+      $this->promo_code_id = $code->id;
       $this->save(); 
     }
     else
@@ -2287,15 +2283,19 @@ class Project extends BaseModel
 
   public function promoCode()
   {
-    if( $this->hasPromoCode() )
+    $index = '_promo_code_'.$this->id.'_'.$this->promo_code_id;
+    if( !isset($this->_custom_vars[$index]) )
     {
-      $name = '_promo_code_'.$this->promo_code_id.'_'.$this->id;
-      $ci = &get_instance();
-      $ci->load->model('promocode',$name,true);
-      $ci->$name->read( $this->promo_code_id );
-      return $ci->$name;
-    else
-      return false; 
+      if( $this->hasPromoCode() )
+      {
+        $name = $index.'_model';
+        $ci = &get_instance();
+        $ci->load->model('promocode',$name,true);
+        $ci->$name->read( $this->promo_code_id );
+        return $ci->$name;
+      }
+    }
+    return $this->_custom_vars[$index];
   }
 	
 	public function validateChild()

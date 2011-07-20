@@ -55,7 +55,7 @@ class PromoCode extends BaseModel
    */
   function readByDomain($domain)
   {
-    $this->load( $this->db->where( array('domain'=>$code) )->get($this->_table)->row() );
+    $this->load( $this->db->where( array('domain'=>$domain) )->get($this->_table)->row() );
   }
 
   /**

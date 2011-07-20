@@ -146,7 +146,7 @@ table.invoice-list td.c5
     <td class="content" colspan="2">Subtotal</td>
     <td class="content"><?= money( $subtotal ) ?></td>
   </tr>
-  <? if( $adjustment > 0 ): ?>
+  <? if( $adjustment != 0 ): ?>
     <tr>
       <td class="" colspan="2">&nbsp;</td>
       <td class="content" colspan="2">Adjustments</td>
