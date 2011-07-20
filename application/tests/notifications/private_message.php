@@ -6,6 +6,7 @@ require_once('application/helpers/test_email_helper.php');
 
 // include classes and drivers which will be mocked
 require_once('system/database/DB.php');
+require_once('system/database/DB_result.php');
 require_once('application/models/htw_user.php');
 require_once('application/models/message.php');
 
@@ -28,6 +29,7 @@ class PrivateMessageTest extends UnitTestCase
     // find out what sort of DB we are currently using and generate a mock class
     $ci = &get_instance();
     Mock::generate(get_class($ci->db), 'MockDB');
+    Mock::generate('CI_DB_result', 'MockResult');
 
     // mock up the other necessary classes
     Mock::generate('HTW_User');
@@ -58,7 +60,7 @@ class PrivateMessageTest extends UnitTestCase
     $notification = new NotificationTestVersion();
     $notification->db = new MockDB();
     $notification->db->returnsByReference('where',new MockDB());
-    $notification->db->where(0)->returnsByReference('get',new MockCI_DB_Result());
+    $notification->db->where(0)->returnsByReference('get',new MockResult());
     $notification->db->where(0)->get(0)->returns('row',(object)(array('id'=>1)));
     $notification->db->where(0)->get(0)->returns('num_rows',1);
 
