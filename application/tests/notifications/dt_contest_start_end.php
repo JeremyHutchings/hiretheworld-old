@@ -19,11 +19,11 @@ require_once('application/models/notification.php');
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
  * @license PHP Version 3.0 {@link http://www.php.net/license/3_0.txt}
  */
-class ContestStartEndTest extends UnitTestCase
+class DTContestStartEndTest extends UnitTestCase
 {
   function __construct()
   {
-    parent::__construct('Notification model, ContestStartEnd Tests');
+    parent::__construct('Notification model, DTContestStartEnd Tests');
 
     // find out what sort of DB we are currently using and generate a mock class
     $ci = &get_instance();
@@ -36,11 +36,12 @@ class ContestStartEndTest extends UnitTestCase
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
     Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
-    echo '<h2>In ContestStartEndTest. Units tested:</h2>';
+    echo '<h2>In DTContestStartEndTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/contestEnded</li>';
     echo '<li>notification/contestEndedEarly</li>';
     echo '<li>notification/published</li>';
+    echo '<li>notification/savedContestDraft</li>';
     echo '</ul>';
   }
 
@@ -70,7 +71,7 @@ class ContestStartEndTest extends UnitTestCase
     $client->id = 1;
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
-    $client->notifications = '15|53|28|';
+    $client->notifications = '15|53|28|51|';
     $client->returns('displayName','zoltan_hermegemony');
     $client->returns('owns',true);
 
@@ -78,7 +79,7 @@ class ContestStartEndTest extends UnitTestCase
     $provider->id = 2;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
-    $provider->notifications = '15|53|28|';
+    $provider->notifications = '15|53|28|51|';
     $provider->returns('displayName','consuela_don_de_leon');
     $provider->returns('owns',false);
 
@@ -132,6 +133,12 @@ class ContestStartEndTest extends UnitTestCase
   {
     global $project, $notification;
     $notification->published($project);
+  }
+
+  function testSavedContestDraft()
+  {
+    global $project, $notification;
+    $notification->savedContestDraft($project);
   }
 
 }
