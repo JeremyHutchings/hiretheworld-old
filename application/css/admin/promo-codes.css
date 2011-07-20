@@ -21,11 +21,12 @@
   margin-bottom: 10px;
 }
 #promo input,
-#promo select
+#promo textarea 
 {
   width: 200px;
   float:left;
   margin-bottom:10px;
+  padding: 5px;
 } 
 #promo br
 {
@@ -42,4 +43,8 @@
   margin-left: 150px;
   margin-bottom:0;
   float:left; 
+}
+#promo textarea 
+{
+  height: 170px; 
 }
