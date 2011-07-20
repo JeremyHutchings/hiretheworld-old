@@ -1847,9 +1847,10 @@ class HTW_User extends BaseModel
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $original;
-		$config['maintain_ratio'] = FALSE;
-		$config['width'] = 80;
-		$config['height'] = 80;
+		$config['maintain_ratio'] = TRUE;
+    $config['width'] = 80;
+    $config['height'] = 80;
+		
 		$CI->image_lib->clear();
 		$CI->image_lib->initialize($config);
 		$CI->image_lib->resize();
