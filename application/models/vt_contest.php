@@ -250,15 +250,33 @@ class VT_Contest extends BaseModel
     $this->save();
   }
 
+  public function getVideoLength()
+  {
+    $obj=array();
+    $obj['minutes'] = floor($this->video_length/60);
+    $obj['seconds'] = $this->video_length%60;
+    return (object)$obj;
+  }
+
   public function count($of = 'entries')
   {
     if ( $of == 'entries' )
       return $this->db->select('COUNT(`id`) as count')->get_where('vt_entries', array('contest_id'=>$this->id))->row()->count;
   }
 
-  public function timeLeft()
+  public function getTimeLeft()
   {
     return diff($this->end_date, $this->start_date);
+  }
+
+  public function getVideoType()
+  {
+    foreach(self::$_VIDEO_TYPES as $v)
+    {
+      $v = (object)$v;
+      if ($v->id == $this->video_type)
+        return $v->label;
+    }
   }
 
   public function mustHaves()

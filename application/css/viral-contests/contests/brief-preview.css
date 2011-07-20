@@ -37,7 +37,15 @@
   background: url("/application/images/upload-arrow.png") no-repeat left center;
   display: block;
   margin-left: 15px;
-  padding-left: 10px;
+  padding-left: 35px;
+}
+#brief .download
+{
+  background: url("/application/images/download-arrow.png") no-repeat left center;
+  display: block;
+  margin-left: 25px;
+  padding-left: 50px;
+  height: inherit;
 }
 #brief .package
 {

@@ -16,11 +16,7 @@
   </div>
   <div class="contest-header span-24 prepend-top">
     <div class="span-5">
-      <? if ($contest->logo): ?>
-        <img src="<?= $contest->logo() ?>" class="contest-logo" />
-      <? else: ?>
-        &nbsp;
-      <? endif; ?>
+      <?= $contest->logo ? '<img src="<?= $contest->logo() ?>" class="contest-logo" />' : '&nbsp;' ?>
     </div>
     <div class="span-13">
       <p class="span-13 last append-bottom prepend-quarter">
@@ -41,63 +37,36 @@
       <div class="span-5 last">
         Ends in:
         <div class="giant">
-          <?= $contest->timeLeft()->days ?> days
-          <?= $contest->timeLeft()->hours ?> hours
+          <?= $contest->getTimeLeft()->days ?> days
+          <?= $contest->getTimeLeft()->hours ?> hours
         </div>
       </div>
     </div>
     <div class="span-6 align-right last">
-      <a href="#" class="action upload-entry"><span class="upload">upload<br />video</span></a>
-      <a href="#" class="action submit-pitch last"><span class="upload">submit<br />pitch</span></a>
+      <a href="#" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
+      <a href="#" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
     </div>
   </div>
 	<div class="span-24 prepend-top">
 		<div class="span-8">
-      <a href="#" class="action last package">download the director's package</a>
-			<div class="portalBlock prepend-top">
-				<div class="portalHeader">
-					Subject
-				</div>
-				<div class="portalContent">
-					<p>
-						<strong>
-							New Product:
-						</strong>
-						Bassano Hard Soda
-					</p>
-					<p>
-						<strong>
-							Unique Selling Proposition
-						</strong>
-						<br>
-						The first hard soda on the Canadian market
-					</p>
-					<p>
-						<strong>
-							Key Benefits
-						</strong>
-						<br>
-						Natural flavor, no artificial colors, natural spring water, premium vodka.
-					</p>
-					<p>
-						<strong>
-							Key message of campaign
-						</strong>
-						<br>
-						Bassano is: connection / friendship / sophisticated / maturity / graduation beverage
-					</p>
-				</div>
-			</div>
+      <a href="#" class="action last package append-bottom">
+        <span class="download align-left">
+          <span class="small">download the</span><br/>
+          <span class="giant">director's package</span>
+        </span>
+      </a>
 			<div class="portalBlock">
 				<div class="portalHeader">Video Details</div>
 				<div class="portalContent">
 					<p>
 						<strong>Desired length of video</strong><br>
-						30 seconds to 1 minutes in length. (Not including the time of the closing HiretheWorld graphics.)
+						<?= $contest->getVideoLength()->minutes > 1 ? $contest->getVideoLength()->minutes.' minutes' : $contest->getVideoLength()->minutes.' minute' ?>
+            <?= $contest->getVideoLength()->seconds ? 'and '.$contest->getVideoLength()->seconds.' seconds' : ''?>
+            in length. (Not including the time of the closing HiretheWorld graphics.)
 					</p>
 					<p>
 						<strong>Type of video</strong><br>
-						No preference
+						<?= $contest->getVideoType() ?>
 					</p>
 					<p>
 						<strong>Resolution quality standard</strong><br>
@@ -111,11 +80,11 @@
 					</p>
 					<p>
 						<strong>Director's Package will include:</strong><br>
-						 - Creative Brief<br />
-						 - Bassano Logos<br />
-						 - Bassano Images<br />
-						 - Bassano Movie Clips<br />
-						 - HiretheWorld Closing Image<br />
+						 - Creative Brief<br/>
+						 - Bassano Logos<br/>
+						 - Bassano Images<br/>
+						 - Bassano Movie Clips<br/>
+						 - HiretheWorld Closing Image<br/>
             <? if( $this->auth_user->isProvider() ): ?>
               <a href="https://s3.amazonaws.com/htw/vt-directors-packages/Bassano.rar"><strong>Download Director's Package</strong></a>
             <? endif ?>

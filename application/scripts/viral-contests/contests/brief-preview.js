@@ -1,15 +1,15 @@
-$(function()
-{
+$(function() {
   $('.edit').click(function(ev){
     ev.preventDefault();
     history.go(-1);
   });
-  
   $('.confirm').click(function(ev){
     ev.preventDefault();
   });
-  
-	$('p:last','.portalContent').css('margin-bottom','0px');
+  $('.upload, .package').click(function(ev){
+    ev.preventDefault();
+  });
+	$('p:last','.portalContent').css('margin-bottom','0');
 	
 	$('div.back-to-top a').click(function(ev){
 		ev.preventDefault();
