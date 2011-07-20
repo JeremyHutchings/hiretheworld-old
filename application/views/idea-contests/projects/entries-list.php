@@ -97,7 +97,7 @@
 				<p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning applicant(s) alerting them of your choice!</p>
 				<? if( $date ): ?>
 					<div class="deadline span-24">
-						<p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winner.</p>
+						<p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winner(s).</p>
 					</div>
 				<? endif ?>
 			</div>
