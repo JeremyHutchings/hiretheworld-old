@@ -33,7 +33,7 @@ class Assignment extends BaseModel
   /** @var string table name */
   var $_table;
   /** @var array */
-  static $_STATUS = array('active'=>1,'ended'=>2,'pending'=>3);
+  static $_STATUS = array('active'=>1,'ended'=>2,'pending'=>3, 'rejected'=>4);
   /** @var array */
   static $_FEES = array( array('start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.15) );
   /** @var array */
@@ -51,7 +51,6 @@ class Assignment extends BaseModel
     array('state'=>'QC','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
     array('state'=>'SK','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
     array('state'=>'YT','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05) );
-
   /**
    * calls parent constructor to construct a table named fr_assignments
    */

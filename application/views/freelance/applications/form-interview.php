@@ -31,7 +31,7 @@
           <?= form_hidden('thread_id',set_value('thread_id',0)) ?>
           <div class="span-10 prepend-14 last">
             <div class="span-6"><a class="btn-submit action large" href="#">Send Invitation</a></div>
-            <div class="span-3 last"><a class="btn-back action large" href="<?= HTW.'freelance/jobs/candidates/'.$job->id ?>">Cancel</a></div>
+            <div class="span-3 last"><a class="btn-back action large" href="<?= HTW.'freelance/jobs/view/'.$job->id ?>">Cancel</a></div>
           </div>
         </form>
       </div>

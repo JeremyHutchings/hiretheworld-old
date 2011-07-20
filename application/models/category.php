@@ -71,7 +71,15 @@ class Category extends BaseModel
 		}
 		return $this->_skills;
 	}
-
+  
+  /** Loads the category object based on the name field.
+   * @param string $name
+   */
+  public function readByName($name)
+  {
+    $this->load( $this->db->where( array('name'=>$name) )->get($this->_table)->row() );
+  }
+  
 	/**
 	 * returns an array (of objects by default) of categories with a specified type
 	 *
@@ -98,7 +106,7 @@ class Category extends BaseModel
 	{
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->count( null, job::$_STATUS['open'], $this->id );
+    return $CI->job->count( null,'applicable', $this->id );
 	}
 
 	/**
