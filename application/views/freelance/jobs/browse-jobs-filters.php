@@ -20,7 +20,7 @@
         $params = NULL;
       }
     ?> 
-    <input type="<?= $type ?>" name="<?= $filter['name'] ?>_all" class="filterAll" multiple="<?= $filter['multiple'] ?>" <?= $checked ?> value="all_<?= $filter['name'] ?>" <?= $parent ?> /><strong><?= $filter['all'] ?></strong>
+    <input type="<?= $type ?>" name="<?= $filter['name'] ?>_all" id="<?= $filter['name'] ?>_all" class="filterAll" multiple="<?= $filter['multiple'] ?>" <?= $checked ?> value="all_<?= $filter['name'] ?>" <?= $parent ?> /><label for="<?= $filter['name'] ?>_all"><?= $filter['all'] ?></label>
   </div>
   <? foreach (job::filterOptions($filter,$params) as $option): ?>
     <? 
@@ -30,7 +30,7 @@
         $checked = '';
     ?>
   <div class="span-6 last header-sm">
-    <input type="<?= $type ?>" name="<?= $filter['name'] ?>[<?= $option['id'] ?>]"  allow_multiple="<?= $filter['multiple'] ?>" value="<?= $option['id'] ?>" <?= $checked ?> /><?= $option['name'] ?>
+    <input type="<?= $type ?>" name="<?= $filter['name'] ?>[<?= $option['id'] ?>]"  id="<?= $filter['name'] ?>[<?= $option['id'] ?>]"  allow_multiple="<?= $filter['multiple'] ?>" value="<?= $option['id'] ?>" <?= $checked ?> /><label for="<?= $filter['name'] ?>[<?= $option['id'] ?>]" style="font-weight:normal"><?= $option['name'] ?></label>
   </div>
   <? endforeach ?>
 </div>
