@@ -3,41 +3,27 @@
  * Expert Rating library
  *
  * This class provides a convenient way to interact with Expert Rating API
- *
+ * 
  * Requires the following elements to be available in the $config array
  * in config.php:
- *
+ * 
  * $config['expert_rating']['partner_id'] = 'partner id from expert rating';
  * $config['expert_rating']['key']        = 'hex string from expert rating';
  * $config['expert_rating']['api_url']    = 'your company's API url from expert rating';
+ * 
+ * IMPORTANT: Some of the class methods work according to expert rating's observed
+ * behaviour - NOT according to expert rating's documentation (which is wrong).
  *
  * @package application
  * @subpackage libraries
  */
 	class expert_rating
-  {
-  public function generateTestTicket($testId)
-  {
-    $this->load->helper('expert_rating');
-
-    $returnURL = site_url('api/response');
-
-    // partner id isn't needed here anymore (except for debug view)
-    $data = $this->config->item('expert_rating');
-    $partner_id = $data['partner_id'];
-
-    $data = array(
-      'partnerId' => $partner_id,
-      'ticket' => expert_rating_encode($this->auth_user->id, $testId, $returnURL)
-    );
-
-    $this->load->view('expert/test-list',$data);
-  }
-    
+  {    
     /**
-     * generateTestTicket
+     * createTestTicket
      *
-     * Generates Encodes data into a format that can be passed to expert rating.
+     * Generates an Expert Rating encoded test ticket that can be posted to the
+     * Expert Rating landing page.
      * 
      * - $user_id and $test_id are likely numeric, but will be treated as strings
      *
@@ -50,7 +36,7 @@
      * 
      * @return {string}
      */
-    function generateTestTicket($user_id, $test_id, $return_url = null, $partner_id = null, $key = null, $time = null)
+    public function createTestTicket($user_id, $test_id, $return_url = null, $partner_id = null, $key = null, $time = null)
     {
       if (is_null($partner_id))
       {
@@ -67,54 +53,78 @@
     
       $msg = "$partner_id,$user_id,$test_id,$return_url,$time_str";
     
-      // add 'a' in front of the encoded string according to expert rating's
-      // spec
-      return 'a' . expert_rating_encode_encrypt($msg, $key);
-    } // generateTestTicket()
+      // add 'a' in front of the encoded string according to expert rating's spec
+      return 'a' . $this->encrypt($msg, $key);
+    } // createTestTicket
     
     /**
-     * expert_rating_decode
+     * decodeTestTicket
      *
-     * Inverse of expert_rating_decode.  $msg is the return value from
+     * Inverse of createTestTicket.  $msg is the return value from
      * expert_rating_encode.  $key is passed directly to
-     * expert_rating_get_key.  Data will be be returned as a standard
+     * getKey.  Data will be be returned as a standard
      * object with the following fields:
      *
-     * - user_id, test_id, return_url, partner_id, $time
-     *
-     * $time is a unix time
-     *
-     * @param string $msg
-     * @param string $key
-     * @return object
+     * @param {string} $msg : ticket body
+     * @param {string} $key : Expert Rating encryption key. Optional: if not specified, a related config item will be used 
+     * 
+     * @return {object}
      */
-    function expert_rating_decode($msg, $key = null)
+    public function decodeTestTicket($msg, $key = null)
     {
       // remove the 'a' in front of the encoded string that was added
       // according to expert rating's spec
       $msg = substr($msg, 1);
-      $data = expert_rating_decode_decrypt($msg, $key);
+      $data = $this->decrypt($msg, $key);
     
       $arr = explode(',', $data);
     
-      $ret['partner_id'] = $arr[0];
-      $ret['user_id'] = $arr[1];
-      $ret['test_id'] = $arr[2];
-      $ret['return_url'] = $arr[3];
-      $ret['time'] = $arr[4];
-    
-      $ret['return_url'] = rawurldecode($ret['return_url']);
-      $ret['time'] = strtotime($ret['time']);
-    
+      $ret = array(
+        'partner_id' => $arr[0],
+        'user_id'    => $arr[1],
+        'test_id'    => $arr[2],
+        'return_url' => $arr[3],
+        'time'       => $arr[4],
+        'return_url' => rawurldecode($ret['return_url']),
+        'time'       => strtotime($ret['time'])
+      );
+      
       return (object)$ret;
-    }
+    } //decodeTestTicket
+    
+    /**********************************************************************
+     * Protected methods. Following methods could be static, however, 
+     * CI will instaitiate the library anyway.
+     **********************************************************************/
+    /**
+     * getKey
+     *
+     * Gets the key used for expert rating encryption.
+     * Returns a string containing binary data.
+     * 
+     * @param {string} $key : a hexadecimal string given by expert rating,
+     * encoded as HIGH NIBBLE FIRST. If $key is not provided, fall back to
+     * the predefined key.
+     * 
+     * @return {string}
+     */
+    protected function getKey($key = null)
+    {
+      if (is_null($key))
+      {
+        $CI =& get_instance();
+        $data = $CI->config->item('expert_rating');
+        $key = $data['key'];
+      }
+    
+      return pack("H*", $key);
+    } // getKey
+	}
     
     /**
-     * expert_rating_encode_encrypt
+     * encrypt
      *
-     * This function is intended to be called only by expert_rating_encode.
-     *
-     * Encode expert rating tickets.  This function encodes $data for use
+     * Encode expert rating data.  This function encodes $data for use
      * with expert rating.  $data will be encoded according to expert
      * rating's observed behaviour - NOT according to expert rating's
      * documentation (which is wrong).
@@ -123,17 +133,16 @@
      * data), but does not generate it.  $data must be a string recognized
      * by expert rating.
      *
-     * $key is a hexadecimal string given by expert rating, encoded as HIGH
-     * NIBBLE FIRST.  If $key is not provided, fall back to the predefined
-     * key.
-     *
-     * @param string $data
-     * @param string $key
-     * @return string
+     * @param {string} $data : a text string to be encrypted
+     * @param {string} $key : a hexadecimal string given by expert rating,
+     * encoded as HIGH NIBBLE FIRST. If $key is not provided, fall back to
+     * the predefined key.
+     * 
+     * @return {string}
      */
-    function expert_rating_encode_encrypt($data, $key = null)
+    protected function encrypt($data, $key = null)
     {
-      $key = expert_rating_get_key($key);
+      $key = $this->getKey($key);
     
       // encrypt using BLOWFISH in ECB mode
       $cipher = MCRYPT_BLOWFISH;
@@ -145,25 +154,26 @@
     
       // base64_encode for transport
       return base64_encode($data);
-    }
+    } //encrypt
     
     /**
-     * expert_rating_decode_decrypt
-     *
-     * This function is intended to be called only by expert_rating_decode.
+     * decrypt
      *
      * Decode expert rating tickets.  This function decodes a $data string
-     * that was encoded by expert_rating_encode_encrypt.  $data will be
-     * decoded according to expert rating's observed behaviour - NOT
-     * according to expert rating's documentation (which is wrong).
+     * that was encoded by encrypt().  $data will be decoded according
+     * to expert rating's observed behaviour - NOT according to expert
+     * rating's documentation (which is wrong).
      *
-     * @param string $data
-     * @param string $key
-     * @return string
+     * @param {string} $data : an encrypted string to be decrypted
+     * @param {string} $key : a hexadecimal string given by expert rating,
+     * encoded as HIGH NIBBLE FIRST. If $key is not provided, fall back to
+     * the predefined key.
+     * 
+     * @return {string}
      */
-    function expert_rating_decode_decrypt($data, $key = null)
+    protected function decrypt($data, $key = null)
     {
-      $key = expert_rating_get_key($key);
+      $key = $this->getKey($key);
     
       // base64_decode from transport
       $data = base64_decode($data);
@@ -174,35 +184,9 @@
     
       $init_size = mcrypt_get_iv_size($cipher, $mode);
       $null_iv = str_repeat("\0", $init_size); // stops null iv warning
+      
       return rtrim(mcrypt_decrypt($cipher, $key, $data, $mode, $null_iv), "\0");
-    }
-    
-    /**
-     * expert_rating_get_key
-     *
-     * Gets the key used for expert rating encryption
-     *
-     * $key is a hexadecimal string given by expert rating, encoded as HIGH
-     * NIBBLE FIRST.  If $key is not provided, fall back to the predefined
-     * key.
-     *
-     * Returns a string containing binary data.
-     *
-     * @param string $key
-     * @return string
-     */
-    function expert_rating_get_key($key = null)
-    {
-      if (is_null($key))
-      {
-        $CI =& get_instance();
-        $data = $CI->config->item('expert_rating');
-        $key = $data['key'];
-      }
-    
-      return pack("H*", $key);
-    }
-	}
+    } //decrypt
   
 /* End of file expert_rating.php */
 /* Location: ./application/libraries/expert_rating.php */
