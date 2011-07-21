@@ -78,6 +78,99 @@ class HTW_Image_lib extends CI_Image_lib
 
         return TRUE;
     }    
+    
+    /**
+      * takes the given wp_overlay_path image and positions it centrally on top of the source_image with no regard to alpha settings
+      *
+      *  @return bool
+      *  @access public
+      */
+
+    function image_overlay()
+      {
+        if ( ! function_exists('imagecolortransparent'))
+        {
+          $this->set_error('imglib_gd_required');
+          return FALSE;
+        }
+
+        //  Fetch source image properties
+        $this->get_image_properties();
+
+        //  Fetch watermark image properties
+        $props			= $this->get_image_properties($this->wm_overlay_path, TRUE);
+        $wm_img_type	= $props['image_type'];
+        $wm_width		= $props['width'];
+        $wm_height		= $props['height'];
+
+        //  Create two image resources
+        $wm_img  = $this->image_create_gd($this->wm_overlay_path, $wm_img_type);
+        $src_img = $this->image_create_gd($this->full_src_path);
+
+        // Reverse the offset if necessary
+        // When the image is positioned at the bottom
+        // we don't want the vertical offset to push it
+        // further down.  We want the reverse, so we'll
+        // invert the offset.  Same with the horizontal
+        // offset when the image is at the right
+
+        $this->wm_vrt_alignment = strtoupper(substr($this->wm_vrt_alignment, 0, 1));
+        $this->wm_hor_alignment = strtoupper(substr($this->wm_hor_alignment, 0, 1));
+
+        if ($this->wm_vrt_alignment == 'B')
+          $this->wm_vrt_offset = $this->wm_vrt_offset * -1;
+
+        if ($this->wm_hor_alignment == 'R')
+          $this->wm_hor_offset = $this->wm_hor_offset * -1;
+
+        //  Set the base x and y axis values
+        $x_axis = $this->wm_hor_offset + $this->wm_padding;
+        $y_axis = $this->wm_vrt_offset + $this->wm_padding;
+
+        //  Set the vertical position
+        switch ($this->wm_vrt_alignment)
+        {
+          case 'T':
+            break;
+          case 'M':	$y_axis += ($this->orig_height / 2) - ($wm_height / 2);
+            break;
+          case 'B':	$y_axis += $this->orig_height - $wm_height;
+            break;
+        }
+
+        //  Set the horizontal position
+        switch ($this->wm_hor_alignment)
+        {
+          case 'L':
+            break;
+          case 'C':	$x_axis += ($this->orig_width / 2) - ($wm_width / 2);
+            break;
+          case 'R':	$x_axis += $this->orig_width - $wm_width;
+            break;
+        }
+
+      
+        // copy the image directly, the image's alpha transparency being the sole determinant of blending
+        imagecopy($src_img, $wm_img, $x_axis, $y_axis, 0, 0, $wm_width, $wm_height);
+
+        //  Output the image
+        if ($this->dynamic_output == TRUE)
+        {
+          $this->image_display_gd($src_img);
+        }
+        else
+        {
+          if ( ! $this->image_save_gd($src_img))
+          {
+            return FALSE;
+          }
+        }
+
+        imagedestroy($src_img);
+        imagedestroy($wm_img);
+
+        return TRUE;
+      }
 }
 
 /* End of file MY_Image_lib.php */

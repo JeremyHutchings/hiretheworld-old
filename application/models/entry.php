@@ -193,6 +193,7 @@ class Entry extends BaseModel
 		$CI->load->library('image_lib');
 		$CI->load->library('s3');
 		$CI->load->helper('file');
+    
 
 		$folder_path = pathinfo($original);
 		
@@ -201,6 +202,7 @@ class Entry extends BaseModel
 		$folder_path = implode('/',$folder_path);*/
 
 		$thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
+    $wmthumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_watermark_thumb.'.$folder_path['extension'];
 		//$folder_path = $folder_path['dirname'];
 		/*
 		$thumb = explode('/',$original);
@@ -215,25 +217,41 @@ class Entry extends BaseModel
 		$config['quality'] = 100;
 		$config['source_image'] = $original;
 		$config['maintain_ratio'] = true;
-		if ( $width > $height )
-			$config['master_dim'] = 'width';
-		else
-			$config['master_dim'] = 'height';
 		$config['new_image'] = $thumb;
 		$config['width'] = 350;
 		$config['height'] = 350;
 		$CI->image_lib->clear();
 		$CI->image_lib->initialize($config);
 		$CI->image_lib->resize();
-		$contents = file_get_contents($thumb);
+    
+    unset($config);
+    $config['image_library'] = 'gd2';
+    $config['quality'] = 100;
+    $config['source_image'] = $thumb;    
+    $this->image_lib->clear();
+    $this->image_lib->initialize($config);
+    
+    unset($config);
+    $config['quality'] = 100;
+    $config['source_image'] = './application/files/wbackground.png';
+    $config['wm_overlay_path'] = $thumb;
+    $config['wm_opacity'] = 100;
+    $config['wm_vrt_alignment'] = 'middle';
+    $config['wm_hor_alignment'] = 'center';
+    $config['new_image'] = $wmthumb;
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($config);
+    $CI->image_lib->image_overlay();
+
+		$contents = file_get_contents($wmthumb);
 		if( $CI->s3->putObject($this->name(),$contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), NULL, true) )
 		{
-			unlink($thumb);
+      unlink($thumb);
 		}
 		unset($config);
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
-		$config['source_image'] = $original;
+		$config['source_image'] = $wmthumb;
 		$config['maintain_ratio'] = FALSE;
 		$config['new_image'] = $thumb;
 		$config['width'] = 100;
@@ -245,6 +263,7 @@ class Entry extends BaseModel
 		if( $return = $CI->s3->putObject($this->name(),$contents, $this->project()->thumbsBucket('small' ), 'authenticated-read',get_mime_by_extension($thumb), NULL, true) )
 		{
 			unlink($thumb);
+      unlink($wmthumb);
 		}
 	}
 
