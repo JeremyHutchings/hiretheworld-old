@@ -1843,22 +1843,41 @@ class HTW_User extends BaseModel
 		$CI->load->library('s3');
 		$CI->load->library('image_lib');
 		$CI->load->helper('file');
+    
+		$folder_path = pathinfo($original);
+		$avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
+   
 
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $original;
-		$config['maintain_ratio'] = FALSE;
-		$config['width'] = 80;
-		$config['height'] = 80;
+		$config['maintain_ratio'] = TRUE;
+    $config['width'] = 80;
+    $config['height'] = 80;
+		
 		$CI->image_lib->clear();
 		$CI->image_lib->initialize($config);
 		$CI->image_lib->resize();
 		$CI->image_lib->convert('png');
-		$contents = file_get_contents($original);
-		$fileType = get_mime_by_extension($original);
+    
+    unset($config);
+    $config['quality'] = 100;
+    $config['source_image'] = './application/files/avatar.png';
+    $config['wm_overlay_path'] = $original;
+    $config['wm_opacity'] = 100;
+    $config['wm_vrt_alignment'] = 'middle';
+    $config['wm_hor_alignment'] = 'center';
+    $config['new_image'] = $avatar;
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($config);
+    if ( $CI->image_lib->image_overlay() )
+      unlink($original);
+    
+		$contents = file_get_contents($avatar);
+		$fileType = get_mime_by_extension($avatar);
 		if( $CI->s3->putObject($this->id.'.png',$contents, 'avatars', 'public-read', $fileType, NULL, true) )
 		{
-			unlink($original);
+      unlink($avatar);
 		}
 	}
 
