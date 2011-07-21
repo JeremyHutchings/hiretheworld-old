@@ -71,6 +71,8 @@ class Project extends BaseModel
   static $_EXTENSION_FEE = 35;
   /** @var static integer */
   static $_PER_PAGE = 15;
+  /** @var static integer */
+  static $_DEFAULT_PRIZE_COUNT = 2;
   /** @var static string */
   static $_WINNING_FILES_BUCKET = 'dt-projects-winning-files';
   static $_CONTRACTS_BUCKET = 'projects-contracts';
@@ -1446,7 +1448,8 @@ class Project extends BaseModel
    */
   public function numberOfPrizes()
   {
-    return count( $this->prizes() );
+    if (empty($this->id)) return self::$_DEFAULT_PRIZE_COUNT;
+    else return $this->db->select('count(dt_prizes.project_id) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -2033,25 +2036,6 @@ class Project extends BaseModel
   {
     $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
     return $this->db->query($query)->row();
-  }
-
-  /**
-   * Returns true if this project has two prizes going to the same winner. Returns false if there is only one prize, or if the prizes go to different winners.
-   * @return boolean
-   */
-  public function oneWinnerTwoPrizes()
-  {
-    $prizes = $this->prizes();
-    if (count($prizes)>1)
-    {
-      $first_prize = $prizes[0];
-      $second_prize = $prizes[1];
-      if ($first_prize->designer_id == $second_prize->designer_id)
-      {
-        return true;
-      }
-    }
-    return false;
   }
   
   public function getContestTypeImg()

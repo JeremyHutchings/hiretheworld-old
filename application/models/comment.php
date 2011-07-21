@@ -114,6 +114,8 @@ class Comment extends BaseModel
    */
   public function feedbackComments($source, $user_type = 'client')
   {
+    if (!isset($source)) return null;
+  
     if (is_object($source)) $source_id = $source->id;
     else $source_id = $source;
     

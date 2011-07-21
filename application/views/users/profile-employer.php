@@ -233,12 +233,13 @@
             $activityObject->activity_type = 'job';
             $assignmentObject->read($activity->source_id);
             $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type);
-            
+
             $class = 'job';
             $contest_type = 'Job Assignment';
+
             if( isset($assignmentObject->reason_id) )
               $status = "Closed";
-            else if( $activityObject->status == candidate::$_APP_STATUS['hired'] or $activityObject->status == candidate::$_APP_STATUS['pending'] )
+            else if( !isset($activity->source_id) or $activityObject->status == candidate::$_APP_STATUS['hired'] or $activityObject->status == candidate::$_APP_STATUS['pending'] )
               $status = 'Open';
               
             if ($activityObject->type == 'f' )
@@ -249,7 +250,7 @@
             $activityName = $activityObject->_html->title;
           break;
 
-          case 'contest':           
+          case 'contest':
             $projectObject->read($activity->project_id);
             $activityObject = $projectObject;
             $activityObject->type = $activityObject->projectType()->name;

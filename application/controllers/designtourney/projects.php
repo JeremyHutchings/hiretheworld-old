@@ -1227,17 +1227,11 @@ class Projects extends CI_Controller {
         $this->project->payWinner($this->projectWinner->prize_rank);
         if (!$this->project->is('see') and !$this->project->is('nda'))
         {
-          if ($this->project->oneWinnerTwoPrizes())
+          foreach( $this->project->winners() as $winner )
           {
-            foreach( $this->project->winners() as $winner )
-            {
-              $this->projectWinner->load($winner);
+            $this->projectWinner->load($winner); // save all of this user's entries into the portfolio
+            if ($this->projectWinner->entry()->designer_id == $this->auth_user->id)
               $this->projectWinner->entry()->saveToPortfolio();
-            }
-          }
-          else
-          {
-            $this->projectWinner->entry()->saveToPortfolio();
           }
         }
       }
