@@ -62,7 +62,7 @@
         setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
       }
     }
-    elseif( isset( $_COOKIE[$campaign_cookie_name] ) )
+    elseif (isset($_COOKIE[$campaign_cookie_name]))
     {
       global $application_folder;
       require_once('pre_ci.php');
