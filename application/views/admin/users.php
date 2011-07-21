@@ -56,7 +56,7 @@
         </div>
       </div>
     </div>
-      <? $this->load->view('admin/filter'); ?>
+      <? $this->load->view('admin/admin-header'); ?>
     </div>
   </div>
 

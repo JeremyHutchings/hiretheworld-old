@@ -6,8 +6,6 @@ class Entries extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('viral_contests');
-		if (HTW != 'http://localhost/')
-			redirect('viral-contests/bassano/',302);
     $this->load->model('vt_entry','entry',true);
 	}
 	
