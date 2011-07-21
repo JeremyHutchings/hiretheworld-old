@@ -128,5 +128,17 @@ class Validate extends CI_Controller {
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response',$data);
   }
+
+  function active_promo_domain_exists()
+  {
+    $data['data'] = false;
+    $this->load->model('promocode','promoCode',true);
+    $this->promoCode->readByDomain( $this->input->get('domain') );
+    if( !$this->promoCode->exists() )
+       $data['data'] = true;
+
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response',$data);
+  }
 }
 ?>

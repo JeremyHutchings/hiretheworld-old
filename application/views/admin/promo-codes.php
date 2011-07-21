@@ -44,7 +44,7 @@
           <?= form_input('expiry','','class="dateISO date required"') ?>
           <br />
           <?= form_label('Discount Percentage','percentage') ?>
-          <?= form_input('percentage','','class="required digits" min="1"') ?>
+          <?= form_input('percentage','','class="required digits" min="1" max="100"') ?>
           <br />
           <?= form_label('Email Domain','domain') ?>
           <?= form_input('domain','','class="help"') ?>

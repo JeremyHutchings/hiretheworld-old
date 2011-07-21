@@ -1439,8 +1439,7 @@ class Users extends CI_Controller {
         if( $this->project->start_date == $this->payment->date )
         {
           $data['listing_fee'] = $this->project->adminFee();
-          if( $this->project->hasPromoCode() )
-            $data['adjustment'] = $this->project->adjustment();
+          $data['adjustment'] = $this->project->adjustment();
         }
         foreach( $this->project->prizes( false , true ) as $prize )
         {
@@ -1455,9 +1454,8 @@ class Users extends CI_Controller {
           $data['feature_fee'] += $feature['price'];
         if( $this->project->extended == $this->payment->date )
           $data['extension_fee'] = project::$_EXTENSION_FEE;
-        $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'];
-        $data['adjusted_subtotal'] = $data['subtotal'] + $data['adjustment'];
-        $data['total'] = $data['adjusted_subtotal'] + ( $data['adjusted_subtotal'] * $this->project->taxRate() ) +$data['prize_amount'] - $data['commission'];
+        $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'] + $data['adjustment'];
+        $data['total'] = $data['subtotal'] + ( $data['subtotal'] * $this->project->taxRate() ) +$data['prize_amount'] - $data['commission'];
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }
       elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )

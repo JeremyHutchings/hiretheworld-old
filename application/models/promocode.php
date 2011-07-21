@@ -45,17 +45,19 @@ class PromoCode extends BaseModel
    */
   function readByCode($code)
   {
-    $this->load( $this->db->where( array('code'=>$code) )->get($this->_table)->row() );
+    $this->load( $this->db->where('code',$code)->get($this->_table)->row() );
   }
 
   /**
    * gets the row of the specified domain from the promo_codes table
+   * where the row is not expired
    *
-   * @param string $code
+   * @param string $domain
    */
   function readByDomain($domain)
   {
-    $this->load( $this->db->where( array('domain'=>$domain) )->get($this->_table)->row() );
+    $now = date('Y-m-d');
+    $this->load( $this->db->where('domain',$domain)->where('expiry >=',$now)->get($this->_table)->row() );
   }
 
   /**
@@ -66,7 +68,7 @@ class PromoCode extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->helper('date');
-    return time_compare( $this->expiry,'<',date('Y-m-d H:i:s') ); 
+    return time_compare( $this->expiry,'<',date('Y-m-d') ); 
   }
 
   public function validateChild()

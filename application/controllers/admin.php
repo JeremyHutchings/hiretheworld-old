@@ -1528,7 +1528,7 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       $this->promoCode->read( $id );
       if( $this->promoCode->exists() )
       {
-        $this->promoCode->expiry = date('Y-m-d H:i:s');
+        $this->promoCode->expiry = date('Y-m-d', strtotime('yesterday'));
         $this->promoCode->save();
         $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now expired!');
         redirect('admin/promoCodes');
@@ -1561,10 +1561,8 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       if( $this->promoCode->save() )
       {
         $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now active!');
-        redirect('admin/promoCodes');
       }
-      else
-        redirect('admin/promoCodes');
+      redirect('admin/promoCodes');
     }
     else
     {

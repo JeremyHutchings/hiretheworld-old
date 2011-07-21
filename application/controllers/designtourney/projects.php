@@ -501,19 +501,20 @@ class Projects extends CI_Controller {
           redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
         }
       }
+      // if we're paying for a brand new contest to start:
       else
       {
         if( $code = $this->input->post('promo_code') )
         {
           $this->load->model('promocode','promoCode',true);
           $this->promoCode->readByCode($code);
-          $this->project->savePromoCode($this->promoCode);   
-          $this->session->set_usermsg(2,'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage.'% off the listing fee!');
+          if( $this->project->savePromoCode($this->promoCode) ) 
+            $this->session->set_usermsg(2,'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage.'% off the listing fee!');
         }
         elseif( $this->auth_user->promoCode()->exists() )
         {
-          $this->project->savePromoCode($this->auth_user->promoCode());   
-          $this->session->set_usermsg(2,'Your account qualified for a promo code. You saved '.$this->auth_user->promoCode()->percentage.'% off the listing fee!');
+          if( $this->project->savePromoCode($this->auth_user->promoCode()) )
+            $this->session->set_usermsg(2,'Your account qualified for a promo code. You saved '.$this->auth_user->promoCode()->percentage.'% off the listing fee!');
         }
         $data['paypal_form'] = $this->setupPayPal('initial');
       }

@@ -9,6 +9,10 @@ $(function()
       code:
       {
         remote: $('#base_url').val()+'validate/unique/promo_code' 
+      },
+      domain:
+      {
+        remote: $('#base_url').val()+'validate/active_promo_domain_exists' 
       }
     },
     messages:
@@ -16,6 +20,10 @@ $(function()
       code:
       {
         remote: 'This code has already been used' 
+      },
+      domain:
+      {
+        remote: 'This domain is already active' 
       }
     }
   });

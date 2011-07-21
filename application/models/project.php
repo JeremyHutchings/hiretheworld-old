@@ -2252,11 +2252,13 @@ class Project extends BaseModel
     if( $code->exists() and !$code->expired() )
     {
       $this->promo_code_id = $code->id;
-      $this->save(); 
+      return $this->save(); 
     }
     else
     {
+      $ci = &get_instance();
       $ci->session->set_usrmessag(4,'The promo code you entered is either invalid or expired'); 
+      return false;
     }
   }
 
