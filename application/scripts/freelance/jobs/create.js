@@ -166,7 +166,7 @@ $(function()
   
   $('input.dateISO.estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   $.ajax({
-    url: $('#base_url').val()+'freelance/users/getDate',
+    url: $('#base_url').val()+'users/getDate',
     context: document.body,
     dataType: 'json',
     success: function(data){
