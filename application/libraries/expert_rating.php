@@ -8,6 +8,7 @@
  * in config.php:
  * 
  * $config['expert_rating']['partner_id'] = 'partner id from expert rating';
+ * $config['expert_rating']['partner_password'] = 'partner id from expert rating';
  * $config['expert_rating']['key']        = 'hex string from expert rating';
  * $config['expert_rating']['api_url']    = 'your company's API url from expert rating';
  * 
@@ -18,7 +19,49 @@
  * @subpackage libraries
  */
 	class expert_rating
-  {    
+  {
+    public function requestTestList($apiUrl = null, $partnerId = null, $partnerPassword = null)
+    {
+      if ( is_null($apiUrl) )
+      {
+        $CI =& get_instance();
+        $data = $CI->config->item('expert_rating');
+        $apiUrl = $data['api_url'];
+      }
+
+      if ( is_null($partnerId) )
+      {
+        if ( !isset($CI) ) $CI =& get_instance();
+        $data = $CI->config->item('expert_rating');
+        $partnerId = $data['partner_id'];
+      }
+
+      if ( is_null($partnerPassword) )
+      {
+        if ( !isset($CI) ) $CI =& get_instance();
+        $data = $CI->config->item('expert_rating');
+        $partnerPassword = $data['partner_password'];
+      }
+      
+      $request = '
+        <?xml version="1.0" encoding="UTF-8"?>
+        <request>
+          <authentication partnerid="'.$partnerId.'" password="'.$partnerPassword.'" />
+          <method name="GetTestList" />
+        </request>';
+      
+      $ch = curl_init($apiUrl);
+      
+      curl_setopt($ch, CURLOPT_HEADER, 0);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER,1);
+      curl_setopt($ch, CURLOPT_POST, 1);
+      curl_setopt($ch, CURLOPT_POSTFIELDS, $request);
+      $reply=curl_exec($ch);
+      curl_close($ch);
+      
+      return $reply;
+    }
+    
     /**
      * createTestTicket
      *
@@ -54,7 +97,7 @@
       $msg = "$partner_id,$user_id,$test_id,$return_url,$time_str";
     
       // add 'a' in front of the encoded string according to expert rating's spec
-      return 'a' . $this->encrypt($msg, $key);
+      return 'a' . $this->encryptData($msg, $key);
     } // createTestTicket
     
     /**
@@ -75,7 +118,7 @@
       // remove the 'a' in front of the encoded string that was added
       // according to expert rating's spec
       $msg = substr($msg, 1);
-      $data = $this->decrypt($msg, $key);
+      $data = $this->decryptData($msg, $key);
     
       $arr = explode(',', $data);
     
@@ -119,10 +162,10 @@
     
       return pack("H*", $key);
     } // getKey
-	}
+	
     
     /**
-     * encrypt
+     * encryptData
      *
      * Encode expert rating data.  This function encodes $data for use
      * with expert rating.  $data will be encoded according to expert
@@ -140,7 +183,7 @@
      * 
      * @return {string}
      */
-    protected function encrypt($data, $key = null)
+    protected function encryptData($data, $key = null)
     {
       $key = $this->getKey($key);
     
@@ -154,13 +197,13 @@
     
       // base64_encode for transport
       return base64_encode($data);
-    } //encrypt
+    } //encryptData
     
     /**
-     * decrypt
+     * decryptData
      *
      * Decode expert rating tickets.  This function decodes a $data string
-     * that was encoded by encrypt().  $data will be decoded according
+     * that was encoded by encryptData().  $data will be decoded according
      * to expert rating's observed behaviour - NOT according to expert
      * rating's documentation (which is wrong).
      *
@@ -171,7 +214,7 @@
      * 
      * @return {string}
      */
-    protected function decrypt($data, $key = null)
+    protected function decryptData($data, $key = null)
     {
       $key = $this->getKey($key);
     
@@ -186,8 +229,8 @@
       $null_iv = str_repeat("\0", $init_size); // stops null iv warning
       
       return rtrim(mcrypt_decrypt($cipher, $key, $data, $mode, $null_iv), "\0");
-    } //decrypt
-  
+    } //decryptData
+  }
 /* End of file expert_rating.php */
 /* Location: ./application/libraries/expert_rating.php */
 ?>

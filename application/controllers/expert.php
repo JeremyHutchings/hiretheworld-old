@@ -18,7 +18,9 @@ class Expert extends CI_Controller
 
   public function listTests()
   {
-    
+    header("Content-Type: text/xml");
+    echo $this->expert_rating->requestTestList();
+    exit;
   }
   
   public function generateTestTicket($testId)
