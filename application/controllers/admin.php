@@ -163,7 +163,7 @@ class Admin extends CI_Controller {
         $data['users'] = $this->reports->listUsersCampaigns($filterValue, $start_date, $end_date);
         $this->load->model('campaign', 'campaign', true);
         $this->campaign->read($filterValue);
-        $filterText = 'campaign - '.$this->campaign->name;
+        $filterText = 'campaign - '.$this->campaign->description;
       }
 
       $data['page_title'] = 'Users: '.$filterText;
@@ -201,7 +201,7 @@ class Admin extends CI_Controller {
       $data['page_title'] = 'Campaigns';
       $data['userObject'] = $this->user;
       
-      $data['campaigns'] = $this->reports->countUsersCampaigns();
+      $data['campaigns'] = $this->reports->summaryCampaigns();
       
       $this->load->view('includes/main',$data);
     }

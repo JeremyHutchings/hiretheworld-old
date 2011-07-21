@@ -23,13 +23,13 @@
         <?= form_input('expiry',(!$campaign->expiry)?date('Y-m-d',strtotime('+5 years')):$campaign->expiry,'class="dateISO date required"') ?>
         <br />
         <?= form_label('Email Template','email_file') ?>
-        <?= form_input('email_file',$campaign->email_file,'max="50"') ?>
+        <?= form_input('email_file',$campaign->email_file,'maxlength="50"') ?>
         <br />
         <?= form_label('Email Subject','email_subject') ?>
-        <?= form_input('email_subject',$campaign->email_subject,'max="250"') ?>
+        <?= form_input('email_subject',$campaign->email_subject,'maxlength="250"') ?>
         <br />
         <?= form_label('Email Attachement','email_attachment') ?>
-        <?= form_input('email_attachment',$campaign->email_attachment,'max="50"') ?>
+        <?= form_input('email_attachment',$campaign->email_attachment,'maxlength="50"') ?>
         <br /><br />
         <a href="#" class="action">Save</a>
       </form>

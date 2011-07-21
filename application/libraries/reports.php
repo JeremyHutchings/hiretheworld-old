@@ -178,21 +178,14 @@ class Reports {
   } // countUsersCategories
   
   /**
-   * countUsersCampaigns
+   * summaryCampaigns
    *
-   * Counts users by campaigns. 
-   * Users that were registered before the end date are counted as total_users
-   * users that were registered between the start and end dates - as new_users
-   *
-   * @param {date} $start_date : a start date of the report
-   * @param {date} $end_date : a end date of the report
+   * Produces a summary report for campaigns. 
    *
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
-  function countUsersCampaigns($start_date = NULL, $end_date = NULL)
+  function summaryCampaigns()
   {    
-    $this->prepareDates($start_date, $end_date);
-   
     $query = "
        select c.description campaign, c.id campaign_id, count(uc.user_id) total_users
         from campaigns c
@@ -202,7 +195,7 @@ class Reports {
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();
     return $res;
-  } // countUsersCampaigns
+  } // summaryCampaigns
   
   /**
    * listUsersCategories
