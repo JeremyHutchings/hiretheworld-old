@@ -460,17 +460,24 @@ class Users extends CI_Controller {
     $password = $this->input->post('password');
     if( $this->auth_user->authenticate($user_name,$password) )
     {
-      $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
-      $this->session->unset_userdata('prelogin_request_uri');
       $this->session->set_userdata('auth_user_id',$this->auth_user->id);
 
-      if ($prelogin_request_uri)
+      // Redirect admins directly to their page 
+      if ( $this->auth_user->isAdministrator() )
+        redirect('admin/users');
+      else
       {
-        redirect($prelogin_request_uri);
+        $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
+        $this->session->unset_userdata('prelogin_request_uri');
+  
+        if ($prelogin_request_uri)
+        {
+          redirect($prelogin_request_uri);
+          exit;
+        }
+        redirect();
         exit;
       }
-      redirect();
-      exit;
     }
     else
     {

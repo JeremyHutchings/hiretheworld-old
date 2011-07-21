@@ -65,10 +65,6 @@ class Admin extends CI_Controller {
 
       if( is_null($end_date) ) $end_date = date('Y-m-d');
       else $end_date = date('Y-m-d', strtotime($end_date));
-
-      $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight'));
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ ) $years[$i] = $i;
   
@@ -80,12 +76,6 @@ class Admin extends CI_Controller {
       $res = $this->reports->countUsers($start_date, $end_date);
       $total_new_users = $res->new_users;
       $total_users = $res->total_users;
-      
-      $categories = array();
-      $total_categories = array();
-      $total_active_categories = array();
-      $total_new_categories = array();
-      $total_new_active_categories = array();
      
       if($month_count >= 4)
       {
@@ -112,12 +102,6 @@ class Admin extends CI_Controller {
       
       $this->load->model('htw_user','user',true);
       
-      $data['month_count'] = $month_count;
-      $data['week_count'] = $week_count;
-      $data['day_count'] = $day_count;
-      $data['years'] = $years;
-      $data['months'] = $months;
-      
       $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/users');
       $data['view'] = 'admin/users';
@@ -131,7 +115,6 @@ class Admin extends CI_Controller {
       $data['total_new_users'] = $total_new_users;
       $data['total_users'] = $total_users;
       $data['categories'] = $this->reports->countUsersCategories($start_date, $end_date);
-      $data['campaigns'] = $this->reports->countUsersCampaigns($start_date, $end_date);
       
       $data['gchart_xname'] = $gchart_xname;
       $data['gchart_total_new'] = $gchart_total_new;
@@ -191,6 +174,96 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
+    }
+  }
+  
+  /**
+   * campaigns
+   *
+   * campaigns management page: campaigns summary report with options to add/edit campaigns
+   */
+  function campaigns()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->history->push('admin/campaigns');
+      
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      $this->load->model('htw_user','user',true);
+      
+      $data['users'] = $this->user->getUsersList();
+      $data['assets'] = get_assets('admin/campaigns');
+      $data['view'] = 'admin/campaigns';
+      $data['page'] = 'campaigns';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Campaigns';
+      $data['userObject'] = $this->user;
+      
+      $data['campaigns'] = $this->reports->countUsersCampaigns();
+      
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login'); 
+    }
+  }
+
+  /**
+   * edit
+   */
+  function edit($listPage, $objectType, $objectId = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model($objectType,$objectType,true);
+      if ($objectId) $this->$objectType->read( $objectId );
+      $data[$objectType] = $this->$objectType;
+      $data['curObject'] = $this->$objectType;
+      
+      $data['assets'] = get_assets('admin/edit');
+      $data['view'] = 'admin/'.$objectType.'-form';
+      $data['page'] = $listPage;
+      $data['page_title'] = 'Edit '.ucfirst($objectType);
+      if ( $objectId )
+        $data['page_description'] = $this->$objectType->description();
+      else
+        $data['page_description'] = 'New';
+      
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
+   * process
+   */
+  function process($objectType)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model($objectType,$objectType,true);
+      $this->$objectType->populate( $this->input );
+      if( $this->$objectType->save() )
+      {
+        if ( $this->input->post('id') )
+          $this->session->set_usermsg(2,ucfirst($objectType).' '.$this->$objectType->code.'" was successfully saved!');
+        else
+          $this->session->set_usermsg(2,ucfirst($objectType).' '.$this->$objectType->code.'" is now active!');
+      }
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
     }
   }
 
@@ -1570,6 +1643,13 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       redirect('users/login');
     }
      
+  }
+
+  function uniqueCode($objectType)
+  {
+    $data['data'] = ( $this->db->where('code',$this->input->get('code'))->get( $objectType )->num_rows() == 0 );
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response',$data);
   }
 }  
 ?>
