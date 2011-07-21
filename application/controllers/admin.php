@@ -455,7 +455,7 @@ class Admin extends CI_Controller {
         else
           $tmp[$subs['revenue']]=array($key);
       }
-      krsort(&$tmp);
+      krsort($tmp);
       $sortedSubcategories = array();
       foreach($tmp as $subtmp)
       {
