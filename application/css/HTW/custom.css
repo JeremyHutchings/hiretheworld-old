@@ -1265,5 +1265,5 @@ a.reject-offer:hover
 }
 .bold
 {
-  font-weight: bold;
+  font-weight: bold !important;
 }

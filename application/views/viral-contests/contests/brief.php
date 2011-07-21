@@ -1,13 +1,10 @@
 <?= $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="brief">
 	<div class="listFilter span-24 append-bottom">
-		<a href="#contest-details" class="span-4 current">
+		<a href="#contest-details" class="current">
 			Contest Details
 		</a>
-		<a href="#how-bottles" class="span-9 current">
-			How to Get Bassano Bottles for your Videos
-		</a>
-		<a href="#prize-distro" class="span-5 current">
+		<a href="#prize-distro" class="current">
 			Prize Distribution
 		</a>
 	</div>
