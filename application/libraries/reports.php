@@ -194,12 +194,10 @@ class Reports {
     $this->prepareDates($start_date, $end_date);
    
     $query = "
-       select c.name campaign, c.id campaign_id, count(u.id) total_users,
-              sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
-        from users u, users_campaigns uc, campaigns c
-        where uc.campaign_id=c.id and u.id=uc.user_id
-          and date(u.registration_date) <= '$end_date'
-        group by c.name asc with rollup";
+       select c.description campaign, c.id campaign_id, count(uc.user_id) total_users
+        from campaigns c
+        left outer join users_campaigns uc on uc.campaign_id=c.id
+        group by c.description asc with rollup";
      
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();
