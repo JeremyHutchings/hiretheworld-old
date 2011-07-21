@@ -157,12 +157,15 @@ class Entries extends CI_Controller {
 
   public function saveRating()
   {
-    $this->entry->read( $this->input->post('entry_id') );
     $this->load->model('project','project',true);
+		$this->entry->read( $this->input->post('entry_id') );
+		$this->project->read( $this->entry->project_id );
     if( $this->auth_user->owns( $this->entry->project() ) )
     {
       $this->entry->rating = $this->input->post('rating');
       $this->entry->save();
+			$this->project->last_rated = date('Y-m-j H:i:s');
+			$this->project->save();
       $data['status'] = true;
     }
     else

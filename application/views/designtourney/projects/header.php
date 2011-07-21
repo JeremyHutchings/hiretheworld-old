@@ -162,15 +162,12 @@
           </div>
         <? endif ?>
         <?
-          $last_rated = diff(date('Y-m-j H:i:s'),$project->last_rated);
-          if( !$last_rated )
-            $last_rated = 'not rated yet';
-          elseif( $last_rated->days == 0 and $last_rated->hours == 0)
-            $last_rated = 'rated recently';
+          if( is_null($project->last_rated) )
+            $last_rated = 'Not rated yet';
           else
           {
-            $last_rated = $last_rated->days * 24 + $last_rated->hours.' hours ago';
-            $last_rated = 'rated '.$last_rated;
+            $last_rated = diff(date('Y-m-j H:i:s'),$project->last_rated);
+            $last_rated = 'Rated <abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
           }
         ?>
         <div class="span-4 last">
