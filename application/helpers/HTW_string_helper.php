@@ -53,11 +53,20 @@
     if (is_object($diffObject))
     {
       if( $diffObject->days > 0 )
-        $ret = $diffObject->days.' days ago';
+        if( $diffObject->days == 1 )
+          $ret = $diffObject->days.' day ago';
+        else
+          $ret = $diffObject->days.' days ago';
       elseif( $diffObject->hours > 0 )
-        $ret = $diffObject->hours.' hours ago';
+        if( $diffObject->hours == 1 )
+          $ret = $diffObject->hours.' hour ago';
+        else
+          $ret = $diffObject->hours.' hours ago';
       elseif( $diffObject->minutes > 0)
-        $ret = $diffObject->minutes.' minutes ago';
+        if( $diffObject->minutes == 1)
+          $ret = $diffObject->minutes.' minute ago';
+        else
+          $ret = $diffObject->minutes.' minutes ago';
       else
         $ret = 'seconds ago';
       

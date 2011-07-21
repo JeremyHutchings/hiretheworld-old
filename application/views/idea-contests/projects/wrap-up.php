@@ -102,10 +102,10 @@
                       <div class="span-11 last">
                         <form class="confirm-form" method="post" action="<?= site_url('idea-contests/projects/confirm/'.$project->id.'/'.$winner->prize_rank) ?>">
                           <div class="span-1 prepend-6">
-                            <?= form_checkbox('approve',1,false,'class="required"') ?>
+                            <?= form_checkbox(array('name'=>'approve','id'=>'approve','value'=>1,'checked'=>false,'class'=>'required')) ?>
                           </div>
                           <div class="span-4 last">
-                            <?= form_label("I'm happy with these files.") ?>
+                            <?= form_label("I'm happy with these files.",'approve') ?>
                           </div>
                           <div class="span-11 align-right prepend-top last">
                             <a href="#" class="action large confirm-files">Continue to next step</a>
@@ -122,7 +122,7 @@
                           </div>
                           <div class="span-11 prepend-top">
                             <div class="span-1">
-                              <?= form_checkbox('accept','1',false,'class="required"') ?>
+                              <?= form_checkbox(array('name'=>'accept','id'=>'accept','value'=>'1','checked'=>false,'class'=>'required')) ?>
                             </div>
                             <div class="span-10 last">
                               <?= form_label('Accept the transfer of rights <a href="contracts/design-contest-contract-'.$projectWinner->entry()->id.'.pdf">contract</a>','accept') ?>
