@@ -59,6 +59,36 @@ class Province extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !this->_ov->required( $this->code ) )
+    {
+      $this->session->set_validationmsg('Code is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->code, 2 ) )
+    {
+      $this->session->set_validationmsg('Code cannot exceed max length of 2');
+      $valid = false;
+    }
+    if( !this->_ov->required( $this->name ) )
+    {
+      $this->session->set_validationmsg('Country name is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->name, 25 ) )
+    {
+      $this->session->set_validationmsg('Country name cannot exceed max length of 25');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->country_id) )
+    {
+      $this->session->set_validationmsg('Country ID is required');
+      $valid = false;
+    }
     return $valid;
 	}
 }

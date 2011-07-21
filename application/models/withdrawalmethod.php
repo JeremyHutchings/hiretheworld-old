@@ -147,7 +147,7 @@ class WithdrawalMethod extends BaseModel
       $this->session->set_validationmsg('Type is required');
       $valid = false;
     }
-    if( !this->_ov->is_required( $this->address ) )
+    if( !this->_ov->required( $this->address ) )
     {
       $this->session->set_validationmsg('Address is required');
       $valid = false;
