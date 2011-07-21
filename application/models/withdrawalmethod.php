@@ -132,6 +132,61 @@ class WithdrawalMethod extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->user_id) )
+    {
+      $this->session->set_validationmsg('User ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->type) )
+    {
+      $this->session->set_validationmsg('Type is required');
+      $valid = false;
+    }
+    if( !this->_ov->required( $this->address ) )
+    {
+      $this->session->set_validationmsg('Address is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->address, 1500 ) )
+    {
+      $this->session->set_validationmsg('Address cannot exceed max length of 1500');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->date ) )
+    {
+      $this->session->set_validationmsg('Date is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->date) )
+    {
+      $this->session->set_validationmsg('Invalid date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural( $this->deleted) )
+    {
+      $this->session->set_validationmsg('Deleted status bit is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->credential1, 250) )
+    {
+      $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->credential2, 250) )
+    {
+      $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->credential3, 250) )
+    {
+      $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
+      $valid = false;
+    }
     return $valid;
 	}
 }
