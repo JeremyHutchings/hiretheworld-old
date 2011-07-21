@@ -849,14 +849,17 @@ class Notification extends BaseModel
     $this->event('1', 'hiretheworld', $data, true);
   }
 
-  function newPaymentMethod($paymentMethod)
+  function newPaymentMethod($paymentMethod,$site = 'hiretheworld')
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
-    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' requires verification';
+    if( $site == 'hiretheworld' )
+      $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' requires verification';
+    else
+      $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been added to your account';
     $data['subject'] = 'Payment Method Added';
-    $this->event('3', 'hiretheworld', $data);
+    $this->event('3', $site, $data);
   }
 
   function paymentMethodRemoved($paymentMethod)

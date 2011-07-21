@@ -635,7 +635,7 @@ class Projects extends CI_Controller
             $paymentMethodExists = true;
             $paymentMethodAdded = true;
             $this->load->model('notification','notification',true);
-            $this->notification->newPaymentMethod($this->paymentMethod);
+            $this->notification->newPaymentMethod($this->paymentMethod,'idea_contests');
           }
         }
         if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount ) )
@@ -728,6 +728,7 @@ class Projects extends CI_Controller
           break;
         }
         $this->payment->save();
+        $this->notification->paymentReceived($this->payment);
 
         if( $this->project->is('tp') and ENVIORNMENT == 'production' )
         {
