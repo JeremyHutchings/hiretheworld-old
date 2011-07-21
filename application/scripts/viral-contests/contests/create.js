@@ -193,6 +193,16 @@ $(function() {
       $(".digital").html(custom_convert(ui.value));
     }
   });
+  $(".criteria-slider").slider({
+    min: 30,
+    max: 600,
+    value: $('input[name="video_length"]').val(),
+    step: 30,
+    slide: function(event, ui) {
+      $('input[name="video_length"]').val(ui.value);
+      $(".digital").html(custom_convert(ui.value));
+    }
+  });
   $(".digital").html(custom_convert($("#video-length-slider").slider('value')));
   $("input", ".period").keyup(function() {
     var total = 0;

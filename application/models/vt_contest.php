@@ -655,7 +655,16 @@ class VT_Contest extends BaseModel
 
   public function savePrizes( $prizes, $type, $dates=array() )
   {
-    arsort( $prizes );
+    if( !empty($dates) )
+    {
+      asort($dates);
+      $temp_array = array();
+      foreach( $dates as $id => $value )
+        $temp_array[$id] = $prizes[$id];
+      $prizes = $temp_array;
+    }
+    else
+      arsort( $prizes );
     foreach( $prizes as $id=>$prize_amount )
     {
       if ($prize_amount)
@@ -666,6 +675,7 @@ class VT_Contest extends BaseModel
           $this->db->update('vt_prizes', array('amount'=>$prize_amount, 'date'=>$dates[$id]), array('id'=>$id));
         else
           $this->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type, 'date'=>$dates[$id]));
+
       }
     }
   }
@@ -711,12 +721,12 @@ class VT_Contest extends BaseModel
     if ($how == 'num_rows')
       return $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->num_rows;
     elseif ($how == 'result')
-      if ($this->getPrizes($type, 'num_rows') == 0)
+      if ($this->prizes($type, 'num_rows') == 0)
         return false;
-      elseif ($this->getPrizes($type, 'num_rows') == 1)
+      elseif ($this->prizes($type, 'num_rows') == 1)
         return $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->row();
       else
-        return $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->result();
+        return $this->db->order_by('id','asc')->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->result();
     else
       return false;
   }

@@ -130,7 +130,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(2, 'Saved');
-      redirect();
+      redirect('viral-contests/contests/create/viral');
     }
   }
   

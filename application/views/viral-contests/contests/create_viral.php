@@ -120,12 +120,12 @@
               <p>
                 Choose your favorite video to reward
               </p>
-              <? $pnum = $contestObj->getPrizes('choice', 'num_rows') ?>
+              <? $pnum = $contestObj->prizes('choice', 'num_rows') ?>
               <? if ($pnum < 2) $pnum = 2 ?>
               <div class="choice_prizes span-7 append-bottom" name="<?= $pnum ?>">
-                <? if ($contestObj->getPrizes('choice', 'num_rows')): ?>
-                  <? if ($contestObj->getPrizes('choice', 'num_rows') == 1): ?>
-                    <? $p = $contestObj->getPrizes('choice') ?>
+                <? if ($contestObj->prizes('choice', 'num_rows')): ?>
+                  <? if ($contestObj->prizes('choice', 'num_rows') == 1): ?>
+                    <? $p = $contestObj->prizes('choice') ?>
                     <?= form_label('1st Prize', 'choice_prize', array('class'=>'span-4')); ?>
                     <div class="span-3 last">
                       <?= form_input(array('name'=>'choice_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
@@ -136,7 +136,7 @@
                     </div>
                   <? else: ?>
                     <? $c=1; $op=''; ?>
-                    <? foreach ($contestObj->getPrizes('choice') as $p): ?>
+                    <? foreach ($contestObj->prizes('choice') as $p): ?>
                       <?= form_label(ordinal($c).' Prize'.$op, 'choice_prize', array('class'=>'span-4')); ?>
                       <div class="span-3 last">
                         <?= form_input(array('name'=>'choice_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
@@ -159,10 +159,10 @@
               <p class="prepend-top">
                 Reward videographers for sending in their videos early by giving out early entry prizes
               </p>
-              <div class="early_prizes span-7 append-bottom" name="<?= $contestObj->getPrizes('early', 'num_rows') ?>">
-                <? if ($contestObj->getPrizes('early', 'num_rows')): ?>
-                  <? if ($contestObj->getPrizes('early', 'num_rows') == 1): ?>
-                    <? $p = $contestObj->getPrizes('early') ?>
+              <div class="early_prizes span-7 append-bottom" name="<?= $contestObj->prizes('early', 'num_rows') ?>">
+                <? if ($contestObj->prizes('early', 'num_rows')): ?>
+                  <? if ($contestObj->prizes('early', 'num_rows') == 1): ?>
+                    <? $p = $contestObj->prizes('early') ?>
                     <div class="early-prize-group">
                       <div class="span-3 append-1">
                         <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
@@ -178,7 +178,7 @@
                       </div>
                     </div>
                   <? else: ?>
-                    <? foreach ($contestObj->getPrizes('early') as $p): ?>
+                    <? foreach ($contestObj->prizes('early') as $p): ?>
                       <div class="early-prize-group">
                         <div class="span-3 append-1">
                           <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
@@ -220,12 +220,7 @@
               </p>
               <? foreach($contestObj->member('_CRITERIAS') as $key=>$crit): ?>
                 <?= form_label($crit, 'criteria'.$key, array('class'=>'span-8 prepend-third last')); ?>
-                <div class="span-4 last">
-                  <?= form_input(array('name'=>'criteria['.$key.']', 'class'=>'span-3 last', 'value'=>$contestObj->criteria($key)->value)); ?>
-                  <span class="prepend-quarter">
-                    %
-                  </span>
-                </div>
+                <div id="criteria-<?= $key ?>" class="span-4 criteria-slider"></div>
               <? endforeach; ?>
             </div>
           </div>
@@ -238,12 +233,12 @@
                 <p>
                   Our system give you detailed statistics of how your campaign and the videos are going. Based of a thorough ranking calculation, you can see which videos are the most viral.
                 </p>
-                <? $pnum = $contestObj->getPrizes('viral', 'num_rows') ?>
+                <? $pnum = $contestObj->prizes('viral', 'num_rows') ?>
                 <? if ($pnum < 2) $pnum = 2 ?>
                   <div class="viral_prizes span-7 append-bottom" name="<?= $pnum ?>">
-                    <? if ($contestObj->getPrizes('viral', 'num_rows')): ?>
-                      <? if ($contestObj->getPrizes('viral', 'num_rows') == 1): ?>
-                        <? $p = $contestObj->getPrizes('viral') ?>
+                    <? if ($contestObj->prizes('viral', 'num_rows')): ?>
+                      <? if ($contestObj->prizes('viral', 'num_rows') == 1): ?>
+                        <? $p = $contestObj->prizes('viral') ?>
                         <?= form_label('1st Prize', 'viral_prize', array('class'=>'span-4')); ?>
                         <div class="span-3 last">
                           <?= form_input(array('name'=>'viral_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
@@ -254,7 +249,7 @@
                         </div>
                       <? else: ?>
                         <? $c=1; $op=''; ?>
-                        <? foreach ($contestObj->getPrizes('viral') as $p): ?>
+                        <? foreach ($contestObj->prizes('viral') as $p): ?>
                           <?= form_label(ordinal($c).' Prize'.$op, 'viral_prize', array('class'=>'span-4')); ?>
                           <div class="span-3 last">
                             <?= form_input(array('name'=>'viral_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
@@ -318,12 +313,12 @@
                 <p>
                   Encourage people to share your contest and videos by rewarding the person who shares and receives the most click-throughs to your contest.
                 </p>
-                <? $pnum = $contestObj->getPrizes('sharing', 'num_rows') ?>
+                <? $pnum = $contestObj->prizes('sharing', 'num_rows') ?>
                 <? if ($pnum < 2) $pnum = 2 ?>
                   <div class="sharing_prizes span-6 append-bottom" name="<?= $pnum ?>">
-                    <? if ($contestObj->getPrizes('sharing', 'num_rows')): ?>
-                      <? if ($contestObj->getPrizes('sharing', 'num_rows') == 1): ?>
-                        <? $p = $contestObj->getPrizes('sharing') ?>
+                    <? if ($contestObj->prizes('sharing', 'num_rows')): ?>
+                      <? if ($contestObj->prizes('sharing', 'num_rows') == 1): ?>
+                        <? $p = $contestObj->prizes('sharing') ?>
                         <?= form_label('1st Prize', 'sharing_prize', array('class'=>'span-3')); ?>
                         <div class="span-3 last">
                           <?= form_input(array('name'=>'sharing_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
@@ -334,7 +329,7 @@
                         </div>
                       <? else: ?>
                         <? $c=1; $op=''; ?>
-                        <? foreach ($contestObj->getPrizes('sharing') as $p): ?>
+                        <? foreach ($contestObj->prizes('sharing') as $p): ?>
                           <?= form_label(ordinal($c).' Prize'.$op, 'sharing_prize', array('class'=>'span-3')); ?>
                           <div class="span-3 last">
                             <?= form_input(array('name'=>'sharing_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
