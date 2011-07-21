@@ -1,5 +1,27 @@
 $(function()
 {
+  $('form#promo-form').validate(
+  {
+    rules:
+    {
+      promo_code:
+      {
+        remote: $('#base_url').val()+'designtourney/validate/promoCode/'
+      }
+    },
+    messages:
+    {
+      promo_code:
+      {
+        remote: 'This promo code is invalid' 
+      }
+    },
+    errorPlacement: function(error,element)
+    {
+      element = element.next('a');
+      error.insertAfter(element); 
+    }
+  })
   $('form#payment-form').validate(
   {
     rules: 
@@ -135,4 +157,26 @@ $(function()
   $('a#pay-with-cc').show();
   $('a#pay-with-paypal').show();
   $('input[type="radio"][name="payment_method_id"]:first').change(); 
+
+  $('a#add-promo-code').click(function(ev)
+  {
+    ev.preventDefault();
+    var td = $('input[name="promo_code"]').closest('td.hidden');
+    if( td.is(':visible') )
+    {
+      td.hide();
+      $(this).text('I have a promo code');
+    }
+    else
+    {
+      td.show();
+      $(this).text('I don\'t have a promo code');
+      $('input[name="promo_code"]',td).focus();
+    }
+  });
+  $('a#apply-code').click(function(ev)
+  {
+    ev.preventDefault();
+    $(this).closest('form').submit();
+  });
 });

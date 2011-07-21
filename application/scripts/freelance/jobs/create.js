@@ -2,20 +2,6 @@ $(function()
 {
   var skills = $('input[name="all_skills"]').val();
   skills = eval('(' + skills + ')');
-  $('input[name="skills"]').autocomplete(skills,
-  {
-    multiple:true,
-    matchContains:true,
-    multipleSeparator: ', ',
-    formatItem: function(row)
-    {
-      return row.name;
-    },
-    formatResult: function(row)
-    {
-      return row.name;
-    }
-  });
   $('form#job').validate(
   {
     onkeyup: false,
@@ -85,6 +71,47 @@ $(function()
           sub_select.append(option);
         }
       });
+      
+      $('input[name="skills"]').unautocomplete();
+      url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
+      $.getJSON(url,function(data)
+      { 
+          $('input[name="skills"]').autocomplete(data,
+          {
+            multiple:true,
+            minChars: 0,
+            matchContains:true,
+            selectFirst: false,
+            multipleSeparator: ', ',
+            formatItem: function(row)
+            {
+              return row.name;
+            },
+            formatResult: function(row)
+            {
+              return row.name;
+            }
+          });
+      });
+    }
+    else
+    {
+      $('input[name="skills"]').autocomplete(skills,
+      {
+        multiple:true,
+        minChars: 0,
+        matchContains:true,
+        selectFirst: false,
+        multipleSeparator: ', ',
+        formatItem: function(row)
+        {
+          return row.name;
+        },
+        formatResult: function(row)
+        {
+          return row.name;
+        }
+      });
     }
   });
   $('input[type="radio"]').click(function(ev)
@@ -139,7 +166,7 @@ $(function()
   
   $('input.dateISO.estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   $.ajax({
-    url: $('#base_url').val()+'freelance/users/getDate',
+    url: $('#base_url').val()+'users/getDate',
     context: document.body,
     dataType: 'json',
     success: function(data){

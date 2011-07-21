@@ -2139,146 +2139,33 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
   
-  // deprecated
-	// public function getActivities($usertype = null)
-	// {
-    // if ( !isset($usertype) )
-    // {
-      // if ($this->isClient())
-      // {
-        // $usertype = "Client";
-      // }
-      // else if ($this->isProvider())
-      // {
-        // $usertype = "Provider";
-      // }
-    // }
+  /**
+   * returns a prmo code object. if the user qualifies for a promocode object,
+   * then it reads the promocode and returns it. Otherwise, it returns an empty promo code. 
+   *
+   * @return promocode: promocode
+   */
+  public function promoCode()
+  {
+    $index = '_promo_code_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('promocode',$name,true);
+      // explode the email and get the domain out of it
+      $domain = explode('@',$this->email_address);
+      $domain = $domain[1];
+      $ci->$name->readByDomain($domain);
 
-		// $index = '_activities_'.$this->id;
-		// if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
-		// {
-      // $index = $index.'_'.$usertype;
-			// $this->$index = $this->db->query("SELECT * FROM
-				// (
-					// SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
-					// FROM dt_projects
-					// JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-					// JOIN categories ON dt_project_types.category_id = categories.id
-					// JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-					// WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-					// GROUP BY dt_projects.id
-					// UNION
-					// SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget, publish_date as `date`
-					// FROM fr_jobs
-					// WHERE fr_jobs.deleted=0 and (`status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled'].")
-					// GROUP BY fr_jobs.id
-				// ) AS t1
-				// WHERE owner_id = ".$this->id."
-				// ORDER BY `date` DESC;")->result();
-			// $this->_custom_vars[$index] = true;
-		// }
-		// if( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]) )
-		// {
-      // $index = $index.'_'.$usertype;
-      // $this->load->model('candidate','candidate',true);
-			// $this->$index = $this->db->query("SELECT * FROM
-				// (
-					// SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, designer_id as `user_id`, `status`, SUM(amount) AS `budget`, start_date AS `date`, null as `reason_id`, null as `assignment_id`
-					// FROM dt_projects
-					// JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-					// JOIN categories ON dt_project_types.category_id = categories.id
-					// JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-          // JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-          // JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
-					// WHERE `dt_entries`.`designer_id` = $this->id AND (`status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete'].")
-					// GROUP BY dt_projects.id, dt_projects_winners.prize_rank
+      //if the promocode is expired, clear it.
+      if( $ci->$name->expired() )
+        $ci->$name->clear();
 
-					// UNION
-
-					// SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, fr_candidates.provider_id as `user_id`, `fr_candidates`.`status` AS `status`, budget, publish_date as `date`, reason_id, fr_assignments.id as `assignment_id`
-					// FROM fr_jobs
-          // JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
-          // JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-          // WHERE fr_candidates.provider_id = $this->id AND fr_jobs.deleted=0 AND fr_candidates.status IN (".candidate::$_APP_STATUS['hired'].", ".candidate::$_APP_STATUS['pending'].")
-					// GROUP BY fr_jobs.id
-				// ) AS t1
-        // WHERE user_id = ".$this->id."
-        // GROUP BY id 
-				// ORDER BY `date` DESC;")->result();
-		// }
-		// return $this->$index;
-	// }
-
-	// public function getRatings($usertype = null)
-	// {
-    // if ( !isset($usertype) )
-    // {
-      // if ($this->isClient())
-      // {
-        // $usertype = "Client";
-      // }
-      // else if ($this->isProvider())
-      // {
-        // $usertype = "Provider";
-      // }
-    // }
-
-		// $index = '_ratings_'.$this->id;
-		// if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
-		// {
-      // $index = $index.'_'.$usertype;
-			// $this->$index = $this->db->query("SELECT * FROM
-				// (
-					// SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body, dt_projects_winners.has_feedback
-					// FROM dt_projects
-					// JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-					// JOIN categories ON dt_project_types.category_id = categories.id
-					// JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-					// LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-					// LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
-					// LEFT OUTER JOIN comments ON t3.comment_id = comments.id
-					// WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-					// UNION
-					// SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body, '1' as `has_feedback`
-					// FROM fr_jobs
-					// LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-					// LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
-					// LEFT OUTER JOIN comments ON t4.comment_id = comments.id
-					// WHERE fr_jobs.deleted=0 and (`status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled'].")
-				// ) AS t2
-				// WHERE owner_id = ".$this->user->id.";")->result();
-			// $this->_custom_vars[$index] = true;
-		// }
-
-    // if ( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]))
-    // {
-      // $index = $index.'_'.$usertype;
-			// $this->$index = $this->db->query("SELECT * FROM
-				// (
-					// SELECT dt_projects.id, designer_id as `user_id`, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body, dt_projects_winners.has_feedback
-					// FROM dt_projects
-					// JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-					// JOIN categories ON dt_project_types.category_id = categories.id
-					// JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-					// JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-					// LEFT OUTER JOIN ( SELECT * FROM provider_comments WHERE provider_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
-					// LEFT OUTER JOIN comments ON t3.comment_id = comments.id
-          // JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
-					// WHERE `dt_entries`.`designer_id` = $this->id AND `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']." 
-
-					// UNION
-
-					// SELECT fr_jobs.id, provider_id as `user_id`, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body, '1' as `has_feedback`
-					// FROM fr_jobs
-					// LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-					// LEFT OUTER JOIN ( SELECT * FROM provider_comments WHERE provider_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
-					// LEFT OUTER JOIN comments ON t4.comment_id = comments.id
-					// WHERE fr_jobs.deleted=0 and fr_assignments.provider_id = $this->id
-				// ) AS t2 
-          // WHERE user_id = ".$this->id." ;")->result();
-    // }
-		// return $this->$index;
-	// }
+      $this->_custom_vars[$index] = $ci->$name;
+    }
+    return $this->_custom_vars[$index];
+  }
 
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
