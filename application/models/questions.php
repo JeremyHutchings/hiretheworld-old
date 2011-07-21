@@ -35,7 +35,7 @@ class Questions extends BaseModel
       $this->session->set_validationmsg('Project type ID is required');
       $valid = false;
     }
-    if( !this->_ov->required( $this->question_name ) )
+    if( !$this->_ov->required( $this->question_name ) )
     {
       $this->session->set_validationmsg('Question name is required');
       $valid = false;
@@ -45,13 +45,13 @@ class Questions extends BaseModel
       $this->session->set_validationmsg('Question name cannot exceed max length of 30');
       $valid = false;
     }
-    if( !this->_ov->required( $this->question_text ) )
+    if( !$this->_ov->required( $this->question_text ) )
     {
       $this->session->set_validationmsg('Question text is required');
       $valid = false;
     }
     // no validation for tooltip
-    if( !this->_ov->required( $this->brief_statement ) )
+    if( !$this->_ov->required( $this->brief_statement ) )
     {
       $this->session->set_validationmsg('Brief statement is required');
       $valid = false;

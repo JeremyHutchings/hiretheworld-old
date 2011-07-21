@@ -472,7 +472,7 @@ class Rating extends BaseModel
       $this->session->set_validationmsg('Invalid ID');
       $valid = false;
     }
-    if( !this->_ov->required( $this->name ) )
+    if( !$this->_ov->required( $this->name ) )
     {
       $this->session->set_validationmsg('Name is required');
       $valid = false;
