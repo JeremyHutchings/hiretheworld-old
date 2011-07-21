@@ -81,6 +81,7 @@ class HTW_Image_lib extends CI_Image_lib
     
     /**
       * takes the given wp_overlay_path image and positions it centrally on top of the source_image with no regard to alpha settings
+      * this is a modified copy of overlay_watermark() from the CI Image_lib
       *
       *  @return bool
       *  @access public

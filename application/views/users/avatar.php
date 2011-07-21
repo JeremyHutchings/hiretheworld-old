@@ -19,6 +19,9 @@
           <div class="span-10">
             <?= form_upload('image') ?>
           </div>
+          <div class="span-10 prepend-10 small quiet"> 
+            Hint: Uploading square images will look best!
+          </div>
           <div class="span-14 text-center prepend-top append-bottom prepend-6">
             <strong>OR</strong>
           </div>

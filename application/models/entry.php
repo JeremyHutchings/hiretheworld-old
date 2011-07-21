@@ -183,7 +183,7 @@ class Entry extends BaseModel
 	}
 
 	/**
-	 * Takes in the original file, $original, creates and saves a thumb version of it.
+	 * Takes in the original file, $original, creates and saves a thumbnail versions of it.
 	 *
 	 * @param string $original : The name of the original file
 	 */
@@ -211,7 +211,8 @@ class Entry extends BaseModel
 		$thumb[0] = $thumb[0].'_thumb';
 		$thumb = implode('.',$thumb);
 		$thumb = $folder_path.'/'.$thumb;*/
-
+  
+    // Resizes image to 350px max on height or width while maintaining aspect ratio
 		unset($config);
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 100;
@@ -224,13 +225,7 @@ class Entry extends BaseModel
 		$CI->image_lib->initialize($config);
 		$CI->image_lib->resize();
     
-    unset($config);
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 100;
-    $config['source_image'] = $thumb;    
-    $this->image_lib->clear();
-    $this->image_lib->initialize($config);
-    
+    // Overlays the resized image onto a blank background (350x350)
     unset($config);
     $config['quality'] = 100;
     $config['source_image'] = './application/files/entry.png';
@@ -248,6 +243,7 @@ class Entry extends BaseModel
 		{
       unlink($thumb);
 		}
+    // Resizes the 350x350 thumbnail to 100x100 for entry ratings
 		unset($config);
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
@@ -259,6 +255,8 @@ class Entry extends BaseModel
 		$CI->image_lib->clear();
 		$CI->image_lib->initialize($config);
 		$CI->image_lib->resize();
+    
+    // Final tmp file cleanup
 		$contents = file_get_contents($thumb);
 		if( $return = $CI->s3->putObject($this->name(),$contents, $this->project()->thumbsBucket('small' ), 'authenticated-read',get_mime_by_extension($thumb), NULL, true) )
 		{
