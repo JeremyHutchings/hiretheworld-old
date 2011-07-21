@@ -1,15 +1,5 @@
-$(function()
-{
-  $('td').mouseover(function(ev){
-    ev.preventDefault();
-    $('.period-description').fadeIn();
-  });
-  $('td').mouseout(function(ev){
-    ev.preventDefault();
-    $('.period-description').fadeOut();
-  });
-  $('#join-contest').click(function(ev) // used to be #join-link, but #join-link has an empty jqDialog already bound to it, hence new name
-  {
+$(function(){
+  $('#join-contest').click(function(ev){
 		ev.preventDefault();
     location.href = $('#base_url').val()+'viral-contests/contests/join/'+$('#contest-id').val();
     /*
