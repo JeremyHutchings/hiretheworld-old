@@ -20,7 +20,7 @@
         <?= form_input('description',$campaign->description,'class="required" maxlength=250') ?> 
         <br />
         <?= form_label('Expiration Date','expiry') ?>
-        <?= form_input('expiry',$campaign->expiry,'class="dateISO date"') ?>
+        <?= form_input('expiry',(!$campaign->expiry)?date('Y-m-d',strtotime('+5 years')):$campaign->expiry,'class="dateISO date required"') ?>
         <br />
         <?= form_label('Email Template','email_file') ?>
         <?= form_input('email_file',$campaign->email_file,'max="50"') ?>
