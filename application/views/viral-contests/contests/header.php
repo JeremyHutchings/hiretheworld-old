@@ -69,9 +69,11 @@
             <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
               <? $n = $period->name ?>
               <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength() ?>%">
-                <?= $contest->$n ?> days
-                <div class="<?= $n ?>-description">
-                  asdf
+                <span class="small">
+                  <?= $period->label ?>
+                </span>
+                <div class="<?= $n ?>-description span-4">
+                  <?= $period->description ?>
                 </div>
               </td>
             <? endforeach; ?>
@@ -85,32 +87,15 @@
           <tr class="start-dates">
             <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
               <? $n = $period->name ?>
-              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength() ?>%"><?= $contest->getDate($n, 'F j') ?></td>
+              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength() ?>%">
+                <span class="tiny">
+                  <?= $contest->getDate($n, 'F j') ?>
+                </span>
+              </td>
             <? endforeach; ?>
           </tr>
         </table>
       </div>
     </div>
   <? endif ?>
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
 </div>

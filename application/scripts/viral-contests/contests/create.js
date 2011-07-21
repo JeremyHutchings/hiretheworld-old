@@ -218,7 +218,7 @@ $(function() {
       });
     }
     if ($('input[name="start_date"]').val()) {
-      updateTimeline(new Date($('input[name="start_date"]').val()));
+      updateTimeline($('input[name="start_date"]').val());
     }
   }).keyup();
 });

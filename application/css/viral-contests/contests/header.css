@@ -1,3 +1,27 @@
+#contest-header .giant
+{
+  font: 25px/25px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#contest-header .medium
+{
+  font: 18px/18px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#contest-header .small
+{
+  font: 15px/15px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#contest-header .tiny
+{
+  font: 10px/10px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
 #contest-header .timeline
 {
   margin: auto;
@@ -7,7 +31,7 @@
   border-right: 1px solid lightgrey;
   border-collapse: collapse;
 }
-#contest-header .lengths > td
+#contest-header .lengths td
 {
   border: 1px solid lightgrey;
   background: url('/application/images/button-silver-bg.png');
@@ -16,19 +40,33 @@
 #contest-header .lengths div
 {
   background: black;
+  color: white;
+  display: none;
+	padding: 10px;
+	position: absolute;
+  top: 30px;
+  left: 0;
 }
 #contest-header .progress
 {
   height: 3px;
 }
-#contest-header .progress > td
+#contest-header .lengths td
+{
+  position: relative;
+}
+#contest-header .lengths td:hover div
+{
+  display: block;
+}
+#contest-header .progress td
 {
   border: 1px solid lightgrey;
   background: transparent url('/application/images/button-silver-bg.png') center !important;
   padding: 0;
   margin: 0;
 }
-#contest-header .start-dates > td
+#contest-header .start-dates td
 {
   border-right: 1px solid lightgrey;
   background: transparent;
