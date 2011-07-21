@@ -3,7 +3,7 @@ table {
   border-right: none;
 }
 thead th {
-  background-color: #f8c93d; /*#C3D9FF*/
+  background-color: #fbcc40;
   color: #3c3c3c;
   padding: 3px;
   font-size: 9pt;
@@ -12,9 +12,13 @@ thead th {
   border-bottom: solid 1px #666666;
   border-right: solid 1px #666666;
 }
-tbody td{
+tbody td, tfoot td{
   padding-left: 10px !important;
   border-right: solid 1px #666666;
+}
+tfoot td {
+  background-color: #C3D9FF;
+  border-top: solid 1px #666666;
 }
 .item, .item a {
   color: #222222;
