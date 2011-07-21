@@ -24,11 +24,11 @@
           </div>
           <div class="span-14 prepend-6">
             <div class="span-1 prepend-top">
-              <?= form_radio('avatar_type',htw_user::$_AVATAR_TYPES['Gravatar.com'],$this->auth_user->avatar_type == htw_user::$_AVATAR_TYPES['Gravatar.com']) ?>
+              <?= form_radio(array('name'=>'avatar_type','id'=>'avatar_type','value'=>htw_user::$_AVATAR_TYPES['Gravatar.com'],'checked'=>$this->auth_user->avatar_type == htw_user::$_AVATAR_TYPES['Gravatar.com'])) ?>
             </div>
             <div class="span-13 last">
               <div class="prepend-top span-3">
-                <?= form_label('Use my Gravatar') ?>
+                <?= form_label('Use my Gravatar','avatar_type') ?>
               </div> 
               <div class="span-6 append-4 last">
                 <img src="<?= $this->auth_user->avatar(htw_user::$_AVATAR_TYPES['Gravatar.com']) ?>" alt="avatar of <?= $this->auth_user->_html->user_name ?>" />
