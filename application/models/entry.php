@@ -490,7 +490,7 @@ class Entry extends BaseModel
 		}
 		elseif( !$this->_ov->is_natural_no_zero( $this->project_id ) )
 		{
-			$this->session->set_validationmsg('Invalid Project');
+			$this->session->set_validationmsg('Invalid project');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->designer_id ) )
@@ -500,7 +500,7 @@ class Entry extends BaseModel
 		}
 		elseif( !$this->_ov->is_natural_no_zero( $this->designer_id ) )
 		{
-			$this->session->set_validationmsg('Invalid Designer');
+			$this->session->set_validationmsg('Invalid designer');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->number ) )
@@ -510,7 +510,7 @@ class Entry extends BaseModel
 		}
 		elseif( !$this->_ov->is_natural_no_zero( $this->number ) )
 		{
-			$this->session->set_validationmsg('Invalid Number');
+			$this->session->set_validationmsg('Invalid number');
 			$valid = false;
 		}
 		/* if( !$this->_ov->required( $this->extension ) )
@@ -525,32 +525,32 @@ class Entry extends BaseModel
 		}
 		if( !$this->_ov->integer( $this->rating ) )
 		{
-			$this->session->set_validationmsg('Invalid Rating');
+			$this->session->set_validationmsg('Invalid rating');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->deleted ) )
 		{
-			$this->session->set_validationmsg('Invalid Deletion Status');
+			$this->session->set_validationmsg('Invalid deletion status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->private ) )
 		{
-			$this->session->set_validationmsg('Invalid Privacy Status');
+			$this->session->set_validationmsg('Invalid privacy status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->total_vote ) )
 		{
-			$this->session->set_validationmsg('Invalid Total Vote');
+			$this->session->set_validationmsg('Invalid total vote');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->featured ) )
 		{
-			$this->session->set_validationmsg('Invalid Featured Status');
+			$this->session->set_validationmsg('Invalid featured status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->position ) )
 		{
-			$this->session->set_validationmsg('Invalid Position');
+			$this->session->set_validationmsg('Invalid position');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->date ) )
@@ -560,7 +560,7 @@ class Entry extends BaseModel
 		}
 		elseif( !$this->_ov->valid_datetime( $this->date ) )
 		{
-			$this->session->set_validationmsg('Invalid Date');
+			$this->session->set_validationmsg('Invalid date');
 			$valid = false;
 		}
 		return $valid;

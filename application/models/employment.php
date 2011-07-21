@@ -86,7 +86,7 @@ class Employment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User');
+      $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
     if( !$this->_ov->required( $this->position ) )
@@ -101,17 +101,17 @@ class Employment extends BaseModel
     }
     if( !$this->_ov->required( $this->start_date ) )
     {
-      $this->session->set_validationmsg('Start Date is required');
+      $this->session->set_validationmsg('Start date is required');
       $valid = false;
     }
     elseif( !$this->_ov->valid_date( $this->start_date ) )
     {
-      $this->session->set_validationmsg('Invalid Start Date');
+      $this->session->set_validationmsg('Invalid start date');
       $valid = false;
     }
     if( !$this->_ov->valid_date_not_required( $this->end_date ) )
     {
-      $this->session->set_validationmsg('Invalid End Date');
+      $this->session->set_validationmsg('Invalid end date');
       $valid = false;
     }
     if( !$this->_ov->required( $this->company ) )

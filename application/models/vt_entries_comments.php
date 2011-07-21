@@ -29,12 +29,12 @@ class VT_Entries_Comments extends BaseModel
     }
     if( !$this->_ov->is_natural_no_zero( $this->comment_id ) )
     {
-      $this->session->set_validationmsg('Invalid Comment ID');
+      $this->session->set_validationmsg('Invalid comment ID');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero( $this->entry_id ) )
     {
-      $this->session->set_validationmsg('Invalid Entry ID');
+      $this->session->set_validationmsg('Invalid entry ID');
       $valid = false;
     }    
     return $valid;

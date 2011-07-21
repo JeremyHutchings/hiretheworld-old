@@ -150,7 +150,7 @@ class Withdrawal extends BaseModel
     }
     if( !this->_ov->is_numeric_not_required( $this->method_id ) )
     {
-      $this->session->set_validationmsg('Invalid Method ID');
+      $this->session->set_validationmsg('Invalid method ID');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )

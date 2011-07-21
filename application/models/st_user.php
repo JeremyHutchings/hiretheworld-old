@@ -53,7 +53,7 @@ class ST_User extends HTW_User
     $valid = true;
     if( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User ID');
+      $this->session->set_validationmsg('Invalid user ID');
       $valid = false;
     }
     return $valid;

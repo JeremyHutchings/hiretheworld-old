@@ -60,32 +60,32 @@ class Budget_types extends BaseModel
     }
     if( !$this->_ov->valid_money_not_required( $this->fee ) )
     {
-      $this->session->set_validationmsg('Invalid Fee');
+      $this->session->set_validationmsg('Invalid fee');
       $valid = false;
     }
     if( !$this->_ov->required( $this->min_length ) )
     {
-      $this->session->set_validationmsg('Minimal Length is required');
+      $this->session->set_validationmsg('Minimum length is required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural( $this->min_length ) )
     {
-      $this->session->set_validationmsg('Invalid Minimal Length');
+      $this->session->set_validationmsg('Invalid minimum length');
       $valid = false;
     }
     if( !$this->_ov->required( $this->max_length ) )
     {
-      $this->session->set_validationmsg('Maximum Length is required');
+      $this->session->set_validationmsg('Maximum length is required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural( $this->max_length ) )
     {
-      $this->session->set_validationmsg('Invalid Maximum Length');
+      $this->session->set_validationmsg('Invalid maximum length');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->prize_multiplier ) )
     {
-      $this->session->set_validationmsg('Invalid Multiplier');
+      $this->session->set_validationmsg('Invalid multiplier');
       $valid = false;
     }
     return $valid;

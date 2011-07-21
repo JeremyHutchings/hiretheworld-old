@@ -109,7 +109,7 @@ class VT_Entry_Vote extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->voter_type ) )

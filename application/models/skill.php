@@ -188,7 +188,7 @@ class Skill extends BaseModel
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->category_id ) )
     {
-      $this->session->set_validationmsg('Invalid Category ID');
+      $this->session->set_validationmsg('Invalid category ID');
       $valid = false;
     }
     return $valid;
