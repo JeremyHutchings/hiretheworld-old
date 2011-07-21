@@ -368,9 +368,7 @@ class Assignments extends CI_Controller {
         $this->notification->creditReceived($this->payment);
         $this->notification->creditSent($this->payment);
 
-        $data['data'] = true;
-
-        $this->session->set_usermsg(2,'You have successfully made a payment.');
+        $this->session->set_usermsg(2,'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
       }
       else
       {
@@ -381,8 +379,6 @@ class Assignments extends CI_Controller {
     }
     else
     {
-      $data['data'] = false;
-
       $this->session->set_usermsg(4,'You may not make a payment for this job.');
     }
 
