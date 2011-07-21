@@ -80,9 +80,7 @@
             <? endforeach; ?>
           </tr>
           <tr class="contest-progress">
-            <td class="progress-bar" style="width: <?= 12/$contest->contestLength()*100 ?>%">
-              <? $contest->contestProgress()->days ?>
-            </td>
+            <td style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*950 ?>px"></td>
           </tr>
           <tr class="start-dates">
             <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
