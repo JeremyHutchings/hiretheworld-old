@@ -528,7 +528,7 @@ class DT_User extends HTW_User {
       ->get('dt_projects')
       ->result();
   }
-  
+
   public function validateChild()
   {
     $valid = true;

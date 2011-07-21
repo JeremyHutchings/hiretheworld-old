@@ -58,7 +58,7 @@
 	<? foreach( $firm_logos as $logo ): ?>
 	<div class="input span-24">
 		<div class="span-1 last  prepend-1">
-			<?= form_radio('image',$logo->image) ?>
+			<?= form_radio(array('name'=.'image','id'=>'image','value'=>$logo->image)) ?>
 		</div>
 		<div class="span-21">
 			<?= form_label('<a href="/application/firmlogos/'.$logo->image.'">'.$logo->name.'</a> [ <a href="projects/removeLogo/'.$project->id.'/'.$logo->image.'">delete</a> ]','image',array('class'=>'pdf-label')) ?>
