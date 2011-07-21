@@ -1,3 +1,4 @@
+/* font-sizes */
 #contest-header .giant
 {
   font: 25px/25px Arial, Helvetica, sans-serif;
@@ -22,20 +23,24 @@
   vertical-align: middle;
   margin: 0;
 }
-#contest-header .timeline
+/* timeline */
+#contest-header .progress-bar
 {
-  margin: auto;
-  width: inherit;
-  border-top: 1px solid lightgrey;
-  border-left: 1px solid lightgrey;
-  border-right: 1px solid lightgrey;
-  border-collapse: collapse;
+	background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
+	height: 3px;
+	position: absolute;
+  padding: 0;
+  margin: 0;
 }
 #contest-header .lengths td
 {
   border: 1px solid lightgrey;
   background: url('/application/images/button-silver-bg.png');
-  min-width: 70px;
+  cursor: pointer;
+  height: 25px;
+  font-size: 11px;
+  padding: 0 0 0 3px;
+  position: relative;
 }
 #contest-header .lengths div
 {
@@ -47,68 +52,37 @@
   top: 30px;
   left: 0;
 }
-#contest-header .progress
+#contest-header .timeline
+{
+  margin: auto;
+  width: inherit;
+  border-top: 1px solid lightgrey;
+  border-left: 1px solid lightgrey;
+  border-right: 1px solid lightgrey;
+  border-collapse: collapse;
+}
+
+#contest-header .contest-progress
 {
   height: 3px;
-}
-#contest-header .lengths td
-{
   position: relative;
+}
+#contest-header .start-dates td
+{
+  padding-top: 0;
+  padding-bottom: 0;
 }
 #contest-header .lengths td:hover div
 {
   display: block;
-}
-#contest-header .progress td
-{
-  border: 1px solid lightgrey;
-  background: transparent url('/application/images/button-silver-bg.png') center !important;
-  padding: 0;
-  margin: 0;
 }
 #contest-header .start-dates td
 {
   border-right: 1px solid lightgrey;
   background: transparent;
 }
-#contest-header .contest-links a
-{
-  padding: 10px;
-	margin-bottom: 10px;
-	text-align: center;
-}
-#contest-header .download
-{
-	width: 170px;
-}
-#contest-header .public-description p
-{
-	padding: 0 30px;
-}
-#contest-header .large-text
-{
-  font-size: 30px;
-  font-weight: bold;
-}
-#contest-header .button
-{
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-  background: #E6E7E7 url("/application/images/button-silver-bg.png") repeat-x;
-  border: 1px solid #CECECE;
-  color: #373737;
-  display: block;
-  font-size: 16px;
-  font-weight: bold;
-  padding: 4px;
-  text-align: center;
-  text-decoration: none; 
-}
 #contest-header .social-links
 {
-  font-size: 20px; 
-  text-align: right;
-	font-weight: bold;
 }
 #contest-header .social-links img
 {

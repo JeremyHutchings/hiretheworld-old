@@ -229,11 +229,11 @@ class VT_Contest extends BaseModel
     if ( $type == 'dl' or $type == 'dl_period' )
       return $this->getDate('start', $format);
     if ( $type == 'ul' or $type == 'ul_period' )
-      return date($format, strtotime($this->getDate('start', $format).' + '.$this->dl_period.' days'));
+      return date($format, strtotime($this->getDate('dl', $format).' + '.$this->dl_period.' days'));
     if ( $type == 'tracking' or $type == 'tracking_period' )
-      return date($format, strtotime($this->getDate('dl', $format).' + '.$this->ul_period.' days'));
+      return date($format, strtotime($this->getDate('ul', $format).' + '.$this->ul_period.' days'));
     if ( $type == 'prize' or $type == 'prize_period' )
-      return date($format, strtotime($this->getDate('ul', $format).' + '.$this->tracking_period.' days'));
+      return date($format, strtotime($this->getDate('tracking', $format).' + '.$this->tracking_period.' days'));
     if ( $type == 'end' or $type == 'end_date' )
       return date($format, strtotime($this->end_date));
   }
@@ -482,14 +482,14 @@ class VT_Contest extends BaseModel
 
   public function contestProgress()
   {
-    $index = '_period_progress_'.$this->id;
+    $index = '_contest_progress_'.$this->id.'_'.$this->start_date;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $today = date('Y-m-d H:i:s');
       $ci->load->helper('date');
+      $today = date('Y-m-d H:i:s');
       $this->_custom_vars[$index] = true;
-      $this->$index = diff($today,$this->start_date)->days;
+      $this->$index = diff($today, $this->start_date);
     }
     return $this->$index;
   }

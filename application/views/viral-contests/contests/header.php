@@ -22,7 +22,10 @@
           <? endif ?>
         </ul>
       </div>
-      <div class="span-12 social-links last">Share this contest:
+      <div class="span-12 social-links align-right last">
+        <span class="giant bold">
+          Share this contest:
+        </span>
         <? if ( !$this->auth_user->loggedIn() ): ?>
           <? $class = 'hidden' ?>
           <span class="facebook nl" title="Share on Facebook">
@@ -68,26 +71,23 @@
           <tr class="lengths">
             <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
               <? $n = $period->name ?>
-              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength() ?>%">
-                <span class="small">
-                  <?= $period->label ?>
-                </span>
+              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
+                <?= $period->label ?>
                 <div class="<?= $n ?>-description span-4">
                   <?= $period->description ?>
                 </div>
               </td>
             <? endforeach; ?>
           </tr>
-          <tr class="progress">
-            <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
-              <? $n = $period->name ?>
-              <td class="<?= $period->name ?> style="width: <?= $contest->$n/$contest->contestLength() ?>%""></td>
-            <? endforeach; ?>
+          <tr class="contest-progress">
+            <td class="progress-bar" style="width: <?= 12/$contest->contestLength()*100 ?>%">
+              <? $contest->contestProgress()->days ?>
+            </td>
           </tr>
           <tr class="start-dates">
             <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
               <? $n = $period->name ?>
-              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength() ?>%">
+              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
                 <span class="tiny">
                   <?= $contest->getDate($n, 'F j') ?>
                 </span>
