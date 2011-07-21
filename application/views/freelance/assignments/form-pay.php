@@ -1,4 +1,4 @@
-<? $assets = get_assets('assignments/form-pay'); ?>
+<? $assets = get_assets('freelance/assignments/form-pay'); ?>
 <? foreach( $assets['style_sheets'] as $sheet ): ?>
   <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/'.$sheet) ?>" media="all" />
 <? endforeach ?>
