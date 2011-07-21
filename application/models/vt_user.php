@@ -103,6 +103,16 @@ class VT_User extends HTW_User
       return $ci->$model->voterType('member')->id;
   }
 
+  function hasContest($type)
+  {
+    return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->num_rows;
+  }
+  
+  function contest($type)
+  {
+    return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->row();
+  }
+
 	public function validateChild()
 	{
     $valid = true;

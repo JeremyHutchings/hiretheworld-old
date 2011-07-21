@@ -44,20 +44,22 @@ class Contests extends CI_Controller
         $data['page_title'] = 'Start a New Video Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_video';
-        if ( $this->auth_user->hasVT($data['type']) )
+        if ( $this->auth_user->hasContest($data['type']) )
         {
-          $this->contest->load($this->auth_user->getVT($data['type']));
+          $this->contest->load($this->auth_user->contest($data['type']));
           $this->session->set_usermsg(3, 'Resume');
         }
       }
       elseif ( $type == 'viral' )
       {
+        $this->load->model('vt_must_have','must_have',true);
+        $data['must_haves'] = $this->must_have->get( array('default'=>1) );
         $data['page_title'] = 'Start a New Viral Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_viral';
-        if ( $this->auth_user->hasVT($data['type']) )
+        if ( $this->auth_user->hasContest($data['type']) )
         {
-          $this->contest->load($this->auth_user->getVT($data['type']));
+          $this->contest->load($this->auth_user->contest($data['type']));
           $this->session->set_usermsg(3, 'Resume');
         }
       }
@@ -94,8 +96,8 @@ class Contests extends CI_Controller
     $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
     $this->contest->savePrizes( $this->input->post('early_prize'), vt_contest::$_PRIZE_TYPES['early'], $this->input->post('early_prize_date') );
     $this->contest->savePrizes( $this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);
-    $this->contest->saveGeoBonuses( $this->input->post('country'), $this->input->post('point_multiplier'));
     $this->contest->savePrizes( $this->input->post('sharing_prize'), vt_contest::$_PRIZE_TYPES['sharing']);
+    $this->contest->saveGeoBonuses( $this->input->post('country'), $this->input->post('point_multiplier'));
     $this->contest->saveCriterias( $this->input->post('criteria') );
     $this->contest->saveTones( $this->input->post('tone_and_manner') );
     if( !empty($_FILES['logo']) )

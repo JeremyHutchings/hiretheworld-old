@@ -21,7 +21,7 @@
       <div class="section-body span-24 append-bottom">
         <div class="span-24 append-bottom prepend-top">
           <?= form_label('Contest Name', 'name', array('class'=>'giant prepend-2 append-1 span-5')); ?>
-          <?= form_input(array('name'=>'name', 'value'=>isset($contestObj->name) ? $contestObj->name : '', 'class'=>'giant span-14 last')); ?>
+          <?= form_input(array('name'=>'name', 'value'=>isset($contestObj->name) ? $contestObj->name : '', 'class'=>'giant span-14 last required')); ?>
         </div>
         <div class="span-24 append-bottom prepend-top">
           <div class="span-22 prepend-1">
@@ -283,8 +283,8 @@
                   Have control in the way your viral video contest works! In addition to the virality ranking system, give bonus points to reward specific geographic views.
                 </p>
                 <div class="prepend-half span-6 append-1 last append-bottom geo_bonuses">
-                  <? if ($contestObj->getGeoBonuses('num_rows')): ?>
-                    <? foreach($contestObj->getGeoBonuses() as $b): ?>
+                  <? if ($contestObj->geoBonuses('num_rows')): ?>
+                    <? foreach($contestObj->geoBonuses() as $b): ?>
                       <div>
                         <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
                         <?= form_dropdown('country['.$b->id.']', $countries, array($b->country_id), 'class="span-4 last"'); ?>
@@ -475,7 +475,7 @@
             ?>
           </div>
           <div class="span-15 last append-bottom">
-            <? $tones = $contestObj->getTones(); ?>
+            <? $tones = $contestObj->tones(); ?>
             <? foreach( $contestObj->member('_TONE_AND_MANNER') as $tm_id=>$tm_label): ?>
               <div class="span-15 last append-bottom">
                 <?= form_checkbox('tone_and_manner[]', $tm_id, in_array($tm_id, $tones) ? true : false, 'class="span-1"'); ?>
@@ -523,7 +523,7 @@
         <div class="span-15 last append-bottom">
           <div class="span-15 last append-bottom">
             <span class="files span-15 append-bottom">
-              <? foreach($contestObj->getFiles() as $file): ?>
+              <? foreach($contestObj->files() as $file): ?>
                 <a href="<?= $file ?>">file</a><br/>
               <? endforeach ?>
               <?= form_upload('file_1','','class="span-15"') ?>
@@ -580,10 +580,9 @@
             <?= form_label('Every video must have', 'must_haves', array('class'=>'span-8')); ?>
           </div>
           <div class="span-15 last append-bottom">
-            <? $mhs = $contestObj->getMustHaves(); ?>
-            <? foreach( $contestObj->mustHaves() as $must_have): ?>
+            <? foreach( $must_haves as $must_have): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('must_have[]', $must_have->id, in_array($must_have->id, $mhs), 'class="span-1"'); ?>
+                <?= form_checkbox('must_have[]', $must_have->id, $contestObj->has('must_have',$must_have), 'class="span-1"'); ?>
                 <span class="span-14 last">
                   <?= $must_have->name; ?>
                 </span>
@@ -594,7 +593,7 @@
               <span class="span-14 last">
                 Other - Please specify
                 <br />
-                <?= form_input(array('name'=>'other_must_have', 'class'=>'span-3 last', 'value'=>$contestObj->getOtherMustHave())) ?>
+                <?= form_input(array('name'=>'other_must_have', 'class'=>'span-3 last', 'value'=>$contestObj->mustHaves('custom')->name)) ?>
               </span>
             </div>
           </div>
