@@ -73,6 +73,8 @@ class Project extends BaseModel
   static $_EXTENSION_FEE = 35;
   /** @var static integer */
   static $_PER_PAGE = 15;
+  /** @var static integer */
+  static $_DEFAULT_PRIZE_COUNT = 2;
   /** @var static string */
   static $_WINNING_FILES_BUCKET = 'dt-projects-winning-files';
   static $_CONTRACTS_BUCKET = 'projects-contracts';
@@ -1248,12 +1250,7 @@ class Project extends BaseModel
    */
   public function combinedPrizeAmounts()
   {
-    $amount = 0;
-    foreach($this->prizes() as $prize)
-    {
-      $amount+=$prize->amount;
-    }
-    return $amount;
+    return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -1435,7 +1432,7 @@ class Project extends BaseModel
         if( $all )
           $this->$index = $this->db->select('dt_prizes.*')->where( array('project_id'=>$this->id))->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
         else
-          $this->$index = $this->db->select('dt_prizes.project_id,dt_prizes.prize_rank,dt_prizes.confirmed,dt_prizes.date,sum(amount) as amount')->where( array('project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
+          $this->$index = $this->db->select('dt_prizes.project_id,dt_prizes.prize_rank,dt_prizes.confirmed,dt_prizes.date,sum(amount) as amount, dt_entries.designer_id')->join('dt_projects_winners','dt_projects_winners.project_id = dt_prizes.project_id and dt_projects_winners.prize_rank = dt_prizes.prize_rank')->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
       }
       $this->_custom_vars[$index] = true;
     }
@@ -1449,7 +1446,8 @@ class Project extends BaseModel
    */
   public function numberOfPrizes()
   {
-    return count( $this->prizes() );
+    if (empty($this->id)) return self::$_DEFAULT_PRIZE_COUNT;
+    else return $this->db->select('count(dt_prizes.project_id) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -2028,12 +2026,15 @@ class Project extends BaseModel
     return $this->db->query($query)->row();
   }
 
+  /**
+   * Returns the category ID of this project object
+   * @return integer
+   */
   public function getCategoryId()
   {
     $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
     return $this->db->query($query)->row();
   }
-
   
   public function getContestTypeImg()
   {
