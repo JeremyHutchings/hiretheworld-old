@@ -385,6 +385,16 @@ class FR_User extends HTW_User
   public function validateChild()
   {
     $valid = true;
+    if( !$this->_ov->required( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('User is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid user');
+      $valid = false;
+    }
     return $valid;
   }
 }
