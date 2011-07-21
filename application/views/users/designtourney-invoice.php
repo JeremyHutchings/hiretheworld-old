@@ -122,6 +122,14 @@ table.invoice-list td.c5
       <td class="content"><?= money( $commission ) ?></td>
     </tr>
   <? endif ?>
+  <? if( $adjustment < 0 ): ?>
+    <tr>
+      <td class="content">1</td>
+      <td class="content" colspan="2">Discount for promo code "<?= $project->promoCode()->_html->code?>"</td>
+      <td class="content"><?= money( $adjustment ) ?></td>
+      <td class="content"><?= money( $adjustment ) ?></td>
+    </tr>
+  <? endif ?>
   <? if( count($features) > 0 ): ?>
     <? foreach($features as $feature): $feature_fee += $feature['price'] ?>
       <tr>
@@ -154,7 +162,7 @@ table.invoice-list td.c5
   <tr>
     <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2">Subtotal plus Tax</td>
-    <td class="content"><?= money( $subtotal + $subtotal * $project->taxRate() ) ?></td>
+    <td class="content"><?= money( $subtotal * (1 + $project->taxRate() ) )?></td>
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>

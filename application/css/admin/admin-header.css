@@ -1,0 +1,8 @@
+#header-yellow #sub-tabs li a
+{
+  padding: 8px 10px 7px 10px; 
+}
+#header-yellow #sub-tabs li.current a
+{
+  padding: 8px 10px 16px 10px; 
+}
