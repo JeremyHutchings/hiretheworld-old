@@ -1,4 +1,4 @@
-ssh htw@leto "cd ~/public_html/hiretheworld.com/mkt; git checkout master; git pull; git add .; git commit -m \"* Auto adding the blog files\"; git push;"
+ssh htw@hiretheworld.com "cd ~/public_html/hiretheworld.com/mkt; git checkout master; git pull; git add .; git commit -m \"* Auto adding the blog files\"; git push;"
 git stash
 git checkout master
 git pull
@@ -14,5 +14,5 @@ git checkout production
 git pull
 git merge master
 git push
-ssh htw@leto "cd ~/public_html/hiretheworld.com/mkt; git checkout master; git pull;"
+ssh htw@hiretheworld.com "cd ~/public_html/hiretheworld.com/mkt; git checkout master; git pull;"
 
