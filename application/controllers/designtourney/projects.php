@@ -501,8 +501,23 @@ class Projects extends CI_Controller {
           redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
         }
       }
+      // if we're paying for a brand new contest to start:
       else
+      {
+        if( $code = $this->input->post('promo_code') )
+        {
+          $this->load->model('promocode','promoCode',true);
+          $this->promoCode->readByCode($code);
+          if( $this->project->savePromoCode($this->promoCode) ) 
+            $this->session->set_usermsg(2,'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage.'% off the listing fee!');
+        }
+        elseif( $this->auth_user->promoCode()->exists() )
+        {
+          if( $this->project->savePromoCode($this->auth_user->promoCode()) )
+            $this->session->set_usermsg(2,'Your account qualified for a promo code. You saved '.$this->auth_user->promoCode()->percentage.'% off the listing fee!');
+        }
         $data['paypal_form'] = $this->setupPayPal('initial');
+      }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
@@ -743,7 +758,7 @@ class Projects extends CI_Controller {
 
         if( ENVIRONMENT == 'production' )
         {
-           $this->load->helper('email');
+          $this->load->helper('email');
           $data['user']->email_address = 'payments@hiretheworld.com';
           $data['subject'] = 'WOOT';
           $data['view'] = 'emails/admin/payment-received-admin';
@@ -1181,10 +1196,9 @@ class Projects extends CI_Controller {
   function saveRating()
   {
     $this->load->model('projectwinner','projectWinner',true);
-    $this->projectWinner->read( $this->input->post('project_winner_id') );
-
+    $this->projectWinner->read( $this->input->post('project_winner_id') );    
     $this->project = $this->projectWinner->project();
-
+    
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating','rating',true);
@@ -1228,7 +1242,12 @@ class Projects extends CI_Controller {
         $this->project->payWinner($this->projectWinner->prize_rank);
         if (!$this->project->is('see') and !$this->project->is('nda'))
         {
-          $this->project->winners($this->projectWinner->prize_rank)->entry()->saveToPortfolio();
+          foreach( $this->project->winners() as $winner )
+          {
+            $this->projectWinner->load($winner); // save all of this user's entries into the portfolio
+            if ($this->projectWinner->entry()->designer_id == $this->auth_user->id)
+              $this->projectWinner->entry()->saveToPortfolio();
+          }
         }
       }
 
@@ -1241,7 +1260,9 @@ class Projects extends CI_Controller {
           break;
         }
         else
+        {
           $this->project->status = project::$_STATUS['Complete'];
+        }
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();

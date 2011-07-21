@@ -1169,9 +1169,7 @@ class Users extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['jobObject'] = $this->job;
 
-      $data['activities'] = $this->user->getActivities($profile_type);
-
-      $data['ratings'] = $this->user->getRatings($profile_type);
+      $data['activities'] = $this->user->activities($profile_type);
 
       // Providers (Freelancers, Contractors)
       if ($this->user->isProvider())
@@ -1427,6 +1425,7 @@ class Users extends CI_Controller {
         $this->project = $this->payment->source();
         $data['project'] = $this->project;
         $data['listing_fee'] = 0;
+        $data['adjustment'] = 0;
         $data['commission'] = 0;
         $data['features'] = array();
         $data['feature_fee'] = 0;
@@ -1436,7 +1435,10 @@ class Users extends CI_Controller {
         $data['total'] = 0;
 
         if( $this->project->start_date == $this->payment->date )
+        {
           $data['listing_fee'] = $this->project->adminFee();
+          $data['adjustment'] = $this->project->adjustment();
+        }
         foreach( $this->project->prizes( false , true ) as $prize )
         {
           if( $prize->date == $this->payment->date )
@@ -1450,7 +1452,7 @@ class Users extends CI_Controller {
           $data['feature_fee'] += $feature['price'];
         if( $this->project->extended == $this->payment->date )
           $data['extension_fee'] = project::$_EXTENSION_FEE;
-        $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'];
+        $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'] + $data['adjustment'];
         $data['total'] = $data['subtotal'] + ( $data['subtotal'] * $this->project->taxRate() ) +$data['prize_amount'] - $data['commission'];
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }

@@ -58,6 +58,8 @@ class Project extends BaseModel
   var $saved;
   /** @var integer */
   var $status;
+  /** @var integer */
+  var $promo_code_id;
   /** @var @todo not found in DB */
   var $refunded;
 
@@ -71,6 +73,8 @@ class Project extends BaseModel
   static $_EXTENSION_FEE = 35;
   /** @var static integer */
   static $_PER_PAGE = 15;
+  /** @var static integer */
+  static $_DEFAULT_PRIZE_COUNT = 2;
   /** @var static string */
   static $_WINNING_FILES_BUCKET = 'dt-projects-winning-files';
   static $_CONTRACTS_BUCKET = 'projects-contracts';
@@ -1216,12 +1220,14 @@ class Project extends BaseModel
    *
    * @return integer
    */
-  public function amount( $include_tax = true)
+  public function amount( $include_tax = true, $include_adjustments = true)
   {
+    $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee();
     if( $include_tax )
-      return $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee() + $this->tax();
-    else
-      return $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee();
+      $amount += $this->tax();
+    if( $include_adjustments ) 
+      $amount += $this->adjustment(); 
+    return $amount;
   }
 
   /**
@@ -1244,12 +1250,7 @@ class Project extends BaseModel
    */
   public function combinedPrizeAmounts()
   {
-    $amount = 0;
-    foreach($this->prizes() as $prize)
-    {
-      $amount+=$prize->amount;
-    }
-    return $amount;
+    return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -1302,16 +1303,15 @@ class Project extends BaseModel
   }
 
   /**
-   * If there is a referral code, return the discounted price after applying the promotional discount.
-   * Returns 0 if there is no referral code.
-   * @todo cannot find $_ADMIN_FEE in the variables defined
+   * If there is a promo code, return the discounted price after applying the promotional discount.
+   * Returns 0 if there is no promo code.
    *
    * @return integer
    */
-  public function promotionalDiscount()
+  public function adjustment()
   {
-    if( $this->referralCode() )
-      return self::$_ADMIN_FEE * $this->promotionalRate();
+    if( $this->hasPromoCode() )
+      return - $this->adminFee() * $this->promoCode()->percentage / 100;
     else
       return 0;
   }
@@ -1330,7 +1330,7 @@ class Project extends BaseModel
     {
       if( is_null($item) )
       {
-        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() ) * $this->taxRate();
+        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() + $this->adjustment() ) * $this->taxRate();
         $feature_tax = $this->featuresFee() * $this->taxRate();
         $extension_tax = $this->extensionFee() * $this->taxRate();
       }
@@ -1432,7 +1432,7 @@ class Project extends BaseModel
         if( $all )
           $this->$index = $this->db->select('dt_prizes.*')->where( array('project_id'=>$this->id))->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
         else
-          $this->$index = $this->db->select('dt_prizes.project_id,dt_prizes.prize_rank,dt_prizes.confirmed,dt_prizes.date,sum(amount) as amount')->where( array('project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
+          $this->$index = $this->db->select('dt_prizes.project_id,dt_prizes.prize_rank,dt_prizes.confirmed,dt_prizes.date,sum(amount) as amount, dt_entries.designer_id')->join('dt_projects_winners','dt_projects_winners.project_id = dt_prizes.project_id and dt_projects_winners.prize_rank = dt_prizes.prize_rank')->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
       }
       $this->_custom_vars[$index] = true;
     }
@@ -1446,7 +1446,8 @@ class Project extends BaseModel
    */
   public function numberOfPrizes()
   {
-    return count( $this->prizes() );
+    if (empty($this->id)) return self::$_DEFAULT_PRIZE_COUNT;
+    else return $this->db->select('count(dt_prizes.project_id) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -2025,12 +2026,15 @@ class Project extends BaseModel
     return $this->db->query($query)->row();
   }
 
+  /**
+   * Returns the category ID of this project object
+   * @return integer
+   */
   public function getCategoryId()
   {
     $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
     return $this->db->query($query)->row();
   }
-
   
   public function getContestTypeImg()
   {
@@ -2234,6 +2238,67 @@ class Project extends BaseModel
     $ci->load->model('category');
     $contest_type = $this->getContestType();
     return category::$_TYPES[$type] == $contest_type->type;
+  }
+
+  /**
+   * Checks the database to make sure a valid promo code exists for the given code, and saves it 
+   * to the project table. 
+   *
+   * @access public
+   * @param string $code
+   */
+
+  public function savePromoCode($code)
+  {
+    if( $code->exists() and !$code->expired() )
+    {
+      $this->promo_code_id = $code->id;
+      return $this->save(); 
+    }
+    else
+    {
+      $ci = &get_instance();
+      $ci->session->set_usrmessag(4,'The promo code you entered is either invalid or expired'); 
+      return false;
+    }
+  }
+
+  /**
+   * Returns true if this project has a promo code associated with it 
+   *
+   * @access public
+   * @param void 
+   * @return boolean
+  */
+
+  public function hasPromoCode()
+  {
+    return is_numeric( $this->promo_code_id ); 
+  }
+
+  /**
+   * Returns the promo code object associated with this project 
+   *
+   * @access public
+   * @param void 
+   * @return promocode promo_code
+  */
+
+  public function promoCode()
+  {
+    $index = '_promo_code_'.$this->id.'_'.$this->promo_code_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $this->hasPromoCode() )
+      {
+        $name = $index.'_model';
+        $ci = &get_instance();
+        $ci->load->model('promocode',$name,true);
+        $ci->$name->read( $this->promo_code_id );
+        return $ci->$name;
+      }
+    }
+    return $this->_custom_vars[$index];
   }
 	
 	public function validateChild()
