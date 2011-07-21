@@ -30,7 +30,7 @@
       </div>
       <div class="span-22 last">
         <div class="span-1">
-    		  <?= form_radio('originality','original',false,'class="required"') ?>
+    		  <?= form_radio(array('name'=>'originality','id'=>'originality','value'=>'original','checked'=>false,'class'=>'required')) ?>
         </div>
         <div class="span-21 last">
    			  <?= form_label('My Entry is 100% original','originality') ?>
@@ -38,10 +38,10 @@
       </div>
       <div class="span-22 last append-bottom">
         <div class="span-1">
-    		  <?= form_radio('originality','clip-stock',false,'class="required"') ?>
+    		  <?= form_radio(array('name'=>'originality','id'=>'originalitynot','value'=>'clip-stock','checked'=>false,'class'=>'required')) ?>
         </div>
         <div class="span-21 last">
-   			  <?= form_label('Entry contains images that are not my own','originality') ?>
+   			  <?= form_label('Entry contains images that are not my own','originalitynot') ?>
         </div>
       </div>
       <div class="span-22 last hidden append-bottom" id="clipart">
@@ -51,10 +51,10 @@
       </div>
       <div class="span-22 last">
         <div class="span-1">
-          <?= form_checkbox('user_agreement',1,false,'class="required"') ?>
+          <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement','value'=>1,'checked'=>false,'class'=>'required')) ?>
         </div>
         <div class="span-21 last">
-          <?= form_label('I agree with the terms of the Hiretheworld.com user agreement') ?>
+          <?= form_label('I agree with the terms of the Hiretheworld.com user agreement', 'user_agreement') ?>
         </div>
         <div class="span-21 prepend-1 append-bottom last">
           <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a>
@@ -81,7 +81,7 @@
       <?= form_input('url[]','','class="required"') ?>
     </div>
     <div class="span-1 text-left">
-      <?= form_checkbox('must_purchase[]',0) ?>
+      <?= form_checkbox(array('name'=>'must_purchase[]', 'id'=>'must_purchase[]','value'=>0)) ?>
     </div>
     <div class="span-4">
       <?= form_label('Must Purchase','must_purchase[]') ?>

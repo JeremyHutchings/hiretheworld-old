@@ -121,6 +121,7 @@ class Admin extends CI_Controller {
       $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/users');
       $data['view'] = 'admin/users';
+      $data['page'] = 'users';
       $data['page_description'] = '';
       $data['page_title'] = 'Users';
       $data['userObject'] = $this->user;
@@ -217,6 +218,7 @@ class Admin extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['assets'] = get_assets('admin/unpaidProjects');
       $data['view'] = 'admin/unpaidProjects';
+      $data['page'] = 'unpaidProjects';
       $data['page_description'] = '';
       $data['page_title'] = 'Unpaid Projects';
       $this->load->view('includes/main',$data);
@@ -241,6 +243,7 @@ class Admin extends CI_Controller {
         $data['withdrawals'] = $this->withdrawal->get( array('status'=>withdrawal::$_STATUS['Requested']) );
       $data['assets'] = get_assets('admin/withdrawals');
       $data['view'] = 'admin/withdrawals';
+      $data['page'] = 'withdrawals';
       $data['page_description'] = '';
       $data['userObject'] = $this->htw_user;
             $data['financialObject'] = $this->payment;
@@ -644,6 +647,7 @@ class Admin extends CI_Controller {
       $data['page_description'] = '';
       $data['page_title'] = 'Revenue Report';
       $data['view'] = 'admin/revenue';
+      $data['page'] = 'revenue';
 
       $this->load->view('includes/main',$data);
     }
@@ -697,6 +701,7 @@ class Admin extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['assets'] = get_assets('admin/refunds');
       $data['view'] = 'admin/refunds';
+      $data['page'] = 'refunds';
       $data['page_description'] = '';
       $data['page_title'] = 'Refunds';
       $this->load->view('includes/main',$data);
@@ -874,6 +879,7 @@ class Admin extends CI_Controller {
   ORDER BY liability DESC, user_id ASC;")->result();
       $data['assets'] = get_assets('admin/financial_summary');
       $data['view'] = 'admin/financial_summary';
+      $data['page'] = 'financial_summary';
       $data['page_description'] = '';
       $data['page_title'] = 'Financial Summary';
       $data['years'] = $years;
@@ -930,6 +936,7 @@ class Admin extends CI_Controller {
       $data['leaderboardObject'] = $this->leaderboard;
       $data['assets'] = get_assets('admin/leaderboard');
       $data['view'] = 'admin/leaderboard';
+      $data['page'] = 'leaderboard';
       $data['page_description'] = '';
       $data['page_title'] = 'Leaderboard';
       $data['start_date'] = $start_date;
@@ -1461,6 +1468,7 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/jobs';
+      $data['page'] = 'jobs';
       $data['page_description'] = '';
       $data['page_title'] = 'Open Jobs';
       
@@ -1475,6 +1483,93 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
+
+  /**
+   * Displays a list of all valid promo codes 
+   *
+   */
+  function promoCodes($all = false)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('promocode','promoCode',true);
+      $now = date('Y-m-d H:i:s');
+      if( $all )
+        $data['promo_codes'] = $this->promoCode->all();
+      else
+        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
+      $data['codeObject'] = $this->promoCode;
+      $data['assets'] = get_assets('admin/promoCodes');
+      $data['view'] = 'admin/promo-codes';
+      $data['page'] = 'promoCodes';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Promo Codes';
+      
+      $this->load->view('includes/main',$data); 
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
+   * Expires a promo code, if the provided id is valid 
+   *
+   */
+
+  function expirePromo($id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('promocode','promoCode',true);
+      $this->promoCode->read( $id );
+      if( $this->promoCode->exists() )
+      {
+        $this->promoCode->expiry = date('Y-m-d', strtotime('yesterday'));
+        $this->promoCode->save();
+        $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now expired!');
+        redirect('admin/promoCodes');
+      }
+      else
+      {
+        $this->session->set_usermsg(4,'That promo code doesn\'t exist');
+        redirect('admin/promoCodes');
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+     
+  }
+
+  /**
+   * Adds a new promo code to the database 
+   *
+   */
+
+  function addPromo()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('promocode','promoCode',true);
+      $this->promoCode->populate( $this->input );
+      if( $this->promoCode->save() )
+      {
+        $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now active!');
+      }
+      redirect('admin/promoCodes');
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+     
   }
 }  
 ?>
