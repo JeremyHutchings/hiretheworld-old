@@ -29,6 +29,21 @@ class Role extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->name) )
+    {
+      $this->session->set_validationmsg('Name is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->name, 50 ) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 50');
+      $valid = false;
+    }
     return $valid;
 	}
 }

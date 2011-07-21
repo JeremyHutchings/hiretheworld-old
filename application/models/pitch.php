@@ -211,17 +211,17 @@ class Pitch extends BaseModel
     }
     if( !$this->_ov->max_length( $this->additional_info, 1000 ) )
     {
-      $this->session->set_validationmsg('Additional Info cannot exceed length of 1000');
+      $this->session->set_validationmsg('Additional information cannot exceed length of 1000');
       $valid = false;
     }
     if( !$this->_ov->required( $this->contest_id ) )
     {
-      $this->session->set_validationmsg('Contest Required');
+      $this->session->set_validationmsg('Contest required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->contest_id ) )
     {
-      $this->session->set_validationmsg('Invalid Contest');
+      $this->session->set_validationmsg('Invalid contest');
       $valid = false;
     }
     return $valid;

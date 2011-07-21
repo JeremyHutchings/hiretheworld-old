@@ -2180,12 +2180,12 @@ class HTW_User extends BaseModel
 		}
 		if( !$this->_ov->max_length( $this->first_name, 125 ) )
 		{
-			$this->session->set_validationmsg('First Name cannot exceed max length of 125');
+			$this->session->set_validationmsg('First name cannot exceed max length of 125');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->last_name, 125 ) )
 		{
-			$this->session->set_validationmsg('Last Name cannot exceed max length of 125');
+			$this->session->set_validationmsg('Last name cannot exceed max length of 125');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->user_name ) )
@@ -2210,37 +2210,37 @@ class HTW_User extends BaseModel
 		}
 		if( !$this->_ov->required( $this->email_address ) )
 		{
-			$this->session->set_validationmsg('Email Address is required');
+			$this->session->set_validationmsg('Email address is required');
 			$valid = false;
 		}
 		elseif( !$this->_ov->max_length( $this->email_address, 120 ) )
 		{
-			$this->session->set_validationmsg('Email Address cannot exceed max length of 120');
+			$this->session->set_validationmsg('Email address cannot exceed max length of 120');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->user_type_id ) )
 		{
-			$this->session->set_validationmsg('Invalid User Type');
+			$this->session->set_validationmsg('Invalid user type');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->confirmed ) )
 		{
-			$this->session->set_validationmsg('Invalid Confirmation Status');
+			$this->session->set_validationmsg('Invalid confirmation status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->avatar_type ) )
 		{
-			$this->session->set_validationmsg('Invalid Avatar');
+			$this->session->set_validationmsg('Invalid avatar');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_date_not_required( $this->registration_date ) )
 		{
-			$this->session->set_validationmsg('Invalid Registration Date');
+			$this->session->set_validationmsg('Invalid registration date');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->show_name ) )
 		{
-			$this->session->set_validationmsg('Invalid Show Name Status');
+			$this->session->set_validationmsg('Invalid show name status');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->notifications, 250 ) )
@@ -2250,32 +2250,32 @@ class HTW_User extends BaseModel
 		}
 		if( !$this->_ov->required( $this->last_active ) )
 		{
-			$this->session->set_validationmsg('Last Active Date is required');
+			$this->session->set_validationmsg('Last active date is required');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_datetime( $this->last_active ) )
 		{
-			$this->session->set_validationmsg('Invalid Last Active Date');
+			$this->session->set_validationmsg('Invalid last active date');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->english_lvl ) )
 		{
-			$this->session->set_validationmsg('Invalid English Level');
+			$this->session->set_validationmsg('Invalid English level');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project ) )
 		{
-			$this->session->set_validationmsg('Invalid Last Project');
+			$this->session->set_validationmsg('Invalid last project');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project_site ) )
 		{
-			$this->session->set_validationmsg('Invalid Last Project Site');
+			$this->session->set_validationmsg('Invalid last project site');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->company_name, 50 ) )
 		{
-			$this->session->set_validationmsg('Company Name cannot exceed max length of 50');
+			$this->session->set_validationmsg('Company name cannot exceed max length of 50');
 			$valid = false;
 		}
 		/*
@@ -2284,47 +2284,47 @@ class HTW_User extends BaseModel
 
 		if( !$this->_ov->is_numeric_not_required( $this->rating_weight_client ) )
 		{
-			$this->session->set_validationmsg('Invalid Client Rating Weight');
+			$this->session->set_validationmsg('Invalid Employer rating weight');
 			$valid = false;
 		}
 		if( !$this->_ov->is_numeric_not_required( $this->rating_weight_provider ) )
 		{
-			$this->session->set_validationmsg('Invalid Provider Rating Weight');
+			$this->session->set_validationmsg('Invalid Contractor rating weight');
 			$valid = false;
 		}*/
 		if( !$this->_ov->is_numeric_not_required( $this->rating_client ) )
 		{
-			$this->session->set_validationmsg('Invalid Client Rating');
+			$this->session->set_validationmsg('Invalid Employer rating');
 			$valid = false;
 		}
 		if( !$this->_ov->is_numeric_not_required( $this->rating_provider ) )
 		{
-			$this->session->set_validationmsg('Invalid Provider Rating');
+			$this->session->set_validationmsg('Invalid Contractor rating');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->search_accept ) )
 		{
-			$this->session->set_validationmsg('Invalid Search Acceptance Status');
+			$this->session->set_validationmsg('Invalid search acceptance status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
 		{
-			$this->session->set_validationmsg('Invalid Newletter Status');
+			$this->session->set_validationmsg('Invalid newletter status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->role_id ) )
 		{
-			$this->session->set_validationmsg('Invalid Role');
+			$this->session->set_validationmsg('Invalid role');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->hourly_rate ) )
 		{
-			$this->session->set_validationmsg('Invalid Hourly Rate');
+			$this->session->set_validationmsg('Invalid hourly rate');
 			$valid = false;
 		}
 		if( !$this->_ov->is_positive_not_required( $this->availability ) )
 		{
-			$this->session->set_validationmsg('Invalid Availability');
+			$this->session->set_validationmsg('Invalid availability');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->title, 75 ) )

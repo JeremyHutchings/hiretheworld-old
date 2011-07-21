@@ -106,6 +106,16 @@ class VT_User extends HTW_User
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('User ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_id_not_required( $this->organisation_id) )
+    {
+      $this->session->set_validationmsg('Invalid organisation ID');
+      $valid = false;
+    }
     return $valid;
 	}
 }

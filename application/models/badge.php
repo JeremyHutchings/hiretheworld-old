@@ -104,12 +104,12 @@ class Badge extends BaseModel
     }
     if( !$this->_ov->required( $this->file_name ) )
     {
-      $this->session->set_validationmsg('File Name is required');
+      $this->session->set_validationmsg('File name is required');
       $valid = false;
     }
     elseif( !$this->_ov->max_length( $this->file_name, 100 ) )
     {
-      $this->session->set_validationmsg('File Name cannot exceed max length of 100');
+      $this->session->set_validationmsg('File name cannot exceed max length of 100');
       $valid = false;
     }
     return $valid;

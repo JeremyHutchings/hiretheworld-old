@@ -2301,9 +2301,116 @@ class Project extends BaseModel
     return $this->_custom_vars[$index];
   }
 	
-	public function validateChild()
+public function validateChild()
 	{
     $valid = true;
-		return $valid;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->project_type_id) )
+    {
+      $this->session->set_validationmsg('Project type ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->name, 60) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 60');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->public_description, 160) )
+    {
+      $this->session->set_validationmsg('Public description cannot exceed max length of 160');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->budget_type_id) )
+    {
+      $this->session->set_validationmsg('Budget type ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->tagline, 200) )
+    {
+      $this->session->set_validationmsg('Tagline cannot exceed max length of 200');
+      $valid = false;
+    }
+    // no validation for organization_description
+    // no validation for audience_description
+    // no validation for product_description
+    // no validation for audience_comment
+    // no validation for organization_uniqueness
+    // no validation for specific_request
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->number_of_pages) )
+    {
+      $this->session->set_validationmsg('Invalid number of pages');
+      $valid = false;
+    }
+    // no validation for additional_comments
+    if( !$this->_ov->valid_datetime( $this->start_date) )
+    {
+      $this->session->set_validationmsg('Invalid start date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->length) )
+    {
+      $this->session->set_validationmsg('Invalid length');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->owner_id) )
+    {
+      $this->session->set_validationmsg('Invalid owner ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->status) )
+    {
+      $this->session->set_validationmsg('Status is required');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->user_codes_id) )
+    {
+      $this->session->set_validationmsg('Invalid user code');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->last_rated) )
+    {
+      $this->session->set_validationmsg('Invalid last rated date');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->code, 5) )
+    {
+      $this->session->set_validationmsg('Code cannot exceed max length of 5');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->draft) )
+    {
+      $this->session->set_validationmsg('Invalid draft bit');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->featured) )
+    {
+      $this->session->set_validationmsg('Invalid featured bit');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->number_of_pages) )
+    {
+      $this->session->set_validationmsg('Invalid number of pages');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->saved ) )
+    {
+      $this->session->set_validationmsg('Saved date is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->saved) )
+    {
+      $this->session->set_validationmsg('Invalid saved date');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->extended) )
+    {
+      $this->session->set_validationmsg('Invalid extended date');
+      $valid = false;
+    }
+    return $valid;
 	}
 }
