@@ -64,7 +64,7 @@ class Province extends BaseModel
       $this->session->set_validationmsg('Invalid ID');
       $valid = false;
     }
-    if( !this->_ov->required( $this->code ) )
+    if( !$this->_ov->required( $this->code ) )
     {
       $this->session->set_validationmsg('Code is required');
       $valid = false;
@@ -74,7 +74,7 @@ class Province extends BaseModel
       $this->session->set_validationmsg('Code cannot exceed max length of 2');
       $valid = false;
     }
-    if( !this->_ov->required( $this->name ) )
+    if( !$this->_ov->required( $this->name ) )
     {
       $this->session->set_validationmsg('Country name is required');
       $valid = false;

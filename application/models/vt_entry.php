@@ -970,7 +970,7 @@ class VT_Entry extends BaseModel {
       $valid = false;
     }
     // no validation for description
-    if( !this->_ov->required( $this->image ) )
+    if( !$this->_ov->required( $this->image ) )
     {
       $this->session->set_validationmsg('Image is required');
       $valid = false;
