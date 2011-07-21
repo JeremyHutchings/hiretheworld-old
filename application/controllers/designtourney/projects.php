@@ -758,7 +758,7 @@ class Projects extends CI_Controller {
 
         if( ENVIRONMENT == 'production' )
         {
-           $this->load->helper('email');
+          $this->load->helper('email');
           $data['user']->email_address = 'payments@hiretheworld.com';
           $data['subject'] = 'WOOT';
           $data['view'] = 'emails/admin/payment-received-admin';
