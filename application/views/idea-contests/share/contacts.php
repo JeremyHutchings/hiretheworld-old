@@ -4,12 +4,12 @@
   <div class="contact-div span-24 last">
     <div class="contact-list-div">
       <?= form_label('All','all') ?>
-      <?= form_checkbox('all','1',true) ?>
+      <?= form_checkbox(array('name'=>'all','id'=>'all','value'=>'1','checked'=>true)) ?>
       <br />
       <? foreach($contacts as $contact): ?>
       <? if( isset($contact->email) and trim(_htmltransform($contact->email)) != ''): ?>
         <?= form_label(_htmltransform($contact->name).' ( '._htmltransform($contact->email).' )','contacts[]') ?>
-        <?= form_checkbox('contacts[]',_htmltransform($contact->email),true) ?>
+        <?= form_checkbox(array('name'=>'contacts[]','id'=>'contacts[]','value'=>_htmltransform($contact->email),'checked'=>true)) ?>
         <br />
       <? endif ?>
       <? endforeach ?>

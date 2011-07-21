@@ -72,7 +72,7 @@
           <? foreach (htw_user::$_ENGLISH_LEVEL['values'] as $id => $name): ?>
             <div class="span-3 last align-right header-sm">
               <?= form_label($name,'english_lvl') ?>
-              <?= form_radio('english_lvl',$id,set_radio('english_lvl',$id,($id==$this->auth_user->english_lvl))) ?>
+              <?= form_radio(array('name'=>'english_lvl','id'=>'english_lvl','value'=>$id,'checked'=>set_radio('english_lvl',$id,($id==$this->auth_user->english_lvl)))) ?>
             </div>
           <? endforeach; ?>
         </div>
