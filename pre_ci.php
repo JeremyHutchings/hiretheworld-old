@@ -310,55 +310,136 @@
   }
 
   /**
+   * Look up encryption settings based on requested $strength
+   *
+   * $strength can be:
+   *               cipher, mode, iv, hmac
+   *             ------------------------
+   * - [W]eak    : AES128  CBC    0  CRC32
+   * - [D]efault : AES128  CBC   16  CRC32
+   * - [M]edium  : AES128  CBC   16  MD5
+   * - [S]trong  : AES256  CBC   32  SHA1
+   *
+   * $generate_iv generates an appropriate iv for the encryption
+   * settings chosen by $strength
+   *
+   * Return an object with parameters for use with mcrypt:
+   * - strength: strength code
+   * - cipher: mcrypt cipher
+   * - mode: mcrypt mode
+   * - hmac type: hmac algorithm
+   * - init_used: how much of the iv is used?
+   * - init_size: actual size of the iv
+   * - init_vect: iv data (available if $generate_iv is true)
+   *
+   * @access  public
+   * @param string
+   * @param bool
+   * @return  object
+   */
+  function pre_ci_crypt_params($strength = null, $generate_iv = false)
+  {
+    switch ($strength)
+    {
+      case 'W' :
+      {
+        $cipher = MCRYPT_RIJNDAEL_128;
+        $mode = MCRYPT_MODE_CBC;
+        $init_used = 0;
+        $hmac = 'crc32';
+      }; break;
+      case 'M' :
+      {
+        $cipher = MCRYPT_RIJNDAEL_128;
+        $mode = MCRYPT_MODE_CBC;
+        $hmac = 'md5';
+      }; break;
+      case 'S' :
+      {
+        $cipher = MCRYPT_RIJNDAEL_256;
+        $mode = MCRYPT_MODE_CBC;
+        $hmac = 'sha1';
+      }; break;
+      default :
+      {
+        $strength = 'D';
+        $cipher = MCRYPT_RIJNDAEL_128;
+        $mode = MCRYPT_MODE_CBC;
+        $hmac = 'crc32';
+      }
+    }
+
+    $init_size = mcrypt_get_iv_size($cipher, $mode);
+    $init_used = (isset($init_used)) ? $init_used : $init_size;
+    $init_vect = '';
+    if ($generate_iv)
+    {
+      if ($init_used > 0)
+      {
+        $init_vect = mcrypt_create_iv($init_used, MCRYPT_RAND);
+      }
+      $init_vect = str_pad($init_vect, $init_size, "\0");
+    }
+
+    return (object)array('strength' => $strength, 'cipher' => $cipher, 'mode' => $mode, 'hmac' => $hmac, 'init_used' => $init_used, 'init_size' => $init_size, 'init_vect' => $init_vect);
+  }
+
+  /**
    * Simple data encryption using mcrypt
+   *
+   * $strength is passed through to pre_ci_crypt_params
    *
    * Return false on error.
    *
    * @access  public
    * @param string
+   * @param string
+   * @param string
    * @return  string
    */
-  function pre_ci_encrypt_data($data, $key)
+  function pre_ci_encrypt_data($data, $key, $strength = NULL)
   {
-    $cipher = MCRYPT_RIJNDAEL_256;
-    $mode = MCRYPT_MODE_CBC;
-
-    $init_size = mcrypt_get_iv_size($cipher, $mode);
-    if ($init_size > strlen($data))
+    $crypt_params = pre_ci_crypt_params($strength, true);
+    if ($crypt_params->init_size > strlen($data))
     {
       return FALSE;
     }
 
-    $init_vect = mcrypt_create_iv($init_size, MCRYPT_RAND);
-    $crypttext = mcrypt_encrypt($cipher, $key, $data, $mode, $init_vect);
+    $crypttext = mcrypt_encrypt($crypt_params->cipher, $key, $data, $crypt_params->mode, $crypt_params->init_vect);
 
-    return $init_vect . $crypttext;
+    // only prepend init_used characters of the init_vect
+    return substr($crypt_params->init_vect, 0, $crypt_params->init_used) . $crypttext;
   }
 
   /**
    * Simple data decryption using mcrypt
    *
+   * $strength is passed through to pre_ci_crypt_params
+   *
    * Return false on error.
    *
    * @access  public
    * @param string
+   * @param string
+   * @param string
    * @return  string
    */
-  function pre_ci_decrypt_data($data, $key)
+  function pre_ci_decrypt_data($data, $key, $strength = NULL)
   {
-    $cipher = MCRYPT_RIJNDAEL_256;
-    $mode = MCRYPT_MODE_CBC;
-
-    $init_size = mcrypt_get_iv_size($cipher, $mode);
-    if ($init_size > strlen($data))
+    $crypt_params = pre_ci_crypt_params($strength);
+    if ($crypt_params->init_size > strlen($data))
     {
       return FALSE;
     }
 
-    $init_vect = substr($data, 0, $init_size);
-    $data = substr($data, $init_size);
+    // init_vect may be less than init_size.  If it is, we need to pad
+    // with nulls, the same way that pre_ci_crypt_params does it.
+    $init_vect = substr($data, 0, $crypt_params->init_used);
+    $init_vect = str_pad($init_vect, $crypt_params->init_size, "\0");
 
-    return rtrim(mcrypt_decrypt($cipher, $key, $data, $mode, $init_vect), "\0");
+    $data = substr($data, $crypt_params->init_used);
+
+    return rtrim(mcrypt_decrypt($crypt_params->cipher, $key, $data, $crypt_params->mode, $init_vect), "\0");
   }
 
   /**
@@ -373,13 +454,17 @@
    * is a simple value (e.g. int, string), an object will be generated
    * with $data in the 'id' field.
    *
+   * $strength is passed through to pre_ci_crypt_params.  This character
+   * is prepended to the beginning of the returned data.
+   *
    * Return false on error.
    *
    * @access  public
-   * @param object
+   * @param string
+   * @param string
    * @return  string
    */
-  function pre_ci_encode_encrypt_object($data)
+  function pre_ci_encode_encrypt_object($data, $strength = null)
   {
     // convert $data into an object if it is not already an object
     if ( ! is_object($data) )
@@ -397,22 +482,25 @@
 
     // we're only interested in the encryption key
     $config = (object)pre_ci_load_config();
-    $key = $config->encryption_key;
+    $key = md5($config->encryption_key);
+    $crypt_params = pre_ci_crypt_params($strength);
 
     // unset the hmac field before json encode so that we don't take
     // the hash of that field
     unset($data->hmac);
-    $hmac = hash_hmac('md5', json_encode($data), $key, true);
+    $hmac = hash_hmac($crypt_params->hmac, json_encode($data), $key, true);
     $data->hmac = base64_encode($hmac);
 
     // JSON encode $data before encryption
     $data = json_encode($data);
 
     // encrypt
-    $data = pre_ci_encrypt_data($data, $key);
+    $data = pre_ci_encrypt_data($data, $key, $crypt_params->strength);
     if ($data)
     {
-      return base64_encode($data);
+      // add the 'strength' marker to the beginning of the string to
+      // return
+      return $crypt_params->strength . base64_encode($data);
     }
 
     return FALSE;
@@ -426,6 +514,9 @@
    *
    * This function will UNSET the hmac field in $data.
    *
+   * This is a universal decode function that infers the strength of
+   * the encryption characteristics from the first character of $data.
+   *
    * Return false on error.
    *
    * @access  public
@@ -434,11 +525,23 @@
    */
   function pre_ci_decode_decrypt_object($data)
   {
+    // 5 characters is the bare minimum of the data we can accept.  The
+    // actual minimum will be more than this.
+    if (strlen($data) < 5)
+    {
+      return FALSE;
+    }
+
+    // remove the 'strength' marker from $data before we begin
+    $strength = substr($data, 0, 1);
+    $data = substr($data, 1);
+    $crypt_params = pre_ci_crypt_params($strength);
+
     $config = (object)pre_ci_load_config();
-    $key = $config->encryption_key;
+    $key = md5($config->encryption_key);
 
     $data = base64_decode($data);
-    $data = pre_ci_decrypt_data($data, $key);
+    $data = pre_ci_decrypt_data($data, $key, $crypt_params->strength);
     if ($data)
     {
       $data = json_decode($data);
@@ -449,7 +552,7 @@
         $hmac = $data->hmac;
         unset($data->hmac);
 
-        if (base64_encode(hash_hmac('md5', json_encode($data), $key, true)) === $hmac)
+        if (base64_encode(hash_hmac($crypt_params->hmac, json_encode($data), $key, true)) === $hmac)
         {
           return $data;
         }
