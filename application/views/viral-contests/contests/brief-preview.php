@@ -36,8 +36,8 @@
       </div>
       <div class="span-5 last">Ends in:
         <div class="giant">
-          <?= $contest->getTimeLeft()->days ?> days
-          <?= $contest->getTimeLeft()->hours ?> hours
+          <?= $contest->timeLeft()->days ?> days
+          <?= $contest->timeLeft()->hours ?> hours
         </div>
       </div>
     </div>
@@ -59,14 +59,14 @@
         <div class="portalContent">
           <div class="bold">Desired length of video</div>
           <div class="append-bottom">
-            <?= $contest->getVideoLength()->minutes ?>
+            <?= $contest->videoLength()->minutes ?>
             minutes and
-            <?= $contest->getVideoLength()->seconds ?>
+            <?= $contest->videoLength()->seconds ?>
             seconds in length, not including the time of the closing HiretheWorld graphics.
           </div>
           <div class="bold">Type of video</div>
           <div class="append-bottom">
-            <?= $contest->getVideoType() ?>
+            <?= $contest->videoType() ?>
           </div>
           <div class="bold">Video Theme</div>
           <div class="append-bottom">
@@ -86,17 +86,16 @@
           <div class="bold">Video must haves</div>
           <div class="append-bottom prepend-half">
             <ul>
-              <? $mhs = $contest->getMustHaves() ?>
+              <? $mhs = $contest->mustHaves() ?>
               <? foreach( $contest->mustHaves() as $must_have): ?>
                 <?= in_array($must_have->id, $mhs) ? '<li>'.$must_have->name.'</li>' : '' ?>
               <? endforeach; ?>
-              <?= $contest->getOtherMustHave() ? '<li>'.$contest->getOtherMustHave().'</li>' : '' ?>
             </ul>
           </div>
           <div class="bold">Director's Package will include</div>
           <div class="prepend-half">
             <ul>
-              <? foreach($contest->getFiles() as $file): ?>
+              <? foreach($contest->files() as $file): ?>
                 <li><a href="<?= $file ?>">file</a></li>
               <? endforeach ?>
             </ul>
@@ -119,7 +118,7 @@
           <div class="bold">Tone and manner</div>
           <div class="prepend-half append-bottom">
             <ul>
-              <? $tones = $contest->getTones(); ?>
+              <? $tones = $contest->tones(); ?>
               <? foreach( $contest->member('_TONE_AND_MANNER') as $tm_id=>$tm_label): ?>
                 <? if ( in_array($tm_id, $tones) ): ?>
                   <li><?= $tm_label; ?></li>
@@ -129,14 +128,14 @@
           </div>
           <div class="bold">Sexual content</div>
           <div class="append-bottom">
-            <?= $contest->getSexualContent() ?>
+            <?= $contest->sexualContent() ?>
             <div>
               Nudity is not allowed in any Hiretheworld viral contest.
             </div>
           </div>
           <div class="bold">Language</div>
           <div>
-            <?= $contest->getLanguage() ?>
+            <?= $contest->language() ?>
           </div>
         </div>
       </div>

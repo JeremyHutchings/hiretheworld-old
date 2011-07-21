@@ -44,20 +44,22 @@ class Contests extends CI_Controller
         $data['page_title'] = 'Start a New Video Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_video';
-        if ( $this->auth_user->hasVT($data['type']) )
+        if ( $this->auth_user->hasContest($data['type']) )
         {
-          $this->contest->load($this->auth_user->getVT($data['type']));
+          $this->contest->load($this->auth_user->contest($data['type']));
           $this->session->set_usermsg(3, 'Resume');
         }
       }
       elseif ( $type == 'viral' )
       {
+        $this->load->model('vt_must_have','must_have',true);
+        $data['must_haves'] = $this->must_have->get( array('default'=>1) );
         $data['page_title'] = 'Start a New Viral Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_viral';
-        if ( $this->auth_user->hasVT($data['type']) )
+        if ( $this->auth_user->hasContest($data['type']) )
         {
-          $this->contest->load($this->auth_user->getVT($data['type']));
+          $this->contest->load($this->auth_user->contest($data['type']));
           $this->session->set_usermsg(3, 'Resume');
         }
       }

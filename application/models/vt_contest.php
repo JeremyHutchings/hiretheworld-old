@@ -266,7 +266,7 @@ class VT_Contest extends BaseModel
     $this->save();
   }
 
-  public function getVideoLength()
+  public function videoLength()
   {
     $obj=array();
     $obj['minutes'] = floor($this->video_length/60);
@@ -280,12 +280,12 @@ class VT_Contest extends BaseModel
       return $this->db->select('COUNT(`id`) as count')->get_where('vt_entries', array('contest_id'=>$this->id))->row()->count;
   }
 
-  public function getTimeLeft()
+  public function timeLeft()
   {
     return diff($this->end_date, $this->start_date);
   }
 
-  public function getVideoType()
+  public function videoType()
   {
     foreach(self::$_VIDEO_TYPES as $v)
     {
@@ -295,9 +295,19 @@ class VT_Contest extends BaseModel
     }
   }
 
-  public function mustHaves()
+  public function mustHaves( $type = 'all' )
   {
-    return $this->db->where('default', 1)->get('vt_must_haves')->result(); 
+    if( $type == 'all' )
+      return $this->db->select('vt_must_haves.*')->join('vt_must_haves','vt_must_haves.id=vt_contests_must_haves.must_have_id')->get_where('vt_contests_must_haves', array('contest_id'=>$this->id))->result();
+    elseif( $type == 'custom' )
+    {
+      $ci = &get_instance();
+      $name = '_must_have_'.$type.'_'.$this->id.'_model';
+      $ci->load->model('vt_must_have',$name,true);
+      $must_have = $this->db->select('vt_must_haves.*')->join('vt_must_haves','vt_must_haves.id=vt_contests_must_haves.must_have_id')->get_where('vt_contests_must_haves', array('contest_id'=>$this->id,'vt_must_haves.default'=>0))->row();
+      $ci->$name->load( $must_have );
+      return $ci->$name;
+    }
   }
 
   public function saveMustHaves($must_haves, $other_must_have = false)
@@ -311,19 +321,12 @@ class VT_Contest extends BaseModel
     }
   }
 
-  public function getMustHaves()
-  {
-    $mhs = array();
-    foreach ( $this->db->get_where('vt_contests_must_haves', array('contest_id'=>$this->id))->result() as $mh)
-      $mhs[] = $mh->must_have_id;
-    return $mhs;
-  }
-
   public function fileFormats($contest_type, $format = true)
   {
     $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result(); 
     if ( $format )
     {
+      $formats = array();
       foreach( $file_formats as $file_format )
         $formats[] = $file_format->name;
       return implode($formats, ', ');
@@ -634,7 +637,7 @@ class VT_Contest extends BaseModel
     }
   }
 
-  public function getTones()
+  public function tones()
   {
     $tones = array();
     foreach ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
@@ -648,7 +651,7 @@ class VT_Contest extends BaseModel
   {
     foreach( $crits as $key=>$crit )
     {
-      if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key))->num_rows)
+      if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key))->num_rows())
         $this->db->update('vt_contests_criterias', array('value'=>$crit), array('contest_id'=>$this->id, 'criteria_id'=>$key));
       else
         $this->db->insert('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key, 'value'=>$crit));
@@ -657,19 +660,10 @@ class VT_Contest extends BaseModel
   
   public function criteria($id)
   {
-    if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->num_rows)
-      return $this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->row();
-    else
-      return false;
-  }
-  
-  public function getOtherMustHave()
-  {
-    $id = $this->db->get_where('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id >='=>6))->row();
-    if ($id)
-      return $this->db->get_where('vt_must_haves', array('id'=>$id->must_have_id))->row()->name;
-    else
-      return null;
+    $criteria->value = '';
+    if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->num_rows())
+      $criteria = $this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->row();
+    return $criteria;
   }
 
   public function savePrizes( $prizes, $type, $dates=array() )
@@ -702,7 +696,7 @@ class VT_Contest extends BaseModel
     }
   }
   
-  public function getGeoBonuses($how='result')
+  public function geoBonuses($how='result')
   {
     if ($how=='result')
       return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
@@ -712,12 +706,12 @@ class VT_Contest extends BaseModel
       return false;
   }
   
-  public function getSexualContent()
+  public function sexualContent()
   {
     return self::$_SEXUAL_CONTENT[$this->sexual_content];
   }
   
-  public function getLanguage()
+  public function language()
   {
     return self::$_LANGUAGE[$this->language];
   }
@@ -1028,7 +1022,7 @@ class VT_Contest extends BaseModel
     $this->db->insert('vt_contests_files',array('contest_id'=>$this->id,'file'=>$file['file_name']));
   }
   
-  public function getFiles()
+  public function files()
   {
     $ci = &get_instance();
     $ci->load->helper('s3_auth');
@@ -1049,6 +1043,19 @@ class VT_Contest extends BaseModel
         return $feature;
     }
     return false;
+  }
+
+  public function has($type,$object)
+  {
+    switch($type)
+    {
+      case 'must_have':
+        return 
+          $this->exists() 
+          and 
+          $this->db->where('must_have_id',$object->id)->where('contest_id',$this->id)->get('vt_contests_must_haves')->num_rows() == 1;
+      break; 
+    }
   }
   
   public function validateChild()
