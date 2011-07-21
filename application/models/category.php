@@ -230,12 +230,12 @@ class Category extends BaseModel
 		}
 		elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
 		{
-			$this->session->set_validationmsg('Invalid Type');
+			$this->session->set_validationmsg('Invalid type');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->fr_ready ) )
 		{
-			$this->session->set_validationmsg('Unable to determine if the Category is Freelance-ready');
+			$this->session->set_validationmsg('Unable to determine if the category is Freelance-ready');
 			$valid = false;
 		}
 		return $valid;

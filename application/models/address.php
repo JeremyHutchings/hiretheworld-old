@@ -191,7 +191,7 @@ class Address extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User');
+      $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->street, 500 ) )
@@ -211,7 +211,7 @@ class Address extends BaseModel
     }
     if( !$this->_ov->max_length( $this->zip_code, 10 ) )
     {
-      $this->session->set_validationmsg('Zip Code cannot exceed max length of 10');
+      $this->session->set_validationmsg('Zip code cannot exceed max length of 10');
       $valid = false;
     }
     if( !$this->_ov->required( $this->country_id) )
@@ -221,12 +221,12 @@ class Address extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->country_id ) )
     {
-      $this->session->set_validationmsg('Invalid Country');
+      $this->session->set_validationmsg('Invalid country');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->phone_number, 15 ) )
     {
-      $this->session->set_validationmsg('Phone Number cannot exceed max length of 15');
+      $this->session->set_validationmsg('Phone number cannot exceed max length of 15');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -236,7 +236,7 @@ class Address extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     return $valid;

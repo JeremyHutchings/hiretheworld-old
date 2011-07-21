@@ -88,7 +88,7 @@ class Education extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User');
+      $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->school, 150 ) )
@@ -98,7 +98,7 @@ class Education extends BaseModel
     }
     if( !$this->_ov->max_length( $this->area_of_study, 250 ) )
     {
-      $this->session->set_validationmsg('Area of Study cannot exceed max length of 250');
+      $this->session->set_validationmsg('Area of study cannot exceed max length of 250');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->degree, 30 ) )
@@ -108,12 +108,12 @@ class Education extends BaseModel
     }
     if( !$this->_ov->valid_date_not_required( $this->start_date ) )
     {
-      $this->session->set_validationmsg('Invalid Start Date');
+      $this->session->set_validationmsg('Invalid start date');
       $valid = false;
     }
     if( !$this->_ov->valid_date_not_required( $this->end_date ) )
     {
-      $this->session->set_validationmsg('Invalid End Date');
+      $this->session->set_validationmsg('Invalid end date');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->description, 500 ) )
