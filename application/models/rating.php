@@ -150,7 +150,7 @@ class Rating extends BaseModel
   public static function providerRatings($user)
   {
     return self::average(false, $user, 'pr');
-  }  
+  }
 
   /**
    * returns average rating for the user as a provider
@@ -250,7 +250,7 @@ class Rating extends BaseModel
   {
     return self::average(true, $user, null, $source, $project);
   }
-  
+
   /**
    * Returns an array of feedback information for displaying on the profile/feedback pages, used on profile-employer and profile-provider-feedback pages.
    *
@@ -272,13 +272,13 @@ class Rating extends BaseModel
         {
           $CI = &get_instance();
           $CI->load->model('comment','comment',true);
-        
+
           $rating->score = self::score($user, $project);
           $rating->comment = $CI->comment->feedbackComments($project->id, $user_type);
-         
+
           if (is_object($rating->comment)) $rating->comment = $rating->comment->body;
           else $rating->comment = null;
-          
+
           $ratings[] = $rating;
           unset($rating);
         }
@@ -290,36 +290,37 @@ class Rating extends BaseModel
         }
       break;
       case 'contest':
-          $CI = &get_instance();
-          $CI->load->model('comment','comment',true);
-          foreach($project->winners() as $source)
+        $CI = &get_instance();
+        $CI->load->model('comment','comment',true);
+        foreach($project->winners() as $source)
+        {
+          $this->load->model('projectwinner','projectwinner',true);
+          $this->projectwinner->read($source->id);
+
+          if ($user_type == 'client' or ($user->owns($this->projectwinner->entry())) ) // This is to filter out entries that do not belong to the provider from showing up
           {
-            $this->load->model('projectwinner','projectwinner',true);
-            $this->projectwinner->read($source->id);
-            
-            if ($user_type == 'client' or ($user->owns($this->projectwinner->entry())) ) // This is to filter out entries that do not belong to the provider from showing up
-            {
-              $rating->designer_id = $this->projectwinner->entry()->designer_id;
-              $rating->score = self::score($user, $source);
-              $rating->comment = $CI->comment->feedbackComments($source->id, $user_type);
-             
-              if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
-              else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
-              
-              /* 
-                 if the current stdClass object $rating..
-                 1. has a score bigger than 0 and the designer is already in the array, this means that a previous feedback entry has been added for this designer. Since the designer can only have one rating, the previous $rating in the array must have a score of 0, so replace it.
-                 2. if the score is bigger than 0 and the designer is not in the array, it should be added to the $ratings array.
-                 3. if the score is 0, but the designer is not in the array, then $rating should be added to the $ratings array as a placeholder for this designer.
-              */ 
-              if ($rating->score > 0 and self::designerInArray($rating->designer_id, $ratings)) // case 1
-                $ratings[self::designerInArray($rating->designer_id, $ratings, true)] = $rating;
-              else if (!self::designerInArray($rating->designer_id, $ratings)) // case 2 and 3
-                $ratings[] = $rating;
-              unset($rating);
-            }
+            $rating->designer_id = $this->projectwinner->entry()->designer_id;
+            $rating->score = self::score($user, $source);
+            $rating->comment = $CI->comment->feedbackComments($source->id, $user_type);
+
+            if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
+            else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
+
+            /*
+               if the current stdClass object $rating..
+               1. has a score bigger than 0 and the designer is already in the array, this means that a previous feedback entry has been added for this designer. Since the designer can only have one rating, the previous $rating in the array must have a score of 0, so replace it.
+               2. if the score is bigger than 0 and the designer is not in the array, it should be added to the $ratings array.
+               3. if the score is 0, but the designer is not in the array, then $rating should be added to the $ratings array as a placeholder for this designer.
+            */
+            $designer_pos = self::designer_array_search($rating->designer_id, $ratings);
+            if (($rating->score > 0) and ($designer_pos !== false)) // case 1
+              $ratings[$designer_pos] = $rating;
+            else if ($designer_pos === false) // case 2 and 3
+              $ratings[] = $rating;
+            unset($rating);
           }
-        if ( sizeof($ratings) < 1) // If winners have not been chosen
+        }
+        if ( count($ratings) < 1) // If winners have not been chosen
         {
           $rating->score = 0; // Sets a 0-scored rating
           for ($i=0; $i<$project->numberOfPrizes(); $i++) $ratings[] = $rating; // Set one feedback display for each prize
@@ -329,29 +330,26 @@ class Rating extends BaseModel
     }
     return $ratings;
   }
-  
+
   /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
    *
    * @param integer $designer_id
    * @param array $ratings
-   * @param boolean $return : If true, return the position in the array
    *
-   * @return integer | null
+   * @return integer | boolean
    */
-  function designerInArray($designer_id, $ratings, $return = false)
+  private function designer_array_search($designer_id, $ratings)
   {
     if (!empty($designer_id) and !empty($ratings))
     {
       for ($i=0; $i<count($ratings); $i++)
       {
-        if ($designer_id == $ratings[$i]->designer_id and $return) return $i;
-        if ($designer_id == $ratings[$i]->designer_id and !$return) return true;
+        if ($designer_id == $ratings[$i]->designer_id) return $i;
       }
     }
-    if ($return) return count($ratings); // if not found, return the next position in the array; should not return from here in its current usage
-    if (!$return) return false;
+    return false;
   }
-  
+
   /**
    * Returns the grouped average rating for a given user on a given project
    *
@@ -364,7 +362,7 @@ class Rating extends BaseModel
   {
     return self::average(true, $user, null, null, $project);
   }
-  
+
   /**
    * adds a rating's data for a provider into the provider_ratings table
    *
@@ -465,7 +463,7 @@ class Rating extends BaseModel
       $this->db->insert( 'site_ratings',array( 'source_id'=>$source->id,'rating_id'=>$key,'value'=>$value,'user_id'=>$ci->auth_user->id,'date'=>date('Y-m-d H:i:s'),'site'=>$site ) );
     }
   }
-	
+
 	public function validateChild()
 	{
     $valid = true;

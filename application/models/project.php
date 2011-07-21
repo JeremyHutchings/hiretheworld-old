@@ -1250,12 +1250,7 @@ class Project extends BaseModel
    */
   public function combinedPrizeAmounts()
   {
-    $amount = 0;
-    foreach($this->prizes() as $prize)
-    {
-      $amount+=$prize->amount;
-    }
-    return $amount;
+    return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
