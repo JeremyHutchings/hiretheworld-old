@@ -109,7 +109,7 @@ class ProjectType extends BaseModel
       $this->session->set_validationmsg('Category ID is required');
       $valid = false;
     }
-    if( !this->_ov->required( $this->name ) )
+    if( !$this->_ov->required( $this->name ) )
     {
       $this->session->set_validationmsg('Name is required');
       $valid = false;
