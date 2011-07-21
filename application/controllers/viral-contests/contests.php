@@ -6,9 +6,8 @@ class Contests extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('viral_contests');
-		if (HTW != 'http://localhost/')
-			redirect('viral-contests/bassano/',302);
     $this->load->model('vt_contest','contest',true);
+    $this->load->model('vt_prize','prize',true);
 		$this->load->helper('form');
 	}
 	
@@ -16,6 +15,99 @@ class Contests extends CI_Controller {
 	{
 	}
 
+  function newContest()
+  {
+    if( $this->auth_user->loggedIn())
+    {
+      $data['view'] = 'contests/new';
+      $data['assets'] = get_assets('contests/new');
+      $data['page_title'] = 'Start a New Contest';
+      $data['page_description'] = '';
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
+      redirect('users/login');
+    }
+  }
+  
+  function create($type)
+  {
+    if( $this->auth_user->loggedIn())
+    {
+      if ( $type == 'video')
+      {
+        $data['page_title'] = 'Start a New Video Contest';
+        $data['page_description'] = '';
+        $data['view'] = 'contests/create_video';
+      }
+      elseif ( $type == 'viral' )
+      {
+        $data['page_title'] = 'Start a New Viral Contest';
+        $data['page_description'] = '';
+        $data['view'] = 'contests/create_viral';
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Invalid Contest Type');
+        redirect('viral-contests/contests/new');
+      }
+      $data['contestObj'] = $this->contest;
+      $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
+      $data['is_viral'] = ( $type == 'viral' );
+      $data['assets'] = get_assets('contests/create');
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
+      redirect('users/login');
+    }
+  }
+  
+  function preview()
+  {
+    $config['upload_path'] = './application/tmp/';
+    $config['max_size'] = '10240';
+    $config['encrypt_name'] = true;
+    $config['allowed_types'] = '*';
+    $this->load->library('upload', $config);
+
+    $this->contest->user_id = $this->auth_user->id;
+    $this->contest->populate($this->input);
+    $this->contest->save();
+    $file_formats = explode(',',$this->input->post('file_formats'));
+    $this->contest->saveTones( $this->input->post('tone_and_manner') );
+    $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
+    $this->contest->saveFileFormats( $file_formats );
+    //$this->contest->savePrizes( $this->input->post('prize') );
+    
+    if( !empty($_FILES['logo']) )
+    {
+      if( !$this->upload->do_upload('logo') )
+        $errors = $this->upload->display_errors();
+      else
+        $this->contest->saveLogo( $this->upload->data() );
+      unset($_FILES['logo']);
+    }
+    
+    foreach($_FILES as $key=>$val)
+    {
+      if( !$this->upload->do_upload($key) )
+        $errors = $this->upload->display_errors();
+      else
+        $this->contest->saveFile( $this->upload->data() );
+    }
+
+    $data['contest'] = $this->contest;
+    $data['view'] = 'contests/brief-preview';
+    $data['page_title'] = 'Brief Preview';
+    $data['page_description'] = '';
+    $data['assets'] = get_assets('contests/brief-preview');
+    $this->load->view('includes/main', $data);
+  }
+  
 	function brief($id)
 	{
 		$this->contest->read($id);
@@ -232,7 +324,6 @@ class Contests extends CI_Controller {
 		{
 			$this->session->set_usermsg(9,'Please log in before uploading your entry.');
 			redirect('users/login/');
-
 		}
 		else
 		{

@@ -5,19 +5,17 @@
   <div id="budget-box">
     <? #include('budget_box.php'); ?>
   </div>
-
   <div id="header-yellow">
     <div class="container">
       <h1>Select Your Contest Type:</h1>
       <div class="coming-soon-arrow">
-        <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
         <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
       </div>
       <div id="sub-tabs" class="icons">
         <ul>
           <li class="current design"><a href="<?= HTW.'designtourney/projects/new/' ?>">Design Contests</a></li>
           <li class="idea"><a href="<?= HTW.'idea-contests/projects/new/' ?>">Idea Contests</a></li>
-          <li class="video"><a href="#">Video Contests</a></li>
+          <li class="video"><a href="<?= HTW.'viral-contests/contests/new/' ?>">Video Contests</a></li>
           <li class="sound"><a href="#">Sound Contests</a></li>
         </ul>
       </div>

@@ -1,0 +1,69 @@
+#sub-tabs li.design a {
+	background: #000 url("/application/images/subnav-inactive-design.png") no-repeat;
+}
+#sub-tabs li.design a:hover {
+	background: #000 url("/application/images/subnav-inactive-hover-design.png") no-repeat;
+}
+
+#sub-tabs li.idea a {
+	background: #000 url("/application/images/subnav-inactive-idea.png") no-repeat;
+}
+#sub-tabs li.idea a:hover {
+	background: #000 url("/application/images/subnav-inactive-hover-idea.png") no-repeat;
+}
+#sub-tabs li.current.video a,
+#sub-tabs li.current.video a:hover {
+	background: #fff url("/application/images/icon-active-video.png") no-repeat;
+}
+#sub-tabs li.video a {
+	background: #000 url("/application/images/subnav-inactive-video.png") no-repeat;
+}
+#sub-tabs li.video a:hover {
+	background: #000 url("/application/images/subnav-inactive-hover-video.png") no-repeat;
+}
+#sub-tabs li.sound a {
+	background: #000 url("/application/images/subnav-inactive-sound.png") no-repeat;
+}
+#sub-tabs li.sound a:hover {
+	background: #000 url("/application/images/subnav-inactive-hover-sound.png") no-repeat;
+}
+.choice .portalContent ul
+{
+  height: 210px;
+}
+.choice .portalContent
+{
+  height: 300px;
+}
+.choice .portalHeader
+{
+  line-height: 30px;
+  font-size: 20px !important;
+  padding-left: 17px;
+}
+.choice a
+{
+  padding-right: 33px !important;
+  margin-right: 0 !important;
+}
+.direction
+{
+  background: url("/application/images/arrow-white-right.png") no-repeat right center;
+  float: left;
+  text-align: left;
+  width: 110%;
+}
+.benefits
+{
+  list-style-image: url("/application/images/checkmark.png");
+}
+.benefits > li
+{
+  margin-left: 33px;
+  font-size: 16px;
+}
+.choice p
+{
+  font-style: italic;
+  padding-left: 10px;
+}

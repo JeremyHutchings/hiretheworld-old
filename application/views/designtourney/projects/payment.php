@@ -55,8 +55,14 @@
             <tbody>
               <tr>
                 <th class="span-7">Subtotal</th>
-                <td><?= money($project->amount( false )) ?></td>
+                <td><?= money($project->amount( false, false )) ?></td>
               </tr>
+              <? if ($project->hasPromoCode()): ?>
+                <tr>
+                  <th>Promotional discount</th>
+                  <td><?= money($project->adjustment()) ?></td>
+                </tr>
+              <? endif ?>
               <tr>
                 <th>Tax</th>
                 <td><?= money($project->tax()) ?></td>
@@ -64,6 +70,16 @@
               <tr>
                 <th>Total</th>
                 <td><?= money($project->amount()) ?></td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="#" id="add-promo-code">I have a promo code</a>
+                </td>
+                <td class="hidden">
+                  <form id="promo-form" method="post">
+                    <?= form_input('promo_code','','class="span-2"') ?><a href="#" id="apply-code">apply</a>
+                  </form>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -188,19 +204,19 @@
           <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
             <div class="span-24 last">
               <div class="span-2">
-                <?= form_radio('payment_method_id',$paymentMethod->id,$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class="required"') ?>
+                <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id','value'=>$paymentMethod->id,'checked'=>$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class'=>'required')) ?>
               </div>
               <div class="span-22 last">
-                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier) ?>
+                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id') ?>
               </div>
             </div>
           <? endforeach ?>
           <div class="span-24 last">
             <div class="span-2">
-              <?= form_radio('payment_method_id','',count( $this->auth_user->paymentMethods() ) == 0) ?>
+              <?= form_radio(array('name'=>'payment_method_id','id'=>'add','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0)) ?>
             </div>
             <div class="span-22 last">
-              <?= form_label('Add a new Card')  ?>
+              <?= form_label('Add a new Card', 'add')  ?>
             </div>
           </div>
           <div id="new-card" class="hidden">
