@@ -65,10 +65,6 @@ class Admin extends CI_Controller {
 
       if( is_null($end_date) ) $end_date = date('Y-m-d');
       else $end_date = date('Y-m-d', strtotime($end_date));
-
-      $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight'));
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ ) $years[$i] = $i;
   
@@ -80,12 +76,6 @@ class Admin extends CI_Controller {
       $res = $this->reports->countUsers($start_date, $end_date);
       $total_new_users = $res->new_users;
       $total_users = $res->total_users;
-      
-      $categories = array();
-      $total_categories = array();
-      $total_active_categories = array();
-      $total_new_categories = array();
-      $total_new_active_categories = array();
      
       if($month_count >= 4)
       {
@@ -112,12 +102,6 @@ class Admin extends CI_Controller {
       
       $this->load->model('htw_user','user',true);
       
-      $data['month_count'] = $month_count;
-      $data['week_count'] = $week_count;
-      $data['day_count'] = $day_count;
-      $data['years'] = $years;
-      $data['months'] = $months;
-      
       $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/users');
       $data['view'] = 'admin/users';
@@ -131,12 +115,45 @@ class Admin extends CI_Controller {
       $data['total_new_users'] = $total_new_users;
       $data['total_users'] = $total_users;
       $data['categories'] = $this->reports->countUsersCategories($start_date, $end_date);
-      $data['campaigns'] = $this->reports->countUsersCampaigns($start_date, $end_date);
       
       $data['gchart_xname'] = $gchart_xname;
       $data['gchart_total_new'] = $gchart_total_new;
       $data['gchart_total'] = $gchart_total;
 
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login'); 
+    }
+  }
+  
+  /**
+   * campaigns
+   *
+   * campaigns management page: campaigns summary report with options to add/edit campaigns
+   *
+   */
+  function campaigns()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      $this->load->model('htw_user','user',true);
+      
+      $data['users'] = $this->user->getUsersList();
+      $data['assets'] = get_assets('admin/campaigns');
+      $data['view'] = 'admin/campaigns';
+      $data['page'] = 'campaigns';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Campaigns';
+      $data['userObject'] = $this->user;
+      
+      $data['campaigns'] = $this->reports->countUsersCampaigns();
+      
       $this->load->view('includes/main',$data);
     }
     else

@@ -1,6 +1,7 @@
 <div id="sub-tabs" class="span-24">
   <ul>
     <li <?= ($page == 'users')? 'class="current"' : '' ?>><a href="<?= site_url('admin/users') ?>">Users</a></li>
+    <li <?= ($page == 'campaigns')? 'class="current"' : '' ?>><a href="<?= site_url('admin/campaigns') ?>">Campaigns</a></li>
     <li <?= ($page == 'withdrawals')? 'class="current"' : '' ?>><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
     <li <?= ($page == 'unpaidProjects')? 'class="current"' : '' ?>><a href="<?= site_url('admin/unpaidProjects') ?>">Unpaid Projects</a></li>
     <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
