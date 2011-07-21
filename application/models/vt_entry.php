@@ -956,12 +956,12 @@ class VT_Entry extends BaseModel {
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User ID');
+      $this->session->set_validationmsg('Invalid user ID');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->contest_id ) )
     {
-      $this->session->set_validationmsg('Invalid Contest ID');
+      $this->session->set_validationmsg('Invalid contest ID');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->title, 75 ) )
@@ -987,22 +987,22 @@ class VT_Entry extends BaseModel {
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->genre_id ) )
     {
-      $this->session->set_validationmsg('Invalid Genre ID');
+      $this->session->set_validationmsg('Invalid genre ID');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->rating_id ) )
     {
-      $this->session->set_validationmsg('Invalid Rating ID');
+      $this->session->set_validationmsg('Invalid rating ID');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero( $this->status ) )
     {
-      $this->session->set_validationmsg('Invalid Status ID');
+      $this->session->set_validationmsg('Invalid status ID');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->response_id ) )
     {
-      $this->session->set_validationmsg('Invalid Response ID');
+      $this->session->set_validationmsg('Invalid response ID');
       $valid = false;
     }
     // no validation for reason
@@ -1023,7 +1023,7 @@ class VT_Entry extends BaseModel {
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     return $valid;

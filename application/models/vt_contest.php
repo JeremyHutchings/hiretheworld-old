@@ -604,7 +604,7 @@ class VT_Contest extends BaseModel
     }
     if( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User ID');
+      $this->session->set_validationmsg('Invalid user ID');
       $valid = false;
     }
     if( !$this->_ov->required( $this->name) )
@@ -629,22 +629,22 @@ class VT_Contest extends BaseModel
     }
     if( !$this->_ov->required( $this->start_date ) )
     {
-      $this->session->set_validationmsg('Start Date is required');
+      $this->session->set_validationmsg('Start date is required');
       $valid = false;
     }
     elseif( !$this->_ov->valid_datetime( $this->start_date ) )
     {
-      $this->session->set_validationmsg('Invalid Start Date');
+      $this->session->set_validationmsg('Invalid start date');
       $valid = false;
     }
     if( !$this->_ov->required( $this->end_date ) )
     {
-      $this->session->set_validationmsg('End Date is required');
+      $this->session->set_validationmsg('End date is required');
       $valid = false;
     }
     elseif( !$this->_ov->valid_datetime( $this->end_date ) )
     {
-      $this->session->set_validationmsg('Invalid End Date');
+      $this->session->set_validationmsg('Invalid end date');
       $valid = false;
     }
     if( !$this->_ov->is_natural( $this->prep_period ) )

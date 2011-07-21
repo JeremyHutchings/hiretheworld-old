@@ -271,7 +271,7 @@ class Comment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User');
+      $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
     if( !$this->_ov->required( $this->body ) )
@@ -286,7 +286,7 @@ class Comment extends BaseModel
     }
     if( !$this->_ov->valid_datetime_not_required( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->deleted ) )

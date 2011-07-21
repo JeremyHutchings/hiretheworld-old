@@ -157,12 +157,12 @@ class SubCategory extends BaseModel
     }
     if( !$this->_ov->is_natural_no_zero( $this->category_id ) )
     {
-      $this->session->set_validationmsg('Invalid Category ID');
+      $this->session->set_validationmsg('Invalid category ID');
       $valid = false;
     }
     if( !$this->_ov->is_natural( $this->fr_ready ) )
     {
-      $this->session->set_validationmsg('Invalid fr_ready value');
+      $this->session->set_validationmsg('Unable to determine if the category is Freelance-ready');
       $valid = false;
     }
     return $valid;

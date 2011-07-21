@@ -315,7 +315,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->source_id ) )
     {
-      $this->session->set_validationmsg('Invalid Source');
+      $this->session->set_validationmsg('Invalid source');
       $valid = false;
     }
     if( !$this->_ov->required( $this->site ) )
@@ -325,7 +325,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->site ) )
     {
-      $this->session->set_validationmsg('Invalid Site');
+      $this->session->set_validationmsg('Invalid site');
       $valid = false;
     }
     if( !$this->_ov->required( $this->amount ) )
@@ -335,7 +335,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->valid_money( $this->amount ) )
     {
-      $this->session->set_validationmsg('Invalid Amount');
+      $this->session->set_validationmsg('Invalid amount');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -345,7 +345,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     if( !$this->_ov->required( $this->type ) )
@@ -355,7 +355,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
     {
-      $this->session->set_validationmsg('Invalid Type');
+      $this->session->set_validationmsg('Invalid type');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->note, 250 ) )
@@ -365,12 +365,12 @@ class Payment extends BaseModel
     }
     if( !$this->_ov->is_natural_not_required( $this->funded ) )
     {
-      $this->session->set_validationmsg('Invalid Funded Status');
+      $this->session->set_validationmsg('Invalid funded status');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->subtype ) )
     {
-      $this->session->set_validationmsg('Invalid Subtype');
+      $this->session->set_validationmsg('Invalid subtype');
       $valid = false;
     }
     return $valid;

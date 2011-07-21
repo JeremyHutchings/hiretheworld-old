@@ -47,7 +47,7 @@ class Tag extends BaseModel
     }
     if( !$this->_ov->is_natural_no_zero( $this->type ) )
     {
-      $this->session->set_validationmsg('Invalid Type');
+      $this->session->set_validationmsg('Invalid type');
       $valid = false;
     }
     return $valid;
