@@ -1176,9 +1176,7 @@ class Users extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['jobObject'] = $this->job;
 
-      $data['activities'] = $this->user->getActivities($profile_type);
-
-      $data['ratings'] = $this->user->getRatings($profile_type);
+      $data['activities'] = $this->user->activities($profile_type);
 
       // Providers (Freelancers, Contractors)
       if ($this->user->isProvider())
