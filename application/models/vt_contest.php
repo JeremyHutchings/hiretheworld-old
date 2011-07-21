@@ -225,17 +225,17 @@ class VT_Contest extends BaseModel
   public function getDate($type, $format='F j, Y')
   {
     if ( $type == 'start' or $type == 'start_date' )
-      return date('F j, Y', strtotime($this->start_date));
+      return date($format, strtotime($this->start_date));
     if ( $type == 'dl' or $type == 'dl_period' )
-      return $this->getDate('start');
+      return $this->getDate('start', $format);
     if ( $type == 'ul' or $type == 'ul_period' )
-      return date('F j, Y', strtotime($this->getDate('start').' + '.$this->dl_period.' days'));
+      return date($format, strtotime($this->getDate('start', $format).' + '.$this->dl_period.' days'));
     if ( $type == 'tracking' or $type == 'tracking_period' )
-      return date('F j, Y', strtotime($this->getDate('dl').' + '.$this->ul_period.' days'));
+      return date($format, strtotime($this->getDate('dl', $format).' + '.$this->ul_period.' days'));
     if ( $type == 'prize' or $type == 'prize_period' )
-      return date('F j, Y', strtotime($this->getDate('ul').' + '.$this->tracking_period.' days'));
+      return date($format, strtotime($this->getDate('ul', $format).' + '.$this->tracking_period.' days'));
     if ( $type == 'end' or $type == 'end_date' )
-      return date('F j, Y', strtotime($this->end_date));
+      return date($format, strtotime($this->end_date));
   }
 
   public function member($member, $cast_as_object = true)
@@ -491,6 +491,22 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
+  public function contestLength()
+  {
+    if ( isset($this->contest_length) )
+      return $this->contest_length;
+    else
+    {
+      $len = 0;
+      foreach($this->member('_PERIODS') as $period)
+      {
+        $n = $period['name'];
+        $len += $this->$n;
+      }
+      return $len;
+    }
+  }
+  
   public function prizeAmount()
   {
     $index = '_prize_amount_'.$this->id;

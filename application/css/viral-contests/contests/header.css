@@ -1,4 +1,4 @@
-.timeline
+#contest-header .timeline
 {
   margin: auto;
   width: inherit;
@@ -7,25 +7,28 @@
   border-right: 1px solid lightgrey;
   border-collapse: collapse;
 }
-.timeline-option
-{
-  height: 400px;
-}
-.lengths > td
+#contest-header .lengths > td
 {
   border: 1px solid lightgrey;
   background: url('/application/images/button-silver-bg.png');
   min-width: 70px;
 }
-.progress > td
+#contest-header .lengths div
+{
+  background: black;
+}
+#contest-header .progress
+{
+  height: 3px;
+}
+#contest-header .progress > td
 {
   border: 1px solid lightgrey;
   background: transparent url('/application/images/button-silver-bg.png') center !important;
   padding: 0;
   margin: 0;
-  height: 3px;
 }
-.start-dates > td
+#contest-header .start-dates > td
 {
   border-right: 1px solid lightgrey;
   background: transparent;
@@ -146,17 +149,17 @@
 	left: -50px;
 	display: none;
 }
-#contest-header .period-title-toggler:hover .period-popup
+#contest-header td:hover .period-description
 {
 	display: block;
 	background: black;
 	border: 0;
 }
-#contest-header .period-popup p
+#contest-header .period-description p
 {
 	font-weight: normal;
 }
-#contest-header .period-popup
+#contest-header .period-description
 {
 	width: 200px;
 	height: 70px;

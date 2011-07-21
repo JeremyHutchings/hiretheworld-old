@@ -62,27 +62,55 @@
     </div>
   </div>
   <? if ( $page != 'approve-videos' and $page != 'approve-pitches' and $page != 'my-pitches' and  $page != 'client-analytics'): ?>
-    <div class="container prepend-top">
-      <table class="timeline">
-        <tr class="lengths">
-          <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
-            <? $n = $period->name ?>
-            <td class="<?= $n ?>"><?= $contest->$n ?> days</td>
-          <? endforeach; ?>
-        </tr>
-        <tr class="progress">
-          <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
-            <? $n = $period->name ?>
-            <td class="<?= $period->name ?>"></td>
-          <? endforeach; ?>
-        </tr>
-        <tr class="start-dates">
-          <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
-            <? $n = $period->name ?>
-            <td class="<?= $n ?>"><?= $contest->getDate($n) ?></td>
-          <? endforeach; ?>
-        </tr>
-      </table>
+    <div class="container">
+      <div class="span-24 prepend-top">
+        <table class="timeline">
+          <tr class="lengths">
+            <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+              <? $n = $period->name ?>
+              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength() ?>%">
+                <?= $contest->$n ?> days
+                <div class="<?= $n ?>-description">
+                  asdf
+                </div>
+              </td>
+            <? endforeach; ?>
+          </tr>
+          <tr class="progress">
+            <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+              <? $n = $period->name ?>
+              <td class="<?= $period->name ?> style="width: <?= $contest->$n/$contest->contestLength() ?>%""></td>
+            <? endforeach; ?>
+          </tr>
+          <tr class="start-dates">
+            <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+              <? $n = $period->name ?>
+              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength() ?>%"><?= $contest->getDate($n, 'F j') ?></td>
+            <? endforeach; ?>
+          </tr>
+        </table>
+      </div>
     </div>
   <? endif ?>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </div>

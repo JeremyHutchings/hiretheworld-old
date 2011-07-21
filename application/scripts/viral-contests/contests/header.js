@@ -1,5 +1,13 @@
 $(function()
 {
+  $('td').mouseover(function(ev){
+    ev.preventDefault();
+    $('.period-description').fadeIn();
+  });
+  $('td').mouseout(function(ev){
+    ev.preventDefault();
+    $('.period-description').fadeOut();
+  });
   $('#join-contest').click(function(ev) // used to be #join-link, but #join-link has an empty jqDialog already bound to it, hence new name
   {
 		ev.preventDefault();
