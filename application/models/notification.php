@@ -849,6 +849,16 @@ class Notification extends BaseModel
     $this->event('1', 'hiretheworld', $data, true);
   }
 
+  /**
+   * Adds a new notification to the database. The body of the notification
+   * can change, depending on the site parameter. If the notification is
+   * generated from anywhere but the financials section of hiretheworld,
+   * there is no need to verify the payment method.
+   *
+   * @param paymentmethod $paymentMethod: The recently added payment method object
+   * @param string $site: The site that initiated the notification
+   */
+
   function newPaymentMethod($paymentMethod,$site = 'hiretheworld')
   {
     $data['user'] = $paymentMethod->owner();

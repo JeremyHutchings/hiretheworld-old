@@ -645,6 +645,7 @@ class Projects extends CI_Controller {
               $paymentMethodExists = true;
               $paymentMethodAdded = true;
               $this->load->model('notification','notification',true);
+              // send out a notification about the new payment method that was added 
               $this->notification->newPaymentMethod($this->paymentMethod,'designtourney');
             }
           }
@@ -684,7 +685,7 @@ class Projects extends CI_Controller {
         $this->load->model('payment','payment',true);
 
         $this->payment->source_id = $this->project->id;
-        $this->payment->site = payment::$_SITES['designtourney'];
+        $this->payment->site = config_item('sites')->designtourney;
         $this->payment->amount = $amount;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['design contest fee'];
@@ -695,7 +696,7 @@ class Projects extends CI_Controller {
         $this->payment->clear();
 
         $this->payment->source_id = $this->paymentMethod->id;
-        $this->payment->site = payment::$_SITES['designtourney'];
+        $this->payment->site = config_item('sites')->designtourney;
         $this->payment->amount = $amount;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
