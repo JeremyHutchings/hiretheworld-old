@@ -667,10 +667,13 @@ class VT_Contest extends BaseModel
   {
     foreach( $crits as $key=>$crit )
     {
-      if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key))->num_rows())
-        $this->db->update('vt_contests_criterias', array('value'=>$crit), array('contest_id'=>$this->id, 'criteria_id'=>$key));
-      else
-        $this->db->insert('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key, 'value'=>$crit));
+      if( is_numeric($crit) )
+      {
+        if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key))->num_rows())
+          $this->db->update('vt_contests_criterias', array('value'=>$crit), array('contest_id'=>$this->id, 'criteria_id'=>$key));
+        else
+          $this->db->insert('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key, 'value'=>$crit));
+      }
     }
   }
   
@@ -684,7 +687,7 @@ class VT_Contest extends BaseModel
 
   public function savePrizes( $prizes, $type, $dates=array() )
   {
-    rsort( $prizes );
+    arsort( $prizes );
     foreach( $prizes as $id=>$prize_amount )
     {
       if ($prize_amount)
