@@ -243,8 +243,6 @@ class Entry extends BaseModel
     $CI->image_lib->initialize($config);
     $CI->image_lib->image_overlay();
     
-    exit;
-
 		$contents = file_get_contents($wmthumb);
 		if( $CI->s3->putObject($this->name(),$contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), NULL, true) )
 		{
