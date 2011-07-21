@@ -39,24 +39,28 @@ class VT_Contest extends BaseModel
         'id'=>1,
         'name'=>'dl_period',
         'label'=>'Download Period',
+        'timeline_label'=>'Download',
         'description'=>'Videographers download the director\'s package.'
       ),
       array(
         'id'=>2,
         'name'=>'ul_period',
         'label'=>'Upload Period',
+        'timeline_label'=>'Upload',
         'description'=>'Videographers upload their videos and tracking begins.'
       ),
       array(
         'id'=>3,
         'name'=>'tracking_period',
         'label'=>'Tracking Period',
+        'timeline_label'=>'Tracking',
         'description'=>'Contest is closed for new entries and data is collected for running videos.'
       ),
       array(
         'id'=>4,
         'name'=>'prize_period',
         'label'=>'Prize Distribution Period',
+        'timeline_label'=>'Prize Distribution',
         'description'=>'Campaign is finished and prizes are distributed to the winners.'
       )
     );
@@ -352,31 +356,6 @@ class VT_Contest extends BaseModel
     }
   }
 
-  public function periodStart($period, $format='M j')
-  {
-    $index = '_period_start_'.$period.'_'.$format.'_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      switch($period)
-      {
-        case 'dl_period':
-          $this->$index = date($format,strtotime($this->start_date));
-        break;
-        case 'ul_period':
-          $this->$index = date($format,strtotime($this->start_date.' + '.$this->prep_period.' days'));
-        break;
-        case 'tracking_period':
-          $this->$index = date($format,strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period).' days'));
-        break;
-        case 'prize_period':
-          $this->$index = date($format,strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period + $this->tracking_period).' days'));
-        break;
-      }
-    }
-    return $this->$index;
-  }
-
   public function period($period)
   {
     $ci = &get_instance();
@@ -399,35 +378,24 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function prizes($total_width=950, $unit='px')
+  public function prizes()
   {
-    $index = '_prize_'.$this->id;
+    $index = '_prizes_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $result = $this->db->where( array('contest_id'=>$this->id) )->get('vt_prizes')->result();
-      $this->$index = array();
-      foreach($result as $prize)
+      $prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
+      $this->$index=array();
+      foreach($prizes as $prize)
       {
-        $prize->width = (diff($prize->date,$this->start_date)->days)*($total_width/$this->duration('day')).$unit;
+        $prize->days = diff($prize->date, $this->start_date)->days;
         $prize->date = date('F j, Y',strtotime($prize->date));
-        $prize->name = $this->prizeName($prize->type)->name;
+        $prize->type = array_search($prize->type, self::$_PRIZE_TYPES);
         array_push($this->$index, $prize);
       }
       $this->$index = (object)$this->$index;
     }
     return $this->$index;
-  }
-
-  private static function prizeName($id)
-  {
-    foreach( self::$_PRIZES as $prize )
-    {
-      $prize = (object) $prize;
-      if( $prize->id == $id )
-        return $prize;
-    }
-    return NULL;
   }
 
   public function periodWidth($period, $total_width=950, $unit='px')

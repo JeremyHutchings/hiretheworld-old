@@ -72,22 +72,32 @@
             <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
               <? $n = $period->name ?>
               <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
-                <?= $period->label ?>
+                <?= $period->timeline_label ?>
                 <div class="<?= $n ?>-description span-4">
+                  <?= $period->label ?><br/>
                   <?= $period->description ?>
                 </div>
               </td>
             <? endforeach; ?>
           </tr>
           <tr class="contest-progress">
-            <td style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*950 ?>px"></td>
+            <td class="progress-bar" style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*950 ?>px"></td>
+            <? foreach($contest->prizes() as $prize):?>
+              <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*950 ?>px;">
+                <div class="prize-desription">
+                  <?= $prize->type ?><br/>
+                  <?= money($prize->amount) ?><br/>
+                  <?= $prize->date; ?><br/>
+                </div>
+              </td>
+            <? endforeach; ?>
           </tr>
           <tr class="start-dates">
             <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
               <? $n = $period->name ?>
               <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
                 <span class="tiny">
-                  <?= $contest->getDate($n, 'F j') ?>
+                  <?= $contest->getDate($n, 'M j') ?>
                 </span>
               </td>
             <? endforeach; ?>
