@@ -96,8 +96,8 @@ class Contests extends CI_Controller
     $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
     $this->contest->savePrizes( $this->input->post('early_prize'), vt_contest::$_PRIZE_TYPES['early'], $this->input->post('early_prize_date') );
     $this->contest->savePrizes( $this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);
-    $this->contest->saveGeoBonuses( $this->input->post('country'), $this->input->post('point_multiplier'));
     $this->contest->savePrizes( $this->input->post('sharing_prize'), vt_contest::$_PRIZE_TYPES['sharing']);
+    $this->contest->saveGeoBonuses( $this->input->post('country'), $this->input->post('point_multiplier'));
     $this->contest->saveCriterias( $this->input->post('criteria') );
     $this->contest->saveTones( $this->input->post('tone_and_manner') );
     if( !empty($_FILES['logo']) )

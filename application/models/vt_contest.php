@@ -668,6 +668,7 @@ class VT_Contest extends BaseModel
 
   public function savePrizes( $prizes, $type, $dates=array() )
   {
+    rsort( $prizes );
     foreach( $prizes as $id=>$prize_amount )
     {
       if ($prize_amount)

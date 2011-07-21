@@ -580,10 +580,9 @@
             <?= form_label('Every video must have', 'must_haves', array('class'=>'span-8')); ?>
           </div>
           <div class="span-15 last append-bottom">
-            <? $mhs = $contestObj->mustHaves(); ?>
-            <? foreach( $contestObj->mustHaves() as $must_have): ?>
+            <? foreach( $must_haves as $must_have): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('must_have[]', $must_have->id, in_array($must_have->id, $mhs), 'class="span-1"'); ?>
+                <?= form_checkbox('must_have[]', $must_have->id, $contestObj->has('must_have',$must_have), 'class="span-1"'); ?>
                 <span class="span-14 last">
                   <?= $must_have->name; ?>
                 </span>
@@ -594,7 +593,7 @@
               <span class="span-14 last">
                 Other - Please specify
                 <br />
-                <?= form_input(array('name'=>'other_must_have', 'class'=>'span-3 last', 'value'=>$contestObj->getOtherMustHave())) ?>
+                <?= form_input(array('name'=>'other_must_have', 'class'=>'span-3 last', 'value'=>$contestObj->mustHaves('custom')->name)) ?>
               </span>
             </div>
           </div>
