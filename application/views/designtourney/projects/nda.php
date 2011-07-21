@@ -17,7 +17,7 @@
 					<a href="<?= HTW.'designtourney/projects/viewNDA/'.$project->id ?>">View the NDA Agreement</a>
 				</div>
 				<div class="span-12 last">
-					<?= form_checkbox('user_agreement','1',false,'class="required"') ?>
+					<?= form_checkbox(array('name'=>'user_agreement','id'=>'user_agreement','value'=>'1','checked'=>false,'class'=>'required')) ?>
 				</div>
 				<div class="span-24 align-right last">
 					<a href="#" class="action large" id="submit-nda">I ACCEPT</a>

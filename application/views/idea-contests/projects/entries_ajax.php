@@ -44,7 +44,8 @@
           <div class="portalContent">
             <div class="span-7 pitch_left">
               <strong>Posted by: </strong>
-              <a href="https://www.hiretheworld.com/profile/<?= $pitch->user()->_html->user_name ?>/">
+              <? $profile = ($pitch->user()->owns($contest)) ? 'employer-profile' : 'freelancer-profile' ?>
+              <a href= <?= site_url($profile.'/'.$pitch->user()->_html->user_name ?>/">
                 <?= $pitch->user()->_html->user_name; ?></a><!-- Don't put the ending a tag on newline else username link has an extra space-->
               <br/>
               <strong>Submitted on:&nbsp;</strong>
@@ -90,7 +91,7 @@
               <form method="post" action="<?= HTW.'idea-contests/contests/processReply' ?>" method="post" class="reply-msg">
                 <div class="prepend-1">
                   <? foreach( pitch::$_RESPONSE as $reply ): $reply = (object)$reply ?>
-                    <?= form_radio('response_id', $reply->id,false,"class=\"span-1 radio{$reply->id}\"") ?>
+                    <?= form_radio(array('name'=>'response_id','id'=>'response_id', 'value'=>$reply->id,'checked'=>false,'class'=>'span-1 radio{'.$reply->id.'}')) ?>
                     <?= form_label($reply->_html->body,'response_id',array('class'=>"span-22 last")) ?>
                   <? endforeach ?>
                   <?= form_textarea(array('name'=>'reason', 'placeholder'=>'Please briefly explain why.', 'class'=>'required')) ?>

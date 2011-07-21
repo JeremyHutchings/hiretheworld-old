@@ -12,16 +12,16 @@
     <form id="hire" method="post" action="<?= HTW.'freelance/applications/hireSubmit' ?>">
       <div class="span-15 last append-bottom prepend-top">
         <div class="span-4 align-right header-sm">
-          <?= form_label('Leave this job Open') ?>
+          <?= form_label('Leave this job Open',job::$_STATUS['open']) ?>
         </div>
         <div class="span-1 last">
-          <?= form_radio('status',job::$_STATUS['open'],true) // Setting default to open ?>
+          <?= form_radio(array('name'=>'status','id'=>job::$_STATUS['open'],'value'=>job::$_STATUS['open'],'checked'=>true)) // Setting default to open ?>
         </div>
         <div class="span-3 align-right header-sm">
-          <?= form_label('Close this job') ?>
+          <?= form_label('Close this job',job::$_STATUS['closed']) ?>
         </div>
         <div class="span-1 last">
-          <?= form_radio('status',job::$_STATUS['closed']) ?>
+          <?= form_radio(array('name'=>'status','id'=>job::$_STATUS['closed'],'value'=>job::$_STATUS['closed'])) ?>
         </div>
       </div>
       <div class="span-15 last append-bottom">

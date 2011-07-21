@@ -16,6 +16,9 @@ class Tag extends BaseModel
     $this->_table = 'tags';
   }
 
+  /** Loads the category object based on the name field.
+   * @param string $name
+   */
   public function readByName($name)
   {
     $this->load( $this->db->where( array('name'=>$name) )->get($this->_table)->row() );

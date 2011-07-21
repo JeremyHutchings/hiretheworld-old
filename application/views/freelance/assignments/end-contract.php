@@ -32,10 +32,10 @@
               <? if ($reason->id != 4): // 4 stands for rejected by freelancer ?>
               <div class="span-13 last">
                 <div class="span-1">
-                  <?= form_radio('reason_id',$reason->id,false,'class="required"') ?>
+                  <?= form_radio(array('name'=>'reason_id','id'=>$reason->id, 'value'=>$reason->id,'checked'=>false,'class'=>'required')) ?>
                 </div>
                 <div class="span-12 last">
-                  <?= _htmltransform($reason->name) ?>
+                  <label for="<?=$reason->id ?>" style="font-weight:normal"><?= _htmltransform($reason->name) ?></label>
                 </div>
               </div>
               <? endif ?>

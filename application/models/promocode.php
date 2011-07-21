@@ -1,0 +1,124 @@
+<?
+/**
+ * the campaign model
+ *
+ * This class manages the table of campaigns.
+ *
+ * @package application
+ * @subpackage models
+ * @todo verification of documentation
+ */
+class PromoCode extends BaseModel
+{
+  // db attributes;
+  /** @var integer campaign id */
+  var $id;
+  /** @var string */
+  var $code;
+  /** @var string */
+  var $description;
+  /** @var datetime */
+  var $expiry;
+  /** @var decimal */
+  var $percentage;
+  /** @var string */
+  var $domain;
+
+
+  // Any NON-DB Attribute MUST start with _
+  /** @var string table name */
+  var $_table;
+  
+  /**
+   * calls parent constructor to construct a table named campaigns
+   */
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'promo_codes';
+  }
+
+  /**
+   * gets the row of the specified code from the promo_codes table
+   *
+   * @param string $code
+   */
+  function readByCode($code)
+  {
+    $this->load( $this->db->where('code',$code)->get($this->_table)->row() );
+  }
+
+  /**
+   * gets the row of the specified domain from the promo_codes table
+   * where the row is not expired
+   *
+   * @param string $domain
+   */
+  function readByDomain($domain)
+  {
+    $now = date('Y-m-d');
+    $this->load( $this->db->where('domain',$domain)->where('expiry >=',$now)->get($this->_table)->row() );
+  }
+
+  /**
+   * checks to see if a promo_code has already expired
+   *
+   */
+  function expired()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('date');
+    return time_compare( $this->expiry,'<',date('Y-m-d') ); 
+  }
+
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->code) )
+    {
+      $this->session->set_validationmsg('Code is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->code, 10 ) )
+    {
+      $this->session->set_validationmsg('Code cannot exceed max length of 10');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->description) )
+    {
+      $this->session->set_validationmsg('Description is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->code, 250 ) )
+    {
+      $this->session->set_validationmsg('Description cannot exceed max length of 250');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->expiry) )
+    {
+      $this->session->set_validationmsg('Expiration date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_date( $this->expiry ) )
+    {
+      $this->session->set_validationmsg('Invalid Expiration date');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->percentage) )
+    {
+      $this->session->set_validationmsg('Percentage is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->percentage ) )
+    {
+      $this->session->set_validationmsg('Invalid percentage');
+      $valid = false;
+    }
+    return $valid;
+  }
+}

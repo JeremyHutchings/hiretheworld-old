@@ -1,41 +1,237 @@
 <?
-/**
- * the vt_contest model
- *
- * This class manages the table for vt_contests.
- *
- * @package application
- * @subpackage models
- */
 class VT_Contest extends BaseModel
 {
-  // db attributes;
   var $id;
   var $user_id;
   var $name;
-  var $public_description;
-  var $logo;
+  var $description;
+  var $contest_type;
+  var $video_type;
+  var $contest_length;
+  var $video_length;
+  var $enable_pitches;
+  var $campaign_subject;
+  var $brand_info;
+  var $video_theme;
+  var $primary_msg;
+  var $secondary_msg;
+  var $target_market;
+  var $desired_action;
+  var $desired_reaction;
+  var $sexual_content;
+  var $language;
+  var $min_res;
   var $start_date;
-  var $end_date;
-  var $prep_period;
-  var $upload_period;
+  var $dl_period;
+  var $ul_period;
   var $tracking_period;
   var $prize_period;
+  var $logo;
 
-  // Any NON-DB Attribute MUST start with _
   var $_table;
-  static $_PRIZES = array(
-                      array('id'=>1,'name'=>'Final Prizes'),
-                      array('id'=>2,'name'=>'Early Entry')
-                      );
   static $_LOGOS_BUCKET = 'vt-contests-logos';
+  static $_FILES_BUCKET = 'vt-contests-files';
+  static $_PERIODS =
+    array(
+      array(
+        'id'=>1,
+        'name'=>'dl_period',
+        'label'=>'Download Period',
+        'description'=>'Videographers download the director\'s package.'
+      ),
+      array(
+        'id'=>2,
+        'name'=>'ul_period',
+        'label'=>'Upload Period',
+        'description'=>'Videographers upload their videos and tracking begins.'
+      ),
+      array(
+        'id'=>3,
+        'name'=>'tracking_period',
+        'label'=>'Tracking Period',
+        'description'=>'Contest is closed for new entries and data is collected for running videos.'
+      ),
+      array(
+        'id'=>4,
+        'name'=>'prize_period',
+        'label'=>'Prize Distribution Period',
+        'description'=>'Campaign is finished and prizes are distributed to the winners.'
+      )
+    );
+  static $_FEATURES =
+    array(
+      array(
+        'id'=>1,
+        'name'=>'enable_pitches',
+        'cost'=>50,
+        'video'=>1,
+        'viral'=>1
+      )
+    );
+
+  static $_CONTEST_TYPES =
+    array(
+      'video'=>1,
+      'viral'=>2
+    );
+  static $_CAMPAIGN_SUBJECTS =
+    array(
+      1=>'Product',
+      2=>'Service',
+      3=>'Public cause or issue',
+      4=>'Other'
+    );
+  static $_SEXUAL_CONTENT =
+    array(
+      1=>'No Preference',
+      2=>'G',
+      3=>'PG-13',
+      4=>'Edgy, but not R-rated'
+    );
+  static $_LANGUAGE =
+    array(
+      1=>'No Preference',
+      2=>'G',
+      3=>'PG-13',
+      4=>'Edgy, but not R-rated'
+    );
+  static $_TONE_AND_MANNER =
+    array(
+      1=>'Family-oriented',
+      2=>'Edgy',
+      3=>'Funny',
+      4=>'Informative',
+      5=>'Professional',
+      6=>'Silly',
+      7=>'No Preference - Be Creative!'
+    );
+
+  static $_VIDEO_TYPES =
+    array(
+      array(
+        'id'=>1,
+        'label'=>'No Preference',
+        'img'=>null
+      ),
+      array(
+        'id'=>2,
+        'label'=>'Filmed',
+        'img'=>'application/images/video-type-fil.png'
+      ),
+      array(
+        'id'=>3,
+        'label'=>'Animated',
+        'img'=>'application/images/video-type-ani.png'
+      ),
+      array(
+        'id'=>4,
+        'label'=>'Motion Typography',
+        'img'=>'application/images/video-type-typ.png'
+      )
+    );
+  static $_COMPANY_INFO_TEXTAREAS =
+    array(
+      array(
+        'name'=>'description',
+        'label'=>'Public Description of the Project',
+        'explaination'=>null,
+        'max'=>500
+      ),
+      array(
+        'name'=>'brand_info',
+        'label'=>'Brand Information',
+        'explaination'=>null,
+        'max'=>300
+      )
+    );
+  static $_VIDEO_MSG_TEXTAREAS =
+    array(
+      array(
+        'name'=>'video_theme',
+        'label'=>'Would you like to suggest a theme for your video?',
+        'explaination'=>null,
+        'max'=>200
+      ),
+      array(
+        'name'=>'primary_msg',
+        'label'=>'Primary Key Message of Your Campaign',
+        'explaination'=>'If you had only one sentence to communicate your key message to your target audience, what would it be?',
+        'max'=>200
+      ),
+      array(
+        'name'=>'secondary_msg',
+        'label'=>'Secondary Key Message of Your Campaign',
+        'explaination'=>null,
+        'max'=>200
+      ),
+      array(
+        'name'=>'target_market',
+        'label'=>'Target Market',
+        'explaination'=>'Describe the audience that you are trying to target with your campaign.',
+        'max'=>500
+      ),
+      array(
+        'name'=>'desired_action',
+        'label'=>'Desired Action',
+        'explaination'=>'Describe the desired action you would like the audience to take after watching your video.',
+        'max'=>200
+      ),
+      array(
+        'name'=>'desired_reaction',
+        'label'=>'Desired Reaction',
+        'explaination'=>'Describe how you would like your audience to feel after watching your video?',
+        'max'=>200
+      )
+    );
 
   function __construct()
   {
     parent::__construct();
     $this->_table = 'vt_contests';
   }
+  
+  public function member($member, $return_as_obj = true)
+  {
+    if ($return_as_obj)
+      return (object)self::$$member;
+    else
+      return self::$$member;
+  }
 
+  public function mustHaves()
+  {
+    return $this->db->where('default','1')->get('vt_must_haves')->result(); 
+  }
+  
+  public function fileFormats( $contest_type, $format = true)
+  {
+    $file_formats = $this->db->where('default','1')->where('contest_type',$contest_type)->get('vt_file_formats')->result(); 
+    if( $format )
+    {
+      $return = '';
+      $comma = '';
+      foreach( $file_formats as $file_format )
+      {
+        $return .= $comma.$file_format->name;
+        $comma = ', ';
+      }
+      return $return;
+    }
+    else
+      return $file_formats;
+  }
+
+  public function feature($feature_name)
+  {
+    foreach( $this->member('_FEATURES') as $feature )
+    {
+      $feature = (object)$feature;
+      if ( $feature->name == $feature_name )
+        return $feature;
+    }
+    return false;
+  }
+  
   public function periodStart($period, $format='M j')
   {
     $index = '_period_start_'.$period.'_'.$format.'_'.$this->id;
@@ -328,6 +524,44 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
+  public function saveTones($tones)
+  {
+    foreach( $tones as $tone )
+      $this->db->insert('vt_contests_tones',array('contest_id'=>$this->id,'tone_id'=>$tone));  
+  }
+
+  public function saveMustHaves($must_haves, $other_must_have = false)
+  {
+    foreach( $must_haves as $must_have )
+      $this->db->insert('vt_contests_must_haves',array('contest_id'=>$this->id,'must_have_id'=>$must_have));  
+    if( $other_must_have )
+    {
+      $this->db->insert( 'vt_must_haves',array('name'=>$other_must_have,'default'=>0) );
+      $this->db->insert('vt_contests_must_haves',array('contest_id'=>$this->id,'must_have_id'=>$this->db->insert_id()));
+    }
+  }
+
+  public function saveFileFormats($file_formats)
+  {
+    foreach( $file_formats as $file_format )
+    {
+      $result = $this->db->where('name',$file_format)->get('vt_file_formats');
+      if( $result->num_rows() == 1 )
+        $id = $result->row()->id;
+      else
+      {
+        $this->db->insert('vt_file_formats',array('name'=>trim($file_format),'default'=>0));
+        $id = $this->db->insert_id();
+      }
+      $this->db->insert('vt_contests_file_formats',array('contest_id'=>$this->id,'file_format_id'=>$id));  
+    }
+  }
+
+  public function savePrizes( $prizes )
+  {
+     
+  }
+
   public function saveSharingPoints($user)
   {
     $ci = &get_instance();
@@ -594,8 +828,52 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
-	public function validateChild()
+	public function saveLogo( $file )
 	{
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+    $contents = file_get_contents( $file['full_path'] );
+    if (
+      $ci->s3->putObject( 
+        $file['file_name'],
+        $contents,
+        self::$_LOGOS_BUCKET,
+        'public-read',
+        get_mime_by_extension( $file['full_path'] ),
+        null,
+        true )
+    ) {
+      unlink($file['full_path']);
+    }
+    $this->logo = strtolower( $file['file_name'] );
+    $this->save();
+  }
+
+  public function saveFile( $file )
+	{
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+    $contents = file_get_contents( $file['full_path'] );
+    if (
+      $ci->s3->putObject( 
+        $file['file_name'],
+        $contents,
+        self::$_FILES_BUCKET,
+        'public-read',
+        get_mime_by_extension( $file['full_path'] ),
+        null,
+        true )
+    ) {
+      unlink($file['full_path']);
+    }
+
+    $this->db->insert('vt_contests_files',array('contest_id'=>$this->id,'file'=>$file['file_name']));
+  }
+  
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -668,5 +946,5 @@ class VT_Contest extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

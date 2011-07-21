@@ -776,7 +776,7 @@ class Job extends BaseModel
 	 */
 
 	/**
-	 * Searches for jobs using LIKE operators.
+	 * Searches for browseable jobs using LIKE operators.
 	 *
 	 * @param string $condition
 	 * @param integer $page
@@ -791,7 +791,7 @@ class Job extends BaseModel
 		{
 			if( is_numeric($page) )
 				$this->db->limit( 20,($page - 1) * 20);
-			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
+			$this->db->where('( fr_jobs.status = '.self::$_STATUS['open'].' OR fr_jobs.status = '.self::$_STATUS['filled'].' )');
 			$this->db->where('fr_jobs.private = 0 ');
 			$this->db->where('fr_jobs.deleted = 0 ');
 			if( !isNull($condition) )
@@ -799,9 +799,9 @@ class Job extends BaseModel
 			$this->$index =
 				$this->db->select('fr_jobs.*')
 				->join('fr_jobs_skills','fr_jobs_skills.job_id = fr_jobs.id','left')
+				->join('skills','skills.id=fr_jobs_skills.skill_id','left')
 				->join('subcategories','subcategories.id=fr_jobs.subcategory_id')
 				->join('categories','categories.id=subcategories.category_id')
-				->join('skills','skills.id=fr_jobs_skills.skill_id','left')
 				->group_by('fr_jobs.id')->get('fr_jobs')->result();
 			$this->_custom_vars[$index] = true;
 		}

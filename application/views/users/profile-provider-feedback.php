@@ -1,94 +1,153 @@
 <? // TOP SECTION ?>
 <? $this->load->view("users/profile-provider-info-view"); ?>
-<div id="profileTop" class="span-24 append-bottom portalBlock">
-<? // ACTIVITY SUMMARY ?>
-  <div class="span-24 last portalContent">
-    <div class="span-12">
-      <div class="span-8 last header-lg">Member Since</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= dateShort($user->registration_date) ?></strong></div>    
-      <div class="span-8 last header-lg">Last Worked</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= dateShort($user->last_active) ?></strong></div>    
-      <div class="span-8 last header-lg">Contest Participated In</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $dt_user->numberOfTourneysParticipated() ?></strong></div>    
-      <div class="span-8 last header-lg">Contests Won</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $dt_user->numberOfTourneysWon() ?></strong></div>
-    </div>
-    <div class="span-12 last">
-      <div class="span-8 last header-lg">Completed Assignments</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $fr_user->numberOfAssignments('completed') ?></strong></div>    
-      <div class="span-8 last header-lg">Active Assignments</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $fr_user->numberOfAssignments('in progress') ?></strong></div>    
-      <div class="span-8 last header-lg">Total Earned</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= money($user->totalEarned()) ?></strong></div>    
-      <div class="span-8 last header-lg">Hours Paid</div>
-      <div class="span-4 last header-sm"><strong>&nbsp;<?= $fr_user->hours() ?></strong></div>    
+<div id="profileTop" class="span-24 append-bottom container">
+
+  <? // LEFT SECTION ?>
+  <div class="span-7 container last"> 
+    <? // Feedback and Portfolio Display ?>
+    <div id="profileLeft" class="span-7 container last">
+      <? $this->feedback = $user->feedbackFull('provider'); ?>
+      <? $this->load->view("users/profile-provider-ratings"); ?>
+      <? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObject->all($user)) > 0 ) ): ?>
+      <div id="featuredPortfolioItem" class="span-7 append-bottom">
+        <div class="span-7 header-lg last"><strong>Featured Portfolio Item</strong></div>
+        <div class="span-7 last">
+          <? $image = $portfolioObject->featured($user); ?>
+          <? if(!$image): ?>
+          <div class="portfolioPlaceholder"></div>
+          <? else: ?>
+          <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
+          <? endif ?>
+        </div>
+        <div class="span-7 last">
+          <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>"><b>View entire Portfolio</b></a>
+        </div>
+      </div>
+      <? endif ?>
+    <? // ACTIVITY SUMMARY ?>
+      <div id="activitySummary" class="span-7 append-bottom prepend-top">
+        <div class="span-4 last">Member Since</div>
+        <div class="span-3 last">&nbsp;<?= dateShort($user->registration_date) ?></div>    
+        <div class="span-4 last">Last Worked</div>
+        <div class="span-3 last">&nbsp;<?= dateShort($user->last_active) ?></div>    
+        <div class="span-4 last">Contest Participated In</div>
+        <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysParticipated() ?></div>    
+        <div class="span-4 last">Contests Won</div>
+        <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysWon() ?></div>    
+        <div class="span-4 last">Completed Assignments</div>
+        <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('completed') ?></div>    
+        <div class="span-4 last">Active Assignments</div>
+        <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('in progress') ?></div>    
+        <div class="span-4 last">Total Earned</div>
+        <div class="span-3 last">&nbsp;<?= money($user->totalEarned()) ?></div>    
+        <div class="span-4 last">Hours Paid</div>
+        <div class="span-3 last">&nbsp;<?= format_number($fr_user->hours(),2) ?></div>    
+      </div>
     </div>
   </div>
-<? // FEEDBACK ?>
-  <div class="span-24 last portalContent">
-    <hr class="span-23" />
-    <table class="span-23 last feedback">
-      <tr><th>Job</th><th>Earned</th><th>Type</th><th>Feedback</th></tr>
-      <? foreach( $fr_user->assignments('ended','provider') as $assignment): $assignment = $assignmentObject->load($assignment) ?>
-      <? $feedbackScore = $assignment->feedbackScore('provider') ?>
-      <tr>
-        <td class="span-6">
-          <strong><a href="<?= HTW.'freelance/jobs/view/'.$assignment->job()->id.'/' ?>" class="header-sm" title="View Job"><?= $assignment->job()->_html->title ?></a></strong>
-        </td>
-        <td class="span-4">
-          <strong>
-          <?= money($assignment->paidToDate($user)) ?>
-          <? if( $assignment->job()->isHourly() ): ?>
-            &nbsp;&raquo; <?= number_format($assignment->hoursBilled(),2) ?> hours @ <?= money($user->bid('money',$user)) ?> / hour
-          <? endif ?>
-          </strong>
-        </td>
-        <td class="span-4">
-          <strong><?= $assignment->job()->type() ?></strong>
-        </td>
-        <td class="span-10">
-          <div class="span-10 last">
-            <?= starRating(round($feedbackScore,0)) ?>
-            <a href="#" class="feedback help"><img src="<?= HTW.'application/images/icon/icon-questionmark.png' ?>" /></a>
-            <div class="tooltip"><?= $assignment->feedbackScoreText('provider') ?></div>
+
+  <? // RIGHT SECTION ?>
+  <div id="profileRight" class="span-17 last">
+    <div id="categoriesView" class="span-17 portalBlock">
+      <div class="span-17 portalHeader last">
+        <h3>Activity</h3>
+      </div>
+      <div class="span-13 portalContent" id="activity-list">
+      <div class="span-13">
+        <div class="span-13 append-bottom">
+          <input type="hidden" id="current_filter" />
+          <div class="span-5 last left font-dark">
+            Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "cj"=>"Closed Jobs")) ?>
           </div>
-          <div class="span-10 last">
-            <?= nl2br($assignment->_html->feedbackCommentsProvider()) ?>
+  
+          <div class="span-5 last left font-dark">
+              By <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First")) ?>
           </div>
-        </td>
-      </tr> 
-      <? endforeach ?>
-    </table>
-    <? // DT CONTESTS ?>
-    <hr class="span-23" />
-    <table class="span-23 last feedback">
-      <tr><th>Contest</th><th>Type</th><th>Prize</th><th>Feedback</th></tr>
-      <? foreach( $dt_user->feedback() as $entry): $projectwinnerObject->read($entry->winner_id); ?>
-      <? $feedbackScore = $projectwinnerObject->feedbackScore('provider') ?>
-      <? if (!empty($feedbackScore)):  ?>
-      <tr>
-        <td class="span-6">
-          <strong><a href="<?= HTW.'/designtourney/project/'.url_title($entry->project_name).'/entries/'.$entry->project_id ?>" class="header-sm" title="View Contest"><?= _htmltransform($entry->project_name) ?></a></strong>
-        </td>
-        <td class="span-4">
-          <strong><?= _htmltransform($entry->project_type) ?></strong>
-        </td>
-        <td class="span-4">
-          <strong><?= money($entry->prize_amount) ?></strong>
-        </td>
-        <td class="span-10">
-          <div class="span-10 last">
-            <?= starRating(round($feedbackScore,0)) ?>
-            <a href="#" class="feedback help"><img src="<?= HTW.'application/images/icon/icon-questionmark.png' ?>" /></a>
-            <div class="tooltip"><?= $projectwinnerObject->feedbackScoreText('provider') ?></div>
-          </div>
-          <div class="span-10 last">
-            <?= nl2br($projectwinnerObject->_html->feedbackCommentsProvider()) ?>
-          </div>
-        </td>
-      </tr> 
+        </div>
+      </div>
+      <? $counter = 1; ?>
+      <? if( empty($activities) ): ?>
+    <div class="no-activity-message no-activities"><?=$user->_html->user_name?> has not done any jobs or entered any contests.</div>
       <? endif ?>
-      <? endforeach ?>
-    </table>
+    <div class="no-activity-message no-contests hidden"><?=$user->_html->user_name?> has not entered any contests.</div>
+    <div class="no-activity-message no-design-contests hidden"><?=$user->_html->user_name?> has not entered any design contests.</div>
+    <div class="no-activity-message no-idea-contests hidden"><?=$user->_html->user_name?> has not entered any idea contests.</div>
+    <div class="no-activity-message no-closed-contests hidden"><?=$user->_html->user_name?> has no closed contests entries.</div>
+    <div class="no-activity-message no-jobs hidden"><?=$user->_html->user_name?> has not done any jobs.</div>
+    <div class="no-activity-message no-closed-jobs hidden"><?=$user->_html->user_name?> has no closed job assignments.</div>
+      <? foreach( $activities as $activity ): ?>
+        <? switch($activity->activity_type)
+        {
+          case 'job':
+            $jobObject->read($activity->project_id);
+            $activityObject = $jobObject;
+            $activityObject->activity_type = 'job';
+            $assignmentObject->read($activity->source_id);
+            $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type);
+            
+            $class = 'job';
+            $contest_type = 'Job Assignment';
+            $status = 'Open';
+              
+            if ($activityObject->type == 'f' )
+              $activityObject->type = 'Fixed Budget';
+            else
+              $activityObject->type = 'Hourly Wage';
+            $url = "/freelance/assignments/view/".$assignmentObject->id;
+            $activityName = $activityObject->_html->title;
+          break;
+
+          case 'contest':           
+            $projectObject->read($activity->project_id);
+            $activityObject = $projectObject;
+            $activityObject->type = $activityObject->projectType()->name;
+            $activityObject->budget = $activityObject->combinedPrizeAmounts();
+            $ratings = rating::feedback($user, $activityObject, $activity->activity_type);
+            
+            $status = 'Closed';
+            $activityName = $activityObject->_html->name;
+            $activityObject->activity_type = $activityObject->getContestType()->type;
+            switch($activityObject->activity_type)
+            {
+              case category::$_TYPES['dt_project']:
+                $class = 'design';
+                $contest_type = 'Design Contest';
+                $url = "/designtourney/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+              break;
+              case category::$_TYPES['idea_contest']:
+                $class = 'idea';
+                $contest_type = 'Idea Contest';
+                $url = "/idea-contests/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+              break;
+            }
+          break;
+        }
+        ?>
+        <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
+            <hr class="span-16 activity-separator"/>
+          <div class="instance-info span-8">
+            <div class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
+            <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
+            <div class="instance-type span-7 last"><strong>Type: </strong><?= $activityObject->type ?></div>
+            <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activityObject->budget) ?></div>
+          </div>
+          <div class="instance-details span-6">
+          
+          <? foreach ($ratings as $rating): ?>
+            <div class="rating"><?= starRating(round($rating->score)) ?>
+            <? if ( $rating->score > 0 ): ?>
+              <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a></div>
+              <div class="tooltip">The owner has scored <?= round($rating->score, 2) ?>/5 on this assignment</div>
+              <div class="feedback append-bottom"><?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?></div>
+            <? else: ?>
+              <div class="no-rating"> Not Rated Yet</div></div>
+            <? endif ?>
+          <? endforeach ?>
+          </div>
+        </div>
+        <? $counter++ ?>
+        <? endforeach ?>
+      </div>
+    </div>
   </div>
 </div>

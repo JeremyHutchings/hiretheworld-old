@@ -78,7 +78,7 @@ class SubCategory extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->count( null, job::$_STATUS['open'], null, $this->id );
+    return $CI->job->count( null,'applicable', null, $this->id );
   }
 
   /**

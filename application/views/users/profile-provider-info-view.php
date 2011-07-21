@@ -56,19 +56,21 @@
       <? endif ?>
     </div>
 
-    <div id="view_title" class="span-10 last profile-provider-<?=$editable?>">
+    <div id="view_title" class="span-11 last profile-provider-<?=$editable?>">
       <a href="#" class="profile-provider-editable-button" id="edit-title">
         <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" alt="edit" />
       </a>
-      <span class="profileTitle" id="title_text">
-        <? if ( strlen($user->_html->title) > 0 ): ?>
-          <?= $user->_html->title ?>
-        <? elseif ( $user->id != $this->auth_user->id ): ?>
-          &nbsp;
-        <? else: ?>
-          <i>Enter your position title here...</i>
-        <? endif ?>
-      </span>
+        <div class="span-10">
+        <span class="profileTitle" id="title_text">
+          <? if ( strlen($user->_html->title) > 0 ): ?>
+            <?= $user->_html->title ?>
+          <? elseif ( $user->id != $this->auth_user->id ): ?>
+            &nbsp;
+          <? else: ?>
+            <i>Enter your position title here...</i>
+          <? endif ?>
+        </span>
+      </div>
       <?= form_textarea(array("name"=>"title","id"=>"title_edit_box","style"=>"resize: none","value"=>"Enter your new position title here...")); ?>
       <a href="#" class="profile-provider-button left" id="cancel-title">Cancel</a>
       <a href="#" class="profile-provider-button" id="save-title">Save</a>
@@ -79,15 +81,17 @@
       <a href="#" class="profile-provider-editable-button" id="edit-objective">
         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
       </a>
-      <span class="header-sm" id="objective_text">
-        <? if ( strlen($user->_html->description) > 0 ): ?>
-          <?= $user->_html->description ?>
-        <? elseif ( $user->id != $this->auth_user->id ): ?>
-          &nbsp;
-        <? else: ?>
-          <i>Enter your new description here...</i>
-        <? endif ?>
-      </span>
+        <div class="span-21">
+        <span class="header-sm span-20" id="objective_text">
+          <? if ( strlen($user->_html->description) > 0 ): ?>
+            <?= $user->_html->description ?>
+          <? elseif ( $user->id != $this->auth_user->id ): ?>
+            &nbsp;
+          <? else: ?>
+            <i>Enter your new description here...</i>
+          <? endif ?>
+        </span>
+      </div>
       <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new description here...","maxlength"=>"200")); ?>
       <span class="span-15 left" id="objective_caption">You have 200 characters remaining.</span>
       <a href="#" class="profile-provider-button left" id="cancel-objective">Cancel</a>

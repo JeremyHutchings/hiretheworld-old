@@ -586,11 +586,12 @@ class Notification extends BaseModel
     if (is_object($user)) $notifications = $user->notifications;
     else
     {
+      $name = '_htw_user_'.$user;
       $ci = &get_instance();
-      $ci->load->model('htw_user','htw_user');
-      $ci->htw_user->clear();
-      $ci->htw_user->read($user);
-      $notifications = $ci->htw_user->notifications;;
+      $ci->load->model('htw_user',$name);
+      $ci->$name->clear();
+      $ci->$name->read($user);
+      $notifications = $ci->$name->notifications;;
     }
 
     $notifications = explode('|', $notifications);
@@ -705,7 +706,11 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
       case '33':  // Invitation Accepted
-        return site_url('freelance/applications/view/'.$this->source_id);
+        $name = '_candidate_'.$this->source_id;
+        $ci = &get_instance();
+        $ci->load->model('candidate',$name,true);
+        $ci->$name->read( $this->source_id );
+        return site_url('freelance/applications/view/'.$ci->$name->job_id.'/'.$ci->$name->provider_id.'/');
       break;
       case '13':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);
@@ -838,7 +843,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $message->receiver();
     $data['sender'] = $message->sender();
-    $data['message'] = $this->message;
+    $data['message'] = $message;
     $data['body'] = 'You have '.$data['user']->newMessages().' new messages';
     $data['subject'] = 'You Have Received a New Private Message';
     $this->event('1', 'hiretheworld', $data, true);
@@ -960,7 +965,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $candidate;
     $data['job'] = $job;
-    $data['sender'] = $candidate->job()->owner();
+    $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been invited to apply for '.$job->title;
     $data['subject'] = 'Job Invitation';
@@ -993,7 +998,7 @@ class Notification extends BaseModel
 
   function rejectApplication($candidate, $author)
   {
-    $data['user'] = $candidate;
+    $data['user'] = $candidate->provider();
     $data['candidate'] = $candidate;
     $data['job'] = $candidate->job();
     $data['source_id'] = $candidate->id;
@@ -1025,11 +1030,11 @@ class Notification extends BaseModel
 
     $redirect_link = '';
     if( $candidate->isHired($job) )
-      $redirect_link = 'freelance/assignments/view/'.$this->candidate->assignment()->id.'/#interview-thread';
+      $redirect_link = 'freelance/assignments/view/'.$candidate->assignment()->id.'/#interview-thread';
     elseif($author->owns($job))
-      $redirect_link = 'freelance/jobs/view/'.$this->job->id.'/#interview-thread';
+      $redirect_link = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
     else
-      $redirect_link = 'freelance/applications/view/'.$this->job->id.'/'.$this->candidate->id.'/#interview-thread';
+      $redirect_link = 'freelance/applications/view/'.$job->id.'/'.$candidate->id.'/#interview-thread';
 
     $data['redirect_link'] = $redirect_link;
     $this->event('17', 'freelance', $data);
@@ -1064,7 +1069,7 @@ class Notification extends BaseModel
     $data['user'] = $candidate->job()->owner();
     $data['job'] = $candidate->job();
     $data['sender'] = $author;
-    $data['source_id'] = $candidate->id;
+    $data['source_id'] = $candidate->job()->id;
     $data['body'] = $author->displayName().' has rejected your job offer for '.$candidate->job()->title;
     $data['subject'] = 'Offer for "'.$candidate->job()->title.'" was Rejected';
     $this->event('41', 'freelance', $data);
@@ -1141,7 +1146,7 @@ class Notification extends BaseModel
     $data['user'] = $designer;
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
-    $data['prize_rank'] = $entry->prizeRank();
+    $data['prize_rank'] = $entry->rank();
     $budget = $entry->project()->budgetType();
     $data['minimum_prize'] = $entry->project()->projectType()->minimum_price * $budget['prize_multiplier'];
     $data['source_id'] = $entry->project()->id;

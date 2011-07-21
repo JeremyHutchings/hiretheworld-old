@@ -123,17 +123,16 @@ class Users extends CI_Controller {
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }
-    elseif ($this->history->end() != 'home')
-    {
-      $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
-      $data['hide_user_type'] = true;
-    }
-
     if( $this->input->get('video_contest') )
     {
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['selected_product'] = 'video';
     }
+
+    if( $data['selected_user_type'] )
+      $this->session->set_userdata('selected_user_type',$data['selected_user_type']); 
+    elseif( $this->session->userdata('selected_user_type') )
+      $data['selected_user_type'] = $this->session->userdata('selected_user_type');
 
     $data['view'] = 'users/register';
     $data['assets'] = get_assets('users/register');
@@ -417,7 +416,10 @@ class Users extends CI_Controller {
   {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
+    {
       redirect('home');
+      exit;
+    }
     if( $this->input->get('start-a-contest') )
       $this->session->set_userdata('start-a-contest',true);
     if ( $redirect = $this->input->get('redirect') )
@@ -1048,8 +1050,6 @@ class Users extends CI_Controller {
       $this->portfolio->save();
       if ($this->input->post('featured')) $this->portfolio->makeFeatured();
 
-      //if ($this->input->post('featured')) $this->portfolio->makeFeatured();
-
       if( $_FILES['image']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
@@ -1169,9 +1169,7 @@ class Users extends CI_Controller {
       $data['projectObject'] = $this->project;
       $data['jobObject'] = $this->job;
 
-      $data['activities'] = $this->user->getActivities();
-
-      $data['ratings'] = $this->user->getRatings();
+      $data['activities'] = $this->user->activities($profile_type);
 
       // Providers (Freelancers, Contractors)
       if ($this->user->isProvider())
@@ -1222,7 +1220,7 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open')>0 )
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('applicable', true)>0 )
       {
         $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
@@ -1360,7 +1358,7 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('open') > 0 )
+    if( $this->auth_user->numberOfJobs('applicable', true) > 0 )
     {
       $this->load->model('job','job',true);
       $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
@@ -1427,6 +1425,7 @@ class Users extends CI_Controller {
         $this->project = $this->payment->source();
         $data['project'] = $this->project;
         $data['listing_fee'] = 0;
+        $data['adjustment'] = 0;
         $data['commission'] = 0;
         $data['features'] = array();
         $data['feature_fee'] = 0;
@@ -1436,7 +1435,10 @@ class Users extends CI_Controller {
         $data['total'] = 0;
 
         if( $this->project->start_date == $this->payment->date )
+        {
           $data['listing_fee'] = $this->project->adminFee();
+          $data['adjustment'] = $this->project->adjustment();
+        }
         foreach( $this->project->prizes( false , true ) as $prize )
         {
           if( $prize->date == $this->payment->date )
@@ -1450,7 +1452,7 @@ class Users extends CI_Controller {
           $data['feature_fee'] += $feature['price'];
         if( $this->project->extended == $this->payment->date )
           $data['extension_fee'] = project::$_EXTENSION_FEE;
-        $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'];
+        $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'] + $data['adjustment'];
         $data['total'] = $data['subtotal'] + ( $data['subtotal'] * $this->project->taxRate() ) +$data['prize_amount'] - $data['commission'];
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }

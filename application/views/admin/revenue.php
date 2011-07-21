@@ -56,27 +56,17 @@
           </div>
         </div>
       </div>
-      <div id="sub-tabs" class="span-24">
-        <ul>
-          <li><a href="<?= site_url('admin/users') ?>">Users</a></li>
-          <li><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
-          <li><a href="<?= site_url('admin/unpaidProjects') ?>">Unpaid Projects</a></li>
-          <li class="current"><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
-          <li><a href="<?= site_url('admin/refunds') ?>">Refunds</a></li>
-          <li><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
-          <li><a href="<?= site_url('admin/leaderboard') ?>" >Leaderboard</a></li>
-          <li><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
-        </ul>
-      </div>
+      <? $this->load->view('admin/admin-header') ?>
     </div>
   </div>
   <div id="content">
     <div class="container">
       <div class="span-24 prepend-top last">
-        <div class="span-15">
-          <table class="span-15">
+        <div class="span-18">
+          <table class="span-18">
             <tr>
               <th class="first">Product</th>
+              <th class="span-3"># Transactions</th>
               <th class="span-3">Revenue</th>
               <th class="span-3">COGS</th>
               <th class="span-3">Taxes</th>
@@ -84,39 +74,87 @@
             </tr>
             <tr class="clickable">
               <td class="first"><strong>Design Contests</strong></td>
-              <td class="span-3"><?= money($dt['revenue']) ?></td>
-              <td class="span-3"><?= money($dt['cogs']) ?></td>
-              <td class="span-3"><?= money($dt['tax']) ?></td>
-              <td class="span-3 last"><strong><?= money($dt['income']) ?></strong></td>
+              <td class="span-3"><?= $dt['transactions'] ?></td>
+              <td class="span-3"><?= wordwrap(money($dt['revenue']), 15, "<br>", true) ?></td>
+              <td class="span-3"><?= wordwrap(money($dt['cogs']), 15, "<br>", true) ?></td>
+              <td class="span-3"><?= wordwrap(money($dt['tax']), 15, "<br>", true) ?></td>
+              <td class="span-3 last"><strong><?= wordwrap(money($dt['income']), 15, "<br>", true) ?></strong></td>
             </tr>
             <tr class="hidden">
-              <td colspan="5">
+              <td colspan="6">
                 <table class="">
-                  <? foreach($projectTypes as $projectType):  ?>
+                  <? foreach($sortedProjectTypes as $projectType): ?>
+                    <? if ($projectType['type'] == category::$_TYPES['dt_project']) : ?>
                     <tr>
-                      <td class="first"><?= _htmltransform($projectType->name) ?></td>
-                      <td class="span-3"><?= money($dt[$projectType->id]['revenue']) ?></td>
-                      <td class="span-3"><?= money($dt[$projectType->id]['cogs']) ?></td>
-                      <td class="span-3"><?= money($dt[$projectType->id]['tax']) ?></td>
-                      <td class="span-3 last"><?= money($dt[$projectType->id]['income']) ?></td>
+                      <td class="first"><?= $projectType['name'] ?></td>
+                      <td class="span-3"><?= $projectType['transactions'] ?></td>
+                      <td class="span-3"><?= wordwrap(money($projectType['revenue']), 15, "<br>", true) ?></td>
+                      <td class="span-3"><?= wordwrap(money($projectType['cogs']), 15, "<br>", true) ?></td>
+                      <td class="span-3"><?= wordwrap(money($projectType['tax']), 15, "<br>", true) ?></td>
+                      <td class="span-3 last"><?= wordwrap(money($projectType['income']), 15, "<br>", true) ?></td>
+                    </tr>
+                    <? endif ?>
+                  <? endforeach ?>
+                </table>
+              </td>
+            </tr>
+            <tr class="clickable">
+              <td class="first"><strong>Idea Contests</strong></td>
+              <td class="span-3"><?= $ic['transactions'] ?></td>
+              <td class="span-3"><?= wordwrap(money($ic['revenue']), 15, "<br>", true) ?></td>
+              <td class="span-3"><?= wordwrap(money($ic['cogs']), 15, "<br>", true) ?></td>
+              <td class="span-3"><?= wordwrap(money($ic['tax']), 15, "<br>", true) ?></td>
+              <td class="span-3 last"><strong><?= wordwrap(money($ic['income']), 15, "<br>", true) ?></strong></td>
+            </tr>
+            <tr class="hidden">
+              <td colspan="6">
+                <table class="">
+                  <? foreach($sortedProjectTypes as $projectType): ?>
+                    <? if ($projectType['type'] == category::$_TYPES['idea_contest']) : ?>
+                    <tr>
+                      <td class="first"><?= $projectType['name'] ?></td>
+                      <td class="span-3"><?= $projectType['transactions'] ?></td>
+                      <td class="span-3"><?= wordwrap(money($projectType['revenue']), 15, "<br>", true) ?></td>
+                      <td class="span-3"><?= wordwrap(money($projectType['cogs']), 15, "<br>", true) ?></td>
+                      <td class="span-3"><?= wordwrap(money($projectType['tax']), 15, "<br>", true) ?></td>
+                      <td class="span-3 last"><?= wordwrap(money($projectType['income']), 15, "<br>", true) ?></td>
+                    </tr>
+                    <? endif ?>
+                  <? endforeach ?>
+                </table>
+              </td>
+            </tr>
+            <tr class="clickable">
+              <td class="first"><strong>Freelance</strong></td>
+              <td class="span-3"><?= $fr['transactions'] ?></td>
+              <td class="span-3"><?= wordwrap(money($fr['revenue']), 15, "<br>", true) ?></td>
+              <td class="span-3"><?= wordwrap(money($fr['cogs']), 15, "<br>", true) ?></td>
+              <td class="span-3"><?= wordwrap(money($fr['tax']), 15, "<br>", true) ?></td>
+              <td class="span-3 last"><strong><?= wordwrap(money($fr['income']), 15, "<br>", true) ?></strong></td>
+            </tr>
+            <tr class="hidden">
+              <td colspan="6">
+                <table class="">
+                  <? foreach($sortedSubcategories as $sortedSubcategory):  ?>
+                    <tr>
+                      <td class="first"><?= $sortedSubcategory['name'] ?></td>
+                      <td class="span-3"><?= $sortedSubcategory['transactions'] ?></td>
+                      <td class="span-3"><?= wordwrap(money($sortedSubcategory['revenue']), 15, "<br>", true) ?></td>
+                      <td class="span-3"><?= wordwrap(money($sortedSubcategory['cogs']), 15, "<br>", true) ?></td>
+                      <td class="span-3"><?= wordwrap(money($sortedSubcategory['tax']), 15, "<br>", true) ?></td>
+                      <td class="span-3 last"><?= wordwrap(money($sortedSubcategory['income']), 15, "<br>", true) ?></td>
                     </tr>
                   <? endforeach ?>
                 </table>
               </td>
             </tr>
             <tr>
-              <td class="first"><strong>Freelance</strong></td>
-              <td class="span-3"><?= money(0) ?></td>
-              <td class="span-3"><?= money(0) ?></td>
-              <td class="span-3"><?= money(0) ?></td>
-              <td class="span-3 last"><?= money(0) ?></td>
-            </tr>
-            <tr>
               <td class="first"><strong>Total</strong></td>
-              <td class="span-3"><?= money($dt['revenue']) ?></td>
-              <td class="span-3"><?= money($dt['cogs']) ?></td>
-              <td class="span-3"><?= money($dt['tax']) ?></td>
-              <td class="span-3 last"><strong><?= money($dt['income']) ?></strong></td>
+              <td class="span-3"><?= $dt['transactions'] + $ic['transactions'] + $fr['transactions'] ?></td>
+              <td class="span-3"><?= wordwrap(money($dt['revenue']+$ic['revenue']+$fr['revenue']), 15, "<br>", true) ?></td>
+              <td class="span-3"><?= wordwrap(money($dt['cogs']+$ic['cogs']+$fr['cogs']), 15, "<br>", true) ?></td>
+              <td class="span-3"><?= wordwrap(money($dt['tax']+$ic['tax']+$fr['tax']), 15, "<br>", true) ?></td>
+              <td class="span-3 last"><strong><?= wordwrap(money($dt['income']+$ic['income']+$fr['income']), 15, "<br>", true) ?></strong></td>
             </tr>
           </table>
           <div class="span-15">
@@ -132,7 +170,7 @@
               <strong>= Total Income: </strong>
             </div>
             <div class="span-3 last">
-              <?= money($withdrawal_fees['total'] + $dt['income']) ?>
+              <?= money($withdrawal_fees['total'] + $dt['income']+$ic['income']+$fr['income']) ?>
             </div>
           </div>
           <? if( $data_unavailable ): ?>
@@ -246,19 +284,19 @@
               <strong>Last Month</strong>
             </div>
             <div class="span-2 last">
-              <?= money($dt['monthly_income'] + $withdrawal_fees['monthly']) ?>
+              <?= money($dt['monthly_income'] + $fr['monthly_income'] + $withdrawal_fees['monthly']) ?>
             </div>
             <div class="span-2">
               <strong>Last Week</strong>
             </div>
             <div class="span-2 last">
-              <?= money($dt['weekly_income'] + $withdrawal_fees['weekly']) ?>
+              <?= money($dt['weekly_income'] + $fr['weekly_income'] + $withdrawal_fees['weekly']) ?>
             </div>
             <div class="span-2">
               <strong>Last Day</strong>
             </div>
             <div class="span-2 last">
-              <?= money($dt['daily_income'] + $withdrawal_fees['daily']) ?>
+              <?= money($dt['daily_income'] + $fr['daily_income'] + $withdrawal_fees['daily']) ?>
             </div>
           </div>
         </div>
@@ -271,10 +309,16 @@
               <?= $numDesignContests ?>
             </div>
             <div class="span-3">
-              <strong>Contractors</strong>
+              <strong>Idea Contests</strong>
             </div>
             <div class="span-2 last">
-              <?= 0 ?>
+              <?= $numIdeaContests ?>
+            </div>
+            <div class="span-3">
+              <strong>Ongoing Freelance Assignments</strong>
+            </div>
+            <div class="span-2 last">
+              <?= $numFreelanceAssignments ?>
             </div>
         </div>
       </div>
@@ -293,50 +337,50 @@
     function drawChart() {
       var data = new google.visualization.DataTable();
       <? if($month_count >= 4): ?>
-		  data.addColumn('string', 'Month');
+        data.addColumn('string', 'Month');
 	      data.addColumn('number', 'Revenue');
 	      data.addColumn('number', 'Income');
 	      data.addColumn('number', 'Number of Completed Contests');
 	      data.addRows(<?=$month_count?>);
-		  <? for($i=0; $i<$month_count; $i++): ?>
-    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->monthObjects[$i]->_html->getName()."'"?>);
-    	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->monthObjects[$i]->getRevenue()?>);
-    	      data.setValue(<?=$i?>, 2, <?=$chartDataObject->monthObjects[$i]->getIncome()?>);
-    	      data.setValue(<?=$i?>, 3, <?=$chartDataObject->monthObjects[$i]->getNumCompletedContests()?>);
+        <? for($i=0; $i<$month_count; $i++): ?>
+    	    data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->monthObjects[$i]['name']."'"?>);
+    	    data.setValue(<?=$i?>, 1, <?=$chartDataObject->monthObjects[$i]['revenue']['total']?>);
+    	    data.setValue(<?=$i?>, 2, <?=$chartDataObject->monthObjects[$i]['income']['total']?>);
+    	    data.setValue(<?=$i?>, 3, <?=$chartDataObject->monthObjects[$i]['count']['total']?>);
 	      <? endfor ?>
           var chart = new google.visualization.LineChart(document.getElementById('chart_div'));
           chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Months'});
 
-       <? elseif($week_count >=3): ?>
-       	  data.addColumn('string', 'Month');
+      <? elseif($week_count >=3): ?>
+       	data.addColumn('string', 'Week');
 	      data.addColumn('number', 'Revenue');
 	      data.addColumn('number', 'Income');
 	      data.addColumn('number', 'Number of Completed Contests');
 	      data.addRows(<?=$week_count?>);
-		  <? for($i=0; $i<$week_count; $i++): ?>
-    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->weekObjects[$i]->_html->getName()."'"?>);
-    	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->weekObjects[$i]->getRevenue()?>);
-    	      data.setValue(<?=$i?>, 2, <?=$chartDataObject->weekObjects[$i]->getIncome()?>);
-    	      data.setValue(<?=$i?>, 3, <?=$chartDataObject->weekObjects[$i]->getNumCompletedContests()?>);
+        <? for($i=0; $i<$week_count; $i++): ?>
+    	    data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->weekObjects[$i]['name']."'"?>);
+    	    data.setValue(<?=$i?>, 1, <?=$chartDataObject->weekObjects[$i]['revenue']['total']?>);
+    	    data.setValue(<?=$i?>, 2, <?=$chartDataObject->weekObjects[$i]['income']['total']?>);
+    	    data.setValue(<?=$i?>, 3, <?=$chartDataObject->weekObjects[$i]['count']['total']?>);
 	      <? endfor ?>
-       	  var chart = new google.visualization.LineChart(document.getElementById('chart_div'));
-       	  chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Weeks'});
+       	var chart = new google.visualization.LineChart(document.getElementById('chart_div'));
+       	chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Weeks'});
 
-       	<? elseif($day_count >=2): ?>
+      <? elseif($day_count >=2): ?>
      	  data.addColumn('string', 'Day');
 	      data.addColumn('number', 'Revenue');
 	      data.addColumn('number', 'Income');
 	      data.addColumn('number', 'Number of Completed Contests');
 	      data.addRows(<?=$day_count?>);
-		  <? for($i=0; $i<$day_count; $i++): ?>
-    		  data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->dayObjects[$i]->_html->getName()."'"?>);
-    	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->dayObjects[$i]->getRevenue()?>);
-    	      data.setValue(<?=$i?>, 2, <?=$chartDataObject->dayObjects[$i]->getIncome()?>);
-    	      data.setValue(<?=$i?>, 3, <?=$chartDataObject->dayObjects[$i]->getNumCompletedContests()?>);
+        <? for($i=0; $i<$day_count; $i++): ?>
+    		  data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->dayObjects[$i]['name']."'"?>);
+    	    data.setValue(<?=$i?>, 1, <?=$chartDataObject->dayObjects[$i]['revenue']['total']?>);
+    	    data.setValue(<?=$i?>, 2, <?=$chartDataObject->dayObjects[$i]['income']['total']?>);
+    	    data.setValue(<?=$i?>, 3, <?=$chartDataObject->dayObjects[$i]['count']['total']?>);
 	      <? endfor ?>
      	  var chart = new google.visualization.LineChart(document.getElementById('chart_div'));
      	  chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Days'});
-       <? endif ?>
+      <? endif ?>
       }
 --></script>
 <script type="text/javascript"><!--
@@ -345,37 +389,49 @@
     function drawChart() {
       var data = new google.visualization.DataTable();
       <? if($month_count >= 4): ?>
-		  data.addColumn('string', 'Month');
+        data.addColumn('string', 'Month');
 	      data.addColumn('number', 'Number of Completed Contests');
+        data.addColumn('number', 'Number of Completed Design Contests');
+        data.addColumn('number', 'Number of Completed Idea Contests');
 	      data.addRows(<?=$month_count?>);
-		  <? for($i=0; $i<$month_count; $i++): ?>
-	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->monthObjects[$i]->_html->getName()."'"?>);
-	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->monthObjects[$i]->getNumCompletedContests()?>);
+        <? for($i=0; $i<$month_count; $i++): ?>
+          data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->monthObjects[$i]['name']."'"?>);
+          data.setValue(<?=$i?>, 1, <?=$chartDataObject->monthObjects[$i]['count']['total']?>);
+          data.setValue(<?=$i?>, 2, <?=$chartDataObject->monthObjects[$i]['count'][category::$_TYPES['dt_project']]?>);
+          data.setValue(<?=$i?>, 3, <?=$chartDataObject->monthObjects[$i]['count'][category::$_TYPES['idea_contest']]?>);
 	      <? endfor ?>
 
-          var chart = new google.visualization.LineChart(document.getElementById('chart_div2'));
-          chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Months'});
-          <? elseif($week_count >=3): ?>
-       	  data.addColumn('string', 'Month');
+        var chart = new google.visualization.LineChart(document.getElementById('chart_div2'));
+        chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Months'});
+      <? elseif($week_count >=3): ?>
+       	data.addColumn('string', 'Week');
 	      data.addColumn('number', 'Number of Completed Contests');
+        data.addColumn('number', 'Number of Completed Design Contests');
+        data.addColumn('number', 'Number of Completed Idea Contests');
 	      data.addRows(<?=$week_count?>);
-		  <? for($i=0; $i<$week_count; $i++): ?>
-    	      data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->weekObjects[$i]->_html->getName()."'"?>);
-    	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->weekObjects[$i]->getNumCompletedContests()?>);
-	      <? endfor ?>
-       	  var chart = new google.visualization.LineChart(document.getElementById('chart_div2'));
-       	  chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Weeks'});
+        <? for($i=0; $i<$week_count; $i++): ?>
+    	    data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->weekObjects[$i]['name']."'"?>);
+          data.setValue(<?=$i?>, 1, <?=$chartDataObject->weekObjects[$i]['count']['total']?>);
+          data.setValue(<?=$i?>, 2, <?=$chartDataObject->weekObjects[$i]['count'][category::$_TYPES['dt_project']]?>);
+          data.setValue(<?=$i?>, 3, <?=$chartDataObject->weekObjects[$i]['count'][category::$_TYPES['idea_contest']]?>);
+        <? endfor ?>
+       	var chart = new google.visualization.LineChart(document.getElementById('chart_div2'));
+       	chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Weeks'});
 
-       	<? elseif($day_count >=2): ?>
-   	  	  data.addColumn('string', 'Day');
-   	      data.addColumn('number', 'Number of Completed Contests');
-   	      data.addRows(<?=$day_count?>);
+      <? elseif($day_count >=2): ?>
+   	  	data.addColumn('string', 'Day');
+   	    data.addColumn('number', 'Number of Completed Contests');
+        data.addColumn('number', 'Number of Completed Design Contests');
+        data.addColumn('number', 'Number of Completed Idea Contests');
+   	    data.addRows(<?=$day_count?>);
    		  <? for($i=0; $i<$day_count; $i++): ?>
-     		  data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->dayObjects[$i]->_html->getName()."'"?>);
-     	      data.setValue(<?=$i?>, 1, <?=$chartDataObject->dayObjects[$i]->getNumCompletedContests()?>);
-   	      <? endfor ?>
-      	  var chart = new google.visualization.LineChart(document.getElementById('chart_div2'));
-      	  chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Days'});
-          <? endif ?>
+     		  data.setValue(<?=$i?>, 0, <?="'".$chartDataObject->dayObjects[$i]['name']."'"?>);
+          data.setValue(<?=$i?>, 1, <?=$chartDataObject->dayObjects[$i]['count']['total']?>);
+          data.setValue(<?=$i?>, 2, <?=$chartDataObject->dayObjects[$i]['count'][category::$_TYPES['dt_project']]?>);
+          data.setValue(<?=$i?>, 3, <?=$chartDataObject->dayObjects[$i]['count'][category::$_TYPES['idea_contest']]?>);
+   	    <? endfor ?>
+      	var chart = new google.visualization.LineChart(document.getElementById('chart_div2'));
+      	chart.draw(data, {width: 800, height: 400, title: 'Company Performance By Days'});
+      <? endif ?>
       }
 --></script>
