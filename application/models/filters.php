@@ -119,6 +119,17 @@ class Filters extends BaseModel
    */
   function getSortOrder()
   {
+    $row = $this->db->select('sort_order')->from($this->_table)->where('id', $this->id)->get()->row();
+    if (count($row))
+    {
+      $sort_order = $row->sort_order;
+      return explode('|', $sort_order);
+    }
+    else
+    {
+      return array();
+    }
+
   }
 
   /**
@@ -138,6 +149,27 @@ class Filters extends BaseModel
    */
   function updateSortOrder($first_field = null)
   {
+    $sort_order = $this->getSortOrder();
+    $key = array_search($first_field, $sort_order);
+
+    // if $key is false, we don't need to do anything
+    // if $key is 0, we still don't need to do anything because the
+    // $first_field is already the first field
+    if ($key)
+    {
+      // remove first field, and prepend it.
+      unset($sort_order[$key]);
+      array_unshift($sort_order, $first_field);
+
+      // write to database
+      $sort_order = implode('|', $sort_order);
+
+      $this->db->set('sort_order', $sort_order);
+      $this->db->where('id', $this->id);
+      $this->db->update($this->_table);
+    }
+
+    return $sort_order;
   }
 
 }
