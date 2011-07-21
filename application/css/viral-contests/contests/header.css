@@ -119,3 +119,22 @@
   border-right: 1px solid lightgrey;
   background: transparent;
 }
+/* contest info */
+#contest-header .contest-logo
+{
+  width: 100%;
+}
+#contest-header .upload-entry, #contest-header .submit-pitch
+{
+  width: 100px;
+  padding: 10px 0 10px 0 !important;
+  margin: 0;
+  vertical-align: middle;
+}
+#contest-header .upload
+{
+  background: url("/application/images/upload-arrow.png") no-repeat left center;
+  display: block;
+  margin-left: 15px;
+  padding-left: 35px;
+}

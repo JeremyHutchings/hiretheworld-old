@@ -1,7 +1,9 @@
 <div id="contest-header">
   <div id="header-yellow">
     <div class="container">
-      <h1><?= $contest->_html->name ?></h1>
+      <h1><?= $contest->name ?></h1>
+      <?= form_hidden('contest-id', $contest->id) ?>
+      <?= form_hidden('share-url', shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id))) ?>
       <div class="span-12" id="sub-tabs">
         <ul>
           <li class="<?= $page == 'entries' ? 'current' : '' ?>">
@@ -64,46 +66,74 @@
       </div>
     </div>
   </div>
-  <? if ( $page != 'approve-videos' and $page != 'approve-pitches' and $page != 'my-pitches' and  $page != 'client-analytics'): ?>
-    <div class="container">
-      <div class="span-24 prepend-top">
-        <table class="timeline">
-          <tr class="lengths">
-            <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
-              <? $n = $period->name ?>
-              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
-                <?= $period->timeline_label ?>
-                <div class="<?= $n ?>-description span-4">
-                  <?= $period->label ?><br/>
-                  <?= $period->description ?>
-                </div>
-              </td>
-            <? endforeach; ?>
-          </tr>
-          <tr class="contest-progress">
-            <td class="progress-bar" style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*950 ?>px"></td>
-            <? foreach($contest->prizes() as $prize):?>
-              <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*950 ?>px;">
-                <div class="prize-desription">
-                  <?= $prize->type ?><br/>
-                  <?= money($prize->amount) ?><br/>
-                  <?= $prize->date; ?><br/>
-                </div>
-              </td>
-            <? endforeach; ?>
-          </tr>
-          <tr class="start-dates">
-            <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
-              <? $n = $period->name ?>
-              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
-                <span class="tiny">
-                  <?= $contest->getDate($n, 'M j') ?>
-                </span>
-              </td>
-            <? endforeach; ?>
-          </tr>
-        </table>
+  <div class="container">
+    <div class="span-24 prepend-top append-bottom">
+      <table class="timeline">
+        <tr class="lengths">
+          <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+            <? $n = $period->name ?>
+            <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
+              <?= $period->timeline_label ?>
+              <div class="<?= $n ?>-description span-4">
+                <?= $period->label ?><br/>
+                <?= $period->description ?>
+              </div>
+            </td>
+          <? endforeach; ?>
+        </tr>
+        <tr class="contest-progress">
+          <td class="progress-bar" style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*950 ?>px"></td>
+          <? foreach($contest->prizes() as $prize):?>
+            <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*950 ?>px;">
+              <div class="prize-desription">
+                <?= $prize->type ?><br/>
+                <?= money($prize->amount, true) ?><br/>
+                <?= $prize->date; ?><br/>
+              </div>
+            </td>
+          <? endforeach; ?>
+        </tr>
+        <tr class="start-dates">
+          <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+            <? $n = $period->name ?>
+            <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
+              <span class="tiny">
+                <?= $contest->getDate($n, 'M j') ?>
+              </span>
+            </td>
+          <? endforeach; ?>
+        </tr>
+      </table>
+    </div>
+    <div class="span-24 prepend-top append-bottom">
+      <div class="span-5">
+        <?= $contest->logo ? '<img src="'.$contest->logo().'" class="contest-logo" />' : '&nbsp;' ?>
+      </div>
+      <div class="span-13">
+        <div class="prepend-half append-bottom">
+          <?= $contest->description ?>
+        </div>
+        <div class="span-5 prepend-half">Prizes:
+          <div class="giant">
+            <?= money($contest->prizeAmount(), true) ?>
+          </div>
+        </div>
+        <div class="span-2">Entries:
+          <div class="giant">
+            <?= $contest->count('entries') ?>
+          </div>
+        </div>
+        <div class="span-5 last">Ends in:
+          <div class="giant">
+            <?= $contest->timeLeft()->days ?> days
+            <?= $contest->timeLeft()->hours ?> hours
+          </div>
+        </div>
+      </div>
+      <div class="span-6 last align-right">
+        <a href="#" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
+        <a href="#" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
       </div>
     </div>
-  <? endif ?>
+  </div>
 </div>
