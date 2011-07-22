@@ -1,3 +1,18 @@
+#brief .download
+{
+  background: url("/application/images/download-arrow.png") no-repeat left center;
+  display: block;
+  margin-left: 25px;
+  padding-left: 50px;
+  height: inherit;
+}
+#brief .package
+{
+  padding: 10px 0 !important;
+  height: 50px;
+  display: block;
+  width: 100%;
+}
 #brief table
 {
 	border-collapse: collapse;
@@ -153,4 +168,33 @@
 #brief .share-rank-toggler
 {
 	background: #00C129 url('/application/images/header-CTA-green.png') repeat-x;
+}
+#brief .giant
+{
+  font: 25px/25px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .medium
+{
+  font: 18px/18px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .small
+{
+  font: 15px/15px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .tiny
+{
+  font: 10px/10px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief ul, #brief li
+{
+  margin: 0;
+  padding: 0;
 }

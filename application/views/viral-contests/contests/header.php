@@ -86,7 +86,7 @@
           <? foreach($contest->earlyPrizes() as $prize):?>
             <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*950 ?>px;">
               <div class="prize-desription">
-                <?= $prize->type ?><br/>
+                Early Entry Prize<br/>
                 <?= money($prize->amount, true) ?><br/>
                 <?= $prize->date; ?><br/>
               </div>

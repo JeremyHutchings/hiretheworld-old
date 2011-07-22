@@ -143,6 +143,12 @@
     </div>
     <div class="span-16 last">
       <div class="portalBlock">
+        <div class="portalHeader">About the Brand</div>
+        <div class="portalContent">
+          <?= $contest->brand_info ?>
+        </div>
+      </div>
+      <div class="portalBlock">
         <div class="portalHeader">Desired Message</div>
         <div class="portalContent">
           <div class="bold">Desired actions</div>
