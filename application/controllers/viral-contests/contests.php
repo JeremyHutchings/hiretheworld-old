@@ -89,32 +89,34 @@ class Contests extends CI_Controller
     $config['allowed_types'] = '*';
     $this->load->library('upload', $config);
     $this->load->model('file');
-
     $this->contest->user_id = $this->auth_user->id;
     $this->contest->populate($this->input);
-    $days = $this->input->post('dl_period')+$this->input->post('ul_period')+$this->input->post('tracking_period')+$this->input->post('prize_period');
-    $this->contest->end_date =
-      date('Y-m-d', strtotime($this->input->post('start_date').'+'.$days.'days'));
+    $days=
+      $this->input->post('dl_period')+
+      $this->input->post('ul_period')+
+      $this->input->post('tracking_period')+
+      $this->input->post('prize_period');
+    $this->contest->end_date = date('Y-m-d', strtotime($this->input->post('start_date').'+'.$days.'days'));
     $this->contest->save();
-    $this->contest->savePrizes( $this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice'] );
-    $this->contest->savePrizes( $this->input->post('early_prize'), vt_contest::$_PRIZE_TYPES['early'], $this->input->post('early_prize_date') );
-    $this->contest->savePrizes( $this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);
-    $this->contest->savePrizes( $this->input->post('sharing_prize'), vt_contest::$_PRIZE_TYPES['sharing']);
-    $this->contest->saveGeoBonuses( $this->input->post('country'), $this->input->post('point_multiplier'));
-    $this->contest->saveCriterias( $this->input->post('criteria') );
-    $this->contest->saveTones( $this->input->post('tone_and_manner') );
+    $this->contest->savePrizes($this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice']);
+    $this->contest->savePrizes(
+      $this->input->post('early_prize'),
+      vt_contest::$_PRIZE_TYPES['early'],
+      $this->input->post('early_prize_date')
+    );
+    $this->contest->savePrizes($this->input->post('viral_prize'), vt_contest::$_PRIZE_TYPES['viral']);
+    $this->contest->savePrizes($this->input->post('sharing_prize'), vt_contest::$_PRIZE_TYPES['sharing']);
+    $this->contest->saveGeoBonuses($this->input->post('country'), $this->input->post('point_multiplier'));
+    $this->contest->saveCriterias($this->input->post('criteria'));
+    $this->contest->saveTones($this->input->post('tone_and_manner'));
     if( !empty($_FILES['logo']) )
     {
-      if( !$this->upload->do_upload('logo') )
-        $errors = $this->upload->display_errors();
-      else
-      {
-        $this->file->type = $this->file->type('vcbl')->id;
-        $this->file->project_id = $this->contest->id;
-        $this->file->save( $this->upload->data() );
-        $this->contest->logo_id = $this->file->id;
-        $this->contest->save();
-      }
+      $this->upload->do_upload('logo');
+      $this->file->type = $this->file->type('vcbl')->id;
+      $this->file->project_id = $this->contest->id;
+      $this->file->save($this->upload->data());
+      $this->contest->logo_id = $this->file->id;
+      $this->contest->save();
       unset($_FILES['logo']);
     }
     foreach($_FILES as $key=>$val)

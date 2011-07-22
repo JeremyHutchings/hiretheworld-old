@@ -450,6 +450,7 @@
                   <img src="<?= $contestObj->logo()->link() ?>" class="contest-logo"/>
                 </div>
                 <a href="#" id="logo_remover" name="<?= $contestObj->logo_id ?>">(-) Remove logo</a>
+                <?= form_hidden('logo_id', $contestObj->logo_id); ?>
               <? else: ?>
                 <?= form_upload('logo') ?>
                 <a href="#" class="clear-file">(-) Clear</a>
