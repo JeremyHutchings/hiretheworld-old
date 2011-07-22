@@ -107,7 +107,7 @@
     </div>
     <div class="span-24 prepend-top append-bottom">
       <div class="span-5">
-        <?= $contest->logo ? '<img src="'.$contest->logo().'" class="contest-logo" />' : '&nbsp;' ?>
+        <?= $contest->logo()->exists() ? '<img src="'.$contest->logo()->link().'" class="contest-logo" />' : '&nbsp;' ?>
       </div>
       <div class="span-13">
         <div class="prepend-half append-bottom">

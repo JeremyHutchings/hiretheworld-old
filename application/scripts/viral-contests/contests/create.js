@@ -133,7 +133,7 @@ $(function() {
   });
   $(".file_adder").live("click", function(ev) {
     ev.preventDefault();
-    $(".files").append('<input type="file" name="file_' + file_count + '" class="span-12" /><a href="#" class="file_remover span-3 last" name="file_' + file_count + '_remover">(-) remove</a>');
+    $(".files").append('<input type="file" name="file_' + file_count + '"/><a href="#" class="clear-file">(-) Clear</a><br/>');
     file_count++;
   });
   $(".choice_prize_adder").live("click", function(ev) {
@@ -182,15 +182,15 @@ $(function() {
       if( data.response === true ) {
         $('.contest-logo').closest('div').remove();
         remove_link.remove();
-        $('.logo-place').append('<input type="file" name="logo" value="" class="span-15">');
+        $('.logo-place').append('<input type="file" name="logo" value=""><a href="#" class="clear-file">(-) Clear</a>');
       }
     });
   });
-
-  $('a.clear-file').live('click',function(ev)
-  {
+  $('a.clear-file').live('click',function(ev){
     ev.preventDefault();
-    $(this).prev('input[value]').val('');
+    $(this).prev('input[type="file"]').wrap('<span id="temp-form">');
+    $('input', '#temp-form').val('');
+    $('#temp-form').replaceWith($('#temp-form').contents());
   });
   $('input[name="start_date"]').datepicker({
     onSelect: function(dateText, inst) {

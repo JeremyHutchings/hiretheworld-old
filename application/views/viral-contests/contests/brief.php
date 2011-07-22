@@ -8,6 +8,155 @@
   <div id="contest-details" class="portion-title">
     Contest Details
   </div>
+  
+  <div class="span-24 prepend-top">
+    <div class="span-8">
+      <a href="#" class="action last package append-bottom">
+        <span class="download align-left">
+          <span class="small">download the</span><br/>
+          <span class="giant">director's package</span>
+        </span>
+      </a>
+      <div class="portalBlock">
+        <div class="portalHeader">Video Details</div>
+        <div class="portalContent">
+          <div class="bold">Desired length of video</div>
+          <div class="append-bottom">
+            <?= $contest->videoLength()->minutes ?>
+            minutes and
+            <?= $contest->videoLength()->seconds ?>
+            seconds in length, not including the time of the closing HiretheWorld graphics.
+          </div>
+          <div class="bold">Type of video</div>
+          <div class="append-bottom">
+            <?= $contest->videoType() ?>
+          </div>
+          <div class="bold">Video Theme</div>
+          <div class="append-bottom">
+            <?= $contest->video_theme ?>
+          </div>
+          <div class="bold">Resolution quality standard</div>
+          <div class="append-bottom">
+            <? if ( $contest->min_res ): ?>
+              <?= $contest->min_res ?>
+            <? else: ?>
+              No resolution limits - we will accept all types of video submissions.
+            <? endif ?>
+            <div>
+              Note: High quality videos have the potential of being broadcast on television.
+            </div>
+          </div>
+          <div class="bold">Video must haves</div>
+          <div class="append-bottom prepend-half">
+            <ul>
+              <? $mhs = $contest->mustHaves() ?>
+              <? foreach( $contest->mustHaves() as $must_have): ?>
+                <?= in_array($must_have->id, $mhs) ? '<li>'.$must_have->name.'</li>' : '' ?>
+              <? endforeach; ?>
+            </ul>
+          </div>
+          <div class="bold">Director's Package will include</div>
+          <div class="prepend-half">
+            <ul>
+              <? foreach($contest->files() as $file): ?>
+                <li><a href="<?= $file ?>">file</a></li>
+              <? endforeach ?>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="span-16 last">
+      <div class="portalBlock">
+        <div class="portalHeader">Desired Message</div>
+        <div class="portalContent">
+          <div class="bold">Desired actions</div>
+          <div class="append-bottom">
+            <?= $contest->desired_action ?>
+          </div>
+          <div class="bold">Desired reactions</div>
+          <div class="append-bottom">
+            <?= $contest->desired_reaction ?>
+          </div>
+          <div class="bold">Tone and manner</div>
+          <div class="prepend-half append-bottom">
+            <ul>
+              <? $tones = $contest->tones(); ?>
+              <? foreach( $contest->member('_TONE_AND_MANNER') as $tm_id=>$tm_label): ?>
+                <? if ( in_array($tm_id, $tones) ): ?>
+                  <li><?= $tm_label; ?></li>
+                <? endif; ?>
+              <? endforeach; ?>
+            </ul>
+          </div>
+          <div class="bold">Sexual content</div>
+          <div class="append-bottom">
+            <?= $contest->sexualContent() ?>
+            <div>
+              Nudity is not allowed in any Hiretheworld viral contest.
+            </div>
+          </div>
+          <div class="bold">Language</div>
+          <div>
+            <?= $contest->language() ?>
+          </div>
+        </div>
+      </div>
+      <div class="portalBlock">
+        <div class="portalHeader">HiretheWorld Closing Image</div>
+        <div class="portalContent">
+          <div class="append-bottom">
+            Since you're such creative people, we want to give you as much freedom as possible to do your thing. At the end of your video, we need you to place the HiretheWorld closing graphic (included in the Director's Package) for 5 seconds but you can edit around the HiretheWorld logo, promoting your video however you would like but you must not move, resize, edit or distort the HiretheWorld logo in any way. Feel free to play around with the image we provided to encourage:
+          </div>
+          <div class="prepend-half">
+            <ul>
+              <li class="bold">Views and votes on HiretheWorld.com</li>
+              <li>Facebook shares, likes and views</li>
+              <li>Youtube Views and share</li>
+              <li>Twitter shares and retweets</li>
+              <li>Shares on other networking sites</li>
+              <li>Email sharing</li>
+              <li>Feedback on Stumbleupon, Reddit, Digg</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="portalBlock">
+        <div class="portalHeader">Contest Timeline</div>
+        <div class="portalContent">
+          <table class="timeline-table">
+            <tr>
+              <td>Date</td>
+              <td>Event</td>
+            </tr>
+            <tr>
+              <td><?= $contest->getDate('start') ?></td>
+              <td>Start Date and Download Period</td>
+            </tr>
+            <tr>
+              <td><?= $contest->getDate('ul') ?></td>
+              <td>Upload Period</td>
+            </tr>
+            <tr>
+              <td><?= $contest->getDate('tracking') ?></td>
+              <td>Tracking Period</td>
+            </tr>
+            <tr>
+              <td><?= $contest->getDate('prize') ?></td>
+              <td>Prize Period</td>
+            </tr>
+            <tr>
+              <td><?= $contest->getDate('end') ?></td>
+              <td>End Date</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="span-24 align-right append-bottom">
+    <a href="#top">Back to the top<span class="up"></span></a>
+  </div>
   <div class="span-24">
     <div class="span-8">
       <div class="portalBlock">

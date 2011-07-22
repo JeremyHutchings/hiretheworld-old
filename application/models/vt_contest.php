@@ -242,22 +242,27 @@ class VT_Contest extends BaseModel
 
   public function member($name)
   {
-    return self::$$name; 
+    return self::$$name;
   }
 
   public function logo()
   {
     $name = '_logo_'.$this->id.'_model';
     $ci = &get_instance();
-    $ci->load->model('file',$name,true);
+    $ci->load->model('file', $name, true);
     $ci->$name->read( $this->logo_id );
-    if( $ci->$name->deleted )
+    if ( $ci->$name->deleted )
     {
       $this->logo_id = '(NULL)';
       $this->save();
       $ci->$name->clear();
     }
     return $ci->$name;
+  }
+
+  public function directorsPackage()
+  {
+    return '#';
   }
 
   public function saveLogo( $file_data )

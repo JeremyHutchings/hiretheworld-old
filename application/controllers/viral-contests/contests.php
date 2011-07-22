@@ -129,6 +129,7 @@ class Contests extends CI_Controller
         $this->file->save( $this->upload->data() );
       }
     }
+    $this->file->clear();
     $file_formats = explode(',',$this->input->post('file_formats'));
     $this->contest->saveFileFormats( $file_formats );
     $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );

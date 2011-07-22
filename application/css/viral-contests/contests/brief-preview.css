@@ -1,3 +1,109 @@
+/* timeline */
+#brief .timeline
+{
+  padding: 0;
+  margin: 0;
+  width: inherit;
+  border-top: 1px solid lightgrey;
+  border-left: 1px solid lightgrey;
+  border-right: 1px solid lightgrey;
+  border-collapse: collapse;
+}
+#brief .lengths td
+{
+  border: 1px solid lightgrey;
+  background: url('/application/images/button-silver-bg.png');
+  cursor: pointer;
+  height: 20px;
+  font-size: 11px;
+  position: relative;
+}
+#brief .lengths div
+{
+  background: black;
+  color: white;
+  display: none;
+	padding: 10px;
+	position: absolute;
+  top: 30px;
+  left: 0;
+}
+#brief .lengths td:hover div
+{
+  display: block;
+}
+#brief .contest-progress
+{
+  position: relative;
+  height: 0;
+  width: inherit;
+}
+#brief .contest-progress .progress-bar
+{
+	background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
+	height: 3px;
+	position: absolute;
+  padding: 0;
+  margin: 0;
+}
+#brief .contest-progress .prize
+{
+  background: black;
+  width: 5px;
+  height: 7px;
+  
+  position: absolute;
+  padding: 0;
+  margin: -2px 0 0 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+#brief .contest-progress .prize div
+{
+  background: black;
+  color: white;
+  display: none;
+	padding: 10px;
+	position: absolute;
+  top: 30px;
+  left: 0;
+  width: 100px;
+}
+#brief .contest-progress .prize:hover div
+{
+  display: block;
+}
+#brief .start-dates td
+{
+  padding-top: 0;
+  padding-bottom: 0;
+}
+#brief .start-dates td
+{
+  border-right: 1px solid lightgrey;
+  background: transparent;
+}
+/* contest info */
+#brief .contest-logo
+{
+  width: 100%;
+}
+#brief .upload-entry, #brief .submit-pitch
+{
+  width: 100px;
+  padding: 10px 0 10px 0 !important;
+  margin: 0;
+  vertical-align: middle;
+}
+#brief .upload
+{
+  background: url("/application/images/upload-arrow.png") no-repeat left center;
+  display: block;
+  margin-left: 15px;
+  padding-left: 35px;
+}
+
+
 #brief .giant
 {
   font: 25px/25px Arial, Helvetica, sans-serif;
@@ -66,20 +172,9 @@
   margin: 0;
   vertical-align: middle;
 }
-#brief table
-{
-  border-collapse: collapse;
-  text-align: center;
-  border: 1px solid #0090DA;
-}
 #brief .portalHeader
 {
   padding-left: 13px;
-}
-#brief .red-text
-{
-  color: red;
-  font-weight: bold;
 }
 #brief .portion-title
 {
