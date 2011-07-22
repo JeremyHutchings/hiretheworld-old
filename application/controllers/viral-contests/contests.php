@@ -138,6 +138,7 @@ class Contests extends CI_Controller
     if ($this->input->post('next'))
     {
       $data['contest'] = $this->contest;
+      $data['fileObj'] = $this->file;
       $data['view'] = 'contests/brief-preview';
       $data['page_title'] = 'Brief Preview';
       $data['page_description'] = '';
@@ -190,8 +191,10 @@ class Contests extends CI_Controller
     }
     else
     {
+      $this->load->model('file');
       $this->load->model('vt_user','user',true);
       $data['contest'] = $this->contest;
+      $data['fileObj'] = $this->file;
       $data['page'] = 'brief';
       $data['assets'] = get_assets('contests/brief');
       $data['page_title'] = 'Brief for '.$this->contest->name;

@@ -12,7 +12,9 @@ $(function() {
       scrollTop: $('body').offset().top
     }, 1111);
   });
-  
+  $('.upload-entry, .submit-pitch, .package').click(function(ev){
+    ev.preventDefault();
+  });
   $("#brief div.listFilter a").click(function(ev){
     ev.preventDefault();
     $('html, body').animate({
