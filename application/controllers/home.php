@@ -55,11 +55,21 @@ class Home extends CI_Controller {
     }
     else
     {
-      $data['view'] = 'home/index';
-      $data['assets'] = get_assets('home/index');
-      $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
-      $data['page_description'] = '';
-      $this->load->view('includes/main',$data);
+      // to support the marketing wrapper, if we're logged out, we
+      // should go to '/' if we're currently at /home
+      if (preg_match('/\/home\/?$/', $this->uri->uri_string))
+      {
+        redirect('/');
+      }
+      else
+      {
+        $data['view'] = 'home/index';
+        $data['assets'] = get_assets('home/index');
+        $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
+        $data['page_description'] = '';
+        $this->load->view('includes/main',$data);
+      }
+
     }
   }
 
