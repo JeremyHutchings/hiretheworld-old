@@ -38,19 +38,34 @@ class File extends BaseModel
     $files = array();
       return get_link(config_item('container_bucket'), $this->bucket().'/'.$file->file);
   }
+  
+  /**
+	 * Returns a type object based on the given type parameter.
+	 *
+	 * @param string|int $type : string to search by code, int to search by id 
+	 */
+  public function type($type)
+  {
+    foreach( self::$_BUCKETS as $bucket )
+    {
+      $bucket = object($bucket);
+      if ( $type == $bucket->id or $type == $bucket->code or $type == $bucket->purpose ) 
+        return $bucket;
+    }
+    return false; 
+  }
 
   /**
 	 * Return the bucket as an object that's tied to the
    * type field of the file object.
 	 *
-	 * @param object|array $input
 	 */
   public function bucket()
   {
     foreach( self::$_BUCKETS as $bucket )
     {
       $bucket = object($bucket);
-      if( $type == $buckt->id ) 
+      if( $type == $bucket->id ) 
         return $bucket;
     }
     return false;
