@@ -1,4 +1,4 @@
-<?
+<?php
 class Tag extends BaseModel
 {
   // db attributes;

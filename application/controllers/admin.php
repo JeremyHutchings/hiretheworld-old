@@ -127,7 +127,7 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // users
 
   /**
    * usersList
@@ -171,7 +171,7 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // listUsers
   
   /**
    * campaigns
@@ -207,10 +207,19 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // campaigns
 
   /**
    * edit
+   *
+   * Opens a form for adding/editing records into admin tables through related models.
+   * Currently supports following models (tables):
+   * - campaigns
+   *
+   * @param {string} $listPage : a name of the parent list page
+   *  (is used for breadcrumbs and redirection purposes)
+   * @param {string} $objectType : a name of the model to be edited
+   * @param {}
    */
   function edit($listPage, $objectType, $objectId = null)
   {
@@ -238,7 +247,7 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }
+  } // edit
 
   /**
    * process
@@ -263,6 +272,29 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  } // process
+
+  function unpaidProjects()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('project','project',true);
+      $data['projects'] = $this->project->get( array('start_date'=>NULL), array('id'=>'DESC') );
+      $data['projectObject'] = $this->project;
+      
+      $data['assets'] = get_assets('admin/unpaidProjects');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/unpaidProjects';
+      $data['page'] = 'unpaidProjects';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Unpaid Projects';
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login'); 
+    }
   }
 
   function loginAs($id)
@@ -272,27 +304,6 @@ class Admin extends CI_Controller {
       $this->session->set_userdata('auth_user_id',$id);
       $this->session->set_userdata('admin_id',$this->auth_user->id);
       redirect('home'); 
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login'); 
-    }
-  }
-
-  function unpaidProjects()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project','project',true);
-      $data['projects'] = $this->project->get( array('start_date'=>NULL), array('id'=>'DESC') );
-      $data['projectObject'] = $this->project;
-      $data['assets'] = get_assets('admin/unpaidProjects');
-      $data['view'] = 'admin/unpaidProjects';
-      $data['page'] = 'unpaidProjects';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Unpaid Projects';
-      $this->load->view('includes/main',$data);
     }
     else
     {
