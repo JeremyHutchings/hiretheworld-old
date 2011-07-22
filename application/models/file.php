@@ -8,13 +8,20 @@ class File extends BaseModel
   var $hashed_name;
   var $type;
   var $date;
+  var $deleted;
 
-  static $_BUCKETS = array(
+  static $_TYPES = array(
     array(
-      'id'=>1
-      'purpose'=>'vt_contest_brief',
-      'code'=>'vcb',
+      'id'=>1,
+      'purpose'=>'vt_contest_brief_files',
+      'code'=>'vcbf',
       'bucket'=>'vt-contests-files'  
+    ),
+    array(
+      'id'=>2,
+      'purpose'=>'vt_contest_brief_logo',
+      'code'=>'vcbl',
+      'bucket'=>'vt-contests-logos'  
     )
   );
   // Any NON-DB Attribute MUST start with _
@@ -36,7 +43,7 @@ class File extends BaseModel
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
     $files = array();
-      return get_link(config_item('container_bucket'), $this->bucket().'/'.$file->file);
+      return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
   }
   
   /**
@@ -44,33 +51,45 @@ class File extends BaseModel
 	 *
 	 * @param string|int $type : string to search by code, int to search by id 
 	 */
-  public function type($type)
+  public function type($param = NULL)
   {
-    foreach( self::$_BUCKETS as $bucket )
+    if( is_null($param) )
+      $param = $this->type;
+    foreach( self::$_TYPES as $type)
     {
-      $bucket = object($bucket);
-      if ( $type == $bucket->id or $type == $bucket->code or $type == $bucket->purpose ) 
-        return $bucket;
+      $type = (object) $type;
+      if ( $param== $type->id or $param == $type->code or $param == $type->purpose ) 
+        return $type;
     }
     return false; 
   }
 
-  /**
-	 * Return the bucket as an object that's tied to the
-   * type field of the file object.
-	 *
-	 */
-  public function bucket()
+  public function save( $file_data = NULL, $authenticated = true )
   {
-    foreach( self::$_BUCKETS as $bucket )
+    if( isset($file_data) )
     {
-      $bucket = object($bucket);
-      if( $type == $bucket->id ) 
-        return $bucket;
+      $this->name = $file_data['orig_name'];
+      $this->hashed_name = $file_data['file_name'];
+      $ci = & get_instance();
+      $ci->load->library('s3');
+      $ci->load->helper('file');
+      $permission = $authenticated ? 'authenticated-read' : 'public-read';
+      $contents = file_get_contents($file_data['full_path']);
+      $file_type = get_mime_by_extension($file_data['full_path']);
+
+      if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket , $permission, $file_type, null, true))
+        unlink($file['full_path']);
     }
-    return false;
+    $this->date = date('Y-m-d H:i:s');
+
+    return parent::save();
   }
 
+  public function delete()
+  {
+    $this->deleted = 1;
+    $this->save(); 
+  }
 	public function validateChild()
 	{
     $valid = true;

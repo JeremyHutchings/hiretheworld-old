@@ -163,15 +163,21 @@ $(function() {
     ev.preventDefault();
     $('.geo_bonuses').append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">'+$('select[name="country[]"]').html()+'</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2" min="1.5"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
   });
-  $(".file_remover").live("click", function(ev) {
+  $(".file-remover").live("click", function(ev) {
     ev.preventDefault();
-    $('input[name="' + $(this).attr("name").substring(0, $(this).attr("name").length - 8) + '"]').remove();
-    $(this).remove();
+    var link = $(this);
+    var url = $('#base_url').val()+'viral-contests/contests/removeFile/'+$(this).attr('name')+'/';
+    $.getJSON(url, function(data) {
+      if ( data.response === true ) {
+        link.next('br').remove();
+        $('a[name="'+link.attr('name')+'"]','.files').remove();
+      }
+    });
   });
   $("#logo_remover").live("click", function(ev) {
     ev.preventDefault();
     var remove_link = $(this),
-        url = $('#base_url').val()+'viral-contests/contests/remove/logo/'+$('input[name="id"]').val()+'/';
+        url = $('#base_url').val()+'viral-contests/contests/removeFile/'+$(this).attr('name')+'/';
     $.getJSON(url, function(data) {
       if( data.response === true ) {
         $('.contest-logo').closest('div').remove();

@@ -445,11 +445,11 @@
         <div class="span-15 last append-bottom">
           <div class="span-15 last">
             <span class="span-15 append-bottom logo-place">
-              <? if ( $contestObj->logo ): ?>
+              <? if ( $contestObj->logo_id ): ?>
                 <div class="span-3 append-12 append-bottom last">
-                  <img src="<?= $contestObj->logo() ?>" class="contest-logo"/>
+                  <img src="<?= $contestObj->logo()->link() ?>" class="contest-logo"/>
                 </div>
-                <a href="#" id="logo_remover">(-) Remove logo</a>
+                <a href="#" id="logo_remover" name="<?= $contestObj->logo_id ?>">(-) Remove logo</a>
               <? else: ?>
                 <?= form_upload('logo','','class="span-15"') ?>
               <? endif ?>
@@ -462,8 +462,10 @@
         <div class="span-15 last append-bottom">
           <div class="span-15 last append-bottom">
             <span class="files span-15 append-bottom">
-              <? foreach($contestObj->files() as $file): ?>
-                <a href="<?= $file ?>"><?= $file->name ?></a><br/>
+              <? foreach($contestObj->files() as $file): $file = $fileObj->load($file) ?>
+                <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
+                <a href="#" class="file-remover" name="<?= $file->id?>">(-) delete</a>
+                <br/>
               <? endforeach ?>
               <?= form_upload('file_1','','class="span-15"') ?>
             </span>

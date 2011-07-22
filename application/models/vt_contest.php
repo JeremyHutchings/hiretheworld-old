@@ -26,12 +26,10 @@ class VT_Contest extends BaseModel
   var $ul_period;
   var $tracking_period;
   var $prize_period;
-  var $logo;
+  var $logo_id;
   var $end_date;
 
   var $_table;
-  static $_LOGOS_BUCKET = 'vt-contests-logos';
-  static $_FILES_BUCKET = 'vt-contests-files';
 
   static $_PERIODS =
     array(
@@ -249,33 +247,31 @@ class VT_Contest extends BaseModel
 
   public function logo()
   {
+    $name = '_logo_'.$this->id.'_model';
     $ci = &get_instance();
-    $ci->load->helper('s3_auth');
-    return get_link($this->config->item('container_bucket'), self::$_LOGOS_BUCKET.'/'.$this->logo);
-  }
-
-  public function remove($type = 'logo')
-  {
-    if( $type == 'logo' )
+    $ci->load->model('file',$name,true);
+    $ci->$name->read( $this->logo_id );
+    if( $ci->$name->deleted )
     {
-      $ci = &get_instance();
-      $ci->load->library('s3');
-      $ci->s3->deleteObject( $this->logo, self::$_LOGOS_BUCKET );
-      $this->logo = '(NULL)';
-      $this->save(); 
+      $this->logo_id = '(NULL)';
+      $this->save();
+      $ci->$name->clear();
     }
+    return $ci->$name;
   }
 
-  public function saveLogo( $file )
+  public function saveLogo( $file_data )
   {
     $ci = &get_instance();
     $ci->load->library('s3');
     $ci->load->helper('file');
-    $contents = file_get_contents($file['full_path']);
-    $ext = get_mime_by_extension($file['full_path']);
+    $contents = file_get_contents($file_data['full_path']);
+    $ext = get_mime_by_extension($file_data['full_path']);
     if ($ci->s3->putObject($file['file_name'], $contents, self::$_LOGOS_BUCKET, 'public-read', $ext, null, true))
       unlink($file['full_path']);
-    $this->logo = strtolower($file['file_name']);
+    $ci->load->model('file');
+    $ci->file->name = 
+    $this->logo_id = strtolower($file['file_name']);
     $this->save();
   }
 
@@ -1011,34 +1007,11 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
-
-
-  public function saveFile( $file )
-  {
-    $ci = &get_instance();
-    $ci->load->library('s3');
-    $ci->load->helper('file');
-    $contents = file_get_contents( $file['full_path'] );
-    if (
-      $ci->s3->putObject( 
-        $file['file_name'],
-        $contents,
-        self::$_FILES_BUCKET,
-        'public-read',
-        get_mime_by_extension( $file['full_path'] ),
-        null,
-        true )
-    ) {
-      unlink($file['full_path']);
-    }
-    $this->db->insert('vt_contests_files',array('contest_id'=>$this->id,'file'=>$file['file_name']));
-  }
-  
   public function files()
   {
     $ci = & get_instance();
     $ci->load->model('file');
-    return $ci->file->get( array('type'=>$ci->file->type('vcb')) ); 
+    return $ci->file->get( array('type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) ); 
   }
   
   public function feature($feature_name)

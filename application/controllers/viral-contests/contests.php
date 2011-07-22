@@ -68,7 +68,9 @@ class Contests extends CI_Controller
         $this->session->set_usermsg(4, 'Invalid Contest Type');
         redirect('viral-contests/contests/new');
       }
+      $this->load->model('file');
       $data['contestObj'] = $this->contest;
+      $data['fileObj'] = $this->file;
       $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
       $this->load->view('includes/main', $data);
     }
@@ -86,6 +88,7 @@ class Contests extends CI_Controller
     $config['encrypt_name'] = true;
     $config['allowed_types'] = '*';
     $this->load->library('upload', $config);
+    $this->load->model('file');
 
     $this->contest->user_id = $this->auth_user->id;
     $this->contest->populate($this->input);
@@ -105,7 +108,13 @@ class Contests extends CI_Controller
       if( !$this->upload->do_upload('logo') )
         $errors = $this->upload->display_errors();
       else
-        $this->contest->saveLogo( $this->upload->data() );
+      {
+        $this->file->type = $this->file->type('vcbl')->id;
+        $this->file->project_id = $this->contest->id;
+        $this->file->save( $this->upload->data() );
+        $this->contest->logo_id = $this->file->id;
+        $this->contest->save();
+      }
       unset($_FILES['logo']);
     }
     foreach($_FILES as $key=>$val)
@@ -113,7 +122,12 @@ class Contests extends CI_Controller
       if( !$this->upload->do_upload($key) )
         $errors = $this->upload->display_errors();
       else
-        $this->contest->saveFile( $this->upload->data() );
+      {
+        $this->file->clear();
+        $this->file->type = $this->file->type('vcbf')->id;
+        $this->file->project_id = $this->contest->id;
+        $this->file->save( $this->upload->data() );
+      }
     }
     $file_formats = explode(',',$this->input->post('file_formats'));
     $this->contest->saveFileFormats( $file_formats );
@@ -134,15 +148,12 @@ class Contests extends CI_Controller
     }
   }
 
-  function remove($type,$contest_id)
+  function removeFile($file_id)
   {
-    switch($type) 
-    {
-      case 'logo':
-        $this->contest->read( $contest_id )->remove('logo');
-        $data['response'] = true;
-      break; 
-    }
+    $this->load->model('file');
+    $this->file->read( $file_id );
+    $this->file->delete();
+    $data['response'] = true;
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response',$data);
   }
