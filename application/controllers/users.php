@@ -1860,16 +1860,6 @@ class Users extends CI_Controller {
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/
-  function newMessages()
-  {
-    echo $this->auth_user->newMessages();
-  }
-
-  function newNotifications()
-  {
-    echo $this->auth_user->newNotifications();
-  }
-
   /**
    * poll user messages
    *
