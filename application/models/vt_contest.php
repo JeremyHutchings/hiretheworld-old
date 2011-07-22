@@ -1036,14 +1036,9 @@ class VT_Contest extends BaseModel
   
   public function files()
   {
-    $ci = &get_instance();
-    $ci->load->helper('s3_auth');
-    $files=array();
-    foreach($this->db->get_where('vt_contests_files', array('contest_id'=>$this->id))->result() as $file)
-    {
-      $files[] = get_link($this->config->item('container_bucket'), self::$_FILES_BUCKET.'/'.$file->file);
-    }
-    return $files;
+    $ci = & get_instance();
+    $ci->load->model('file');
+    return $ci->file->get( array('type'=>$ci->file->type('vcb')) ); 
   }
   
   public function feature($feature_name)
