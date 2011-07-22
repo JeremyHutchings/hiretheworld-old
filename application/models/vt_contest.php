@@ -242,22 +242,27 @@ class VT_Contest extends BaseModel
 
   public function member($name)
   {
-    return self::$$name; 
+    return self::$$name;
   }
 
   public function logo()
   {
     $name = '_logo_'.$this->id.'_model';
     $ci = &get_instance();
-    $ci->load->model('file',$name,true);
+    $ci->load->model('file', $name, true);
     $ci->$name->read( $this->logo_id );
-    if( $ci->$name->deleted )
+    if ( $ci->$name->deleted )
     {
       $this->logo_id = '(NULL)';
       $this->save();
       $ci->$name->clear();
     }
     return $ci->$name;
+  }
+
+  public function directorsPackage()
+  {
+    return '#';
   }
 
   public function saveLogo( $file_data )
@@ -335,7 +340,16 @@ class VT_Contest extends BaseModel
 
   public function fileFormats($contest_type, $format = true)
   {
-    $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result(); 
+    if( $this->exists() )
+      $file_formats = 
+        $this->db
+          ->select('vt_file_formats.*')
+          ->join('vt_contests_file_formats','vt_contests_file_formats.file_format_id=vt_file_formats.id')
+          ->where('vt_contests_file_formats.contest_id',$this->id)
+          ->get('vt_file_formats')
+          ->result();
+    else
+      $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result(); 
     if ( $format )
     {
       $formats = array();
@@ -349,6 +363,7 @@ class VT_Contest extends BaseModel
 
   public function saveFileFormats($file_formats)
   {
+    $this->db->delete('vt_contests_file_formats',array('contest_id'=>$this->id));
     foreach( $file_formats as $file_format )
     {
       $file_format = trim($file_format);

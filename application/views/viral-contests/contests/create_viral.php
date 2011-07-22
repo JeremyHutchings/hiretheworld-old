@@ -450,9 +450,10 @@
                   <img src="<?= $contestObj->logo()->link() ?>" class="contest-logo"/>
                 </div>
                 <a href="#" id="logo_remover" name="<?= $contestObj->logo_id ?>">(-) Remove logo</a>
+                <?= form_hidden('logo_id', $contestObj->logo_id); ?>
               <? else: ?>
-                <?= form_upload('logo','','class="span-15"') ?>
-                <a href="#" class="clear-file">clear</a>
+                <?= form_upload('logo') ?>
+                <a href="#" class="clear-file">(-) Clear</a>
               <? endif ?>
             </span>
           </div>
@@ -468,8 +469,8 @@
                 <a href="#" class="file-remover" name="<?= $file->id?>">(-) delete</a>
                 <br/>
               <? endforeach ?>
-              <?= form_upload('file_1','','class="span-15"') ?>
-              <a href="#" class="clear-file">clear</a>
+              <?= form_upload('file_1') ?><a href="#" class="clear-file">(-) Clear</a>
+              <br/>
             </span>
             <br />
             <a href="#" class="file_adder">(+) Add more files</a>
@@ -484,15 +485,7 @@
               <span class="default_file_formats">
                 <?= $contestObj->fileFormats($type); ?>
               </span>
-              <?=
-                form_input(
-                  array(
-                    'name'=>'file_formats',
-                    'class'=>'span-6 last hidden',
-                    'value'=>$contestObj->fileFormats($type)
-                  )
-                );
-              ?>
+              <?= form_input(array('name'=>'file_formats', 'class'=>'span-6 last hidden', 'value'=>$contestObj->fileFormats($type))) ?>
             </div>
             <a href="#" class="format_adder">(+) Add a file format</a>
           </div>

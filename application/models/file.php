@@ -75,12 +75,10 @@ class File extends BaseModel
       $permission = $authenticated ? 'authenticated-read' : 'public-read';
       $contents = file_get_contents($file_data['full_path']);
       $file_type = get_mime_by_extension($file_data['full_path']);
-
       if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket , $permission, $file_type, null, true))
-        unlink($file['full_path']);
+        unlink($file_data['full_path']);
     }
     $this->date = date('Y-m-d H:i:s');
-
     return parent::save();
   }
 

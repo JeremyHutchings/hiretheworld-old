@@ -16,9 +16,47 @@
       <a href="<?= HTW.'viral-contests/contests/payment' ?>" class="action large confirm">Confirm and pay</a>
     </div>
   </div>
-  <div class="contest-header span-24 prepend-top">
+  <div class="span-24 prepend-top append-bottom">
+    <table class="timeline">
+      <tr class="lengths">
+        <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+          <? $n = $period->name ?>
+          <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
+            <?= $period->timeline_label ?>
+            <div class="<?= $n ?>-description span-4">
+              <?= $period->label ?><br/>
+              <?= $period->description ?>
+            </div>
+          </td>
+        <? endforeach; ?>
+      </tr>
+      <tr class="contest-progress">
+        <td class="progress-bar" style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*950 ?>px"></td>
+        <? foreach($contest->earlyPrizes() as $prize):?>
+          <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*950 ?>px;">
+            <div class="prize-desription">
+              Early Entry Prize<br/>
+              <?= money($prize->amount, true) ?><br/>
+              <?= $prize->date; ?><br/>
+            </div>
+          </td>
+        <? endforeach; ?>
+      </tr>
+      <tr class="start-dates">
+        <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+          <? $n = $period->name ?>
+          <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
+            <span class="tiny">
+              <?= $contest->getDate($n, 'M j') ?>
+            </span>
+          </td>
+        <? endforeach; ?>
+      </tr>
+    </table>
+  </div>
+  <div class="span-24 prepend-top append-bottom">
     <div class="span-5">
-      <?= $contest->logo ? '<img src="<?= $contest->logo() ?>" class="contest-logo" />' : '&nbsp;' ?>
+      <?= $contest->logo()->exists() ? '<img src="'.$contest->logo()->link().'" class="contest-logo" />' : '&nbsp;' ?>
     </div>
     <div class="span-13">
       <div class="prepend-half append-bottom">
@@ -26,7 +64,7 @@
       </div>
       <div class="span-5 prepend-half">Prizes:
         <div class="giant">
-          <?= money($contest->prizeAmount()) ?>
+          <?= money($contest->prizeAmount(), true) ?>
         </div>
       </div>
       <div class="span-2">Entries:
@@ -42,13 +80,13 @@
       </div>
     </div>
     <div class="span-6 last align-right">
-      <a href="#" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
-      <a href="#" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
+      <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
+      <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
     </div>
   </div>
   <div class="span-24 prepend-top">
     <div class="span-8">
-      <a href="#" class="action last package append-bottom">
+      <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom">
         <span class="download align-left">
           <span class="small">download the</span><br/>
           <span class="giant">director's package</span>
