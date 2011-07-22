@@ -130,7 +130,7 @@ class Users extends CI_Controller {
     }
 
     if( $data['selected_user_type'] )
-      $this->session->set_userdata('selected_user_type',$data['selected_user_type']); 
+      $this->session->set_userdata('selected_user_type',$data['selected_user_type']);
     elseif( $this->session->userdata('selected_user_type') )
       $data['selected_user_type'] = $this->session->userdata('selected_user_type');
 
@@ -176,7 +176,7 @@ class Users extends CI_Controller {
         //update the current email address to have the "HTWUSER" field filled
         $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
       }
-    }        
+    }
     else
     {
       $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
@@ -245,7 +245,7 @@ class Users extends CI_Controller {
             {
               $this->load->library('s3');
               $attachment = $this->s3->getObject($this->campaign->email_attachment,'static');
-              $attachment_name = time().'-'.$this->campaign->email_attachment; 
+              $attachment_name = time().'-'.$this->campaign->email_attachment;
               file_put_contents('./application/tmp/'.$attachment_name,$attachment);
               $data['attachment'] = './application/tmp/'.$attachment_name;
             }
@@ -462,14 +462,14 @@ class Users extends CI_Controller {
     {
       $this->session->set_userdata('auth_user_id',$this->auth_user->id);
 
-      // Redirect admins directly to their page 
+      // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
         redirect('admin/users');
       else
       {
         $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
         $this->session->unset_userdata('prelogin_request_uri');
-  
+
         if ($prelogin_request_uri)
         {
           redirect($prelogin_request_uri);
@@ -1222,7 +1222,7 @@ class Users extends CI_Controller {
         $this->load->model('fr_user','fr_user',true);
         $this->fr_user->read($this->auth_user->id);
         $data['fr_user'] = $this->fr_user;
-        
+
         $data['view'] = 'users/profile-employer';
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
@@ -1868,6 +1868,24 @@ class Users extends CI_Controller {
   function newNotifications()
   {
     echo $this->auth_user->newNotifications();
+  }
+
+  /**
+   * poll user messages
+   *
+   * Return a JSON encoded response with the following fields:
+   * - loggedIn (bool)
+   * - newMessages (int)
+   * - newNotifications (int)
+   */
+  function pollMsgs()
+  {
+    $data->loggedIn = (bool)$this->auth_user->loggedIn();
+    $data->newMessages = (int)$this->auth_user->newMessages();
+    $data->newNotifications = (int)$this->auth_user->newNotifications();
+
+    // simple enough not to load a view
+    echo json_encode($data);
   }
 
   /**********************************************************
