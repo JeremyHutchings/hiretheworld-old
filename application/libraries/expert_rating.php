@@ -22,26 +22,12 @@
   {
     public function requestTestList($apiUrl = null, $partnerId = null, $partnerPassword = null)
     {
-      if ( is_null($apiUrl) )
-      {
-        $CI =& get_instance();
-        $data = $CI->config->item('expert_rating');
-        $apiUrl = $data['api_url'];
-      }
-
-      if ( is_null($partnerId) )
-      {
-        if ( !isset($CI) ) $CI =& get_instance();
-        $data = $CI->config->item('expert_rating');
-        $partnerId = $data['partner_id'];
-      }
-
-      if ( is_null($partnerPassword) )
-      {
-        if ( !isset($CI) ) $CI =& get_instance();
-        $data = $CI->config->item('expert_rating');
-        $partnerPassword = $data['partner_password'];
-      }
+			$CI =& get_instance();
+			$data = $CI->config->item('expert_rating');
+ 
+      if ( is_null($apiUrl) ) $apiUrl = $data['api_url'];
+      if ( is_null($partnerId) ) $partnerId = $data['partner_id'];
+      if ( is_null($partnerPassword) ) $partnerPassword = $data['partner_password'];
       
       $request = '
         <?xml version="1.0" encoding="UTF-8"?>

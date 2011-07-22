@@ -398,7 +398,9 @@ else
 }
 
 $config['expert_rating']['partner_id'] = '919851';
+$config['expert_rating']['partner_password'] = 'munich';
 $config['expert_rating']['key'] = '3434333334343333';
+$config['expert_rating']['api_url'] = 'http://dev.expertrating.com/HiretheWorld/webservices/';
 
 /* End of file config.php */
 /* Location: ./application/config/config.php */
