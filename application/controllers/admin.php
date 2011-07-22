@@ -146,25 +146,21 @@ class Admin extends CI_Controller {
       $this->load->library('reports');
       $this->load->model('htw_user','user',true);
 
-      $data['assets'] = get_assets('admin/users');
-      $data['view'] = 'admin/users-list';
+      $data['assets'] = get_assets('admin/users-list');
+      $data['page'] = 'campaigns';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/users-list';
       $data['page_description'] = '';
       $data['userObject'] = $this->user;
       
       if ( $filterType == 'category' )
-      {
         $data['users'] = $this->reports->listUsersCategories($filterValue, $start_date, $end_date);
-        $this->load->model('category', 'category', true);
-        $this->category->read($filterValue);
-        $filterText = 'category - '.$this->category->name;
-      }
       elseif ( $filterType == 'campaign' )
-      {
         $data['users'] = $this->reports->listUsersCampaigns($filterValue, $start_date, $end_date);
-        $this->load->model('campaign', 'campaign', true);
-        $this->campaign->read($filterValue);
-        $filterText = 'campaign - '.$this->campaign->description;
-      }
+
+      $this->load->model($filterType, $filterType, true);
+      $this->$filterType->read($filterValue);
+      $filterText = $filterType.' - '.$this->$filterType->description();
 
       $data['page_title'] = 'Users: '.$filterText;
       
@@ -195,7 +191,8 @@ class Admin extends CI_Controller {
       
       $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/campaigns');
-      $data['view'] = 'admin/campaigns';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/campaigns';
       $data['page'] = 'campaigns';
       $data['page_description'] = '';
       $data['page_title'] = 'Campaigns';
@@ -225,7 +222,8 @@ class Admin extends CI_Controller {
       $data['curObject'] = $this->$objectType;
       
       $data['assets'] = get_assets('admin/edit');
-      $data['view'] = 'admin/'.$objectType.'-form';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/'.$objectType.'-form';
       $data['page'] = $listPage;
       $data['page_title'] = 'Edit '.ucfirst($objectType);
       if ( $objectId )

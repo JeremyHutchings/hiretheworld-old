@@ -205,6 +205,14 @@ class Category extends BaseModel
 		return self::$_TYPES[$type_name] == $this->type;
 	}
 
+  /**
+   * returns a string representation of this object
+   */
+  function description()
+  {
+    return $this->description;
+  }
+
 	public function validateChild()
 	{
 		$valid = true;
