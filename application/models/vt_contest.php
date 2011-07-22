@@ -713,14 +713,14 @@ class VT_Contest extends BaseModel
     }
   }
   
-  public function geoBonuses($how='result')
+  public function geoBonuses()
   {
-    if ($how=='result')
-      return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
-    elseif ($how='num_rows')
-      return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->num_rows;
-    else
-      return false;
+    return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
+  }
+
+  public function numberOfGeoBonuses()
+  {
+    return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->num_rows();
   }
   
   public function sexualContent()
@@ -733,21 +733,18 @@ class VT_Contest extends BaseModel
     return self::$_LANGUAGE[$this->language];
   }
   
-  public function prizes( $type, $how='result' )
+  public function prizes( $type = NULL )
   {
     if (is_string($type))
-      $type = self::$_PRIZE_TYPES[$type];
-    if ($how == 'num_rows')
-      return $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->num_rows;
-    elseif ($how == 'result')
-      if ($this->prizes($type, 'num_rows') == 0)
-        return false;
-      elseif ($this->prizes($type, 'num_rows') == 1)
-        return $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->row();
-      else
-        return $this->db->order_by('id','asc')->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>$type))->result();
-    else
-      return false;
+      $this->db->where('type',self::$_PRIZE_TYPES[$type]);
+    return $this->db->order_by('id','asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
+  }
+
+  public function numberOfPrizes( $type = NULL )
+  {
+    if (is_string($type))
+      $this->db->where('type',self::$_PRIZE_TYPES[$type]);
+    return $this->db->order_by('id','asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->num_rows();
   }
   
   public function saveSharingPoints($user)
@@ -1062,7 +1059,7 @@ class VT_Contest extends BaseModel
     return false;
   }
 
-  public function has($type,$property)
+  public function has($type,$property = NULL)
   {
     switch($type)
     {
@@ -1074,6 +1071,12 @@ class VT_Contest extends BaseModel
       break; 
       case 'tone':
         return in_array($property,$this->tones());
+      break;
+      case 'video_type':
+        return $this->video_type == $property->id;
+      break;
+      case 'min_res':
+        return is_numeric( $this->min_res );
       break;
     }
   }
