@@ -250,10 +250,275 @@
 <div id="profileRight" class="span-17 last">
 <? // FREELANCERS ONLY ?>
   <div id="categoriesEdit" class="hide portalBlock span-17"></div>
-  <? $this->load->view("users/profile-provider-categories-view"); ?>
-  <? $this->load->view("users/profile-provider-skills"); ?>
-  <? $this->load->view("users/profile-provider-employment"); ?>
-  <? $this->load->view("users/profile-provider-education"); ?>
+  <? // AREAS OF EXPERTISE (JOB CATEGORIES) ?>
+  <div id="categoriesView" class="portalBlock span-17">
+    <div class="portalHeader span-17 last">
+      <h3>Job Categories</h3>
+      <? if( $edit ): ?>
+      <div class="profileEdit span-3 last">
+        <a href="#" class="action" id="edit-categories">
+          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit
+        </a>
+      </div>
+      <? endif; ?>
+    </div>
+    <div class="portalContent span-17">
+    <? $br = ""; ?>
+    <? foreach($user->categories() as $category): $category = $categoryObject->load($category) ?>
+      <?= $br ?>
+      <div class="span-5 append-bottom last"><strong><?= $category->_html->name ?></strong></div>
+      <div class="span-12 append-bottom last"><?= commaDelimit($user->subcategories($category),'name') ?></div>
+      <? $br = '<hr class="span-16" />'; ?>
+    <? endforeach ?> 
+    </div>
+  </div>
+
+  <? // SKILLS ?>
+  <div id="skillsView" class="portalBlock span-17">
+  <? if( $edit ): ?>
+    <div id="skillsEditView" class="portalHeader span-17">
+      <h3>Skills</h3>
+      <div class="profileAdd span-3 last">
+        <a href="#" class="action" id="add-skill">
+          <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+        </a>
+      </div>
+    </div>
+    <div id="skillsEditHeader" class="portalHeaderEdit span-17 hide">
+      <h3>Add a New Skill</h3>
+      <div class="profileCancel span-3 last">
+        <a href="#" class="action" id="cancel-skills">Cancel</a>
+      </div>
+      <div class="submit profileSave span-3 last">
+        <a class="btn-submit-skills action" href="#">Save</a>
+      </div>
+    </div>
+    <div class="portalContent span-17">
+      <div id="skillsAdd" class="hide rowNew span-16 last"></div>
+      <div id="skillsSubheader" class="subheader span-16">
+        <div class="span-3"><strong>Skill</strong></div>
+        <div class="span-2"><strong>Level</strong></div>
+        <div class="span-2"><strong >Exp. (Years)</strong></div>
+        <div class="span-2"><strong>Last Used</strong></div>
+        <div class="span-5 last"><strong>Description</strong></div>
+        <hr class="span-16" />
+      </div>
+    <? foreach($user->skills() as $skill): $skill = $skillObject->load($skill); ?>
+      <? $key = "skill_".$skill->id;
+         $this->jsData["skills"][$key] = array(
+            "id"            => $skill->id,
+            "editButton"    => "#btnedit_$key",
+            "deleteButton"  => "#btndel_$key",
+            "viewDiv"       => "#view_$key",
+            "editDiv"       => "#edit_$key"
+          );
+      ?>
+      <div id="<?= "view_$key" ?>" class="span-17 last rowNormal">
+        <div class="span-3 append-bottom"><?= $skill->_html->name ?></div>
+        <div class="span-2 append-bottom"><?= skill::$_LEVELS[$skill->level] ?></div>
+        <div class="span-2 append-bottom"><?= $skill->experience ?></div>
+        <div class="span-2 append-bottom"><?= ($skill->last_used)?$skill->last_used:'&nbsp;' ?></div>
+        <div class="span-5 append-bottom"><?= ($skill->_html->description)?$skill->_html->description:'&nbsp;' ?></div>
+        <div class="profileActions hide">
+          <a href="#" class="action" id="<?= "btnedit_$key" ?>">
+            <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />
+          </a>
+          <a href="#" class="action" id="<?= "btndel_$key" ?>">
+            <img src="<?= HTW.'application/images/icon/CTA-delete-icon.png' ?>" />
+          </a>
+        </div>
+      </div>
+      <div id="<?= "edit_$key" ?>" class="hide rowEdit span-16 last"></div>
+      <? endforeach ?>
+    </div>
+  <? else: ?>
+    <div class="portalHeader span-17">
+      <h3>Skills</h3>
+    </div>
+    <div class="portalContent">
+      <div id="skillsSubheader" class="subheader span-17">
+        <div class="span-3 "><strong>Skill</strong></div>
+        <div class="span-2"><strong>Level</strong></div>
+        <div class="span-2"><strong>Experience</strong></div>
+        <div class="span-2"><strong>Last Used</strong></div>
+        <div class="span-7 last"><strong>Description</strong></div>
+        <hr class="span-16" />
+      </div>
+    <? $br = "append-bottom"; ?>
+    <? foreach($user->skills() as $skill): $skill = $skillObject->load($skill) ?>
+      <div class="container span-16 last">
+        <div class="span-3 <?= $br ?>"><?= $skill->_html->name ?></div>
+        <div class="span-2 <?= $br ?>"><?= skill::$_LEVELS[$skill->level] ?></div>
+        <div class="span-2 <?= $br ?>"><?= $skill->experience ?></div>
+        <div class="span-2 <?= $br ?>"><?= ($skill->last_used)?$skill->last_used:'&nbsp;' ?></div>
+        <div class="span-7 last <?= $br ?>"><?= ($skill->_html->description)?$skill->_html->description:'&nbsp;' ?></div>
+      </div>
+      <? $br = "append-bottom"; ?>
+    <? endforeach ?>
+    </div>
+  <? endif ?>
+  </div>
+
+  <? // EMPLOYMENT HISTORY ?>
+  <div id="employmentView" class="portalBlock span-17">
+  <? if( $edit ): ?>
+    <div id="employmentEditView" class="portalHeader span-17">
+      <h3>Employment History</h3>
+      <div class="profileAdd span-3 last">
+        <a href="#" class="action" id="add-employment">
+          <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+        </a>
+      </div>
+    </div>
+    <div id="employmentEditHeader" class="portalHeaderEdit span-17 hide">
+      <h3>Add a New Employment Record</h3>
+      <div class="profileCancel span-3 last">
+        <a href="#" class="action" id="cancel-employment">Cancel</a>
+      </div>
+      <div class="submit profileSave span-3 last">
+        <a class="btn-submit-employment action" href="#">Save</a>
+      </div>
+    </div>
+    <div class="portalContent span-17">
+      <div id="employmentAdd" class="hide rowNew span-16 last"></div>
+      <? $br = ""; ?>
+      <? foreach($fr_user->employments() as $employment): $employment = $employmentObject->load($employment) ?>
+        <? $key = "employment_".$employment->id;
+           $this->jsData["employment"][$key] = array(
+              "id"            => $employment->id,
+              "editButton"    => "#btnedit_$key",
+              "deleteButton"  => "#btndel_$key",
+              "viewDiv"       => "#view_$key",
+              "editDiv"       => "#edit_$key"
+            );
+        ?>
+        <?= $br ?>
+        <div id="<?= "view_$key" ?>" class="span-16 last rowNormal">
+          <div class="span-11"><strong><?= $employment->_html->company ?></strong></div>
+          <div class="span-5 align-right last">
+              <?= dateShort($employment->start_date) ?>
+              &nbsp;-&nbsp;
+              <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
+          </div>
+          <div class="span-16 last"><?= $employment->_html->position ?></div>
+          <div class="span-14 last prepend-top"><?= nl2br($employment->_html->description) ?></div>
+          <div class="profileActions hide">
+            <a href="#" class="action" id="<?= "btnedit_$key" ?>">
+              <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />
+            </a>
+            <a href="#" class="action" id="<?= "btndel_$key" ?>">
+              <img src="<?= HTW.'application/images/icon/CTA-delete-icon.png' ?>" />
+            </a>
+          </div>
+        </div>
+        <div id="<?= "edit_$key" ?>" class="hide rowEdit span-16 last"></div>
+        <? $br = '<hr class="span-16"/>'; ?>
+     <? endforeach ?>
+    </div>
+  <? else: ?>
+    <div id="employmentEditView" class="portalHeader span-17">
+      <h3>Employment History</h3>
+    </div>
+    <div class="portalContent span-17">
+      <? $br = ""; ?>
+      <? foreach($fr_user->employments() as $employment): $employment = $employmentObject->load($employment) ?>
+        <?= $br ?>
+        <div class="span-16 last rowNormal">
+          <div class="span-11"><strong><?= $employment->_html->company ?></strong></div>
+          <div class="span-5 align-right last">
+              <?= dateShort($employment->start_date) ?>
+              &nbsp;-&nbsp;
+              <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
+          </div>
+          <div class="span-16 last"><?= $employment->_html->position ?></div>
+          <div class="span-14 last prepend-top"><?= nl2br($employment->_html->description) ?></div>
+        </div>
+        <? $br = '<hr class="span-16"/>'; ?>
+     <? endforeach ?>
+    </div>
+  <? endif ?>
+  </div>
+
+  <? // EDUCATION ?>
+  <div id="educationView" class="portalBlock span-17">
+    <? if( $edit ): ?>
+    <div id="educationEditView" class="portalHeader span-17">
+      <h3>Education</h3>
+      <div class="profileAdd span-3 last">
+        <a href="#" class="action" id="add-education">
+          <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+        </a>
+      </div>
+    </div>
+    <div id="educationEditHeader" class="portalHeaderEdit span-17 hide">
+      <h3>Add a New Education Record</h3>
+      <div class="profileCancel span-3 last">
+        <a href="#" class="action" id="cancel-education">Cancel</a>
+      </div>
+      <div class="submit profileSave span-3 last">
+        <a class="btn-submit-education action" href="#">Save</a>
+      </div>
+    </div>
+    <div class="portalContent span-17">
+      <div id="educationAdd" class="hide rowNew span-16 last"></div>
+      <? $br = ""; ?>
+      <? foreach($fr_user->education() as $education): $education = $educationObject->load($education) ?>
+        <? $key = "education_".$education->id;
+           $this->jsData["education"][$key] = array(
+              "id"            => $education->id,
+              "editButton"    => "#btnedit_$key",
+              "deleteButton"  => "#btndel_$key",
+              "viewDiv"       => "#view_$key",
+              "editDiv"       => "#edit_$key"
+            );
+        ?>
+        <?= $br ?>
+        <div id="<?= "view_$key" ?>" class="span-16 last rowNormal">
+          <div class="span-11"><strong><?= $education->_html->school ?></strong></div>
+          <div class="span-5 align-right last">
+              <?= dateShort($education->start_date) ?>
+              &nbsp;-&nbsp;
+              <?= ($education->end_date)?dateShort($education->end_date):'Present' ?>
+          </div>
+          <div class="span-16 last"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></div>
+          <div class="span-14 last prepend-top"><?= nl2br($education->_html->description) ?></div>
+          <div class="profileActions hide">
+            <a href="#" class="action" id="<?= "btnedit_$key" ?>">
+              <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />
+            </a>
+            <a href="#" class="action" id="<?= "btndel_$key" ?>">
+              <img src="<?= HTW.'application/images/icon/CTA-delete-icon.png' ?>" />
+            </a>
+          </div>
+        </div>
+        <div id="<?= "edit_$key" ?>" class="hide rowEdit span-16 last"></div>
+        <? $br = '<hr class="span-16"/>'; ?>
+     <? endforeach ?>
+    </div>
+    <? else: ?>
+    <div id="educationEditView" class="portalHeader span-17">
+      <h3>Education</h3>
+    </div>
+    <div class="portalContent span-17">
+      <? $br = ""; ?>
+      <? foreach($fr_user->education() as $education): $education = $educationObject->load($education) ?>
+        <?= $br ?>
+        <div class="span-16 last rowNormal">
+          <div class="span-11"><strong><?= $education->_html->school ?></strong></div>
+          <div class="span-5 align-right last">
+              <?= dateShort($education->start_date) ?>
+              &nbsp;-&nbsp;
+              <?= ($education->end_date)?dateShort($education->end_date):'Present' ?>
+          </div>
+          <div class="span-16 last"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></div>
+          <div class="span-14 last prepend-top"><?= nl2br($education->_html->description) ?></div>
+        </div>
+        <? $br = '<hr class="span-16"/>'; ?>
+     <? endforeach ?>
+    </div>
+    <? endif ?>
+  </div>
+  
 <? //endif ?>
 <? // END - FREELANCERS ONLY ?>
 </div>
