@@ -82,19 +82,18 @@ $(function() {
     $('#vt').validate(
     {
       rules: {
-        name: 'required',
-        start_date: 'dateISO'
+        name: 'required'
       },
       messages: {
-        name: 'Name is required',
-        start_date: 'Start Date must be a valid date'
+        name: 'Name is required'
       },
       errorLabelContainer: $('#errors'),
       focusInvalid: false
     });
 
-    if( !$('#vt').valid() )
+    if( !$('#vt').valid() ) {
       window.scroll(0,0);
+    }
     $('input[name="next"]').val(0);
 
     $("#vt").submit();
@@ -103,12 +102,10 @@ $(function() {
     ev.preventDefault();
     $('#vt').validate({
       rules: {
-        name: 'required',
-        start_date: 'date'
+        name: 'required'
       },
       messages: {
-        name: 'Name is required',
-        start_date: 'Start Date must be a valid date'
+        name: 'Name is required'
       },
       errorLabelContainer: $('#errors')
     });
@@ -173,20 +170,15 @@ $(function() {
   });
   $("#logo_remover").live("click", function(ev) {
     ev.preventDefault();
-    var remove_link = $(this);
-    var url = $('#base_url').val()+'viral-contests/contests/remove/logo/'+$('input[name="id"]').val()+'/';
-    $.getJSON(
-      url,
-      function(data)
-      {
-        if( data.response === true )
-        {
-          $('.contest-logo').closest('div').remove();
-          remove_link.remove();
-          $('.logo-place').append('<input type="file" name="logo" value="" class="span-15">');
-        }
+    var remove_link = $(this),
+        url = $('#base_url').val()+'viral-contests/contests/remove/logo/'+$('input[name="id"]').val()+'/';
+    $.getJSON(url, function(data) {
+      if( data.response === true ) {
+        $('.contest-logo').closest('div').remove();
+        remove_link.remove();
+        $('.logo-place').append('<input type="file" name="logo" value="" class="span-15">');
       }
-    )
+    });
   });
   $('input[name="start_date"]').datepicker({
     onSelect: function(dateText, inst) {
