@@ -45,7 +45,12 @@
       $reply=curl_exec($ch);
       curl_close($ch);
       
-      return $reply;
+      $reply = $this->xmlToArray($reply);
+      $reply = $reply['response']['result']['records'];
+      $list = array();
+      foreach ($reply as $cur) $list[] = $cur['__attr'];
+      
+      return $list;
     }
     
     /**
@@ -125,6 +130,58 @@
      * Protected methods. Following methods could be static, however, 
      * CI will instaitiate the library anyway.
      **********************************************************************/
+    /**
+     * xmlToArray
+     *
+     * Parses Expert Rating's API XML response into an array.
+     * Node attributes go under the key '__attr'.
+     * Node valuse goes under the key '__value'.
+     * Children go in subarrays named by their tags, if the node has
+     * children with similar tagnames, they will be grouped into the
+     * numeric array.
+     *
+     * @param $xml {object|string} : an XML object or content to be parsed
+     *
+     * @return {array}
+     */
+    protected function xmlToArray($xml)
+    {
+      // This fnuction is being called recursively, so the $xml argument could
+      // be already an object. In case of the first call - create an object
+      if (is_object($xml)) $node = $xml;
+      else
+      {
+        $node = new DOMDocument();
+        $node->preserveWhiteSpace = false;
+        $node->loadXML($xml);
+      }
+
+      $array = array();
+      
+      // Put current node's attributes into the specific array
+      if ($node->hasAttributes())
+      {
+        foreach ($node->attributes as $attribute)
+          $array['__attr'][$attribute->name] = $attribute->value;
+      }
+      
+      // Parse child nodes
+      if ($node->hasChildNodes())
+      {
+        foreach ($node->childNodes as $child)
+        {
+          if ($node->firstChild->nodeName == $node->lastChild->nodeName && $node->childNodes->length > 1)
+            $array[] = $this->xmlToArray($child);
+          else
+            $array[$child->nodeName] = $this->xmlToArray($child);
+        }
+      }
+      else
+        $array['__value'] = $node->nodeValue;
+  
+      return $array;
+    } // xmlToArray
+  
     /**
      * getKey
      *

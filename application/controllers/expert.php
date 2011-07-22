@@ -18,8 +18,9 @@ class Expert extends CI_Controller
 
   public function listTests()
   {
-    header("Content-Type: text/xml");
-    echo $this->expert_rating->requestTestList();
+    //header("Content-Type: text/xml");
+    echo "<pre>";
+    print_r($this->expert_rating->requestTestList());
     exit;
   }
   
@@ -40,5 +41,4 @@ class Expert extends CI_Controller
 
     $this->load->view('expert/test-list',$data);
   }
-
 } // class Expert
