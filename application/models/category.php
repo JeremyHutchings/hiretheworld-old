@@ -210,7 +210,7 @@ class Category extends BaseModel
    */
   function description()
   {
-    return $this->description;
+    return $this->name;
   }
 
 	public function validateChild()
