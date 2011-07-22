@@ -140,6 +140,47 @@ class Portfolio extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_id_not_required( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid user');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->title, 128 ) )
+    {
+      $this->session->set_validationmsg('Title cannot exceed max length of 128');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->category ) )
+    {
+      $this->session->set_validationmsg('Unable to determine category status');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->url, 256 ) )
+    {
+      $this->session->set_validationmsg('URL cannot exceed max length of 256');
+      $valid = false;
+    }
+    // no validation required for description
+    if( !$this->_ov->valid_date_not_required( $this->ddate ) )
+    {
+      $this->session->set_validationmsg('Invalid date');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->image, 256 ) )
+    {
+      $this->session->set_validationmsg('Image name cannot exceed max length of 256');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->featured ) )
+    {
+      $this->session->set_validationmsg('Unable to determine featured status');
+      $valid = false;
+    }
     return $valid;
 	}
 }

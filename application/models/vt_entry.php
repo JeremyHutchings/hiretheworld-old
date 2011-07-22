@@ -949,6 +949,83 @@ class VT_Entry extends BaseModel {
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid user ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->contest_id ) )
+    {
+      $this->session->set_validationmsg('Invalid contest ID');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->title, 75 ) )
+    {
+      $this->session->set_validationmsg('Title cannot exceed max length of 75');
+      $valid = false;
+    }
+    // no validation for description
+    if( !$this->_ov->required( $this->image ) )
+    {
+      $this->session->set_validationmsg('Image is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->image, 50) )
+    {
+      $this->session->set_validationmsg('Image name cannot exceed max length of 50');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->identifier, 15 ) )
+    {
+      $this->session->set_validationmsg('Identifier cannot exceed max length of 15');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->genre_id ) )
+    {
+      $this->session->set_validationmsg('Invalid genre ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->rating_id ) )
+    {
+      $this->session->set_validationmsg('Invalid rating ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->status ) )
+    {
+      $this->session->set_validationmsg('Invalid status ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->response_id ) )
+    {
+      $this->session->set_validationmsg('Invalid response ID');
+      $valid = false;
+    }
+    // no validation for reason
+    if( !$this->_ov->is_natural( $this->rating ) )
+    {
+      $this->session->set_validationmsg('Rating is required');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural( $this->social_cap ) )
+    {
+      $this->session->set_validationmsg('Social cap is required');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->date ) )
+    {
+      $this->session->set_validationmsg('Date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_datetime( $this->date ) )
+    {
+      $this->session->set_validationmsg('Invalid date');
+      $valid = false;
+    }
     return $valid;
 	}
 }

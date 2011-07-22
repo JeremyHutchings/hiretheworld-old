@@ -849,14 +849,27 @@ class Notification extends BaseModel
     $this->event('1', 'hiretheworld', $data, true);
   }
 
-  function newPaymentMethod($paymentMethod)
+  /**
+   * Adds a new notification to the database. The body of the notification
+   * can change, depending on the site parameter. If the notification is
+   * generated from anywhere but the financials section of hiretheworld,
+   * there is no need to verify the payment method.
+   *
+   * @param paymentmethod $paymentMethod: The recently added payment method object
+   * @param string $site: The site that initiated the notification
+   */
+
+  function newPaymentMethod($paymentMethod,$site = 'hiretheworld')
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
-    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' requires verification';
+    if( $site == 'hiretheworld' )
+      $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' requires verification';
+    else
+      $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been added to your account';
     $data['subject'] = 'Payment Method Added';
-    $this->event('3', 'hiretheworld', $data);
+    $this->event('3', $site, $data);
   }
 
   function paymentMethodRemoved($paymentMethod)
@@ -1446,7 +1459,7 @@ class Notification extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User');
+      $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
     if( !$this->_ov->required( $this->type ) )
@@ -1456,12 +1469,12 @@ class Notification extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
     {
-      $this->session->set_validationmsg('Invalid Type');
+      $this->session->set_validationmsg('Invalid type');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->source_id ) )
     {
-      $this->session->set_validationmsg('Invalid Source');
+      $this->session->set_validationmsg('Invalid source');
       $valid = false;
     }
     if( !$this->_ov->required( $this->site ) )
@@ -1471,7 +1484,7 @@ class Notification extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->site ) )
     {
-      $this->session->set_validationmsg('Invalid Site');
+      $this->session->set_validationmsg('Invalid site');
       $valid = false;
     }
     if( !$this->_ov->required( $this->body ) )
@@ -1486,22 +1499,22 @@ class Notification extends BaseModel
     }
     if( !$this->_ov->is_natural_not_required( $this->deleted ) )
     {
-      $this->session->set_validationmsg('Invalid Deletion Status');
+      $this->session->set_validationmsg('Invalid deletion status');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->read ) )
     {
-      $this->session->set_validationmsg('Invalid Read Status');
+      $this->session->set_validationmsg('Invalid read status');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->sticky ) )
     {
-      $this->session->set_validationmsg('Invalid Sticky Status');
+      $this->session->set_validationmsg('Invalid sticky status');
       $valid = false;
     }
     if( !$this->_ov->valid_datetime_not_required( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     return $valid;
