@@ -42,8 +42,7 @@ class File extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
-    $files = array();
-      return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
+    return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
   }
   
   /**

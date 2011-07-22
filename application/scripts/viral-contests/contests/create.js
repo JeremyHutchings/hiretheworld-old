@@ -186,6 +186,12 @@ $(function() {
       }
     });
   });
+
+  $('a.clear-file').live('click',function(ev)
+  {
+    ev.preventDefault();
+    $(this).prev('input[value]').val('');
+  });
   $('input[name="start_date"]').datepicker({
     onSelect: function(dateText, inst) {
       updateTimeline(dateText);
