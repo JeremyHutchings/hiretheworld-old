@@ -1213,7 +1213,7 @@ class Users extends CI_Controller {
         }
 
         // Describing the view
-        $data['view'] = 'users/profile-provider-view';
+        $data['view'] = 'users/profile-provider';
         $data['view_tab'] = "users/profile-provider-$page";
       }
       // Employers
