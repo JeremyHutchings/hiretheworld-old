@@ -133,6 +133,19 @@ class Contests extends CI_Controller
       redirect('viral-contests/contests/create/viral');
     }
   }
+
+  function remove($type,$contest_id)
+  {
+    switch($type) 
+    {
+      case 'logo':
+        $this->contest->read( $contest_id )->remove('logo');
+        $data['response'] = true;
+      break; 
+    }
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response',$data);
+  }
   
   function payment()
   {

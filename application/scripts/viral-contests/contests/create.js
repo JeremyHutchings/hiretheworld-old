@@ -79,7 +79,8 @@ $(function() {
   });
   $(".save").click(function(ev) {
     ev.preventDefault();
-    $('#vt').validate({
+    $('#vt').validate(
+    {
       rules: {
         name: 'required',
         start_date: 'dateISO'
@@ -88,10 +89,14 @@ $(function() {
         name: 'Name is required',
         start_date: 'Start Date must be a valid date'
       },
-      errorLabelContainer: $('#errors')
+      errorLabelContainer: $('#errors'),
+      focusInvalid: false
     });
+
+    if( !$('#vt').valid() )
+      window.scroll(0,0);
     $('input[name="next"]').val(0);
-    window.scroll(0,0);
+
     $("#vt").submit();
   });
   $(".confirm").click(function(ev) {
@@ -159,18 +164,29 @@ $(function() {
   });
   $(".bonus_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.geo_bonuses').append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">'+$('select[name="country[]"]').html()+'</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
+    $('.geo_bonuses').append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">'+$('select[name="country[]"]').html()+'</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2" min="1.5"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
   });
   $(".file_remover").live("click", function(ev) {
     ev.preventDefault();
     $('input[name="' + $(this).attr("name").substring(0, $(this).attr("name").length - 8) + '"]').remove();
     $(this).remove();
   });
-  $(".logo_remover").live("click", function(ev) {
+  $("#logo_remover").live("click", function(ev) {
     ev.preventDefault();
-    $('.contest-logo').closest('div').remove();
-    $(this).remove();
-    $('.logo-place').append('<input type="file" name="logo" value="" class="span-15">');
+    var remove_link = $(this);
+    var url = $('#base_url').val()+'viral-contests/contests/remove/logo/'+$('input[name="id"]').val()+'/';
+    $.getJSON(
+      url,
+      function(data)
+      {
+        if( data.response === true )
+        {
+          $('.contest-logo').closest('div').remove();
+          remove_link.remove();
+          $('.logo-place').append('<input type="file" name="logo" value="" class="span-15">');
+        }
+      }
+    )
   });
   $('input[name="start_date"]').datepicker({
     onSelect: function(dateText, inst) {
@@ -193,16 +209,20 @@ $(function() {
       $(".digital").html(custom_convert(ui.value));
     }
   });
-  $(".criteria-slider").slider({
-    min: 30,
-    max: 600,
-    value: $('input[name="video_length"]').val(),
-    step: 30,
-    slide: function(event, ui) {
-      $('input[name="video_length"]').val(ui.value);
-      $(".digital").html(custom_convert(ui.value));
-    }
+  $(".criteria-slider").each(function()
+  {
+    var input_element = $(this).next('input[type="hidden"]');
+    $(this).slider({
+      min: 0,
+      max: 100,
+      value: input_element.val(),
+      step: 1,
+      slide: function(event, ui) {
+        input_element.val(ui.value);
+      }
+    }); 
   });
+
   $(".digital").html(custom_convert($("#video-length-slider").slider('value')));
   $("input", ".period").keyup(function() {
     var total = 0;

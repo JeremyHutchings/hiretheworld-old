@@ -221,6 +221,7 @@
               <? foreach($contestObj->member('_CRITERIAS') as $key=>$crit): ?>
                 <?= form_label($crit, 'criteria'.$key, array('class'=>'span-8 prepend-third last')); ?>
                 <div id="criteria-<?= $key ?>" class="span-4 criteria-slider"></div>
+                <?= form_hidden('criteria['.$key.']',$contestObj->criteria($key)->value) ?>
               <? endforeach; ?>
             </div>
           </div>
@@ -285,7 +286,7 @@
                         <?= form_dropdown('country['.$b->id.']', $countries, array($b->country_id), 'class="span-4 last"'); ?>
                       </div>
                       <div class="prepend-2">
-                        <?= form_input(array('name'=>'point_multiplier['.$b->id.']', 'class'=>'span-2', 'value'=>$b->multiplier)); ?>
+                        <?= form_input(array('name'=>'point_multiplier['.$b->id.']', 'class'=>'span-2', 'value'=>$b->multiplier,'min'=>'1.5')); ?>
                         <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
                       </div>
                     <? endforeach ?>
@@ -295,7 +296,7 @@
                       <?= form_dropdown('country[]', $countries, null, 'class="span-4 last"'); ?>
                     </div>
                     <div class="prepend-2">
-                      <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2')); ?>
+                      <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2','min'=>'1.5')); ?>
                       <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
                     </div>
                   <? endif ?>
@@ -473,7 +474,7 @@
             <? $tones = $contestObj->tones(); ?>
             <? foreach( $contestObj->member('_TONE_AND_MANNER') as $tm_id=>$tm_label): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('tone_and_manner[]', $tm_id, in_array($tm_id, $tones) ? true : false, 'class="span-1"'); ?>
+                <?= form_checkbox('tone_and_manner[]', $tm_id, $contestObj->has('tone',$tm_id), 'class="span-1"'); ?>
                 <span class="span-14 last"><?= $tm_label; ?></span>
               </div>
             <? endforeach; ?>
@@ -505,7 +506,7 @@
                 <div class="span-3 append-12 append-bottom last">
                   <img src="<?= $contestObj->logo() ?>" class="contest-logo"/>
                 </div>
-                <a href="#" class="logo_remover">(-) Remove logo</a>
+                <a href="#" id="logo_remover">(-) Remove logo</a>
               <? else: ?>
                 <?= form_upload('logo','','class="span-15"') ?>
               <? endif ?>
@@ -584,7 +585,7 @@
               </div>
             <? endforeach; ?>
             <div class="span-15 last append-bottom">
-              <?= form_checkbox('other','', false, 'class="span-1"'); ?>
+              <?= form_checkbox('other','',$contestObj->mustHaves('custom')->name ? true : false , 'class="span-1"'); ?>
               <span class="span-14 last">
                 Other - Please specify
                 <br />

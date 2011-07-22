@@ -118,7 +118,7 @@ class BaseModel extends CI_Model
       {
         /** @todo clear the model before population OR clear individual fields if populated with null */
         $this->populate( $query->row_array() );
-        return true;
+        return $this;
       }
     }
     $this->clear();

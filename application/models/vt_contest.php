@@ -242,12 +242,9 @@ class VT_Contest extends BaseModel
       return date($format, strtotime($this->end_date));
   }
 
-  public function member($member, $cast_as_object = true)
+  public function member($name)
   {
-    if ($cast_as_object)
-      return (object)self::$$member;
-    else
-      return self::$$member;
+    return self::$$name; 
   }
 
   public function logo()
@@ -255,6 +252,18 @@ class VT_Contest extends BaseModel
     $ci = &get_instance();
     $ci->load->helper('s3_auth');
     return get_link($this->config->item('container_bucket'), self::$_LOGOS_BUCKET.'/'.$this->logo);
+  }
+
+  public function remove($type = 'logo')
+  {
+    if( $type == 'logo' )
+    {
+      $ci = &get_instance();
+      $ci->load->library('s3');
+      $ci->s3->deleteObject( $this->logo, self::$_LOGOS_BUCKET );
+      $this->logo = '(NULL)';
+      $this->save(); 
+    }
   }
 
   public function saveLogo( $file )
@@ -316,8 +325,11 @@ class VT_Contest extends BaseModel
 
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
+    $this->db->delete('vt_contests_must_haves',array('contest_id'=>$this->id));
     foreach( $must_haves as $must_have )
+    {
       $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
+    }
     if( $other_must_have )
     {
       $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
@@ -378,6 +390,7 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
+  /*
   public function prizes()
   {
     $index = '_prizes_'.$this->id;
@@ -397,6 +410,7 @@ class VT_Contest extends BaseModel
     }
     return $this->$index;
   }
+  */
 
   public function periodWidth($period, $total_width=950, $unit='px')
   {
@@ -623,12 +637,17 @@ class VT_Contest extends BaseModel
 
   public function tones()
   {
-    $tones = array();
-    foreach ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
+    $index = '_tones_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
     {
-      $tones[] = $tone->tone_id;
+      $tones = array();
+      foreach ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
+      {
+        $tones[] = $tone->tone_id;
+      }
+      $this->_custom_vars[$index] = $tones;   
     }
-    return $tones;
+    return $this->_custom_vars[$index];
   }
 
   public function saveCriterias($crits)
@@ -686,8 +705,8 @@ class VT_Contest extends BaseModel
     {
       if ($country_id)
       {
-        if ($this->db->get_where('vt_contests_geo_bonuses', array('id'=>$id, 'contest_id'=>$this->id, 'country_id'=>$country_id))->num_rows)
-          $this->db->update('vt_contests_geo_bonuses', array('multiplier'=>$mults[$id]), array('id'=>$id, 'contest_id'=>$this->id, 'country_id'=>$country_id));
+        if ($this->db->get_where('vt_contests_geo_bonuses', array('id'=>$id, 'contest_id'=>$this->id))->num_rows)
+          $this->db->update('vt_contests_geo_bonuses', array('multiplier'=>$mults[$id],'country_id'=>$country_id), array('id'=>$id, 'contest_id'=>$this->id));
         else
           $this->db->insert('vt_contests_geo_bonuses', array('contest_id'=>$this->id, 'country_id'=>$country_id, 'multiplier'=>$mults[$id]));
       }
@@ -714,7 +733,7 @@ class VT_Contest extends BaseModel
     return self::$_LANGUAGE[$this->language];
   }
   
-  public function getPrizes( $type, $how='result' )
+  public function prizes( $type, $how='result' )
   {
     if (is_string($type))
       $type = self::$_PRIZE_TYPES[$type];
@@ -1043,7 +1062,7 @@ class VT_Contest extends BaseModel
     return false;
   }
 
-  public function has($type,$object)
+  public function has($type,$property)
   {
     switch($type)
     {
@@ -1051,8 +1070,11 @@ class VT_Contest extends BaseModel
         return 
           $this->exists() 
           and 
-          $this->db->where('must_have_id',$object->id)->where('contest_id',$this->id)->get('vt_contests_must_haves')->num_rows() == 1;
+          $this->db->where('must_have_id',$property->id)->where('contest_id',$this->id)->get('vt_contests_must_haves')->num_rows() == 1;
       break; 
+      case 'tone':
+        return in_array($property,$this->tones());
+      break;
     }
   }
   
