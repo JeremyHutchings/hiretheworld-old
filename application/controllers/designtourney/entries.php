@@ -113,7 +113,7 @@ class Entries extends CI_Controller {
         $this->image_lib->initialize($config);
         $this->image_lib->convert('png');
         $original = $data['file_path'].$data['raw_name'].'.png';
-        if( $original != $data['full_path'] )
+        if( strtolower( $original )  != strtolower( $data['full_path'] ) )
           unlink($data['full_path']);
 
         $this->entry->extension = '.png';

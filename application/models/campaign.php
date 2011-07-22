@@ -14,7 +14,7 @@ class Campaign extends BaseModel
   /** @var integer campaign id */
   var $id;
   /** @var string */
-  var $name;
+  var $description;
   /** @var string */
   var $code;
   /** @var string */
@@ -82,6 +82,14 @@ class Campaign extends BaseModel
     $this->db->insert('users_campaigns',array('user_id'=>$user->id,'campaign_id'=>$this->id));
   }
 
+  /**
+   * returns a string representation of this object
+   */
+  function description()
+  {
+    return $this->description;
+  }
+
   public function validateChild()
   {
     $valid = true;
@@ -90,14 +98,14 @@ class Campaign extends BaseModel
       $this->session->set_validationmsg('Invalid ID');
       $valid = false;
     }
-    if( !$this->_ov->required( $this->name ) )
+    if( !$this->_ov->required( $this->description ) )
     {
-      $this->session->set_validationmsg('Name is required');
+      $this->session->set_validationmsg('Description is required');
       $valid = false;
     }
-    elseif( !$this->_ov->max_length( $this->name, 250 ) )
+    elseif( !$this->_ov->max_length( $this->description, 250 ) )
     {
-      $this->session->set_validationmsg('Name cannot exceed max length of 250');
+      $this->session->set_validationmsg('Description cannot exceed max length of 250');
       $valid = false;
     }
     if( !$this->_ov->required( $this->code ) )

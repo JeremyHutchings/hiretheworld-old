@@ -3,14 +3,33 @@
     <div class="container">
       <div class="span-24">
         <h1>Users</h1>
-      </div>
-      <div class="span-24 append-bottom">
         <h3>Showing stats from <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h3>
       </div>
-      <div class="span-4 last append-bottom">
-      <a href="#" id="filter-link" class="action">Change Date Range</a>
+      <? $this->load->view('admin/admin-header'); ?>
     </div>
-    <div class="span-24 hidden append-bottom" id="filter-content">
+  </div>
+
+  <div id="content" class="container">
+    <div class="span-24 append-bottom" id="filter-content">
+      <div class="span-24 last prepend-top append-bottom">
+        <div class="span-24">
+          <div class="span-2">
+            <?= form_label('Start Date:','start_date') ?>
+          </div>
+          <div class="span-3 append-1">
+            <?= form_input('start_date',date('Y-m-d',strtotime($start_date)),'class="span-3 date"') ?>
+          </div>
+          <div class="span-2">
+            <?= form_label('End Date:','end_date') ?>
+          </div>
+          <div class="span-3">
+            <?= form_input('end_date',date('Y-m-d',strtotime($end_date)),'class="span-3 date"') ?>
+          </div>
+          <div class="span-2">
+            <a href="#" class="action" id="submit-date">Go</a>
+          </div>
+        </div>
+      </div>
       <div class="span-24">
         <div class="span-3">
           <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(1,'day')).'/'.date('Y-m-d')) ?>">Last 1 Day</a>
@@ -34,33 +53,7 @@
           <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(12,'months')).'/'.date('Y-m-d')) ?>">Last Year</a>
         </div>
       </div>
-      <div class="span-24 last prepend-top">
-        <div class="span-24">
-          <div class="span-3">
-            <?= form_label('Start Date:') ?>
-          </div>
-          <div class="span-3">
-            <?= form_input('start_date',date('Y-m-d',strtotime($start_date)),'class="span-3 date"') ?>
-          </div>
-        </div>
-        <div class="span-24">
-          <div class="span-3">
-            <?= form_label('End Date:') ?>
-          </div>
-          <div class="span-3">
-            <?= form_input('end_date',date('Y-m-d',strtotime($end_date)),'class="span-3 date"') ?>
-          </div>
-          <div class="span-2">
-            <a href="#" class="action" id="submit-date">Go</a>
-          </div>
-        </div>
-      </div>
     </div>
-      <? $this->load->view('admin/filter'); ?>
-    </div>
-  </div>
-
-  <div id="content">
     <div class="container">
       <div class="span-24 prepend-top last">
         <div class="span-24">
@@ -104,37 +97,6 @@
               <td>
                 <a href="<?= site_url('admin/listUsers/category/'.$category->category_id.'/'.$start_date.'/'.$end_date) ?>">
                   <?= $category->new_users ?>
-                </a>
-              </td>
-              <? endif ?>
-            </tr>
-            <? endforeach ?>
-          </table>
-        </div>
-        <h2>Campaigns Breakdown</h2>
-        <div class="users-campaigns">
-          <table class="span-24">
-            <tr>
-              <th class="first span-8">Campaign</th>
-              <th class="span-4">Total</th>
-              <th class="span-4">New</th>
-            </tr>
-            <? foreach( $campaigns as $campaign ): ?>
-            <tr>
-              <? if ( !$campaign->campaign ): ?>
-              <td class="first"><strong>TOTAL</strong></td>
-              <td><strong><?= $campaign->total_users ?></strong></td>
-              <td><strong><?= $campaign->new_users ?></strong></td>
-              <? else: ?>
-              <td class="first"><strong><?= $campaign->campaign ?></strong></td>
-              <td>
-                <a href="<?= site_url('admin/listUsers/campaign/'.$campaign->campaign_id) ?>">
-                  <?= $campaign->total_users ?>
-                </a>
-              </td>
-              <td>
-                <a href="<?= site_url('admin/listUsers/campaign/'.$campaign->campaign_id.'/'.$start_date.'/'.$end_date) ?>">
-                  <?= $campaign->new_users ?>
                 </a>
               </td>
               <? endif ?>

@@ -1843,22 +1843,41 @@ class HTW_User extends BaseModel
 		$CI->load->library('s3');
 		$CI->load->library('image_lib');
 		$CI->load->helper('file');
+    
+		$folder_path = pathinfo($original);
+		$avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
+   
 
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $original;
-		$config['maintain_ratio'] = FALSE;
-		$config['width'] = 80;
-		$config['height'] = 80;
+		$config['maintain_ratio'] = TRUE;
+    $config['width'] = 80;
+    $config['height'] = 80;
+		
 		$CI->image_lib->clear();
 		$CI->image_lib->initialize($config);
 		$CI->image_lib->resize();
 		$CI->image_lib->convert('png');
-		$contents = file_get_contents($original);
-		$fileType = get_mime_by_extension($original);
+    
+    unset($config);
+    $config['quality'] = 100;
+    $config['source_image'] = './application/files/avatar.png';
+    $config['wm_overlay_path'] = $original;
+    $config['wm_opacity'] = 100;
+    $config['wm_vrt_alignment'] = 'middle';
+    $config['wm_hor_alignment'] = 'center';
+    $config['new_image'] = $avatar;
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($config);
+    if ( $CI->image_lib->image_overlay() )
+      unlink($original);
+    
+		$contents = file_get_contents($avatar);
+		$fileType = get_mime_by_extension($avatar);
 		if( $CI->s3->putObject($this->id.'.png',$contents, 'avatars', 'public-read', $fileType, NULL, true) )
 		{
-			unlink($original);
+      unlink($avatar);
 		}
 	}
 
@@ -2075,8 +2094,11 @@ class HTW_User extends BaseModel
     return count( $this->token($type) ) > 0;
   }
 
-	public function getActivities($usertype = null)
-	{
+  /**
+   * Returns an array of jobs and contests belonging to a user for use in the feedback section.
+   */
+  public function activities($usertype = null)
+  {
     if ( !isset($usertype) )
     {
       if ($this->isClient())
@@ -2093,125 +2115,76 @@ class HTW_User extends BaseModel
 		if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
 		{
       $index = $index.'_'.$usertype;
-			$this->$index = $this->db->query("SELECT * FROM
-				(
-					SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, owner_id, `status`, SUM(amount) AS `budget`, start_date AS `date`
-					FROM dt_projects
-					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-					JOIN categories ON dt_project_types.category_id = categories.id
-					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-					WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-					GROUP BY dt_projects.id
-					UNION
-					SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, owner_id, `status`, budget, publish_date as `date`
-					FROM fr_jobs
-					WHERE fr_jobs.deleted=0 and (`status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled'].")
-					GROUP BY fr_jobs.id
-				) AS t1
-				WHERE owner_id = ".$this->id."
-				ORDER BY `date` DESC;")->result();
-			$this->_custom_vars[$index] = true;
-		}
+      $this->$index = $this->db->query(
+      "
+      select * from 
+      (select 'contest' activity_type, dt_projects_winners.id as `source_id`, dt_projects.id as `project_id`, dt_projects_winners.entry_id, dt_projects.owner_id as `user_id`, date_add(dt_projects.start_date, INTERVAL dt_projects.length DAY) as `date`
+      from dt_projects
+      left join dt_entries on dt_projects.id = dt_entries.project_id
+      left join dt_projects_winners on dt_entries.id = dt_projects_winners.entry_id 
+      
+      union
+
+      select 'job' activity_type, fr_assignments.id as `source_id`, fr_jobs.id as `project_id`, 0 as `entry_id`, fr_jobs.owner_id as `user_id`, ifnull( ifnull(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) as `date`
+      from fr_jobs
+      left join fr_assignments on fr_jobs.id = fr_assignments.job_id) as activities
+      where user_id = $this->id
+      group by project_id
+      order by date desc
+      "
+      )->result();
+    }
 		if( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]) )
 		{
       $index = $index.'_'.$usertype;
-      $this->load->model('candidate','candidate',true);
-			$this->$index = $this->db->query("SELECT * FROM
-				(
-					SELECT dt_projects.id, categories.type AS `activity_type`, dt_project_types.name AS `type`, dt_projects.`name`, tagline AS `description`, start_date, designer_id as `user_id`, `status`, SUM(amount) AS `budget`, start_date AS `date`, null as `reason_id`, null as `assignment_id`
-					FROM dt_projects
-					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-					JOIN categories ON dt_project_types.category_id = categories.id
-					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-          JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-          JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
-					WHERE `dt_entries`.`designer_id` = $this->id AND (`status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete'].")
-					GROUP BY dt_projects.id, dt_projects_winners.prize_rank
+      $this->$index = $this->db->query(
+      "
+      select * from 
+      (select 'contest' activity_type, dt_projects_winners.id as `source_id`, dt_entries.project_id, dt_projects_winners.entry_id, dt_entries.designer_id as `user_id`, date_add(dt_projects.start_date, INTERVAL dt_projects.length DAY) as `date`
+      from dt_projects_winners
+      join dt_entries on dt_entries.id = dt_projects_winners.entry_id
+      join dt_projects on dt_projects.id = dt_entries.project_id
+      
+      union
 
-					UNION
-
-					SELECT fr_jobs.id, 'job' AS `activity_type`,`type`, title AS `name`, description, estimated_start_date AS `start_date`, fr_candidates.provider_id as `user_id`, `fr_candidates`.`status` AS `status`, budget, publish_date as `date`, reason_id, fr_assignments.id as `assignment_id`
-					FROM fr_jobs
-          JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
-          JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-          WHERE fr_candidates.provider_id = $this->id AND fr_jobs.deleted=0 AND fr_candidates.status IN (".candidate::$_APP_STATUS['hired'].", ".candidate::$_APP_STATUS['pending'].")
-
-					GROUP BY fr_jobs.id
-				) AS t1
-				ORDER BY `date` DESC;")->result();
-		}
-		return $this->$index;
-	}
-
-	public function getRatings($usertype = null)
-	{
-    if ( !isset($usertype) )
-    {
-      if ($this->isClient())
-      {
-        $usertype = "Client";
-      }
-      else if ($this->isProvider())
-      {
-        $usertype = "Provider";
-      }
+      select 'job' activity_type, fr_assignments.id as `source_id`, fr_assignments.job_id as `project_id`, 0 as `entry_id`, fr_assignments.provider_id as `user_id`, fr_assignments.end_date as `date`
+      from fr_assignments) as activities
+      where user_id = $this->id
+      group by project_id
+      order by date desc
+      "
+      )->result();
     }
-
-		$index = '_ratings_'.$this->id;
-		if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
-		{
-      $index = $index.'_'.$usertype;
-			$this->$index = $this->db->query("SELECT * FROM
-				(
-					SELECT dt_projects.id, owner_id, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
-					FROM dt_projects
-					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-					JOIN categories ON dt_project_types.category_id = categories.id
-					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-					LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-					LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
-					LEFT OUTER JOIN comments ON t3.comment_id = comments.id
-					WHERE `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
-					UNION
-					SELECT fr_jobs.id, owner_id, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
-					FROM fr_jobs
-					LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-					LEFT OUTER JOIN ( SELECT * FROM client_comments WHERE client_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
-					LEFT OUTER JOIN comments ON t4.comment_id = comments.id
-					WHERE fr_jobs.deleted=0 and (`status`=".job::$_STATUS['open']." OR `status`=".job::$_STATUS['closed']." OR `status`=".job::$_STATUS['filled'].")
-				) AS t2
-				WHERE owner_id = ".$this->user->id.";")->result();
-			$this->_custom_vars[$index] = true;
-		}
-
-    if ( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]))
+    return $this->$index;
+  }
+  
+  /**
+   * returns a prmo code object. if the user qualifies for a promocode object,
+   * then it reads the promocode and returns it. Otherwise, it returns an empty promo code. 
+   *
+   * @return promocode: promocode
+   */
+  public function promoCode()
+  {
+    $index = '_promo_code_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
     {
-      $index = $index.'_'.$usertype;
-			$this->$index = $this->db->query("SELECT * FROM
-				(
-					SELECT dt_projects.id, designer_id as `owner_id`, categories.type AS `activity_type`, dt_projects_winners.id AS `assignment_id`, comments.body
-					FROM dt_projects
-					JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
-					JOIN categories ON dt_project_types.category_id = categories.id
-					JOIN dt_prizes ON dt_prizes.project_id = dt_projects.id
-					LEFT OUTER JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
-					LEFT OUTER JOIN ( SELECT * FROM provider_comments WHERE provider_comments.site=".config_item('sites')->designtourney." )AS t3 ON t3.source_id = dt_projects_winners.id
-					LEFT OUTER JOIN comments ON t3.comment_id = comments.id
-          JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
-					WHERE `dt_entries`.`designer_id` = $this->id AND `status`=".project::$_STATUS['Open']." OR `status`=".project::$_STATUS['Wrap Up']." OR `status`=".project::$_STATUS['Complete']."
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('promocode',$name,true);
+      // explode the email and get the domain out of it
+      $domain = explode('@',$this->email_address);
+      $domain = $domain[1];
+      $ci->$name->readByDomain($domain);
 
-					UNION
+      //if the promocode is expired, clear it.
+      if( $ci->$name->expired() )
+        $ci->$name->clear();
 
-					SELECT fr_jobs.id, provider_id as `owner_id`, 'job' AS `activity_type`, fr_assignments.id AS `assignment_id`, comments.body
-					FROM fr_jobs
-					LEFT OUTER JOIN fr_assignments ON fr_assignments.job_id = fr_jobs.id
-					LEFT OUTER JOIN ( SELECT * FROM provider_comments WHERE provider_comments.site=".config_item('sites')->freelance." )AS t4 ON t4.source_id = fr_assignments.id
-					LEFT OUTER JOIN comments ON t4.comment_id = comments.id
-					WHERE fr_jobs.deleted=0 and fr_assignments.provider_id = $this->id
-				) AS t2 ")->result();
+      $this->_custom_vars[$index] = $ci->$name;
     }
-		return $this->$index;
-	}
+    return $this->_custom_vars[$index];
+  }
 
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
@@ -2226,12 +2199,12 @@ class HTW_User extends BaseModel
 		}
 		if( !$this->_ov->max_length( $this->first_name, 125 ) )
 		{
-			$this->session->set_validationmsg('First Name cannot exceed max length of 125');
+			$this->session->set_validationmsg('First name cannot exceed max length of 125');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->last_name, 125 ) )
 		{
-			$this->session->set_validationmsg('Last Name cannot exceed max length of 125');
+			$this->session->set_validationmsg('Last name cannot exceed max length of 125');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->user_name ) )
@@ -2256,37 +2229,37 @@ class HTW_User extends BaseModel
 		}
 		if( !$this->_ov->required( $this->email_address ) )
 		{
-			$this->session->set_validationmsg('Email Address is required');
+			$this->session->set_validationmsg('Email address is required');
 			$valid = false;
 		}
 		elseif( !$this->_ov->max_length( $this->email_address, 120 ) )
 		{
-			$this->session->set_validationmsg('Email Address cannot exceed max length of 120');
+			$this->session->set_validationmsg('Email address cannot exceed max length of 120');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->user_type_id ) )
 		{
-			$this->session->set_validationmsg('Invalid User Type');
+			$this->session->set_validationmsg('Invalid user type');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->confirmed ) )
 		{
-			$this->session->set_validationmsg('Invalid Confirmation Status');
+			$this->session->set_validationmsg('Invalid confirmation status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->avatar_type ) )
 		{
-			$this->session->set_validationmsg('Invalid Avatar');
+			$this->session->set_validationmsg('Invalid avatar');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_date_not_required( $this->registration_date ) )
 		{
-			$this->session->set_validationmsg('Invalid Registration Date');
+			$this->session->set_validationmsg('Invalid registration date');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->show_name ) )
 		{
-			$this->session->set_validationmsg('Invalid Show Name Status');
+			$this->session->set_validationmsg('Invalid show name status');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->notifications, 250 ) )
@@ -2296,32 +2269,32 @@ class HTW_User extends BaseModel
 		}
 		if( !$this->_ov->required( $this->last_active ) )
 		{
-			$this->session->set_validationmsg('Last Active Date is required');
+			$this->session->set_validationmsg('Last active date is required');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_datetime( $this->last_active ) )
 		{
-			$this->session->set_validationmsg('Invalid Last Active Date');
+			$this->session->set_validationmsg('Invalid last active date');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->english_lvl ) )
 		{
-			$this->session->set_validationmsg('Invalid English Level');
+			$this->session->set_validationmsg('Invalid English level');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project ) )
 		{
-			$this->session->set_validationmsg('Invalid Last Project');
+			$this->session->set_validationmsg('Invalid last project');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project_site ) )
 		{
-			$this->session->set_validationmsg('Invalid Last Project Site');
+			$this->session->set_validationmsg('Invalid last project site');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->company_name, 50 ) )
 		{
-			$this->session->set_validationmsg('Company Name cannot exceed max length of 50');
+			$this->session->set_validationmsg('Company name cannot exceed max length of 50');
 			$valid = false;
 		}
 		/*
@@ -2330,47 +2303,47 @@ class HTW_User extends BaseModel
 
 		if( !$this->_ov->is_numeric_not_required( $this->rating_weight_client ) )
 		{
-			$this->session->set_validationmsg('Invalid Client Rating Weight');
+			$this->session->set_validationmsg('Invalid Employer rating weight');
 			$valid = false;
 		}
 		if( !$this->_ov->is_numeric_not_required( $this->rating_weight_provider ) )
 		{
-			$this->session->set_validationmsg('Invalid Provider Rating Weight');
+			$this->session->set_validationmsg('Invalid Contractor rating weight');
 			$valid = false;
 		}*/
 		if( !$this->_ov->is_numeric_not_required( $this->rating_client ) )
 		{
-			$this->session->set_validationmsg('Invalid Client Rating');
+			$this->session->set_validationmsg('Invalid Employer rating');
 			$valid = false;
 		}
 		if( !$this->_ov->is_numeric_not_required( $this->rating_provider ) )
 		{
-			$this->session->set_validationmsg('Invalid Provider Rating');
+			$this->session->set_validationmsg('Invalid Contractor rating');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->search_accept ) )
 		{
-			$this->session->set_validationmsg('Invalid Search Acceptance Status');
+			$this->session->set_validationmsg('Invalid search acceptance status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
 		{
-			$this->session->set_validationmsg('Invalid Newletter Status');
+			$this->session->set_validationmsg('Invalid newletter status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->role_id ) )
 		{
-			$this->session->set_validationmsg('Invalid Role');
+			$this->session->set_validationmsg('Invalid role');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->hourly_rate ) )
 		{
-			$this->session->set_validationmsg('Invalid Hourly Rate');
+			$this->session->set_validationmsg('Invalid hourly rate');
 			$valid = false;
 		}
 		if( !$this->_ov->is_positive_not_required( $this->availability ) )
 		{
-			$this->session->set_validationmsg('Invalid Availability');
+			$this->session->set_validationmsg('Invalid availability');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->title, 75 ) )

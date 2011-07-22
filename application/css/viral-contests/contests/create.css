@@ -1,0 +1,189 @@
+.timeline
+{
+  margin: auto;
+  width: inherit;
+  border-top: 1px solid lightgrey;
+  border-left: 1px solid lightgrey;
+  border-right: 1px solid lightgrey;
+  border-collapse: collapse;
+}
+.timeline-option
+{
+  height: 400px;
+}
+.lengths > td
+{
+  border: 1px solid lightgrey;
+  background: url('/application/images/button-silver-bg.png');
+}
+.progress > td
+{
+  border: 1px solid lightgrey;
+  background: transparent url('/application/images/button-silver-bg.png') center !important;
+  padding: 0;
+  margin: 0;
+  height: 3px;
+}
+.start-dates > td
+{
+  border-right: 1px solid lightgrey;
+  background: transparent;
+}
+
+
+#content .section
+{
+  border: 1px solid #362e2d;
+  border-radius: 10px;
+}
+#content .section-head
+{
+  background: #362e2d;
+  border-radius: 8px 8px 0 0;
+}
+#content .contest-type
+{
+  background: url('/application/images/icon-brief-video.png') no-repeat left center;
+  text-transform: uppercase;
+  color: #FFDC00;
+  border-right: 1px solid white;
+  padding-left: 45px;
+  font: 18px/18px Arial, Helvetica, sans-serif;
+  margin: 5px 0 0 15px;
+}
+#content .section-title
+{
+  color: white;
+  font: 27px Arial, Helvetica, sans-serif;
+  padding-left: 10px;
+  float: left;
+  margin: 7px 0;
+}
+#content .section-body label
+{
+  text-align: right;
+  font-weight: bold;
+}
+#content .giant
+{
+  font: 25px/25px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#content .medium
+{
+  font: 18px/18px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#content .small
+{
+  font: 15px/15px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+input[name="start_date"]
+{
+  margin-top: 12px !important;
+  text-align: center;
+}
+.period-label
+{
+  padding-bottom: 3px !important;
+}
+.period
+{
+  height: 100px;
+}
+#content .unit
+{
+  font: 14px/14px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  padding-left: 10px;
+}
+#content .option label
+{
+  text-align: left;
+  padding: 15px 0 15px 5px;
+}
+#content .option
+{
+  border: 1px solid lightgrey;
+  min-height: 330px;
+	padding-left: 10px;
+}
+#content .fit
+{
+  min-height: 230px;
+}
+#content .option > div
+{
+	vertical-align: top;
+	padding-bottom: 10px;
+}
+#content .option > div > img
+{
+	padding-right: 10px;
+}
+#content .digital
+{
+	font: 100px/90px 'DSDigitalBold';
+	text-align: center;
+}
+#content input[type="radio"]
+{
+	float: left;
+	margin-right: 15px;
+}
+.center
+{
+	text-align: center;
+}
+.digital
+{
+	margin-bottom: 5px;
+}
+.prizes > div
+{
+  vertical-align: middle;
+}
+.more_awards
+{
+  line-height: 50px;
+}
+.chars_left, .input_description
+{
+  font-weight: normal;
+}
+#content textarea
+{
+  height: 200px;
+}
+.align-top
+{
+  vertical-align: top;
+}
+.enable_pitches
+{
+  margin: 0;
+  font-size: 12px;
+  font-weight: bold;
+}
+.ui-state-default,
+.ui-widget-content .ui-state-default,
+.ui-state-hover,
+.ui-widget-content .ui-state-hover,
+.ui-state-focus,
+.ui-widget-content .ui-state-focus
+{
+  border: 1px solid black;
+  background: silver;
+}
+.ui-widget-content
+{
+  border: 1px solid black;
+}
+.period-description
+{
+  height: 70px;
+}

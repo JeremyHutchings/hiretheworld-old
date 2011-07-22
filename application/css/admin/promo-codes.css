@@ -1,0 +1,51 @@
+#promo td, th
+{
+  border: 1px solid !important; 
+  padding:5px !important;
+  font-size: 11px !important;
+}
+#promo table th
+{
+  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent !important;  
+  color: #000000 !important;
+  font-weight: bold !important;
+}
+#promo table
+{
+  border-collapse:collapse !important; 
+}
+#promo label
+{
+  width: 150px;
+  float:left; 
+  margin-bottom: 10px;
+  margin-top: 5px;
+}
+#promo input,
+#promo textarea 
+{
+  width: 200px;
+  float:left;
+  margin-bottom:10px;
+  padding: 5px;
+} 
+#promo br
+{
+  clear: left; 
+}
+#promo h3
+{
+  margin-bottom: 30px; 
+  display:block;
+}
+#promo label.error
+{
+  width: 800px;
+  margin-left: 150px;
+  margin-bottom:0;
+  float:left; 
+}
+#promo textarea 
+{
+  height: 170px; 
+}

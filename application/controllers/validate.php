@@ -44,7 +44,7 @@ class Validate extends CI_Controller {
     $this->load->view('ajax-response',$data);
   }
 
-  function unique($type,$current_value = false)
+  function unique($type, $current_value = false)
   {
     $data['data'] = false;
     if( $current_value )
@@ -57,6 +57,10 @@ class Validate extends CI_Controller {
       break;
       case 'email_address':
         if( $this->db->where( "email_address = '".$this->input->get('email_address')."'" )->from('users')->get()->num_rows() == 0 )
+          $data['data'] = true;
+      break;
+      case 'promo_code':
+        if( $this->db->where('code',$this->input->get('code'))->get('promo_codes')->num_rows() == 0 ) 
           $data['data'] = true;
       break;
     }
@@ -121,6 +125,18 @@ class Validate extends CI_Controller {
           $data['data'] = false;
       break;
     }
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response',$data);
+  }
+
+  function active_promo_domain_exists()
+  {
+    $data['data'] = false;
+    $this->load->model('promocode','promoCode',true);
+    $this->promoCode->readByDomain( $this->input->get('domain') );
+    if( !$this->promoCode->exists() )
+       $data['data'] = true;
+
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response',$data);
   }

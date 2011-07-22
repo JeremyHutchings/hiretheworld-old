@@ -720,9 +720,65 @@ class Candidate extends FR_User
     return true;
   }
 
-  public function validateChild()
-  {
+public function validateChild()
+	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->job_id) )
+    {
+      $this->session->set_validationmsg('Job ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->provider_id) )
+    {
+      $this->session->set_validationmsg('Provider ID is required');
+      $valid = false;
+    }
+    // no validation for cover_letter
+    if( !$this->_ov->required( $this->activity_date ) )
+    {
+      $this->session->set_validationmsg('Activity date is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->activity_date) )
+    {
+      $this->session->set_validationmsg('Invalid activity date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->status) )
+    {
+      $this->session->set_validationmsg('Status is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->invite_msg, 500) )
+    {
+      $this->session->set_validationmsg('Invitation message cannot exceed max length of 500');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->bid) )
+    {
+      $this->session->set_validationmsg('Invalid bid');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->upfront_payment) )
+    {
+      $this->session->set_validationmsg('Invalid upfront payment');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->delivery) )
+    {
+      $this->session->set_validationmsg('Invalid delivery status');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->file, 50) )
+    {
+      $this->session->set_validationmsg('File cannot exceed max length of 50');
+      $valid = false;
+    }
     return $valid;
-  }
+	}
 }

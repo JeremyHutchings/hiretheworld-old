@@ -30,5 +30,3 @@ class Scripts extends CI_Controller {
     var_dump($oauth);
   }
 }
-  	
-?>

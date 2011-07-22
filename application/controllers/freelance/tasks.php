@@ -17,6 +17,7 @@ class Tasks extends CI_Controller {
     $this->load->model('payment','payment',true);
     $payments = $this->payment->get( array('funded'=>0) );
     $processed_users = array();
+    $user_count = 0;
     foreach( $payments as $payment )
     {
       $this->payment->load( $payment );
@@ -36,7 +37,7 @@ class Tasks extends CI_Controller {
               if( $this->paymentMethod->chargeProfile($amount) )
               {
                 $this->payment->clear();
-                $this->payment->site = payment::$_SITES['hiretheworld']; 
+                $this->payment->site = config_item('sites')->freelance; 
                 $this->payment->amount = $amount;
                 $this->payment->source_id = $this->paymentMethod->id;
                 $this->payment->date = date( 'Y-m-d H:i:s' );
@@ -44,6 +45,14 @@ class Tasks extends CI_Controller {
                 $this->payment->note = 'Credit Card payment for freelance contracts';
                 $this->payment->save();
                 $this->notification->paymentReceived($this->payment);
+
+                $data['user']->email_address = 'payments@hiretheworld.com';
+                $data['subject'] = 'ChiChing';
+                $data['view'] = 'emails/admin/payment-received-admin';
+                $data['payment'] = $this->payment;
+                sendEmail($data);
+                
+                $user_count++;
                 break;
               }
               else
@@ -51,15 +60,17 @@ class Tasks extends CI_Controller {
             }
           }
           if( count( $user->paymentMethods(paymentMethod::$_STATUSES['active'])) == 0 )
-          {
             $this->notification->paymentMethodMissing($user);
-            $email['user'] = $user;
-            $email['balance'] = $user->balance(NULL,1);
-            $this->sendEmail('no-payment-method',$email); 
-          }
         }
       }
     }
+    $data['user_count'] = $user_count;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Process Transaction Cron Complete';
+    sendEmail($data,false);
   }
 }
 ?>
