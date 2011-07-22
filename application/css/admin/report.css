@@ -1,8 +1,8 @@
-table {
+#report table {
   border: solid 1px #666666;
   border-right: none;
 }
-thead th {
+#report thead th {
   background-color: #fbcc40;
   color: #3c3c3c;
   padding: 3px;
@@ -12,18 +12,18 @@ thead th {
   border-bottom: solid 1px #666666;
   border-right: solid 1px #666666;
 }
-tbody td, tfoot td{
+#report tbody td, tfoot td{
   padding-left: 10px !important;
   border-right: solid 1px #666666;
 }
-tfoot td {
+#report tfoot td {
   background-color: #C3D9FF;
   border-top: solid 1px #666666;
 }
-.item, .item a {
+#report .item, #report .item a {
   color: #222222;
   text-decoration: none;
 }
-.item:hover, .item a:hover {
+#report .item:hover, #report .item a:hover {
   color: #075ad6;
 }
