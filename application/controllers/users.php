@@ -1860,16 +1860,6 @@ class Users extends CI_Controller {
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/
-  function newMessages()
-  {
-    echo $this->auth_user->newMessages();
-  }
-
-  function newNotifications()
-  {
-    echo $this->auth_user->newNotifications();
-  }
-
   /**
    * poll user messages
    *
@@ -1881,8 +1871,17 @@ class Users extends CI_Controller {
   function pollMsgs()
   {
     $data->loggedIn = (bool)$this->auth_user->loggedIn();
-    $data->newMessages = (int)$this->auth_user->newMessages();
-    $data->newNotifications = (int)$this->auth_user->newNotifications();
+    if ($data->loggedIn)
+    {
+      $data->newMessages = (int)$this->auth_user->newMessages();
+      $data->newNotifications = (int)$this->auth_user->newNotifications();
+    }
+    else
+    {
+      // separated here to save some queries if we're not logged in
+      $data->newMessages = 0;
+      $data->newNotifications = 0;
+    }
 
     // simple enough not to load a view
     echo json_encode($data);
