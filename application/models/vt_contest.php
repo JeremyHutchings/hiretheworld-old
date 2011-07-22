@@ -507,7 +507,7 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->select('COUNT(`amount`) as total')->where(array('contest_id'=>$this->id))->get('vt_prizes')->row()->total;
+      $this->$index = $this->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id))->get('vt_prizes')->row()->total;
     }
     return $this->$index;
   }
