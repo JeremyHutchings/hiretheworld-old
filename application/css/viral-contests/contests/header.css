@@ -49,9 +49,8 @@
   border: 1px solid lightgrey;
   background: url('/application/images/button-silver-bg.png');
   cursor: pointer;
-  height: 25px;
+  height: 20px;
   font-size: 11px;
-  padding: 0 0 0 3px;
   position: relative;
 }
 #contest-header .lengths div

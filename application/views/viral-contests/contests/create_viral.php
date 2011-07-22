@@ -204,7 +204,6 @@
                   Our system gives you detailed statistics of how your campaign and the videos are going. Based of a thorough ranking calculation, you can see which videos are the most viral.
                 </p>
                 <? $pnum = $contestObj->numberOfPrizes('viral') ?>
-                <? if ($pnum < 2) $pnum = 2 ?>
                   <div class="viral_prizes span-7 append-bottom" name="<?= $pnum ?>">
                     <? if ($contestObj->numberOfPrizes('viral')): ?>
                       <? $c=1; $op=''; ?>
@@ -220,8 +219,8 @@
                       <div class="span-3 last">
                         <?= form_input(array('name'=>'viral_prize[]', 'class'=>'span-3')); ?>
                       </div>
-                      <?= form_label('2nd Prize (optional)', 'viral_prize', array('class'=>'span-4 prepend-top')); ?>
-                      <div class="span-3 prepend-top last">
+                      <?= form_label('2nd Prize (optional)', 'viral_prize', array('class'=>'span-4')); ?>
+                      <div class="span-3 last">
                         <?= form_input(array('name'=>'viral_prize[]', 'class'=>'span-3')); ?>
                       </div>
                     <? endif ?>
@@ -243,7 +242,7 @@
                         <?= form_dropdown('country['.$b->id.']', $countries, array($b->country_id), 'class="span-4 last"'); ?>
                       </div>
                       <div class="prepend-2">
-                        <?= form_input(array('name'=>'point_multiplier['.$b->id.']', 'class'=>'span-2', 'value'=>$b->multiplier,'min'=>'1.5')); ?>
+                        <?= form_input(array('name'=>'point_multiplier['.$b->id.']', 'class'=>'span-2', 'value'=>$b->multiplier,'min'=>'2')); ?>
                         <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
                       </div>
                     <? endforeach ?>
@@ -253,7 +252,7 @@
                       <?= form_dropdown('country[]', $countries, null, 'class="span-4 last"'); ?>
                     </div>
                     <div class="prepend-2">
-                      <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2','min'=>'1.5')); ?>
+                      <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2','min'=>'2')); ?>
                       <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
                     </div>
                   <? endif ?>
@@ -272,7 +271,6 @@
                   Encourage people to share your contest and videos by rewarding the person who shares and receives the most click-throughs to your contest.
                 </p>
                 <? $pnum = $contestObj->numberOfPrizes('sharing') ?>
-                <? if ($pnum < 2) $pnum = 2 ?>
                   <div class="sharing_prizes span-6 append-bottom" name="<?= $pnum ?>">
                     <? if ($contestObj->numberOfPrizes('sharing')): ?>
                       <? $c=1; $op=''; ?>
@@ -288,8 +286,8 @@
                       <div class="span-3 last">
                         <?= form_input(array('name'=>'sharing_prize[]', 'class'=>'span-3')); ?>
                       </div>
-                      <?= form_label('2nd Prize (optional)', 'sharing_prize', array('class'=>'span-3 prepend-top')); ?>
-                      <div class="span-3 prepend-top last">
+                      <?= form_label('2nd Prize (optional)', 'sharing_prize', array('class'=>'span-3')); ?>
+                      <div class="span-3 last">
                         <?= form_input(array('name'=>'sharing_prize[]', 'class'=>'span-3')); ?>
                       </div>
                     <? endif ?>

@@ -83,7 +83,7 @@
         </tr>
         <tr class="contest-progress">
           <td class="progress-bar" style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*950 ?>px"></td>
-          <? foreach($contest->prizes() as $prize):?>
+          <? foreach($contest->earlyPrizes() as $prize):?>
             <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*950 ?>px;">
               <div class="prize-desription">
                 <?= $prize->type ?><br/>

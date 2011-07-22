@@ -390,14 +390,13 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  /*
-  public function prizes()
+  public function earlyPrizes()
   {
     $index = '_prizes_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
+      $prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>self::$_PRIZE_TYPES['early']))->result();
       $this->$index=array();
       foreach($prizes as $prize)
       {
@@ -410,7 +409,6 @@ class VT_Contest extends BaseModel
     }
     return $this->$index;
   }
-  */
 
   public function periodWidth($period, $total_width=950, $unit='px')
   {
@@ -498,7 +496,7 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->select_sum('amount')->where( array('contest_id'=>$this->id) )->get('vt_prizes')->row()->amount;
+      $this->$index = $this->db->select('COUNT(`amount`) as total')->where(array('contest_id'=>$this->id))->get('vt_prizes')->row()->total;
     }
     return $this->$index;
   }
@@ -736,7 +734,7 @@ class VT_Contest extends BaseModel
   public function prizes( $type = NULL )
   {
     if (is_string($type))
-      $this->db->where('type',self::$_PRIZE_TYPES[$type]);
+      $this->db->where('type', self::$_PRIZE_TYPES[$type]);
     return $this->db->order_by('id','asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
   }
 
