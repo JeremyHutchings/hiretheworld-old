@@ -131,8 +131,8 @@
         </div>
       </div>
       <div class="span-6 last align-right">
-        <a href="#" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
-        <a href="#" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
+        <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
+        <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
       </div>
     </div>
   </div>
