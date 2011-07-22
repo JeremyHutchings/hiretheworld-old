@@ -1,41 +1,32 @@
 var unreadMessages = 0;
 var checkTimeout = 60000;
 
-function checkMsg() {
-  $.get('/users/newMessages', function(data) {
-      data = parseInt(data);
-      data = isNaN(data) ? 0 : data;
-
-      unreadMessages = data;
-
-      if (data!==0) {
-        $('#countUnreadMessages').html(data).show();
+function checkUserMsgs()
+{
+  $.getJSON('/users/pollMsgs', function(data) {
+      unreadMessages = parseInt(data.newMessages);
+      unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
+      if (unreadMessages !== 0) {
+        $('#countUnreadMessages').html(unreadMessages).show();
         $('#navMessages').removeClass('nothingNew');
       }
       else {
-        $('#countUnreadMessages').html(data).hide();
+        $('#countUnreadMessages').html(unreadMessages).hide();
         $('#navMessages').addClass('nothingNew');
       }
 
-      setTimeout(checkMsg, checkTimeout);
-    });
-}
-
-function checkNotifications(){
-  $.get('/users/newNotifications', function(data) {
-      data = parseInt(data);
-      data = isNaN(data) ? 0 : data;
-
-      if (data!==0) {
-        $('#countUnreadNotifications').html(data).show();
+      unreadNotifications = parseInt(data.newNotifications);
+      unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
+      if (unreadNotifications !== 0) {
+        $('#countUnreadNotifications').html(unreadNotifications).show();
         $('#navNotifications').removeClass('nothingNew');
       }
       else {
-        $('#countUnreadNotifications').html(data).hide();
+        $('#countUnreadNotifications').html(unreadNotifications).hide();
         $('#navNotifications').addClass('nothingNew');
       }
 
-      setTimeout(checkNotifications, checkTimeout);
+      setTimeout(checkUserMsgs, checkTimeout);
     });
 }
 
@@ -250,8 +241,7 @@ $(function() {
 
   $(window).resize(repositioning);
   setTimeout(repositioning, 200); // wait for chrome to render
-  checkMsg();
-  setTimeout(checkNotifications, 20000);
+  setTimeout(checkUserMsgs, 30000);
 
   $('#goBack').click(function(ev) {
       ev.preventDefault();
