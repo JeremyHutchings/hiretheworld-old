@@ -139,8 +139,7 @@ class BaseModel extends CI_Model
    * returns all records in table as a query result object (or the query
    * result as an array) in an optionally specified order
    *
-   * @param string $return_type 'object' (query result object, default) or
-   *  'array'
+   * @param string $return_type 'object' (query result object, default) or 'array'
    * @param array $order_by null by default
    * @return array: query result object or pure array depending on $return_type
    */

@@ -6,15 +6,16 @@
         <th class="first span-8" rowspan=2>Campaign</th>
         <th class="span-4" rowspan=2>Registered Users</th>
         <th colspan=2>Active Users</th>
-        <th colspan=2>Contests Started</th>
-        <th colspan=2>Jobs Posted</th>
+        <th colspan=2>Contests</th>
+        <th colspan=2>Jobs</th>
+        <th class="span-4" rowspan=2>Actions</th>
       </tr>
       <tr>
         <th class="span-3">Contractors</th>
         <th class="span-3">Employers</th>
-        <th class="span-3">Contests</th>
+        <th class="span-3">Started</th>
         <th class="span-3">Total Budget</th>
-        <th class="span-3">Jobs</th>
+        <th class="span-3">Posted</th>
         <th class="span-3">Total Budget</th>
       </tr>
     </thead>
@@ -38,6 +39,10 @@
         <td><?= ($campaign->contests_budget == 0)?'':$campaign->contests_budget ?></td>
         <td><?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?></td>
         <td><?= ($campaign->jobs_budget == 0)?'':$campaign->jobs_budget ?></td>
+        <td>
+          <a href="<?= site_url('admin/edit/campaigns/campaign/'.$campaign->campaign_id) ?>">[Edit]</a>&nbsp;
+          <a href="<?= site_url('admin/delete/campaign/'.$campaign->campaign_id) ?>">[Expire]</a>
+        </td>
         <? endif ?>
       </tr>
     <? endforeach ?>
@@ -52,6 +57,7 @@
         <td><strong><?= ($campaign->contests_budget == 0)?'':$campaign->contests_budget ?></strong></td>
         <td><strong><?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?></strong></td>
         <td><strong><?= ($campaign->jobs_budget == 0)?'':$campaign->jobs_budget ?></strong></td>
+        <td></td>
       </tr>
     </tfoot>
   </table>
