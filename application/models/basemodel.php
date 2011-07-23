@@ -1,6 +1,6 @@
-<?
+<?php
 /**
- * the application model
+ * the base model
  *
  * This class is the parent class from which classes that manage tables are derived.
  *
@@ -44,8 +44,7 @@ class BaseModel extends CI_Model
 
   /**
    * get creates Readonly objects
-   */
-   
+   */   
   function __get($name)
   {
     // dynamically initialize Readonly objects
@@ -111,17 +110,17 @@ class BaseModel extends CI_Model
   public function read($id)
   {
     if ( $this->id === $id ) return true;
-    elseif( !empty($id) and is_numeric($id) )
+
+    $this->clear();
+    if( !empty($id) and is_numeric($id) )
     {
       $query = $this->db->get_where($this->_table,array('id'=>$id));
       if( $query->num_rows() == 1 )
       {
-        /** @todo clear the model before population OR clear individual fields if populated with null */
         $this->populate( $query->row_array() );
         return true;
       }
     }
-    $this->clear();
     return false;
   }
 
@@ -140,8 +139,7 @@ class BaseModel extends CI_Model
    * returns all records in table as a query result object (or the query
    * result as an array) in an optionally specified order
    *
-   * @param string $return_type 'object' (query result object, default) or
-   *  'array'
+   * @param string $return_type 'object' (query result object, default) or 'array'
    * @param array $order_by null by default
    * @return array: query result object or pure array depending on $return_type
    */
@@ -321,6 +319,7 @@ class BaseModel extends CI_Model
   public function load($object)
   {
     $fields = $this->fields();
+    $this->clear();
     foreach($fields as $field)
     {
       if (is_object($object))
