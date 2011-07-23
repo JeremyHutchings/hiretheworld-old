@@ -70,7 +70,8 @@
     <div class="span-24 prepend-top append-bottom">
       <table class="timeline">
         <tr class="lengths">
-          <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+          <? foreach ( vt_contest::$_PERIODS as $period ): ?>
+            <? $period = (object)$period ?>
             <? $n = $period->name ?>
             <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
               <?= $period->timeline_label ?>
@@ -94,11 +95,12 @@
           <? endforeach; ?>
         </tr>
         <tr class="start-dates">
-          <? foreach($contest->member('_PERIODS') as $period): $period = (object)$period; ?>
+          <? foreach ( vt_contest::$_PERIODS as $period ): ?>
+            <? $period = (object)$period ?>
             <? $n = $period->name ?>
             <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
               <span class="tiny">
-                <?= $contest->getDate($n, 'M j') ?>
+                <?= $contest->date($n, 'M j') ?>
               </span>
             </td>
           <? endforeach; ?>

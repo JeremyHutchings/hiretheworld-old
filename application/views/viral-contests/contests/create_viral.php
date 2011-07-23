@@ -452,8 +452,7 @@
                 <a href="#" id="logo_remover" name="<?= $contestObj->logo_id ?>">(-) Remove logo</a>
                 <?= form_hidden('logo_id', $contestObj->logo_id); ?>
               <? else: ?>
-                <?= form_upload('logo') ?>
-                <a href="#" class="clear-file">(-) Clear</a>
+                <?= form_upload('logo') ?><a href="#" class="clear-file">(-) Clear</a>
               <? endif ?>
             </span>
           </div>
@@ -466,7 +465,7 @@
             <span class="files span-15 append-bottom">
               <? foreach($contestObj->files() as $file): $file = $fileObj->load($file) ?>
                 <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
-                <a href="#" class="file-remover" name="<?= $file->id?>">(-) delete</a>
+                <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
                 <br/>
               <? endforeach ?>
               <?= form_upload('file_1') ?><a href="#" class="clear-file">(-) Clear</a>

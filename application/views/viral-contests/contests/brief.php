@@ -8,7 +8,6 @@
   <div id="contest-details" class="portion-title">
     Contest Details
   </div>
-  
   <div class="span-24 prepend-top">
     <div class="span-8">
       <a href="#" class="action last package append-bottom">
@@ -88,7 +87,7 @@
           <div class="prepend-half append-bottom">
             <ul>
               <? $tones = $contest->tones(); ?>
-              <? foreach( $contest->member('_TONE_AND_MANNER') as $tm_id=>$tm_label): ?>
+              <? foreach ( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label ): ?>
                 <? if ( in_array($tm_id, $tones) ): ?>
                   <li><?= $tm_label; ?></li>
                 <? endif; ?>
@@ -136,23 +135,23 @@
               <td>Event</td>
             </tr>
             <tr>
-              <td><?= $contest->getDate('start') ?></td>
+              <td><?= $contest->date('start') ?></td>
               <td>Start Date and Download Period</td>
             </tr>
             <tr>
-              <td><?= $contest->getDate('ul') ?></td>
+              <td><?= $contest->date('ul') ?></td>
               <td>Upload Period</td>
             </tr>
             <tr>
-              <td><?= $contest->getDate('tracking') ?></td>
+              <td><?= $contest->date('tracking') ?></td>
               <td>Tracking Period</td>
             </tr>
             <tr>
-              <td><?= $contest->getDate('prize') ?></td>
+              <td><?= $contest->date('prize') ?></td>
               <td>Prize Period</td>
             </tr>
             <tr>
-              <td><?= $contest->getDate('end') ?></td>
+              <td><?= $contest->date('end') ?></td>
               <td>End Date</td>
             </tr>
           </table>

@@ -30,7 +30,23 @@ class VT_Contest extends BaseModel
   var $end_date;
 
   var $_table;
-
+  
+  static $_CONTEST_TYPES = array('video'=>1, 'viral'=>2);
+  static $_PRIZE_TYPES = array('choice'=>1, 'early'=>2, 'viral'=>3, 'sharing'=>4);
+  static $_CAMPAIGN_SUBJECTS = array(1=>'Product', 2=>'Service', 3=>'Public cause or issue', 4=>'Other');
+  static $_SEXUAL_CONTENT = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
+  static $_LANGUAGE = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
+  static $_TONE_AND_MANNER = array(1=>'Family-oriented', 2=>'Edgy', 3=>'Funny', 4=>'Informative', 5=>'Professional', 6=>'Silly', 7=>'No Preference - Be Creative!');
+  static $_CRITERIAS =
+    array(
+      1=>'Delivers key messages',
+      2=>'Meets creative brief',
+      3=>'Maintains brand standards',
+      4=>'Targets right audience',
+      5=>'Overall appeal',
+      6=>'Popularity/virality',
+      7=>'Likelihood for people to take a desired action'
+    );
   static $_PERIODS =
     array(
       array(
@@ -64,89 +80,14 @@ class VT_Contest extends BaseModel
     );
   static $_FEATURES =
     array(
-      array(
-        'id'=>1,
-        'name'=>'enable_pitches',
-        'cost'=>50,
-        'video'=>1,
-        'viral'=>1
-      )
-    );
-  static $_CONTEST_TYPES =
-    array(
-      'video'=>1,
-      'viral'=>2
-    );
-  static $_PRIZE_TYPES =
-    array(
-      'choice'=>1,
-      'early'=>2,
-      'viral'=>3,
-      'sharing'=>4
-    );
-  static $_CAMPAIGN_SUBJECTS =
-    array(
-      1=>'Product',
-      2=>'Service',
-      3=>'Public cause or issue',
-      4=>'Other'
-    );
-  static $_SEXUAL_CONTENT =
-    array(
-      1=>'No Preference',
-      2=>'G',
-      3=>'PG-13',
-      4=>'Edgy, but not R-rated'
-    );
-  static $_LANGUAGE =
-    array(
-      1=>'No Preference',
-      2=>'G',
-      3=>'PG-13',
-      4=>'Edgy, but not R-rated'
-    );
-  static $_TONE_AND_MANNER =
-    array(
-      1=>'Family-oriented',
-      2=>'Edgy',
-      3=>'Funny',
-      4=>'Informative',
-      5=>'Professional',
-      6=>'Silly',
-      7=>'No Preference - Be Creative!'
-    );
-  static $_CRITERIAS =
-    array(
-      1=>'Delivers key messages',
-      2=>'Meets creative brief',
-      3=>'Maintains brand standards',
-      4=>'Targets right audience',
-      5=>'Overall appeal',
-      6=>'Popularity/virality',
-      7=>'Likelihood for people to take a desired action'
+      array('id'=>1, 'name'=>'enable_pitches', 'cost'=>50)
     );
   static $_VIDEO_TYPES =
     array(
-      array(
-        'id'=>1,
-        'label'=>'No Preference',
-        'img'=>null
-      ),
-      array(
-        'id'=>2,
-        'label'=>'Filmed',
-        'img'=>'application/images/video-type-fil.png'
-      ),
-      array(
-        'id'=>3,
-        'label'=>'Animated',
-        'img'=>'application/images/video-type-ani.png'
-      ),
-      array(
-        'id'=>4,
-        'label'=>'Motion Typography',
-        'img'=>'application/images/video-type-typ.png'
-      )
+      array('id'=>1, 'label'=>'No Preference', 'img'=>null),
+      array('id'=>2, 'label'=>'Filmed', 'img'=>'application/images/video-type-fil.png'),
+      array('id'=>3, 'label'=>'Animated', 'img'=>'application/images/video-type-ani.png'),
+      array('id'=>4, 'label'=>'Motion Typography', 'img'=>'application/images/video-type-typ.png')
     );
   static $_COMPANY_INFO_TEXTAREAS =
     array(
@@ -211,31 +152,31 @@ class VT_Contest extends BaseModel
 
   public function owner()
   {
-    $index = '_owner_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
+    $index = '_owner_'.$this->id;
+    if ( !isset( $this->_custom_vars[$index] ) )
     {
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_user', $name, true);
-      $ci->$name->read($this->user_id);
+      $ci->$name->read( $this->user_id );
       $this->$index = $ci->$name;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
 
-  public function getDate($type, $format='F j, Y')
+  public function date($type, $format='F j, Y')
   {
     if ( $type == 'start' or $type == 'start_date' )
       return date($format, strtotime($this->start_date));
     if ( $type == 'dl' or $type == 'dl_period' )
-      return $this->getDate('start', $format);
+      return $this->date('start', $format);
     if ( $type == 'ul' or $type == 'ul_period' )
-      return date($format, strtotime($this->getDate('dl', $format).' + '.$this->dl_period.' days'));
+      return date($format, strtotime($this->date('dl', $format).' + '.$this->dl_period.' days'));
     if ( $type == 'tracking' or $type == 'tracking_period' )
-      return date($format, strtotime($this->getDate('ul', $format).' + '.$this->ul_period.' days'));
+      return date($format, strtotime($this->date('ul', $format).' + '.$this->ul_period.' days'));
     if ( $type == 'prize' or $type == 'prize_period' )
-      return date($format, strtotime($this->getDate('tracking', $format).' + '.$this->tracking_period.' days'));
+      return date($format, strtotime($this->date('tracking', $format).' + '.$this->tracking_period.' days'));
     if ( $type == 'end' or $type == 'end_date' )
       return date($format, strtotime($this->end_date));
   }
@@ -247,17 +188,23 @@ class VT_Contest extends BaseModel
 
   public function logo()
   {
-    $name = '_logo_'.$this->id.'_model';
-    $ci = &get_instance();
-    $ci->load->model('file', $name, true);
-    $ci->$name->read( $this->logo_id );
-    if ( $ci->$name->deleted )
+    $index = '_logo_'.$this->id;
+    if ( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->logo_id = '(NULL)';
-      $this->save();
-      $ci->$name->clear();
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('file', $name, true);
+      $ci->$name->read( $this->logo_id );
+      if ( $ci->$name->deleted )
+      {
+        $this->logo_id = '(NULL)';
+        $this->save();
+        $ci->$name->clear();
+      }
+      $this->$index = $ci->$name;
+      $this->_custom_vars[$index] = true;
     }
-    return $ci->$name;
+    return $this->$index;
   }
 
   public function directorsPackage()
@@ -282,9 +229,9 @@ class VT_Contest extends BaseModel
 
   public function videoLength()
   {
-    $obj=array();
-    $obj['minutes'] = floor($this->video_length/60);
-    $obj['seconds'] = $this->video_length%60;
+    $obj = array();
+    $obj['minutes'] = floor( $this->video_length / 60 );
+    $obj['seconds'] = $this->video_length % 60;
     return (object)$obj;
   }
 
@@ -296,15 +243,15 @@ class VT_Contest extends BaseModel
 
   public function timeLeft()
   {
-    return diff($this->end_date, $this->start_date);
+    return diff( $this->end_date, $this->start_date );
   }
 
   public function videoType()
   {
-    foreach(self::$_VIDEO_TYPES as $v)
+    foreach ( self::$_VIDEO_TYPES as $v )
     {
       $v = (object)$v;
-      if ($v->id == $this->video_type)
+      if ( $v->id == $this->video_type )
         return $v->label;
     }
   }
@@ -327,14 +274,17 @@ class VT_Contest extends BaseModel
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
     $this->db->delete('vt_contests_must_haves',array('contest_id'=>$this->id));
-    foreach( $must_haves as $must_have )
+    if ( $must_haves )
     {
-      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
-    }
-    if( $other_must_have )
-    {
-      $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
-      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$this->db->insert_id()));
+      foreach( $must_haves as $must_have )
+      {
+        $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
+      }
+      if( $other_must_have )
+      {
+        $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
+        $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$this->db->insert_id()));
+      }
     }
   }
 
@@ -487,12 +437,14 @@ class VT_Contest extends BaseModel
 
   public function contestLength()
   {
-    if ( isset($this->contest_length) )
+    if ( isset( $this->contest_length ) )
+    {
       return $this->contest_length;
+    }
     else
     {
       $len = 0;
-      foreach($this->member('_PERIODS') as $period)
+      foreach(self::$_PERIODS as $period)
       {
         $n = $period['name'];
         $len += $this->$n;
@@ -629,17 +581,20 @@ class VT_Contest extends BaseModel
 
   public function saveTones($tones)
   {
-    foreach(self::$_TONE_AND_MANNER as $tone_id=>$tone)
+    if ( $tones )
     {
-      if ( in_array($tone_id, $tones) )
+      foreach(self::$_TONE_AND_MANNER as $tone_id=>$tone)
       {
-        if ( ! $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
-          $this->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
-      }
-      else
-      {
-        if ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
-          $this->db->delete('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+        if ( in_array($tone_id, $tones) )
+        {
+          if ( ! $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
+            $this->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+        }
+        else
+        {
+          if ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
+            $this->db->delete('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+        }
       }
     }
   }
@@ -1031,7 +986,7 @@ class VT_Contest extends BaseModel
   
   public function feature($feature_name)
   {
-    foreach( $this->member('_FEATURES') as $feature )
+    foreach ( self::$_FEATURES as $feature )
     {
       $feature = (object)$feature;
       if ( $feature->name == $feature_name )
@@ -1040,18 +995,15 @@ class VT_Contest extends BaseModel
     return false;
   }
 
-  public function has($type,$property = NULL)
+  public function has($type, $property = null)
   {
     switch($type)
     {
       case 'must_have':
-        return 
-          $this->exists() 
-          and 
-          $this->db->where('must_have_id',$property->id)->where('contest_id',$this->id)->get('vt_contests_must_haves')->num_rows() == 1;
+        return $this->exists() and $this->db->where('must_have_id', $property->id)->where('contest_id', $this->id)->get('vt_contests_must_haves')->num_rows() == 1;
       break; 
       case 'tone':
-        return in_array($property,$this->tones());
+        return in_array($property, $this->tones());
       break;
       case 'video_type':
         return $this->video_type == $property->id;
