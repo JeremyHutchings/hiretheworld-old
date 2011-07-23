@@ -50,4 +50,5 @@ $appdirs['tests'] = 1;
 $appdirs['users'] = 1;
 $appdirs['validate'] = 1;
 $appdirs['viral-contests'] = 1;
+$appdirs['expert'] = 1;
 ?>

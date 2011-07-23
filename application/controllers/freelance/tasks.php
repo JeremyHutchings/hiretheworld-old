@@ -37,7 +37,7 @@ class Tasks extends CI_Controller {
               if( $this->paymentMethod->chargeProfile($amount) )
               {
                 $this->payment->clear();
-                $this->payment->site = payment::$_SITES['hiretheworld']; 
+                $this->payment->site = config_item('sites')->freelance; 
                 $this->payment->amount = $amount;
                 $this->payment->source_id = $this->paymentMethod->id;
                 $this->payment->date = date( 'Y-m-d H:i:s' );

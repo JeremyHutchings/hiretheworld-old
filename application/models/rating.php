@@ -467,6 +467,31 @@ class Rating extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->name ) )
+    {
+      $this->session->set_validationmsg('Name is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->name, 50) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->weight) )
+    {
+      $this->session->set_validationmsg('Invalid weight');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->type) )
+    {
+      $this->session->set_validationmsg('Type is required');
+      $valid = false;
+    }
     return $valid;
 	}
 }
