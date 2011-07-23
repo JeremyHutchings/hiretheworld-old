@@ -176,9 +176,9 @@ class Admin extends CI_Controller {
   /**
    * campaigns
    *
-   * campaigns management page: campaigns summary report with options to add/edit campaigns
+   * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
    */
-  function campaigns()
+  function campaigns($all = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -187,18 +187,14 @@ class Admin extends CI_Controller {
       $this->load->helper('form');
       $this->load->library('reports');
 
-      $this->load->model('htw_user','user',true);
-      
-      $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/campaigns');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/campaigns';
       $data['page'] = 'campaigns';
       $data['page_description'] = '';
       $data['page_title'] = 'Campaigns';
-      $data['userObject'] = $this->user;
       
-      $data['campaigns'] = $this->reports->summaryCampaigns();
+      $data['campaigns'] = $this->reports->summaryCampaigns($all);
       
       $this->load->view('includes/main',$data);
     }
@@ -208,6 +204,43 @@ class Admin extends CI_Controller {
       redirect('users/login'); 
     }
   } // campaigns
+
+  /**
+   * promoCodes
+   * 
+   * Displays a list of all valid promo codes 
+   */
+  function promoCodes($all = false)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      if( $all )
+        $this->history->push('admin/promoCodes/all');
+      else
+        $this->history->push('admin/promoCodes');
+      
+      $this->load->model('promocode','promoCode',true);
+      $now = date('Y-m-d H:i:s');
+      if( $all )
+        $data['promo_codes'] = $this->promoCode->all();
+      else
+        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
+      $data['codeObject'] = $this->promoCode;
+      $data['assets'] = get_assets('admin/promoCodes');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/promo-codes';
+      $data['page'] = 'promoCodes';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Promo Codes';
+      
+      $this->load->view('includes/main',$data); 
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // promoCodes
 
   /**
    * edit
@@ -273,6 +306,34 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // process
+
+  /**
+   * delete
+   */
+  function delete($objectType, $objectId = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model($objectType,$objectType,true);
+      $this->$objectType->read( $objectId );
+      if( $this->$objectType->exists() )
+      {
+        $msg = $this->$objectType->delete();
+        $this->session->set_usermsg(2,$msg);
+        redirect();
+      }
+      else
+      {
+        $this->session->set_usermsg(4, $this->$objectType->msgDoesntExist());
+        redirect();
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // delete
 
   function unpaidProjects()
   {
@@ -1565,68 +1626,6 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }
-
-  /**
-   * Displays a list of all valid promo codes 
-   *
-   */
-  function promoCodes($all = false)
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('promocode','promoCode',true);
-      $now = date('Y-m-d H:i:s');
-      if( $all )
-        $data['promo_codes'] = $this->promoCode->all();
-      else
-        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
-      $data['codeObject'] = $this->promoCode;
-      $data['assets'] = get_assets('admin/promoCodes');
-      $data['view'] = 'admin/promo-codes';
-      $data['page'] = 'promoCodes';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Promo Codes';
-      
-      $this->load->view('includes/main',$data); 
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
-
-  /**
-   * Expires a promo code, if the provided id is valid 
-   *
-   */
-
-  function expirePromo($id)
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('promocode','promoCode',true);
-      $this->promoCode->read( $id );
-      if( $this->promoCode->exists() )
-      {
-        $this->promoCode->expiry = date('Y-m-d', strtotime('yesterday'));
-        $this->promoCode->save();
-        $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now expired!');
-        redirect('admin/promoCodes');
-      }
-      else
-      {
-        $this->session->set_usermsg(4,'That promo code doesn\'t exist');
-        redirect('admin/promoCodes');
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-     
   }
 
   /**
