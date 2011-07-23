@@ -110,8 +110,9 @@ class BaseModel extends CI_Model
   public function read($id)
   {
     if ( $this->id === $id ) return true;
-
-    $this->clear();
+    
+    // HAVE TO COMMENT THIS OUT AS IT BREAKS THINGS
+    //$this->clear();
     if( !empty($id) and is_numeric($id) )
     {
       $query = $this->db->get_where($this->_table,array('id'=>$id));
