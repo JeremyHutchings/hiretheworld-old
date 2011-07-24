@@ -216,6 +216,19 @@
   width: inherit;
 }
 
+#mkt-in-app .header .top ul {
+  margin: -35px 0 0 18% !important;
+}
+
+#mkt-in-app .header .bottom ul {
+  margin: 29px 0 0 0 !important;
+}
+
+#mkt-in-app a.action-right
+{
+  line-height: 1.5 !important;
+}
+
 #header-yellow
 {
   display: none;
