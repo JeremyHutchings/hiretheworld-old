@@ -154,12 +154,38 @@ class Contests extends CI_Controller
 
   function removeFile($file_id)
   {
-    $this->load->model('file');
-    $this->file->read( $file_id );
-    $this->file->delete();
-    $data['response'] = true;
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response',$data);
+    if ( $this->auth_user->loggedIn() )
+    {
+      // only allow ajax removal of file
+      if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
+      {
+        $this->load->model('file');
+        $this->file->read( $file_id );
+        $this->contest->read($this->file->project_id);
+        if ( $this->auth_user->owns($this->contest) )
+        {
+          $this->file->delete();
+          $data['response'] = true;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response',$data);
+        }
+        else
+        {
+          $this->session->set_usermsg(9, 'You do not have permission to delete this file.');
+          redirect('viral-contests/contests/create/viral');
+        }
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Unable to bring up the requested page.');
+        redirect('users/login');
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before editing contest files.');
+      redirect('users/login');
+    }
   }
   
   function payment()
