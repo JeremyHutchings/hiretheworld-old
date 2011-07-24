@@ -225,3 +225,7 @@ label[for="early_prize_date"]
 {
   padding: 3px 0 0 0;
 }
+#content label.error
+{
+  padding: 0;
+}

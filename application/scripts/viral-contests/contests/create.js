@@ -7,15 +7,15 @@ function width(n) {
 }
 
 function ordinal(n) {
-  var rem = n%10, str='';
+  var rem = n % 10, str = "";
   if (rem === 1 && n !== 11) {
-    str = n+'st';
+    str = n + "st";
   } else if (rem === 2 && n !== 12) {
-    str =  n+'nd';
+    str = n + "nd";
   } else if (rem === 3 && n !== 13) {
-    str =  n+'rd';
+    str = n + "rd";
   } else {
-    str =  n+'th';
+    str = n + "th";
   }
   return str;
 }
@@ -62,56 +62,31 @@ function addit_prize(count) {
 }
 
 $(function() {
-  var file_count = 2,
-      choice_prize_count = $('.choice_prizes').attr('name') ? parseInt($('.choice_prizes').attr('name'))+1 : 3,
-      viral_prize_count = $('.viral_prizes').attr('name') ? parseInt($('.viral_prizes').attr('name'))+1 : 3,
-      sharing_prize_count = $('.sharing_prizes').attr('name') ? parseInt($('.sharing_prizes').attr('name'))+1 : 3;
-  $('textarea[maxlength]').each(function(){
-    var left = parseInt($(this).attr('maxlength'))-$(this).val().length, text='';
-    $('.chars_left','label[for="'+$(this).attr('name')+'"]').text('('+left+' characters left)');
+  var file_count = 2, choice_prize_count = $(".choice_prizes").attr("name") ? parseInt($(".choice_prizes").attr("name")) + 1 : 3, viral_prize_count = $(".viral_prizes").attr("name") ? parseInt($(".viral_prizes").attr("name")) + 1 : 3, sharing_prize_count = $(".sharing_prizes").attr("name") ? parseInt($(".sharing_prizes").attr("name")) + 1 : 3;
+  $("textarea[maxlength]").each(function() {
+    var left = parseInt($(this).attr("maxlength")) - $(this).val().length, text = "";
+    $(".chars_left", 'label[for="' + $(this).attr("name") + '"]').text("(" + left + " characters left)");
   });
-  $('textarea[maxlength]').keyup(function(){
-    var left = parseInt($(this).attr('maxlength'))-$(this).val().length, text='';
-    $('.chars_left','label[for="'+$(this).attr('name')+'"]').text('('+left+' characters left)');
+  $("textarea[maxlength]").keyup(function() {
+    var left = parseInt($(this).attr("maxlength")) - $(this).val().length, text = "";
+    $(".chars_left", 'label[for="' + $(this).attr("name") + '"]').text("(" + left + " characters left)");
     if (left === 0) {
-      $(this).val($(this).val().substr(0, parseInt($(this).attr('maxlength'))));
+      $(this).val($(this).val().substr(0, parseInt($(this).attr("maxlength"))));
     }
   });
   $(".save").click(function(ev) {
     ev.preventDefault();
-    $('#vt').validate(
-    {
-      rules: {
-        name: 'required'
-      },
-      messages: {
-        name: 'Name is required'
-      },
-      errorLabelContainer: $('#errors'),
-      focusInvalid: false
-    });
-
-    if( !$('#vt').valid() ) {
-      window.scroll(0,0);
+    if ( $("#vt").valid() ) {
+      $('input[name="next"]').val(0);
+      $("#vt").submit();
     }
-    $('input[name="next"]').val(0);
-
-    $("#vt").submit();
   });
   $(".confirm").click(function(ev) {
     ev.preventDefault();
-    $('#vt').validate({
-      rules: {
-        name: 'required'
-      },
-      messages: {
-        name: 'Name is required'
-      },
-      errorLabelContainer: $('#errors')
-    });
-    $('input[name="next"]').val(1);
-    window.scroll(0,0);
-    $("#vt").submit();
+    if ( $("#vt").valid() ) {
+      $('input[name="next"]').val(1);
+      $("#vt").submit();
+    }
   });
   $(".more_awards").click();
   $(".format_adder").live("click", function(ev) {
@@ -126,20 +101,16 @@ $(function() {
   $('input[name="min_res"]').click(function(ev) {
     $('input[value="yes_min_res"]').click();
   });
-  
-  
-  $('input[name="other"]').change(function(ev)
-  {
-    if( $(this).not(':checked').length === 1 )
-      $('input[name="other_must_have"]').val('');
+  $('input[name="other"]').change(function(ev) {
+    if ($(this).not(":checked").length === 1) {
+      $('input[name="other_must_have"]').val("");
+    }
   });
-
-  $('input[name="other_must_have"]').keyup(function(ev)
-  {
-    if( $(this).val() !== '' )
-      ('input[name="other"]').attr('checked','checked');
+  $('input[name="other_must_have"]').keyup(function(ev) {
+    if ($(this).val() !== "") {
+      'input[name="other"]'.attr("checked", "checked");
+    }
   });
-
   $(".file_adder").live("click", function(ev) {
     ev.preventDefault();
     $(".files").append('<input type="file" name="file_' + file_count + '"/><a href="#" class="clear-file">(-) Clear</a><br/>');
@@ -147,12 +118,12 @@ $(function() {
   });
   $(".choice_prize_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.choice_prizes').append('<label for="choice_prize" class="span-4">'+ordinal(choice_prize_count)+' Prize (optional)</label><div class="span-3 last"><input type="text" name="choice_prize[]" value="" class="span-3"></div>');
+    $(".choice_prizes").append('<label for="choice_prize" class="span-4">' + ordinal(choice_prize_count) + ' Prize (optional)</label><div class="span-3 last"><input type="text" name="choice_prize[]" value="" class="span-3"></div>');
     choice_prize_count++;
   });
   $(".early_prize_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.early_prizes').append('<div class="early-prize-group"><div class="span-3 append-1"><label for="early_prize" class="right">Early Entry Prize</label></div><div class="span-3 right last"><input type="text" name="early_prize[]" class="span-3"></div><div class="span-3 append-1"><label for="early_prize_date" class="tiny right">by this date</label></div><div class="span-3 right last"><input type="text" name="early_prize_date[]" class="span-2 tiny right last"></div></div>');
+    $(".early_prizes").append('<div class="early-prize-group"><div class="span-3 append-1"><label for="early_prize" class="right">Early Entry Prize</label></div><div class="span-3 right last"><input type="text" name="early_prize[]" class="span-3"></div><div class="span-3 append-1"><label for="early_prize_date" class="tiny right">by this date</label></div><div class="span-3 right last"><input type="text" name="early_prize_date[]" class="span-2 tiny right last"></div></div>');
     $('input[name^="early_prize_date"]').datepicker({
       minDate: new Date(),
       dateFormat: "yy-mm-dd"
@@ -160,46 +131,44 @@ $(function() {
   });
   $(".viral_prize_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.viral_prizes').append('<label for="viral_prize" class="span-4">'+ordinal(viral_prize_count)+' Prize (optional)</label><div class="span-3 last"><input type="text" name="viral_prize[]" value="" class="span-3"></div>');
+    $(".viral_prizes").append('<label for="viral_prize" class="span-4">' + ordinal(viral_prize_count) + ' Prize (optional)</label><div class="span-3 last"><input type="text" name="viral_prize[]" value="" class="span-3"></div>');
     viral_prize_count++;
   });
   $(".sharing_prize_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.sharing_prizes').append('<label for="sharing_prize" class="span-3">'+ordinal(sharing_prize_count)+' Prize (optional)</label><div class="span-3 last"><input type="text" name="sharing_prize[]" value="" class="span-3"></div>');
+    $(".sharing_prizes").append('<label for="sharing_prize" class="span-3">' + ordinal(sharing_prize_count) + ' Prize (optional)</label><div class="span-3 last"><input type="text" name="sharing_prize[]" value="" class="span-3"></div>');
     sharing_prize_count++;
   });
   $(".bonus_adder").live("click", function(ev) {
     ev.preventDefault();
-    $('.geo_bonuses').append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">'+$('select[name="country[]"]').html()+'</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2" min="1.5"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
+    $(".geo_bonuses").append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">' + $('select[name="country[]"]').html() + '</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2" min="1.5"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
   });
   $(".file-remover").live("click", function(ev) {
     ev.preventDefault();
-    var link = $(this);
-    var url = $('#base_url').val()+'viral-contests/contests/removeFile/'+$(this).attr('name')+'/';
+    var link = $(this), url = $("#base_url").val() + "viral-contests/contests/removeFile/" + $(this).attr("name") + "/";
     $.getJSON(url, function(data) {
-      if ( data.response === true ) {
-        link.next('br').remove();
-        $('a[name="'+link.attr('name')+'"]','.files').remove();
+      if (data.response === true) {
+        link.next("br").remove();
+        $('a[name="' + link.attr("name") + '"]', ".files").remove();
       }
     });
   });
   $("#logo_remover").live("click", function(ev) {
     ev.preventDefault();
-    var remove_link = $(this),
-        url = $('#base_url').val()+'viral-contests/contests/removeFile/'+$(this).attr('name')+'/';
+    var remove_link = $(this), url = $("#base_url").val() + "viral-contests/contests/removeFile/" + $(this).attr("name") + "/";
     $.getJSON(url, function(data) {
-      if( data.response === true ) {
-        $('.contest-logo').closest('div').remove();
+      if (data.response === true) {
+        $(".contest-logo").closest("div").remove();
         remove_link.remove();
-        $('.logo-place').append('<input type="file" name="logo" value=""><a href="#" class="clear-file">(-) Clear</a>');
+        $(".logo-place").append('<input type="file" name="logo" value=""><a href="#" class="clear-file">(-) Clear</a>');
       }
     });
   });
-  $('a.clear-file').live('click',function(ev){
+  $("a.clear-file").live("click", function(ev) {
     ev.preventDefault();
     $(this).prev('input[type="file"]').wrap('<span id="temp-form">');
-    $('input', '#temp-form').val('');
-    $('#temp-form').replaceWith($('#temp-form').contents());
+    $("input", "#temp-form").val("");
+    $("#temp-form").replaceWith($("#temp-form").contents());
   });
   $('input[name="start_date"]').datepicker({
     onSelect: function(dateText, inst) {
@@ -222,8 +191,7 @@ $(function() {
       $(".digital").html(custom_convert(ui.value));
     }
   });
-  $(".criteria-slider").each(function()
-  {
+  $(".criteria-slider").each(function() {
     var input_element = $(this).next('input[type="hidden"]');
     $(this).slider({
       min: 0,
@@ -233,10 +201,9 @@ $(function() {
       slide: function(event, ui) {
         input_element.val(ui.value);
       }
-    }); 
+    });
   });
-
-  $(".digital").html(custom_convert($("#video-length-slider").slider('value')));
+  $(".digital").html(custom_convert($("#video-length-slider").slider("value")));
   $("input", ".period").keyup(function() {
     var total = 0;
     $("td." + $(this).attr("name"), "tr.lengths").text($(this).val() + " Days");

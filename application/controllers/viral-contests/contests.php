@@ -109,15 +109,19 @@ class Contests extends CI_Controller
     $this->contest->saveGeoBonuses($this->input->post('country'), $this->input->post('point_multiplier'));
     $this->contest->saveCriterias($this->input->post('criteria'));
     $this->contest->saveTones($this->input->post('tone_and_manner'));
-    if( !empty($_FILES['logo']) )
+    if( !empty($_FILES['logo']) and strlen($_FILES['logo']['name']) )
     {
-      $this->upload->do_upload('logo');
-      $this->file->type = $this->file->type('vcbl')->id;
-      $this->file->project_id = $this->contest->id;
-      $this->file->save($this->upload->data());
-      $this->contest->logo_id = $this->file->id;
-      $this->contest->save();
-      unset($_FILES['logo']);
+      if ( !$this->upload->do_upload('logo') )
+        $errors = $this->upload->display_errors();
+      else
+      {
+        $this->file->type = $this->file->type('vcbl')->id;
+        $this->file->project_id = $this->contest->id;
+        $this->file->save($this->upload->data());
+        $this->contest->logo_id = $this->file->id;
+        $this->contest->save();
+        unset($_FILES['logo']);
+      }
     }
     foreach($_FILES as $key=>$val)
     {
