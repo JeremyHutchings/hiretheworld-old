@@ -253,15 +253,12 @@ class VT_Contest extends BaseModel
     }
   }
 
-  public function prizeAmount()
+  public function prizeAmount($type = null)
   {
-    $index = '_prize_amount_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id))->get('vt_prizes')->row()->total;
-    }
-    return $this->$index;
+    if (!$type)
+      return $this->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id))->get('vt_prizes')->row()->total;
+    else
+      return $this->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id, 'type'=>self::$_PRIZE_TYPES[$type]))->get('vt_prizes')->row()->total;
   }
 
   public function count($of = 'entries')
@@ -639,6 +636,11 @@ class VT_Contest extends BaseModel
     if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->num_rows())
       $criteria = $this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->row();
     return $criteria;
+  }
+
+  public function criterias()
+  {
+    return $this->db->order_by('value','desc')->get_where('vt_contests_criterias', array('contest_id'=>$this->id))->result();
   }
 
   public function savePrizes( $prizes, $type, $dates=array() )
