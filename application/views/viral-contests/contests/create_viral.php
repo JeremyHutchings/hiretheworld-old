@@ -119,8 +119,7 @@
               <p>
                 Choose your favorite video to reward
               </p>
-              <? $pnum = $contestObj->numberOfPrizes('choice') ?>
-              <div class="choice_prizes span-7 append-bottom" name="<?= $pnum ?>">
+              <div class="choice_prizes span-7 append-bottom" name="<?= $contestObj->numberOfPrizes('choice') ?>">
                 <? if ($contestObj->numberOfPrizes('choice')): ?>
                   <? $c=1; $op=''; ?>
                   <? foreach ($contestObj->prizes('choice') as $p): ?>
@@ -133,7 +132,7 @@
                 <? else: ?>
                   <?= form_label('1st Prize', 'choice_prize', array('class'=>'span-4')); ?>
                   <div class="span-3 last">
-                    <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
+                    <?= form_input(array('name'=>'choice_prize[1]', 'class'=>'span-3')); ?>
                   </div>
                   <?= form_label('2nd Prize (optional)', 'choice_prize', array('class'=>'span-4')); ?>
                   <div class="span-3 last">
