@@ -1,8 +1,4 @@
 $(function() {
-  $('.edit').click(function(ev){
-    ev.preventDefault();
-    history.go(-1);
-  });
   $('.contest-header a').click(function(ev){
     ev.preventDefault();
   });

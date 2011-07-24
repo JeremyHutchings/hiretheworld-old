@@ -46,14 +46,20 @@
             </div>
           </div>
           <div class="bold">Video must haves</div>
-          <div class="append-bottom prepend-half">
-            <ul>
-              <? $mhs = $contest->mustHaves() ?>
-              <? foreach( $contest->mustHaves() as $must_have): ?>
-                <?= in_array($must_have->id, $mhs) ? '<li>'.$must_have->name.'</li>' : '' ?>
-              <? endforeach; ?>
-            </ul>
-          </div>
+          <? if ($contest->mustHaves()): ?>
+            <div class="append-bottom prepend-half">
+              <ul>
+                <? $mhs = $contest->mustHaves() ?>
+                <? foreach( $contest->mustHaves() as $must_have): ?>
+                  <?= in_array($must_have->id, $mhs) ? '<li>'.$must_have->name.'</li>' : '' ?>
+                <? endforeach; ?>
+              </ul>
+            </div>
+          <? else: ?>
+            <div class="append-bottom">
+              None.
+            </div>
+          <? endif ?>
           <div class="bold">Director's Package will include</div>
           <div class="prepend-half">
             <ul>
@@ -83,17 +89,6 @@
           <div class="append-bottom">
             <?= $contest->desired_reaction ?>
           </div>
-          <div class="bold">Tone and manner</div>
-          <div class="prepend-half append-bottom">
-            <ul>
-              <? $tones = $contest->tones(); ?>
-              <? foreach ( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label ): ?>
-                <? if ( in_array($tm_id, $tones) ): ?>
-                  <li><?= $tm_label; ?></li>
-                <? endif; ?>
-              <? endforeach; ?>
-            </ul>
-          </div>
           <div class="bold">Sexual content</div>
           <div class="append-bottom">
             <?= $contest->sexualContent() ?>
@@ -102,8 +97,19 @@
             </div>
           </div>
           <div class="bold">Language</div>
-          <div>
+          <div class="append-bottom">
             <?= $contest->language() ?>
+          </div>
+          <div class="bold">Tone and manner</div>
+          <div class="prepend-half">
+            <ul>
+              <? $tones = $contest->tones(); ?>
+              <? foreach ( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label ): ?>
+                <? if ( in_array($tm_id, $tones) ): ?>
+                  <li><?= $tm_label; ?></li>
+                <? endif; ?>
+              <? endforeach; ?>
+            </ul>
           </div>
         </div>
       </div>
@@ -221,11 +227,11 @@
           </p>
           <p>
             <strong>Director's Package will include:</strong><br>
-             - Creative Brief<br />
-             - Bassano Logos<br />
-             - Bassano Images<br />
-             - Bassano Movie Clips<br />
-             - HiretheWorld Closing Image<br />
+             - Creative Brief<br/>
+             - Bassano Logos<br/>
+             - Bassano Images<br/>
+             - Bassano Movie Clips<br/>
+             - HiretheWorld Closing Image<br/>
             <? if( $this->auth_user->isProvider() ): ?>
               <a href="https://s3.amazonaws.com/htw/vt-directors-packages/Bassano.rar"><strong>Download Director's Package</strong></a>
             <? endif ?>

@@ -1,7 +1,5 @@
 $(function()
 {
-	$('p:last','.portalContent').css('margin-bottom','0px');
-	
 	$('div.back-to-top a').click(function(ev){
 		ev.preventDefault();
 		$('html, body').animate({

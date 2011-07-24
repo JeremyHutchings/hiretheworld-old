@@ -12,7 +12,7 @@
       </span>
     </div>
     <div class="span-7 last">
-      <a href="#" class="action large edit">Edit</a>
+      <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action large edit">Edit</a>
       <a href="<?= HTW.'viral-contests/contests/payment' ?>" class="action large confirm">Confirm and pay</a>
     </div>
   </div>
@@ -86,6 +86,14 @@
       <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
     </div>
   </div>
+  <div class="listFilter span-24 append-bottom">
+    <a href="#contest-details" class="current span-4">Contest Details</a>
+    <a href="#prize-distro" class="current span-5">Prize Distribution</a>
+  </div>
+  <hr/>
+  <div id="contest-details" class="portion-title">
+    Contest Details
+  </div>
   <div class="span-24 prepend-top">
     <div class="span-8">
       <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom">
@@ -95,8 +103,31 @@
         </span>
       </a>
       <div class="portalBlock">
+        <div class="portalHeader">
+          Subject
+        </div>
+        <div class="portalContent">
+          <div class="bold">Subject of video campaign</div>
+          <div class="append-bottom">
+            <?= $contest->campaignSubject() ?>
+          </div>
+          <div class="bold">Primary message of campaign</div>
+          <div class="append-bottom">
+            <?= $contest->primary_msg ?>
+          </div>
+          <div class="bold">Secondary message of campaign</div>
+          <div>
+            <?= $contest->secondary_msg ?>
+          </div>
+        </div>
+      </div>
+      <div class="portalBlock">
         <div class="portalHeader">Video Details</div>
         <div class="portalContent">
+          <div class="bold">Type of video</div>
+          <div class="append-bottom">
+            <?= $contest->videoType() ?>
+          </div>
           <div class="bold">Desired length of video</div>
           <div class="append-bottom">
             <?= $contest->videoLength()->minutes ?>
@@ -104,13 +135,13 @@
             <?= $contest->videoLength()->seconds ?>
             seconds in length, not including the time of the closing HiretheWorld graphics.
           </div>
-          <div class="bold">Type of video</div>
-          <div class="append-bottom">
-            <?= $contest->videoType() ?>
-          </div>
-          <div class="bold">Video Theme</div>
+          <div class="bold">Video theme</div>
           <div class="append-bottom">
             <?= $contest->video_theme ?>
+          </div>
+          <div class="bold">File formats</div>
+          <div class="append-bottom">
+            <?= $contest->fileFormats() ?>
           </div>
           <div class="bold">Resolution quality standard</div>
           <div class="append-bottom">
@@ -124,14 +155,20 @@
             </div>
           </div>
           <div class="bold">Video must haves</div>
-          <div class="append-bottom prepend-half">
-            <ul>
-              <? $mhs = $contest->mustHaves() ?>
-              <? foreach( $contest->mustHaves() as $must_have): ?>
-                <?= in_array($must_have->id, $mhs) ? '<li>'.$must_have->name.'</li>' : '' ?>
-              <? endforeach; ?>
-            </ul>
-          </div>
+          <? if ($contest->mustHaves()): ?>
+            <div class="append-bottom prepend-half">
+              <ul>
+                <? $mhs = $contest->mustHaves() ?>
+                <? foreach( $contest->mustHaves() as $must_have): ?>
+                  <?= in_array($must_have->id, $mhs) ? '<li>'.$must_have->name.'</li>' : '' ?>
+                <? endforeach; ?>
+              </ul>
+            </div>
+          <? else: ?>
+            <div class="append-bottom">
+              None.
+            </div>
+          <? endif ?>
           <div class="bold">Director's Package will include</div>
           <div class="prepend-half">
             <ul>
@@ -147,12 +184,19 @@
       <div class="portalBlock">
         <div class="portalHeader">About the Brand</div>
         <div class="portalContent">
-          <?= $contest->brand_info ?>
+          <div class="bold">Brand information</div>
+          <div>
+            <?= $contest->brand_info ?>
+          </div>
         </div>
       </div>
       <div class="portalBlock">
         <div class="portalHeader">Desired Message</div>
         <div class="portalContent">
+          <div class="bold">Target market</div>
+          <div class="append-bottom">
+            <?= $contest->target_market ?>
+          </div>
           <div class="bold">Desired actions</div>
           <div class="append-bottom">
             <?= $contest->desired_action ?>
@@ -160,17 +204,6 @@
           <div class="bold">Desired reactions</div>
           <div class="append-bottom">
             <?= $contest->desired_reaction ?>
-          </div>
-          <div class="bold">Tone and manner</div>
-          <div class="prepend-half append-bottom">
-            <ul>
-              <? $tones = $contest->tones(); ?>
-              <? foreach ( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label ): ?>
-                <? if ( in_array($tm_id, $tones) ): ?>
-                  <li><?= $tm_label; ?></li>
-                <? endif; ?>
-              <? endforeach; ?>
-            </ul>
           </div>
           <div class="bold">Sexual content</div>
           <div class="append-bottom">
@@ -180,8 +213,19 @@
             </div>
           </div>
           <div class="bold">Language</div>
-          <div>
+          <div class="append-bottom">
             <?= $contest->language() ?>
+          </div>
+          <div class="bold">Tone and manner</div>
+          <div class="prepend-half">
+            <ul>
+              <? $tones = $contest->tones(); ?>
+              <? foreach ( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label ): ?>
+                <? if ( in_array($tm_id, $tones) ): ?>
+                  <li><?= $tm_label; ?></li>
+                <? endif; ?>
+              <? endforeach; ?>
+            </ul>
           </div>
         </div>
       </div>
