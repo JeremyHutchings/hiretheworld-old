@@ -258,6 +258,10 @@
 
     }
 
+    // windows support: change back slashes to forward slashes
+    $mkt_path_static = preg_replace('/\\\/', '/', $mkt_path_static);
+    $static_file = preg_replace('/\\\/', '/', $static_file);
+
     // security check to see if we're below the marketing root path
     if (
         $static_ext_element &&
