@@ -87,13 +87,11 @@
     </div>
   </div>
   <div class="listFilter span-24 append-bottom">
-    <a href="#contest-details" class="current span-4">Contest Details</a>
-    <a href="#prize-distro" class="current span-5">Prize Distribution</a>
+    <a href="#details" class="current span-4">Contest Details</a>
+    <a href="#prizes" class="current span-5">Prize Distribution</a>
   </div>
   <hr/>
-  <div id="contest-details" class="portion-title">
-    Contest Details
-  </div>
+  <h2 id="details" class="align-left">Contest Details</h2>
   <div class="span-24 prepend-top">
     <div class="span-8">
       <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom">
@@ -103,9 +101,7 @@
         </span>
       </a>
       <div class="portalBlock">
-        <div class="portalHeader">
-          Subject
-        </div>
+        <div class="portalHeader">Subject</div>
         <div class="portalContent">
           <div class="bold">Subject of video campaign</div>
           <div class="append-bottom">
@@ -217,16 +213,22 @@
             <?= $contest->language() ?>
           </div>
           <div class="bold">Tone and manner</div>
-          <div class="prepend-half">
-            <ul>
-              <? $tones = $contest->tones(); ?>
-              <? foreach ( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label ): ?>
-                <? if ( in_array($tm_id, $tones) ): ?>
-                  <li><?= $tm_label; ?></li>
-                <? endif; ?>
-              <? endforeach; ?>
-            </ul>
-          </div>
+          <? if ( $contest->tones() ): ?>
+            <div class="prepend-half">
+              <ul>
+                <? $tones = $contest->tones() ?>
+                <? foreach ( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label ): ?>
+                  <? if ( in_array($tm_id, $tones) ): ?>
+                    <li><?= $tm_label ?></li>
+                  <? endif ?>
+                <? endforeach; ?>
+              </ul>
+            </div>
+          <? else: ?>
+            <div>
+              None.
+            </div>
+          <? endif ?>
         </div>
       </div>
       <div class="portalBlock">
@@ -252,30 +254,12 @@
         <div class="portalHeader">Contest Timeline</div>
         <div class="portalContent">
           <table class="timeline-table">
-            <tr>
-              <td>Date</td>
-              <td>Event</td>
-            </tr>
-            <tr>
-              <td><?= $contest->date('start') ?></td>
-              <td>Start Date and Download Period</td>
-            </tr>
-            <tr>
-              <td><?= $contest->date('ul') ?></td>
-              <td>Upload Period</td>
-            </tr>
-            <tr>
-              <td><?= $contest->date('tracking') ?></td>
-              <td>Tracking Period</td>
-            </tr>
-            <tr>
-              <td><?= $contest->date('prize') ?></td>
-              <td>Prize Period</td>
-            </tr>
-            <tr>
-              <td><?= $contest->date('end') ?></td>
-              <td>End Date</td>
-            </tr>
+            <tr><td>Date</td><td>Event</td></tr>
+            <tr><td><?= $contest->date('start') ?></td><td>Start Date and Download Period</td></tr>
+            <tr><td><?= $contest->date('ul') ?></td><td>Upload Period</td></tr>
+            <tr><td><?= $contest->date('tracking') ?></td><td>Tracking Period</td></tr>
+            <tr><td><?= $contest->date('prize') ?></td><td>Prize Period</td></tr>
+            <tr><td><?= $contest->date('end') ?></td><td>End Date</td></tr>
           </table>
         </div>
       </div>
@@ -283,5 +267,346 @@
   </div>
   <div class="span-24 align-right append-bottom">
     <a href="#top">Back to the top<span class="up"></span></a>
+  </div>
+  <hr/>
+  <h2 id="prizes" class="align-left">Prize Distribution</h2>
+  <div class="span-24 last prepend-top">
+    <div class="bold append-bottom">
+      The prizes for this contest will be awarded in three ways:
+    </div>
+    <div class="prize">
+      <div class="client-color span-1">&nbsp;</div>
+      <div class="prize-black-bg span-4 last">Client's Choice</div>
+      <div class="prize-black-bg span-4 money">$36,000</div>
+      <br/>
+    </div>
+    <div class="prize">
+      <div class="viral-color span-1">&nbsp;</div>
+      <div class="prize-black-bg span-4 last">Virality Ranking</div>
+      <div class="prize-black-bg span-4 money">$11,000</div>
+      <br/>
+    </div>
+    <div class="prize">
+      <div class="sharing-color span-1">&nbsp;</div>
+      <div class="prize-black-bg span-4 last">Sharing</div>
+      <div class="prize-black-bg span-4 money">$3,000</div>
+      <br/>
+    </div>
+    <div class="prize">
+      <div class="total-color span-1">&nbsp;</div>
+      <div class="prize-white-bg span-4 last">Total</div>
+      <div class="prize-white-bg span-4 money">$50,000</div>
+      <br/>
+    </div>
+    <div class="span-24 last prepend-top">
+      <div class="portalBlock span-24 last">
+        <div class="portalHeader">Client's Choice</div>
+        <div class="portalContent">
+          <p>
+            The Client's Choice prizes are broken down as the following:
+          </p>
+          <div class="prepend-5 last prepend-top append-bottom">
+            <div class="prize">
+              <div class="client-color span-1">&nbsp;</div>
+              <div class="prize-black-bg span-8 last">Achievement</div>
+              <div class="prize-black-bg span-5">Prize</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">1st Place</div>
+              <div class="prize-white-bg span-5">$20,000</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">2nd Place</div>
+              <div class="prize-white-bg span-5">$5,000</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">3rd Place</div>
+              <div class="prize-white-bg span-5">$2,500</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">4th-10th Place</div>
+              <div class="prize-white-bg span-5">$500 ($3,500 Total)</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Early Entry Prize (July 24, 2011)</div>
+              <div class="prize-white-bg span-5">$2,500</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Early Entry Prize (August 31, 2011)</div>
+              <div class="prize-white-bg span-5">$2,500</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1 add-border-top">&nbsp;</div>
+              <div class="prize-white-bg span-8 last add-border-top"><strong>Total</strong></div>
+              <div class="prize-white-bg span-5 add-border-top"><strong>$36,000</strong></div>
+              <br/>
+            </div>
+          </div>
+          <div class="prize span-24">
+            <div class="client-color span-1">&nbsp;</div>
+            <div class="prize-black-bg span-22 last">How Client's Choice Works</div><br>
+          </div>
+          <p class="extra-padding">
+            The Client's Choice Prizes will be chosen based on how the video meets this criteria:
+          </p>
+          <div class="prepend-5 last prepend-top">
+            <div class="prize">
+              <div class="client-color span-1">&nbsp;</div>
+              <div class="prize-black-bg span-8 last">Achievement</div>
+              <div class="prize-black-bg span-5">Prize</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Meets Creative Brief</div>
+              <div class="prize-white-bg span-5">20%</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Maintains Brand Standards</div>
+              <div class="prize-white-bg span-5">15%</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Overall Appeal</div>
+              <div class="prize-white-bg span-5">20%</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Popularity/Virality</div>
+              <div class="prize-white-bg span-5">25%</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Likelihood of Motivating People to take a Desired Action</div>
+              <div class="prize-white-bg span-5">20%</div>
+              <br/>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1 add-border-top">&nbsp;</div>
+              <div class="prize-white-bg span-8 last add-border-top"><strong>Total</strong></div>
+              <div class="prize-white-bg span-5 add-border-top"><strong>100%</strong></div>
+              <br/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="span-24 last prepend-top" id="virality-ranking">
+      <div class="portalBlock span-24 last">
+        <div class="portalHeader">Virality Ranking</div>
+        <div class="portalContent">
+          <p>
+            The Virality Ranking prizes are broken down as the following:
+          </p>
+          <div class="prepend-5 last prepend-top append-bottom">
+            <div class="prize">
+              <div class="viral-color span-1">&nbsp;</div>
+              <div class="prize-black-bg span-8 last">Achievement</div>
+              <div class="prize-black-bg span-5">Prize</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">1st in Virality Points</div>
+              <div class="prize-white-bg span-5">$5,000</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">2nd  in Virality Points</div>
+              <div class="prize-white-bg span-5">$2,500</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">3rd  in Virality Points</div>
+              <div class="prize-white-bg span-5">$1,000</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Most Canadian Views</div>
+              <div class="prize-white-bg span-5">$2,500</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1 add-border-top">&nbsp;</div>
+              <div class="prize-white-bg span-8 last add-border-top"><strong>Total</strong></div>
+              <div class="prize-white-bg span-5 add-border-top"><strong>$11,000</strong></div>
+              <br/>
+            </div>
+          </div>
+          <div class="prize span-24">
+            <div class="viral-color span-1">&nbsp;</div>
+            <div class="prize-black-bg span-22 last">How Virality Ranking Works</div><br>
+          </div>
+          <p class="extra-padding">
+            The Virality Ranking system is designed to reward you for designing a video that goes viral and for the effort you put in to sharing your video as much as possible. There are 3 major scoring categories involved in calculating your virality score, with additional bonuses available:
+          </p>
+          <div class="last prepend-top append-bottom">
+            <div class="append-bottom">
+              <strong>View Points</strong>
+              <a href="" class="action more-details view-pts-toggler">Click for more details</a>
+              <p class="extra-padding view-pts-explain points-details">
+                "View Points" scoring encourages you to direct viewers to watch your video as much as possible. The point system will reward you for views of your video on the HiretheWorld site, Facebook and Youtube. The scoring system will be weighted to encourage views at HiretheWorld.com but simultaneously promoting your video on all three sites give you the best chance at getting points.
+              </p>
+            </div>
+            <div class="append-bottom">
+              <strong>Social Points</strong>
+              <a href="" class="action more-details social-pts-toggler">Click for more details</a>
+              <p class="extra-padding social-pts-explain points-details">
+                "Social Points" are awarded to you when you and your network share your video. After registering at HiretheWorld.com, you receive a unique HiretheWorld URL. This allows us to track how much sharing of your link is happening on sites like Facebook, LinkedIn, Twitter. These points are not dependent on how many people click your links to view your video. Simply sharing your link will earn you points, though getting views from your links will obvious yield more points.
+              </p>
+            </div>
+            <div class="append-bottom">
+              <strong>Feedback Points</strong>
+              <a href="" class="action more-details feedback-pts-toggler">Click for more details</a>
+              <div class="feedback-pts-explain points-details">
+                <p>"Feedback Points" are awarded based on how viewers are rating your video through the HiretheWorld site. A rating of 5 stars will yield substantially more points than a rating of 1 star. Additional points are awarded if the voter has logged in as a user of HiretheWorld, and even more points are awarded if the voter has completed their profile (100% complete in profile status bar).</p>
+                <p>Points will also be awarded for feedback from social news sites like Stumbleupon, Reddit and Digg, though less than the points available for feedback at HiretheWorld.</p>
+              </div>
+            </div>
+            <div class="append-bottom">
+              <strong>Bonuses</strong>
+              <a href="" class="action more-details bonus-pts-toggler">Click for more details</a>
+              <div class="extra-padding bonus-pts-explain points-details">
+                <p class="extra-padding"><strong>Geographic View Bonuses</strong></p>
+                <p>
+                  This bonus will impact total "View Points". Given that Bassano is launching initially in Canada, A Canadian view is worth 3 times more than a view from anywhere else in the world. So if a Canadian views your video at HiretheWorld.com, you would earn 3 points whereas a view from Antarctica would earn you only 1.  These modifiers are above and beyond the $2,500 prize mentioned at the beginning of the Virality section for the most overall Canadian views.
+                <p class="extra-padding"><strong>Ratio Bonuses by Week</strong></p>
+                <table class="bonus-table">
+                  <tr>
+                    <td>Point Category</td>
+                    <?php
+                      for($w=0; $w<round(($contest->upload_period+$contest->tracking_period)/7,0); $w++)
+                      {
+                        if (($w+1)==1) echo '<td>Week '.($w+1).'</td>';
+                        else echo '<td>'.($w+1).'</td>';
+                      }
+                    ?>
+                  </tr>
+                  <tr>
+                    <td>Most View Pts</td>
+                    <?php
+                      for($w=0; $w<round(($contest->upload_period+$contest->tracking_period)/7,0); $w++)
+                        echo '<td>'.round( ($contest->bonusPerWeek()*100)*($w+1) ,2 ).'%</td>';
+                    ?>
+                  </tr>
+                  <tr>
+                    <td>Most Social Pts</td>
+                    <?php
+                      for($w=0; $w<round(($contest->upload_period+$contest->tracking_period)/7,0); $w++)
+                        echo '<td>'.round( ($contest->bonusPerWeek()*100)*($w+1) ,2 ).'%</td>';
+                    ?>
+                  </tr>
+                  <tr>
+                    <td>Most Feedback Pts</td>
+                    <?php
+                      for($w=0; $w<round(($contest->upload_period+$contest->tracking_period)/7,0); $w++)
+                        echo '<td>'.round( ($contest->bonusPerWeek()*100)*($w+1) ,2 ).'%</td>';
+                    ?>
+                  </tr>
+                </table>
+                <p>
+                  Each week the video with the most "View Points", the video with the most "Social Points" and the video with the most "Feedback Points" will earn a bonus for that category of points. The bonus will increase in magnitude with each passing week by 5.26% until week 16 where the bonus is 100%.
+                </p>
+                <p>
+                  <strong>
+                    Example:
+                  </strong>
+                  If Videographer A has the most "View Points" (let's say 100 pts) after week 1, they would start week 2 with 105.26 view points. This bonus would have no effect on Videographer A's social or feedback points, nor their point totals in week 2.
+                </p>
+                <p>
+                  These are one-time bonuses which are calculated weekly. They are designed to help somebody who posts an amazing video later on in the contest catch up in terms of Virality Points.
+                </p>
+                <p>
+                  The Viral Scoring System is designed to provide a means of measuring Virality and reinforce that this is more than a video contest, it is a viral video contest. If it's all too much, the scoring system can be boiled down quite simply:
+                </p>
+                <p class="promote-advice">
+                  Promote your video as much as possible!
+                </p>
+                <p>
+                  Following this simple tip should put you in good stead to compete for Virality prizes.
+                </p>
+                <p>
+                  For those of you who want to know more about the math behind the Virality Scoring System, we plan to release the complete breakdown in early June 2011.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="span-24 last prepend-top">
+      <div class="portalBlock span-24 last">
+        <div class="portalHeader">Sharing Ranking</div>
+        <div class="portalContent">
+          <p>
+            The Sharing Ranking prizes are broken down as the following:
+          </p>
+          <div class="prepend-5 last prepend-top append-bottom">
+            <div class="prize">
+              <div class="sharing-color span-1">&nbsp;</div>
+              <div class="prize-black-bg span-8 last">Achievement</div>
+              <div class="prize-black-bg span-5">Prize</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Most Click-Throughs</div>
+              <div class="prize-white-bg span-5">$1,500</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1">&nbsp;</div>
+              <div class="prize-white-bg span-8 last">Random Draw</div>
+              <div class="prize-white-bg span-5">$1,500</div>
+              <br/>
+            </div>
+            <div class="prize">
+              <div class="total-color span-1 add-border-top">&nbsp;</div>
+              <div class="prize-white-bg span-8 last add-border-top"><strong>Total</strong></div>
+              <div class="prize-white-bg span-5 add-border-top"><strong>$3,000</strong></div>
+              <br/>
+            </div>
+          </div>
+          <div class="prize span-24">
+            <div class="sharing-color span-1">&nbsp;</div>
+            <div class="prize-black-bg span-22 last">How Sharing Ranking Works</div><br>
+          </div>
+          <p class="extra-padding">
+            The sharing prizes are not just for contestants. They are for any individual who wants to get involved. The prizes for sharing are based on how many click-throughs are generated for the contest. These prizes are not video specific. A click-through occurs every time an individual clicks on your link to visit the contest page.
+            <a href="" class="action more-details share-rank-toggler">Click for more details</a>
+            <div class="share-rank-explain points-details">
+              <p>
+                When you register for HiretheWorld.com you are given a unique code in your URL. While you are logged in you can use the share buttons for Facebook, Twitter etc to automatically post your unique URL to your profiles in those social media sites. Alternatively, you could copy and paste the URL from your logged in HiretheWorld page. A videographer would simultaneously gain "Sharing Points" as well as "Social Points" for sharing the link and receiving a click-through.
+              </p>
+              <p>
+                To encourage sharing even if one user has a large advantage in total click-throughs, we are holding a random draw. Every click-through counts as one ballot into the draw. Thus, even if you only get one click-through, you have a chance at winning $1,500.
+              </p>
+            </div>
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

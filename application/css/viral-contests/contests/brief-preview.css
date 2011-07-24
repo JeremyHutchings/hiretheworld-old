@@ -142,6 +142,7 @@
 {
   width: 100%;
 }
+/* buttons */
 #brief .upload
 {
   background: url("/application/images/upload-arrow.png") no-repeat left center;
@@ -171,20 +172,7 @@
   margin: 0;
   vertical-align: middle;
 }
-#brief .portalHeader
-{
-  padding-left: 13px;
-}
-#brief .portion-title
-{
-  font-size: 20px;
-  font-weight: bold;
-  padding-bottom: 10px;
-}
-#brief .listFilter
-{
-  padding-bottom: 10px;
-}
+/* css arrow */
 #brief .up
 {
   border-style: dashed;
@@ -205,11 +193,23 @@
   margin-left: 5px;
   margin-top: -8px;
 }
+/* all areas */
+#brief .portalHeader
+{
+  padding-left: 15px;
+}
+/* prize area */
+#brief .prize
+{
+  padding-bottom: 5px;
+  font-size: 16px;
+}
+
 #brief .prize-black-bg
 {
   background: black;
   color: white;
-  padding-left: 7px;
+  padding-left: 10px;
 }
 #brief .prize-white-bg
 {
@@ -240,11 +240,6 @@
   background: transparent;
   width: 13px;
   margin-right: 0;
-}
-#brief .prize-label
-{
-  padding-bottom: 3px;
-  font-size: 16px;
 }
 #brief .money
 {

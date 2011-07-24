@@ -613,9 +613,7 @@ class VT_Contest extends BaseModel
     {
       $tones = array();
       foreach ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
-      {
         $tones[] = $tone->tone_id;
-      }
       $this->_custom_vars[$index] = $tones;   
     }
     return $this->_custom_vars[$index];

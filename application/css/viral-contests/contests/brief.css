@@ -1,3 +1,23 @@
+#brief .up
+{
+  border-style: dashed;
+  border-color: transparent;
+  border-width: 0.8em;
+  display: -moz-inline-box;
+  display: inline-block;
+  font-size: 15px;
+  height: 0;
+  line-height: 0;
+  position: relative;
+  vertical-align: top;
+  width: 0;
+  border-bottom-width: 1em;
+  border-bottom-style: solid;
+  border-bottom-color: #0987BE;
+  bottom: 0.25em;
+  margin-left: 5px;
+  margin-top: -8px;
+}
 #brief .download
 {
   background: url("/application/images/download-arrow.png") no-repeat left center;
