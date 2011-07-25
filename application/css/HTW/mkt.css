@@ -28,3 +28,21 @@
 {
   display: none;
 }
+
+/* undo mkt/css/mkt.css */
+p
+{
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#content ul
+{
+  font-size: inherit;
+}
+
+a.action-right.large
+{
+  font-size: 14px;
+  font-weight: bold;
+}
