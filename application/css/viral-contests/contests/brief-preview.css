@@ -23,8 +23,8 @@
   background: black;
   color: white;
   display: none;
-	padding: 10px;
-	position: absolute;
+  padding: 10px;
+  position: absolute;
   top: 30px;
   left: 0;
 }
@@ -40,9 +40,9 @@
 }
 #brief .contest-progress .progress-bar
 {
-	background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
-	height: 3px;
-	position: absolute;
+  background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
+  height: 3px;
+  position: absolute;
   padding: 0;
   margin: 0;
 }
@@ -63,8 +63,8 @@
   background: black;
   color: white;
   display: none;
-	padding: 10px;
-	position: absolute;
+  padding: 10px;
+  position: absolute;
   top: 30px;
   left: 0;
   width: 100px;
@@ -256,19 +256,20 @@
 }
 #brief .sharing-action
 {
+  border-top: 1px solid #00C129;
   background: #00C129 url('/application/images/header-CTA-green.png') repeat-x;
 }
-/* events table */
-#brief .events
+/* tables */
+#brief .portalBlock table
 {
   border: 1px solid #0090DA;
   border-collapse: collapse;
 }
-#brief .events td
+#brief .portalBlock td
 {
   border-bottom: 1px solid #0090DA !important;
 }
-#brief .events th
+#brief .portalBlock th
 {
   color: white;
   background: #0090DA !important;

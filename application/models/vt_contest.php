@@ -203,6 +203,11 @@ class VT_Contest extends BaseModel
       return date($format, strtotime($this->end_date));
   }
 
+  public function numberOfBonusWeeks()
+  {
+    return round( ( $this->ul_period + $this->tracking_period ) / 7, 0 );
+  }
+
   public function logo()
   {
     $index = '_logo_'.$this->id;
@@ -507,12 +512,25 @@ class VT_Contest extends BaseModel
 
   public function bonusPerWeek()
   {
-    return ( 100/round(($this->upload_period+$this->tracking_period)/7,0) )/100;
+    return 100 / $this->numberOfBonusWeeks();
+  }
+  
+  public function bonusForWeek($week_number, $decimal_form = false)
+  {
+    if ( $decimal_form )
+      return round( $this->bonusPerWeek() * $week_number, 2 ) / 100;
+    else
+      return round( $this->bonusPerWeek() * $week_number, 2 );
   }
 
   public function bonusCalculated($date)
   {
-    return $this->db->join('vt_entries','vt_entries.id=vt_entries_bonuses.entry_id')->where( array('vt_entries.contest_id'=>$this->id,'vt_entries_bonuses.date'=>$date) )->get('vt_entries_bonuses')->num_rows() >= 1;
+    return
+      $this->db
+        ->join('vt_entries', 'vt_entries.id=vt_entries_bonuses.entry_id')
+        ->where( array('vt_entries.contest_id'=>$this->id, 'vt_entries_bonuses.date'=>$date) )
+        ->get('vt_entries_bonuses')
+        ->num_rows >= 1;
   }
 
   public function pitches()

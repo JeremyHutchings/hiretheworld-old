@@ -328,7 +328,6 @@
               <div class="choice">&nbsp;</div>
               <div class="black span-8 last">Criteria</div>
               <div class="black span-5">Importance</div>
-              <br/>
             </div>
             <? $c=0 ?>
             <? foreach ( $contest->criterias() as $crit ): $c++ ?>
@@ -367,7 +366,7 @@
             <div class="black span-22">How Virality Ranking Works</div>
           </div>
           <div class="small span-23">
-            The Virality Ranking system is designed to reward you for designing a video that goes viral and for the effort you put in to sharing your video as much as possible.<br/>
+            The Virality Ranking system is designed to reward you for designing a video that goes viral and for the effort you put in to sharing your video as much as possible.
             There are 3 major scoring categories involved in calculating your virality score, with additional bonuses available:
           </div>
           <div class="span-23 prepend-top append-bottom">
@@ -377,9 +376,9 @@
                 <a href="#" class="action" name="view-points">Click for more details</a>
               </div>
               <div class="view-points hidden prepend-top">
-                "View Points" scoring encourages you to direct viewers to watch your video as much as possible.<br/>
-                The point system will reward you for views of your video on the HiretheWorld site, Facebook and Youtube.<br/>
-                The scoring system will be weighted to encourage views at HiretheWorld.com, but simultaneously promoting your video on all 3 sites gives you the best chance at getting points.<br/>
+                "View Points" scoring encourages you to direct viewers to watch your video as much as possible.
+                The point system will reward you for views of your video on the HiretheWorld site, Facebook and Youtube.
+                The scoring system will be weighted to encourage views at HiretheWorld.com, but simultaneously promoting your video on all 3 sites gives you the best chance at getting points.
               </div>
             </div>
             <div class="span-23 append-bottom">
@@ -388,11 +387,11 @@
                 <a href="#" class="action" name="social-points">Click for more details</a>
               </div>
               <div class="social-points hidden prepend-top">
-                "Social Points" are awarded to you when you and your network share your video.<br/>
-                After registering at HiretheWorld.com, you receive a unique HiretheWorld URL.<br/>
-                This allows us to track how much sharing of your link is happening on sites like Facebook, LinkedIn, and Twitter.<br/>
-                These points are not dependent on how many people click your links to view your video.<br/>
-                Simply sharing your link will earn you points, though getting views from your links will obvious yield more points.<br/>
+                "Social Points" are awarded to you when you and your network share your video.
+                After registering at HiretheWorld.com, you receive a unique HiretheWorld URL.
+                This allows us to track how much sharing of your link is happening on sites like Facebook, LinkedIn, and Twitter.
+                These points are not dependent on how many people click your links to view your video.
+                Simply sharing your link will earn you points, though getting views from your links will obvious yield more points.
               </div>
             </div>
             <div class="span-23 append-bottom">
@@ -401,13 +400,13 @@
                 <a href="#" class="action" name="feedback-points">Click for more details</a>
               </div>
               <div class="feedback-points hidden prepend-top">
-                "Feedback Points" are awarded based on how viewers are rating your video through the HiretheWorld site.<br/>
-                A rating of 5 stars will yield substantially more points than a rating of 1 star.<br/>
-                Additional points are awarded if the voter has logged in as a user of HiretheWorld, and even more points are awarded if the voter has completed their profile (100% complete in profile status bar).<br/>
-                Points will also be awarded for feedback from social news sites like StumbleUpon, Reddit, and Digg, though less than the points available for feedback at HiretheWorld.<br/>
+                "Feedback Points" are awarded based on how viewers are rating your video through the HiretheWorld site.
+                A rating of 5 stars will yield substantially more points than a rating of 1 star.
+                Additional points are awarded if the voter has logged in as a user of HiretheWorld, and even more points are awarded if the voter has completed their profile (100% complete in profile status bar).
+                Points will also be awarded for feedback from social news sites like StumbleUpon, Reddit, and Digg, though less than the points available for feedback at HiretheWorld.
               </div>
             </div>
-            <div class="span-23 append-bottom">
+            <div class="span-23">
               <div class="bold">
                 <span class="span-3">Bonus Points</span>
                 <a href="#" class="action" name="bonus-points">Click for more details</a>
@@ -423,6 +422,53 @@
                 </div>
                 <div class="bold">
                   Ratio Bonuses by Week
+                </div>
+                <table class="prepend-top">
+                  <tr>
+                    <th>Point Category</th>
+                    <? for ( $w = 1; $w <= $contest->numberOfBonusWeeks(); $w++ ): ?>
+                      <th>Week <?= $w ?></th>
+                    <? endfor ?>
+                  </tr>
+                  <tr>
+                    <td>Most View Pts</td>
+                    <? for ( $w = 1; $w <= $contest->numberOfBonusWeeks(); $w++ ): ?>
+                      <td><?= $contest->bonusForWeek($w) ?>%</td>
+                    <? endfor ?>
+                  </tr>
+                  <tr>
+                    <td>Most Social Pts</td>
+                    <? for ( $w = 1; $w <= $contest->numberOfBonusWeeks(); $w++ ): ?>
+                      <td><?= $contest->bonusForWeek($w) ?>%</td>
+                    <? endfor ?>
+                  </tr>
+                  <tr>
+                    <td>Most Feedback Pts</td>
+                    <? for ( $w = 1; $w <= $contest->numberOfBonusWeeks(); $w++ ): ?>
+                      <td><?= $contest->bonusForWeek($w) ?>%</td>
+                    <? endfor ?>
+                  </tr>
+                </table>
+                <div class="append-bottom">
+                  Each week the video with the most "View Points," the video with the most "Social Points," and the video with the most "Feedback Points" will earn a bonus for that category of points.
+                  The bonus will increase in magnitude with each passing week by <?= $contest->bonusPerWeek() ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
+                </div>
+                <div>
+                  <div class="bold">
+                    Example:
+                  </div>
+                  If Videographer A has the most "View Points" (let's say 100 pts) after week 1, they would start week 2 with <?= 100 + ( 100 * $contest->bonusForWeek(1, true) ) ?> View Points.
+                  This bonus would have no effect on Videographer A's social or feedback points, nor their point totals in week 2.
+                  These are one-time bonuses which are calculated weekly.
+                  They are designed to help somebody who posts an amazing video later on in the contest catch up in terms of Virality Points.
+                  The Viral Scoring System is designed to provide a means of measuring Virality and reinforce that this is more than a video contest, it is a viral video contest.
+                  <div class="append-bottom prepend-top">
+                    If it's all too much, the scoring system can be boiled down quite simply:
+                  </div>
+                  <h2>Promote your video as much as possible!</h2>
+                  <div class="prepend-top">
+                    Following this simple tip should put you in good stead to compete for Virality prizes.
+                  </div>
                 </div>
               </div>
             </div>
