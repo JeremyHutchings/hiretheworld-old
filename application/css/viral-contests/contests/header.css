@@ -1,23 +1,23 @@
 /* font-sizes */
-#contest-header .giant
+.giant
 {
   font: 25px/25px Arial, Helvetica, sans-serif;
   vertical-align: middle;
   margin: 0;
 }
-#contest-header .medium
+.medium
 {
   font: 18px/18px Arial, Helvetica, sans-serif;
   vertical-align: middle;
   margin: 0;
 }
-#contest-header .small
+.small
 {
   font: 15px/15px Arial, Helvetica, sans-serif;
   vertical-align: middle;
   margin: 0;
 }
-#contest-header .tiny
+.tiny
 {
   font: 10px/10px Arial, Helvetica, sans-serif;
   vertical-align: middle;

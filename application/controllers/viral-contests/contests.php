@@ -276,29 +276,28 @@ class Contests extends CI_Controller
     $this->load->view('ajax-response',$data);
   }
   
-  function entries($id,$page = 1)
+  function entries($id, $page = 1)
   {
-    $this->load->model('vt_entry','entry',true);
-    if( $this->input->get('code') )
+    $this->load->model('vt_entry', 'entry', true);
+    if ( $this->input->get('code') )
     {
-      $this->load->model('vt_user','user',true);
-      $this->user->read($this->input->get('code'));
-      if( !$this->session->userdata('voted_for_vc_'.$this->contest->id) )
+      $this->load->model('vt_user', 'user', true);
+      $this->user->read( $this->input->get('code') );
+      if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id ) )
       {
-        $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
+        $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id, 1);
         $this->contest->saveSharingPoints( $this->user );
       }
       redirect('viral-contests/contests/entries/'.$this->contest->id);
     }
-    if( $this->input->get('share') and $this->input->get('video'))
+    if ( $this->input->get('share') and $this->input->get('video') )
     {
-      $this->entry->readByIdentifier($this->input->get('video'));
-      $source = vt_entry::sourceType($this->input->get('share'));
-      $url = current_url();
-      $url = $this->db->where(array('url'=>$url))->get('vt_entries_urls')->row();
-      if( isset( $source->action ) )
+      $this->entry->readByIdentifier( $this->input->get('video') );
+      $source = vt_entry::sourceType( $this->input->get('share') );
+      $url = $this->db->where( array('url'=>current_url()) )->get('vt_entries_urls')->row();
+      if ( isset( $source->action ) )
       {
-        $redirect = call_user_func_array( array($this->entry,$source->action), array($source, $url) );
+        $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
         redirect($redirect);
       }
     }
@@ -314,7 +313,7 @@ class Contests extends CI_Controller
       $this->load->model('vt_user','user',true);
       $this->load->model('vt_sort','sort',true);
       $data['contest'] = $this->contest;
-      $data['entries'] = $this->contest->videos('approved',0,10);
+      $data['entries'] = $this->contest->videos('approved', 0, 10);
       $data['entryObject'] = $this->entry;
       $data['sortObject'] = $this->sort;
       $data['page'] = 'entries';
@@ -390,51 +389,33 @@ class Contests extends CI_Controller
       else
       {
         $this->session->set_usermsg(9,'Please fill out your personal information and preferences before submitting your pitch.');
-        redirect('users/contact-information/home/');
+        redirect('users/contact-information/home');
       }
     }
   }
   
   function uploadEntry($id)
   {
-    $this->contest->read($id);
-    if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
+    if ( $this->auth_user->loggedIn() )
     {
-      $this->load->model('category','category',true);
-      $this->load->model('vt_genre','genre',true);
-      $this->load->model('vt_rating','rating',true);
-      
+      $this->contest->read($id);
+      $this->load->model('category', 'category', true);
+      $this->load->model('vt_genre', 'genre', true);
+      $this->load->model('vt_rating', 'rating', true);
+      $data['genres'] = prepare_for_dropdown( $this->genre->all(), 'name', 'id' );
+      $data['ratings'] = prepare_for_dropdown( $this->rating->all(), 'rating', 'id' );
       $data['contest'] = $this->contest;
       $data['page'] = 'entries';
       $data['assets'] = get_assets('contests/uploadEntry');
       $data['page_title'] = 'Upload a Video for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/video-form';
-      $data['genres'] = prepare_for_dropdown($this->genre->all(),'name','id');
-      $data['ratings'] = prepare_for_dropdown($this->rating->all(),'rating','id');
       $this->load->view('includes/main',$data);
-    }
-    elseif ( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9,'Please log in before uploading your entry.');
-      redirect('users/login/');
     }
     else
     {
-      if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
-      {
-        $this->session->set_usermsg(9,'Please switch to contractor view before uploading your entry.');
-      }
-      else if ( $this->auth_user->isClient() )
-      {
-        $this->session->set_usermsg(9,'Please activate your contractor account before uploading your entry.');
-        redirect('profile/'.$this->auth_user->user_name.'/');
-      }
-      else
-      {
-        $this->session->set_usermsg(9,'Please fill out your personal information and preferences before uploading your entry.');
-        redirect('users/contact-information/home/');
-      }
+      $this->session->set_usermsg(9, 'Please log in before uploading your entry.');
+      redirect('users/login');
     }
   }
 

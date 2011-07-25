@@ -522,4 +522,7 @@
       </div>
     </div>
   </div>
+  <div class="span-24 align-right append-bottom">
+    <a href="#top">Back to the top<span class="up"></span></a>
+  </div>
 </div>

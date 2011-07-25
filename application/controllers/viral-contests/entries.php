@@ -38,13 +38,13 @@ class Entries extends CI_Controller {
 
   function getYoutubeCredits()
   {
-		$this->load->model('vt_contest','contest',true);
-    $this->contest->read( $this->input->post('contest_id') );
-		if ( $this->auth_user->hasJoined( $this->contest ) )
+		$this->load->model('vt_contest', 'contest', true);
+    $this->contest->read( $this->input->post('contest-id') );
+		if ( $this->auth_user->loggedIn() )
 		{
 			$this->entry->populate( $this->input );
 			$this->entry->save();
-			$tags = explode(',',$this->input->post('tags'));
+			$tags = explode(',', $this->input->post('tags'));
 			$this->entry->saveTags($tags);
 			$this->load->library('youtube');
 			$this->load->library('simplexml');
@@ -75,33 +75,33 @@ class Entries extends CI_Controller {
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before uploading your video.');
+      redirect('users/login');
 		}
   }
 	
   function setThumbnail($id)
   {
-		$this->load->model('vt_contest','contest',true);
+		$this->load->model('vt_contest', 'contest', true);
 		$this->contest->read( $id );
-		if ($this->auth_user->hasJoined($this->contest))
+		if ( $this->auth_user->loggedIn() )
 		{
 			$config['upload_path'] = './application/tmp/';
 			$config['allowed_types'] = '*';
-			$config['max_size'] = '4096';
-			$config['encrypt_name'] = TRUE;
-
+			$config['max_size'] = '10240';
+			$config['encrypt_name'] = true;
 			$this->load->library('upload');
-			$this->upload->initialize($config) ;
-			$upload_errors = false;
-			$file_data = array();
-			
-			if( $_FILES['thumbnail']['name'] != '' )
+			$this->upload->initialize($config);
+			if ( $_FILES['thumbnail']['name'] != '' )
 			{
-				if( $this->upload->do_upload('thumbnail') )
+				if ( $this->upload->do_upload('thumbnail') )
+        {
 					$file_data = $this->upload->data();
+          $upload_errors = false;
+        }
 				else
 					$upload_errors = $this->upload->display_errors();
 			}
-			if( !$upload_errors )
+			if ( !$upload_errors )
 			{
 				$this->entry->status = $this->entry->statusId('queued');
 				$this->entry->saveImage($file_data);
@@ -110,15 +110,13 @@ class Entries extends CI_Controller {
 			}
 			else
 				$data['status'] = false;
-
-			$data['status'] = true;
 			$data['data'] = json_encode($data);
 			$this->load->view('ajax-response',$data);
 		}
 		else
 		{
 			$this->session->set_usermsg(9,'Please log in before uploading your video.');
-			redirect('users/login/');
+			redirect('users/login');
 		}
   }
 
