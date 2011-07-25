@@ -66,14 +66,9 @@ class IT_User extends DT_User
   public function validateChild()
   {
     $valid = true;
-    if( !$this->_ov->required( $this->user_id ) )
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
-      $this->session->set_validationmsg('User is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
-    {
-      $this->session->set_validationmsg('Invalid user');
+      $this->session->set_validationmsg('Invalid ID');
       $valid = false;
     }
     return $valid;

@@ -485,8 +485,6 @@ class BaseModel extends CI_Model
     $ci = &get_instance();
     $ci->load->library('form_validation');
     $this->_ov = &$ci->form_validation;
-    // The validateChild functions are broken. We need to return true here to short circuit it.
-    return true;
     return $this->validateChild();
   }
 
