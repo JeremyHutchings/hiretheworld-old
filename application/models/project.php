@@ -2206,9 +2206,8 @@ class Project extends BaseModel
   
   public function endContest()
   {
-    $this->length = diff(date('Y-m-d H:i:s'),$this->start_date)->days;
-    $this->status = self::$_STATUS['Wrap Up'];
-    $this->save();
+    $new_length = diff(date('Y-m-d H:i:s'),$this->start_date)->days;
+    $this->db->update('dt_projects',array('status'=>self::$_STATUS['Wrap Up'], 'length'=>$new_length),array('id'=>$this->id));
   }
   
   public function listParticipants()

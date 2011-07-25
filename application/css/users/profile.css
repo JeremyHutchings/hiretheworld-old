@@ -302,7 +302,7 @@ dl#fact-list div dd
   margin-right: 10px;
   position: relative;
   top: -30px;
-  left: 170px;
+  left: 0px;
 }
 
 .profile-provider-button
@@ -342,7 +342,7 @@ dl#fact-list div dd
 {
   position: relative;
   display: none;
-  width: 150px;
+  width: 100px;
   left: 0px;
   top: -10px;
 }

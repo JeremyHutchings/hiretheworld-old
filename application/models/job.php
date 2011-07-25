@@ -1148,8 +1148,7 @@ class Job extends BaseModel
 			$this->session->set_validationmsg('Invalid owner');
 			$valid = false;
 		}
-    $name = 'private';
-		if( !$this->_ov->is_natural_not_required( $this->$name ) )
+		if( !$this->_ov->is_natural_not_required( $this->private ) )
 		{
 			$this->session->set_validationmsg('Invalid privacy status');
 			$valid = false;

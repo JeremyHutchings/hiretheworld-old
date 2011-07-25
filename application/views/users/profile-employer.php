@@ -246,7 +246,7 @@
               $activityObject->type = 'Fixed Budget';
             else
               $activityObject->type = 'Hourly Wage';
-            $url = "/freelance/jobs/view/".$activityObject->id;
+            $url = "/freelance/assignments/view/".$assignmentObject->id;
             $activityName = $activityObject->_html->title;
           break;
 
