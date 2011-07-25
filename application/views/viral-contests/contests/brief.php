@@ -333,12 +333,22 @@
                   <div class="append-bottom">
                     This bonus will impact total "View Points".
                   </div>
-                  <? foreach ( $contest->geoBonuses() as $b ): ?>
-                    <div class="append-bottom">
-                      A view from someone living in <?= $b->country ?> is worth <?= $b->multiplier ?> times more than a view from anywhere else in the world.
-                      So if a persion from <?= $b->country_id ?> views your video at HiretheWorld.com, you would earn <?= $b->multiplier ?> points whereas a view from somewhere else would earn you only 1.
-                    </div>
-                  <? endforeach ?>
+                  <table class="append-bottom">
+                    <tr>
+                      <th>Country</th>
+                      <th>Point Multiplier</th>
+                    </tr>
+                    <? foreach ( $contest->geoBonuses() as $b ): ?>
+                      <tr>
+                        <td><?= $b->country ?></td>
+                        <td><?= $b->multiplier ?></td>
+                      </tr>
+                      <? endforeach ?>
+                  </table>
+                  <div>
+                    A view from someone living in a Geographic Bonus Country is worth more points than a view from anywhere else in the world.
+                    If a person from a Geographic Bonus Country views your video at HiretheWorld.com, you would earn its multiplier in points whereas a view from somewhere else would earn you only 1.
+                  </div>
                 </div>
                 <div class="bold">
                   Ratio Bonuses by Week
