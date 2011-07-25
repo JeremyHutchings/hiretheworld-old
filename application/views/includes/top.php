@@ -203,9 +203,13 @@
     // load marketing header, wrapped inside an id to support our
     // overrides
     include('mkt/static/includes/common_variables.php');
-
-    echo '<div id="mkt-in-app">';
-    include('mkt/static/includes/header.php');
-    echo '</div>';
+?>
+    <div id="mkt-in-app">
+      <input type="hidden" id="base_url" value="<?= base_url() ?>" />
+      <input type="hidden" id="htw_url" value="<?= HTW ?>" />
+      <input type="hidden" id="current_url" value="<?= current_page() ?>" />
+      <? include('mkt/static/includes/header.php'); ?>
+    </div>
+<?
   }
 ?>
