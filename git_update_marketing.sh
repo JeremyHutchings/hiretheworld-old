@@ -15,4 +15,3 @@ git pull
 git merge master
 git push
 ssh htw@hiretheworld.com "cd ~/public_html/hiretheworld.com/mkt; git checkout master; git pull;"
-
