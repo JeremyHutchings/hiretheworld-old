@@ -174,6 +174,38 @@ class Admin extends CI_Controller {
   } // listUsers
   
   /**
+   * jobs
+   *
+   * Genrates a list of opened jobs including private and deleted jobs
+   */
+  function jobs()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('job','job',true);
+
+      $job_list = $this->job->get(null, 'open', null, null, true, true);
+      
+      $data['jobs'] = $job_list;
+      $data['jobObject'] = $this->job;
+
+      $data['assets'] = get_assets('admin/jobs');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/jobs';
+      $data['page'] = 'jobs';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Open Jobs';
+        
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // jobs
+  
+  /**
    * campaigns
    *
    * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
@@ -1595,33 +1627,6 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       query_to_csv($query, true, 'contacts ['.$start_date.'-'.$end_date.'].csv');
     }
       else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
-  
-  function jobs()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('job','job',true);
-
-      $job_list = $this->db->query("SELECT fr_jobs.* FROM fr_jobs WHERE `status`=".job::$_STATUS['open'])->result();
-      
-      $data['assets'] = get_assets('admin/jobs');
-      $data['view'] = 'admin/jobs';
-      $data['page'] = 'jobs';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Open Jobs';
-      
-      $data['jobs'] = $job_list;
-      $data['jobObject'] = $this->job;
-        
-      $this->load->view('includes/main',$data);
-
-    }
-    else
     {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
