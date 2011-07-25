@@ -27,3 +27,13 @@
 #report .item:hover, #report .item a:hover {
   color: #075ad6;
 }
+#report .red {
+  font-size: 9pt;
+  color: #c10000;
+  text-decoration: underline;
+}
+#report .red:hover {
+  font-size: 9pt;
+  color: #ff8080;
+  text-decoration: underline;
+}

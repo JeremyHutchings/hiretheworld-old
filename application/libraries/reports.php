@@ -160,7 +160,7 @@ class Reports {
     $this->prepareDates($start_date, $end_date);
     
     $query = "
-      select c.name category, c.id category_id, count(u.id) total_users,
+       select c.name category, c.id category_id, count(u.id) total_users,
               sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
          from users u
          join 
@@ -182,10 +182,16 @@ class Reports {
    *
    * Produces a summary report for campaigns. 
    *
+   * @param {boolean} $all : true  - show all campaigns in the report,
+   *                         false - show only active campaigns (that are not expired)
+   * 
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
-  function summaryCampaigns()
-  {    
+  function summaryCampaigns($all = false)
+  {
+    if ( !$all ) $condition = 'where c.expiry > now()';
+    else $condition = '';
+    
     $query = "
       select c.description campaign, c.id campaign_id, 
              count(distinct uc.user_id) total_users, 
@@ -212,6 +218,7 @@ class Reports {
                          from dt_entries e 
                         where e.deleted = 0) entries 
                    on uc.user_id=entries.designer_id
+      $condition
        group by c.description asc with rollup";
      
     $ci = &get_instance();    

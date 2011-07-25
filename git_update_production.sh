@@ -17,4 +17,4 @@ git pull origin production
 git merge master
 git push
 ssh htw@hiretheworld.com "cd ~/public_html/hiretheworld.com; git checkout production; git pull; git submodule update;"
-
+ssh htw@hiretheworld.com "cd ~/public_html/hiretheworld.com; /usr/bin/php list_app_paths.php > app_paths.php;"

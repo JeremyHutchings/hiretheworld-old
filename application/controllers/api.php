@@ -3,13 +3,13 @@
 class Api extends CI_Controller
 {
 
-	function __construct()
+  function __construct()
   {
-		parent::__construct();	
+    parent::__construct();
     $this->config->setSite('hiretheworld');
     $this->load->model( 'htw_user', 'user', true );
   }
-	
+
   function session_data()
   {
     if( $this->auth_user->loggedIn() )
@@ -22,24 +22,24 @@ class Api extends CI_Controller
 
   function avatar($username)
   {
-		$this->user->readFromUsername($username);
-		echo $this->user->avatar();
+    $this->user->readFromUsername($username);
+    echo $this->user->avatar();
   }
-	
-	function upload($file, $bucket='forum-files')
-	{
-		$this->load->library('s3');
-		$this->load->helper('file');
-		$contents = file_get_contents(HTW.'forum/uploads/'.$file);
-		$this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_extension(HTW.'forum/'.$file), NULL, true);
-		$link = $this->get_link($bucket, $file);
-		echo $link;
-	}
-	
-	function get_link($folder, $file)
-	{
-		$this->load->helper('s3_auth');
-		echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
-	}
-	
+
+  function upload($file, $bucket='forum-files')
+  {
+    $this->load->library('s3');
+    $this->load->helper('file');
+    $contents = file_get_contents(HTW.'forum/uploads/'.$file);
+    $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_extension(HTW.'forum/'.$file), NULL, true);
+    $link = $this->get_link($bucket, $file);
+    echo $link;
+  }
+
+  function get_link($folder, $file)
+  {
+    $this->load->helper('s3_auth');
+    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
+  }
+
 }

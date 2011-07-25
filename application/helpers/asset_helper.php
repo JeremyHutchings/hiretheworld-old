@@ -529,11 +529,15 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js','jquery/datepicker.js', 'admin/financial_summary.js');
       break;
     case 'admin/users':
-      $assets['style_sheets'] = array('admin/users.css', 'HTW/modal.css','admin/admin-header.css');
+      $assets['style_sheets'] = array('admin/users.css', 'HTW/modal.css','admin/report.css','admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js','jquery/datepicker.js', 'admin/users.js');
       break;
     case 'admin/campaigns':
       $assets['style_sheets'] = array('admin/report.css', 'admin/admin-header.css');
+      $assets['scripts'] = array();
+      break;
+    case 'admin/users-list':
+      $assets['style_sheets'] = array('admin/admin-header.css');
       $assets['scripts'] = array();
       break;
     case 'admin/withdrawals':
@@ -544,7 +548,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js','jquery/datepicker.js', 'admin/leaderboard.js');
       break;
     case 'admin/unpaidProjects':
-      $assets['style_sheets'] = array('admin/projects.css','admin/admin-header.css');
+      $assets['style_sheets'] = array('admin/report.css','admin/admin-header.css');
       $assets['scripts'] = array('admin/unpaid-projects.js');
       break;
     case 'admin/revenue':
