@@ -12,11 +12,9 @@
           <li class="<?= $page == 'brief' ? 'current' : '' ?>">
             <a href="<?= HTW.'viral-contests/contests/brief/'.$contest->id ?>">Brief</a>
           </li>
-          <? if ( $this->auth_user->hasJoined($contest) ): ?>
-            <li class="<?= $page == 'my-pitches' ? 'current' : '' ?>">
-              <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>
-            </li>
-          <? endif ?>
+          <li class="<?= $page == 'my-pitches' ? 'current' : '' ?>">
+            <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>
+          </li>
           <? if ( $this->auth_user->owns($contest) ): ?>
             <li class="<?= $page == 'approve-pitches' or $page == 'approve-videos' or $page == 'client-analytics' ? 'current' : '' ?>">
               <a href="<?= HTW.'viral-contests/contests/approve-videos/'.$contest->id ?>">Admin</a>

@@ -703,7 +703,14 @@ class VT_Contest extends BaseModel
   
   public function geoBonuses()
   {
-    return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
+    $ci = &get_instance();
+    $ci->load->model('country');
+    $result = $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
+    foreach ($result as $b)
+    {
+      $b->country = $ci->country->read($b->country_id)->name;
+    }
+    return $result;
   }
 
   public function numberOfGeoBonuses()
