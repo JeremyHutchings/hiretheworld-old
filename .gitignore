@@ -5,3 +5,5 @@ index.php
 *.db
 .hg/*
 *.orig
+/.htaccess
+/app_paths.php
