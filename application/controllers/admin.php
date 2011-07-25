@@ -127,7 +127,7 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // users
 
   /**
    * usersList
@@ -146,25 +146,21 @@ class Admin extends CI_Controller {
       $this->load->library('reports');
       $this->load->model('htw_user','user',true);
 
-      $data['assets'] = get_assets('admin/users');
-      $data['view'] = 'admin/users-list';
+      $data['assets'] = get_assets('admin/users-list');
+      $data['page'] = 'campaigns';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/users-list';
       $data['page_description'] = '';
       $data['userObject'] = $this->user;
       
       if ( $filterType == 'category' )
-      {
         $data['users'] = $this->reports->listUsersCategories($filterValue, $start_date, $end_date);
-        $this->load->model('category', 'category', true);
-        $this->category->read($filterValue);
-        $filterText = 'category - '.$this->category->name;
-      }
       elseif ( $filterType == 'campaign' )
-      {
         $data['users'] = $this->reports->listUsersCampaigns($filterValue, $start_date, $end_date);
-        $this->load->model('campaign', 'campaign', true);
-        $this->campaign->read($filterValue);
-        $filterText = 'campaign - '.$this->campaign->description;
-      }
+
+      $this->load->model($filterType, $filterType, true);
+      $this->$filterType->read($filterValue);
+      $filterText = $filterType.' - '.$this->$filterType->description();
 
       $data['page_title'] = 'Users: '.$filterText;
       
@@ -175,14 +171,14 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // listUsers
   
   /**
    * campaigns
    *
-   * campaigns management page: campaigns summary report with options to add/edit campaigns
+   * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
    */
-  function campaigns()
+  function campaigns($all = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -191,17 +187,14 @@ class Admin extends CI_Controller {
       $this->load->helper('form');
       $this->load->library('reports');
 
-      $this->load->model('htw_user','user',true);
-      
-      $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/campaigns');
-      $data['view'] = 'admin/campaigns';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/campaigns';
       $data['page'] = 'campaigns';
       $data['page_description'] = '';
       $data['page_title'] = 'Campaigns';
-      $data['userObject'] = $this->user;
       
-      $data['campaigns'] = $this->reports->summaryCampaigns();
+      $data['campaigns'] = $this->reports->summaryCampaigns($all);
       
       $this->load->view('includes/main',$data);
     }
@@ -210,10 +203,56 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // campaigns
+
+  /**
+   * promoCodes
+   * 
+   * Displays a list of all valid promo codes 
+   */
+  function promoCodes($all = false)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      if( $all )
+        $this->history->push('admin/promoCodes/all');
+      else
+        $this->history->push('admin/promoCodes');
+      
+      $this->load->model('promocode','promoCode',true);
+      $now = date('Y-m-d H:i:s');
+      if( $all )
+        $data['promo_codes'] = $this->promoCode->all();
+      else
+        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
+      $data['codeObject'] = $this->promoCode;
+      $data['assets'] = get_assets('admin/promoCodes');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/promo-codes';
+      $data['page'] = 'promoCodes';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Promo Codes';
+      
+      $this->load->view('includes/main',$data); 
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // promoCodes
 
   /**
    * edit
+   *
+   * Opens a form for adding/editing records into admin tables through related models.
+   * Currently supports following models (tables):
+   * - campaigns
+   *
+   * @param {string} $listPage : a name of the parent list page
+   *  (is used for breadcrumbs and redirection purposes)
+   * @param {string} $objectType : a name of the model to be edited
+   * @param {}
    */
   function edit($listPage, $objectType, $objectId = null)
   {
@@ -225,7 +264,8 @@ class Admin extends CI_Controller {
       $data['curObject'] = $this->$objectType;
       
       $data['assets'] = get_assets('admin/edit');
-      $data['view'] = 'admin/'.$objectType.'-form';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/'.$objectType.'-form';
       $data['page'] = $listPage;
       $data['page_title'] = 'Edit '.ucfirst($objectType);
       if ( $objectId )
@@ -240,7 +280,7 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }
+  } // edit
 
   /**
    * process
@@ -265,6 +305,57 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  } // process
+
+  /**
+   * delete
+   */
+  function delete($objectType, $objectId = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model($objectType,$objectType,true);
+      $this->$objectType->read( $objectId );
+      if( $this->$objectType->exists() )
+      {
+        $msg = $this->$objectType->delete();
+        $this->session->set_usermsg(2,$msg);
+        redirect();
+      }
+      else
+      {
+        $this->session->set_usermsg(4, $this->$objectType->msgDoesntExist());
+        redirect();
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // delete
+
+  function unpaidProjects()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('project','project',true);
+      $data['projects'] = $this->project->get( array('start_date'=>NULL), array('id'=>'DESC') );
+      $data['projectObject'] = $this->project;
+      
+      $data['assets'] = get_assets('admin/unpaidProjects');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/unpaidProjects';
+      $data['page'] = 'unpaidProjects';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Unpaid Projects';
+      $this->load->view('includes/main',$data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login'); 
+    }
   }
 
   function loginAs($id)
@@ -274,27 +365,6 @@ class Admin extends CI_Controller {
       $this->session->set_userdata('auth_user_id',$id);
       $this->session->set_userdata('admin_id',$this->auth_user->id);
       redirect('home'); 
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login'); 
-    }
-  }
-
-  function unpaidProjects()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project','project',true);
-      $data['projects'] = $this->project->get( array('start_date'=>NULL), array('id'=>'DESC') );
-      $data['projectObject'] = $this->project;
-      $data['assets'] = get_assets('admin/unpaidProjects');
-      $data['view'] = 'admin/unpaidProjects';
-      $data['page'] = 'unpaidProjects';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Unpaid Projects';
-      $this->load->view('includes/main',$data);
     }
     else
     {
@@ -1556,68 +1626,6 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }
-
-  /**
-   * Displays a list of all valid promo codes 
-   *
-   */
-  function promoCodes($all = false)
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('promocode','promoCode',true);
-      $now = date('Y-m-d H:i:s');
-      if( $all )
-        $data['promo_codes'] = $this->promoCode->all();
-      else
-        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
-      $data['codeObject'] = $this->promoCode;
-      $data['assets'] = get_assets('admin/promoCodes');
-      $data['view'] = 'admin/promo-codes';
-      $data['page'] = 'promoCodes';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Promo Codes';
-      
-      $this->load->view('includes/main',$data); 
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
-
-  /**
-   * Expires a promo code, if the provided id is valid 
-   *
-   */
-
-  function expirePromo($id)
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('promocode','promoCode',true);
-      $this->promoCode->read( $id );
-      if( $this->promoCode->exists() )
-      {
-        $this->promoCode->expiry = date('Y-m-d', strtotime('yesterday'));
-        $this->promoCode->save();
-        $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now expired!');
-        redirect('admin/promoCodes');
-      }
-      else
-      {
-        $this->session->set_usermsg(4,'That promo code doesn\'t exist');
-        redirect('admin/promoCodes');
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-     
   }
 
   /**
