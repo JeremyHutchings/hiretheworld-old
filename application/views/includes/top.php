@@ -201,7 +201,6 @@
     // if not logged in
 
     // marketing css
-    $current = 'browse';
     include('mkt/static/includes/common_variables.php');
 
     // do something bad and include a stylesheet outside of <head>
@@ -227,6 +226,11 @@
 #mkt-in-app a.action-right
 {
   line-height: 1.5 !important;
+}
+
+#mkt-in-app .blog .bottom
+{
+  display: none;
 }
 
 #header-yellow

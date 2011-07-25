@@ -83,7 +83,6 @@
     // if not logged in
 
     // load marketing footer
-    $current = 'browse';
     include('mkt/static/includes/common_variables.php');
     include('mkt/static/includes/footer.php');
   }
