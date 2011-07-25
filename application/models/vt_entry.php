@@ -110,7 +110,12 @@ class VT_Entry extends BaseModel
     parent::__construct();  
     $this->_table = 'vt_entries';
   }
-  
+
+  public function date($format='F j, Y h:i:sa')
+  {
+    return date($format, strtotime($this->date));
+  }
+
   public function points($type, $start_date, $end_date, $source='total')
   {
     if( $source != 'total' )
@@ -150,6 +155,8 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->library('image_lib');
+    $ci->load->library('s3');
+    $ci->load->helper('file');
     $config['image_library'] = 'gd2';
     $config['source_image'] = $file['full_path'];
     $config['maintain_ratio'] = true;
@@ -158,8 +165,6 @@ class VT_Entry extends BaseModel
     $ci->image_lib->initialize($config);
     $ci->image_lib->resize();
     $ci->image_lib->clear();
-    $ci->load->library('s3');
-    $ci->load->helper('file');
     $contents = file_get_contents($file['full_path']);
     $ext = get_mime_by_extension($file['full_path']);
     if ( $ci->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )

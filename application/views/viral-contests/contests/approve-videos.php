@@ -8,7 +8,7 @@
 			</h1>
 		</div>
 		<div class="last span-17">
-			<a href="#" class="action large right col">
+			<a href="#" class="action large right col last">
 				Collapse All
 			</a>
 			<a href="#" class="action large right exp">
@@ -38,7 +38,7 @@
                 <img src="<?= $entry->thumbnail(); ?>" class="preview" />
                 <img src="<?= site_url('application/images/play.png') ?>" class="play-icon" />
                 <div class="hidden">
-                  <iframe width="470" height="297" src="https://www.youtube.com/embed/<?= $entry->_html->identifier ?>" frameborder="0" allowfullscreen></iframe>
+                  <iframe width="470" height="297" src="https://www.youtube.com/embed/<?= $entry->identifier ?>" frameborder="0" allowfullscreen></iframe>
                 </div>
 								<strong>
 									Submitted on:
@@ -127,7 +127,7 @@
                 <div class="prepend-1">
                   <? foreach( vt_entry::$_RESPONSE as $reply ): $reply = (object)$reply ?>
                     <?= form_radio('response_id', $reply->id,false,"class=\"span-1 radio{$reply->id}\" required") ?>
-                    <?= form_label($reply->_html->title,'response_id',array('class'=>"span-22 last")) ?>
+                    <?= form_label($reply->title,'response_id',array('class'=>"span-22 last")) ?>
                   <? endforeach ?>
                   <?= form_textarea(array('name'=>'reason', 'placeholder'=>'Please briefly explain the violation that led to the dissapproval.', 'class'=>'required help span-14','title'=>'Try to be specific as possible in your explanation. Adding the specific time in the video that the objection occured is also helpful.')) ?>
                   <?= form_hidden('id', $entry->id) ?>
@@ -150,8 +150,8 @@
       <? endforeach; ?>
     <? endif; ?>
   </div>
-	<div class="span-24 prepend-top last">
-		<a href="#" class="action large right col">
+	<div class="span-24 prepend-top append-bottom last">
+		<a href="#" class="action large right col last">
 			Collapse All
 		</a>
     <a href="#" class="action large right exp">

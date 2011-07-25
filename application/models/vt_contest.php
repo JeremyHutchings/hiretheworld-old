@@ -187,6 +187,14 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
+  public function numberOfPitches($status=null)
+  {
+    if ($status)
+      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id, 'status'=>$status))->num_rows;
+    else
+      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows;
+  }
+  
   public function date($type, $format='F j, Y')
   {
     if ( $type == 'start' or $type == 'start_date' )

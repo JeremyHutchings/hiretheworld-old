@@ -16,7 +16,7 @@
             <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>
           </li>
           <? if ( $this->auth_user->owns($contest) ): ?>
-            <li class="<?= $page == 'approve-pitches' or $page == 'approve-videos' or $page == 'client-analytics' ? 'current' : '' ?>">
+            <li class="<?= ( $page == 'approve-pitches' or $page == 'approve-videos' or $page == 'client-analytics' ) ? 'current' : '' ?>">
               <a href="<?= HTW.'viral-contests/contests/approve-videos/'.$contest->id ?>">Admin</a>
             </li>
           <? endif ?>
