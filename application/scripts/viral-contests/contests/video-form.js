@@ -3,12 +3,11 @@ function stripForm() {
   $("form#video-form").find("input,textarea,select").not('input[name="file"],input[name="token"]').remove();
 }
 function getYoutubeCreds() {
-  $.post($("form#video-form").attr("action"), {
+  $.post($("form#video-form").attr("action"),{
     genre_id: $('select[name="genre_id"]').val(),
     rating_id: $('select[name="rating_id"]').val(),
     tags: $('textarea[name="tags"]').val(),
     id: $('input[name="id"]').val(),
-    user_id: $('input[name="user_id"]').val(),
     contest_id: $('input[name="contest_id"]').val(),
     title: $('input[name="title"]').val(),
     description: $('textarea[name="description"]').val()
@@ -39,16 +38,16 @@ $(function() {
       }
     }
   });
-  $("a#submit-form").click(function(ev) {
+  $("#submit-form").click(function(ev) {
     ev.preventDefault();
-    if ($("form#video-form").valid()) {
+    if ($("#video-form").valid()) {
       $("#ajax-loader").modal({
         close: false,
         maxHeight: 70,
         maxWidth: 120
       });
       $.ajaxFileUpload({
-        url: $("#base_url").val() + "viral-contests/entries/setThumbnail/" + $('input[name="contest-id"]').val(),
+        url: $("#base_url").val() + "viral-contests/entries/setThumbnail/" + $('input[name="contest_id"]').val(),
         secureuri: true,
         fileElementId: "thumbnail",
         dataType: "json",

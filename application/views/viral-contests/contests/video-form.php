@@ -69,7 +69,7 @@
       <div class="span-4 append-1 align-right">
         <?= form_label('Upload Thumbnail Image <span class="red">*</span>', 'thumbnail', array('class'=>'span-4 medium')) ?>
       </div>
-      <?= form_upload('thumbnail', null, 'class="required"') ?>
+      <?= form_upload('thumbnail', null, 'class="required" id="thumbnail"') ?>
     </div>
     <div class="prepend-5 span-19 last prepend-top">
       <?= form_checkbox('inc_animation', null, false, 'class="required"') ?>

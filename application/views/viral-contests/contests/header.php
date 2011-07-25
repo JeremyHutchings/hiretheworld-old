@@ -2,7 +2,7 @@
   <div id="header-yellow">
     <div class="container">
       <h1><?= $contest->name ?></h1>
-      <?= form_hidden('contest-id', $contest->id) ?>
+      <?= form_hidden('contest_id', $contest->id) ?>
       <?= form_hidden('share-url', shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id))) ?>
       <div class="span-12" id="sub-tabs">
         <ul>

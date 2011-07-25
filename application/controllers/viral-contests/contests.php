@@ -555,13 +555,12 @@ class Contests extends CI_Controller
   function myPitches($id)
   {
     $this->contest->read($id);
-    if ($this->auth_user->hasJoined($this->contest))
+    if ( $this->auth_user->loggedIn() )
     {
       $data['page'] = 'my-pitches';
-      $this->load->model('vt_user','user',true);
-      $this->load->model('vt_entry','entry',true);
-      $this->load->model('pitch','pitch',true);
-      $this->load->helper('date');
+      $this->load->model('vt_user', 'user', true);
+      $this->load->model('vt_entry', 'entry', true);
+      $this->load->model('pitch', 'pitch', true);
       $data['contest'] = $this->contest;
       $data['pitches'] = $this->auth_user->pitches($this->contest);
       $data['pitchObject'] = $this->pitch;
@@ -622,7 +621,7 @@ class Contests extends CI_Controller
     if ($this->auth_user->owns($this->contest) and $this->auth_user->hasCompleted('registration'))
     {
       $data['page'] = 'client-analytics';
-      $this->load->model('vt_entry','entry',true);
+      $this->load->model('vt_entry', 'entry', true);
       $data['contest'] = $this->contest;
       $data['entries'] = $this->contest->videos('approved');
       $data['entryObject'] = $this->entry;

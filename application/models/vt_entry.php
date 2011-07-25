@@ -4,7 +4,6 @@ class VT_Entry extends BaseModel
   var $id;
   var $user_id;
   var $contest_id;
-  var $number;
   var $title;
   var $description;
   var $image;
@@ -149,49 +148,25 @@ class VT_Entry extends BaseModel
   
   public function saveImage($file)
   {
-    if( count($file) > 0 )
-    {
-      $ci = &get_instance();
-      $ci->load->library('image_lib');
-
-      $config['image_library'] = 'gd2';
-      $config['source_image'] = $file['full_path'];
-      $config['maintain_ratio'] = true;
-      $width = $file['image_width'];
-      $height = $file['image_height'];
-      if ( $width > $height )
-        $config['master_dim'] = 'width';
-      else
-        $config['master_dim'] = 'height';
-      $config['width'] = 272;
-      $config['height'] = 204;
-      $ci->image_lib->initialize($config);
-      $ci->image_lib->resize();
-      
-      $ci->image_lib->clear();
-
-      $config['image_library'] = 'gd2'; 
-      $config['wm_overlay_path'] = $file['full_path'];
-      $config['source_image'] = './application/files/black.jpg';
-      $config['wm_type'] = 'overlay';
-      $config['wm_opacity'] = '100';
-      $config['wm_vrt_alignment'] = 'middle';
-      $config['wm_hor_alignment'] = 'center';
-      $config['quality'] = 100;
-    
-      $ci->image_lib->initialize($config);
-      $ci->image_lib->watermark();
-
-      $ci->load->library('s3');
-      $ci->load->helper('file');
-      $contents = file_get_contents($file['full_path']);
-      if( $ci->s3->putObject($file['file_name'],$contents, self::$_FILES_BUCKET, 'public-read', get_mime_by_extension($file['full_path']), null, true) )
-      {
-        unlink($file['full_path']);
-      }
-      $this->image = strtolower( $file['file_name'] );
-      $this->save();
-    }
+    $ci = &get_instance();
+    $ci->load->library('image_lib');
+    $config['image_library'] = 'gd2';
+    $config['source_image'] = $file['full_path'];
+    $config['maintain_ratio'] = true;
+    $config['width'] = 272;
+    $config['height'] = 204;
+    $ci->image_lib->initialize($config);
+    $ci->image_lib->resize();
+    $ci->image_lib->clear();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+    $contents = file_get_contents($file['full_path']);
+    $ext = get_mime_by_extension($file['full_path']);
+    if ( $ci->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
+      unlink($file['full_path']);
+    $this->image = strtolower( $file['file_name'] );
+    $this->date = date('Y-m-d H:i:s');
+    $this->save();
   }
 
   public function saveTags( $tags )
@@ -951,6 +926,7 @@ class VT_Entry extends BaseModel
   public function validateChild()
   {
     $valid = true;
+    /*
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
       $this->session->set_validationmsg('Invalid ID');
@@ -966,9 +942,9 @@ class VT_Entry extends BaseModel
       $this->session->set_validationmsg('Invalid contest ID');
       $valid = false;
     }
-    if( !$this->_ov->max_length( $this->title, 75 ) )
+    if( !$this->_ov->max_length( $this->title, 60 ) )
     {
-      $this->session->set_validationmsg('Title cannot exceed max length of 75');
+      $this->session->set_validationmsg('Title cannot exceed max length of 60');
       $valid = false;
     }
     // no validation for description
@@ -1027,7 +1003,7 @@ class VT_Entry extends BaseModel
     {
       $this->session->set_validationmsg('Invalid date');
       $valid = false;
-    }
+    }*/
     return $valid;
   }
 }
