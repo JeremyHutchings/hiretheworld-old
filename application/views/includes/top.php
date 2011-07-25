@@ -200,47 +200,10 @@
   {
     // if not logged in
 
-    // marketing css
-    include('mkt/static/includes/common_variables.php');
-
-    // do something bad and include a stylesheet outside of <head>
-    echo "<link rel=\"stylesheet\" href=\"$css_path/mkt.css\" type=\"text/css\" />";
-
-    // modify css classes here...
-?>
-<style>
-#mkt-in-app div.top
-{
-  float: none;
-  width: inherit;
-}
-
-#mkt-in-app .header .top ul {
-  margin: -35px 0 0 18% !important;
-}
-
-#mkt-in-app .header .bottom ul {
-  margin: 29px 0 0 0 !important;
-}
-
-#mkt-in-app a.action-right
-{
-  line-height: 1.5 !important;
-}
-
-#mkt-in-app .blog .bottom
-{
-  display: none;
-}
-
-#header-yellow
-{
-  display: none;
-}
-</style>
-<?
     // load marketing header, wrapped inside an id to support our
     // overrides
+    include('mkt/static/includes/common_variables.php');
+
     echo '<div id="mkt-in-app">';
     include('mkt/static/includes/header.php');
     echo '</div>';
