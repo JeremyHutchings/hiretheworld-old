@@ -15,7 +15,7 @@ class Tasks extends CI_Controller {
     $this->load->helper('date');
 
     $this->load->model('vt_entry','entry',true);
-    $entries = $this->entry->get( array('status'=>vt_entry::$_STATUS['approved']) );
+    $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved') ) );
 
     foreach( $entries as $entry )
     {
@@ -82,7 +82,7 @@ class Tasks extends CI_Controller {
 		foreach($contests as $contest)
 		{
 			$this->contest->load($contest);
-      $end_date = strtotime( $this->contest->periodStart('upload_period','Y-m-d H:i:s') );
+      $end_date = strtotime( $this->contest->date('ul_period','Y-m-d H:i:s') );
       $end_date = date('Y-m-d H:i:s',strtotime('+1 week',$end_date));
 			$week_number=1;
 			$entries = $this->contest->videos('approved');
@@ -202,7 +202,7 @@ class Tasks extends CI_Controller {
 		$this->load->model('vt_entry','entry',true);
 		$today = date('Y-m-d H:i:s');
 		$tomorrow = date('Y-m-d H:i:s',strtotime('+1 day',strtotime($today)));
-		$entries = $this->entry->get( array('status'=>vt_entry::$_STATUS['approved']) );
+		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
 		foreach($entries as $entry)
 		{
 			$this->entry->load($entry);
@@ -232,7 +232,7 @@ class Tasks extends CI_Controller {
 		$this->load->model('vt_contest','contest',true);
 		$this->load->model('vt_entry','entry',true);
 		$today = date('Y-m-d H:i:s');
-		$entries = $this->entry->get( array('status'=>vt_entry::$_STATUS['approved']) );
+		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
 		foreach($entries as $entry)
 		{
 			$this->entry->load($entry);
@@ -255,7 +255,7 @@ class Tasks extends CI_Controller {
     $this->load->model('vt_contest','contest',true);
     $this->load->model('vt_entry','entry',true);
     $today = date('Y-m-d');
-		$entries = $this->entry->get( array('status'=>vt_entry::$_STATUS['approved']) );
+		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $ranks = array();
 		foreach($entries as $entry)
 		{
