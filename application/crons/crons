@@ -1,3 +1,4 @@
+MAILTO=""
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/projectsStartedLastDay/6810006839/
 0 0,12 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/auto_reminder/6810006839/
 0,30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/contestEnded/6810006839/
