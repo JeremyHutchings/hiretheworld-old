@@ -552,7 +552,7 @@ class Contests extends CI_Controller
   
   function join($id)
   { 
-    if ( !$this->auth_user->loggedIn() ) 
+    if ( !$this->auth_user->loggedIn() and $this->contest->is('available') ) 
     {
       $this->contest->read($id); 
       $this->auth_user->joinContest($this->contest);
@@ -561,10 +561,15 @@ class Contests extends CI_Controller
       $this->history->push();
       redirect();
     }
-    else
+    elseif ( $this->contest->is('available') )
     {
       $this->session->set_usermsg(9, "Please log in before joining the contest");
       redirect('users/login');
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
     }
   }
 
