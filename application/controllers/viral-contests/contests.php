@@ -817,7 +817,7 @@ class Contests extends CI_Controller
   function myPitches($id)
   {
     $this->contest->read($id);
-    if ( $this->contest->is('available') and $this->auth_user->loggedIn() )
+    if ( $this->contest->is('available') and $this->auth_user->loggedIn() or $this->auth_user->owns( $this->contest ) )
     {
       $data['page'] = 'my-pitches';
       $this->load->model('vt_user', 'user', true);
