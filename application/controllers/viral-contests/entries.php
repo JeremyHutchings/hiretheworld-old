@@ -90,6 +90,7 @@ class Entries extends CI_Controller {
       $config['max_size'] = '10240';
       $config['encrypt_name'] = true;
       $this->load->library('upload');
+      $this->load->library('image_lib');
       $this->upload->initialize($config);
       if ( $_FILES['thumbnail']['name'] != '' )
       {
@@ -103,6 +104,17 @@ class Entries extends CI_Controller {
       }
       if ( !$upload_errors )
       {
+        unset($config);
+        $config['image_library'] = 'gd2';
+        $config['quality'] = 100;
+        $config['source_image'] = $file_data['full_path'];
+        $this->image_lib->clear();
+        $this->image_lib->initialize($config);
+        $this->image_lib->convert('png');
+        if ( $file_data['file_type'] != 'image/png' )
+          unlink($file_data['full_path']);
+        $file_data['full_path'] = $file_data['file_path'].$file_data['raw_name'].'.png';
+        $file_data['file_name'] = $file_data['raw_name'].'.png';
         $this->entry->status = $this->entry->statusId('queued');
         $this->entry->saveImage($file_data);
         $data['status'] = true;

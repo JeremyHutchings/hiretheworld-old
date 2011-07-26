@@ -165,6 +165,19 @@ class VT_Entry extends BaseModel
     $ci->image_lib->initialize($config);
     $ci->image_lib->resize();
     $ci->image_lib->clear();
+    
+    unset($config);
+    $config['quality'] = 100;
+    $config['source_image'] = './application/files/vt_entry.png';
+    $config['wm_overlay_path'] = $file['full_path'];
+    $config['wm_opacity'] = 100;
+    $config['wm_vrt_alignment'] = 'middle';
+    $config['wm_hor_alignment'] = 'center';
+    $config['new_image'] = $file['full_path'];
+    $ci->image_lib->clear();
+    $ci->image_lib->initialize($config);
+    $ci->image_lib->image_overlay();
+    
     $contents = file_get_contents($file['full_path']);
     $ext = get_mime_by_extension($file['full_path']);
     if ( $ci->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
