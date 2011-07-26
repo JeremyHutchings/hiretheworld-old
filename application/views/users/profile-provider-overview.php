@@ -213,6 +213,7 @@
     <div id="featuredPortfolioItem" class="span-7 append-bottom">
       <div class="span-7 header-lg last"><strong>Featured Portfolio Item</strong></div>
       <div class="span-7 last">
+        <a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/portfolio' ?>">
         <? $image = $portfolioObject->featured($user); ?>
         <? if(!$image): ?>
         <div class="portfolioPlaceholder"></div>
@@ -221,7 +222,7 @@
         <? endif ?>
       </div>
       <div class="span-7 last">
-        <a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/portfolio' ?>"><b>View entire Portfolio</b></a>
+        <b>View entire Portfolio</b></a>
       </div>
     </div>
     <? endif ?>

@@ -23,7 +23,7 @@
       <div class="portfolioPlaceholder"></div>
       <? else: ?>
       <div class="portfolioItem">
-        <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$cur->image) ?>" />
+        <a href="#" class="enlarge" id="<?= $cur->id ?>"><img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$cur->image) ?>" /></a>
       </div>
       <? endif ?>
       <? if( $edit ): ?>
@@ -33,7 +33,7 @@
           </a>
       <? endif ?>
     </div>
-    <div class="tooltip">
+    <div class="tooltip" id="tooltip-<?= $cur->id ?>">
       <? if (!$cur->image): ?>
       <div class="portfolioPlaceholder"></div>
       <? else: ?>
@@ -57,8 +57,11 @@
           <?= _htmltransform($cur->description) ?>
         </p>
       </div>
+      <a class="close-tooltip" href="#">Close</a>
     </div>
 
   <? endforeach ?>
   </div>
 </div>
+
+<div id="overlay" class="overlay" style="background: black; opacity: 0.5; height: 100%; width: 100%; position: fixed; display: none; left: 0px; top: 0px; z-index: -1; "></div>
