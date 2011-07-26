@@ -299,9 +299,8 @@ class Tasks extends CI_Controller {
       $this->load->library('s3');
       $this->load->library('zip');
       $this->load->helper('file');
-
       
-      //make our zip archive & vdcp folder
+      //make our folder
       if ( !file_exists('./application/tmp/vdcp-'.$id) )
         mkdir('./application/tmp/vdcp-'.$id);
       
@@ -326,6 +325,11 @@ class Tasks extends CI_Controller {
       }
       
       //add files to zip
+      $this->zip->read_dir('./application/tmp/vdcp-'.$id.'/', FALSE);
+      $this->zip->archive('./application/tmp/vdcp-'.$id.'.zip');
+      
+      if ( $this->s3->putObject( 'vdcp-'.$id, file_get_contents('./application/tmp/vdcp-'.$id.'.zip'), $bucket, 'authenticated-read', get_mime_by_extension('./application/tmp/vdcp-'.$id.'.zip') ) )
+        echo "YES";
     }
      
     exit;
