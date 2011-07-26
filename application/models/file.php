@@ -22,6 +22,12 @@ class File extends BaseModel
       'purpose'=>'vt_contest_brief_logo',
       'code'=>'vcbl',
       'bucket'=>'vt-contests-logos'  
+    ),
+    array(
+      'id'=>3,
+      'purpose'=>'htw_static_files',
+      'code'=>'static',
+      'bucket'=>'static'  
     )
   );
   // Any NON-DB Attribute MUST start with _

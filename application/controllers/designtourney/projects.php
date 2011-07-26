@@ -683,6 +683,7 @@ class Projects extends CI_Controller {
       if( $paymentReceived )
       {
         $this->load->model('payment','payment',true);
+        $this->load->model('notification','notification',true);
 
         $this->payment->source_id = $this->project->id;
         $this->payment->site = config_item('sites')->designtourney;
@@ -712,8 +713,6 @@ class Projects extends CI_Controller {
               $this->project->saveFeatures(NULL,NULL,$date);
               $this->project->savePrizes(NULL,$date);
               $this->payment->note = 'Payment to start design contest "'.$this->project->name.'"';
-
-              $this->load->model('notification','notification',true);
               $this->notification->published($this->project);
 
               $this->session->set_usermsg(2,'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');

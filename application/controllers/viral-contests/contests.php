@@ -81,7 +81,7 @@ class Contests extends CI_Controller
     }
   }
   
-  function preview()
+  function add()
   {
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '10240';
@@ -137,19 +137,24 @@ class Contests extends CI_Controller
     $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
     if ($this->input->post('next'))
     {
-      $data['contest'] = $this->contest;
-      $data['fileObj'] = $this->file;
-      $data['view'] = 'contests/brief-preview';
-      $data['page_title'] = 'Brief Preview';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('contests/brief-preview');
-      $this->load->view('includes/main', $data);
+      redirect('viral-contests/contests/preview/'.$this->contest->id);
     }
     else
     {
       $this->session->set_usermsg(2, 'Saved');
       redirect('viral-contests/contests/create/viral');
     }
+  }
+
+  function preview($id)
+  {
+    $data['contest'] = $this->contest;
+    $data['fileObj'] = $this->file;
+    $data['view'] = 'contests/brief-preview';
+    $data['page_title'] = 'Brief Preview';
+    $data['page_description'] = '';
+    $data['assets'] = get_assets('contests/brief-preview');
+    $this->load->view('includes/main', $data);
   }
 
   function removeFile($file_id)
@@ -188,38 +193,34 @@ class Contests extends CI_Controller
     }
   }
   
-  function payment($type)
+  function payment($id)
   {
-    if ( $this->auth_user->loggedIn() )
+    $this->contest->read( $id );
+    if ( !$this->auth_user->owns( $this->contest ) )
     {
-      if ( $type == 'video' or $type == 'viral' )
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      $this->load->model('country');
+      $data['paypal_form'] = $this->setupPayPal('initial');
+      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+      $data['years'] = array();
+      for( $i = 0; $i <= 10; $i++ )
       {
-        $data['contest'] = $this->contest->load($this->auth_user->contest(vt_contest::$_CONTEST_TYPES[$type]));
-        if ( $this->auth_user->owns( $data['contest'] ) )
-        {
-          $this->load->model('paymentmethod', 'paymentMethod', true);
-          $this->load->model('country');
-          $data['view'] = 'contests/payment';
-          $data['page_title'] = 'Contest Payment';
-          $data['page_description'] = '';
-          $data['assets'] = get_assets('contests/payment');
-          $this->load->view('includes/main', $data);
-        }
-        else
-        {
-          $this->session->set_usermsg(9, 'You don\'t own this contest');
-          redirect();
-        }
+        $year = date('y') + $i;
+        $data['years'][$year] = date('Y') + $i;
       }
-      else
-      {
-        $this->session->set_usermsg(9, 'Invalid contest type.');
-        redirect();
-      }
+
+      $data['paymentMethodObject'] = $this->paymentMethod;
+
+      $data['countries'] = prepare_for_dropdown( $this->country->all(),'name','code' );
+      $data['view'] = 'contests/payment';
+      $data['page_title'] = 'Contest Payment';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('contests/payment');
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in before paying for a contest.');
+      $this->session->set_usermsg(9, 'Please log in as the contest owner first.');
       redirect('users/login');
     }
   }
@@ -747,5 +748,38 @@ class Contests extends CI_Controller
       $this->session->set_usermsg(9,'Please fill out your contact information before viewing the contest analytics.');
       redirect('users/contact-information/home');
     }
+  }
+
+  private function setupPayPal($type,$data = NULL)
+  {
+    $this->load->library('paypal_lib');
+    if( ENVIRONMENT == 'production' )
+      $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
+    else
+      $this->paypal_lib->add_field('business', 'arash@designtourney.com');
+    $this->paypal_lib->add_field('return',site_url('viral-contests/'.$this->contest->id.'/'.url_title($this->project->name).'/brief') );
+    $this->paypal_lib->add_field('cancel_return', site_url('designtourney/projects/payment/'.$this->project->id));
+    if( $type == 'initial' )
+    {
+      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
+      $this->paypal_lib->add_field('custom', '1234567890'); // <-- Verify return
+
+      $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
+      $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
+      $this->paypal_lib->add_field('amount', number_format($this->project->amount(),2));
+    }
+    elseif( $type == 'features')
+    {
+      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
+      $this->paypal_lib->add_field('custom', $data['addOns']); // <-- Verify return
+
+      $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
+      $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');
+      $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'],2));
+    }
+    $this->paypal_lib->add_field('noshipping', '1');
+    $this->paypal_lib->add_field('nonote', '1');
+
+    return $this->paypal_lib->paypal_form();
   }
 }

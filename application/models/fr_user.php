@@ -72,7 +72,7 @@ class FR_User extends HTW_User
     {
       $htw_notifications = $this->notifications;
       $this->notifications = NULL;
-      $this->populate( $this->db->where('user_id = '.$id)->get('fr_users')->row_array() );
+      $this->populate( $this->db->where('user_id',$this->id)->get('fr_users')->row_array() );
       $this->notifications = $htw_notifications.'|'.$this->notifications;
     }
     return $ret;
