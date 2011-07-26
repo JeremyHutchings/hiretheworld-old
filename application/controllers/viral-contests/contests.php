@@ -394,29 +394,37 @@ class Contests extends CI_Controller
   function brief($id)
   {
     $this->contest->read($id);
-    if( $this->input->get('code') )
+    if ( !$this->contest->is('incomplete') or $this->auth_user->owns( $this->contest) )
     {
-      $this->load->model('vt_user','user',true);
-      $this->user->read($this->input->get('code'));
-      if( !$this->session->userdata('voted_for_vc_'.$this->contest->id) )
+      if( $this->input->get('code') )
       {
-        $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
-        $this->contest->saveSharingPoints( $this->user );
+        $this->load->model('vt_user','user',true);
+        $this->user->read($this->input->get('code'));
+        if( !$this->session->userdata('voted_for_vc_'.$this->contest->id) )
+        {
+          $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
+          $this->contest->saveSharingPoints( $this->user );
+        }
+        redirect('viral-contests/contests/brief/'.$this->contest->id);
       }
-      redirect('viral-contests/contests/brief/'.$this->contest->id);
+      else
+      {
+        $this->load->model('file');
+        $this->load->model('vt_user','user',true);
+        $data['contest'] = $this->contest;
+        $data['fileObj'] = $this->file;
+        $data['page'] = 'brief';
+        $data['assets'] = get_assets('contests/brief');
+        $data['page_title'] = 'Brief for '.$this->contest->name;
+        $data['page_description'] = '';
+        $data['view'] = 'contests/brief';
+        $this->load->view('includes/main',$data);
+      }
     }
     else
     {
-      $this->load->model('file');
-      $this->load->model('vt_user','user',true);
-      $data['contest'] = $this->contest;
-      $data['fileObj'] = $this->file;
-      $data['page'] = 'brief';
-      $data['assets'] = get_assets('contests/brief');
-      $data['page_title'] = 'Brief for '.$this->contest->name;
-      $data['page_description'] = '';
-      $data['view'] = 'contests/brief';
-      $this->load->view('includes/main',$data);
+      $this->session->set_usermsg(9, "That contest is still a draft.  Please check back later!");
+      redirect();
     }
   }
   
@@ -559,6 +567,11 @@ class Contests extends CI_Controller
       $this->session->set_usermsg(9, 'You can\'t submit pitches to your own contest!');
       redirect('viral-contests/contests/brief/'.$id.'/');
     }
+    elseif ( $this->contest->is('incomplete') )
+    {
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
+    }
     elseif ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
       $this->load->model('category','category',true);
@@ -591,11 +604,6 @@ class Contests extends CI_Controller
         $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
         redirect('home');
       }
-      elseif ( $this->contest->is('incomplete') )
-      {
-        $this->session->set_usermsg(9,'This contest is currently still a draft.  Please check back later!');
-        redirect();
-      }
       else // we're done our checks, tell the user to join the contest if they havent already
       { 
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
@@ -611,6 +619,11 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
       redirect('viral-contests/contests/brief/'.$id.'/');
+    }
+    elseif ( $this->contest->is('incomplete') )
+    {
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
     }
     elseif ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
@@ -645,11 +658,6 @@ class Contests extends CI_Controller
       {
         $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
         redirect('home');
-      }
-      elseif ( $this->contest->is('incomplete') )
-      {
-        $this->session->set_usermsg(9,'This contest is currently still a draft.  Please check back later!');
-        redirect();
       }
       else // we're done our checks, tell the user to join the contest if they havent already
       { 
