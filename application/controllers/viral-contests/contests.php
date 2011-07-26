@@ -572,15 +572,30 @@ class Contests extends CI_Controller
       {
         $this->session->set_usermsg(9,'Please switch to contractor view before submitting your pitch.');
       }
-      else if ( $this->auth_user->isClient() )
+      elseif ( $this->auth_user->isClient() )
       {
         $this->session->set_usermsg(9,'Please activate your contractor account before submitting your pitch.');
         redirect('profile/'.$this->auth_user->user_name.'/');
       }
-      else
+      elseif ( !$this->auth_user->hasCompleted('contact') )
       {
-        $this->session->set_usermsg(9,'Please fill out your personal information and preferences before submitting your pitch.');
+        $this->session->set_usermsg(9,'Please fill out your personal information before submitting your pitch.');
         redirect('users/contact-information/home');
+      }
+      elseif ( !$this->auth_user->hasCompleted('email') )
+      {
+        $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
+        redirect();
+      }
+      elseif ( $this->contest->is('incomplete') )
+      {
+        $this->session->set_usermsg(9,'This contest is currently still a draft.  Please check back later!');
+        redirect();
+      }
+      else // we're done our checks, tell the user to join the contest if they havent already
+      { 
+        $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
+        redirect('viral-contests/contests/brief/'.$id.'/');
       }
     }
   }
