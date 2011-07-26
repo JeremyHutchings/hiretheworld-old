@@ -54,22 +54,26 @@
 
     $ci = &get_instance();
     $ci->load->library('email');
-		$ci->email->clear();
 		$ci->email->initialize($config);
-    if( !isset($data['from']) )
-      $ci->email->from('noreply@hiretheworld.com','HiretheWorld Team');
-    else
-      $ci->email->from($data['from']['email_address'],$data['from']['name']);
-    $ci->email->to('noreply@hiretheworld.com');
-    $ci->email->bcc($data['recipients']);
-    if( !isset($data['reply_to']) )
-      $ci->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
-    else
-      $ci->email->reply_to($data['reply_to']['email_address'],$data['reply_to']['name']);
-    $ci->email->subject($data['subject']);
-    $data['view'] = $view;
-    $ci->email->message( $ci->load->view('emails/email',$data,true) );
-    if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
-    $ci->email->send();
+    $recipients = explode(',',$data['recipients']);
+    
+    foreach( $recipients as $email_address )
+    {
+      $ci->email->clear();
+      if( !isset($data['from']) )
+        $ci->email->from('noreply@hiretheworld.com','HiretheWorld Team');
+      else
+        $ci->email->from($data['from']['email_address'],$data['from']['name']);
+      $ci->email->to($email_address);
+      if( !isset($data['reply_to']) )
+        $ci->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
+      else
+        $ci->email->reply_to($data['reply_to']['email_address'],$data['reply_to']['name']);
+      $ci->email->subject($data['subject']);
+      $data['view'] = $view;
+      $ci->email->message( $ci->load->view('emails/email',$data,true) );
+      if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
+      $ci->email->send();
+    }
   }  
 ?>
