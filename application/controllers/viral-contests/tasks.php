@@ -299,10 +299,10 @@ class Tasks extends CI_Controller {
       $this->load->library('s3');
       $this->load->library('zip');
       $this->load->helper('file');
-      
+
       //make our folder
-      if ( !file_exists('./application/tmp/vdcp-'.$id) )
-        mkdir('./application/tmp/vdcp-'.$id);
+      if ( !file_exists('./application/tmp/vcdp-'.$id) )
+        mkdir('./application/tmp/vcdp-'.$id);
       
       //get our files 
       $files = $this->file->htw_files( $this->contest->contest_type );
@@ -310,26 +310,27 @@ class Tasks extends CI_Controller {
       foreach( $files as $file )
       {
         $data = $this->s3->getObject( $file['name'] ,$bucket);
-        file_put_contents('./application/tmp/vdcp-'.$id.'/'.$file['name'], $data);
-        $data = str_replace("\\", "/", realpath('./application/tmp/vcdp-'.$id.'/'.$file['name']));
+        file_put_contents('./application/tmp/vcdp-'.$id.'/'.$file['name'], $data);
       }     
       
       //get their files
       $bucket = $this->file->type('vcbf')->bucket;
       $files = $this->contest->files();
       foreach( $files as $file ) 
-      {
-        $data = $this->s3->getObject( $file->name ,$bucket);
-        file_put_contents('./application/tmp/vdcp-'.$id.'/'. $file->name , $data);
-        $data = str_replace("\\", "/", realpath('./application/tmp/vdcp-'.$id.'/'.$file->name));
+      { 
+        $data = $this->s3->getObject( $file->hashed_name ,$bucket);
+        file_put_contents('./application/tmp/vcdp-'.$id.'/'. $file->name , $data);
       }
       
       //add files to zip
-      $this->zip->read_dir('./application/tmp/vdcp-'.$id.'/', FALSE);
-      $this->zip->archive('./application/tmp/vdcp-'.$id.'.zip');
+      $this->zip->read_dir('./application/tmp/vcdp-'.$id.'/', FALSE);
+      $this->zip->archive('./application/tmp/vcdp-'.$id.'.zip');
       
-      if ( $this->s3->putObject( 'vdcp-'.$id, file_get_contents('./application/tmp/vdcp-'.$id.'.zip'), $bucket, 'authenticated-read', get_mime_by_extension('./application/tmp/vdcp-'.$id.'.zip') ) )
-        echo "YES";
+      if ( $this->s3->putObject( 'vcdp-'.$id.'.zip', file_get_contents('./application/tmp/vcdp-'.$id.'.zip'), $bucket, 'authenticated-read', get_mime_by_extension('./application/tmp/vcdp-'.$id.'.zip') ) )
+      {
+        unlink('./application/tmp/vcdp-'.$id.'.zip');
+        delete_directory('./application/tmp/vcdp-'.$id);
+      }
     }
      
     exit;
