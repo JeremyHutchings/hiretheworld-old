@@ -28,9 +28,11 @@ class VT_Contest extends BaseModel
   var $prize_period;
   var $logo_id;
   var $end_date;
+  var $status;
 
   var $_table;
   
+  static $_STATUSES = array(1=>'incomplete', 2=>'paid', 3=>'finished');
   static $_CONTEST_TYPES = array('video'=>1, 'viral'=>2);
   static $_PRIZE_TYPES = array('choice'=>1, 'early'=>2, 'viral'=>3, 'sharing'=>4);
   static $_CAMPAIGN_SUBJECTS = array(1=>'Product', 2=>'Service', 3=>'Public cause or issue', 4=>'Other');
@@ -150,6 +152,11 @@ class VT_Contest extends BaseModel
     $this->_table = 'vt_contests';
   }
 
+  public function is($what)
+  {
+    return $this->status == array_search($what, self::$_STATUSES);
+  }
+  
   public function owner()
   {
     $index = '_owner_of_contest_'.$this->id;
@@ -1020,7 +1027,7 @@ class VT_Contest extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->model('file');
-    return $ci->file->get( array('type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) ); 
+    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) ); 
   }
   
   public function feature($feature_name)
