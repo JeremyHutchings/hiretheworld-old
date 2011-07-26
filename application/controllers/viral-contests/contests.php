@@ -546,10 +546,10 @@ class Contests extends CI_Controller
   function submitPitch($id)
   {
     $this->contest->read($id);
-    if ( $this->contest->owner()->id == $this->auth_user->id ) 
+    if ( $this->auth_user->owns( $this->contest ) ) 
     {
       $this->session->set_usermsg(9, 'You can\'t submit pitches to your own contest!');
-      redirect('viral-contests/brief/'.$id.'/');
+      redirect('viral-contests/contests/brief/'.$id.'/');
     }
     elseif ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
@@ -608,12 +608,12 @@ class Contests extends CI_Controller
   function uploadEntry($id)
   {
     $this->contest->read($id);
-    if ( $this->contest->owner()->id == $this->auth_user->id ) 
+    if ( $this->auth_user->owns( $this->contest ) ) 
     {
       $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
       redirect('viral-contests/contests/brief/'.$id.'/');
     }
-    elseif ( $this->auth_user->hasJoined( $contest ) and $this->auth_user->loggedIn() )
+    elseif ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->loggedIn() )
     {
       $this->contest->read($id);
       $this->load->model('category', 'category', true);
