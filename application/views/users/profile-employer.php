@@ -236,7 +236,6 @@
 
             $class = 'job';
             $contest_type = 'Job Assignment';
-
             if( isset($assignmentObject->reason_id) )
               $status = "Closed";
             else if( !isset($activity->source_id) or $activityObject->status == candidate::$_APP_STATUS['hired'] or $activityObject->status == candidate::$_APP_STATUS['pending'] )
@@ -246,8 +245,10 @@
               $activityObject->type = 'Fixed Budget';
             else
               $activityObject->type = 'Hourly Wage';
-            $url = "/freelance/assignments/view/".$assignmentObject->id;
+            $url = "/freelance/jobs/view/".$activityObject->id;
             $activityName = $activityObject->_html->title;
+
+            $assignmentObject->clear();
           break;
 
           case 'contest':
