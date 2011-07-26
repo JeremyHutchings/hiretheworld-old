@@ -1,5 +1,4 @@
-<?
-
+<?php
 class Entries extends CI_Controller {
 
   function __construct()
@@ -104,6 +103,10 @@ class Entries extends CI_Controller {
       }
       if ( !$upload_errors )
       {
+        unset($config);
+        $config['image_library'] = 'gd2';
+        $config['quality'] = 100;
+        $config['source_image'] = $file_data['full_path'];
         $this->image_lib->clear();
         $this->image_lib->initialize($config);
         $this->image_lib->convert('png');
@@ -227,7 +230,7 @@ class Entries extends CI_Controller {
       redirect('users/login/');
     }
   }
-  
+
   function comments($id)
   {
     $this->entry->read($id);
@@ -268,7 +271,7 @@ class Entries extends CI_Controller {
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response',$data);
   }
-    
+
   function pageNumber($identifier)
   {
     $this->entry->readByIdentifier($identifier);
