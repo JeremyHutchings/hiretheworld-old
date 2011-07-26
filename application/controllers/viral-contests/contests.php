@@ -546,7 +546,12 @@ class Contests extends CI_Controller
   function submitPitch($id)
   {
     $this->contest->read($id);
-    if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
+    if ( $this->contest->owner()->id == $this->auth_user->id ) 
+    {
+      $this->session->set_usermsg(9, 'You can\'t submit pitches to your own contest!');
+      redirect('viral-contests/brief/'.$id.'/');
+    }
+    elseif ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
       $this->load->model('category','category',true);
       $this->load->model('videospec','spec',true);
@@ -599,10 +604,16 @@ class Contests extends CI_Controller
       }
     }
   }
-  
+    
   function uploadEntry($id)
   {
-    if ( $this->auth_user->loggedIn() )
+    $this->contest->read($id);
+    if ( $this->contest->owner()->id == $this->auth_user->id ) 
+    {
+      $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
+      redirect('viral-contests/contests/brief/'.$id.'/');
+    }
+    elseif ( $this->auth_user->hasJoined( $contest ) and $this->auth_user->loggedIn() )
     {
       $this->contest->read($id);
       $this->load->model('category', 'category', true);
@@ -618,10 +629,42 @@ class Contests extends CI_Controller
       $data['view'] = 'contests/video-form';
       $this->load->view('includes/main',$data);
     }
+    elseif ( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9,'Please log in before uploading your entry.');
+      redirect('users/login/');
+    }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in before uploading your entry.');
-      redirect('users/login');
+      if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
+      {
+        $this->session->set_usermsg(9,'Please switch to contractor view before uploading your entry.');
+      }
+      elseif ( $this->auth_user->isClient() )
+      {
+        $this->session->set_usermsg(9,'Please activate your contractor account before uploading your entry.');
+        redirect('profile/'.$this->auth_user->user_name.'/');
+      }
+      elseif ( !$this->auth_user->hasCompleted('contact') )
+      {
+        $this->session->set_usermsg(9,'Please fill out your personal information before uploading your entry.');
+        redirect('users/contact-information/home');
+      }
+      elseif ( !$this->auth_user->hasCompleted('email') )
+      {
+        $this->session->set_usermsg(9,'Please confirm your email before uploading your entry.');
+        redirect();
+      }
+      elseif ( $this->contest->is('incomplete') )
+      {
+        $this->session->set_usermsg(9,'This contest is currently still a draft.  Please check back later!');
+        redirect();
+      }
+      else // we're done our checks, tell the user to join the contest if they havent already
+      { 
+        $this->session->set_usermsg(9, 'Please join this contest before uploading your entry.');
+        redirect('viral-contests/contests/brief/'.$id.'/');
+      }
     }
   }
 
