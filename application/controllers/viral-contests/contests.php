@@ -589,7 +589,7 @@ class Contests extends CI_Controller
       elseif ( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
-        redirect();
+        redirect('home');
       }
       elseif ( $this->contest->is('incomplete') )
       {
@@ -612,7 +612,7 @@ class Contests extends CI_Controller
       $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
       redirect('viral-contests/contests/brief/'.$id.'/');
     }
-    elseif ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->loggedIn() )
+    elseif ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
       $this->contest->read($id);
       $this->load->model('category', 'category', true);
@@ -644,7 +644,7 @@ class Contests extends CI_Controller
       elseif ( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
-        redirect();
+        redirect('home');
       }
       elseif ( $this->contest->is('incomplete') )
       {
