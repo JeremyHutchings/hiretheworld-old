@@ -4,8 +4,8 @@
  *
  * This class manages the table of fr_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation (some unsure)
  */
 class FR_User extends HTW_User

@@ -4,8 +4,8 @@
  *
  * This class manages the table of dt_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation (some unsure)
  */
 class DT_User extends HTW_User {

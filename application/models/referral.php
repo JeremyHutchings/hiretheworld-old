@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_referrals.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Referral extends BaseModel
 {

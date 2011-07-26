@@ -4,8 +4,8 @@
  *
  * This class manages the table for withdrawals.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Withdrawal extends BaseModel
 {

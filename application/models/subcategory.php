@@ -4,8 +4,8 @@
  *
  * This class manages the table for subcategories.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class SubCategory extends BaseModel
 {

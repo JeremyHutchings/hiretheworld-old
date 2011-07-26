@@ -4,8 +4,8 @@
  *
  * This class manages the table of comments.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Comment extends BaseModel

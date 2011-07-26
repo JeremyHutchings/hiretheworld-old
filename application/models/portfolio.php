@@ -4,8 +4,8 @@
  *
  * This class manages the table for portfolio.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Portfolio extends BaseModel
 {

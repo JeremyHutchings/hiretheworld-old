@@ -4,8 +4,8 @@
  *
  * This class manages the table of campaigns.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class PromoCode extends BaseModel
