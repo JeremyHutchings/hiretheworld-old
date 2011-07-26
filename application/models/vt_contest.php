@@ -630,6 +630,11 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
+  public function statusId($status)
+  {
+    return array_search($status, self::$_STATUSES);
+  }
+  
   public function numberOfParticipants( $start_date = NULL, $end_date = NULL )
   {
     $index = '_number_of_participants_'.$this->id.'_'.$start_date.'_'.$end_date;
