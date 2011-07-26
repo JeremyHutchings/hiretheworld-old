@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_entries.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Entry extends BaseModel
 {

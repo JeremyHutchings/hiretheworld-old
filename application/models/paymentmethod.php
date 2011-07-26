@@ -4,8 +4,8 @@
  *
  * This class manages the table for payment_methods.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class PaymentMethod extends BaseModel
 {

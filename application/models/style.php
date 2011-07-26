@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_styles.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Style extends BaseModel
 {

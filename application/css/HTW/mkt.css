@@ -19,12 +19,31 @@
   line-height: 1.5 !important;
 }
 
-#mkt-in-app .blog .bottom
+#mkt-in-app .bottom
 {
   display: none;
 }
 
-#header-yellow
+/* undo mkt/css/mkt.css */
+p
 {
-  display: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#content ul
+{
+  font-size: inherit;
+}
+
+a.action-right.large
+{
+  font-size: 14px;
+  font-weight: bold;
+}
+
+a.action.large
+{
+  font-size: 14px;
+  font-weight: bold;
 }
