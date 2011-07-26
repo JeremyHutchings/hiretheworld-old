@@ -349,7 +349,8 @@ class Contests extends CI_Controller
     $this->auth_user->joinContest($this->contest);
     $this->auth_user->addInterest();
     $this->session->set_usermsg(2,'Success. You are now part of this contest.');
-    redirect('viral-contests/contests/entries/'.$this->contest->id);
+    $this->history->push();
+    redirect();
   }
 
   function submitPitch($id)
