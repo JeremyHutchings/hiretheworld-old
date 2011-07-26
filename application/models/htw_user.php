@@ -659,7 +659,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return integer|float
 	 */
-	public function totalCredits($start_date,$end_date,$funded = NULL,$include_cc = TRUE)
+	public function totalCredits($start_date,$end_date,$funded = NULL,$include_cc = true)
 	{
 		$index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
 		$name = $index.'_model';
@@ -1851,7 +1851,7 @@ class HTW_User extends BaseModel
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $original;
-		$config['maintain_ratio'] = TRUE;
+		$config['maintain_ratio'] = true;
     $config['width'] = 80;
     $config['height'] = 80;
 		

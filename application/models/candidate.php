@@ -704,7 +704,7 @@ class Candidate extends FR_User
    */
   protected function update()
   {
-    $this->db->protect_identifiers('fr_candidates', TRUE);
+    $this->db->protect_identifiers('fr_candidates', true);
     $this->db->update('fr_candidates',$this->values(),array('job_id'=>$this->job_id,'provider_id'=>$this->provider_id));
     return true;
   }
