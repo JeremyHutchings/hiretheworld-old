@@ -236,7 +236,7 @@
             $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type);
 
             $class = 'job';
-            $contest_type = 'Job Assignment';
+            $contest_type = 'Freelance Job';
             if( isset($assignmentObject->reason_id) )
               $status = "Closed";
             else if( !isset($activity->source_id) or $activityObject->status == candidate::$_APP_STATUS['hired'] or $activityObject->status == candidate::$_APP_STATUS['pending'] )
