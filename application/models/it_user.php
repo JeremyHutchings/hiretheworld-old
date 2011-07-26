@@ -4,8 +4,8 @@
  *
  * This class manages the table of it_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation; check the saveNotifications function (it doesn't make sense)
  */
 class IT_User extends DT_User

@@ -4,8 +4,8 @@
  *
  * This class manages the table of vt_entries_votes.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class VT_Entry_Vote extends BaseModel
 {

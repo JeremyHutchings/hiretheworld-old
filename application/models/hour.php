@@ -4,8 +4,8 @@
  *
  * This class manages the table of hours.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Hour extends BaseModel

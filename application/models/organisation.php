@@ -4,8 +4,8 @@
  *
  * This class manages the table for organisations.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Organisation extends BaseModel
 {

@@ -7,8 +7,8 @@
  * regarding the certain job. This model refers to the freelancer model
  * ($provider_id) and the job model ($job_id) classes.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Assignment extends BaseModel

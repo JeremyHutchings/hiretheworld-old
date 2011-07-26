@@ -4,8 +4,8 @@
  *
  * This class manages the table for fr_jobs.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Job extends BaseModel
 {

@@ -4,8 +4,8 @@
  *
  * This class manages the table for skills.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Skill extends BaseModel
 {

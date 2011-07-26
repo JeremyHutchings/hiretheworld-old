@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_projects_winners.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class ProjectWinner extends BaseModel
 {
