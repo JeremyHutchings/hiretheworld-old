@@ -33,7 +33,7 @@ class VT_Contest extends BaseModel
   var $_table;
   
   static $_LISTING_FEE_MULTIPLIER = 0.2;
-  static $_STATUSES = array(1=>'incomplete', 2=>'paid', 3=>'finished');
+  static $_STATUSES = array(1=>'incomplete', 2=>'paid', 3=>'available', 4=>'finished');
   static $_CONTEST_TYPES = array('video'=>1, 'viral'=>2);
   static $_PRIZE_TYPES = array('choice'=>1, 'early'=>2, 'viral'=>3, 'sharing'=>4);
   static $_CAMPAIGN_SUBJECTS = array(1=>'Product', 2=>'Service', 3=>'Public cause or issue', 4=>'Other');
