@@ -76,7 +76,7 @@ class VT_User extends HTW_User
 
   public function hasJoined($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id,'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows() == 1;
+    return $this->db->where( array('contest_id'=>$contest->id,'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
   }
 
   public function pitches($contest)
@@ -124,7 +124,7 @@ class VT_User extends HTW_User
       return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->row();
     }
     else
-    return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->row();
+      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->row();
   }
 
 	public function validateChild()

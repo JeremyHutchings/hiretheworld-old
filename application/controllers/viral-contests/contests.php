@@ -188,16 +188,206 @@ class Contests extends CI_Controller
     }
   }
   
-  function payment()
+  function payment($type)
   {
     if ( $this->auth_user->loggedIn() )
     {
-      echo 'hi';
+      if ( $type == 'video' or $type == 'viral' )
+      {
+        $data['contest'] = $this->contest->load($this->auth_user->contest(vt_contest::$_CONTEST_TYPES[$type]));
+        if ( $this->auth_user->owns( $data['contest'] ) )
+        {
+          $this->load->model('paymentmethod', 'paymentMethod', true);
+          $this->load->model('country');
+          $data['view'] = 'contests/payment';
+          $data['page_title'] = 'Contest Payment';
+          $data['page_description'] = '';
+          $data['assets'] = get_assets('contests/payment');
+          $this->load->view('includes/main', $data);
+        }
+        else
+        {
+          $this->session->set_usermsg(9, 'You don\'t own this contest');
+          redirect();
+        }
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Invalid contest type.');
+        redirect();
+      }
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before paying for a contest.');
       redirect('users/login');
+    }
+  }
+
+  function pay($id,$type = "credit card",$purpose = 'publish')
+  {
+    $this->project->read($id);
+    if( $this->auth_user->owns($this->project) or $type == "paypal" )
+    {
+      $paymentMethodExists = false;
+
+      $paymentMethodAdded = false;
+      $paymentReceived = false;
+      switch( $type )
+      {
+        case 'credit card':
+          // recalculate amount from data (and don't trust the browser)
+          $amount = $this->project->amount();
+
+          $this->load->library('beanstream');
+          if( is_numeric($this->input->post('payment_method_id')) )
+          {
+            $this->paymentMethod->read($this->input->post('payment_method_id'));
+            $paymentMethodExists = $this->paymentMethod->exists();
+          }
+          else
+          {
+            foreach($_POST as $key=>$value)
+              $params[$key] = $this->input->post($key);
+            if( !$this->paymentMethod = $this->auth_user->addPaymentMethod($params) )
+            {
+              $this->session->set_usermsg(4,'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+              redirect('designtourney/projects/payment/'.$this->project->id);
+            }
+            else
+            {
+              $paymentMethodExists = true;
+              $paymentMethodAdded = true;
+              $this->load->model('notification','notification',true);
+              // send out a notification about the new payment method that was added 
+              $this->notification->newPaymentMethod($this->paymentMethod,'designtourney');
+            }
+          }
+          if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount ) )
+          {
+            $paymentReceived = true;
+          }
+        break;
+        case 'paypal':
+          $this->load->library('paypal_lib');
+          if( $this->paypal_lib->validate_ipn() )
+          {
+            $amount = $this->paypal_lib->ipn_data['mc_gross'];
+            $this->auth_user->read($this->project->owner()->id);
+            if( !$this->auth_user->paypalPaymentMethod()->exists() )
+              $this->paymentMethod = $this->auth_user->addPaymentMethod('paypal');
+            else
+              $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+            $paymentReceived = true;
+          }
+        break;
+        case 'manual':
+          if( $this->auth_user->isAdministrator() )
+          {
+            $this->auth_user->read($this->project->owner()->id);
+            if( !$this->auth_user->unknownPaymentMethod()->exists() )
+              $this->paymentMethod = $this->auth_user->addPaymentMethod('unknown');
+            else
+              $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
+            $amount = $this->project->amount();
+            $paymentReceived = true;
+          }
+        break;
+      }
+      if( $paymentReceived )
+      {
+        $this->load->model('payment','payment',true);
+
+        $this->payment->source_id = $this->project->id;
+        $this->payment->site = config_item('sites')->designtourney;
+        $this->payment->amount = $amount;
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->type = payment::$_TYPES['design contest fee'];
+        $this->payment->note = 'Credit transfer to HiretheWorld for design contest "'.$this->project->name.'"';
+        $this->funded = 1;
+        $this->payment->save();
+        $date = $this->payment->date;
+        $this->payment->clear();
+
+        $this->payment->source_id = $this->paymentMethod->id;
+        $this->payment->site = config_item('sites')->designtourney;
+        $this->payment->amount = $amount;
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->type = payment::$_TYPES['payment method'];
+        $this->payment->funded = 1;
+        switch( $purpose )
+        {
+          case 'publish':
+            if( !$this->project->published() )
+            {
+              $this->project->start_date = date('Y-m-d H:i:s');
+              $this->project->status = project::$_STATUS['Open'];
+              $this->project->save();
+              $this->project->saveFeatures(NULL,NULL,$date);
+              $this->project->savePrizes(NULL,$date);
+              $this->payment->note = 'Payment to start design contest "'.$this->project->name.'"';
+
+              $this->load->model('notification','notification',true);
+              $this->notification->published($this->project);
+
+              $this->session->set_usermsg(2,'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
+            }
+          break;
+          case 'features':
+            $this->payment->note = 'Payment to add features, prizes or extend Design Contest "'.$this->project->name.'"';
+
+            if( $type == 'credit card' )
+              $addOns = $this->input->post('addOns');
+            elseif( $type == 'paypal' )
+              $addOns = $this->paypal_lib->ipn_data['custom'];
+            $addOns = json_decode($addOns,true);
+
+            foreach( $addOns as $key => $collection )
+            {
+              if( $key == 'features' )
+                $this->project->saveFeatures($collection,NULL,$date);
+              elseif( $key == 'prizes' )
+                $this->project->savePrizes($collection,$date);
+              elseif( $key == 'extend' )
+              {
+                $this->project->extended = $date;
+                $this->project->length += project::$_EXTENSION_LENGTH;
+              }
+            }
+            $this->project->save();
+            $this->session->set_usermsg(2,'Thank you. Your payment has been received and the changes have been applied to your contest.');
+          break;
+        }
+        $this->payment->save();
+        $this->notification->paymentReceived($this->payment);
+
+        if( $this->project->is('tp') and ENVIRONMENT == 'production' )
+        {
+          $this->load->library('tweet');
+          $this->config->item('tweet_access_token');
+          $this->tweet->set_tokens( array('oauth_token'=>$this->config->item('tweet_access_token'),'oauth_token_secret'=>$this->config->item('tweet_token_secret')) );
+          $this->load->library('bitly');
+          $message = money($this->project->combinedPrizeAmounts(),true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id));
+          $this->tweet->call('post','statuses/update', array('status' => $message));
+          $this->tweet->logout();
+        }
+
+        if( ENVIRONMENT == 'production' )
+        {
+          $this->load->helper('email');
+          $data['user']->email_address = 'payments@hiretheworld.com';
+          $data['subject'] = 'WOOT';
+          $data['view'] = 'emails/admin/payment-received-admin';
+          $data['payment'] = $this->payment;
+          sendEmail($data);
+        }
+        redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+      }
+      else
+      {
+        $this->session->set_usermsg(4,'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        redirect('designtourney/projects/payment/'.$this->project->id);
+      }
     }
   }
   

@@ -267,6 +267,29 @@ function get_assets($path)
             'viral-contests/contests/brief-preview.css'
           );
         break;
+      case 'contests/payment':
+        $assets['scripts']=
+          array(
+            'jquery/form.js',
+            'jquery/jqdialog.js',
+            'jquery/modal.js',
+            'jquery/sharethis.js',
+            'viral-contests/contests/header.js',
+            'viral-contests/contests/payment.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/portal.css',
+            'HTW/jqdialog.css',
+            'HTW/modal.css',
+            'viral-contests/contests/header.css',
+            'viral-contests/contests/payment.css'
+          );
+        $assets['external_scripts']=
+          array(
+            'https://ws.sharethis.com/button/buttons.js'
+          );
+        break;
       case 'contests/brief':
         $assets['scripts']=
           array(

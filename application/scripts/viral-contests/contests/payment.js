@@ -1,0 +1,76 @@
+$(function() {
+  $('#pay-with-cc').click(function(ev) {
+    ev.preventDefault();
+    $('form#payment-form').attr('action', $(this).attr('href'));
+    $('div#payment-box').show();
+  });
+	$('#pay-with-paypal').click(function(ev) {
+    ev.preventDefault();
+    alert('Please note that PayPal payments could take up to 5 minutes to process. If you are told by PayPal that your payment was successfully posted, Your contest may not start right away. Please allow up to 5 minutes for our systems to communicate with PayPal. Please do not pay twice.');
+		$('form#paypal-form').submit();
+	});
+  $('form#payment-form').validate({
+    rules: {
+      cardOwner: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      cardNumber: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      expMonth: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      expYear: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      CVDNumber: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      countryCode: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      address1: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      city: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      provinceCode: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      postalCode: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      phone: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      },
+      email: {
+        required: function(element) {
+          return $(element).is(':visible');
+        }
+      }
+    }
+  });
+});

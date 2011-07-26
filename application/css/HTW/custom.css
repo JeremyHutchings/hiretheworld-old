@@ -1267,3 +1267,7 @@ a.reject-offer:hover
 {
   font-weight: bold !important;
 }
+.align-center
+{
+  text-align: center;
+}

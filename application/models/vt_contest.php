@@ -32,6 +32,7 @@ class VT_Contest extends BaseModel
 
   var $_table;
   
+  static $_LISTING_FEE_MULTIPLIER = 0.2;
   static $_STATUSES = array(1=>'incomplete', 2=>'paid', 3=>'finished');
   static $_CONTEST_TYPES = array('video'=>1, 'viral'=>2);
   static $_PRIZE_TYPES = array('choice'=>1, 'early'=>2, 'viral'=>3, 'sharing'=>4);
@@ -82,7 +83,7 @@ class VT_Contest extends BaseModel
     );
   static $_FEATURES =
     array(
-      array('id'=>1, 'name'=>'enable_pitches', 'cost'=>50)
+      array('id'=>1, 'name'=>'enable_pitches', 'label'=>'Pitches', 'cost'=>50, 'contest_type'=>'video')
     );
   static $_VIDEO_TYPES =
     array(
@@ -312,6 +313,11 @@ class VT_Contest extends BaseModel
     }
   }
 
+  public function listingFee()
+  {
+    return $this->prizeAmount() * self::$_LISTING_FEE_MULTIPLIER;
+  }
+  
   public function mustHaves( $type = 'all' )
   {
     if( $type == 'all' )
@@ -1023,6 +1029,18 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
+  public function features()
+  {
+    $return = array();
+    foreach ( self::$_FEATURES as $feature )
+    {
+      $feature = (object)$feature;
+      if ( $feature->contest_type == $this->contestType() )
+        $return[] = $feature;
+    }
+    return $return;
+  }
+  
   public function files()
   {
     $ci = & get_instance();
@@ -1058,6 +1076,50 @@ class VT_Contest extends BaseModel
         return is_numeric( $this->min_res );
       break;
     }
+  }
+  
+  public function tax($item = null)
+  {
+    return 0;
+    $tourney_tax = 0;
+    $feature_tax = 0;
+    $extension_tax = 0;
+    if( $this->owner()->address()->country()->code == 'CA' )
+    {
+      if( is_null($item) )
+      {
+        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() + $this->adjustment() ) * $this->taxRate();
+        $feature_tax = $this->featuresFee() * $this->taxRate();
+        $extension_tax = $this->extensionFee() * $this->taxRate();
+      }
+      else
+      {
+        switch($item)
+        {
+          case 'extension_tax':
+            $extension_tax = self::$_EXTENSION_FEE * $this->taxRate();
+            break;
+        }
+      }
+    }
+    return $tourney_tax + $feature_tax + $extension_tax;
+  }
+  
+  public function cost()
+  {
+    $return['subtotal'] = $this->prizeAmount() + $this->listingFee();
+    $return['total'] = $return['subtotal'] + $this->tax();
+    return (object)$return;
+  }
+  
+  public function hasPromoCode()
+  {
+    return false;
+  }
+  
+  public function adjustment()
+  {
+    return 0;
   }
   
   public function validateChild()
