@@ -535,7 +535,7 @@ class Contests extends CI_Controller
   
   function join($id)
   { 
-    if ( $this->auth_user->loggedIn ) 
+    if ( !$this->auth_user->loggedIn() ) 
     {
       $this->contest->read($id); 
       $this->auth_user->joinContest($this->contest);
@@ -581,16 +581,7 @@ class Contests extends CI_Controller
     }
     else
     {
-      if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
-      {
-        $this->session->set_usermsg(9,'Please switch to contractor view before submitting your pitch.');
-      }
-      elseif ( $this->auth_user->isClient() )
-      {
-        $this->session->set_usermsg(9,'Please activate your contractor account before submitting your pitch.');
-        redirect('profile/'.$this->auth_user->user_name.'/');
-      }
-      elseif ( !$this->auth_user->hasCompleted('contact') )
+      if ( !$this->auth_user->hasCompleted('contact') )
       {
         $this->session->set_usermsg(9,'Please fill out your personal information before submitting your pitch.');
         redirect('users/contact-information/home');
@@ -644,23 +635,15 @@ class Contests extends CI_Controller
     }
     else
     {
-      if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
+     if ( !$this->auth_user->hasCompleted('contact') )
       {
-        $this->session->set_usermsg(9,'Please switch to contractor view before uploading your entry.');
-      }
-      elseif ( $this->auth_user->isClient() )
-      {
-        $this->session->set_usermsg(9,'Please activate your contractor account before uploading your entry.');
-        redirect('profile/'.$this->auth_user->user_name.'/');
-      }
-      elseif ( !$this->auth_user->hasCompleted('contact') )
-      {
-        $this->session->set_usermsg(9,'Please fill out your personal information before uploading your entry.');
+        $this->session->set_usermsg(9,'Please fill out your personal information before submitting your pitch.');
+        $this->history->push();
         redirect('users/contact-information/home');
       }
       elseif ( !$this->auth_user->hasCompleted('email') )
       {
-        $this->session->set_usermsg(9,'Please confirm your email before uploading your entry.');
+        $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
         redirect();
       }
       elseif ( $this->contest->is('incomplete') )
@@ -670,7 +653,7 @@ class Contests extends CI_Controller
       }
       else // we're done our checks, tell the user to join the contest if they havent already
       { 
-        $this->session->set_usermsg(9, 'Please join this contest before uploading your entry.');
+        $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id.'/');
       }
     }
