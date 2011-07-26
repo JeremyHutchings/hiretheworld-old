@@ -148,13 +148,23 @@ class Contests extends CI_Controller
 
   function preview($id)
   {
-    $data['contest'] = $this->contest;
-    $data['fileObj'] = $this->file;
-    $data['view'] = 'contests/brief-preview';
-    $data['page_title'] = 'Brief Preview';
-    $data['page_description'] = '';
-    $data['assets'] = get_assets('contests/brief-preview');
-    $this->load->view('includes/main', $data);
+    $this->contest->read( $id );
+    if( $this->auth_user->owns( $this->contest ) )
+    {
+      $this->load->model('file');
+      $data['contest'] = $this->contest;
+      $data['fileObj'] = $this->file;
+      $data['view'] = 'contests/brief-preview';
+      $data['page_title'] = 'Brief Preview';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('contests/brief-preview');
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as the contest owner first.');
+      redirect('users/login');
+    }
   }
 
   function removeFile($file_id)
@@ -196,7 +206,7 @@ class Contests extends CI_Controller
   function payment($id)
   {
     $this->contest->read( $id );
-    if ( !$this->auth_user->owns( $this->contest ) )
+    if ( $this->auth_user->owns( $this->contest ) )
     {
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country');
@@ -212,6 +222,7 @@ class Contests extends CI_Controller
       $data['paymentMethodObject'] = $this->paymentMethod;
 
       $data['countries'] = prepare_for_dropdown( $this->country->all(),'name','code' );
+      $data['contest'] = $this->contest;
       $data['view'] = 'contests/payment';
       $data['page_title'] = 'Contest Payment';
       $data['page_description'] = '';
@@ -757,16 +768,16 @@ class Contests extends CI_Controller
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return',site_url('viral-contests/'.$this->contest->id.'/'.url_title($this->project->name).'/brief') );
-    $this->paypal_lib->add_field('cancel_return', site_url('designtourney/projects/payment/'.$this->project->id));
+    $this->paypal_lib->add_field('return',site_url('viral-contests/'.$this->contest->id.'/'.url_title($this->contest->name).'/brief') );
+    $this->paypal_lib->add_field('cancel_return', site_url('viral-contests/contests/payment/'.$this->contest->id));
     if( $type == 'initial' )
     {
-      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
+      $this->paypal_lib->add_field('notify_url', site_url('viral-contests/contests/pay/'.$this->contest->id.'/paypal/publish')); // <-- IPN url
       $this->paypal_lib->add_field('custom', '1234567890'); // <-- Verify return
 
-      $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
-      $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
-      $this->paypal_lib->add_field('amount', number_format($this->project->amount(),2));
+      $this->paypal_lib->add_field('item_name', 'Payment for Viral Contest '.$this->contest->name);
+      $this->paypal_lib->add_field('item_number', 'HTW-VT:'.$this->contest->id.'.'.$this->contest->name);
+      $this->paypal_lib->add_field('amount', number_format($this->contest->cost()->total,2));
     }
     elseif( $type == 'features')
     {

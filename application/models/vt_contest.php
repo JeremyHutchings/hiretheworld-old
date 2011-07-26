@@ -40,6 +40,35 @@ class VT_Contest extends BaseModel
   static $_SEXUAL_CONTENT = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
   static $_LANGUAGE = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
   static $_TONE_AND_MANNER = array(1=>'Family-oriented', 2=>'Edgy', 3=>'Funny', 4=>'Informative', 5=>'Professional', 6=>'Silly', 7=>'No Preference - Be Creative!');
+  /** @var static array */
+  static $_TAXES = array(
+    array('state'=>'AB','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'BC','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'MB','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'NB','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'NL','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'NS','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'NT','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'NU','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'ON','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'PE','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'QC','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'SK','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'YT','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
+    array('state'=>'AB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
+    array('state'=>'BC','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.12),
+    array('state'=>'MB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
+    array('state'=>'NB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
+    array('state'=>'NL','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
+    array('state'=>'NS','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.15),
+    array('state'=>'NT','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
+    array('state'=>'NU','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
+    array('state'=>'ON','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
+    array('state'=>'PE','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
+    array('state'=>'QC','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
+    array('state'=>'SK','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
+    array('state'=>'YT','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05)
+  );
   static $_CRITERIAS =
     array(
       1=>'Delivers key messages',
@@ -1080,17 +1109,14 @@ class VT_Contest extends BaseModel
   
   public function tax($item = null)
   {
-    return 0;
-    $tourney_tax = 0;
+    $contest_tax = 0;
     $feature_tax = 0;
     $extension_tax = 0;
     if( $this->owner()->address()->country()->code == 'CA' )
     {
       if( is_null($item) )
       {
-        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() + $this->adjustment() ) * $this->taxRate();
-        $feature_tax = $this->featuresFee() * $this->taxRate();
-        $extension_tax = $this->extensionFee() * $this->taxRate();
+        $tourney_tax = $this->listingFee() * $this->taxRate();
       }
       else
       {
@@ -1103,6 +1129,32 @@ class VT_Contest extends BaseModel
       }
     }
     return $tourney_tax + $feature_tax + $extension_tax;
+  }
+
+  /**
+   * Returns the tax rate for this project.
+   *
+   * @return float;
+   */
+  public function taxRate()
+  {
+    if( $this->is('available') )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    if( $this->owner()->address($date)->country()->code == 'CA' )
+    {
+      foreach( self::$_TAXES as $tax )
+      {
+        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->owner()->address($date)->state )
+        {
+          return $tax['rate'];
+          break;
+        }
+      }
+    }
+    else
+      return 0;
   }
   
   public function cost()
