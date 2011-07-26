@@ -7,7 +7,7 @@
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
   <? $hidden_inputs = array('contest_type'=>$type, 'next'=>'', 'video_length'=>isset($contestObj->video_length) ? $contestObj->video_length : 30); ?>
   <? if ( isset($contestObj->id) ) $hidden_inputs['id'] = $contestObj->id; ?>
-  <?= form_open(HTW.'viral-contests/contests/preview', array('enctype'=>'multipart/form-data', 'id'=>'vt'), $hidden_inputs); ?>
+  <?= form_open(HTW.'viral-contests/contests/add', array('enctype'=>'multipart/form-data', 'id'=>'vt'), $hidden_inputs); ?>
     <div class="right prepend-top">
       <a href="#" class="action large save">Save for later</a>
       <a href="#" class="action large confirm last">Continue to next step</a>
