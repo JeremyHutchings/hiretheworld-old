@@ -397,7 +397,7 @@ class BaseModel extends CI_Model
    */
   protected function update()
   {
-    $this->db->protect_identifiers($this->_table, true);
+    $this->db->protect_identifiers($this->_table, TRUE);
     $this->db->update($this->_table,$this->values(),array('id'=>$this->id));
     return true;
   }

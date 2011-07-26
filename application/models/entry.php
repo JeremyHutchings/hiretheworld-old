@@ -248,7 +248,7 @@ class Entry extends BaseModel
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $wmthumb;
-		$config['maintain_ratio'] = false;
+		$config['maintain_ratio'] = FALSE;
 		$config['new_image'] = $thumb;
 		$config['width'] = 100;
 		$config['height'] = 100;
@@ -376,15 +376,15 @@ class Entry extends BaseModel
 	 *
 	 * @param boolean $removing : Default 'false'
 	 */
-	public function reposition($removing = false)
+	public function reposition($removing = FALSE)
 	{
-		if($removing == false)
+		if($removing == FALSE)
 		{
-			$this->db->set('position', 'position+1', false);
+			$this->db->set('position', 'position+1', FALSE);
 		}
 		else
 		{
-			$this->db->set('position', 'position-1', false);
+			$this->db->set('position', 'position-1', FALSE);
 		}
 		$this->db->where(array('project_id'=>$this->project_id, 'rating'=>$this->rating, 'position >='=>$this->position, 'id !='=>$this->id));
 		$this->db->update('dt_entries');

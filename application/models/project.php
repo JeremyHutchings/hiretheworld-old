@@ -1693,7 +1693,7 @@ class Project extends BaseModel
    * Returns a string which indicates the feedback score for the project.
    *
    * @param user object $user
-   * @param boolean $enforce_rules : default true
+   * @param boolean $enforce_rules : default TRUE
    *
    * @return string $text
    */
