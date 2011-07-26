@@ -46,7 +46,10 @@ class Job extends BaseModel
 	var $hours_billed;
 	/** @var string */
 	var $english_req;
+  /** @var boolean */
 	var $deleted;
+  /** @var boolean */
+  var $notification_sent;
 
 	// Any NON-DB Attribute MUST start with _
 	/** @var string table name */
