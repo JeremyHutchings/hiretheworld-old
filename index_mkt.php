@@ -221,6 +221,9 @@
     // strip off trailing slash from request uri
     $request_uri = preg_replace('/\/$/', '', $request_uri);
 
+    // strip off query string
+    $request_file = preg_replace('/\/?\?.*$/', '', $request_uri);
+
     // Check if the file exists in static - first without an additional
     // extension, then going through the predefined list of extensions.
     $static_ext = '';
@@ -228,7 +231,7 @@
 
     // If a file already has an extension, see if it is one of the
     // supported extensions.
-    $static_file = realpath($mkt_path_static . $request_uri);
+    $static_file = realpath($mkt_path_static . $request_file);
     if ( $static_file && ( ! is_dir($static_file) ) )
     {
       // either the file has no extension, or an extension was already
@@ -253,7 +256,7 @@
       while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
       {
         $static_ext = $static_ext_element['key'];
-        $static_file = realpath($mkt_path_static . $request_uri . '.' . $static_ext);
+        $static_file = realpath($mkt_path_static . $request_file . '.' . $static_ext);
       }
 
     }
