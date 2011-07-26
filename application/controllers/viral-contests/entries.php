@@ -103,8 +103,20 @@ class Entries extends CI_Controller {
       }
       if ( !$upload_errors )
       {
+        unset($config);
+        $config['image_library'] = 'gd2';
+        $config['quality'] = 100;
+        $config['source_image'] = $file_data['full_path'];
+        $this->load->library('image_lib');
+        $this->image_lib->clear();
+        $this->image_lib->initialize($config);
+        $this->image_lib->convert('png');
+        $original = $file_data['file_path'].$file_data['raw_name'].'.png';
+        if( strtolower( $original )  != strtolower( $file_data['full_path'] ) )
+          unlink($original);
+      
         $this->entry->status = $this->entry->statusId('queued');
-        $this->entry->saveImage($file_data);
+        $this->entry->saveImage($original);
         $data['status'] = true;
         $data['entry_id'] = $this->entry->id;
       }

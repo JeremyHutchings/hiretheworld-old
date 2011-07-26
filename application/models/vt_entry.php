@@ -151,25 +151,50 @@ class VT_Entry extends BaseModel
     return $this->$index;
   }
   
-  public function saveImage($file)
+  public function saveImage($original)
   {
     $ci = &get_instance();
     $ci->load->library('image_lib');
     $ci->load->library('s3');
     $ci->load->helper('file');
-    $config['image_library'] = 'gd2';
-    $config['source_image'] = $file['full_path'];
-    $config['maintain_ratio'] = true;
-    $config['width'] = 272;
-    $config['height'] = 204;
-    $ci->image_lib->initialize($config);
-    $ci->image_lib->resize();
+    
+		$folder_path = pathinfo($original);
+    $wmthumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_watermark_thumb.'.$folder_path['extension'];
+    
+		unset($config);
+		$config['image_library'] = 'gd2';
+		$config['quality'] = 100;
+		$config['source_image'] = $original;
+		$config['maintain_ratio'] = true;
+		$config['width'] = 272;
+		$config['height'] = 204;
+		$ci->image_lib->clear();
+		$ci->image_lib->initialize($config);
+		$ci->image_lib->resize();
+    
+    // Overlays the resized image onto a blank background (272x204)
+    unset($config);
+    $config['quality'] = 100;
+    $config['source_image'] = './application/files/vt_entry.png';
+    $config['wm_overlay_path'] = $original;
+    $config['wm_opacity'] = 100;
+    $config['wm_vrt_alignment'] = 'middle';
+    $config['wm_hor_alignment'] = 'center';
+    $config['new_image'] = $wmthumb;
     $ci->image_lib->clear();
-    $contents = file_get_contents($file['full_path']);
-    $ext = get_mime_by_extension($file['full_path']);
-    if ( $ci->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
-      unlink($file['full_path']);
-    $this->image = strtolower( $file['file_name'] );
+    $ci->image_lib->initialize($config);
+    $ci->image_lib->image_overlay();
+    
+    exit;
+    
+    $contents = file_get_contents($wmthumb);
+    $ext = get_mime_by_extension($wmthumb);
+    exit;
+    if ( $ci->s3->putObject($wmthumb, $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
+    {
+      unlink($wmthumb);
+    }
+    $this->image = strtolower( $wmthumb );
     $this->date = date('Y-m-d H:i:s');
     $this->save();
   }
