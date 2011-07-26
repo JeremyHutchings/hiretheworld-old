@@ -10,6 +10,7 @@ class File extends BaseModel
   var $date;
   var $deleted;
 
+  // Any NON-DB Attribute MUST start with _
   static $_TYPES = array(
     array(
       'id'=>1,
@@ -30,7 +31,15 @@ class File extends BaseModel
       'bucket'=>'static'  
     )
   );
-  // Any NON-DB Attribute MUST start with _
+  
+  static $_HTW_FILES = array(
+    array(
+      'id'=>1,
+      'contest_type'=>2,
+      'name'=>'certified-freelancer.jpg'
+    )
+  );
+
   var $_table;
   function __construct()
   {
@@ -98,4 +107,13 @@ class File extends BaseModel
     $valid = true;
     return $valid;
 	}
+  
+  public function htw_files( $contest_type )
+  {
+    $files = array();
+    foreach (self::$_HTW_FILES as $file)
+      if ($file['contest_type'] == $contest_type)
+        array_push($files, $file);
+    return $files;
+  }
 }

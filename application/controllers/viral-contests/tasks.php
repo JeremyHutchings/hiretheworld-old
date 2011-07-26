@@ -287,4 +287,47 @@ class Tasks extends CI_Controller {
 		}
 		print_r($points);
   }
+  
+  function directorPackage($id)
+  {
+    $this->load->model('vt_contest','contest',true);
+    $this->contest->read($id);
+    
+    if ( $this->contest->is('paid') ) 
+    {
+      $this->load->model('file','file',true);
+      $this->load->library('s3');
+      $this->load->library('zip');
+      $this->load->helper('file');
+
+      
+      //make our zip archive & vdcp folder
+      if ( !file_exists('./application/tmp/vdcp-'.$id) )
+        mkdir('./application/tmp/vdcp-'.$id);
+      
+      //get our files 
+      $files = $this->file->htw_files( $this->contest->contest_type );
+      $bucket = $this->file->type('static')->bucket;      
+      foreach( $files as $file )
+      {
+        $data = $this->s3->getObject( $file['name'] ,$bucket);
+        file_put_contents('./application/tmp/vdcp-'.$id.'/'.$file['name'], $data);
+        $data = str_replace("\\", "/", realpath('./application/tmp/vcdp-'.$id.'/'.$file['name']));
+      }     
+      
+      //get their files
+      $bucket = $this->file->type('vcbf')->bucket;
+      $files = $this->contest->files();
+      foreach( $files as $file ) 
+      {
+        $data = $this->s3->getObject( $file->name ,$bucket);
+        file_put_contents('./application/tmp/vdcp-'.$id.'/'. $file->name , $data);
+        $data = str_replace("\\", "/", realpath('./application/tmp/vdcp-'.$id.'/'.$file->name));
+      }
+      
+      //add files to zip
+    }
+     
+    exit;
+  }
 }
