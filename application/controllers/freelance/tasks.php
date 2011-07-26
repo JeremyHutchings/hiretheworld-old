@@ -8,8 +8,11 @@ class Tasks extends CI_Controller {
 		$this->load->helper( array('date','email') );	
 	}
 
-  function processTransactions()
+  function processTransactions($verification = NULL)
   {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
     $this->load->model('fr_user','user',true);
     $this->load->library('beanstream');
     $this->load->model('paymentmethod','paymentMethod',true);

@@ -36,40 +36,40 @@
 
   function sendMassEmail($view, $data)
 	{
-    if ( ENVIRONMENT == 'production' )
-      $config = array(
-        'mailtype'=>'html',
-        'newline' => "\r\n"
-      );
-    else
-      $config = array(
-        'protocol' => 'smtp',
-        'smtp_host' => 'ssl://edge27.inmotionhosting.com',
-        'smtp_port' => 465,
-        'smtp_user' => 'sendmail@hiretheworld.com',
-        'smtp_pass' => 'i~Vd=d{tJWgS',
-        'mailtype'=>'html',
-        'newline' => "\r\n"
-      );
+    $ci = & get_instance();
+    $recipients = explode(',',$data['recipients']);
 
-    $ci = &get_instance();
-    $ci->load->library('email');
-		$ci->email->clear();
-		$ci->email->initialize($config);
-    if( !isset($data['from']) )
-      $ci->email->from('noreply@hiretheworld.com','HiretheWorld Team');
-    else
-      $ci->email->from($data['from']['email_address'],$data['from']['name']);
-    $ci->email->to('noreply@hiretheworld.com');
-    $ci->email->bcc($data['recipients']);
-    if( !isset($data['reply_to']) )
-      $ci->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
-    else
-      $ci->email->reply_to($data['reply_to']['email_address'],$data['reply_to']['name']);
-    $ci->email->subject($data['subject']);
-    $data['view'] = $view;
-    $ci->email->message( $ci->load->view('emails/email',$data,true) );
-    if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
-    $ci->email->send();
+    $emails = array();
+    foreach( $recipients as $email_address )
+    {
+      if( !isset($data['from']) )
+      {
+        $email['from'] = 'noreply@hiretheworld.com';
+        $email['from_label'] = 'HiretheWorld Team';
+      }
+      else
+      {
+        $email['from'] = $data['from']['email_address'];
+        $email['from_label'] = $data['from']['name'];
+      }
+      $email['to'] = $email_address;
+      if( !isset($data['reply_to']) )
+      {
+        $email['reply_to'] = 'noreply@hiretheworld.com';
+        $email['reply_to_label'] = 'HiretheWorld Team';
+      }
+      else
+      {
+        $email['reply_to'] = $data['reply_to']['email_address'];
+        $email['reply_to_label'] = $data['reply_to']['name'];
+      }
+      $email['subject'] = $data['subject'];
+      $data['view'] = $view;
+      $email['body'] = $ci->load->view('emails/email',$data,true);
+      if (array_key_exists('attachment', $data))
+        $email['attachment'] = $data['attachment'];
+      $emails[] = $email;
+    }
+    $ci->db->insert_batch('email_queue',$emails);
   }  
 ?>
