@@ -534,13 +534,21 @@ class Contests extends CI_Controller
   }
   
   function join($id)
-  {
-    $this->contest->read($id); 
-    $this->auth_user->joinContest($this->contest);
-    $this->auth_user->addInterest();
-    $this->session->set_usermsg(2,'Success. You are now part of this contest.');
-    $this->history->push();
-    redirect();
+  { 
+    if ( $this->auth_user->loggedIn ) 
+    {
+      $this->contest->read($id); 
+      $this->auth_user->joinContest($this->contest);
+      $this->auth_user->addInterest();
+      $this->session->set_usermsg(2,'Success. You are now part of this contest.');
+      $this->history->push();
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, "Please log in before joining the contest");
+      redirect('users/login');
+    }
   }
 
   function submitPitch($id)
