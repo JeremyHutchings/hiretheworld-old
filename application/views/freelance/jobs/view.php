@@ -200,7 +200,7 @@
       <? endif ?>
     </div>
     <? // FREELANCER APPLICATION VIEW ?>
-    <? if ( !$this->auth_user->owns($job) and ($candidate->hasApplied($job) or $candidate->isInterviewing($job)) and !$candidate->isInvited($job)): ?>
+    <? if ( !$this->auth_user->owns($job) and ($candidate->hasApplied($job) or $candidate->isHired($job) or $candidate->isInterviewing($job)) and !$candidate->isInvited($job)): ?>
       <hr class="span-24 prepend-top" />
       <div class="span-24 last header-xlg"><strong>Your Application</strong></div>
       <div class="span-23 box last prepend-top">
