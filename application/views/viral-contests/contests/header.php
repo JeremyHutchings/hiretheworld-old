@@ -131,12 +131,14 @@
         </div>
       </div>
       <div class="span-6 last align-right">
+      <? if ( !$this->auth_user->owns( $contest ) ): ?>
         <? if ($this->auth_user->hasJoined( $contest ) ): ?>
         <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
         <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
         <? else: ?>
         <a href="<?= site_url('viral-contests/contests/join/'.$contest->id) ?>" class="action join"><span>join this contest</span></a> 
         <? endif ?>
+      <? endif ?>
       </div>
     </div>
   </div>

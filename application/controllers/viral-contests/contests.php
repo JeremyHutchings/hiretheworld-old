@@ -233,29 +233,37 @@ class Contests extends CI_Controller
   function brief($id)
   {
     $this->contest->read($id);
-    if( $this->input->get('code') )
+    if ( $this->contest->is('available') or $this->auth_user->owns( $this->contest) )
     {
-      $this->load->model('vt_user','user',true);
-      $this->user->read($this->input->get('code'));
-      if( !$this->session->userdata('voted_for_vc_'.$this->contest->id) )
+      if( $this->input->get('code') )
       {
-        $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
-        $this->contest->saveSharingPoints( $this->user );
+        $this->load->model('vt_user','user',true);
+        $this->user->read($this->input->get('code'));
+        if( !$this->session->userdata('voted_for_vc_'.$this->contest->id) )
+        {
+          $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
+          $this->contest->saveSharingPoints( $this->user );
+        }
+        redirect('viral-contests/contests/brief/'.$this->contest->id);
       }
-      redirect('viral-contests/contests/brief/'.$this->contest->id);
+      else
+      {
+        $this->load->model('file');
+        $this->load->model('vt_user','user',true);
+        $data['contest'] = $this->contest;
+        $data['fileObj'] = $this->file;
+        $data['page'] = 'brief';
+        $data['assets'] = get_assets('contests/brief');
+        $data['page_title'] = 'Brief for '.$this->contest->name;
+        $data['page_description'] = '';
+        $data['view'] = 'contests/brief';
+        $this->load->view('includes/main',$data);
+      }
     }
     else
     {
-      $this->load->model('file');
-      $this->load->model('vt_user','user',true);
-      $data['contest'] = $this->contest;
-      $data['fileObj'] = $this->file;
-      $data['page'] = 'brief';
-      $data['assets'] = get_assets('contests/brief');
-      $data['page_title'] = 'Brief for '.$this->contest->name;
-      $data['page_description'] = '';
-      $data['view'] = 'contests/brief';
-      $this->load->view('includes/main',$data);
+      $this->session->set_usermsg(9, "That contest is still a draft.  Please check back later!");
+      redirect();
     }
   }
   
@@ -307,50 +315,59 @@ class Contests extends CI_Controller
   
   function entries($id, $page = 1)
   {
-    $this->load->model('vt_entry', 'entry', true);
-    if ( $this->input->get('code') )
+    $this->contest->read($id);
+    if ( $this->contest->is('available') or $this->auth_user->owns( $this->contest ) )
     {
-      $this->load->model('vt_user', 'user', true);
-      $this->user->read( $this->input->get('code') );
-      if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id ) )
+      $this->load->model('vt_entry', 'entry', true);
+      if ( $this->input->get('code') )
       {
-        $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id, 1);
-        $this->contest->saveSharingPoints( $this->user );
+        $this->load->model('vt_user', 'user', true);
+        $this->user->read( $this->input->get('code') );
+        if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id ) )
+        {
+          $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id, 1);
+          $this->contest->saveSharingPoints( $this->user );
+        }
+        redirect('viral-contests/contests/entries/'.$this->contest->id);
       }
-      redirect('viral-contests/contests/entries/'.$this->contest->id);
-    }
-    if ( $this->input->get('share') and $this->input->get('video') )
-    {
-      $this->entry->readByIdentifier( $this->input->get('video') );
-      $source = vt_entry::sourceType( $this->input->get('share') );
-      $url = $this->db->where( array('url'=>current_url()) )->get('vt_entries_urls')->row();
-      if ( isset( $source->action ) )
+      if ( $this->input->get('share') and $this->input->get('video') )
       {
-        $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
-        redirect($redirect);
+        $this->entry->readByIdentifier( $this->input->get('video') );
+        $source = vt_entry::sourceType( $this->input->get('share') );
+        $url = $this->db->where( array('url'=>current_url()) )->get('vt_entries_urls')->row();
+        if ( isset( $source->action ) )
+        {
+          $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
+          redirect($redirect);
+        }
+      }
+      else
+      {
+     
+        $this->load->library('pagination');
+        $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
+        $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
+        $config['per_page'] = 1;
+        $config['num_links'] = 1;
+        $this->pagination->initialize($config); 
+        $this->load->model('vt_user','user',true);
+        $this->load->model('vt_sort','sort',true);
+        $data['contest'] = $this->contest;
+        $data['entries'] = $this->contest->videos('approved', 0, 10);
+        $data['entryObject'] = $this->entry;
+        $data['sortObject'] = $this->sort;
+        $data['page'] = 'entries';
+        $data['assets'] = get_assets('contests/entries');
+        $data['page_title'] = 'Video Entries for '.$this->contest->name;
+        $data['page_description'] = '';
+        $data['view'] = 'contests/entries';
+        $this->load->view('includes/main',$data);
       }
     }
     else
     {
-      $this->contest->read($id);
-      $this->load->library('pagination');
-      $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
-      $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
-      $config['per_page'] = 1;
-      $config['num_links'] = 1;
-      $this->pagination->initialize($config); 
-      $this->load->model('vt_user','user',true);
-      $this->load->model('vt_sort','sort',true);
-      $data['contest'] = $this->contest;
-      $data['entries'] = $this->contest->videos('approved', 0, 10);
-      $data['entryObject'] = $this->entry;
-      $data['sortObject'] = $this->sort;
-      $data['page'] = 'entries';
-      $data['assets'] = get_assets('contests/entries');
-      $data['page_title'] = 'Video Entries for '.$this->contest->name;
-      $data['page_description'] = '';
-      $data['view'] = 'contests/entries';
-      $this->load->view('includes/main',$data);
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
     }
   }
   
@@ -373,19 +390,42 @@ class Contests extends CI_Controller
   }
   
   function join($id)
-  {
-    $this->contest->read($id); 
-    $this->auth_user->joinContest($this->contest);
-    $this->auth_user->addInterest();
-    $this->session->set_usermsg(2,'Success. You are now part of this contest.');
-    $this->history->push();
-    redirect();
+  { 
+    if ( !$this->auth_user->loggedIn() and $this->contest->is('available') ) 
+    {
+      $this->contest->read($id); 
+      $this->auth_user->joinContest($this->contest);
+      $this->auth_user->addInterest();
+      $this->session->set_usermsg(2,'Success. You are now part of this contest.');
+      $this->history->push();
+      redirect();
+    }
+    elseif ( $this->contest->is('available') )
+    {
+      $this->session->set_usermsg(9, "Please log in before joining the contest");
+      redirect('users/login');
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
+    }
   }
 
   function submitPitch($id)
   {
     $this->contest->read($id);
-    if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
+    if ( $this->auth_user->owns( $this->contest ) ) 
+    {
+      $this->session->set_usermsg(9, 'You can\'t submit pitches to your own contest!');
+      redirect('viral-contests/contests/brief/'.$id.'/');
+    }
+    elseif ( !$this->contest->is('available') )
+    {
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
+    }
+    elseif ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
       $this->load->model('category','category',true);
       $this->load->model('videospec','spec',true);
@@ -407,26 +447,38 @@ class Contests extends CI_Controller
     }
     else
     {
-      if ( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) )
+      if ( !$this->auth_user->hasCompleted('contact') )
       {
-        $this->session->set_usermsg(9,'Please switch to contractor view before submitting your pitch.');
-      }
-      else if ( $this->auth_user->isClient() )
-      {
-        $this->session->set_usermsg(9,'Please activate your contractor account before submitting your pitch.');
-        redirect('profile/'.$this->auth_user->user_name.'/');
-      }
-      else
-      {
-        $this->session->set_usermsg(9,'Please fill out your personal information and preferences before submitting your pitch.');
+        $this->session->set_usermsg(9,'Please fill out your personal information before submitting your pitch.');
         redirect('users/contact-information/home');
+      }
+      elseif ( !$this->auth_user->hasCompleted('email') )
+      {
+        $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
+        redirect('home');
+      }
+      else // we're done our checks, tell the user to join the contest if they havent already
+      { 
+        $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
+        redirect('viral-contests/contests/brief/'.$id.'/');
       }
     }
   }
-  
+    
   function uploadEntry($id)
   {
-    if ( $this->auth_user->loggedIn() )
+    $this->contest->read($id);
+    if ( $this->auth_user->owns( $this->contest ) ) 
+    {
+      $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
+      redirect('viral-contests/contests/brief/'.$id.'/');
+    }
+    elseif ( !$this->contest->is('available') )
+    {
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
+    }
+    elseif ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
       $this->contest->read($id);
       $this->load->model('category', 'category', true);
@@ -442,10 +494,29 @@ class Contests extends CI_Controller
       $data['view'] = 'contests/video-form';
       $this->load->view('includes/main',$data);
     }
+    elseif ( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9,'Please log in before uploading your entry.');
+      redirect('users/login/');
+    }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in before uploading your entry.');
-      redirect('users/login');
+     if ( !$this->auth_user->hasCompleted('contact') )
+      {
+        $this->session->set_usermsg(9,'Please fill out your personal information before submitting your pitch.');
+        $this->history->push();
+        redirect('users/contact-information/home');
+      }
+      elseif ( !$this->auth_user->hasCompleted('email') )
+      {
+        $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
+        redirect('home');
+      }
+      else // we're done our checks, tell the user to join the contest if they havent already
+      { 
+        $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
+        redirect('viral-contests/contests/brief/'.$id.'/');
+      }
     }
   }
 
@@ -585,7 +656,7 @@ class Contests extends CI_Controller
   function myPitches($id)
   {
     $this->contest->read($id);
-    if ( $this->auth_user->loggedIn() )
+    if ( $this->contest->is('available') and $this->auth_user->loggedIn() or $this->auth_user->owns( $this->contest ) )
     {
       $data['page'] = 'my-pitches';
       $this->load->model('vt_user', 'user', true);
@@ -605,10 +676,15 @@ class Contests extends CI_Controller
       $data['view'] = 'contests/my-pitches-page';
       $this->load->view('includes/main',$data);
     }
-    else
+    elseif ( $this->contest->is('available') )
     {
       $this->session->set_usermsg(9,'Please log in before viewing your pitches.');
       redirect('users/login/');
+    }
+    else 
+    {
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
     }
   }
   function withdrawPitch()
