@@ -28,9 +28,11 @@ class VT_Contest extends BaseModel
   var $prize_period;
   var $logo_id;
   var $end_date;
+  var $status;
 
   var $_table;
   
+  static $_STATUSES = array(1=>'incomplete', 2=>'paid', 3=>'finished');
   static $_CONTEST_TYPES = array('video'=>1, 'viral'=>2);
   static $_PRIZE_TYPES = array('choice'=>1, 'early'=>2, 'viral'=>3, 'sharing'=>4);
   static $_CAMPAIGN_SUBJECTS = array(1=>'Product', 2=>'Service', 3=>'Public cause or issue', 4=>'Other');
@@ -150,6 +152,11 @@ class VT_Contest extends BaseModel
     $this->_table = 'vt_contests';
   }
 
+  public function is($what)
+  {
+    return $this->status == array_search($what, self::$_STATUSES);
+  }
+  
   public function owner()
   {
     $index = '_owner_of_contest_'.$this->id;
@@ -402,7 +409,7 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      if( $today < $this->periodStart($period,'Y-m-d H:i:s'))
+      if( $today < $this->date($period,'Y-m-d H:i:s'))
         $this->$index = $this->$period.' Days';
       else
       {
@@ -455,14 +462,14 @@ class VT_Contest extends BaseModel
       $this->load->helper('date');
       switch($period)
       {
-        case 'prep_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->start_date.'+'.$this->prep_period.' days'));
+        case 'dl_period':
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->start_date.'+'.$this->dl_period.' days'));
         break;
-        case 'upload_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('prep_period').'+'.$this->upload_period.' days'));
+        case 'ul_period':
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('dl_period').'+'.$this->ul_period.' days'));
         break;
         case 'tracking_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('upload_period').'+'.$this->tracking_period.' days'));
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('ul_period').'+'.$this->tracking_period.' days'));
         break;
         case 'prize_period':
           $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
@@ -495,7 +502,7 @@ class VT_Contest extends BaseModel
     }
     else
     {
-      $start_date = $this->periodStart($periods[0]);
+      $start_date = $this->date($periods[0]);
       $end_date = $this->periodEnd($periods[1]);
     }
     switch ($unit)
@@ -911,7 +918,7 @@ class VT_Contest extends BaseModel
       $name = $index.'_model';
       $ci = & get_instance();
       $ci->load->model('vt_entry',$name,true);
-      $start_date = strtotime( $this->periodStart('upload_period','Y-m-d H:i:s') );
+      $start_date = strtotime( $this->date('ul_period','Y-m-d H:i:s') );
       $date = date('Y-m-d H:i:s',strtotime('+ '.$week_number.' weeks',$start_date));
       $query = '
         SELECT vt_entries.*,SUM(vt_entries_bonuses.points) as points
@@ -1020,7 +1027,7 @@ class VT_Contest extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->model('file');
-    return $ci->file->get( array('type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) ); 
+    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) ); 
   }
   
   public function feature($feature_name)
@@ -1106,12 +1113,12 @@ class VT_Contest extends BaseModel
       $this->session->set_validationmsg('Invalid end date');
       $valid = false;
     }
-    if( !$this->_ov->is_natural( $this->prep_period ) )
+    if( !$this->_ov->is_natural( $this->dl_period ) )
     {
       $this->session->set_validationmsg('Invalid preparation period');
       $valid = false;
     }
-    if( !$this->_ov->is_natural( $this->upload_period ) )
+    if( !$this->_ov->is_natural( $this->ul_period ) )
     {
       $this->session->set_validationmsg('Invalid upload period');
       $valid = false;

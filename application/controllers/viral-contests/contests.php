@@ -234,7 +234,7 @@ class Contests extends CI_Controller
   {
     $this->contest->read( $this->input->get('id') );
     $time = date("Y-m-d", strtotime($this->input->get('start')));
-    $start_date = $this->contest->periodStart('upload_period','Y-m-d');
+    $start_date = $this->contest->date('ul_period','Y-m-d');
     $stats = array();
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
       $source = 'total';
@@ -256,7 +256,7 @@ class Contests extends CI_Controller
   {
     $this->contest->read( $this->input->get('id') );
     $time = date("Y-m-d", strtotime($this->input->get('start')));
-    $start_date = $this->contest->periodStart('upload_period','Y-m-d');
+    $start_date = $this->contest->date('ul_period','Y-m-d');
     $stats = array();
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
       $source = 'total';

@@ -153,10 +153,10 @@
                 <div class="span-23 last chart-area append-bottom hidden"></div>
               </div>
             </div>
-          <? endif; ?>
+          <? endif ?>
           <? if (!$entry->is('withdrawn')): ?>
-            <div class="span-23 listFilter last">
-              <a href="#" class="current withdraw_button append-bottom">
+            <div class="span-23 listFilter">
+              <a href="#" class="current withdraw_button">
                   Withdraw Entry
               </a>
             </div>

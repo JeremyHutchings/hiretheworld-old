@@ -21,13 +21,9 @@
 	font-size: 17px;
 	font-weight: bold;
 }
-#my-pitches .portalContent .grey
+#my-pitches .current
 {
-	background-color: #E5E6E6;
-}
-#my-pitches .align-right
-{
-	text-align: right;
+  padding: 0;
 }
 #my-pitches .analytics-title
 {
