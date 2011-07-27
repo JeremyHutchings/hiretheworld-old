@@ -286,7 +286,16 @@ class VT_Contest extends BaseModel
 
   public function directorsPackage()
   {
-    return '#';
+    $index = '_file_'.$this->id;
+    if ( !isset( $this->_custom_vars[$index] ) )
+    {
+      $name = $index.'_model';
+      $CI =& get_instance();
+      $CI->load->model('file', $name, true);
+      $CI->load->helper('s3_auth');
+      $this->$index = get_link( $CI->config->item('container_bucket').'/'.$CI->$name->type('vcbf')->bucket, "vcdp-".$this->id.".zip");
+    }
+    return $this->$index;
   }
 
   public function videoLength()

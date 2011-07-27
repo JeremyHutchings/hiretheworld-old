@@ -302,8 +302,8 @@ class Tasks extends CI_Controller {
       $this->load->helper('file');
 
       //make our folder
-      if ( !file_exists('./application/tmp/vcdp-'.$contest->id) )
-        mkdir('./application/tmp/vcdp-'.$contest->id);
+      if ( !file_exists('./application/tmp/vcdp-'.$this->contest->id) )
+        mkdir('./application/tmp/vcdp-'.$this->contest->id);
       
       //get our files 
       $files = $this->file->htw_files( $this->contest->contest_type );
@@ -311,7 +311,7 @@ class Tasks extends CI_Controller {
       foreach( $files as $file )
       {
         $data = $this->s3->getObject( $file['name'] ,$bucket);
-        file_put_contents('./application/tmp/vcdp-'.$contest->id.'/'.$file['name'], $data);
+        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'.$file['name'], $data);
       }     
       
       //get their files
@@ -320,17 +320,19 @@ class Tasks extends CI_Controller {
       foreach( $files as $file ) 
       { 
         $data = $this->s3->getObject( $file->hashed_name ,$bucket);
-        file_put_contents('./application/tmp/vcdp-'.$contest->id.'/'. $file->name , $data);
+        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'. $file->name , $data);
       }
       
       //add files to zip
-      $this->zip->read_dir('./application/tmp/vcdp-'.$contest->id.'/', FALSE);
-      $this->zip->archive('./application/tmp/vcdp-'.$contest->id.'.zip');
+      $this->zip->read_dir('./application/tmp/vcdp-'.$this->contest->id.'/', FALSE);
+      $this->zip->archive('./application/tmp/vcdp-'.$this->contest->id.'.zip');
       
-      if ( $this->s3->putObject( 'vcdp-'.$contest->id.'.zip', file_get_contents('./application/tmp/vcdp-'.$contest->id.'.zip'), $bucket, 'authenticated-read', get_mime_by_extension('./application/tmp/vcdp-'.$contest->id.'.zip') ) )
+      if ( $this->s3->putObject( 'vcdp-'.$this->contest->id.'.zip', file_get_contents('./application/tmp/vcdp-'.$this->contest->id.'.zip'), $bucket, 'authenticated-read', get_mime_by_extension('./application/tmp/vcdp-'.$this->contest->id.'.zip') ) )
       {
-        unlink('./application/tmp/vcdp-'.$contest->id.'.zip');
-        delete_directory('./application/tmp/vcdp-'.$contest->id);
+        unlink('./application/tmp/vcdp-'.$this->contest->id.'.zip');
+        delete_directory('./application/tmp/vcdp-'.$this->contest->id);
+        $this->contest->status = $this->contest->statusId('available');
+        $this->contest->save();
       }
     }
      
