@@ -1,5 +1,5 @@
-<div id="report" class="span-22 prepend-1 append-1 prepend-top last">
-  <table class="span-22 last">
+<div id="report" class="span-24 prepend-top last">
+  <table class="span-24 last">
     <thead>
       <tr>
         <th class="first">Project</th>

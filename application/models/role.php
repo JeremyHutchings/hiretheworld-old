@@ -4,8 +4,8 @@
  *
  * This class manages the table for roles.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Role extends BaseModel
 {

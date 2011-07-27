@@ -4,8 +4,8 @@
  *
  * This class manages the table for vt_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class VT_User extends HTW_User
 {

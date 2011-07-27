@@ -7,8 +7,8 @@
  * regarding the certain job. This model refers to the freelancer model
  * ($provider_id) and the job model ($job_id) classes.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Assignment extends BaseModel
@@ -196,7 +196,7 @@ class Assignment extends BaseModel
     {
       $amount = $this->provider()->bid / ( 1 - $this->feeRate() );
     }
-    elseif( $user->id == $this->provider()->id )
+    elseif( $user->id == $this->provider_id )
     {
       $amount = $this->provider()->bid;
     }
@@ -223,14 +223,14 @@ class Assignment extends BaseModel
     {
       if( $user->id == $this->client()->id )
         $total += $payment->amount;
-      elseif( $user->id == $this->provider()->id )
+      elseif( $user->id == $this->provider_id )
         $total += ( $payment->amount - $this->feeRate() * $payment->amount );
     }
     foreach( $this->refunds() as $refund )
     {
       if( $user->id == $this->client()->id )
         $total -= $refund->amount;
-      elseif( $user->id == $this->provider()->id )
+      elseif( $user->id == $this->provider_id )
         $total -= ( $refund->amount - $this->feeRate() * $refund->amount );
     }
     return $total;
@@ -356,7 +356,7 @@ class Assignment extends BaseModel
     if( $user_type == 'client' )
       $user_id = $this->job()->owner()->id;
     else
-      $user_id = $this->provider()->id;
+      $user_id = $this->provider_id;
     foreach($ratings as $key=>$value)
     {
       $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>config_item('sites')->freelance ) );
@@ -377,7 +377,7 @@ class Assignment extends BaseModel
     {
       $amount = $this->provider()->bid / ( 1 - $this->feeRate() );
     }
-    elseif( $user->id == $this->provider()->id )
+    elseif( $user->id == $this->provider_id )
     {
       $amount = $this->provider()->bid;
     }
@@ -587,7 +587,7 @@ class Assignment extends BaseModel
    */
   public function comments($user)
   {
-    if ( $user->id == $this->provider()->id )
+    if ( $user->id == $this->provider_id )
     {
       return $this->feedbackComments('provider_comments');
     }

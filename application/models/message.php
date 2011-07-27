@@ -4,8 +4,8 @@
  *
  * This class manages the table for messages.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Message extends BaseModel
 {

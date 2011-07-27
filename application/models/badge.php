@@ -5,7 +5,7 @@
  * This class manages the table for badges.
  *
  * @package BaseModel
- * @subpackage models
+ * @subpackage Models
  */
 class Badge extends BaseModel
 {

@@ -4,8 +4,8 @@
  *
  * This class manages the table for st_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class ST_User extends HTW_User
 {

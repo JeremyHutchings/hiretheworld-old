@@ -4,8 +4,8 @@
  *
  * This class manages the table of employments.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Employment extends BaseModel

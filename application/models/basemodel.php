@@ -4,8 +4,8 @@
  *
  * This class is the parent class from which classes that manage tables are derived.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class BaseModel extends CI_Model
@@ -111,8 +111,7 @@ class BaseModel extends CI_Model
   {
     if ( $this->id === $id ) return true;
     
-    // HAVE TO COMMENT THIS OUT AS IT BREAKS THINGS
-    //$this->clear();
+    $this->clear();
     if( !empty($id) and is_numeric($id) )
     {
       $query = $this->db->get_where($this->_table,array('id'=>$id));
