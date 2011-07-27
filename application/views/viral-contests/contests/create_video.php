@@ -242,14 +242,14 @@
           <div class="span-15 last append-bottom">
             <div class="file_formats span-15">
               <span class="default_file_formats">
-                <?= $contestObj->fileFormats(vt_contest::$_CONTEST_TYPES[$type]); ?>
+                <?= $contestObj->fileFormats($type); ?>
               </span>
               <?=
                 form_input(
                   array(
                     'name'=>'file_formats',
                     'class'=>'span-6 last hidden',
-                    'value'=>$contestObj->fileFormats(vt_contest::$_CONTEST_TYPES[$type])
+                    'value'=>$contestObj->fileFormats($type)
                   )
                 );
               ?>
