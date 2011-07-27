@@ -2,12 +2,12 @@
 module MainButtonHelper
 
   def click_login
-    $driver[:xpath => "//li[@class='login']/a"].click
+    $driver[:id => 'login'].click
     wait_for_page_load
   end
 
   def click_register
-    $driver[:xpath => "//li[@class='register']/a"].click
+    $driver[:id => 'register'].click
     wait_for_page_load
   end
 
