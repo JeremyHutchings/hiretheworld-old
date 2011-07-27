@@ -10,7 +10,7 @@ include FormFillHelper
 class TestRegister < Test::Unit::TestCase
 
   def setup
-    puts `sh /home/lochan/selenium_test_cases/clean-db.sh`
+    puts `sh selenium_tests/clean-db.sh`
     $dbh = Mysql.real_connect("localhost", "htwdude", "bananas!7", "htw") if $dbh.nil?
     $site = 'http://crone.local' if $site.nil?
     $browser = :firefox if $driver.nil?
@@ -24,7 +24,7 @@ class TestRegister < Test::Unit::TestCase
 
   def teardown
     # take a screenshot using imagemagick's import command
-    %x[import -window root /home/lochan/selenium_results/test_new_employer_$(date +%Y%m%d_%H%M%S).png]
+    %x[import -window root ../selenium_results/test_register_$(date +%Y%m%d_%H%M%S).png]
 
     $driver.quit
     $dbh.close if $dbh
