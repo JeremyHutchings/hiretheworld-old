@@ -4,8 +4,8 @@
  *
  * This class manages the table of fr_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation (some unsure)
  */
 class FR_User extends HTW_User
@@ -49,7 +49,7 @@ class FR_User extends HTW_User
         "2"  => array("id" => 2, "name" => "2.0 - 3.0 Stars", "filter" => "1=1"),
         "1"  => array("id" => 1, "name" => "1.0 - 2.0 Stars", "filter" => "1=1")
       )
-    ),*/
+    ), */
   );
 
   /**
@@ -72,7 +72,7 @@ class FR_User extends HTW_User
     {
       $htw_notifications = $this->notifications;
       $this->notifications = NULL;
-      $this->populate( $this->db->where('user_id = '.$id)->get('fr_users')->row_array() );
+      $this->populate( $this->db->where('user_id', $this->id)->get('fr_users')->row_array() );
       $this->notifications = $htw_notifications.'|'.$this->notifications;
     }
     return $ret;
@@ -102,9 +102,9 @@ class FR_User extends HTW_User
   public function hours()
   {
     if( $this->isProvider() )
-      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments','fr_assignments.id=fr_hours.assignment_id')->where('fr_assignments.provider_id = '.$this->id.' AND fr_assignments.start_date IS NOT NULL')->get('fr_hours')->row()->amount;
+      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->where('fr_assignments.provider_id = '.$this->id.' AND fr_assignments.start_date IS NOT NULL')->get('fr_hours')->row()->amount;
     else
-      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments','fr_assignments.id=fr_hours.assignment_id')->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT NULL')->get('fr_hours')->row()->amount;
+      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT NULL')->get('fr_hours')->row()->amount;
   }
 
   /**
@@ -116,11 +116,11 @@ class FR_User extends HTW_User
   public function team($status)
   {
     if( $status == 'active' )
-      return $this->db->select('users.*,fr_users.*')->from('users')->join('fr_users','fr_users.user_id=users.id')->join('fr_assignments','users.id = fr_assignments.provider_id')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.end_date IS NULL')->group_by('users.id')->get()->result();
+      return $this->db->select('users.*, fr_users.*')->from('users')->join('fr_users', 'fr_users.user_id=users.id')->join('fr_assignments', 'users.id = fr_assignments.provider_id')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.end_date IS NULL')->group_by('users.id')->get()->result();
     elseif( $status == 'previous' )
-      return $this->db->select('users.*,fr_users.*')->join('fr_users','fr_users.user_id=users.id')->from('users')->join('fr_assignments','users.id = fr_assignments.provider_id')->join('fr_jobs','jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.end_date IS NOT NULL')->group_by('users.id')->get()->result();
+      return $this->db->select('users.*, fr_users.*')->join('fr_users', 'fr_users.user_id=users.id')->from('users')->join('fr_assignments', 'users.id = fr_assignments.provider_id')->join('fr_jobs', 'jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.end_date IS NOT NULL')->group_by('users.id')->get()->result();
     else
-      return $this->db->select('users.*,fr_users.*')->from('users')->join('fr_users','fr_users.user_id=users.id')->join('fr_assignments','users.id = fr_assignments.provider_id')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->group_by('users.id')->get()->result();
+      return $this->db->select('users.*, fr_users.*')->from('users')->join('fr_users', 'fr_users.user_id=users.id')->join('fr_assignments', 'users.id = fr_assignments.provider_id')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->group_by('users.id')->get()->result();
   }
 
   /**
@@ -131,9 +131,9 @@ class FR_User extends HTW_User
   public function recentAssignments()
   {
     if( $this->isProvider() )
-      return $this->db->select('fr_assignments.*')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL')->limit(5)->order_by('end_date','DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
     else
-      return $this->db->select('fr_assignments.*')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->limit(5)->order_by('end_date','DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
   }
 
   /**
@@ -146,9 +146,9 @@ class FR_User extends HTW_User
   public function recentActiveAssignments()
   {
     if( $this->isProvider() )
-      return $this->db->select('fr_assignments.*,client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND ((reason_id IS NULL) OR (reason_id IS NOT NULL AND value IS NULL))')->limit(5)->order_by('end_date','DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND ((reason_id IS NULL) OR (reason_id IS NOT NULL AND value IS NULL))')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
     else
-      return $this->db->select('fr_assignments.*')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.reason_id IS NULL')->limit(5)->order_by('end_date','DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.reason_id IS NULL')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
   }
   
   /**
@@ -160,7 +160,7 @@ class FR_User extends HTW_User
    */
   public function frFeedbackAssignments( $job_id )
   {
-    return $this->db->select('fr_assignments.*,client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND (reason_id IS NOT NULL AND value IS NULL)')->where('job_id',$job_id)->get('fr_assignments')->row();
+    return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND (reason_id IS NOT NULL AND value IS NULL)')->where('job_id', $job_id)->get('fr_assignments')->row();
   }
 
   /**
@@ -182,7 +182,7 @@ class FR_User extends HTW_User
       if( $this->isProvider() )
         $this->$index = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT NULL')->count_all_results('fr_assignments');
       elseif( $this->isClient() )
-        $this->$index = $this->db->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->count_all_results('fr_assignments');
+        $this->$index = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->count_all_results('fr_assignments');
 
       $this->_custom_vars[$index] = true;
     }
@@ -215,9 +215,9 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate','candidate',true);
-      $num = $this->db->where( array('job_id'=>$job->id,'provider_id'=>$this->id,'status !='=>candidate::$_APP_STATUS['invited'],'status !='=>candidate::$_APP_STATUS['withdrawn']) )->get('fr_candidates')->num_rows();
-      $this->$index = ($num == 1);
+      $ci->load->model('candidate', 'candidate', true);
+      $num = $this->db->where( array('job_id'=>$job->id, 'provider_id'=>$this->id, 'status !='=>candidate::$_APP_STATUS['invited'], 'status !='=>candidate::$_APP_STATUS['withdrawn']) )->get('fr_candidates')->num_rows();
+      $this->$index = ($num >= 1);
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -233,8 +233,8 @@ class FR_User extends HTW_User
   {
     $this->db->limit(5);
     // don't use multiton to cache as this result can change frequently
-    return $this->db->select('fr_candidates.*,users.*')
-      ->join('users','users.id=fr_candidates.provider_id')
+    return $this->db->select('fr_candidates.*, users.*')
+      ->join('users', 'users.id=fr_candidates.provider_id')
       ->where( 'fr_candidates.provider_id = '.$this->id )
       ->get('fr_candidates')->result();
   }
@@ -251,7 +251,7 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate','candidate',true);
+      $ci->load->model('candidate', 'candidate', true);
       $this->_custom_vars[$index] = $ci->candidate->countForUser($this->id, $status);
     }
     return $this->_custom_vars[$index];
@@ -268,7 +268,7 @@ class FR_User extends HTW_User
   {
     $ci = & get_instance();
     $ci->load->model('candidate');
-    $this->db->where('provider_id',$this->id)->where('status',candidate::$_APP_STATUS['draft'])
+    $this->db->where('provider_id', $this->id)->where('status', candidate::$_APP_STATUS['draft'])
       ->update('fr_candidates', array( 'status' => candidate::$_APP_STATUS['applied']));
   }
 
@@ -285,8 +285,8 @@ class FR_User extends HTW_User
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('candidate',$name,true);
-      $CI->$name->read($this->id,$job->id);
+      $CI->load->model('candidate', $name, true);
+      $CI->$name->read($this->id, $job->id);
 
       $this->$index = $CI->$name->status($job);
       $this->_custom_vars[$index] = true;
@@ -300,7 +300,7 @@ class FR_User extends HTW_User
   function defaultNotifications()
   {
     $CI = &get_instance();
-    $CI->load->model('notification','notification',true);
+    $CI->load->model('notification', 'notification', true);
     return $CI->notification->defaultFor('j').$CI->notification->defaultFor('c');
   }
 
@@ -311,9 +311,9 @@ class FR_User extends HTW_User
   {      
     if( !$this->db->where('fr_users.user_id = '.$this->id)->get('fr_users')->num_rows() )
     {
-      $this->db->insert('fr_users',array('user_id'=>$this->id));
+      $this->db->insert('fr_users', array('user_id'=>$this->id));
       $this->notifications = $this->notifications.$this->defaultNotifications();
-      $this->db->update('users',array('notifications'=>$this->notifications),array('id'=>$this->id));
+      $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
     }
   }
 
@@ -328,7 +328,7 @@ class FR_User extends HTW_User
    *
    * @todo extra-unsure
    */
-  public static function filterOptions($filter,$params = NULL)
+  public static function filterOptions($filter, $params = NULL)
   {
     if( isset($filter['options']) )
       return $filter['options'];
@@ -339,11 +339,11 @@ class FR_User extends HTW_User
       {
         case 'categories':
           $ci->load->model('category');
-          return $ci->db->order_by('name','asc')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
+          return $ci->db->order_by('name', 'asc')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
         break;
         case 'subcategories':
           if( isset($params) )
-            return $ci->db->where_in('category_id',$params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
+            return $ci->db->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
           else
             return array();
         break;
@@ -360,7 +360,7 @@ class FR_User extends HTW_User
    *
    * @todo extra-unsure
    */
-  public static function optionValue($filter_name,$option_id)
+  public static function optionValue($filter_name, $option_id)
   {
     $ci = &get_instance();
     foreach( self::$_FILTERS as $filter )
@@ -379,7 +379,7 @@ class FR_User extends HTW_User
 
   public function rated($object, $type = 'user', $site = NULL)
   {
-    return parent::rated($object,$type,'freelance'); 
+    return parent::rated($object, $type, 'freelance'); 
   }
 
   public function validateChild()

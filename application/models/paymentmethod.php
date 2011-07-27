@@ -4,8 +4,8 @@
  *
  * This class manages the table for payment_methods.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class PaymentMethod extends BaseModel
 {
@@ -36,23 +36,23 @@ class PaymentMethod extends BaseModel
   var $_table;
   /** @var static array */
   static $_TYPES = array(
-    1=>array('name'=>'Master Card','code'=>'MC'),
-    2=>array('name'=>'Visa Card','code'=>'VI'),
-    3=>array('name'=>'American Express Card','code'=>'AM'),
-    4=>array('name'=>'Diners Club Card','code'=>'DI'),
-    5=>array('name'=>'Discover Card','code'=>'NN'),
-    6=>array('name'=>'JCB Card','code'=>'JB'),
-    7=>array('name'=>'Nextwave Card','code'=>'NW'),
-    8=>array('name'=>'Sears Card','code'=>'SE'),
-    9=>array('name'=>'Paypal','code'=>'PP'),
-    10=>array('name'=>'Unknown','code'=>'UN')
+    1=>array('name'=>'Master Card', 'code'=>'MC'),
+    2=>array('name'=>'Visa Card', 'code'=>'VI'),
+    3=>array('name'=>'American Express Card', 'code'=>'AM'),
+    4=>array('name'=>'Diners Club Card', 'code'=>'DI'),
+    5=>array('name'=>'Discover Card', 'code'=>'NN'),
+    6=>array('name'=>'JCB Card', 'code'=>'JB'),
+    7=>array('name'=>'Nextwave Card', 'code'=>'NW'),
+    8=>array('name'=>'Sears Card', 'code'=>'SE'),
+    9=>array('name'=>'Paypal', 'code'=>'PP'),
+    10=>array('name'=>'Unknown', 'code'=>'UN')
   );
   /** @var static array */
-  static $_MONTHS = array('01'=>'01','02'=>'02','03'=>'03','04'=>'04','05'=>'05','06'=>'06','07'=>'07','08'=>'08','09'=>'09','10'=>'10','11'=>'11','12'=>'12');
+  static $_MONTHS = array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
   /** @var static array */
-  static $_STATUSES = array('unverified'=>1,'active'=>2,'disabled'=>3);
+  static $_STATUSES = array('unverified'=>1, 'active'=>2, 'disabled'=>3);
   /** @var static array */
-  static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3);
+  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
   /** payment_methods constructor */
   function __construct()
@@ -136,7 +136,7 @@ class PaymentMethod extends BaseModel
    * */
   public static function extractIdentifier($number)
   {
-    return substr($number,-4,4);
+    return substr($number, -4, 4);
   }
 
   /**
@@ -146,7 +146,7 @@ class PaymentMethod extends BaseModel
    */
   public function setVerificationAmount()
   {
-    $number1 = number_format(9.00+lcg_value()*(1.00),2);
+    $number1 = number_format(9.00+lcg_value()*(1.00), 2);
     $this->verification_amount = $number1;
   }
 
@@ -166,7 +166,7 @@ class PaymentMethod extends BaseModel
     $CI->beanstream->customerCode = $this->code;
     $result = $CI->beanstream->chargeProfile();
 
-    if( array_key_exists('trnApproved',$result) and $result['trnApproved'] == 1 )
+    if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
       return true;
     else
       return false;
@@ -199,7 +199,7 @@ class PaymentMethod extends BaseModel
   /** Marks this payment method as the user's primary payment method. @todo */
   public function markPrimary()
   {
-    $this->user->db->update('payment_methods',array('primary'=>0),array('user_id'=>$this->user_id));
+    $this->user->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
     $this->primary = 1;
     $this->save();
   }
@@ -226,11 +226,11 @@ class PaymentMethod extends BaseModel
   public function save()
   {
     parent::save();
-    if( $this->db->where( array('user_id'=>$this->user_id,'primary'=>1,'status !='=>self::$_STATUSES['disabled']) )->get($this->_table)->num_rows() == 0 )
+    if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1, 'status !='=>self::$_STATUSES['disabled']) )->get($this->_table)->num_rows() == 0 )
     {
-      $this->db->order_by('id','DESC');
+      $this->db->order_by('id', 'DESC');
       $this->db->limit(1);
-      $this->db->update($this->_table,array('primary'=>1),array('user_id'=>$this->user_id,'status !='=>self::$_STATUSES['disabled']));
+      $this->db->update($this->_table, array('primary'=>1), array('user_id'=>$this->user_id, 'status !='=>self::$_STATUSES['disabled']));
     }
   }
 
@@ -256,7 +256,7 @@ class PaymentMethod extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('fr_user',$name,true);
+      $CI->load->model('fr_user', $name, true);
       $CI->$name->read($this->user_id);
       $this->_custom_vars[$index] = true;
       $this->$index = $CI->$name;

@@ -4,8 +4,8 @@
  *
  * This class manages the table of candidates.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation;
  *   check functions with $job = null as parameter ($job never called); document all functions that call the values function
  */
@@ -34,9 +34,9 @@ class Candidate extends FR_User
   var $file;
 
   /** @var array */
-  static $_DB_FIELDS = array('job_id','provider_id','cover_letter','activity_date','status','invite_msg','bid','upfront_payment','delivery','file');
+  static $_DB_FIELDS = array('job_id', 'provider_id', 'cover_letter', 'activity_date', 'status', 'invite_msg', 'bid', 'upfront_payment', 'delivery', 'file');
   /** @var array */
-  static $_DELIVERY = array(1=>'Less than 1 week',2=>'Less than 1 month',3=>'1 to 3 months',4=>'3 to 6 months',5=>'More than 6 months');
+  static $_DELIVERY = array(1=>'Less than 1 week', 2=>'Less than 1 month', 3=>'1 to 3 months', 4=>'3 to 6 months', 5=>'More than 6 months');
   /** @var array */
   static $_APP_STATUS = array(
     'applied' => 1,
@@ -67,23 +67,26 @@ class Candidate extends FR_User
    * @param integer $job_id
    * @return boolean true if object is created, otherwise false
    */
-  public function read($provider_id,$job_id=null,$read_parent = true)
+  public function read($provider_id, $job_id=null, $read_parent = true)
   {
+    $ret = true;
+    if( $read_parent )
+      $ret = parent::read($provider_id);
+    
     if (is_null($job_id))
     {
-      $query = $this->db->get_where('fr_candidates',array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
+      $query = $this->db->get_where('fr_candidates', array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
     }
     else
     {
-      $query = $this->db->get_where('fr_candidates',array('provider_id'=>$provider_id,'job_id'=>$job_id));
+      $query = $this->db->get_where('fr_candidates', array('provider_id'=>$provider_id, 'job_id'=>$job_id));
     }
-    
+
     if( $query->num_rows() == 1 )
     {
       $this->populate( $query->row_array() );
-      if( $read_parent )
-        return parent::read($provider_id);
-      return true;
+      $this->id = $provider_id;
+      return $ret;
     }
     return false;
   }
@@ -205,7 +208,7 @@ class Candidate extends FR_User
    */
   public function previewCoverLetter()
   {
-    return substr($this->cover_letter,0,300).' ...';
+    return substr($this->cover_letter, 0, 300).' ...';
   }
 
   /**
@@ -244,14 +247,14 @@ class Candidate extends FR_User
   public function invite()
   {
     // invite a candidate if not already invited, but if already invited and rejected, reset the status to invited
-    $candidate = $this->db->where( array('provider_id'=>$this->provider_id,'job_id'=>$this->job_id) )->get('fr_candidates');
+    $candidate = $this->db->where( array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id) )->get('fr_candidates');
     if ($candidate->num_rows() == 0)
     {
       $this->db->insert('fr_candidates', $this->values());
     }
     elseif ($candidate->row(0)->status == self::$_APP_STATUS['rejected'])
     {
-      $this->db->update('fr_candidates',array('status'=>self::$_APP_STATUS['invited'],'activity_date'=>date('Y-m-d H:i:s')),array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
+      $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['invited'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
     }
     error_log('asd');
   }
@@ -263,7 +266,7 @@ class Candidate extends FR_User
   {
     $this->db->where('provider_id ='.$this->provider_id);
     $this->db->where('job_id = '.$this->job_id);
-    $this->db->update('fr_candidates',array('status'=>self::$_APP_STATUS['rejected'],'activity_date'=>date('Y-m-d H:i:s')));
+    $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['rejected'], 'activity_date'=>date('Y-m-d H:i:s')));
   }
 
   /**
@@ -278,7 +281,7 @@ class Candidate extends FR_User
     {
       $name = $index.'_model';
       $CI = & get_instance();
-      $CI->load->model('job',$name,true);
+      $CI->load->model('job', $name, true);
       $CI->$name->read( $this->job_id );
       $this->$index = $CI->$name;
       $this->_custom_vars[$index] = true;
@@ -298,7 +301,7 @@ class Candidate extends FR_User
     {
       $name = $index.'_model';
       $CI = & get_instance();
-      $CI->load->model('fr_user',$name,true);
+      $CI->load->model('fr_user', $name, true);
       $CI->$name->read( $this->provider_id );
       $this->$index = $CI->$name;
       $this->_custom_vars[$index] = true;
@@ -318,7 +321,7 @@ class Candidate extends FR_User
     {
       $name = $index.'_model';
       $CI = & get_instance();
-      $CI->load->model('assignment',$name,true);
+      $CI->load->model('assignment', $name, true);
       $this->$index = $this->db->select_max('id')
         ->where( 'job_id = '.$this->job_id)
         ->where( 'provider_id ='.$this->provider_id)
@@ -337,14 +340,14 @@ class Candidate extends FR_User
    * @param object $user
    * @return string
    */
-  public function bid($type="full",$user)
+  public function bid($type="full", $user)
   {
     $index = '_bid_'.$this->id.'_'.$user->id.'_'.$type;
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('assignment',$name,true);
+      $CI->load->model('assignment', $name, true);
       $CI->$name->job_id = $this->job_id;
 
       if( $user->owns($this->job()) )
@@ -360,7 +363,7 @@ class Candidate extends FR_User
       {
         case 'full':
           if( $this->job()->isFixed() )
-            $this->$index = 'Fixed '.money($bid).' USD ( $'.number_format(abs($this->upfrontPayment($user)),2).' Upfront, Delivery in '.$this->delivery().')';
+            $this->$index = 'Fixed '.money($bid).' USD ( $'.number_format(abs($this->upfrontPayment($user)), 2).' Upfront, Delivery in '.$this->delivery().')';
           else
             $this->$index = 'Hourly '.money($bid).' USD / hour ( Delivery in '.$this->delivery().')';
           break;
@@ -371,7 +374,7 @@ class Candidate extends FR_User
             $this->$index = money($bid).' USD / hour';
           break;
         case 'number':
-          $this->$index = number_format($bid, 2,'.','');
+          $this->$index = number_format($bid, 2, '.', '');
           break;
       }
     }
@@ -392,7 +395,7 @@ class Candidate extends FR_User
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('assignment',$name,true);
+      $ci->load->model('assignment', $name, true);
       if( $user->owns($this->job()) )
         $this->$index = $this->upfront_payment / ( 1 - $ci->$name->feeRate() ) ;
       else
@@ -423,7 +426,7 @@ class Candidate extends FR_User
     $CI->load->library('s3');
     $contents = file_get_contents($file_data['full_path']);
 
-    if( $CI->s3->putObject($file_data['file_name'],$contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], NULL, true) )
+    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], NULL, true) )
     {
       $this->file = $file_data['file_name'];
       unlink($file_data['full_path']);
@@ -441,7 +444,7 @@ class Candidate extends FR_User
   public function apply()
   {
     $ci = &get_instance();
-    $ci->load->model('htw_user','htw_user');
+    $ci->load->model('htw_user', 'htw_user');
     $ci->htw_user->read($this->provider_id);
 
     if( !$ci->htw_user->hasCompleted('registration') )
@@ -455,7 +458,7 @@ class Candidate extends FR_User
 
     $this->activity_date = date('Y-m-d H:i:s');
 
-    $current_application = $this->db->where( array('provider_id'=>$this->provider_id,'job_id'=>$this->job_id) )->get('fr_candidates');
+    $current_application = $this->db->where( array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id) )->get('fr_candidates');
     if( $current_application->num_rows() == 1 )
     {
       $current_application = $current_application->row();
@@ -469,7 +472,7 @@ class Candidate extends FR_User
       $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
     else
     {
-      $this->db->delete('fr_candidates',array('provider_id'=>$this->provider_id,'job_id'=>$this->job_id));
+      $this->db->delete('fr_candidates', array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
       $this->db->insert('fr_candidates', $this->values());
     }
   }
@@ -480,7 +483,7 @@ class Candidate extends FR_User
   public function reapply()
   {
     $this->activity_date = date('Y-m-d H:i:s');
-    $this->db->update('fr_candidates',array('upfront_payment'=>$this->upfront_payment,'delivery'=>$this->delivery,'bid'=>$this->bid,'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
+    $this->db->update('fr_candidates', array('upfront_payment'=>$this->upfront_payment, 'delivery'=>$this->delivery, 'bid'=>$this->bid, 'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
   }
 
   /**
@@ -488,7 +491,7 @@ class Candidate extends FR_User
    */
   public function delete()
   {
-    $this->db->update('fr_candidates',array('status'=>self::$_APP_STATUS['withdrawn'],'activity_date'=>date('Y-m-d H:i:s')),array('provider_id'=>$this->provider_id,'job_id'=>$this->job_id));
+    $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['withdrawn'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
   }
 
   /**
@@ -504,12 +507,12 @@ class Candidate extends FR_User
       $now = date('Y-m-d H:i:s');
       if( $this->isHired() )
       {
-        $diff = diffToString(diff($now,$this->Assignment()->start_date));
+        $diff = diffToString(diff($now, $this->Assignment()->start_date));
         $ret = 'Hired '.$diff;
       }
       else
       {
-        $diff = diffToString(diff($now,$this->activity_date));
+        $diff = diffToString(diff($now, $this->activity_date));
 
         if( $this->isInterviewing() ) $ret = 'Interview started '.$diff;
         elseif( $this->isRejected() ) $ret = 'Rejected '.$diff;
@@ -542,13 +545,13 @@ class Candidate extends FR_User
 
       if ($status == 'archive')
       {
-        return 'status in ('.self::$_APP_STATUS['withdrawn'].','.self::$_APP_STATUS['rejected'].')';
+        return 'status in ('.self::$_APP_STATUS['withdrawn'].', '.self::$_APP_STATUS['rejected'].')';
       }
       elseif ($status == 'active')
       {
-        return 'status not in ('.self::$_APP_STATUS['draft'].','.self::$_APP_STATUS['rejected'].','.self::$_APP_STATUS['withdrawn'].','.self::$_APP_STATUS['invited'].')';
+        return 'status not in ('.self::$_APP_STATUS['draft'].', '.self::$_APP_STATUS['rejected'].', '.self::$_APP_STATUS['withdrawn'].', '.self::$_APP_STATUS['invited'].')';
       }
-      // elseif ($status == self::$_APP_STATUS['applied']) return 'status in ('.self::$_APP_STATUS['applied'].','.self::$_APP_STATUS['pending'].')';
+      // elseif ($status == self::$_APP_STATUS['applied']) return 'status in ('.self::$_APP_STATUS['applied'].', '.self::$_APP_STATUS['pending'].')';
       elseif (is_numeric($status))
       {
         return 'status = '.$status;
@@ -618,10 +621,10 @@ class Candidate extends FR_User
     else $userId = $user;
 
     return $this->db
-      ->select('fr_candidates.*,users.*')
-      ->join('users','users.id=fr_candidates.provider_id')
+      ->select('fr_candidates.*, users.*')
+      ->join('users', 'users.id=fr_candidates.provider_id')
       ->where( 'fr_candidates.provider_id = '.$userId )
-      ->order_by('fr_candidates.activity_date','desc')
+      ->order_by('fr_candidates.activity_date', 'desc')
       ->get('fr_candidates')->result();
   }
 
@@ -641,11 +644,11 @@ class Candidate extends FR_User
     else $jobId = $job;
 
     return $this->db
-      ->select('fr_candidates.*,users.*,fr_users.*')
-      ->join('users','users.id=fr_candidates.provider_id')
-      ->join('fr_users','users.id=fr_users.user_id')
+      ->select('fr_candidates.*, users.*, fr_users.*')
+      ->join('users', 'users.id=fr_candidates.provider_id')
+      ->join('fr_users', 'users.id=fr_users.user_id')
       ->where( 'fr_candidates.job_id = '.$jobId )
-      ->order_by('fr_candidates.activity_date','desc')
+      ->order_by('fr_candidates.activity_date', 'desc')
       ->get('fr_candidates')->result();
   }
 
@@ -705,7 +708,7 @@ class Candidate extends FR_User
   protected function update()
   {
     $this->db->protect_identifiers('fr_candidates', TRUE);
-    $this->db->update('fr_candidates',$this->values(),array('job_id'=>$this->job_id,'provider_id'=>$this->provider_id));
+    $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
     return true;
   }
 
@@ -716,7 +719,7 @@ class Candidate extends FR_User
    */
   protected function create()
   {
-    $this->db->insert('fr_candidates',$this->values());
+    $this->db->insert('fr_candidates', $this->values());
     return true;
   }
 

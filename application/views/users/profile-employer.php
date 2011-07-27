@@ -225,6 +225,7 @@
       <div class="no-activity-message no-open-jobs hidden"><?=$user->_html->user_name?> has no open job postings.</div>
       <div class="no-activity-message no-closed-jobs hidden"><?=$user->_html->user_name?> has no closed job postings.</div>
       <? foreach( $activities as $activity ): ?>
+        <? $status = 'Open'; ?>
         <? switch($activity->activity_type)
         {
           case 'job':
@@ -235,8 +236,7 @@
             $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type);
 
             $class = 'job';
-            $contest_type = 'Job Assignment';
-
+            $contest_type = 'Freelance Job';
             if( isset($assignmentObject->reason_id) )
               $status = "Closed";
             else if( !isset($activity->source_id) or $activityObject->status == candidate::$_APP_STATUS['hired'] or $activityObject->status == candidate::$_APP_STATUS['pending'] )
@@ -246,8 +246,10 @@
               $activityObject->type = 'Fixed Budget';
             else
               $activityObject->type = 'Hourly Wage';
-            $url = "/freelance/assignments/view/".$assignmentObject->id;
+            $url = "/freelance/jobs/view/".$activityObject->id;
             $activityName = $activityObject->_html->title;
+
+            $assignmentObject->clear();
           break;
 
           case 'contest':

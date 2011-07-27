@@ -39,15 +39,15 @@ class Notification extends BaseModel
   );
   /** @var static array */
   static $_PROVIDER_NOTIFICATIONS = array(
-      'hiretheworld'=>array('private_message','financials','account_status','tips'),
-      'freelance'=>array('invitations','interviews','new_jobs'),
-      'designtourney'=>array('comments_for_provider','new_projects'),
+      'hiretheworld'=>array('private_message', 'financials', 'account_status', 'tips'),
+      'freelance'=>array('invitations', 'interviews', 'new_jobs'),
+      'designtourney'=>array('comments_for_provider', 'new_projects'),
       );
   /** @var static array */
   static $_CLIENT_NOTIFICATIONS = array(
-      'hiretheworld'=>array('private_message','financials','account_status','tips'),
-      'freelance'=>array('new_candidates','interviews'),
-      'designtourney'=>array('contest_ends','comments_for_client'),
+      'hiretheworld'=>array('private_message', 'financials', 'account_status', 'tips'),
+      'freelance'=>array('new_candidates', 'interviews'),
+      'designtourney'=>array('contest_ends', 'comments_for_client'),
       );
   /** @var static array Notification events description */
   static $_NOTIFICATIONS = array(
@@ -463,7 +463,7 @@ class Notification extends BaseModel
     )
   );
   /** @var static array */
-  static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3, 'idea_contests'=>4,'video_contests'=>5);
+  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'video_contests'=>5);
 
   /** notifications constructor */
   function __construct()
@@ -477,19 +477,19 @@ class Notification extends BaseModel
    *
    * @param string $groupCode - 1 character group code
    */
-  function allInGroup($groupCode = NULL ,$user = NULL, $default = NULL)
+  function allInGroup($groupCode = NULL , $user = NULL, $default = NULL)
   {
     $ret = "";
     foreach (self::$_NOTIFICATIONS as $id => $cur)
     {
       if (is_null($groupCode) or $cur['code'] == $groupCode)
       {
-        if( isset($user) and strpos($cur['user'],$user) === false )
+        if( isset($user) and strpos($cur['user'], $user) === false )
           continue;
-        if( array_key_exists('days',$cur) and $cur['days'] )
+        if( array_key_exists('days', $cur) and $cur['days'] )
         {
           $ci = &get_instance();
-          $ci->load->model('htw_user','htw_user');
+          $ci->load->model('htw_user', 'htw_user');
           foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
           {
              if( ($default === true and $cur['default'] === true) or is_null($default) )
@@ -588,7 +588,7 @@ class Notification extends BaseModel
     {
       $name = '_htw_user_'.$user;
       $ci = &get_instance();
-      $ci->load->model('htw_user',$name);
+      $ci->load->model('htw_user', $name);
       $ci->$name->clear();
       $ci->$name->read($user);
       $notifications = $ci->$name->notifications;;
@@ -621,20 +621,20 @@ class Notification extends BaseModel
     $this->deleted = 0;
     $this->site = self::$_SITES[$site];
     $this->date = date('Y-m-d H:i:s');
-    if (array_key_exists('source_id',$data)) $this->source_id = $data['source_id'];
+    if (array_key_exists('source_id', $data)) $this->source_id = $data['source_id'];
     $this->user_id = $data['user']->id;
     $this->body = $data['body'];
     if ($reuseId)
     {
-      $result = $this->db->where( array('user_id'=>$this->user_id,'type'=>$this->type,'site'=>$this->site) )->get($this->_table);
+      $result = $this->db->where( array('user_id'=>$this->user_id, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
       if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
     }
     $this->save();
 
     // Sending an email to the user if hf is wants to get email notifications about this event
-    if ($this->userWantsEmail($data['user'],$type))
+    if ($this->userWantsEmail($data['user'], $type))
     {
-      if (!array_key_exists('view',$data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
+      if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
       $this->loadEmailHelper();
       sendEmail($data);
     }
@@ -665,7 +665,7 @@ class Notification extends BaseModel
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('htw_user',$name,true);
+      $ci->load->model('htw_user', $name, true);
       $ci->$name->read($this->user_id);
       $this->$index = $ci->$name;
       $this->_custom_vars[$index] = true;
@@ -693,14 +693,14 @@ class Notification extends BaseModel
       case '17':  // Interview process
         $index = '_link_interview_job';
         $name = $index.'_model';
-        $comment = $this->db->select('job_id,provider_id')->where( array('comment_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
+        $comment = $this->db->select('job_id, provider_id')->where( array('comment_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
         $ci = &get_instance();
-        $ci->load->model('job',$name,true);
+        $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);
         if( $this->user()->owns( $ci->$name ) )
-          return site_url('freelance/jobs/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread',true);
+          return site_url('freelance/jobs/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread', true);
         else
-          return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread',true);
+          return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread', true);
       break;
       case '20':  // Job Invitation
         return site_url('freelance/jobs/view/'.$this->source_id);
@@ -708,7 +708,7 @@ class Notification extends BaseModel
       case '33':  // Invitation Accepted
         $name = '_candidate_'.$this->source_id;
         $ci = &get_instance();
-        $ci->load->model('candidate',$name,true);
+        $ci->load->model('candidate', $name, true);
         $ci->$name->read( $this->source_id );
         return site_url('freelance/applications/view/'.$ci->$name->job_id.'/'.$ci->$name->provider_id.'/');
       break;
@@ -719,12 +719,12 @@ class Notification extends BaseModel
         return site_url('freelance/assignments/feedback/'.$this->source_id);
       break;
       case '19':  // Comments on Contract
-        return site_url('freelance/assignments/view/'.$this->source_id.'/#interview-thread',true);
+        return site_url('freelance/assignments/view/'.$this->source_id.'/#interview-thread', true);
       break;
       //source id here is a project id
       case '15':
         $CI =& get_instance();
-        $CI->load->model('project','project',true);
+        $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
         return site_url( contest_uri($CI->project ) . 'entries/rate/' . $this->source_id );
       break;
@@ -732,7 +732,7 @@ class Notification extends BaseModel
       case '23':
       case '24':
         $CI = &get_instance();
-        $CI->load->model('projectWinner','projectWinner',true);
+        $CI->load->model('projectWinner', 'projectWinner', true);
         $CI->projectWinner->read($this->source_id);
         $project = $CI->projectWinner->project();
         return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id ); 
@@ -741,16 +741,16 @@ class Notification extends BaseModel
       case '25':
       case '29':
         $CI = &get_instance();
-        $CI->load->model('project','project',true);
+        $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
         return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
       break;
       // source_id here is an entry id
       case '27':
         $CI =& get_instance();
-        $CI->load->model('entry','entry', true);
+        $CI->load->model('entry', 'entry', true);
         $CI->entry->read($this->source_id);
-        $CI->load->model('project','project',true);
+        $CI->load->model('project', 'project', true);
         $CI->project = $CI->entry->project();
         return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner());
       break;
@@ -758,9 +758,9 @@ class Notification extends BaseModel
       case '35':
       case '36':
         $CI =& get_instance();
-        $CI->load->model('entry','entry', true);
+        $CI->load->model('entry', 'entry', true);
         $CI->entry->read($this->source_id);
-        $CI->load->model('project','project',true);
+        $CI->load->model('project', 'project', true);
         $CI->project = $CI->entry->project();
         return site_url( contest_uri( $CI->project ) . 'entries/view/' . $this->source_id );
       break;
@@ -778,7 +778,7 @@ class Notification extends BaseModel
       case '28':
       case '16':
         $CI = &get_instance();
-        $CI->load->model('project','project',true);
+        $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
         return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/entries/' . $this->source_id );
       break;
@@ -797,16 +797,16 @@ class Notification extends BaseModel
         return site_url('viral-contests/contests/my-pitches/'.$this->source_id);
       break;
       case '51':
-        $contest = $this->db->select('id,project_type_id,budget_type_id')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
+        $contest = $this->db->select('id, project_type_id, budget_type_id')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
         $ci = &get_instance();
-        $ci->load->model('project','project',true);
+        $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
         return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;
       case '53':
-        $contest = $this->db->select('id,name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
+        $contest = $this->db->select('id, name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
         $ci = &get_instance();
-        $ci->load->model('project','project',true);
+        $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
         return site_url( contest_uri($ci->project).'project/'.url_title($contest->name).'/entries/'.$contest->id );
         break;
@@ -859,7 +859,7 @@ class Notification extends BaseModel
    * @param string $site: The site that initiated the notification
    */
 
-  function newPaymentMethod($paymentMethod,$site = 'hiretheworld')
+  function newPaymentMethod($paymentMethod, $site = 'hiretheworld')
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
@@ -1247,9 +1247,9 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $ci->load->library('s3');
-    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf',project::$_CONTRACTS_BUCKET);
+    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-    file_put_contents('./application/tmp/'.$contract_name,$contract);
+    file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
     $this->event('23', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
@@ -1266,9 +1266,9 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $ci->load->library('s3');
-    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf',project::$_CONTRACTS_BUCKET);
+    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-    file_put_contents('./application/tmp/'.$contract_name,$contract);
+    file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
     $this->event('24', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
@@ -1386,7 +1386,7 @@ class Notification extends BaseModel
     $this->event('9', 'hiretheworld' , $data);
   }
 
-  function paymentFailed($paymentMethod,$balance)
+  function paymentFailed($paymentMethod, $balance)
   {
     $data['user'] = $paymentMethod->owner();
     $data['view'] = 'emails/payment-failed';
@@ -1402,7 +1402,7 @@ class Notification extends BaseModel
     $data['user'] = $user;
     $data['view'] = 'emails/no-payment-method';
     $data['subject'] = 'Payment method missing.';
-    $data['balance'] = $user->balance(NULL,1);
+    $data['balance'] = $user->balance(NULL, 1);
     $data['body'] = 'Please set up your payment method.';
     $this->event('4', 'hiretheworld' , $data);
   }

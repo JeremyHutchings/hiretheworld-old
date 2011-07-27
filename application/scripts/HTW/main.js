@@ -4,29 +4,33 @@ var checkTimeout = 60000;
 function checkUserMsgs()
 {
   $.getJSON('/users/pollMsgs', function(data) {
-      unreadMessages = parseInt(data.newMessages);
-      unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
-      if (unreadMessages !== 0) {
-        $('#countUnreadMessages').html(unreadMessages).show();
-        $('#navMessages').removeClass('nothingNew');
-      }
-      else {
-        $('#countUnreadMessages').html(unreadMessages).hide();
-        $('#navMessages').addClass('nothingNew');
+      if (data.loggedIn !== false)
+      {
+        unreadMessages = parseInt(data.newMessages);
+        unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
+        if (unreadMessages !== 0) {
+          $('#countUnreadMessages').html(unreadMessages).show();
+          $('#navMessages').removeClass('nothingNew');
+        }
+        else {
+          $('#countUnreadMessages').html(unreadMessages).hide();
+          $('#navMessages').addClass('nothingNew');
+        }
+
+        unreadNotifications = parseInt(data.newNotifications);
+        unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
+        if (unreadNotifications !== 0) {
+          $('#countUnreadNotifications').html(unreadNotifications).show();
+          $('#navNotifications').removeClass('nothingNew');
+        }
+        else {
+          $('#countUnreadNotifications').html(unreadNotifications).hide();
+          $('#navNotifications').addClass('nothingNew');
+        }
+
+        setTimeout(checkUserMsgs, checkTimeout);
       }
 
-      unreadNotifications = parseInt(data.newNotifications);
-      unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
-      if (unreadNotifications !== 0) {
-        $('#countUnreadNotifications').html(unreadNotifications).show();
-        $('#navNotifications').removeClass('nothingNew');
-      }
-      else {
-        $('#countUnreadNotifications').html(unreadNotifications).hide();
-        $('#navNotifications').addClass('nothingNew');
-      }
-
-      setTimeout(checkUserMsgs, checkTimeout);
     });
 }
 
@@ -241,7 +245,7 @@ $(function() {
 
   $(window).resize(repositioning);
   setTimeout(repositioning, 200); // wait for chrome to render
-  setTimeout(checkUserMsgs, 30000);
+  setTimeout(checkUserMsgs, checkTimeout/2);
 
   $('#goBack').click(function(ev) {
       ev.preventDefault();

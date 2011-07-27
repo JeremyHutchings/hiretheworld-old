@@ -4,8 +4,8 @@
  *
  * This class manages the table of educations.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Education extends BaseModel
@@ -52,9 +52,9 @@ class Education extends BaseModel
     if( is_null($this->start_date) )
       return '';
     if( $type == 'month')
-      return date('n',strtotime($this->start_date));
+      return date('n', strtotime($this->start_date));
     elseif( $type == 'year')
-      return date('Y',strtotime($this->start_date));
+      return date('Y', strtotime($this->start_date));
   }
 
   /**
@@ -68,9 +68,9 @@ class Education extends BaseModel
     if( is_null($this->end_date) )
       return '';
     if($type == 'month')
-      return date('n',strtotime($this->end_date));
+      return date('n', strtotime($this->end_date));
     elseif( $type == 'year' )
-      return date('Y',strtotime($this->end_date));
+      return date('Y', strtotime($this->end_date));
   }
 
   public function validateChild()

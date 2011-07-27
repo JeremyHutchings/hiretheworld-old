@@ -4,8 +4,8 @@
  *
  * This class manages the table for users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class HTW_User extends BaseModel
 {
@@ -67,13 +67,13 @@ class HTW_User extends BaseModel
 	/** @var string table name */
 	var $_table;
 	/** @var static array */
-	static $_AVATAR_TYPES = array('Gravatar.com'=>1,'Hiretheworld'=>2);
+	static $_AVATAR_TYPES = array('Gravatar.com'=>1, 'Hiretheworld'=>2);
 	/** @var static array */
-	static $_DAYS_OF_WEEK = array('Monday'=>1,'Tuesday'=>2,'Wednesday'=>3,'Thursday'=>4,'Friday'=>5,'Saturday'=>6,'Sunday'=>7);
+	static $_DAYS_OF_WEEK = array('Monday'=>1, 'Tuesday'=>2, 'Wednesday'=>3, 'Thursday'=>4, 'Friday'=>5, 'Saturday'=>6, 'Sunday'=>7);
 	/** @var static array */
-	static $_LOGIN_ERRORS = array('invalid username'=>1,'invalid password'=>2,'unconfirmed account'=>3);
+	static $_LOGIN_ERRORS = array('invalid username'=>1, 'invalid password'=>2, 'unconfirmed account'=>3);
 	/** @var static array */
-	static $_USER_TYPES = array('Client'=>1,'Provider'=>2,'Administrator'=>3,'Moderator'=>4);
+	static $_USER_TYPES = array('Client'=>1, 'Provider'=>2, 'Administrator'=>3, 'Moderator'=>4);
 	/** @var static array */
 	static $_ENGLISH_LEVEL = array(
 		'values' => array(
@@ -86,11 +86,11 @@ class HTW_User extends BaseModel
 		'default'=>1
 	);
 	/** @var static array */
-	static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3,'idea_contests'=>4);
+	static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4);
 	/** @var static array*/
 	static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
-  static $_TOKEN_TYPES = array('facebook'=>1,'twitter_oauth'=>2,'twitter_secret'=>3);
+  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
 	// All the select filters applicable to this model
 	/** @var array */
@@ -150,10 +150,10 @@ class HTW_User extends BaseModel
 			$ci = &get_instance();
 			// disallow setting user_type_id to 3 only for the input object
 			$userType = $input->post('user_type_id');
-			if ($userType && !$ci->form_validation->in($userType, "1,2"))
+			if ($userType && !$ci->form_validation->in($userType, "1, 2"))
 			{
 				// we should log this?
-				$this->session->set_usermsg(4,'You have supplied an invalid user type.');
+				$this->session->set_usermsg(4, 'You have supplied an invalid user type.');
 				$input->unset_post('user_type_id');
 			}
 
@@ -197,7 +197,7 @@ class HTW_User extends BaseModel
 		return $this->db
 			->select('count(fr_assignments.id) cnt')
 			->from('fr_assignments')
-			->join('fr_jobs','fr_assignments.job_id = fr_jobs.id')
+			->join('fr_jobs', 'fr_assignments.job_id = fr_jobs.id')
 			->where('fr_assignments.id = '.$contract_id)
       ->where('(fr_assignments.provider_id = '.$this->id.' or fr_jobs.owner_id = '.$this->id.')')	
 			->get()->row()->cnt > 0;
@@ -211,7 +211,7 @@ class HTW_User extends BaseModel
 	public function assignments($status = 'all', $userType = 'both')
 	{
 		$CI = &get_instance();
-		$CI->load->model('assignment','assignment',true);
+		$CI->load->model('assignment', 'assignment', true);
 		return $CI->assignment->all($this->id, $status, $userType);
 	}
 
@@ -223,7 +223,7 @@ class HTW_User extends BaseModel
 	public function projects($status = 'all')
 	{
 		$CI = &get_instance();
-		$CI->load->model('project','project',true);
+		$CI->load->model('project', 'project', true);
 		return $CI->project->all($this->id, $status);
 	}
 
@@ -329,9 +329,9 @@ class HTW_User extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('paymentmethod',$name,true);
+			$CI->load->model('paymentmethod', $name, true);
 			$type = paymentMethod::getTypeByCode('PP');
-			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'],'user_id'=>$this->id,'type'=>$type) )->get('payment_methods')->row();
+			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
 			if( count($result) == 1 )
 				$CI->$name->load($result);
 			$this->$index = $CI->$name;
@@ -351,9 +351,9 @@ class HTW_User extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('paymentmethod',$name,true);
+			$CI->load->model('paymentmethod', $name, true);
 			$type = paymentMethod::getTypeByCode('UN');
-			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'],'user_id'=>$this->id,'type'=>$type) )->get('payment_methods')->row();
+			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
 			if( count($result) == 1 )
 				$CI->$name->load($result);
 			$this->$index = $CI->$name;
@@ -375,7 +375,7 @@ class HTW_User extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('paymentmethod',$name,true);
+			$CI->load->model('paymentmethod', $name, true);
 			if( isset($status) )
 				$this->db->where('status = '.$status);
 			$this->$index = $this->db->where('user_id = '.$this->id)->where('status !='.paymentMethod::$_STATUSES['disabled'])->get('payment_methods')->result();
@@ -397,11 +397,11 @@ class HTW_User extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('paymentmethod',$name,true);
+			$CI->load->model('paymentmethod', $name, true);
 			if( $site == paymentMethod::$_SITES['designtourney'] )
 				$result = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR `status` = 1 ) AND `primary` = 1' )->get('payment_methods')->row();
 			else
-				$result = $this->db->where( array('status'=>paymentMethod::$_STATUSES['active'],'primary'=>1,'user_id'=>$this->id) )->get('payment_methods')->row();
+				$result = $this->db->where( array('status'=>paymentMethod::$_STATUSES['active'], 'primary'=>1, 'user_id'=>$this->id) )->get('payment_methods')->row();
 			$this->$index = $CI->$name->load($result);
 			$this->_custom_vars[$index] = true;
 		}
@@ -422,7 +422,7 @@ class HTW_User extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('paymentMethod',$name,true);
+			$CI->load->model('paymentMethod', $name, true);
 			if( $site == paymentMethod ::$_SITES['designtourney'] )
 				$this->$index = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR `status` = 1 ) AND `primary` = 1' )->get('payment_methods')->num_rows == 1;
 			else
@@ -452,11 +452,11 @@ class HTW_User extends BaseModel
 	 * @param float $amount : Specifies the amount to withdraw
 	 * @param integer $method_id : Specifies the method of withdrawal
 	 */
-	public function withdraw($amount,$method_id)
+	public function withdraw($amount, $method_id)
 	{
 		$index_w = '_withdrawal_'.$this->id.'_'.$method_id;
 		$CI = &get_instance();
-		$CI->load->model('withdrawal',$index_w,true);
+		$CI->load->model('withdrawal', $index_w, true);
 
 		$CI->$index_w->user_id = $this->id;
 		$CI->$index_w->amount = $amount;
@@ -466,7 +466,7 @@ class HTW_User extends BaseModel
 		$CI->$index_w->save();
 
 		$index_p = '_payment_'.$this->id.'_'.$method_id;
-		$CI->load->model('payment',$index_p,true);
+		$CI->load->model('payment', $index_p, true);
 		$CI->$index_p->amount = $amount;
 		$CI->$index_p->date = date('Y-m-d H:i:s');
 		$CI->$index_p->source_id = $CI->$index_w->id;
@@ -482,14 +482,14 @@ class HTW_User extends BaseModel
 	 *
 	 * @return integer|float
 	 */
-	public function balance($end_date = NULL,$funded = NULL)
+	public function balance($end_date = NULL, $funded = NULL)
 	{
 		$index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded;
 		if( !isset($this->_custom_vars[$index]) )
 		{
 			if( is_null($end_date) )
 				$end_date = date('Y-m-d H:i:s');
-			$this->$index = $this->totalCredits($this->registration_date,$end_date,$funded) + $this->totalDebits($this->registration_date,$end_date);
+			$this->$index = $this->totalCredits($this->registration_date, $end_date, $funded) + $this->totalDebits($this->registration_date, $end_date);
 			$this->_custom_vars[$index] = true;
 		}
 		return $this->$index;
@@ -500,16 +500,16 @@ class HTW_User extends BaseModel
 	 */
 	function saveNotifications()
 	{
-		$this->db->update('users',array('notifications'=>$this->notifications),array('id'=>$this->id));
+		$this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
 	}
 
   /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
-  function saveToken($token,$type)
+  function saveToken($token, $type)
   {
     $this->removeToken($type);
-    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id,'token'=>$token,'type'=>self::$_TOKEN_TYPES[$type]) );
+    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
   }
 
   /**
@@ -517,7 +517,7 @@ class HTW_User extends BaseModel
    */
   function removeToken($type)
   {
-    $this->db->delete('users_tokens',array('user_id'=>$this->id,'type'=>self::$_TOKEN_TYPES[$type]));
+    $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
   }
 
 	/**
@@ -526,11 +526,11 @@ class HTW_User extends BaseModel
 	function defaultNotifications()
 	{
 		$CI = &get_instance();
-		$CI->load->model('notification','notification',true);
+		$CI->load->model('notification', 'notification', true);
 		if( $this->isProvider() )
-			return $CI->notification->defaultFor('m','p').$CI->notification->defaultFor('f','p').$CI->notification->defaultFor('s','p').$CI->notification->defaultFor('t','p');
+			return $CI->notification->defaultFor('m', 'p').$CI->notification->defaultFor('f', 'p').$CI->notification->defaultFor('s', 'p').$CI->notification->defaultFor('t', 'p');
 		else
-			return $CI->notification->defaultFor(NULL,'c');
+			return $CI->notification->defaultFor(NULL, 'c');
 	}
 
 	/**
@@ -543,7 +543,7 @@ class HTW_User extends BaseModel
 	public function prefers($preference)
 	{
 		$CI = &get_instance();
-		$CI->load->model('notification','notification',true);
+		$CI->load->model('notification', 'notification', true);
 		return $CI->notification->userWantsEmail($this->id, $preference);
 	}
 
@@ -602,7 +602,7 @@ class HTW_User extends BaseModel
 				return false;
 			else
 			{ // Project owner can message designer, and designer can message project owner
-				$this->$index = $this->db->select('dt_entries.designer_id')->from('dt_entries')->join('dt_projects','dt_projects.id = dt_entries.project_id')->where('(dt_projects.owner_id = '.$this->id.' AND dt_entries.designer_id = '.$user->id.') OR (dt_projects.owner_id = '.$user->id.' AND dt_entries.designer_id = '.$this->id.')')->get()->num_rows() > 0;
+				$this->$index = $this->db->select('dt_entries.designer_id')->from('dt_entries')->join('dt_projects', 'dt_projects.id = dt_entries.project_id')->where('(dt_projects.owner_id = '.$this->id.' AND dt_entries.designer_id = '.$user->id.') OR (dt_projects.owner_id = '.$user->id.' AND dt_entries.designer_id = '.$this->id.')')->get()->num_rows() > 0;
 			}
 			$this->_custom_vars[$index] = true;
 		}
@@ -619,7 +619,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return array : stdClass (payments)
 	 */
-	public function credits($start_date, $end_date,$limit = NULL,$funded = NULL)
+	public function credits($start_date, $end_date, $limit = NULL, $funded = NULL)
 	{
 		$start_date .=' 00:00:00';
 		$end_date .=' 23:59:59';
@@ -659,20 +659,20 @@ class HTW_User extends BaseModel
 	 *
 	 * @return integer|float
 	 */
-	public function totalCredits($start_date,$end_date,$funded = NULL,$include_cc = TRUE)
+	public function totalCredits($start_date, $end_date, $funded = NULL, $include_cc = TRUE)
 	{
 		$index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
 		$name = $index.'_model';
 		$total = 0;
 		$CI = & get_instance();
-		$CI->load->model('payment',$name,true);
-		foreach( $this->credits($start_date,$end_date,NULL,$funded) as $credit )
+		$CI->load->model('payment', $name, true);
+		foreach( $this->credits($start_date, $end_date, NULL, $funded) as $credit )
 		{
 			$CI->$name->load($credit);
       if( $include_cc or !$CI->$name->is('payment method') )
 			  $total += $CI->$name->amount($this);
 		}
-		return round($total,2);
+		return round($total, 2);
 	}
 
 	/**
@@ -684,19 +684,19 @@ class HTW_User extends BaseModel
 	 *
 	 * @return integer|float
 	 */
-	public function totalDebits($start_date,$end_date,$funded = NULL)
+	public function totalDebits($start_date, $end_date, $funded = NULL)
 	{
 		$index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
 		$name = $index.'_model';
 		$total = 0;
 		$CI = & get_instance();
-		$CI->load->model('payment',$name,true);
-		foreach( $this->debits($start_date,$end_date,$funded) as $debit )
+		$CI->load->model('payment', $name, true);
+		foreach( $this->debits($start_date, $end_date, $funded) as $debit )
 		{
 			$CI->$name->load($debit);
 			$total += $CI->$name->amount($this);
 		}
-		return round($total,2);
+		return round($total, 2);
 	}
 
 	/**
@@ -710,7 +710,7 @@ class HTW_User extends BaseModel
 		$index = '_total_spent_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$this->$index = - $this->totalDebits($this->registration_date,date('Y-m-d H:i:s'),null);
+			$this->$index = - $this->totalDebits($this->registration_date, date('Y-m-d H:i:s'), null);
 		}
 		return $this->$index;
 	}
@@ -726,7 +726,7 @@ class HTW_User extends BaseModel
 		$index = '_total_earned_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$this->$index = $this->totalCredits($this->registration_date,date('Y-m-d H:i:s'),null,false);
+			$this->$index = $this->totalCredits($this->registration_date, date('Y-m-d H:i:s'), null, false);
 		}
 		return $this->$index;
 	}
@@ -740,7 +740,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return array : stdClass (payments)
 	 */
-	public function debits($start_date, $end_date,$funded = NULL)
+	public function debits($start_date, $end_date, $funded = NULL)
 	{
 		$start_date .=' 00:00:00';
 		$end_date .=' 23:59:59';
@@ -779,8 +779,8 @@ class HTW_User extends BaseModel
 		$index = '_financial_'.$this->id;
 		$name = $index.'_model';
 		$CI = &get_instance();
-		$CI->load->model('payment',$name,true);
-		foreach( $this->financials($start_date,date('Y-m-d H:i:s')) as $financial )
+		$CI->load->model('payment', $name, true);
+		foreach( $this->financials($start_date, date('Y-m-d H:i:s')) as $financial )
 		{
 			$CI->$name->load($financial);
 			if( $CI->$name->amount($this) < 0 )
@@ -803,8 +803,8 @@ class HTW_User extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('payment',$name,true);
-			$credit = $this->credits($this->registration_date,date('Y-m-d H:i:s'),1,1);
+			$CI->load->model('payment', $name, true);
+			$credit = $this->credits($this->registration_date, date('Y-m-d H:i:s'), 1, 1);
 			$this->_custom_vars[$index] = true;
 			return $credit;
 			if( count($credit) > 0 )
@@ -831,7 +831,7 @@ class HTW_User extends BaseModel
 			if( $type == 'user' )
 			{
 				$CI = &get_instance();
-				$CI->load->model('rating','rating',true);
+				$CI->load->model('rating', 'rating', true);
 				$this->$index = $CI->rating->rated($this->id, $object, $site);
 			}
 			elseif( $type == 'site' )
@@ -840,7 +840,7 @@ class HTW_User extends BaseModel
 				{
 				case 'ProjectWinner':
 					$projectWinner = $object;
-					$this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id,'user_id'=>$this->id) )->get()->num_rows() > 0;
+					$this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'user_id'=>$this->id) )->get()->num_rows() > 0;
 					break;
 				}
 			}
@@ -874,7 +874,7 @@ class HTW_User extends BaseModel
 	public function feedbackFull($userType)
 	{
 		$CI = &get_instance();
-		$CI->load->model('rating','rating',true);
+		$CI->load->model('rating', 'rating', true);
 		if ($userType == 'client' or $userType == 'cl')
 			return rating::clientRatings($this->id);
 		elseif ($userType == 'provider' or $userType == 'pr')
@@ -891,7 +891,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return array : stdClass (payment)
 	 */
-	public function financials($start_date,$end_date)
+	public function financials($start_date, $end_date)
 	{
 		$start_date .=' 00:00:00';
 		$end_date .=' 23:59:59';
@@ -900,7 +900,7 @@ class HTW_User extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('payment',$name,true);
+			$CI->load->model('payment', $name, true);
 
 			// Client part
 			$assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['refund'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].' ) )';
@@ -932,7 +932,7 @@ class HTW_User extends BaseModel
       $index = '_relationship_'.$this->auth_user->id.'_'.$this->id.'_'.$role;
       if( !isset($this->_custom_vars[$index]) )
       {
-        $this->load->model('candidate','candidate',true);
+        $this->load->model('candidate', 'candidate', true);
         if ($role == 'provider')
         {
           $owner_id = $this->auth_user->id;
@@ -947,22 +947,22 @@ class HTW_User extends BaseModel
         $relationship = array();
 
         $relationship['previously_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
-          ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
+          ->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')
           ->where('reason_id != 4') // 4 indicates rejected jobs
-          ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
-          ->order_by('fr_assignments.start_date','desc')->get('fr_assignments')->result();
+          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
+          ->order_by('fr_assignments.start_date', 'desc')->get('fr_assignments')->result();
 
         $relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
-          ->join('fr_jobs','fr_jobs.id=fr_assignments.job_id')
-          ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
-          ->join('fr_candidates','fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
+          ->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')
+          ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
+          ->join('fr_candidates', 'fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
           ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
-          ->order_by('fr_assignments.start_date','desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
+          ->order_by('fr_assignments.start_date', 'desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
 
         $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
-          ->join('fr_jobs','fr_jobs.id=fr_candidates.job_id')
-          ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id,'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
-          ->order_by('fr_candidates.activity_date','desc')->get('fr_candidates')->result();
+          ->join('fr_jobs', 'fr_jobs.id=fr_candidates.job_id')
+          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
+          ->order_by('fr_candidates.activity_date', 'desc')->get('fr_candidates')->result();
 
         $this->$index = $relationship;
         $this->_custom_vars[$index] = true;
@@ -996,27 +996,27 @@ class HTW_User extends BaseModel
 		if( !isset($this->_custom_vars[$index]) )
 		{
 			if( is_numeric($page) )
-				$this->db->limit( 20,($page - 1) * 20);
+				$this->db->limit( 20, ($page - 1) * 20);
 			$this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
 			if( !isNull($condition) )
-				$this->db->where($condition,'',false);
-			$this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
+				$this->db->where($condition, '', false);
+			$this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
       $subcategoryFilter = $this->prepareFilter($subcategory);
-      $this->db->select('users.*,users_badges.badge_id')
-				->join('users_subcategories','users_subcategories.user_id=users.id','left')
-				->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
-				->join('categories','categories.id=subcategories.category_id','left')
-				->join('users_skills','users_skills.user_id=users.id','left')
-				->join('skills','skills.id=users_skills.skill_id','left')
-				->join('users_badges','users_badges.user_id=users.id','left')
-				->join('users_types','users_types.user_id=users.id')
+      $this->db->select('users.*, users_badges.badge_id')
+				->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
+				->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
+				->join('categories', 'categories.id=subcategories.category_id', 'left')
+				->join('users_skills', 'users_skills.user_id=users.id', 'left')
+				->join('skills', 'skills.id=users_skills.skill_id', 'left')
+				->join('users_badges', 'users_badges.user_id=users.id', 'left')
+				->join('users_types', 'users_types.user_id=users.id')
 				->where('(users_badges.badge_id IS NULL OR users_badges.badge_id = 1)')
 				->group_by('users.id');
       if ($subcategory)
-        $this->db->order_by('(subcategories.id in ('.$subcategoryFilter.'))','desc');
+        $this->db->order_by('(subcategories.id in ('.$subcategoryFilter.'))', 'desc');
 			$this->$index = $this->db
-        ->order_by('users_badges.badge_id','desc')
-        ->order_by('users.rating_weight_provider','desc')
+        ->order_by('users_badges.badge_id', 'desc')
+        ->order_by('users.rating_weight_provider', 'desc')
         ->get('users')->result();
 			// joining on users_badges only happens here because the information is needed for ordering the results
 			// in numberOfContractors() order is not an issue so its query is not joined on users_badges
@@ -1039,17 +1039,17 @@ class HTW_User extends BaseModel
 		{
 			$this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
 			if( !isNull($condition) )
-				$this->db->where($condition,'',false);
-			$this->db->where('search_accept',1); // select freelancers who meet the search acceptance criteria
+				$this->db->where($condition, '', false);
+			$this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
 			$this->$index =
 				$this->db->select('count(distinct users.id) as num')
 				->from('users')
-				->join('users_subcategories','users_subcategories.user_id=users.id','left')
-				->join('subcategories','subcategories.id=users_subcategories.subcategory_id','left')
-				->join('categories','categories.id=subcategories.category_id','left')
-				->join('users_skills','users_skills.user_id=users.id','left')
-				->join('users_types','users_types.user_id=users.id')
-				->join('skills','skills.id=users_skills.skill_id','left')->get()->row()->num;
+				->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
+				->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
+				->join('categories', 'categories.id=subcategories.category_id', 'left')
+				->join('users_skills', 'users_skills.user_id=users.id', 'left')
+				->join('users_types', 'users_types.user_id=users.id')
+				->join('skills', 'skills.id=users_skills.skill_id', 'left')->get()->row()->num;
 			$this->_custom_vars[$index] = true;
 		}
 		return $this->$index;
@@ -1062,9 +1062,9 @@ class HTW_User extends BaseModel
 	 */
 	public function saveSubcategories($subcategories)
 	{
-		$this->db->delete('users_subcategories','user_id = '.$this->id);
+		$this->db->delete('users_subcategories', 'user_id = '.$this->id);
 		foreach($subcategories as $subcategory)
-			$this->db->insert('users_subcategories',array('user_id'=>$this->id,'subcategory_id'=>$subcategory));
+			$this->db->insert('users_subcategories', array('user_id'=>$this->id, 'subcategory_id'=>$subcategory));
 	}
 
 	/**
@@ -1094,7 +1094,7 @@ class HTW_User extends BaseModel
 		$index = '_skill_'.$this->id;
 		$name = $index.'_model';
 		$CI = &get_instance();
-		$CI->load->model('skill',$name,true);
+		$CI->load->model('skill', $name, true);
 		$CI->$name->readByName($skill);
 		if( !$CI->$name->exists() )
 		{
@@ -1103,8 +1103,8 @@ class HTW_User extends BaseModel
 		}
 		$data['user_id'] = $this->id;
 		$data['skill_id'] = $CI->$name->id;
-		$this->db->delete('users_skills','user_id = '.$this->id.' AND skill_id = '.$CI->$name->id);
-		$this->db->insert('users_skills',$data);
+		$this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$CI->$name->id);
+		$this->db->insert('users_skills', $data);
 
 	}
 
@@ -1117,7 +1117,7 @@ class HTW_User extends BaseModel
 	 */
 	public function activate($info)
 	{
-		$info = explode('.',$info);
+		$info = explode('.', $info);
 		$user_name = $info[0];
 
 		if( count($info) == 2 )
@@ -1144,12 +1144,12 @@ class HTW_User extends BaseModel
 	 *
 	 * @return boolean
 	 */
-	public function authenticate($username,$password)
+	public function authenticate($username, $password)
 	{
 		$conditions['user_name'] = $username;
 		$conditions['password'] = md5($password);
 
-		$query = $this->db->get_where($this->_table,$conditions);
+		$query = $this->db->get_where($this->_table, $conditions);
 
 		if( $query->num_rows() == 1)
 		{
@@ -1196,7 +1196,7 @@ class HTW_User extends BaseModel
 	{
 		$conditions['user_name'] = $username;
 
-		$query = $this->db->get_where($this->_table,$conditions);
+		$query = $this->db->get_where($this->_table, $conditions);
 
 		if( $query->num_rows() == 1)
 		{
@@ -1241,7 +1241,7 @@ class HTW_User extends BaseModel
 	public function address($date = NULL)
 	{
 		$CI = &get_instance();
-		$CI->load->model('address','address',true);
+		$CI->load->model('address', 'address', true);
 		$CI->address->readForUser($this->id);
 		return $CI->address;
 	}
@@ -1258,7 +1258,7 @@ class HTW_User extends BaseModel
 	{
 		if( isset($category) )
 			$this->db->where('subcategories.category_id = '.$category->id);
-		$this->_subcategories = $this->db->select('subcategories.*')->join('users_subcategories','users_subcategories.subcategory_id = subcategories.id')->where('users_subcategories.user_id = '.$this->id)->get('subcategories')->result();
+		$this->_subcategories = $this->db->select('subcategories.*')->join('users_subcategories', 'users_subcategories.subcategory_id = subcategories.id')->where('users_subcategories.user_id = '.$this->id)->get('subcategories')->result();
 		$this->_custom_vars['_subcategories'] = true;
 		return $this->_subcategories;
 	}
@@ -1269,9 +1269,9 @@ class HTW_User extends BaseModel
 	public function saveInterests()
 	{
 		if( $this->db->where('users.id = '.$this->id)->get('users')->num_rows() == 1 )
-			$this->db->update('users',array('role_id'=>$this->role_id,'hourly_rate'=>$this->hourly_rate,'availability'=>$this->availability,'title'=>$this->title,'description'=>$this->description),array('id'=>$this->id));
+			$this->db->update('users', array('role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'description'=>$this->description), array('id'=>$this->id));
 		else
-			$this->db->insert('users',array('id'=>$this->id,'role_id'=>$this->role_id,'hourly_rate'=>$this->hourly_rate,'availability'=>$this->availability,'title'=>$this->title,'description'=>$this->description));
+			$this->db->insert('users', array('id'=>$this->id, 'role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'description'=>$this->description));
 	}
 
 	/**
@@ -1286,7 +1286,7 @@ class HTW_User extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('role',$name,true);
+			$CI->load->model('role', $name, true);
 			$CI->$name->read($this->role_id);
 			$this->_custom_vars[$index] = true;
 			$this->$index = $CI->$name;
@@ -1308,12 +1308,12 @@ class HTW_User extends BaseModel
 		$skillsCnt = count($this->skills());
 		$employmentCnt = count($this->employments());
 		$educationCnt = count($this->education());
-		$availability = $this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows();
-		$title = $this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows();
-		$role = $this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows();
-		$about = $this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows();
-		$hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows();
-		$english = $this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows();
+		$availability = $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>NULL) )->num_rows();
+		$title = $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>NULL) )->num_rows();
+		$role = $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>NULL) )->num_rows();
+		$about = $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>NULL) )->num_rows();
+		$hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>NULL) )->num_rows();
+		$english = $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>NULL) )->num_rows();
 		$portfolioCnt = count($this->portfolio());
 
 		$rate = .2; // start at 20% once they have verified emails etc
@@ -1336,7 +1336,7 @@ class HTW_User extends BaseModel
 	 * Returns 'true' if the profile category given in the argument is completed.
 	 * Default returns false.
 	 *
-	 * @param $profile : Default null, takes values 'categories','skills','employment','education','portfolio',...
+	 * @param $profile : Default null, takes values 'categories', 'skills', 'employment', 'education', 'portfolio', ...
 	 *
 	 * @return boolean
 	 */
@@ -1353,17 +1353,17 @@ class HTW_User extends BaseModel
 		case 'education':
 			return ( count($this->education()) > 0 );
 		case 'availability':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>NULL) )->num_rows() == 0 );
 		case 'title':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>NULL) )->num_rows() == 0 );
 		case 'role':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>NULL) )->num_rows() == 0 );
 		case 'about':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>NULL) )->num_rows() == 0 );
 		case 'hourlyRate':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>NULL) )->num_rows() == 0 );
 		case 'english':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>NULL) )->num_rows() == 0 );
 		case 'portfolio':
 			return ( count($this->portfolio()) > 2 );
 		default:
@@ -1428,7 +1428,7 @@ class HTW_User extends BaseModel
 			$this->db->where('skills.category_id = '.$category->id);
 		elseif( isset($category) )
 			$this->db->where('skills.category_id IS NULL');
-		$this->_skills = $this->db->select('skills.*,users_skills.*')->join('users_skills','users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
+		$this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
 		$this->_custom_vars['_skills'] = true;
 		return $this->_skills;
 	}
@@ -1485,7 +1485,7 @@ class HTW_User extends BaseModel
 	 */
 	public function deleteSkill($skill)
 	{
-		$this->db->delete('users_skills','user_id = '.$this->id.' AND skill_id = '.$skill->id);
+		$this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill->id);
 	}
 
 	/**
@@ -1502,9 +1502,9 @@ class HTW_User extends BaseModel
 		if( !isset($this->_custom_vars['_categories']) or !isset($this->_custom_vars['_categories_type']) or $this->_custom_vars['_categories_type'] != $type )
 		{
 			if( $type == 'subcategory' )
-				$this->_categories = $this->db->select('categories.*')->join('subcategories','subcategories.category_id=categories.id')->join('users_subcategories','users_subcategories.subcategory_id = subcategories.id')->where('users_subcategories.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
+				$this->_categories = $this->db->select('categories.*')->join('subcategories', 'subcategories.category_id=categories.id')->join('users_subcategories', 'users_subcategories.subcategory_id = subcategories.id')->where('users_subcategories.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
 			else
-				$this->_categories = $this->db->select('categories.*')->join('skills','skills.category_id=categories.id')->join('users_skills','users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
+				$this->_categories = $this->db->select('categories.*')->join('skills', 'skills.category_id=categories.id')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
 			$this->_custom_vars['_categories'] = true;
 			$this->_custom_vars['_categories_type'] = $type;
 		}
@@ -1547,7 +1547,7 @@ class HTW_User extends BaseModel
 			AND `read` = ?
 			AND `receiver_deleted` = ?';
 
-		$result = $this->db->query( $query, array($this->id, '0','0') );
+		$result = $this->db->query( $query, array($this->id, '0', '0') );
 		return $result->row()->number;
 	}
 
@@ -1565,7 +1565,7 @@ class HTW_User extends BaseModel
 			AND `read` = ?
 			AND `deleted` = ?';
 
-		$result = $this->db->query( $query, array($this->id, '0','0') );
+		$result = $this->db->query( $query, array($this->id, '0', '0') );
 		return $result->row()->number;
 	}
 
@@ -1650,11 +1650,11 @@ class HTW_User extends BaseModel
 	 */
 	public function trimmedUsername()
 	{
-		$user_name = explode(' ',$this->user_name);
+		$user_name = explode(' ', $this->user_name);
 		$user_name = $user_name[0];
 		if(strlen($user_name) > 6 )
 		{
-			$user_name = substr($user_name,0,5);
+			$user_name = substr($user_name, 0, 5);
 			$user_name .= '...';
 		}
 		return $user_name;
@@ -1725,20 +1725,20 @@ class HTW_User extends BaseModel
 		$index = '_has_role_'.$this->id.'_'.$type;
 		if( !isset( $this->_custom_vars[$index] ) )
 		{
-			$this->$index = $this->db->where( array('type'=>$type,'user_id'=>$this->id) )->get('users_types')->num_rows();
+			$this->$index = $this->db->where( array('type'=>$type, 'user_id'=>$this->id) )->get('users_types')->num_rows();
 			$this->_custom_vars[$index] = true;
 		}
 		return $this->$index;
 	}
 
 	/**
-	 * Returns 'true' if this user owns $object. Object may be of classes 'Job','PaymentMethod','Project','Entry','Comment','Payment' or 'Candidate'.
+	 * Returns 'true' if this user owns $object. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
 	 * If $object is 'Comment', return 'true' if the user is a moderator.
 	 * If $object is any of the other listed classes, return 'true' if user is an administrator.
 	 * If $object is 'Payment', its type has to be 'assignment' or 'design contest fee' or it will return 'false'.
 	 * Otherwise, return 'false'.
 	 *
-	 * @param mixed object $object : 'Job','PaymentMethod','Project','Entry','Comment','Payment' or 'Candidate'
+	 * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'
 	 *
 	 * @return boolean
 	 */
@@ -1766,7 +1766,7 @@ class HTW_User extends BaseModel
 			break;
 		case 'Payment':
 			$ci = &get_instance();
-			$ci->load->model('payment','payment',true);
+			$ci->load->model('payment', 'payment', true);
 			if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
 				return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
 			elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
@@ -1875,7 +1875,7 @@ class HTW_User extends BaseModel
     
 		$contents = file_get_contents($avatar);
 		$fileType = get_mime_by_extension($avatar);
-		if( $CI->s3->putObject($this->id.'.png',$contents, 'avatars', 'public-read', $fileType, NULL, true) )
+		if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, NULL, true) )
 		{
       unlink($avatar);
 		}
@@ -1893,7 +1893,7 @@ class HTW_User extends BaseModel
 		$index = '_paymentMethod_'.$this->id;
 		$name = $index.'_model';
 		$CI = &get_instance();
-		$CI->load->model('paymentmethod',$name,true);
+		$CI->load->model('paymentmethod', $name, true);
 		switch( $params )
 		{
 		case 'paypal':
@@ -1926,8 +1926,8 @@ class HTW_User extends BaseModel
 				$CI->$name->identifier = paymentmethod::extractIdentifier( $result['trnCardNumber'] );
 				$CI->$name->code = $result['customerCode'];
 				$CI->$name->user_id = $this->id;
-				if( array_key_exists('trnDate',$result) )
-					$CI->$name->date = date( 'Y-m-d H:i:s',strtotime($result['trnDate']) );
+				if( array_key_exists('trnDate', $result) )
+					$CI->$name->date = date( 'Y-m-d H:i:s', strtotime($result['trnDate']) );
 				else
 					$CI->$name->date = date( 'Y-m-d H:i:s' );
 				$CI->$name->status = 1;
@@ -1968,7 +1968,7 @@ class HTW_User extends BaseModel
 		$index = '_is_active_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$this->$index = $this->totalCredits($this->registration_date,$this->last_active) > 0;
+			$this->$index = $this->totalCredits($this->registration_date, $this->last_active) > 0;
 			$this->_custom_vars[$index] = true;
 		}
 		return $this->$index;
@@ -1991,7 +1991,7 @@ class HTW_User extends BaseModel
 		if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
 		elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
 		if( !$this->hasRole($type) )
-			$this->db->insert('users_types',array('user_id'=>$this->id,'type'=>$type));
+			$this->db->insert('users_types', array('user_id'=>$this->id, 'type'=>$type));
 	}
 
 	/**
@@ -2003,7 +2003,7 @@ class HTW_User extends BaseModel
 	 */
 	function saveLastProject($projectId = '', $projectSite = '')
 	{
-		$this->db->update('users',array('last_project'=>$projectId, 'last_project_site' => $projectSite),array('id'=>$this->id));
+		$this->db->update('users', array('last_project'=>$projectId, 'last_project_site' => $projectSite), array('id'=>$this->id));
 	}
 
 	/**
@@ -2034,7 +2034,7 @@ class HTW_User extends BaseModel
 	{
 		if (count( $this->db->select('users_badges.badge_id')->from('users_badges')->where(array('user_id'=>$this->id, 'badge_id'=>$badge_id))->limit(1)->get()->row() ))
 		{
-			$this->load->model('badge','badge',true);
+			$this->load->model('badge', 'badge', true);
 			$this->badge->read($badge_id);
 			return $this->badge;
 		}
@@ -2054,7 +2054,7 @@ class HTW_User extends BaseModel
     $index = '_number_of_tourneys_won_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries','dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects','dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id) )->get()->row()->nom;
+      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id) )->get()->row()->nom;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -2072,8 +2072,8 @@ class HTW_User extends BaseModel
     {
       $type = self::$_TOKEN_TYPES[$type];
       $this->_custom_vars[$index] = $this->db->select('*')
-        ->where( 'user_id',$this->id )
-        ->where( 'type',$type )
+        ->where( 'user_id', $this->id )
+        ->where( 'type', $type )
         ->get('users_tokens')
         ->row();
     }
@@ -2171,9 +2171,9 @@ class HTW_User extends BaseModel
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('promocode',$name,true);
+      $ci->load->model('promocode', $name, true);
       // explode the email and get the domain out of it
-      $domain = explode('@',$this->email_address);
+      $domain = explode('@', $this->email_address);
       $domain = $domain[1];
       $ci->$name->readByDomain($domain);
 

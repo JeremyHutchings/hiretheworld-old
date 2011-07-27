@@ -4,8 +4,8 @@
  *
  * This class manages the table of employments.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Employment extends BaseModel
@@ -50,9 +50,9 @@ class Employment extends BaseModel
     if( is_null($this->start_date) )
       return '';
     if( $type == 'month')
-      return date('n',strtotime($this->start_date));
+      return date('n', strtotime($this->start_date));
     elseif( $type == 'year')
-      return date('Y',strtotime($this->start_date));
+      return date('Y', strtotime($this->start_date));
   }
 
   /**
@@ -66,9 +66,9 @@ class Employment extends BaseModel
     if( is_null($this->end_date) )
       return '';
     if($type == 'month')
-      return date('n',strtotime($this->end_date));
+      return date('n', strtotime($this->end_date));
     elseif( $type == 'year' )
-      return date('Y',strtotime($this->end_date));
+      return date('Y', strtotime($this->end_date));
   }
 
   public function validateChild()

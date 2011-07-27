@@ -4,8 +4,8 @@
  *
  * This class the participant model.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class V_Leaderboard extends BaseModel
 {
@@ -35,7 +35,7 @@ class V_Leaderboard extends BaseModel
     while($start_date <= $end_date)
     {
       $count++;
-      $start_date = date('Y-m-d', add_date(1,'month',strtotime($start_date)));
+      $start_date = date('Y-m-d', add_date(1, 'month', strtotime($start_date)));
     }
     return $count;
   }
@@ -46,7 +46,7 @@ class V_Leaderboard extends BaseModel
     while($start_date <= $end_date)
     {
       $count++;
-      $start_date = date('Y-m-d', add_date(1,'week',strtotime($start_date)));
+      $start_date = date('Y-m-d', add_date(1, 'week', strtotime($start_date)));
     }
     return $count;;
   }
@@ -134,7 +134,7 @@ class V_Leaderboard extends BaseModel
   {
     foreach ($this->_participants as $participant)
     {
-      $participant->setPercent($participant->getAmount(),$this->_total);
+      $participant->setPercent($participant->getAmount(), $this->_total);
     }
   }
 
@@ -167,7 +167,7 @@ class V_Leaderboard extends BaseModel
   /** Sorts the participants according to rank. */
   function sortByRank()
   {
-    usort($this->_participants, array("v_leaderboard","cmp"));
+    usort($this->_participants, array("v_leaderboard", "cmp"));
   }
 
 	public function validateChild()

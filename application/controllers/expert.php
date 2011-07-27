@@ -4,8 +4,8 @@
  *
  * Manages Expert Rating integration features
  *
- * @package application
- * @subpackage controllers
+ * @package Application
+ * @subpackage Controllers
  */
 class Expert extends CI_Controller
 {  

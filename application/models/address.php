@@ -4,8 +4,8 @@
  *
  * This class manages the table of addresses.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Address extends BaseModel
@@ -61,7 +61,7 @@ class Address extends BaseModel
     {
       if( is_null($date) ) $date = date('Y-m-d H:i:s');
       
-      $res = $this->db->where( array('user_id'=>$userId,'date <='=>$date) )->order_by('date','desc')->limit(1)->get('addresses');//
+      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('date', 'desc')->limit(1)->get('addresses');//
       if ($res->num_rows()>0)
       {
         $this->load($res->row());
@@ -96,7 +96,7 @@ class Address extends BaseModel
     }
     else
     {
-      $number = explode('-',$this->phone_number);
+      $number = explode('-', $this->phone_number);
       return $number[0];
     }
   }
@@ -111,7 +111,7 @@ class Address extends BaseModel
     $ret = NULL;
     if( ! is_null($this->phone_number) )
     {
-      $number = explode('-',$this->phone_number);
+      $number = explode('-', $this->phone_number);
       if( array_key_exists(1, $number) )
       {
         $ret = $number[1];
@@ -130,7 +130,7 @@ class Address extends BaseModel
     $ret = NULL;
     if( ! is_null($this->phone_number) )
     {
-      $number = explode('-',$this->phone_number);
+      $number = explode('-', $this->phone_number);
       if ( array_key_exists(2, $number) )
       {
         $ret = $number[2];
@@ -154,7 +154,7 @@ class Address extends BaseModel
       }
       else
       {
-        $active_address = $this->db->where( array('user_id'=>$this->user_id,'date < '=>date('Y-m-d H:i:s')) )->order_by('date','desc')->limit(1)->get('addresses');
+        $active_address = $this->db->where( array('user_id'=>$this->user_id, 'date < '=>date('Y-m-d H:i:s')) )->order_by('date', 'desc')->limit(1)->get('addresses');
         if( $active_address->num_rows() == 1 )
         {
           $active_address = $active_address->row();

@@ -4,8 +4,8 @@
  *
  * This class manages the table of vt_entries_votes.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class VT_Entry_Vote extends BaseModel
 {
@@ -25,15 +25,15 @@ class VT_Entry_Vote extends BaseModel
     array(
       'id'=>1,
       'name'=>'non-member',
-      'points'=>array('1'=>1,'2'=>2,'3'=>3,'4'=>4,'5'=>5)),
+      'points'=>array('1'=>1, '2'=>2, '3'=>3, '4'=>4, '5'=>5)),
     array(
       'id'=>2,
       'name'=>'member',
-      'points'=>array('1'=>1,'2'=>2,'3'=>4,'4'=>10,'5'=>20)),
+      'points'=>array('1'=>1, '2'=>2, '3'=>4, '4'=>10, '5'=>20)),
     array(
       'id'=>3,
       'name'=>'active',
-      'points'=>array('1'=>1,'2'=>2,'3'=>10,'4'=>25,'5'=>50))
+      'points'=>array('1'=>1, '2'=>2, '3'=>10, '4'=>25, '5'=>50))
     );
 
   function __construct()

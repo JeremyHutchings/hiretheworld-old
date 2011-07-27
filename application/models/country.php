@@ -4,8 +4,8 @@
  *
  * This class manages the table of countries.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Country extends BaseModel
@@ -38,8 +38,8 @@ class Country extends BaseModel
    */
   function flag()
   {
-    $flag = explode(' ',$this->name);
-    return strtolower(implode('',$flag).'_small.png');
+    $flag = explode(' ', $this->name);
+    return strtolower(implode('', $flag).'_small.png');
   }
 
   /**

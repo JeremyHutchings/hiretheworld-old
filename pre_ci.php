@@ -28,7 +28,11 @@
   function pre_ci_load_config()
   {
     global $ci_config_path;
-    require $ci_config_path;
+
+    global $root_path;
+    $root_path = (isset($root_path)) ? $root_path : dirname(realpath(__FILE__));
+
+    require $root_path . '/' . $ci_config_path;
 
     return $config;
   }
@@ -46,7 +50,11 @@
   {
     global $ci_dbconfig_path;
     global $active_group;
-    require $ci_dbconfig_path;
+
+    global $root_path;
+    $root_path = (isset($root_path)) ? $root_path : dirname(realpath(__FILE__));
+
+    require $root_path . '/' . $ci_dbconfig_path;
 
     return $db[$active_group];
   }

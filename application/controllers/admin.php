@@ -4,7 +4,7 @@
  *
  * Manages administrative functionality and reports 
  *
- * @package application
+ * @package Application
  * @subpackage controllers
  * @todo clean up
  */
@@ -20,7 +20,7 @@ class Admin extends CI_Controller {
     $this->config->setSite('hiretheworld');
     if( $this->session->userdata('admin_id') )
     {
-      $this->session->set_userdata('auth_user_id',$this->session->userdata('admin_id'));
+      $this->session->set_userdata('auth_user_id', $this->session->userdata('admin_id'));
       $this->session->unset_userdata('admin_id');
     }
     $this->load->helper('date');
@@ -54,9 +54,9 @@ class Admin extends CI_Controller {
 
       if( is_null($start_date) )
       {
-        $last_month = date('m',strtotime('last month'));
-        $last_year = date('Y',strtotime('last month'));
-        $start_date = mktime(0,0,0,$last_month,1,$last_year);
+        $last_month = date('m', strtotime('last month'));
+        $last_year = date('Y', strtotime('last month'));
+        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
       }
       else
         $start_date = strtotime($start_date);
@@ -100,7 +100,7 @@ class Admin extends CI_Controller {
         $gchart_total[] = $cur->total_users;
       }
       
-      $this->load->model('htw_user','user',true);
+      $this->load->model('htw_user', 'user', true);
       
       $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/users');
@@ -120,14 +120,14 @@ class Admin extends CI_Controller {
       $data['gchart_total_new'] = $gchart_total_new;
       $data['gchart_total'] = $gchart_total;
 
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // users
 
   /**
    * usersList
@@ -144,45 +144,73 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->library('reports');
-      $this->load->model('htw_user','user',true);
+      $this->load->model('htw_user', 'user', true);
 
-      $data['assets'] = get_assets('admin/users');
-      $data['view'] = 'admin/users-list';
+      $data['assets'] = get_assets('admin/users-list');
+      $data['page'] = 'campaigns';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/users-list';
       $data['page_description'] = '';
       $data['userObject'] = $this->user;
       
       if ( $filterType == 'category' )
-      {
         $data['users'] = $this->reports->listUsersCategories($filterValue, $start_date, $end_date);
-        $this->load->model('category', 'category', true);
-        $this->category->read($filterValue);
-        $filterText = 'category - '.$this->category->name;
-      }
       elseif ( $filterType == 'campaign' )
-      {
         $data['users'] = $this->reports->listUsersCampaigns($filterValue, $start_date, $end_date);
-        $this->load->model('campaign', 'campaign', true);
-        $this->campaign->read($filterValue);
-        $filterText = 'campaign - '.$this->campaign->description;
-      }
+
+      $this->load->model($filterType, $filterType, true);
+      $this->$filterType->read($filterValue);
+      $filterText = $filterType.' - '.$this->$filterType->description();
 
       $data['page_title'] = 'Users: '.$filterText;
       
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // listUsers
+  
+  /**
+   * jobs
+   *
+   * Genrates a list of opened jobs including private and deleted jobs
+   */
+  function jobs()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('job', 'job', true);
+
+      $job_list = $this->job->get(null, 'open', null, null, true, true);
+      
+      $data['jobs'] = $job_list;
+      $data['jobObject'] = $this->job;
+
+      $data['assets'] = get_assets('admin/jobs');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/jobs';
+      $data['page'] = 'jobs';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Open Jobs';
+        
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // jobs
   
   /**
    * campaigns
    *
-   * campaigns management page: campaigns summary report with options to add/edit campaigns
+   * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
    */
-  function campaigns()
+  function campaigns($all = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -191,41 +219,85 @@ class Admin extends CI_Controller {
       $this->load->helper('form');
       $this->load->library('reports');
 
-      $this->load->model('htw_user','user',true);
-      
-      $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/campaigns');
-      $data['view'] = 'admin/campaigns';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/campaigns';
       $data['page'] = 'campaigns';
       $data['page_description'] = '';
       $data['page_title'] = 'Campaigns';
-      $data['userObject'] = $this->user;
       
-      $data['campaigns'] = $this->reports->summaryCampaigns();
+      $data['campaigns'] = $this->reports->summaryCampaigns($all);
       
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
-  }
+  } // campaigns
+
+  /**
+   * promoCodes
+   * 
+   * Displays a list of all valid promo codes 
+   */
+  function promoCodes($all = false)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      if( $all )
+        $this->history->push('admin/promoCodes/all');
+      else
+        $this->history->push('admin/promoCodes');
+      
+      $this->load->model('promocode', 'promoCode', true);
+      $now = date('Y-m-d H:i:s');
+      if( $all )
+        $data['promo_codes'] = $this->promoCode->all();
+      else
+        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
+      $data['codeObject'] = $this->promoCode;
+      $data['assets'] = get_assets('admin/promoCodes');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/promo-codes';
+      $data['page'] = 'promoCodes';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Promo Codes';
+      
+      $this->load->view('includes/main', $data); 
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // promoCodes
 
   /**
    * edit
+   *
+   * Opens a form for adding/editing records into admin tables through related models.
+   * Currently supports following models (tables):
+   * - campaigns
+   *
+   * @param {string} $listPage : a name of the parent list page
+   *  (is used for breadcrumbs and redirection purposes)
+   * @param {string} $objectType : a name of the model to be edited
+   * @param {}
    */
   function edit($listPage, $objectType, $objectId = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $this->load->model($objectType,$objectType,true);
+      $this->load->model($objectType, $objectType, true);
       if ($objectId) $this->$objectType->read( $objectId );
       $data[$objectType] = $this->$objectType;
       $data['curObject'] = $this->$objectType;
       
       $data['assets'] = get_assets('admin/edit');
-      $data['view'] = 'admin/'.$objectType.'-form';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/'.$objectType.'-form';
       $data['page'] = $listPage;
       $data['page_title'] = 'Edit '.ucfirst($objectType);
       if ( $objectId )
@@ -233,14 +305,14 @@ class Admin extends CI_Controller {
       else
         $data['page_description'] = 'New';
       
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }
+  } // edit
 
   /**
    * process
@@ -249,21 +321,72 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $this->load->model($objectType,$objectType,true);
+      $this->load->model($objectType, $objectType, true);
       $this->$objectType->populate( $this->input );
       if( $this->$objectType->save() )
       {
         if ( $this->input->post('id') )
-          $this->session->set_usermsg(2,ucfirst($objectType).' '.$this->$objectType->code.'" was successfully saved!');
+          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.'" was successfully saved!');
         else
-          $this->session->set_usermsg(2,ucfirst($objectType).' '.$this->$objectType->code.'" is now active!');
+          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.'" is now active!');
       }
       redirect();
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+    }
+  } // process
+
+  /**
+   * delete
+   */
+  function delete($objectType, $objectId = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model($objectType, $objectType, true);
+      $this->$objectType->read( $objectId );
+      if( $this->$objectType->exists() )
+      {
+        $msg = $this->$objectType->delete();
+        $this->session->set_usermsg(2, $msg);
+        redirect();
+      }
+      else
+      {
+        $this->session->set_usermsg(4, $this->$objectType->msgDoesntExist());
+        redirect();
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // delete
+
+  function unpaidProjects()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('project', 'project', true);
+      $data['projects'] = $this->project->get( array('start_date'=>NULL), array('id'=>'DESC') );
+      $data['projectObject'] = $this->project;
+      
+      $data['assets'] = get_assets('admin/unpaidProjects');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/unpaidProjects';
+      $data['page'] = 'unpaidProjects';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Unpaid Projects';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login'); 
     }
   }
 
@@ -271,34 +394,13 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $this->session->set_userdata('auth_user_id',$id);
-      $this->session->set_userdata('admin_id',$this->auth_user->id);
+      $this->session->set_userdata('auth_user_id', $id);
+      $this->session->set_userdata('admin_id', $this->auth_user->id);
       redirect('home'); 
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login'); 
-    }
-  }
-
-  function unpaidProjects()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project','project',true);
-      $data['projects'] = $this->project->get( array('start_date'=>NULL), array('id'=>'DESC') );
-      $data['projectObject'] = $this->project;
-      $data['assets'] = get_assets('admin/unpaidProjects');
-      $data['view'] = 'admin/unpaidProjects';
-      $data['page'] = 'unpaidProjects';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Unpaid Projects';
-      $this->load->view('includes/main',$data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
   }
@@ -307,9 +409,9 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $this->load->model('withdrawal','withdrawal',true);
-      $this->load->model('htw_user','htw_user',true);
-      $this->load->model('payment','payment',true);
+      $this->load->model('withdrawal', 'withdrawal', true);
+      $this->load->model('htw_user', 'htw_user', true);
+      $this->load->model('payment', 'payment', true);
       if( $all )
         $data['withdrawals'] = $this->withdrawal->get();
       else
@@ -322,11 +424,11 @@ class Admin extends CI_Controller {
             $data['financialObject'] = $this->payment;
       $data['page_title'] = 'Withdrawals';
       $data['withdrawalObject'] = $this->withdrawal;
-      $this->load->view('includes/main',$data); 
+      $this->load->view('includes/main', $data); 
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
   }
@@ -335,7 +437,7 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $this->load->model('withdrawal','withdrawal',true);
+      $this->load->model('withdrawal', 'withdrawal', true);
       $this->withdrawal->read($id);
       if( $this->withdrawal->exists() )
       {
@@ -346,7 +448,7 @@ class Admin extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
   }
@@ -360,33 +462,33 @@ class Admin extends CI_Controller {
 
       if( is_null($start_date) )
       {
-        $last_month = date('m',strtotime('last month'));
-        $last_year = date('Y',strtotime('last month'));
-        $start_date = mktime(0,0,0,$last_month,1,$last_year);
+        $last_month = date('m', strtotime('last month'));
+        $last_year = date('Y', strtotime('last month'));
+        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
       }
       else
         $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s',strtotime('midnight',$start_date));
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
         $end_date = strtotime('23:59:59');
       else
         $end_date = strtotime($end_date); 
-      $end_date = date('Y-m-d H:i:s',strtotime('23:59:59',$end_date));
+      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
       
-      $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight')); 
+      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
+      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
+      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight')); 
       
-      $this->load->model('project','project',true);
-      $this->load->model('job','job',true);
-      $this->load->model('assignment','assignment',true);
-      $this->load->model('subcategory','subcategory',true);
-      $this->load->model('projectType','projectType',true);
-      $this->load->model('withdrawal','withdrawal',true);
-      $this->load->model('payment','payment',true);
-      $this->load->model('expense','expense',true);
-      $this->load->model('category','category',true);
+      $this->load->model('project', 'project', true);
+      $this->load->model('job', 'job', true);
+      $this->load->model('assignment', 'assignment', true);
+      $this->load->model('subcategory', 'subcategory', true);
+      $this->load->model('projectType', 'projectType', true);
+      $this->load->model('withdrawal', 'withdrawal', true);
+      $this->load->model('payment', 'payment', true);
+      $this->load->model('expense', 'expense', true);
+      $this->load->model('category', 'category', true);
       $this->load->model('revenue_chart_data', 'chartData', true);
       
       $subcategories = $this->subcategory->get();
@@ -607,21 +709,21 @@ class Admin extends CI_Controller {
       $start = strtotime($start_date);
       $end = strtotime($end_date);
 
-      $month = date('m',add_date(1,'month',$start));
-      $year = date('Y',add_date(1,'month',$start));
-      $start = mktime(0,0,0,$month,1,$year); 
-      $start = strtotime('-1 second',$start);
+      $month = date('m', add_date(1, 'month', $start));
+      $year = date('Y', add_date(1, 'month', $start));
+      $start = mktime(0, 0, 0, $month, 1, $year); 
+      $start = strtotime('-1 second', $start);
       
-      $month = date('m',add_date(1,'month',$end));
-      $year = date('Y',add_date(1,'month',$end));
-      $end = mktime(0,0,0,$month,1,$year); 
-      $end = strtotime('-1 second',$end);
+      $month = date('m', add_date(1, 'month', $end));
+      $year = date('Y', add_date(1, 'month', $end));
+      $end = mktime(0, 0, 0, $month, 1, $year); 
+      $end = strtotime('-1 second', $end);
 
       $data_unavailable = false;
 
       while($start <= $end)
       {
-        $expense_date = date('Y-m-d H:i:s',last_second_of_month( $start ));
+        $expense_date = date('Y-m-d H:i:s', last_second_of_month( $start ));
         $all_expenses = $this->expense->db->where( array('date'=>$expense_date) )->get('expenses');
         if( $all_expenses->num_rows() == 0 )
         {
@@ -634,16 +736,16 @@ class Admin extends CI_Controller {
           $start_int = strtotime($start_date);
           $end_int = strtotime($end_date);
 
-          if( date('m',$expense_int) == date('m',$start_int) and date('Y',$expense_int) == date('Y',$start_int) )
-            $amount = $expense->amount * ( date('d',$expense_int) - date('d',$start_int) + 1 ) / date('d',$expense_int);
-          elseif( date('m',$expense_int) == date('m',$end_int) and date('Y',$expense_int) == date('Y',$end_int) )
-            $amount = $expense->amount * date('d',$end_int) / date('d',$expense_int); 
+          if( date('m', $expense_int) == date('m', $start_int) and date('Y', $expense_int) == date('Y', $start_int) )
+            $amount = $expense->amount * ( date('d', $expense_int) - date('d', $start_int) + 1 ) / date('d', $expense_int);
+          elseif( date('m', $expense_int) == date('m', $end_int) and date('Y', $expense_int) == date('Y', $end_int) )
+            $amount = $expense->amount * date('d', $end_int) / date('d', $expense_int); 
           else
             $amount = $expense->amount;
           $expenses[$expense->category_id] += $amount;
           $expenses['total'] += $amount;
         }
-        $start = add_date(1,'month',$start); 
+        $start = add_date(1, 'month', $start); 
       } 
 
       $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>NULL) )->get('expenses')->row()->amount;
@@ -690,7 +792,7 @@ class Admin extends CI_Controller {
       
       $data['years'] = $years;
       $data['months'] = $months;
-      $data['form_categories'] = prepare_for_dropdown($categories,'name','id');
+      $data['form_categories'] = prepare_for_dropdown($categories, 'name', 'id');
       $data['expenses'] = $expenses;
       $data['monthly_burn'] = $monthly_burn;
       
@@ -701,7 +803,7 @@ class Admin extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['subcategoryObject'] = $this->subcategory;
       
-      $data['withdrawal_fees']['total'] = $this->withdrawal->fees($start_date,$end_date);
+      $data['withdrawal_fees']['total'] = $this->withdrawal->fees($start_date, $end_date);
       
       $data['start_date'] = $start_date;
       $data['end_date'] = $end_date;
@@ -722,20 +824,20 @@ class Admin extends CI_Controller {
       $data['view'] = 'admin/revenue';
       $data['page'] = 'revenue';
 
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
   }
 
-  function saveExpenses($category_id,$amount,$date)
+  function saveExpenses($category_id, $amount, $date)
   {
-    $this->load->model('expense','expense',true);
+    $this->load->model('expense', 'expense', true);
     $date = last_second_of_month(strtotime($date));
-    $date = date('Y-m-d H:i:s',$date);
+    $date = date('Y-m-d H:i:s', $date);
     $this->expense->category_id = $category_id;
     $this->expense->amount = $amount;
     $this->expense->date = $date;
@@ -743,12 +845,12 @@ class Admin extends CI_Controller {
     
     $result = array('result'=>true);
     $data['data'] = json_encode($result);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   } 
 
-  function addCategory($name,$type)
+  function addCategory($name, $type)
   {
-    $this->load->model('category','category',true);
+    $this->load->model('category', 'category', true);
 
     $this->category->type = category::$_TYPES[$type];
     if( $this->category->db->where( array('name'=>$name,'type'=>category::$_TYPES[$type]) )->get('categories')->num_rows() == 0 )
@@ -761,13 +863,13 @@ class Admin extends CI_Controller {
     else
       $result = array('result'=>false);
     $data['data'] = json_encode($result);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
   
   function refunds() {
     if( $this->auth_user->isAdministrator() )
     {
-      $this->load->model('project','project',true);
+      $this->load->model('project', 'project', true);
       $data['projects'] = $this->project->get( array('start_date !=' => 'NULL', 'ADDDATE(dt_projects.start_date,dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
       $data['projects_in_refund'] = $this->project->get( array('status' => project::$_STATUS['Refund']), array('id'=>'DESC') );
       
@@ -777,11 +879,11 @@ class Admin extends CI_Controller {
       $data['page'] = 'refunds';
       $data['page_description'] = '';
       $data['page_title'] = 'Refunds';
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
   }
@@ -794,21 +896,21 @@ class Admin extends CI_Controller {
       
       if( is_null($start_date) )
       {
-        $start_date = mktime(0,0,0,date('m',strtotime('2009-01')),01,date('Y',strtotime('2009-01')));
+        $start_date = mktime(0, 0, 0, date('m', strtotime('2009-01')), 01, date('Y', strtotime('2009-01')));
       }
       else
       $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s',strtotime('midnight',$start_date));
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s',strtotime('23:59:59',$end_date));
+      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-      $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight'));
+      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
+      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
+      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight'));
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
@@ -959,11 +1061,11 @@ class Admin extends CI_Controller {
       $data['months'] = $months;
       $data['start_date'] = $start_date;
       $data['end_date'] = $end_date;
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
   }
@@ -974,25 +1076,25 @@ class Admin extends CI_Controller {
     {
         $this->load->helper('form');
         
-        $this->load->model('v_leaderboard','leaderboard',true);
+        $this->load->model('v_leaderboard', 'leaderboard', true);
 
       if( is_null($start_date) )
       {
-        $start_date = mktime(0,0,0,date('m',strtotime('2011-4')),20,date('Y',strtotime('2011-4')));
+        $start_date = mktime(0, 0, 0, date('m', strtotime('2011-4')), 20, date('Y', strtotime('2011-4')));
       }
       else
       $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s',strtotime('midnight',$start_date));
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s',strtotime('23:59:59',$end_date));
+      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-      $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight'));
+      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
+      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
+      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight'));
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
@@ -1026,12 +1128,12 @@ class Admin extends CI_Controller {
       $this->leaderboard->detRanks();
       $this->leaderboard->detPercentages();
         
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
 
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
   }
@@ -1045,33 +1147,33 @@ class Admin extends CI_Controller {
 
       if( is_null($start_date) )
       {
-        $last_month = date('m',strtotime('last month'));
-        $last_year = date('Y',strtotime('last month'));
-        $start_date = mktime(0,0,0,$last_month,1,$last_year);
+        $last_month = date('m', strtotime('last month'));
+        $last_year = date('Y', strtotime('last month'));
+        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
       }
       else
         $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s',strtotime('midnight',$start_date));
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
         $end_date = strtotime('23:59:59');
       else
         $end_date = strtotime($end_date); 
-      $end_date = date('Y-m-d H:i:s',strtotime('23:59:59',$end_date));
+      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
       
-      $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight')); 
+      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
+      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
+      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight')); 
       
-      $this->load->model('project','project',true);
-      $this->load->model('job','job',true);
-      $this->load->model('assignment','assignment',true);
-      $this->load->model('subcategory','subcategory',true);
-      $this->load->model('projectType','projectType',true);
-      $this->load->model('withdrawal','withdrawal',true);
-      $this->load->model('payment','payment',true);
-      $this->load->model('expense','expense',true);
-      $this->load->model('category','category',true);
+      $this->load->model('project', 'project', true);
+      $this->load->model('job', 'job', true);
+      $this->load->model('assignment', 'assignment', true);
+      $this->load->model('subcategory', 'subcategory', true);
+      $this->load->model('projectType', 'projectType', true);
+      $this->load->model('withdrawal', 'withdrawal', true);
+      $this->load->model('payment', 'payment', true);
+      $this->load->model('expense', 'expense', true);
+      $this->load->model('category', 'category', true);
       $this->load->model('revenue_chart_data', 'chartData', true);
       
       $subcategories = $this->subcategory->get();
@@ -1292,21 +1394,21 @@ class Admin extends CI_Controller {
       $start = strtotime($start_date);
       $end = strtotime($end_date);
 
-      $month = date('m',add_date(1,'month',$start));
-      $year = date('Y',add_date(1,'month',$start));
-      $start = mktime(0,0,0,$month,1,$year); 
-      $start = strtotime('-1 second',$start);
+      $month = date('m', add_date(1, 'month', $start));
+      $year = date('Y', add_date(1, 'month', $start));
+      $start = mktime(0, 0, 0, $month, 1, $year); 
+      $start = strtotime('-1 second', $start);
       
-      $month = date('m',add_date(1,'month',$end));
-      $year = date('Y',add_date(1,'month',$end));
-      $end = mktime(0,0,0,$month,1,$year); 
-      $end = strtotime('-1 second',$end);
+      $month = date('m', add_date(1, 'month', $end));
+      $year = date('Y', add_date(1, 'month', $end));
+      $end = mktime(0, 0, 0, $month, 1, $year); 
+      $end = strtotime('-1 second', $end);
 
       $data_unavailable = false;
 
       while($start <= $end)
       {
-        $expense_date = date('Y-m-d H:i:s',last_second_of_month( $start ));
+        $expense_date = date('Y-m-d H:i:s', last_second_of_month( $start ));
         $all_expenses = $this->expense->db->where( array('date'=>$expense_date) )->get('expenses');
         if( $all_expenses->num_rows() == 0 )
         {
@@ -1319,21 +1421,21 @@ class Admin extends CI_Controller {
           $start_int = strtotime($start_date);
           $end_int = strtotime($end_date);
 
-          if( date('m',$expense_int) == date('m',$start_int) and date('Y',$expense_int) == date('Y',$start_int) )
-            $amount = $expense->amount * ( date('d',$expense_int) - date('d',$start_int) + 1 ) / date('d',$expense_int);
-          elseif( date('m',$expense_int) == date('m',$end_int) and date('Y',$expense_int) == date('Y',$end_int) )
-            $amount = $expense->amount * date('d',$end_int) / date('d',$expense_int); 
+          if( date('m', $expense_int) == date('m', $start_int) and date('Y', $expense_int) == date('Y', $start_int) )
+            $amount = $expense->amount * ( date('d', $expense_int) - date('d', $start_int) + 1 ) / date('d', $expense_int);
+          elseif( date('m', $expense_int) == date('m', $end_int) and date('Y', $expense_int) == date('Y', $end_int) )
+            $amount = $expense->amount * date('d', $end_int) / date('d', $expense_int); 
           else
             $amount = $expense->amount;
           $expenses[$expense->category_id] += $amount;
           $expenses['total'] += $amount;
         }
-        $start = add_date(1,'month',$start); 
+        $start = add_date(1, 'month', $start); 
       } 
 
       $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>NULL) )->get('expenses')->row()->amount;
 
-      $withdrawals = $this->db->where( array('date >='=>$last_month,'date <'=>date('Y-m-d H:i:s')) )->get('withdrawals')->result();
+      $withdrawals = $this->db->where( array('date >='=>$last_month, 'date <'=>date('Y-m-d H:i:s')) )->get('withdrawals')->result();
 
       $data['withdrawal_fees']['daily'] = 0;
       $data['withdrawal_fees']['weekly'] = 0;
@@ -1375,7 +1477,7 @@ class Admin extends CI_Controller {
       
       $data['years'] = $years;
       $data['months'] = $months;
-      $data['form_categories'] = prepare_for_dropdown($categories,'name','id');
+      $data['form_categories'] = prepare_for_dropdown($categories, 'name', 'id');
       $data['expenses'] = $expenses;
       $data['monthly_burn'] = $monthly_burn;
       
@@ -1386,7 +1488,7 @@ class Admin extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['subcategoryObject'] = $this->subcategory;
       
-      $data['withdrawal_fees']['total'] = $this->withdrawal->fees($start_date,$end_date);
+      $data['withdrawal_fees']['total'] = $this->withdrawal->fees($start_date, $end_date);
       
       $data['start_date'] = $start_date;
       $data['end_date'] = $end_date;
@@ -1406,11 +1508,11 @@ class Admin extends CI_Controller {
       $data['page_title'] = 'Revenue Report';
       $data['view'] = 'admin/revenue';
 
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login'); 
     }
   
@@ -1425,23 +1527,23 @@ class Admin extends CI_Controller {
 
       if( is_null($start_date) )
       {
-        $last_month = date('m',strtotime('last month'));
-        $last_year = date('Y',strtotime('last month'));
-        $start_date = mktime(0,0,0,$last_month,1,$last_year);
+        $last_month = date('m', strtotime('last month'));
+        $last_year = date('Y', strtotime('last month'));
+        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
       }
       else
       $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s',strtotime('midnight',$start_date));
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s',strtotime('23:59:59',$end_date));
+      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-      $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight'));
+      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
+      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
+      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight'));
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
@@ -1468,7 +1570,7 @@ class Admin extends CI_Controller {
     }
       else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
   }
@@ -1482,23 +1584,23 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
 
       if( is_null($start_date) )
       {
-        $last_month = date('m',strtotime('last month'));
-        $last_year = date('Y',strtotime('last month'));
-        $start_date = mktime(0,0,0,$last_month,1,$last_year);
+        $last_month = date('m', strtotime('last month'));
+        $last_year = date('Y', strtotime('last month'));
+        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
       }
       else
       $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s',strtotime('midnight',$start_date));
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s',strtotime('23:59:59',$end_date));
+      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-      $last_month = date('Y-m-d H:i:s',strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s',strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s',strtotime('-1 day midnight'));
+      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
+      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
+      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight'));
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
@@ -1526,98 +1628,9 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
     }
       else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }
-  
-  function jobs()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('job','job',true);
-
-      $job_list = $this->db->query("SELECT fr_jobs.* FROM fr_jobs WHERE `status`=".job::$_STATUS['open'])->result();
-      
-      $data['assets'] = get_assets('admin/jobs');
-      $data['view'] = 'admin/jobs';
-      $data['page'] = 'jobs';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Open Jobs';
-      
-      $data['jobs'] = $job_list;
-      $data['jobObject'] = $this->job;
-        
-      $this->load->view('includes/main',$data);
-
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
-
-  /**
-   * Displays a list of all valid promo codes 
-   *
-   */
-  function promoCodes($all = false)
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('promocode','promoCode',true);
-      $now = date('Y-m-d H:i:s');
-      if( $all )
-        $data['promo_codes'] = $this->promoCode->all();
-      else
-        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
-      $data['codeObject'] = $this->promoCode;
-      $data['assets'] = get_assets('admin/promoCodes');
-      $data['view'] = 'admin/promo-codes';
-      $data['page'] = 'promoCodes';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Promo Codes';
-      
-      $this->load->view('includes/main',$data); 
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
-
-  /**
-   * Expires a promo code, if the provided id is valid 
-   *
-   */
-
-  function expirePromo($id)
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('promocode','promoCode',true);
-      $this->promoCode->read( $id );
-      if( $this->promoCode->exists() )
-      {
-        $this->promoCode->expiry = date('Y-m-d', strtotime('yesterday'));
-        $this->promoCode->save();
-        $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now expired!');
-        redirect('admin/promoCodes');
-      }
-      else
-      {
-        $this->session->set_usermsg(4,'That promo code doesn\'t exist');
-        redirect('admin/promoCodes');
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-     
   }
 
   /**
@@ -1629,17 +1642,17 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $this->load->model('promocode','promoCode',true);
+      $this->load->model('promocode', 'promoCode', true);
       $this->promoCode->populate( $this->input );
       if( $this->promoCode->save() )
       {
-        $this->session->set_usermsg(2,'Promo code "'.$this->promoCode->code.'" is now active!');
+        $this->session->set_usermsg(2, 'Promo code "'.$this->promoCode->code.'" is now active!');
       }
       redirect('admin/promoCodes');
     }
     else
     {
-      $this->session->set_usermsg(4,'Sorry, only administrators and Yoda can see this page.');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
      
@@ -1647,9 +1660,9 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
 
   function uniqueCode($objectType)
   {
-    $data['data'] = ( $this->db->where('code',$this->input->get('code'))->get( $objectType )->num_rows() == 0 );
+    $data['data'] = ( $this->db->where('code', $this->input->get('code'))->get( $objectType )->num_rows() == 0 );
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 }  
 ?>

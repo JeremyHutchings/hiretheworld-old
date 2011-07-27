@@ -4,8 +4,8 @@
  *
  * This class manages the table for withdrawal_methods.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class WithdrawalMethod extends BaseModel
 {
@@ -34,20 +34,20 @@ class WithdrawalMethod extends BaseModel
   /** @var static {array} array */
   static $_TYPES = array(
     1 => array(
-      'name'=>'PayPal','fee'=>1,'type'=>1,
+      'name'=>'PayPal', 'fee'=>1, 'type'=>1,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Email Address:', 'validation' => 'email')
       )
     ),
     2 => array(
-      'name'=>'Payoneer','fee'=>10,'type'=>2,
+      'name'=>'Payoneer', 'fee'=>10, 'type'=>2,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered email address:', 'validation' => 'email'),
         array('field' => 'credential2', 'label' => 'Last 4 digits of your Payoneer Card:')
       )
     ),
     3 => array(
-      'name'=>'Western Union','fee'=>10,'type'=>3,
+      'name'=>'Western Union', 'fee'=>10, 'type'=>3,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Full Name:'),
         array('field' => 'credential2', 'label' => 'Registered Country:')
@@ -69,7 +69,7 @@ class WithdrawalMethod extends BaseModel
    */
   public function name()
   {
-    if( array_key_exists($this->type,self::$_TYPES) )
+    if( array_key_exists($this->type, self::$_TYPES) )
       return self::$_TYPES[$this->type]['name'];
     else
       return '';
@@ -121,7 +121,7 @@ class WithdrawalMethod extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('htw_user',$name,true);
+      $CI->load->model('htw_user', $name, true);
       $CI->$name->read($this->user_id);
       $this->$index = $CI->$name;
       $this->_custom_vars[$index] = true;

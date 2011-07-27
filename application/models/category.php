@@ -4,8 +4,8 @@
  *
  * This class manages the table of categories.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Category extends BaseModel
@@ -106,7 +106,7 @@ class Category extends BaseModel
 	{
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->count( null,'applicable', $this->id );
+    return $CI->job->count( null, 'applicable', $this->id );
 	}
 
 	/**
@@ -131,11 +131,11 @@ class Category extends BaseModel
 		$index = '_number_of_contractors_'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-      $this->$index = $this->db->select('count(distinct users.id) as numrows',false)
-      ->join('users_subcategories','users_subcategories.user_id=users.id')
-      ->join('subcategories','users_subcategories.subcategory_id = subcategories.id')
-      ->join('categories','categories.id = subcategories.category_id')
-      ->join('users_types','users_types.user_id = users.id')
+      $this->$index = $this->db->select('count(distinct users.id) as numrows', false)
+      ->join('users_subcategories', 'users_subcategories.user_id=users.id')
+      ->join('subcategories', 'users_subcategories.subcategory_id = subcategories.id')
+      ->join('categories', 'categories.id = subcategories.category_id')
+      ->join('users_types', 'users_types.user_id = users.id')
       ->where('users_types.type ='.htw_user::$_USER_TYPES['Provider'].' AND categories.id = '.$this->id.' AND users.search_accept = 1')
       ->get('users')
       ->row()->numrows;
@@ -157,10 +157,10 @@ class Category extends BaseModel
 		{
       $this->$index =
         $this->db->select('users.*')
-        ->join('users_subcategories','users_subcategories.user_id=users.id')
-        ->join('subcategories','users_subcategories.subcategory_id = subcategories.id')
-        ->join('categories','categories.id = subcategories.category_id')
-        ->join('users_types','users_types.user_id = users.id')
+        ->join('users_subcategories', 'users_subcategories.user_id=users.id')
+        ->join('subcategories', 'users_subcategories.subcategory_id = subcategories.id')
+        ->join('categories', 'categories.id = subcategories.category_id')
+        ->join('users_types', 'users_types.user_id = users.id')
         ->where('users_types.type ='.htw_user::$_USER_TYPES['Provider'].' AND categories.id = '.$this->id)
         ->group_by('users.id')->get('users')
         ->result();
@@ -182,7 +182,7 @@ class Category extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = & get_instance();
-			$CI->load->model('projectType',$name,true);
+			$CI->load->model('projectType', $name, true);
 			$this->_custom_vars[$index] = true;
 			$this->$index = $CI->$name->get( array('category_id'=>$this->id) );
 		}
@@ -204,6 +204,14 @@ class Category extends BaseModel
 	{
 		return self::$_TYPES[$type_name] == $this->type;
 	}
+
+  /**
+   * returns a string representation of this object
+   */
+  function description()
+  {
+    return $this->name;
+  }
 
 	public function validateChild()
 	{

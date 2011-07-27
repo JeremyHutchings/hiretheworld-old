@@ -4,8 +4,8 @@
  *
  * This class manages the table for ratings.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Rating extends BaseModel
 {
@@ -113,7 +113,7 @@ class Rating extends BaseModel
       $end = "GROUP BY r.id, r.name";
     }
 
-    if ($enforce_rules) $end = "AND (DATEDIFF(NOW(),v.date)>=7 or exists (SELECT * FROM `summary_rating` p where p.source_id=v.source_id and p.user_type!=v.user_type)) $end";
+    if ($enforce_rules) $end = "AND (DATEDIFF(NOW(), v.date)>=7 or exists (SELECT * FROM `summary_rating` p where p.source_id=v.source_id and p.user_type!=v.user_type)) $end";
     if ($projectId) $end = "AND v.project_id = $projectId $end";
     if ($sourceId) $end = "AND v.source_id = $sourceId $end";
     if ($userType) $end = "AND v.user_type = '$userType' $end";
@@ -271,7 +271,7 @@ class Rating extends BaseModel
         if (isset($project->id))
         {
           $CI = &get_instance();
-          $CI->load->model('comment','comment',true);
+          $CI->load->model('comment', 'comment', true);
 
           $rating->score = self::score($user, $project);
           $rating->comment = $CI->comment->feedbackComments($project->id, $user_type);
@@ -291,10 +291,10 @@ class Rating extends BaseModel
       break;
       case 'contest':
         $CI = &get_instance();
-        $CI->load->model('comment','comment',true);
+        $CI->load->model('comment', 'comment', true);
         foreach($project->winners() as $source)
         {
-          $this->load->model('projectwinner','projectwinner',true);
+          $this->load->model('projectwinner', 'projectwinner', true);
           $this->projectwinner->read($source->id);
 
           if ($user_type == 'client' or ($user->owns($this->projectwinner->entry())) ) // This is to filter out entries that do not belong to the provider from showing up
@@ -371,7 +371,7 @@ class Rating extends BaseModel
   public function rateProvider($source_id, $user_id, $site, $ratings)
   {
     foreach($ratings as $key=>$value)
-      $this->db->insert( 'provider_ratings',array( 'source_id'=>$source_id,'rating_id'=>$key,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>$site ) );
+      $this->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
 
     $wr = self::ratingWeight($user_id, 'pr');
     $this->db->where('id ='.$user_id);
@@ -386,7 +386,7 @@ class Rating extends BaseModel
   public function rateClient($source_id, $user_id, $site, $ratings)
   {
     foreach($ratings as $key=>$value)
-      $this->db->insert( 'client_ratings',array( 'source_id'=>$source_id,'rating_id'=>$key,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>$site ) );
+      $this->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
 
     $wr = self::ratingWeight($user_id, 'cl');
     $this->db->where('id ='.$user_id);
@@ -409,7 +409,7 @@ class Rating extends BaseModel
   {
     if ($total == 0) return 0;
 
-    $z = self::pnormaldist(1-$power/2,0,1);
+    $z = self::pnormaldist(1-$power/2, 0, 1);
     $p = 1.0 * $positive / $total;
     $s = ($p + $z*$z/(2*$total) - $z * sqrt(($p*(1-$p)+$z*$z/(4*$total))/$total))/(1+$z*$z/$total);
 
@@ -439,7 +439,7 @@ class Rating extends BaseModel
     $w1 = $b[0];
 
     for ($i = 1;$i <= 10; $i++)
-      $w1 += $b[$i] * pow($w3,$i);
+      $w1 += $b[$i] * pow($w3, $i);
 
     if ($qn > 0.5)
       return sqrt($w1 * $w3);
@@ -460,7 +460,7 @@ class Rating extends BaseModel
 
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings',array( 'source_id'=>$source->id,'rating_id'=>$key,'value'=>$value,'user_id'=>$ci->auth_user->id,'date'=>date('Y-m-d H:i:s'),'site'=>$site ) );
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$ci->auth_user->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
     }
   }
 

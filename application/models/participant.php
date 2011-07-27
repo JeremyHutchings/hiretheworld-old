@@ -4,8 +4,8 @@
  *
  *
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Participant extends BaseModel
 {
@@ -103,7 +103,7 @@ class Participant extends BaseModel
    * @param float $val
    * @param float $total
    */
-  function setPercent($val,$total)
+  function setPercent($val, $total)
   {
     if($total<=0)
     {

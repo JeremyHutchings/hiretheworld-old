@@ -4,8 +4,8 @@
  *
  * This class manages the table of campaigns.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class PromoCode extends BaseModel
@@ -43,9 +43,9 @@ class PromoCode extends BaseModel
    *
    * @param string $code
    */
-  function readByCode($code)
+  public function readByCode($code)
   {
-    $this->load( $this->db->where('code',$code)->get($this->_table)->row() );
+    $this->load( $this->db->where('code', $code)->get($this->_table)->row() );
   }
 
   /**
@@ -54,22 +54,62 @@ class PromoCode extends BaseModel
    *
    * @param string $domain
    */
-  function readByDomain($domain)
+  public function readByDomain($domain)
   {
     $now = date('Y-m-d');
-    $this->load( $this->db->where('domain',$domain)->where('expiry >=',$now)->get($this->_table)->row() );
+    $this->load( $this->db->where('domain', $domain)->where('expiry >=', $now)->get($this->_table)->row() );
+  }
+
+  /**
+   * returns a string representation of this object
+   */
+  public function description()
+  {
+    return $this->description;
+  }
+
+  public function msgDoesntExist()
+  {
+    return 'This promo code doesn\'t exist';
   }
 
   /**
    * checks to see if a promo_code has already expired
-   *
    */
-  function expired()
+  public function expired()
   {
     $ci = & get_instance();
     $ci->load->helper('date');
-    return time_compare( $this->expiry,'<',date('Y-m-d') ); 
+    return time_compare( $this->expiry, '<', date('Y-m-d') ); 
   }
+  
+  /**
+   * expire
+   * 
+   * Expires this promo code
+   * Returns the success mesage that could be used on the front-end
+   *
+   * @return {string}
+   */
+  public function expire()
+  {
+    $this->expiry = date('Y-m-d', strtotime('yesterday'));
+    $this->save();
+    return 'Promo code "'.$this->code.'" is now expired!';
+  } // expire
+  
+  /**
+   * delete
+   * 
+   * Soft-deletes this promo code by expiring it.
+   * Returns the success mesage that could be used on the front-end
+   *
+   * @return {string}
+   */
+  public function delete()
+  {
+    return $this->expire();
+  } // delete
 
   public function validateChild()
   {
