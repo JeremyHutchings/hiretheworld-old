@@ -706,7 +706,7 @@ class Contests extends CI_Controller
         $config['encrypt_name'] = true;
 
         $this->load->library('upload');
-        $this->upload->initialize($config) ;
+        $this->upload->initialize($config);
         $upload_errors = false;
         $file_data = array();
         if( $_FILES['file']['name'] != '' )
