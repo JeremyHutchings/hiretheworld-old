@@ -379,8 +379,8 @@
             <? $tones = $contestObj->tones(); ?>
             <? foreach( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('tone_and_manner[]', $tm_id, $contestObj->has('tone',$tm_id), 'class="span-1"'); ?>
-                <span class="span-14 last"><?= $tm_label; ?></span>
+                <?= form_checkbox( array('name'=>'tone_and_manner[]','id'=>'tone_and_manner-'.$tm_id), $tm_id, $contestObj->has('tone',$tm_id), 'class="span-1"'); ?>
+                <span class="span-14 last"><?= form_label( $tm_label, 'tone_and_manner-'.$tm_id ); ?></span>
               </div>
             <? endforeach; ?>
           </div>
@@ -466,16 +466,16 @@
           <div class="span-15 last append-bottom">
             <? foreach( $must_haves as $must_have): ?>
               <div class="span-15 last append-bottom">
-                <?= form_checkbox('must_have[]', $must_have->id, $contestObj->has('must_have',$must_have), 'class="span-1"'); ?>
+                <?= form_checkbox( array('name'=>'must_have[]','id'=>'must_have_'.$must_have->id) , $must_have->id, $contestObj->has('must_have',$must_have), 'class="span-1"'); ?>
                 <span class="span-14 last">
-                  <?= $must_have->name; ?>
+                  <?= form_label ( $must_have->name , 'must_have_'.$must_have->id ); ?>
                 </span>
               </div>
             <? endforeach; ?>
             <div class="span-15 last append-bottom">
-              <?= form_checkbox('other','',$contestObj->mustHaves('custom')->name, 'class="span-1"'); ?>
+              <?= form_checkbox( array('name'=>'other','id'=>'other'),'',$contestObj->mustHaves('custom')->name, 'class="span-1"'); ?>
               <span class="span-14 last">
-                Other - Please specify
+                <?= form_label("Other - Please specify" , 'other'); ?>
                 <br/>
                 <?= form_input(array('name'=>'other_must_have', 'class'=>'span-3 last', 'value'=>$contestObj->mustHaves('custom')->name)) ?>
               </span>
