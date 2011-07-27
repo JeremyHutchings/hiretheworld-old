@@ -47,7 +47,7 @@ class Contests extends CI_Controller
         if ( $this->auth_user->hasContest($data['type']) )
         {
           $this->contest->load($this->auth_user->contest($data['type']));
-          $this->session->set_usermsg(3, 'Resume');
+          $this->session->set_usermsg(3, 'Please continue filling out your contest brief.');
         }
       }
       elseif ( $type == 'viral' )
@@ -60,7 +60,7 @@ class Contests extends CI_Controller
         if ( $this->auth_user->hasContest($data['type']) )
         {
           $this->contest->load($this->auth_user->contest($data['type']));
-          $this->session->set_usermsg(3, 'Resume');
+          $this->session->set_usermsg(3, 'Please continue filling out your contest brief.');
         }
       }
       else
