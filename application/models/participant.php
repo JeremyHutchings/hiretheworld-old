@@ -4,8 +4,8 @@
  *
  *
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Participant extends BaseModel
 {

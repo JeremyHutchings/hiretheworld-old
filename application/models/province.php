@@ -4,8 +4,8 @@
  *
  * This class manages the table for provinces.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Province extends BaseModel
 {

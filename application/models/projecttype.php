@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_project_types.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class ProjectType extends BaseModel
 {

@@ -619,7 +619,7 @@ class Notification extends BaseModel
     $this->type = $type;
     $this->read = 0;
     $this->deleted = 0;
-    $this->site = self::$_SITES[$site];
+    $this->site = config_item('sites')->$site;
     $this->date = date('Y-m-d H:i:s');
     if (array_key_exists('source_id',$data)) $this->source_id = $data['source_id'];
     $this->user_id = $data['user']->id;

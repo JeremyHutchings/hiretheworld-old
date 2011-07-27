@@ -4,8 +4,8 @@
  *
  * This class manages the table of filters.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Filters extends BaseModel

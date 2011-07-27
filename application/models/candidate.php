@@ -4,8 +4,8 @@
  *
  * This class manages the table of candidates.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation;
  *   check functions with $job = null as parameter ($job never called); document all functions that call the values function
  */

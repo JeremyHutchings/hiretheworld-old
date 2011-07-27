@@ -7,9 +7,10 @@ class Entries extends CI_Controller {
     $this->config->setSite('viral_contests');
     $this->load->model('vt_entry','entry',true);
   }
-  
-  function index($user=NULL)
+
+  function index($user=null)
   {
+    // wut?
   }
 
   function analytics()
@@ -215,7 +216,7 @@ class Entries extends CI_Controller {
   
   function addComment()
   {
-    if ($this->auth_user->exists())
+    if ( $this->auth_user->exists() )
     {
       $this->load->model('comment','comment',true);
       $this->entry->read( $this->input->post('entry_id') );
@@ -245,13 +246,13 @@ class Entries extends CI_Controller {
     $this->entry->read( $this->input->post('entry_id') );
     if ($this->auth_user->owns($this->entry->contest()))
     {
-    $rating = $this->input->post('client_rating');
+      $rating = $this->input->post('client_rating');
 
-    $this->entry->saveClientRating($rating, $this->contest);
-    $data['status'] = true;
-    $data['vote'] = $this->input->post('client_rating');
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response',$data);
+      $this->entry->saveClientRating($rating, $this->contest);
+      $data['status'] = true;
+      $data['vote'] = $this->input->post('client_rating');
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response',$data);
     }
     else
     {

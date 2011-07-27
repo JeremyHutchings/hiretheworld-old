@@ -4,8 +4,8 @@
  *
  * This class manages the table of expenses.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Expense extends BaseModel

@@ -4,8 +4,8 @@
  *
  * This class manages the table for ratings.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Rating extends BaseModel
 {

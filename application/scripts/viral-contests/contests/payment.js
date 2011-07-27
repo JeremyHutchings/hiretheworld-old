@@ -73,4 +73,52 @@ $(function() {
       }
     }
   });
+  $('select[name="countryCode"]').change(function(ev)
+  {
+    var url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
+    $('#province').hide();
+    $('select[name="provinceCode"]').html('<option value="">Select One ...');
+    $.getJSON(url,function(data)
+    {
+      if( data.length > 0 )
+      {
+        for( var i = 0; i < data.length; i++ )
+          $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+        $('#province').show();
+      }
+      else
+        $('select[name="provinceCode"]').html('<option value="--">Select One ...');
+    });  
+  });
+  $('input[type="radio"][name="payment_method_id"]').change(function(ev)
+  {
+    if( $(this).val() == '' )
+      $('div#new-card').show();
+    else
+      $('div#new-card').hide();
+  });
+  $('a#submit-payment').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#payment-form').submit(); 
+  });
+  $('select[name="countryCode"]').change(function(ev)
+  {
+    var url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
+    $('#province').hide();
+    $('select[name="provinceCode"]').html('<option value="">Select One ...');
+    $.getJSON(url,function(data)
+    {
+      if( data.length > 0 )
+      {
+        for( var i = 0; i < data.length; i++ )
+          $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+        $('#province').show();
+      }
+      else
+        $('select[name="provinceCode"]').html('<option value="--">Select One ...');
+    });  
+  });
+  $('select[name="countryCode"]').change();
+  $('input[type="radio"][name="payment_method_id"]:first').change();
 });

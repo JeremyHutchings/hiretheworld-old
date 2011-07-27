@@ -5,9 +5,9 @@ class Contests extends CI_Controller
   {
     parent::__construct();  
     $this->config->setSite('viral_contests');
-    $this->load->model('vt_contest','contest',true);
-    $this->load->model('vt_prize','prize',true);
-    $this->load->model('country','country',true);
+    $this->load->model('vt_contest', 'contest', true);
+    $this->load->model('vt_prize', 'prize', true);
+    $this->load->model('country', 'country', true);
     $this->load->helper(array('form', 'date'));
   }
   
@@ -236,15 +236,165 @@ class Contests extends CI_Controller
     }
   }
 
-  function pay($id)
+  function pay($id,$type = "credit card",$purpose = 'publish')
   {
     $this->contest->read($id);
+    if( $this->auth_user->owns($this->contest) or $type == "paypal" )
+    {
+      $paymentMethodExists = false;
+      $paymentMethodAdded = false;
+      $paymentReceived = false;
+      $this->load->model('paymentmethod','paymentMethod',true);
+
+      switch( $type )
+      {
+        case 'credit card':
+          // recalculate amount from data (and don't trust the browser)
+          $amount = $this->contest->cost()->total;
+
+          $this->load->library('beanstream');
+          if( is_numeric($this->input->post('payment_method_id')) )
+          {
+            $this->paymentMethod->read($this->input->post('payment_method_id'));
+            $paymentMethodExists = $this->paymentMethod->exists();
+          }
+          else
+          {
+            foreach($_POST as $key=>$value)
+              $params[$key] = $this->input->post($key);
+            if( !$this->paymentMethod = $this->auth_user->addPaymentMethod($params) )
+            {
+              $this->session->set_usermsg(4,'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+              redirect('designtourney/contests/payment/'.$this->contest->id);
+            }
+            else
+            {
+              $paymentMethodExists = true;
+              $paymentMethodAdded = true;
+              $this->load->model('notification','notification',true);
+              // send out a notification about the new payment method that was added 
+              $this->notification->newPaymentMethod($this->paymentMethod,'viral_contests');
+            }
+          }
+          if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount ) )
+          {
+            $paymentReceived = true;
+          }
+        break;
+        case 'paypal':
+          $this->load->library('paypal_lib');
+          if( $this->paypal_lib->validate_ipn() )
+          {
+            $amount = $this->paypal_lib->ipn_data['mc_gross'];
+            $this->auth_user->read($this->contest->owner()->id);
+            if( !$this->auth_user->paypalPaymentMethod()->exists() )
+              $this->paymentMethod = $this->auth_user->addPaymentMethod('paypal');
+            else
+              $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+            $paymentReceived = true;
+          }
+        break;
+        case 'manual':
+          if( $this->auth_user->isAdministrator() )
+          {
+            $this->auth_user->read($this->contest->owner()->id);
+            if( !$this->auth_user->unknownPaymentMethod()->exists() )
+              $this->paymentMethod = $this->auth_user->addPaymentMethod('unknown');
+            else
+              $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
+            $amount = $this->contest->amount();
+            $paymentReceived = true;
+          }
+        break;
+      }
+      if( $paymentReceived )
+      {
+        $this->load->model('payment','payment',true);
+        $this->load->model('notification','notification',true);
+
+        $this->payment->source_id = $this->contest->id;
+        $this->payment->site = config_item('sites')->viral_contests;
+        $this->payment->amount = $amount;
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->type = payment::$_TYPES['viral contest fee'];
+        $this->payment->note = 'Credit transfer to HiretheWorld for viral contest "'.$this->contest->name.'"';
+        $this->funded = 1;
+        $this->payment->save();
+        $date = $this->payment->date;
+        $this->payment->clear();
+
+        $this->payment->source_id = $this->paymentMethod->id;
+        $this->payment->site = config_item('sites')->viral_contests;
+        $this->payment->amount = $amount;
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->type = payment::$_TYPES['payment method'];
+        $this->payment->funded = 1;
+        switch( $purpose )
+        {
+          case 'publish':
+            if( !$this->contest->is('available') )
+            {
+              $this->contest->start_date = date('Y-m-d H:i:s');
+              $this->contest->status = $this->contest->status('available'); 
+              $this->contest->save();
+              $this->contest->prizesPaid($date);
+              $this->payment->note = 'Payment to start viral contest "'.$this->contest->name.'"';
+              $this->notification->published($this->contest);
+
+              $this->session->set_usermsg(2,'Congratulations on starting a new contest!');
+            }
+          break;
+          case 'features':
+            $this->payment->note = 'Payment to add features, prizes or extend Design Contest "'.$this->contest->name.'"';
+
+            if( $type == 'credit card' )
+              $addOns = $this->input->post('addOns');
+            elseif( $type == 'paypal' )
+              $addOns = $this->paypal_lib->ipn_data['custom'];
+            $addOns = json_decode($addOns,true);
+
+            foreach( $addOns as $key => $collection )
+            {
+              if( $key == 'features' )
+                $this->contest->saveFeatures($collection,null,$date);
+              elseif( $key == 'prizes' )
+                $this->contest->savePrizes($collection,$date);
+              elseif( $key == 'extend' )
+              {
+                $this->contest->extended = $date;
+                $this->contest->length += contest::$_EXTENSION_LENGTH;
+              }
+            }
+            $this->contest->save();
+            $this->session->set_usermsg(2,'Thank you. Your payment has been received and the changes have been applied to your contest.');
+          break;
+        }
+        $this->payment->save();
+        $this->notification->paymentReceived($this->payment);
+
+        if( ENVIRONMENT == 'production' )
+        {
+          $this->load->helper('email');
+          $data['user']->email_address = 'payments@hiretheworld.com';
+          $data['subject'] = 'WALLA';
+          $data['view'] = 'emails/admin/payment-received-admin';
+          $data['payment'] = $this->payment;
+          sendEmail($data);
+        }
+        redirect('viral-contests/contest/'.url_title($this->contest->name).'/brief/'.$this->contest->id);
+      }
+      else
+      {
+        $this->session->set_usermsg(4,'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        redirect('viral-contests/contests/payment/'.$this->contest->id);
+      }
+    }
   }
   
   function brief($id)
   {
     $this->contest->read($id);
-    if ( $this->contest->is('available') or $this->auth_user->owns( $this->contest) )
+    if ( $this->contest->is('available') )
     {
       if( $this->input->get('code') )
       {
@@ -327,7 +477,7 @@ class Contests extends CI_Controller
   function entries($id, $page = 1)
   {
     $this->contest->read($id);
-    if ( $this->contest->is('available') or $this->auth_user->owns( $this->contest ) )
+    if ( $this->contest->is('available') )
     {
       $this->load->model('vt_entry', 'entry', true);
       if ( $this->input->get('code') )
@@ -385,58 +535,69 @@ class Contests extends CI_Controller
   function getEntryList($id,$page)
   {
     $this->contest->read($id);
-    $this->load->model('vt_entry','entry',true);
-    $this->load->library('pagination');
-    $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
-    $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
-    $config['cur_page'] = $page;
-    $config['num_links'] = 1;
-    $config['per_page'] = 1;
-    $start = ($page - 1) * 10;
-    $count = 10;
-    $this->pagination->initialize($config);
-    $data['entries'] = $this->contest->videos('approved',$start, $count);
-    $data['entryObject'] = $this->entry;
-    $this->load->view('contests/entry-list',$data);
+    if ( $this->contest->is('available') )
+    {
+      $this->load->model('vt_entry','entry',true);
+      $this->load->library('pagination');
+      $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
+      $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
+      $config['cur_page'] = $page;
+      $config['num_links'] = 1;
+      $config['per_page'] = 1;
+      $start = ($page - 1) * 10;
+      $count = 10;
+      $this->pagination->initialize($config);
+      $data['entries'] = $this->contest->videos('approved',$start, $count);
+      $data['entryObject'] = $this->entry;
+      $this->load->view('contests/entry-list',$data);
+    }
   }
   
   function join($id)
   { 
-    if ( !$this->auth_user->loggedIn() and $this->contest->is('available') ) 
+    if ( $this->auth_user->loggedIn() ) 
     {
-      $this->contest->read($id); 
-      $this->auth_user->joinContest($this->contest);
-      $this->auth_user->addInterest();
-      $this->session->set_usermsg(2,'Success. You are now part of this contest.');
-      $this->history->push();
-      redirect();
-    }
-    elseif ( $this->contest->is('available') )
-    {
-      $this->session->set_usermsg(9, "Please log in before joining the contest");
-      redirect('users/login');
+      if ( $this->contest->is('available') )
+      {
+        $this->contest->read($id); 
+        $this->auth_user->joinContest($this->contest);
+        $this->auth_user->addInterest();
+        $this->session->set_usermsg(2,'Success. You are now part of this contest.');
+        $this->history->push();
+        redirect();
+      }
+      else
+      {
+        $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+        redirect();
+      }
     }
     else
     {
-      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
-      redirect();
+      $this->session->set_usermsg(9, "Please log in before joining the contest");
+      redirect('users/login');
     }
   }
 
   function submitPitch($id)
   {
+    if ( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9,'Please log in before submitting your pitch.');
+      redirect('users/login/');
+    }
     $this->contest->read($id);
     if ( $this->auth_user->owns( $this->contest ) ) 
     {
       $this->session->set_usermsg(9, 'You can\'t submit pitches to your own contest!');
-      redirect('viral-contests/contests/brief/'.$id.'/');
+      redirect('viral-contests/contests/brief/'.$id);
     }
-    elseif ( !$this->contest->is('available') )
+    if ( !$this->contest->is('available') )
     {
-      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      $this->session->set_usermsg(9, 'This contest is still a draft.  Please check back later!');
       redirect();
     }
-    elseif ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
+    if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
       $this->load->model('category','category',true);
       $this->load->model('videospec','spec',true);
@@ -451,21 +612,16 @@ class Contests extends CI_Controller
       $data['view'] = 'contests/pitch-form';
       $this->load->view('includes/main',$data);
     }
-    elseif ( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9,'Please log in before submitting your pitch.');
-      redirect('users/login/');
-    }
     else
     {
       if ( !$this->auth_user->hasCompleted('contact') )
       {
-        $this->session->set_usermsg(9,'Please fill out your personal information before submitting your pitch.');
+        $this->session->set_usermsg(9, 'Please fill out your personal information before submitting your pitch.');
         redirect('users/contact-information/home');
       }
       elseif ( !$this->auth_user->hasCompleted('email') )
       {
-        $this->session->set_usermsg(9,'Please confirm your email before submitting your pitch.');
+        $this->session->set_usermsg(9, 'Please confirm your email before submitting your pitch.');
         redirect('home');
       }
       else // we're done our checks, tell the user to join the contest if they havent already
@@ -478,18 +634,23 @@ class Contests extends CI_Controller
     
   function uploadEntry($id)
   {
+    if ( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9, 'Please log in before uploading your entry.');
+      redirect('users/login/');
+    }
     $this->contest->read($id);
     if ( $this->auth_user->owns( $this->contest ) ) 
     {
       $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
-      redirect('viral-contests/contests/brief/'.$id.'/');
+      redirect('viral-contests/contests/brief/'.$id);
     }
-    elseif ( !$this->contest->is('available') )
+    if ( !$this->contest->is('available') )
     {
       $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
       redirect();
     }
-    elseif ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
+    if ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
       $this->contest->read($id);
       $this->load->model('category', 'category', true);
@@ -504,11 +665,6 @@ class Contests extends CI_Controller
       $data['page_description'] = '';
       $data['view'] = 'contests/video-form';
       $this->load->view('includes/main',$data);
-    }
-    elseif ( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9,'Please log in before uploading your entry.');
-      redirect('users/login/');
     }
     else
     {
@@ -526,58 +682,66 @@ class Contests extends CI_Controller
       else // we're done our checks, tell the user to join the contest if they havent already
       { 
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
-        redirect('viral-contests/contests/brief/'.$id.'/');
+        redirect('viral-contests/contests/brief/'.$id);
       }
     }
   }
 
   function processPitch()
   {
-    $this->contest->read($this->input->post('contest_id'));
-    if ( $this->auth_user->hasJoined($this->contest) )
+    if ( $this->auth_user->loggedIn() )
     {
-      $config['upload_path'] = './application/tmp/';
-      $config['allowed_types'] = '*';
-      $config['max_size'] = '4096';
-      $config['encrypt_name'] = TRUE;
-
-      $this->load->library('upload');
-      $this->upload->initialize($config) ;
-      $upload_errors = false;
-      $file_data = array();
-      if( $_FILES['file']['name'] != '' )
+      $this->contest->read($this->input->post('contest_id'));
+      if ( $this->auth_user->hasJoined($this->contest) )
       {
-        if( $this->upload->do_upload('file') )
-          $file_data = $this->upload->data();
-        else
-          $upload_errors = $this->upload->display_errors();
-      }
-      if( !$upload_errors )
-      {
-        $this->load->model('pitch','pitch',true);
-        $this->pitch->populate($this->input);
-        $this->pitch->status = $this->pitch->statusId('queued');
-        $this->pitch->submit_date = date('Y-m-d H:i:s',strtotime('now'));
-        $this->pitch->save(); 
+        $config['upload_path'] = './application/tmp/';
+        $config['allowed_types'] = '*';
+        $config['max_size'] = '4096';
+        $config['encrypt_name'] = true;
 
-        $this->load->model('notification','notification',true);
-        $this->notification->pitchSubmitted($this->pitch);
-
-        $video_specs = array(); 
-        if( $specs = $this->input->post('specs') )
+        $this->load->library('upload');
+        $this->upload->initialize($config) ;
+        $upload_errors = false;
+        $file_data = array();
+        if( $_FILES['file']['name'] != '' )
         {
-          foreach( $specs as $spec )
-            $video_specs[]->id = $spec;
+          if( $this->upload->do_upload('file') )
+            $file_data = $this->upload->data();
+          else
+            $upload_errors = $this->upload->display_errors();
         }
-        $this->pitch->saveSpecs($video_specs); 
-        $this->pitch->saveFile($file_data);
-        $this->session->set_usermsg(2,'Your pitch was successfully submitted!');
-        redirect('viral-contests/contests/entries/'.$this->contest->id);
+        if( !$upload_errors )
+        {
+          $this->load->model('pitch','pitch',true);
+          $this->pitch->populate($this->input);
+          $this->pitch->status = $this->pitch->statusId('queued');
+          $this->pitch->submit_date = date('Y-m-d H:i:s',strtotime('now'));
+          $this->pitch->save(); 
+
+          $this->load->model('notification','notification',true);
+          $this->notification->pitchSubmitted($this->pitch);
+
+          $video_specs = array(); 
+          if( $specs = $this->input->post('specs') )
+          {
+            foreach( $specs as $spec )
+              $video_specs[]->id = $spec;
+          }
+          $this->pitch->saveSpecs($video_specs); 
+          $this->pitch->saveFile($file_data);
+          $this->session->set_usermsg(2,'Your pitch was successfully submitted!');
+          redirect('viral-contests/contests/entries/'.$this->contest->id);
+        }
+        else
+        {
+          $this->session->set_flashdata('global_message',$upload_errors);
+          redirect('viral-contests/contests/submit-pitch/'.$this->contest->id); 
+        }
       }
       else
       {
-        $this->session->set_flashdata('global_message',$upload_errors);
-        redirect('viral-contests/contests/submit-pitch/'.$this->contest->id); 
+        $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
+        redirect('users/login/');
       }
     }
     else
@@ -761,7 +925,7 @@ class Contests extends CI_Controller
     }
   }
 
-  private function setupPayPal($type,$data = NULL)
+  private function setupPayPal($type,$data = null)
   {
     $this->load->library('paypal_lib');
     if( ENVIRONMENT == 'production' )
