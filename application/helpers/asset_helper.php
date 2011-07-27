@@ -243,6 +243,7 @@ function get_assets($path)
       case 'contests/create':
         $assets['scripts']=
           array(
+            'jquery/modal.js',
             'jquery/datepicker.js',
             'jquery/slider.js',
             'viral-contests/contests/create.js',
@@ -250,6 +251,7 @@ function get_assets($path)
           );
         $assets['style_sheets']=
           array(
+            'HTW/modal.css',
             'HTW/ui.css',
             'HTW/tooltip.css',
             'viral-contests/contests/create.css',
