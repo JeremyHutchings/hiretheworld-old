@@ -94,6 +94,11 @@ $(function() {
   $(".save").click(function(ev) {
     ev.preventDefault();
     if ( $("#vt").valid() ) {
+      $("#ajax-loader").modal({
+        close: false,
+        maxHeight: 70,
+        maxWidth: 120
+      });
       $('input[name="next"]').val(0);
       $("#vt").submit();
     }
@@ -101,6 +106,11 @@ $(function() {
   $(".confirm").click(function(ev) {
     ev.preventDefault();
     if ( $("#vt").valid() ) {
+      $("#ajax-loader").modal({
+        close: false,
+        maxHeight: 70,
+        maxWidth: 120
+      });
       $('input[name="next"]').val(1);
       $("#vt").submit();
     }

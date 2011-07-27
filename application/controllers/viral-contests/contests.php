@@ -90,7 +90,7 @@ class Contests extends CI_Controller
   function add()
   {
     $config['upload_path'] = './application/tmp/';
-    $config['max_size'] = '10240';
+    $config['max_size'] = '102400';
     $config['encrypt_name'] = true;
     $config['allowed_types'] = '*';
     $this->load->library('upload', $config);
@@ -111,7 +111,7 @@ class Contests extends CI_Controller
     $this->contest->saveGeoBonuses($this->input->post('country'), $this->input->post('point_multiplier'));
     $this->contest->saveCriterias($this->input->post('criteria'));
     $this->contest->saveTones($this->input->post('tone_and_manner'));
-    if( !empty($_FILES['logo']) and strlen($_FILES['logo']['name']) )
+    if( !empty($_FILES['logo']) and $_FILES['logo']['size'] > 0 )
     {
       if ( !$this->upload->do_upload('logo') )
         $errors = $this->upload->display_errors();
@@ -134,7 +134,7 @@ class Contests extends CI_Controller
         $this->file->clear();
         $this->file->type = $this->file->type('vcbf')->id;
         $this->file->project_id = $this->contest->id;
-        $this->file->save( $this->upload->data() );
+        $this->file->save( $this->upload->data(), false );
       }
     }
     $file_formats = explode(',',$this->input->post('file_formats'));
