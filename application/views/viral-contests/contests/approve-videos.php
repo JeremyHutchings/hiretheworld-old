@@ -15,7 +15,7 @@
     Once they are approved, viral analytics will start accumulating.
   </div>
   <div class="span-24">
-    <? if ( !$contest->has('videos', 'approved') ): ?>
+    <? if ( !$contest->has('videos', 'queued') ): ?>
       There are currently no entries in your queue.
     <? else: ?>
       <? $count = 1 ?>

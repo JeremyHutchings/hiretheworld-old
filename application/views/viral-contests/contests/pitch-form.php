@@ -32,11 +32,12 @@
 					<?= form_label('Video Specs','specs',array('class'=>'span-4')) ?>
 				</div>
 				<? foreach( $spec_categories as $category ): $category = $categoryObject->load($category) ?>
+        
 					<div class="category">
 						<strong class="category-label"><?= $category->_html->name ?></strong>
 						<? foreach( $category->videoSpecs() as $spec ): $spec = $specObject->load($spec) ?>
 							<div class="span-4">
-								<?= form_checkbox('specs[]','',false) ?>
+								<?= form_checkbox('specs[]', $spec->id, false) ?>
 								<strong><?= $spec->_html->name ?></strong>
 							</div>
 						<? endforeach ?>

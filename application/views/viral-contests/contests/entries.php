@@ -2,12 +2,12 @@
 <div class="container prepend-top" id="entries">
   <? if ( $contest->numberOfVideos('approved') == 0 ): ?>
     <div class="no-entries span-24 append-bottom">
-      <div class="no-entries-yet">
+      <div class="no-entries-yet append-bottom">
         No entries have been uploaded yet.
       </div>
       <? if ( $this->auth_user->hasJoined($contest) ): ?>
-        <div class="bold">
-          Download the <a href="#">director's package</a> to start creating your video or share this contest with your friends!
+        <div class="bold download-dp append-bottom">
+          Download the <a href="<?= $contest->directorsPackage() ?>">director's package</a> to start creating your video or share this contest with your friends!
         </div>
       <? endif ?>
     </div>

@@ -2,7 +2,7 @@
 {
   background: #3a3130;
   padding: 20px 0;
-  border-radius: 15px;
+  border-radius: 5px;
 }
 .no-entries-yet
 {
@@ -10,6 +10,12 @@
   font-style: italic;
   text-align: center;
   font-size: 16px;
+  text-align: center;
+}
+.download-dp
+{
+  text-align: center;
+  color: white;
 }
 #entries .video-title
 {
