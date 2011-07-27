@@ -39,7 +39,7 @@ class VT_User extends HTW_User
   function defaultNotifications()
   {
     $CI = &get_instance();
-    $CI->load->model('notification','notification',true);
+    $CI->load->model('notification', 'notification', true);
     return $CI->notification->defaultFor('v');
   }
 
@@ -50,9 +50,9 @@ class VT_User extends HTW_User
   {
     if( !$this->db->where('vt_users.user_id = '.$this->id)->get('vt_users')->num_rows() )
     {
-      $this->db->insert('vt_users',array('user_id'=>$this->id));
+      $this->db->insert('vt_users', array('user_id'=>$this->id));
       $this->notifications = $this->notifications.$this->defaultNotifications();
-      $this->db->update('users',array('notifications'=>$this->notifications),array('id'=>$this->id));
+      $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
     }
   }
 
@@ -63,37 +63,37 @@ class VT_User extends HTW_User
    */
   public function saveOrganisation($organisation)
   {
-    $this->db->update('vt_users',array('organisation_id'=>$organisation->id),array('user_id'=>$this->id));
+    $this->db->update('vt_users', array('organisation_id'=>$organisation->id), array('user_id'=>$this->id));
   }
 
   public function joinContest($contest)
   {
     if( !$this->hasJoined($contest) )
     {
-      $this->db->insert('vt_contests_participants',array('contest_id'=>$contest->id,'user_id'=>$this->id));
+      $this->db->insert('vt_contests_participants', array('contest_id'=>$contest->id, 'user_id'=>$this->id));
     }
   }
 
   public function hasJoined($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id,'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
+    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
   }
 
   public function pitches($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id,'user_id'=>$this->id) )->order_by('status asc, response_id asc, submit_date desc')->get('vt_pitches')->result();
+    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->order_by('status asc, response_id asc, submit_date desc')->get('vt_pitches')->result();
   }
 
   public function videos($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id,'user_id'=>$this->id) )->order_by('status asc, date desc')->get('vt_entries')->result();
+    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->order_by('status asc, date desc')->get('vt_entries')->result();
   }
 
   public function voterType()
   {
     $model = '_voter_type_vt_user_'.$this->id.'_model';
     $ci = &get_instance();
-    $ci->load->model('vt_entry_vote',$model,true);
+    $ci->load->model('vt_entry_vote', $model, true);
 
     if( !$this->exists() )
       return $ci->$model->voterType('non-member')->id;

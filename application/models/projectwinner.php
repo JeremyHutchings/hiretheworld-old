@@ -48,7 +48,7 @@ class ProjectWinner extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('project',$name,true);
+      $CI->load->model('project', $name, true);
       $CI->$name->read($this->project_id);
       $this->_custom_vars[$index] = true;
       $this->$index = $CI->$name;
@@ -68,7 +68,7 @@ class ProjectWinner extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('entry',$name,true);
+      $CI->load->model('entry', $name, true);
       $CI->$name->read($this->entry_id);
       $this->_custom_vars[$index] = true;
       $this->$index = $CI->$name;
@@ -93,10 +93,10 @@ class ProjectWinner extends BaseModel
       }
       elseif ( $this->project()->projectType()->category()->is('dt_project') )
       {
-        $this->db->select('`dt_projects_winners`.`confirmed`, IF (`dt_projects_winners`.`confirmed` IS NULL,"2","1") as isConfirmed',false);
-        $this->db->order_by('isConfirmed DESC,confirmed DESC');
+        $this->db->select('`dt_projects_winners`.`confirmed`, IF (`dt_projects_winners`.`confirmed` IS NULL, "2", "1") as isConfirmed', false);
+        $this->db->order_by('isConfirmed DESC, confirmed DESC');
         $this->db->where('`dt_entries`.`designer_id` IN ( SELECT `designer_id` FROM `dt_entries` WHERE `id` = '.$this->entry_id.')');
-        $this->$index = $this->db->from('dt_projects_winners')->join('dt_entries','dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$this->project_id) )->get()->row();
+        $this->$index = $this->db->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$this->project_id) )->get()->row();
         $this->$index = ( $this->$index->isConfirmed == 1 and $this->$index->confirmed == $this->confirmed );
       }
       else
@@ -104,7 +104,7 @@ class ProjectWinner extends BaseModel
         $this->db->select('confirmed');
         $this->db->order_by('confirmed ASC');
         $this->db->where('`dt_entries`.`designer_id` IN ( SELECT `designer_id` FROM `dt_entries` WHERE `id` = '.$this->entry_id.')');
-        $this->$index = $this->db->from('dt_projects_winners')->join('dt_entries','dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$this->project_id) )->get()->row();
+        $this->$index = $this->db->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$this->project_id) )->get()->row();
         $this->$index = ( $this->$index->confirmed == $this->confirmed );
       }
       $this->_custom_vars[$index] = true;
@@ -122,7 +122,7 @@ class ProjectWinner extends BaseModel
   public function feedbackScore($userType)
   {
     $CI = &get_instance();
-    $CI->load->model('rating','rating',true);
+    $CI->load->model('rating', 'rating', true);
     if ($userType == 'client' or $userType == 'cl')
     {
       return rating::score($this->project()->owner_id, $this->id);
@@ -176,13 +176,13 @@ class ProjectWinner extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->$index = '';
-      $res = $this->db->select('id')->from('dt_projects_winners')->where( array('entry_id'=>$this->id,'project_id'=>$this->project_id) )->get()->row();
+      $res = $this->db->select('id')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get()->row();
       if (is_object($res)) $winner_code = $res->id; else $winner_code = 0;
       if ($winner_code)
       {
         $res = $this->db
           ->from($table)
-          ->join('comments',$table.'.comment_id=comments.id')
+          ->join('comments', $table.'.comment_id=comments.id')
           ->where('source_id = '.$this->id)
           ->where('site = 2')
           ->get()->row();
@@ -238,8 +238,8 @@ class ProjectWinner extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('payment','payment');
-      $this->$index = $this->db->where( array('source_id'=>$this->id,'type'=>payment::$_TYPES['idea contest']) )->get('payments')->num_rows() == 1;
+      $ci->load->model('payment', 'payment');
+      $this->$index = $this->db->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['idea contest']) )->get('payments')->num_rows() == 1;
       $this->_custom_vars[$index] = true;
 
     }

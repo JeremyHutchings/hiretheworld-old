@@ -53,7 +53,7 @@ class Payment extends BaseModel
     'expence'   => array('id' => 3, 'caption' => 'Expense Reimbursement')
   );
   /** @var static array */
-  static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3, 'idea_contests'=>4);
+  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4);
 
   /** @var payments constructor */
   function __construct()
@@ -70,9 +70,9 @@ class Payment extends BaseModel
    *
    * @return stdClass (payments)
    */
-  public function readBySource($source,$type)
+  public function readBySource($source, $type)
   {
-    $this->load( $this->db->where( array('source_id'=>$source->id,'type'=>$type))->get('payments')->row() );
+    $this->load( $this->db->where( array('source_id'=>$source->id, 'type'=>$type))->get('payments')->row() );
   }
 
   /**
@@ -90,15 +90,15 @@ class Payment extends BaseModel
 
       $CI = &get_instance();
       if( $this->type == self::$_TYPES['assignment'] or $this->type == self::$_TYPES['refund'] or $this->type == self::$_TYPES['freelance final payment'])
-        $CI->load->model('assignment',$name,true);
+        $CI->load->model('assignment', $name, true);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
-        $CI->load->model('withdrawal',$name,true);
+        $CI->load->model('withdrawal', $name, true);
       elseif( $this->type == self::$_TYPES['payment method'] )
-        $CI->load->model('paymentmethod',$name,true);
+        $CI->load->model('paymentmethod', $name, true);
       elseif( $this->type == self::$_TYPES['design contest'] or $this->type == self::$_TYPES['idea contest'])
-        $CI->load->model('projectwinner',$name,true);
+        $CI->load->model('projectwinner', $name, true);
       elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
-        $CI->load->model('project',$name,true);
+        $CI->load->model('project', $name, true);
 
       $CI->$name->read($this->source_id);
       $this->_custom_vars[$index] = $CI->$name;
@@ -133,20 +133,20 @@ class Payment extends BaseModel
     if( $user->getsDebitedFor( $this ) )
     {
       if( $this->type == self::$_TYPES['assignment'] or $this->type == self::$_TYPES['freelance final payment'] )
-        return - round(( $this->amount + $this->source()->tax( $this ) ),2);
+        return - round(( $this->amount + $this->source()->tax( $this ) ), 2);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
-        return - round($this->amount,2);
+        return - round($this->amount, 2);
       elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
-        return - round( $this->amount ,2);
+        return - round( $this->amount , 2);
     }
     else
     {
       if( $this->type == self::$_TYPES['assignment'] )
-        return round( $this->amount - $this->source()->fee($this),2 );
+        return round( $this->amount - $this->source()->fee($this), 2 );
       elseif( $this->type == self::$_TYPES['design contest'] or $this->type == self::$_TYPES['idea contest'] )
-        return round($this->amount,2);
+        return round($this->amount, 2);
       elseif( $this->type == self::$_TYPES['payment method'] )
-        return round($this->amount,2);
+        return round($this->amount, 2);
     }
   }
 
@@ -202,7 +202,7 @@ class Payment extends BaseModel
     if( $this->is(self::$_TYPES['assignment']) )
     {
       // if we're transfering credits, and we have enough cash in our acccount, then just mark this transaction as funded
-      if( $this->source()->job()->owner()->balance( NULL,1 ) >= abs( $this->amount($this->source()->job()->owner()) ) )
+      if( $this->source()->job()->owner()->balance( NULL, 1 ) >= abs( $this->amount($this->source()->job()->owner()) ) )
         $this->funded = 1;
       else
         $this->funded = 0;
@@ -211,7 +211,7 @@ class Payment extends BaseModel
     elseif( $this->is(self::$_TYPES['refund']) )
     {
       // if there is money in the account or there is outstanding credits for this assignment, the transaction is funded
-      if( $this->source()->provider()->balance( NULL,1) >= abs( $this->amount($this->source()->provider()) ) or $this->source()->outstandingCredits() >= abs( $this->amount( $this->source()->provider()) ) )
+      if( $this->source()->provider()->balance( NULL, 1) >= abs( $this->amount($this->source()->provider()) ) or $this->source()->outstandingCredits() >= abs( $this->amount( $this->source()->provider()) ) )
         $this->funded = 1;
       else
         $this->funded = 0;
@@ -239,9 +239,9 @@ class Payment extends BaseModel
       $index = '_debit_'.$this->id;
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('payment',$name,true);
-      $debits = $this->source()->job()->owner()->debits($this->source()->job()->owner()->registration_date,date('Y-m-d H:i:s'),0);
-      $amount = $this->source()->job()->owner()->totalCredits($this->source()->job()->owner()->registration_date,date('Y-m-d H:i:s'),1) + $this->source()->job()->owner()->totalDebits($this->source()->job()->owner()->registration_date,date('Y-m-d H:i:s'),1);
+      $CI->load->model('payment', $name, true);
+      $debits = $this->source()->job()->owner()->debits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 0);
+      $amount = $this->source()->job()->owner()->totalCredits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->job()->owner()->totalDebits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 1);
       foreach( $debits as $debit )
       {
         $CI->$name->load($debit);
@@ -263,9 +263,9 @@ class Payment extends BaseModel
       $index = '_debit_'.$this->id;
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('payment',$name,true);
-      $debits = $this->source()->provider()->debits($this->source()->provider()->registration_date,date('Y-m-d H:i:s'),0);
-      $amount = $this->source()->provider()->totalCredits($this->source()->provider()->registration_date,date('Y-m-d H:i:s'),1) + $this->source()->provider()->totalDebits($this->source()->provider()->registration_date,date('Y-m-d H:i:s'),1);
+      $CI->load->model('payment', $name, true);
+      $debits = $this->source()->provider()->debits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 0);
+      $amount = $this->source()->provider()->totalCredits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->provider()->totalDebits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 1);
       foreach( $debits as $debit )
       {
         $CI->$name->load($debit);
@@ -288,9 +288,9 @@ class Payment extends BaseModel
       $index = '_debit_'.$this->id;
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('payment',$name,true);
-      $debits = $this->source()->owner()->debits($this->source()->owner()->registration_date,date('Y-m-d H:i:s'),0);
-      $amount = $this->source()->owner()->totalCredits($this->source()->owner()->registration_date,date('Y-m-d H:i:s'),1) + $this->source()->owner()->totalDebits($this->source()->owner()->registration_date,date('Y-m-d H:i:s'),1);
+      $CI->load->model('payment', $name, true);
+      $debits = $this->source()->owner()->debits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 0);
+      $amount = $this->source()->owner()->totalCredits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->owner()->totalDebits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 1);
       foreach( $debits as $debit )
       {
         $CI->$name->load($debit);

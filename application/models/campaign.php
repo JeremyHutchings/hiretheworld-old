@@ -58,7 +58,7 @@ class Campaign extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->helper('date');
-    return time_compare( $this->expiry,'<',date('Y-m-d H:i:s') ); 
+    return time_compare( $this->expiry, '<', date('Y-m-d H:i:s') ); 
   }
   
   /**
@@ -107,7 +107,7 @@ class Campaign extends BaseModel
    */
   public function addUser($user)
   {
-    $this->db->insert('users_campaigns',array('user_id'=>$user->id,'campaign_id'=>$this->id));
+    $this->db->insert('users_campaigns', array('user_id'=>$user->id, 'campaign_id'=>$this->id));
   }
 
   /**
