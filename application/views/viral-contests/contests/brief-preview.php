@@ -7,9 +7,10 @@
   <img src="<?= site_url('application/images/brief-progressbar-step2.png'); ?>" />
   <div class="span-24 prepend-top note">
     <div class="span-17">
-      <span class="medium prepend-half">
+      <div class="medium">
         Below is a preview of how your contest brief will look like to videographers.
-      </span>
+        <br>Note: the director's package, upload entry, and submit pitch buttons are disabled until the contest is published.
+      </div>
     </div>
     <div class="span-7 last">
       <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action large edit">Edit</a>
