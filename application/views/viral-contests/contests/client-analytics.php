@@ -35,7 +35,7 @@
           </table>
         </div>
         <div class="span-22 portalBlock last">
-          <? $week_width = 850 / $contest->duration('week', array('ul','tracking_period')) ?>
+          <? $week_width = 850 / $contest->duration('week', array('ul', 'tracking_period')) ?>
           <div class="portalHeader span-22 last weeks">
             <table>
               <tr>

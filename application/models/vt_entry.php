@@ -326,6 +326,7 @@ class VT_Entry extends BaseModel
 
   public function feedbackPoints($start_date, $end_date, $source='total')
   {
+
     if (is_string($source))
       $source_name = $source;
     else
@@ -336,9 +337,11 @@ class VT_Entry extends BaseModel
     $index = '_feedback_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name;
     if( !isset($this->_custom_vars[$index]) )
     {
+      $this->_custom_vars[$index] = true;
       switch($source_name)
       {
         case 'total':
+          $this->$index = 0;
           $this->$index += $this->feedbackPoints($start_date,$end_date,'votes');
           $this->$index += $this->feedbackPoints($start_date,$end_date,'stumbleupon.com');
           $this->$index += $this->feedbackPoints($start_date,$end_date,'reddit.com');
@@ -349,13 +352,14 @@ class VT_Entry extends BaseModel
         break;
         case 'votes':
           $name = $index.'_model';
-          $ci->load->model('vt_entry_vote',$name,true);
+          $ci->load->model('vt_entry_vote', $name, true);
           $votes = $this->votes($start_date, $end_date);
-          $vote_points=0;
-          foreach( $votes as $vote ):
+          $vote_points = 0;
+          foreach ( $votes as $vote )
+          {
             $ci->$name->load($vote);
-            $vote_points+=$ci->$name->points();
-          endforeach;
+            $vote_points += $ci->$name->points();
+          }
           $this->$index = $vote_points;
         break;
         case 'stumbleupon.com':
@@ -371,8 +375,6 @@ class VT_Entry extends BaseModel
           $this->$index = $diggs * self::pointType('feedback')->multiplier;
         break;
       }
-      
-      $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
