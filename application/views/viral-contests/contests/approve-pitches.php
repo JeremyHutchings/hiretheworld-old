@@ -21,7 +21,7 @@
 			Please note that pitches are confidential between the contractor and yourself and cannot be shared publicly.
 		</p>
   </div>
-	<div class="span-24 meat">
+	<div class="span-24">
     <? if ($contest->numberOfPitches() == 0): ?>
       <span>There are currently no pitches in your queue.</span>
     <? else: $count = 1 ?>

@@ -1,7 +1,7 @@
 $(function()
 {
-	$('.help').tooltip({ position: "center right", offset:[0,10]});
-	
+  $('.help').tooltip({ position: "center right", offset:[0,10]});
+  
   $('.approve-form .approve-submitter').click(function(ev){
     ev.preventDefault();
     var approve_form = $(this).closest('.approve-form');
@@ -16,7 +16,7 @@ $(function()
           if( data.status === true )
           {
             approve_form.closest('.video_frame').hide('slow');
-						$('.video-queue').html(parseInt($('.video-queue').html(),10)-1);
+            $('.video-queue').html(parseInt($('.video-queue').html(),10)-1);
           }
           else
           {
@@ -40,7 +40,7 @@ $(function()
           if( data.status === true )
           {
             decline_form.closest('.video_frame').hide('slow');
-						$('.video-queue').html(parseInt($('.video-queue').html(),10)-1);
+            $('.video-queue').html(parseInt($('.video-queue').html(),10)-1);
           }
           else
           {
@@ -60,11 +60,11 @@ $(function()
     ev.preventDefault();
     $('.video_frame a.collapse-link').click();
   });
-	
+  
   $('.approve-form .cancel-approve').click(function(ev){
     ev.preventDefault();
     var approve_form = $(this).closest('.approve-form'),
-				video_frame = $(this).closest('.video_frame');
+        video_frame = $(this).closest('.video_frame');
     approve_form.hide();
     $('div.approve-link',video_frame).show();
     video_frame.css('border-bottom', 'solid 1px #666');
@@ -73,7 +73,7 @@ $(function()
   $('.decline-form .cancel-decline').click(function(ev){
     ev.preventDefault();
     var decline_form = $(this).closest('.decline-form'),
-				video_frame = $(this).closest('.video_frame');
+        video_frame = $(this).closest('.video_frame');
     decline_form.hide();
     $('div.approve-link',video_frame).show();
     video_frame.css('border-bottom', 'solid 1px #666');
@@ -86,10 +86,10 @@ $(function()
     $('div.approve-link',video_frame).hide();
     video_frame.css('border-bottom','0');
   });
-	
-	$('input.star','form.approve-msg').rating({
-		required: true
-	});
+  
+  $('input.star','form.approve-msg').rating({
+    required: true
+  });
 
   $('.video_frame .decline_button').click(function(ev){
     ev.preventDefault();
@@ -99,15 +99,15 @@ $(function()
     video_frame.css('border-bottom','0');
   });
 
-	$('.video_frame img.play-icon').click(function(ev){
+  $('.video_frame img.play-icon').click(function(ev){
     ev.preventDefault();
-		$('a.expand-link',$(this).closest('.video_frame')).click();
+    $('a.expand-link',$(this).closest('.video_frame')).click();
   });
-	
+  
   $('.video_frame a.expand-link').live('click',function(ev){
     ev.preventDefault();
     var description_body = $(this).closest('.video_frame').find('.description-body'),
-				video_frame = $(this).closest('.video_frame');
+        video_frame = $(this).closest('.video_frame');
     video_frame.removeClass('span-8').addClass('span-24');
     $('.video_right',video_frame).addClass('span-10').removeClass('span-7').removeClass('hidden');
     $('.video_left',video_frame).addClass('span-13').removeClass('span-7');
@@ -121,7 +121,7 @@ $(function()
   $('.video_frame a.collapse-link').live('click',function(ev){
     ev.preventDefault();
     var description_body = $(this).closest('.video_frame').find('.description-body'),
-				video_frame = $(this).closest('.video_frame');
+        video_frame = $(this).closest('.video_frame');
     video_frame.removeClass('span-24').addClass('span-8');
     $('.video_left',video_frame).addClass('span-7').removeClass('span-13');
     $('.video_right',video_frame).addClass('span-7').removeClass('span-10').addClass('hidden');
