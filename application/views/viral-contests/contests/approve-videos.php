@@ -95,8 +95,8 @@
                 </p>
                 <div class="prepend-1">
                   <? foreach( vt_entry::$_RESPONSE as $reply ): $reply = (object)$reply ?>
-                    <?= form_radio('response_id', $reply->id,false,"class=\"span-1 radio{$reply->id}\" required") ?>
-                    <?= form_label($reply->title,'response_id',array('class'=>"span-22 last")) ?>
+                    <?= form_radio( array('name'=>'response_id','id'=>'response_id'.$reply->id), $reply->id,false,"class=\"span-1 radio{$reply->id}\" required") ?>
+                    <?= form_label($reply->title,'response_id'.$reply->id,array('class'=>"span-22 last")) ?>
                   <? endforeach ?>
                   <?= form_textarea(array('name'=>'reason', 'placeholder'=>'Please briefly explain the violation that led to the dissapproval.', 'class'=>'required help span-14','title'=>'Try to be specific as possible in your explanation. Adding the specific time in the video that the objection occured is also helpful.')) ?>
                   <?= form_hidden('id', $entry->id) ?>

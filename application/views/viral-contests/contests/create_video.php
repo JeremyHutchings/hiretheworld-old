@@ -73,12 +73,12 @@
               (Extra <?= '$'.$contestObj->feature('enable_pitches')->cost ?>)
             </div>
             <div class="prepend-1 span-10">
-              <?= form_radio('enable_pitches', 1, true); ?>
-              <span>Yes please, I'd like to hear ideas from talented videographers.</span>
+              <?= form_radio( array('name'=>'enable_pitches','id'=>'enable_pitches_1'), 1, true); ?>
+              <span><?= form_label('Yes please, I\'d like to hear ideas from talented videographers.','enable_pitches_1') ?></span>
             </div>
             <div class="span-6 last">
-              <?= form_radio('enable_pitches', 0, false); ?>
-              <span>No thanks, I have a script.</span>
+              <?= form_radio( array('name'=>'enable_pitches','id'=>'enable_pitches_0'), 0, false); ?>
+              <span><? form_label('No thanks, I have a script.','enable_pitches_0') ?></span>
             </div>
           </div>
         </div>

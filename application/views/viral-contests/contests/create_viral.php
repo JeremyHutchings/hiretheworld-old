@@ -76,8 +76,8 @@
                 <? $video = (object)$video ?>
                 <div class="<?= $video->id == 4 ? 'span-4 last ' : 'span-3-5' ?> prepend-top">
                   <? $option = isset($contestObj->video_type) ? $contestObj->video_type : 0; ?>
-                  <?= form_radio('video_type', $video->id, $contestObj->has('video_type',$video), 'class="span-1 required"'); ?>
-                  <div class="<?= $video->id == 4 ? 'span-3' : 'span-2' ?> last"><?= $video->label; ?></div>
+                  <?= form_radio( array('name'=>'video_type','id'=>'video_type_'.$video->id), $video->id, $contestObj->has('video_type',$video), 'class="span-1 required"'); ?>
+                  <div class="<?= $video->id == 4 ? 'span-3' : 'span-2' ?> last"><?= form_label ($video->label, 'video_type_'.$video->id); ?></div>
                   <?= $video->img != null ? '<img src="'.HTW.$video->img.'" class="prepend-1"/>' : ''; ?>
                 </div>
               <? endforeach; ?>
@@ -451,11 +451,11 @@
           <?= form_label( 'Is there a resolution quality standard that the video must meet?<br/><span class="input_description">Higher quality restrications limit the number of directors who can compete in your contest.</span><br/>', 'min_res', array('class'=>'span-8') ) ?>
         </div>
         <div class="span-15 last append-bottom">
-          <span class="span-1"><?= form_radio('toggle_min_res', 'no_min_res', !$contestObj->has('min_res')); ?></span>
-          <span class="span-2">No</span>
-          <span class="span-1"><?= form_radio('toggle_min_res', 'yes_min_res', $contestObj->has('min_res')); ?></span>
+          <span class="span-1"><?= form_radio( array('name'=>'toggle_min_res','id'=>'no_min_res'), 'no_min_res', !$contestObj->has('min_res')); ?></span>
+          <span class="span-2"><?= form_label('No','no_min_res') ?></span>
+          <span class="span-1"><?= form_radio( array('name'=>'toggle_min_res','id'=>'yes_min_res'), 'yes_min_res', $contestObj->has('min_res')); ?></span>
           <span class="span-4">
-            Yes - Please specify:<br/>
+            <?= form_label('Yes - Please specify:','yes_min_res') ?><br/>
             <?= form_input(array('name'=>'min_res', 'class'=>'span-3 last', 'value'=>$contestObj->min_res)); ?>
           </span>
         </div>
