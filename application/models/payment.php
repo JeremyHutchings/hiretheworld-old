@@ -43,6 +43,8 @@ class Payment extends BaseModel
     'freelance final payment' => 7,
     'idea contest'            => 8,
     'idea contest fee'        => 9,
+    'viral contest'           => 10,
+    'viral contest fee'       => 11
   );
   /** @var static array */
   static $_SUBTYPES = array(

@@ -288,7 +288,7 @@ class Tasks extends CI_Controller {
 		print_r($points);
   }
   
-  function directorPackage($id)
+  function directorPackage()
   {
     $this->load->model('vt_contest','contest',true);
     $this->contest->read($id);

@@ -231,6 +231,16 @@ class VT_Contest extends BaseModel
     else
       return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows;
   }
+
+  public function status( $code )
+  {
+    foreach( self::$_STATUSES as $key=>$value )
+    {
+      if( $value == $code )
+        return $key; 
+    }
+    return false;
+  }
   
   public function date($type, $format='F j, Y')
   {

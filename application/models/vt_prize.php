@@ -6,6 +6,7 @@ class VT_Prize extends BaseModel
   var $amount;
   var $type;
   var $date;
+  var $date_paid;
 
   var $_table;
   function __construct()
