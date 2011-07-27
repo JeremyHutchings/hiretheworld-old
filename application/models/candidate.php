@@ -69,6 +69,10 @@ class Candidate extends FR_User
    */
   public function read($provider_id,$job_id=null,$read_parent = true)
   {
+    $ret = true;
+    if( $read_parent )
+      $ret = parent::read($provider_id);
+    
     if (is_null($job_id))
     {
       $query = $this->db->get_where('fr_candidates',array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
@@ -77,13 +81,12 @@ class Candidate extends FR_User
     {
       $query = $this->db->get_where('fr_candidates',array('provider_id'=>$provider_id,'job_id'=>$job_id));
     }
-    
+
     if( $query->num_rows() == 1 )
     {
       $this->populate( $query->row_array() );
-      if( $read_parent )
-        return parent::read($provider_id);
-      return true;
+      $this->id = $provider_id;
+      return $ret;
     }
     return false;
   }

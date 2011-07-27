@@ -493,19 +493,11 @@ function get_assets($path)
   
     /* assets for admin controller */
     case 'admin/archived':
-      $assets['style_sheets'] = array('HTW/sorter.css','HTW/tooltip.css','HTW/ui.css','admin/projects.css');
+      $assets['style_sheets'] = array('HTW/sorter.css','HTW/tooltip.css','HTW/ui.css','admin/report.css');
       $assets['scripts'] = array('jquery/ui.js','jquery/datepicker.js','jquery/sorter.js','jquery/tooltip.js','admin/archive.js','admin/common.js');
     break;
-    case 'admin/unpaid':
-      $assets['style_sheets'] = array('HTW/sorter.css','HTW/tooltip.css','admin/projects.css');
-      $assets['scripts'] = array('jquery/sorter.js','jquery/tooltip.js','admin/future.js');
-    break;
-    case 'admin/updated':
-      $assets['style_sheets'] = array('HTW/sorter.css','HTW/tooltip.css','admin/projects.css');
-      $assets['scripts'] = array('jquery/sorter.js','jquery/tooltip.js','admin/future.js');
-    break;
     case 'admin/surveys':
-      $assets['style_sheets'] = array('admin/projects.css');
+      $assets['style_sheets'] = array('admin/report.css');
       $assets['scripts'] = array('admin/common.js','admin/surveys.js');
     break;
     case 'admin/designers':
@@ -556,7 +548,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js','jquery/datepicker.js','admin/revenue.js');
       break;
     case 'admin/jobs':
-      $assets['style_sheets'] = array('admin/jobs.css','admin/admin-header.css');
+      $assets['style_sheets'] = array('admin/report.css','admin/admin-header.css');
       $assets['scripts'] = array('admin/jobs.js');
       break;
     case 'admin/promoCodes':
