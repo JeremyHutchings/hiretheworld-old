@@ -45,7 +45,7 @@ class PromoCode extends BaseModel
    */
   public function readByCode($code)
   {
-    $this->load( $this->db->where('code',$code)->get($this->_table)->row() );
+    $this->load( $this->db->where('code', $code)->get($this->_table)->row() );
   }
 
   /**
@@ -57,7 +57,7 @@ class PromoCode extends BaseModel
   public function readByDomain($domain)
   {
     $now = date('Y-m-d');
-    $this->load( $this->db->where('domain',$domain)->where('expiry >=',$now)->get($this->_table)->row() );
+    $this->load( $this->db->where('domain', $domain)->where('expiry >=', $now)->get($this->_table)->row() );
   }
 
   /**
@@ -80,7 +80,7 @@ class PromoCode extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->helper('date');
-    return time_compare( $this->expiry,'<',date('Y-m-d') ); 
+    return time_compare( $this->expiry, '<', date('Y-m-d') ); 
   }
   
   /**

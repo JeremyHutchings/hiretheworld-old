@@ -114,7 +114,7 @@ class BaseModel extends CI_Model
     $this->clear();
     if( !empty($id) and is_numeric($id) )
     {
-      $query = $this->db->get_where($this->_table,array('id'=>$id));
+      $query = $this->db->get_where($this->_table, array('id'=>$id));
       if( $query->num_rows() == 1 )
       {
         $this->populate( $query->row_array() );
@@ -131,7 +131,7 @@ class BaseModel extends CI_Model
    */
   public function delete()
   {
-    $this->db->delete($this->_table,array('id'=>$this->id));
+    $this->db->delete($this->_table, array('id'=>$this->id));
     return true;
   }
 
@@ -143,7 +143,7 @@ class BaseModel extends CI_Model
    * @param array $order_by null by default
    * @return array: query result object or pure array depending on $return_type
    */
-  public function all($return_type = 'object',$order_by = NULL)
+  public function all($return_type = 'object', $order_by = NULL)
   {
     if( isset($order_by) )
     {
@@ -151,7 +151,7 @@ class BaseModel extends CI_Model
       {
         if( strlen($key) > 1 )
         {
-          $this->db->order_by($key,$value);
+          $this->db->order_by($key, $value);
         }
         else
         {
@@ -227,7 +227,7 @@ class BaseModel extends CI_Model
     {
       if( strlen($key) > 1 )
       {
-        $this->db->order_by($key,$value);
+        $this->db->order_by($key, $value);
       }
       else
       {
@@ -274,7 +274,7 @@ class BaseModel extends CI_Model
   {
     $CI= & get_instance();
     $index = '_'.$modelClass.'_'.$propertyName;
-    $CI->load->model($modelClass,$index,true);
+    $CI->load->model($modelClass, $index, true);
     $CI->{$index}->read( $this->$propertyName );
     return $CI->$index;
   }
@@ -291,7 +291,7 @@ class BaseModel extends CI_Model
     {
       foreach($fields as $field)
       {
-        $value = trim( $input->get_post($field,true) );
+        $value = trim( $input->get_post($field, true) );
         if( $value !== false and $value != '' )
         {
           $this->$field = $value;
@@ -384,7 +384,7 @@ class BaseModel extends CI_Model
    */
   protected function create()
   {
-    $this->db->insert($this->_table,$this->values());
+    $this->db->insert($this->_table, $this->values());
     $this->id = $this->db->insert_id();
     return true;
   }
@@ -397,7 +397,7 @@ class BaseModel extends CI_Model
   protected function update()
   {
     $this->db->protect_identifiers($this->_table, TRUE);
-    $this->db->update($this->_table,$this->values(),array('id'=>$this->id));
+    $this->db->update($this->_table, $this->values(), array('id'=>$this->id));
     return true;
   }
 
@@ -470,7 +470,7 @@ class BaseModel extends CI_Model
     $fields = array();
     foreach($this as $key => $value)
     {
-      if( !is_object($value) && substr($key,0,1) != '_' )
+      if( !is_object($value) && substr($key, 0, 1) != '_' )
       {
         $fields[] = $key;
       }

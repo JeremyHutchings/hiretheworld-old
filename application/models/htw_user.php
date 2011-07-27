@@ -67,13 +67,13 @@ class HTW_User extends BaseModel
 	/** @var string table name */
 	var $_table;
 	/** @var static array */
-	static $_AVATAR_TYPES = array('Gravatar.com'=>1,'Hiretheworld'=>2);
+	static $_AVATAR_TYPES = array('Gravatar.com'=>1, 'Hiretheworld'=>2);
 	/** @var static array */
-	static $_DAYS_OF_WEEK = array('Monday'=>1,'Tuesday'=>2,'Wednesday'=>3,'Thursday'=>4,'Friday'=>5,'Saturday'=>6,'Sunday'=>7);
+	static $_DAYS_OF_WEEK = array('Monday'=>1, 'Tuesday'=>2, 'Wednesday'=>3, 'Thursday'=>4, 'Friday'=>5, 'Saturday'=>6, 'Sunday'=>7);
 	/** @var static array */
-	static $_LOGIN_ERRORS = array('invalid username'=>1,'invalid password'=>2,'unconfirmed account'=>3);
+	static $_LOGIN_ERRORS = array('invalid username'=>1, 'invalid password'=>2, 'unconfirmed account'=>3);
 	/** @var static array */
-	static $_USER_TYPES = array('Client'=>1,'Provider'=>2,'Administrator'=>3,'Moderator'=>4);
+	static $_USER_TYPES = array('Client'=>1, 'Provider'=>2, 'Administrator'=>3, 'Moderator'=>4);
 	/** @var static array */
 	static $_ENGLISH_LEVEL = array(
 		'values' => array(
@@ -86,11 +86,11 @@ class HTW_User extends BaseModel
 		'default'=>1
 	);
 	/** @var static array */
-	static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3,'idea_contests'=>4);
+	static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4);
 	/** @var static array*/
 	static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
-  static $_TOKEN_TYPES = array('facebook'=>1,'twitter_oauth'=>2,'twitter_secret'=>3);
+  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
 	// All the select filters applicable to this model
 	/** @var array */
@@ -150,7 +150,7 @@ class HTW_User extends BaseModel
 			$ci = &get_instance();
 			// disallow setting user_type_id to 3 only for the input object
 			$userType = $input->post('user_type_id');
-			if ($userType && !$ci->form_validation->in($userType, "1,2"))
+			if ($userType && !$ci->form_validation->in($userType, "1, 2"))
 			{
 				// we should log this?
 				$this->session->set_usermsg(4, 'You have supplied an invalid user type.');
@@ -331,7 +331,7 @@ class HTW_User extends BaseModel
 			$CI = &get_instance();
 			$CI->load->model('paymentmethod', $name, true);
 			$type = paymentMethod::getTypeByCode('PP');
-			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'],'user_id'=>$this->id,'type'=>$type) )->get('payment_methods')->row();
+			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
 			if( count($result) == 1 )
 				$CI->$name->load($result);
 			$this->$index = $CI->$name;
@@ -353,7 +353,7 @@ class HTW_User extends BaseModel
 			$CI = &get_instance();
 			$CI->load->model('paymentmethod', $name, true);
 			$type = paymentMethod::getTypeByCode('UN');
-			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'],'user_id'=>$this->id,'type'=>$type) )->get('payment_methods')->row();
+			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
 			if( count($result) == 1 )
 				$CI->$name->load($result);
 			$this->$index = $CI->$name;
@@ -401,7 +401,7 @@ class HTW_User extends BaseModel
 			if( $site == paymentMethod::$_SITES['designtourney'] )
 				$result = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR `status` = 1 ) AND `primary` = 1' )->get('payment_methods')->row();
 			else
-				$result = $this->db->where( array('status'=>paymentMethod::$_STATUSES['active'],'primary'=>1,'user_id'=>$this->id) )->get('payment_methods')->row();
+				$result = $this->db->where( array('status'=>paymentMethod::$_STATUSES['active'], 'primary'=>1, 'user_id'=>$this->id) )->get('payment_methods')->row();
 			$this->$index = $CI->$name->load($result);
 			$this->_custom_vars[$index] = true;
 		}
@@ -509,7 +509,7 @@ class HTW_User extends BaseModel
   function saveToken($token, $type)
   {
     $this->removeToken($type);
-    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id,'token'=>$token,'type'=>self::$_TOKEN_TYPES[$type]) );
+    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
   }
 
   /**
@@ -517,7 +517,7 @@ class HTW_User extends BaseModel
    */
   function removeToken($type)
   {
-    $this->db->delete('users_tokens',array('user_id'=>$this->id,'type'=>self::$_TOKEN_TYPES[$type]));
+    $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
   }
 
 	/**
@@ -840,7 +840,7 @@ class HTW_User extends BaseModel
 				{
 				case 'ProjectWinner':
 					$projectWinner = $object;
-					$this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id,'user_id'=>$this->id) )->get()->num_rows() > 0;
+					$this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'user_id'=>$this->id) )->get()->num_rows() > 0;
 					break;
 				}
 			}
@@ -949,7 +949,7 @@ class HTW_User extends BaseModel
         $relationship['previously_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
           ->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')
           ->where('reason_id != 4') // 4 indicates rejected jobs
-          ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_assignments.provider_id'=>$provider_id))
+          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
           ->order_by('fr_assignments.start_date', 'desc')->get('fr_assignments')->result();
 
         $relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
@@ -961,7 +961,7 @@ class HTW_User extends BaseModel
 
         $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
           ->join('fr_jobs', 'fr_jobs.id=fr_candidates.job_id')
-          ->where(array('fr_jobs.owner_id'=>$owner_id,'fr_candidates.provider_id'=>$provider_id,'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
+          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
           ->order_by('fr_candidates.activity_date', 'desc')->get('fr_candidates')->result();
 
         $this->$index = $relationship;
@@ -1353,17 +1353,17 @@ class HTW_User extends BaseModel
 		case 'education':
 			return ( count($this->education()) > 0 );
 		case 'availability':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'availability'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>NULL) )->num_rows() == 0 );
 		case 'title':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'title'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>NULL) )->num_rows() == 0 );
 		case 'role':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'role_id'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>NULL) )->num_rows() == 0 );
 		case 'about':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'description'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>NULL) )->num_rows() == 0 );
 		case 'hourlyRate':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'hourly_rate'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>NULL) )->num_rows() == 0 );
 		case 'english':
-			return ( $this->db->get_where( 'users', array('id'=>$this->id,'english_lvl'=>NULL) )->num_rows() == 0 );
+			return ( $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>NULL) )->num_rows() == 0 );
 		case 'portfolio':
 			return ( count($this->portfolio()) > 2 );
 		default:
