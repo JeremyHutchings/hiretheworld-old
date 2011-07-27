@@ -7,7 +7,7 @@
       </div>
       <? if ( $this->auth_user->hasJoined($contest) ): ?>
         <div class="bold download-dp append-bottom">
-          Download the <a href="#">director's package</a> to start creating your video or share this contest with your friends!
+          Download the <a href="<?= $contest->directorsPackage() ?>">director's package</a> to start creating your video or share this contest with your friends!
         </div>
       <? endif ?>
     </div>
