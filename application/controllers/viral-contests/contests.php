@@ -563,9 +563,9 @@ class Contests extends CI_Controller
   { 
     if ( $this->auth_user->loggedIn() ) 
     {
+      $this->contest->read($id); 
       if ( $this->contest->is('available') )
       {
-        $this->contest->read($id); 
         $this->auth_user->joinContest($this->contest);
         $this->auth_user->addInterest();
         $this->session->set_usermsg(2,'Success. You are now part of this contest.');
@@ -726,7 +726,6 @@ class Contests extends CI_Controller
 
           $this->load->model('notification','notification',true);
           $this->notification->pitchSubmitted($this->pitch);
-
           $video_specs = array(); 
           if( $specs = $this->input->post('specs') )
           {
