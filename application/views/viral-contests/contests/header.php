@@ -121,7 +121,7 @@
         </div>
         <div class="span-2">Entries:
           <div class="giant">
-            <?= $contest->count('entries') ?>
+            <?= $contest->numberOfVideos('approved') ?>
           </div>
         </div>
         <div class="span-5 last">Ends in:
