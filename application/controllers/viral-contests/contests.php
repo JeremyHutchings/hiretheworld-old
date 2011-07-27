@@ -35,7 +35,7 @@ class Contests extends CI_Controller
 
   function create($type)
   {
-    if ( $this->auth_user->loggedIn() )
+    if ( $this->auth_user->hasRole('Client') )
     {
       $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
       $data['assets'] = get_assets('contests/create');
@@ -74,7 +74,13 @@ class Contests extends CI_Controller
       $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
       $this->load->view('includes/main', $data);
     }
-    else
+    elseif ( $this->auth_user->loggedIn() )
+    {
+      $this->auth_user->addType('Client');
+      $this->session->set_usermsg(9, 'Please fill out your company information.');
+      redirect('users/contactInformation');
+    }
+    else 
     {
       $this->session->set_usermsg(9, 'Please log in before starting a contest.');
       redirect('users/login');
