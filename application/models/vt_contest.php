@@ -33,7 +33,7 @@ class VT_Contest extends BaseModel
   var $_table;
   
   static $_LISTING_FEE_MULTIPLIER = 0.2;
-  static $_STATUSES = array(1=>'incomplete', 2=>'paid', 3=>'available', 4=>'finished');
+  static $_STATUSES = array(1=>'draft', 2=>'paid', 3=>'available', 4=>'finished');
   static $_CONTEST_TYPES = array('video'=>1, 'viral'=>2);
   static $_PRIZE_TYPES = array('choice'=>1, 'early'=>2, 'viral'=>3, 'sharing'=>4);
   static $_CAMPAIGN_SUBJECTS = array(1=>'Product', 2=>'Service', 3=>'Public cause or issue', 4=>'Other');
@@ -55,19 +55,19 @@ class VT_Contest extends BaseModel
     array('state'=>'QC','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
     array('state'=>'SK','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
     array('state'=>'YT','start_date'=>'2009-01-01','end_date'=>'2010-05-31','rate'=>0.05),
-    array('state'=>'AB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'BC','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.12),
-    array('state'=>'MB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'NB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
-    array('state'=>'NL','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
-    array('state'=>'NS','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.15),
-    array('state'=>'NT','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'NU','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'ON','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
-    array('state'=>'PE','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'QC','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'SK','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'YT','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05)
+    array('state'=>'AB','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.05),
+    array('state'=>'BC','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.12),
+    array('state'=>'MB','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.05),
+    array('state'=>'NB','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.13),
+    array('state'=>'NL','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.13),
+    array('state'=>'NS','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.15),
+    array('state'=>'NT','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.05),
+    array('state'=>'NU','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.05),
+    array('state'=>'ON','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.13),
+    array('state'=>'PE','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.05),
+    array('state'=>'QC','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.05),
+    array('state'=>'SK','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.05),
+    array('state'=>'YT','start_date'=>'2010-06-01','end_date'=>null,'rate'=>0.05)
   );
   static $_CRITERIAS =
     array(
@@ -274,7 +274,7 @@ class VT_Contest extends BaseModel
       $ci->$name->read( $this->logo_id );
       if ( $ci->$name->deleted )
       {
-        $this->logo_id = '(NULL)';
+        $this->logo_id = '(null)';
         $this->save();
         $ci->$name->clear();
       }
@@ -538,7 +538,7 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function duration($unit='week',$periods = NULL)
+  public function duration($unit='week',$periods = null)
   {
     if( is_null($periods) )
     {
@@ -606,7 +606,7 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function videos($status = 'queued',$start = NULL,$count = NULL)
+  public function videos($status = 'queued',$start = null,$count = null)
   {
     $index = '_videos_'.$this->id.'_'.$status.'_'.$start.'_'.$count;
     if( !isset($this->_custom_vars[$index]) )
@@ -621,7 +621,7 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function numberOfVideos($status = 'queued',$start_date = NULL, $end_date = NULL)
+  public function numberOfVideos($status = 'queued',$start_date = null, $end_date = null)
   {
     $index = '_number_of_videos_'.$this->id.'_'.$status.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
@@ -645,7 +645,7 @@ class VT_Contest extends BaseModel
     return array_search($status, self::$_STATUSES);
   }
   
-  public function numberOfParticipants( $start_date = NULL, $end_date = NULL )
+  public function numberOfParticipants( $start_date = null, $end_date = null )
   {
     $index = '_number_of_participants_'.$this->id.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
@@ -793,14 +793,14 @@ class VT_Contest extends BaseModel
     return self::$_LANGUAGE[$this->language];
   }
   
-  public function prizes( $type = NULL )
+  public function prizes( $type = null )
   {
     if (is_string($type))
       $this->db->where('type', self::$_PRIZE_TYPES[$type]);
     return $this->db->order_by('id','asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
   }
 
-  public function numberOfPrizes( $type = NULL )
+  public function numberOfPrizes( $type = null )
   {
     if (is_string($type))
       $this->db->where('type',self::$_PRIZE_TYPES[$type]);

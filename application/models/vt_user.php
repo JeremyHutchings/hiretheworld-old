@@ -103,24 +103,24 @@ class VT_User extends HTW_User
       return $ci->$model->voterType('member')->id;
   }
 
-  function hasContest($type, $status = 'incomplete')
+  function hasContest($type, $status = 'draft')
   {
     if ( $status )
     {
       $array = vt_contest::$_STATUSES;
-      $status = array_search('incomplete', $array);
+      $status = array_search('draft', $array);
       return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->num_rows;
     }
     else
       return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->num_rows;
   }
   
-  function contest($type, $status = 'incomplete')
+  function contest($type, $status = 'draft')
   {
     if ( $status )
     {
       $array = vt_contest::$_STATUSES;
-      $status = array_search('incomplete', $array);
+      $status = array_search('draft', $array);
       return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->row();
     }
     else
