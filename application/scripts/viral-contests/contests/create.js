@@ -20,6 +20,23 @@ function ordinal(n) {
   return str;
 }
 
+function updatePickers(){
+  var cur_year = new Date();
+  cur_year = cur_year.getFullYear();
+  var cur_date = new Date( $('td.ul_period', 'tr.start-dates').html()+', '+cur_year )
+  $('input[name^="early_prize_date"]').datepicker("destroy");
+  $('input[name^="early_prize_date"]').datepicker({
+    minDate: cur_date,
+    dateFormat: "yy-mm-dd"
+  });
+  var old_date = new Date($('input[name^="early_prize_date"]').val() );
+  console.log(old_date);
+  console.log(cur_date);
+  if (old_date < cur_date) {
+    $('input[name^="early_prize_date"]').datepicker('setDate', cur_date);
+  }
+}
+
 var month = new Array(12);
 month[0] = "January";
 month[1] = "February";
@@ -123,9 +140,11 @@ $(function() {
   });
   $(".early_prize_adder").live("click", function(ev) {
     ev.preventDefault();
+    var cur_year = new Date();
+    cur_year = cur_year.getFullYear();
     $(".early_prizes").append('<div class="early-prize-group"><div class="span-3 append-1"><label for="early_prize" class="right">Early Entry Prize</label></div><div class="span-3 right last"><input type="text" name="early_prize[]" class="span-3"></div><div class="span-3 append-1"><label for="early_prize_date" class="tiny right">by this date</label></div><div class="span-3 right last"><input type="text" name="early_prize_date[]" class="span-2 tiny right last"></div></div>');
     $('input[name^="early_prize_date"]').datepicker({
-      minDate: new Date(),
+      minDate: new Date( $('td.ul_period', 'tr.start-dates').html()+', '+cur_year ),
       dateFormat: "yy-mm-dd"
     });
   });
@@ -219,4 +238,11 @@ $(function() {
       updateTimeline($('input[name="start_date"]').val());
     }
   }).keyup();
+  if ($('input[name="dl_period"]').length) {
+    updatePickers();
+    $('input[name="dl_period"]').live('change', function(){
+      updatePickers();
+    });
+  }
+  
 });
