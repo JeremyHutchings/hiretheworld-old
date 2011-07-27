@@ -102,7 +102,7 @@ $(function(){
 		$(element).datepicker(
 		{
 			dateFormat: 'MM d, yy',
-			minDate: new Date(),
+			minDate: new Date($('input[name="total_points_start"]', '.contest-datepickers').val()),
 			maxDate: new Date()
 		});
 	});
