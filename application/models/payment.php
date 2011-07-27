@@ -4,8 +4,8 @@
  *
  * This class manages the table for payments.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Payment extends BaseModel
 {

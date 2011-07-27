@@ -4,8 +4,8 @@
  *
  * This class manages the table for users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class HTW_User extends BaseModel
 {

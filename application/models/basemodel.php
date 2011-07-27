@@ -4,8 +4,8 @@
  *
  * This class is the parent class from which classes that manage tables are derived.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class BaseModel extends CI_Model
