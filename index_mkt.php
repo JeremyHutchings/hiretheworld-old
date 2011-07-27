@@ -117,7 +117,7 @@
 
     $dbconfig = (object)pre_ci_load_dbconfig();
 
-    $request_uri = ltrim($request_uri,'/');
+    $request_uri = ltrim($request_uri, '/');
 
     $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
 
@@ -185,9 +185,11 @@
   function index_mkt_handle_static($root_path, $request_uri)
   {
     global $mkt_path;
+    global $mkt_path_app;
     global $mkt_path_static;
 
     $mkt_path = $root_path . '/' . $mkt_path;
+    $mkt_path_app = $root_path . '/' . $mkt_path_app;
     $mkt_path_static = $root_path . '/' . $mkt_path_static;
 
     ////////////////////////////////////////////////////////
@@ -222,7 +224,17 @@
     $request_uri = preg_replace('/\/$/', '', $request_uri);
 
     // strip off query string
+    // - this is correct even for multiple '?' because regx is greedy
     $request_file = preg_replace('/\/?\?.*$/', '', $request_uri);
+
+    // just to be safe, restrict file names to the following regx and
+    // also limit the length
+    if (preg_match('/[^a-zA-Z0-9\.\-_\/]/', $request_file) || (strlen($request_file) > 255))
+    {
+      header('HTTP/1.0 400 Bad Request', true);
+      include($mkt_path_app . '/errors/error_404.php');
+      exit();
+    }
 
     // Check if the file exists in static - first without an additional
     // extension, then going through the predefined list of extensions.
@@ -373,11 +385,11 @@
     define('APPPATH', $mkt_path_app . '/');
 
     // this needs to be defined as well for compatibility
-    define('APPNAME','HTW');
+    define('APPNAME', 'HTW');
 
     // Done after we go to marketing.  Do NOT fall through to the
     // application because we have already run a code igniter loop.
-    require_once BASEPATH.'core/CodeIgniter'.EXT;
+    require_once BASEPATH . 'core/CodeIgniter' . EXT;
     exit();
   }
 
