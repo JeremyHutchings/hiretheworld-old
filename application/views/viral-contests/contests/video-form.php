@@ -72,8 +72,9 @@
       <?= form_upload('thumbnail', null, 'class="required" id="thumbnail"') ?>
     </div>
     <div class="prepend-5 span-19 last prepend-top">
-      <?= form_checkbox('inc_animation', null, false, 'class="required"') ?>
-      I have included the required HiretheWorld logo. <span class="red">**</span>
+      <?= form_checkbox( array('name'=>'inc_animation','id'=>'inc_animation'), null, false, 'class="required"') ?>
+      <?= form_label('I have included the required HiretheWorld logo.', 'inc_animation'); ?>
+      <span class="red">**</span>
       <div class="prepend-top">
         <a href="#" class="action large" id="submit-form">Submit Entry</a>
       </div>
