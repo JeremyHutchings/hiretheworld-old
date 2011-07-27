@@ -4,7 +4,7 @@
  *
  * Manages administrative functionality and reports 
  *
- * @package application
+ * @package Application
  * @subpackage controllers
  * @todo clean up
  */
