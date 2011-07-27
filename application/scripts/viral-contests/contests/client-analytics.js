@@ -102,7 +102,7 @@ $(function(){
 		$(element).datepicker(
 		{
 			dateFormat: 'MM d, yy',
-			minDate: new Date($('.contest-datepickers input.datepicker:first').val()),
+			minDate: new Date(),
 			maxDate: new Date()
 		});
 	});
