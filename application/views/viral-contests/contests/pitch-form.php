@@ -37,8 +37,8 @@
 						<strong class="category-label"><?= $category->_html->name ?></strong>
 						<? foreach( $category->videoSpecs() as $spec ): $spec = $specObject->load($spec) ?>
 							<div class="span-4">
-								<?= form_checkbox('specs[]', $spec->id, false) ?>
-								<strong><?= $spec->_html->name ?></strong>
+								<?= form_checkbox( array('name'=>'specs[]','id'=>'specs-'.$spec->id), $spec->id, false) ?>
+								<?= form_label($spec->_html->name, 'specs-'.$spec->id, array('style'=>'font-size:13px') ) ?>
 							</div>
 						<? endforeach ?>
 					</div>
@@ -57,7 +57,7 @@
 				<?= form_textarea('additional_info','','class="help span-8" title="You can provide samples of work you\'ve done in the past, scripts of your video concept, or even a one minute video pitch!"') ?>
 			</div>
 			<div class="prepend-5 span-19 legal-agreement prepend-top">
-				<?= form_checkbox('agree','',false,'class="required"') ?>
+				<?= form_checkbox(array('name'=>'agree','id'=>'agree'),'',false,'class="required"') ?>
 				<?= form_label('I have read, understood and agree to the terms of use, official rules, and submission agreement <span>*</span>','agree',array('class'=>'small')) ?>
 			</div>
 			<div class="prepend-5 span-4 action prepend-top append-bottom">
