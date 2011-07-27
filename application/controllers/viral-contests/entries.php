@@ -46,6 +46,7 @@ class Entries extends CI_Controller {
       $this->entry->user_id = $this->auth_user->id;
       $this->entry->save();
       $tags = explode(',', $this->input->post('tags'));
+      $this->entry->saveTags( $tags );
       $this->load->library('youtube');
       $this->load->library('simplexml');
       $metadata = 
@@ -86,13 +87,13 @@ class Entries extends CI_Controller {
     if ( $this->auth_user->loggedIn() )
     {
       $config['upload_path'] = './application/tmp/';
-      $config['allowed_types'] = '*';
+      $config['allowed_types'] = 'gif|jpg|jpeg|png';
       $config['max_size'] = '10240';
       $config['encrypt_name'] = true;
       $this->load->library('upload');
       $this->load->library('image_lib');
       $this->upload->initialize($config);
-      if ( $_FILES['thumbnail']['name'] != '' )
+      if ( $_FILES['thumbnail']['size'] > 0 )
       {
         if ( $this->upload->do_upload('thumbnail') )
         {

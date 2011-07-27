@@ -199,7 +199,7 @@ class VT_Entry extends BaseModel
       {
         $ci->$index->name = $tag;
         $ci->$index->save();
-        $this->db->insert('vt_entries_tags',array('tag_id'=>$ci->$index->id,'entry_id'=>$this->id)); 
+        $this->db->insert('vt_entries_tags', array('tag_id'=>$ci->$index->id,'entry_id'=>$this->id)); 
       }
     }
   }
