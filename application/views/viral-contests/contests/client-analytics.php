@@ -12,13 +12,13 @@
   </div>
   <? if( $contest->numberOfVideos('approved') > 0 ): ?>
     <div class="span-24 last align-right contest-datepickers">
-      <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($contest->periodStart('upload_period'))) ?>"/>
+      <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($contest->date('upload_period'))) ?>"/>
       to
       <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
     </div>
     <div class="span-24 chart-area" id="contest-chart"></div>
     <div class="span-24 last align-right views-datepickers">
-      <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($contest->periodStart('upload_period'))) ?>"/>
+      <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($contest->date('upload_period'))) ?>"/>
       to
       <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
     </div>
@@ -78,7 +78,7 @@
               <tr>
                 <? for( $week_number = 1; $week_number <= $contest->duration('week',array('upload_period','tracking_period')); $week_number++ ): ?>
                   <?
-                    $date = strtotime( $contest->periodStart('upload_period') );
+                    $date = strtotime( $contest->date('upload_period') );
                     $date = date('Y-m-d H:i:s',strtotime('+ '.$week_number.' weeks',$date));
                     $leader = $contest->leader($date);
                   ?>
