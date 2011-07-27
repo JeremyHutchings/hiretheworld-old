@@ -538,7 +538,7 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function duration($unit='week',$periods = null)
+  public function duration($unit='week', $periods = null)
   {
     if( is_null($periods) )
     {
@@ -1107,6 +1107,12 @@ class VT_Contest extends BaseModel
   {
     switch($type)
     {
+      case 'videos':
+        return ( $this->numberOfVideos($property) > 0 );
+        break;
+      case 'entries':
+        return ( $this->numberOfVideos($property) > 0 );
+        break;
       case 'must_have':
         return $this->exists() and $this->db->where('must_have_id', $property->id)->where('contest_id', $this->id)->get('vt_contests_must_haves')->num_rows() == 1;
       break; 
