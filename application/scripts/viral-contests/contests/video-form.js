@@ -41,11 +41,11 @@ $(function() {
   $("#submit-form").click(function(ev) {
     ev.preventDefault();
     if ($("#video-form").valid()) {
-      $("#ajax-loader").modal({
+      /*$("#ajax-loader").modal({
         close: false,
         maxHeight: 70,
         maxWidth: 120
-      });
+      });*/
       $.ajaxFileUpload({
         url: $("#base_url").val() + "viral-contests/entries/setThumbnail/" + $('input[name="contest_id"]').val(),
         secureuri: true,

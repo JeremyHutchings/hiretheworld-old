@@ -191,14 +191,20 @@ class VT_Entry extends BaseModel
   {
     $index = time();
     $ci = &get_instance();
-    $ci->load->model('tag',$index,true);
+    $ci->load->model('tag', $index, true);
     foreach( $tags as $tag )
     {
       $ci->$index->clear();
-      if( ($tag = ucfirst( trim($tag) ) ) != '' )
+      $tag = ucfirst(trim($tag));
+      if( $tag )
       {
-        $ci->$index->name = $tag;
-        $ci->$index->save();
+        $ci->$index->readByName($tag);
+        if ( !$ci->$index->exists() )
+        {
+          $ci->$index->name = $tag;
+          $ci->$index->type = tag::$_TYPES['video'];
+          $ci->$index->save();
+        }
         $this->db->insert('vt_entries_tags', array('tag_id'=>$ci->$index->id,'entry_id'=>$this->id)); 
       }
     }
