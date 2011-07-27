@@ -188,9 +188,9 @@
     global $mkt_path_app;
     global $mkt_path_static;
 
-    $mkt_path = $root_path . '/' . $mkt_path;
-    $mkt_path_app = $root_path . '/' . $mkt_path_app;
-    $mkt_path_static = $root_path . '/' . $mkt_path_static;
+    $full_mkt_path = $root_path . '/' . $mkt_path;
+    $full_mkt_path_app = $root_path . '/' . $mkt_path_app;
+    $full_mkt_path_static = $root_path . '/' . $mkt_path_static;
 
     ////////////////////////////////////////////////////////
     // handle statics                                     //
@@ -232,7 +232,7 @@
     if (preg_match('/[^a-zA-Z0-9\.\-_\/]/', $request_file) || (strlen($request_file) > 255))
     {
       header('HTTP/1.0 400 Bad Request', true);
-      include($mkt_path_app . '/errors/error_404.php');
+      include($full_mkt_path_app . '/errors/error_404.php');
       exit();
     }
 
@@ -243,7 +243,7 @@
 
     // If a file already has an extension, see if it is one of the
     // supported extensions.
-    $static_file = realpath($mkt_path_static . $request_file);
+    $static_file = realpath($full_mkt_path_static . $request_file);
     if ( $static_file && ( ! is_dir($static_file) ) )
     {
       // either the file has no extension, or an extension was already
@@ -268,20 +268,20 @@
       while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
       {
         $static_ext = $static_ext_element['key'];
-        $static_file = realpath($mkt_path_static . $request_file . '.' . $static_ext);
+        $static_file = realpath($full_mkt_path_static . $request_file . '.' . $static_ext);
       }
 
     }
 
     // windows support: change back slashes to forward slashes
-    $mkt_path_static = preg_replace('/\\\/', '/', $mkt_path_static);
+    $full_mkt_path_static = preg_replace('/\\\/', '/', $full_mkt_path_static);
     $static_file = preg_replace('/\\\/', '/', $static_file);
 
     // security check to see if we're below the marketing root path
     if (
         $static_ext_element &&
-        (strlen($mkt_path_static) <= strlen($static_file)) &&
-        (strncmp($mkt_path_static, $static_file, strlen($mkt_path_static)) == 0)
+        (strlen($full_mkt_path_static) <= strlen($static_file)) &&
+        (strncmp($full_mkt_path_static, $static_file, strlen($full_mkt_path_static)) == 0)
        )
     {
       $static_cfg = $static_ext_elements[$static_ext];
@@ -312,7 +312,7 @@
       {
         // before we do a direct include, define the constant
         // MKTBASEPATH that will be available to $static_file
-        define('MKTBASEPATH', $mkt_path);
+        define('MKTBASEPATH', $full_mkt_path);
 
         // direct include
         include($static_file);
