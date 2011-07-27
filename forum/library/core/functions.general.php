@@ -1683,6 +1683,12 @@ if (!function_exists('ProxyRequest')) {
        */
       $ResponseHeaders['StatusCode'] = array_pop(array_slice(explode(' ',trim($Status)),1,1));
       foreach ($ResponseHeaderLines as $Line) {
+         // push each cookie out as we receive them
+         if (preg_match('/^Set-Cookie:/', $Line))
+         {
+           header($Line, false);
+         }
+
          $Line = explode(':',trim($Line));
          $Key = trim(array_shift($Line));
          $Value = trim(implode(':',$Line));
