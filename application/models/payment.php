@@ -150,6 +150,26 @@ class Payment extends BaseModel
     }
   }
 
+  /**
+   * Returns the sum of all payments of type payment method for a specific source.
+   *
+   * @param mixed $source : The source of payment. Could be an assignment, design, idea or viral contest.
+   * @param int $site: The id of the site of the payment 
+   *
+   * @return float
+   */
+  public function totalPaidFor($source,$site)
+  {
+    return $this->db
+    ->select_sum('amount')
+    ->where('source_id',$source->id)
+    ->where('site',$site)
+    ->where('type',self::$_TYPES['payment method'])
+    ->get('payments')
+    ->row()
+    ->amount;
+  }
+
   /** Gets the caption to put on the invoice payment type
    *
    * @param $type : Defaults to 'freelance', indicating this is for the freelance invoices.

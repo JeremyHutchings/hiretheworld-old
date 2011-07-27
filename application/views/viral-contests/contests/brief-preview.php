@@ -39,7 +39,7 @@
             <div class="prize-desription">
               Early Entry Prize<br/>
               <?= money($prize->amount, true) ?><br/>
-              <?= $prize->date; ?><br/>
+              <?= $prize->award_date; ?><br/>
             </div>
           </td>
         <? endforeach; ?>

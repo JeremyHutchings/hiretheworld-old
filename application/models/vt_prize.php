@@ -5,8 +5,8 @@ class VT_Prize extends BaseModel
   var $contest_id;
   var $amount;
   var $type;
+  var $award_date;
   var $date;
-  var $date_paid;
 
   var $_table;
   function __construct()

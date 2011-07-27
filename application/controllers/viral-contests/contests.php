@@ -11,9 +11,9 @@ class Contests extends CI_Controller
     $this->load->helper(array('form', 'date'));
   }
   
-  function index($user=null)
+  function index()
   {
-    // wut?
+    redirect('home'); 
   }
 
   function newContest()
@@ -122,9 +122,9 @@ class Contests extends CI_Controller
         $this->file->save($this->upload->data());
         $this->contest->logo_id = $this->file->id;
         $this->contest->save();
-        unset($_FILES['logo']);
       }
     }
+    unset($_FILES['logo']);
     foreach($_FILES as $key=>$val)
     {
       if( !$this->upload->do_upload($key) )
@@ -342,7 +342,6 @@ class Contests extends CI_Controller
               $this->contest->start_date = date('Y-m-d H:i:s');
               $this->contest->status = $this->contest->status('available'); 
               $this->contest->save();
-              $this->contest->prizesPaid($date);
               $this->payment->note = 'Payment to start viral contest "'.$this->contest->name.'"';
               $this->notification->published($this->contest);
 

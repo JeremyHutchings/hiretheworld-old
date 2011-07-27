@@ -486,8 +486,8 @@ class VT_Contest extends BaseModel
       $this->$index=array();
       foreach($prizes as $prize)
       {
-        $prize->days = diff($prize->date, $this->start_date)->days;
-        $prize->date = date('F j, Y',strtotime($prize->date));
+        $prize->days = diff($prize->award_date, $this->start_date)->days;
+        $prize->award_date = date('F j, Y',strtotime($prize->award_date));
         $prize->type = array_search($prize->type, self::$_PRIZE_TYPES);
         array_push($this->$index, $prize);
       }
@@ -1202,6 +1202,19 @@ class VT_Contest extends BaseModel
   public function adjustment()
   {
     return 0;
+  }
+
+
+  public function save()
+  {
+    if( parent::save() )
+    {
+      $payment = '_payment_'.$this->id;
+      $ci = &get_instance();
+      $ci->load->model('payment',$payment,true);
+      $amount_paid = $ci->$payment->totalPaidFor($this,config_item('sites')->viral_contests);
+    }
+    return false;
   }
   
   public function validateChild()
