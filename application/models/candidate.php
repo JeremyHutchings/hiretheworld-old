@@ -4,8 +4,8 @@
  *
  * This class manages the table of candidates.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation;
  *   check functions with $job = null as parameter ($job never called); document all functions that call the values function
  */
@@ -69,6 +69,10 @@ class Candidate extends FR_User
    */
   public function read($provider_id,$job_id=null,$read_parent = true)
   {
+    $ret = true;
+    if( $read_parent )
+      $ret = parent::read($provider_id);
+    
     if (is_null($job_id))
     {
       $query = $this->db->get_where('fr_candidates',array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
@@ -77,13 +81,12 @@ class Candidate extends FR_User
     {
       $query = $this->db->get_where('fr_candidates',array('provider_id'=>$provider_id,'job_id'=>$job_id));
     }
-    
+
     if( $query->num_rows() == 1 )
     {
       $this->populate( $query->row_array() );
-      if( $read_parent )
-        return parent::read($provider_id);
-      return true;
+      $this->id = $provider_id;
+      return $ret;
     }
     return false;
   }
@@ -720,9 +723,65 @@ class Candidate extends FR_User
     return true;
   }
 
-  public function validateChild()
-  {
+public function validateChild()
+	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->job_id) )
+    {
+      $this->session->set_validationmsg('Job ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->provider_id) )
+    {
+      $this->session->set_validationmsg('Provider ID is required');
+      $valid = false;
+    }
+    // no validation for cover_letter
+    if( !$this->_ov->required( $this->activity_date ) )
+    {
+      $this->session->set_validationmsg('Activity date is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->activity_date) )
+    {
+      $this->session->set_validationmsg('Invalid activity date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->status) )
+    {
+      $this->session->set_validationmsg('Status is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->invite_msg, 500) )
+    {
+      $this->session->set_validationmsg('Invitation message cannot exceed max length of 500');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->bid) )
+    {
+      $this->session->set_validationmsg('Invalid bid');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->upfront_payment) )
+    {
+      $this->session->set_validationmsg('Invalid upfront payment');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->delivery) )
+    {
+      $this->session->set_validationmsg('Invalid delivery status');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->file, 50) )
+    {
+      $this->session->set_validationmsg('File cannot exceed max length of 50');
+      $valid = false;
+    }
     return $valid;
-  }
+	}
 }

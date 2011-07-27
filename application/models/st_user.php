@@ -4,8 +4,8 @@
  *
  * This class manages the table for st_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class ST_User extends HTW_User
 {
@@ -51,6 +51,11 @@ class ST_User extends HTW_User
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid user ID');
+      $valid = false;
+    }
     return $valid;
 	}
 }

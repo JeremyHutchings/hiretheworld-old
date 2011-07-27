@@ -4,8 +4,8 @@
  *
  * This class manages the table for messages.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Message extends BaseModel
 {
@@ -252,7 +252,7 @@ class Message extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->thread_id ) )
     {
-      $this->session->set_validationmsg('Invalid Thread');
+      $this->session->set_validationmsg('Invalid thread');
       $valid = false;
     }
     if( !$this->_ov->required( $this->sender_id ) )
@@ -262,7 +262,7 @@ class Message extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->sender_id ) )
     {
-      $this->session->set_validationmsg('Invalid Sender');
+      $this->session->set_validationmsg('Invalid sender');
       $valid = false;
     }
     if( !$this->_ov->required( $this->receiver_id ) )
@@ -272,27 +272,27 @@ class Message extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->receiver_id ) )
     {
-      $this->session->set_validationmsg('Invalid Receiver');
+      $this->session->set_validationmsg('Invalid receiver');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->sender_deleted ) )
     {
-      $this->session->set_validationmsg('Invalid Sender Deletion Status');
+      $this->session->set_validationmsg('Invalid sender deletion status');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->receiver_deleted ) )
     {
-      $this->session->set_validationmsg('Invalid Receiver Deleteion Status');
+      $this->session->set_validationmsg('Invalid receiver deleteion status');
       $valid = false;
     }
     if( !$this->_ov->required( $this->read ) )
     {
-      $this->session->set_validationmsg('Read Status is required');
+      $this->session->set_validationmsg('Read status is required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural_not_required( $this->read ) )
     {
-      $this->session->set_validationmsg('Invalid Read Status');
+      $this->session->set_validationmsg('Invalid read status');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date_sent ) )
@@ -302,7 +302,7 @@ class Message extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date_sent ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     return $valid;

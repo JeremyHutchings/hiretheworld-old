@@ -4,8 +4,8 @@
  *
  * This class manages the table for withdrawals.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Withdrawal extends BaseModel
 {
@@ -133,6 +133,41 @@ class Withdrawal extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->user_id) )
+    {
+      $this->session->set_validationmsg('User ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_money( $this->amount) )
+    {
+      $this->session->set_validationmsg('Invalid amount');
+      $valid = false;
+    }
+    if( !$this->_ov->is_numeric_not_required( $this->method_id ) )
+    {
+      $this->session->set_validationmsg('Invalid method ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->date ) )
+    {
+      $this->session->set_validationmsg('Date is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->date) )
+    {
+      $this->session->set_validationmsg('Invalid date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->status) )
+    {
+      $this->session->set_validationmsg('Status is required');
+      $valid = false;
+    }
     return $valid;
 	}
 }

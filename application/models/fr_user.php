@@ -4,8 +4,8 @@
  *
  * This class manages the table of fr_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation (some unsure)
  */
 class FR_User extends HTW_User
@@ -72,7 +72,7 @@ class FR_User extends HTW_User
     {
       $htw_notifications = $this->notifications;
       $this->notifications = NULL;
-      $this->populate( $this->db->where('user_id = '.$id)->get('fr_users')->row_array() );
+      $this->populate( $this->db->where('user_id',$this->id)->get('fr_users')->row_array() );
       $this->notifications = $htw_notifications.'|'.$this->notifications;
     }
     return $ret;
@@ -217,7 +217,7 @@ class FR_User extends HTW_User
       $ci = &get_instance();
       $ci->load->model('candidate','candidate',true);
       $num = $this->db->where( array('job_id'=>$job->id,'provider_id'=>$this->id,'status !='=>candidate::$_APP_STATUS['invited'],'status !='=>candidate::$_APP_STATUS['withdrawn']) )->get('fr_candidates')->num_rows();
-      $this->$index = ($num == 1);
+      $this->$index = ($num >= 1);
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -385,6 +385,16 @@ class FR_User extends HTW_User
   public function validateChild()
   {
     $valid = true;
+    if( !$this->_ov->required( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('User is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid user');
+      $valid = false;
+    }
     return $valid;
   }
 }

@@ -8,14 +8,14 @@
 | URL to your CodeIgniter root. Typically this will be your base URL,
 | WITH a trailing slash:
 |
-|	http://example.com/
+| http://example.com/
 |
 | If this is not set then CodeIgniter will guess the protocol, domain and
 | path to your installation.
 |
 */
 if( ENVIRONMENT == 'production')
-  $config['base_url']	= 'https://'.$_SERVER['HTTP_HOST'].'/';
+  $config['base_url'] = 'https://'.$_SERVER['HTTP_HOST'].'/';
 else
   $config['base_url'] = 'http://'.$_SERVER['HTTP_HOST'].'/';
 
@@ -40,14 +40,14 @@ $config['index_page'] = '';
 | URI string.  The default setting of 'AUTO' works for most servers.
 | If your links do not seem to work, try one of the other delicious flavors:
 |
-| 'AUTO'			Default - auto detects
-| 'PATH_INFO'		Uses the PATH_INFO
-| 'QUERY_STRING'	Uses the QUERY_STRING
-| 'REQUEST_URI'		Uses the REQUEST_URI
-| 'ORIG_PATH_INFO'	Uses the ORIG_PATH_INFO
+| 'AUTO'      Default - auto detects
+| 'PATH_INFO'   Uses the PATH_INFO
+| 'QUERY_STRING'  Uses the QUERY_STRING
+| 'REQUEST_URI'   Uses the REQUEST_URI
+| 'ORIG_PATH_INFO'  Uses the ORIG_PATH_INFO
 |
 */
-$config['uri_protocol']	= 'PATH_INFO';
+$config['uri_protocol'] = 'PATH_INFO';
 
 /*
 |--------------------------------------------------------------------------
@@ -72,7 +72,7 @@ $config['url_suffix'] = '/';
 | than english.
 |
 */
-$config['language']	= 'english';
+$config['language'] = 'english';
 
 /*
 |--------------------------------------------------------------------------
@@ -157,11 +157,11 @@ $config['permitted_uri_chars'] = 'a-z? 0-9~%.:_\-';
 | use segment based URLs.
 |
 */
-$config['allow_get_array']		= TRUE;
+$config['allow_get_array']    = TRUE;
 $config['enable_query_strings'] = TRUE;
-$config['controller_trigger'] 	= 'hrHlkXFkqCUcHU5YeWruqfncieEMWK';
-$config['function_trigger'] 	= 'SGSbSa5dxPeDJJJGefldfAnENheQ1N';
-$config['directory_trigger'] 	= 'a2uuKBRsTRDoajqOP36NowfihuT2Zb'; 
+$config['controller_trigger']   = 'hrHlkXFkqCUcHU5YeWruqfncieEMWK';
+$config['function_trigger']   = 'SGSbSa5dxPeDJJJGefldfAnENheQ1N';
+$config['directory_trigger']  = 'a2uuKBRsTRDoajqOP36NowfihuT2Zb';
 
 /*
 |--------------------------------------------------------------------------
@@ -173,11 +173,11 @@ $config['directory_trigger'] 	= 'a2uuKBRsTRDoajqOP36NowfihuT2Zb';
 | You can enable error logging by setting a threshold over zero. The
 | threshold determines what gets logged. Threshold options are:
 |
-|	0 = Disables logging, Error logging TURNED OFF
-|	1 = Error Messages (including PHP errors)
-|	2 = Debug Messages
-|	3 = Informational Messages
-|	4 = All Messages
+| 0 = Disables logging, Error logging TURNED OFF
+| 1 = Error Messages (including PHP errors)
+| 2 = Debug Messages
+| 3 = Informational Messages
+| 4 = All Messages
 |
 | For a live site you'll usually only enable Errors (1) to be logged otherwise
 | your log files will fill up very fast.
@@ -234,28 +234,28 @@ $config['encryption_key'] = 'getshitdone';
 | Session Variables
 |--------------------------------------------------------------------------
 |
-| 'sess_cookie_name'		= the name you want for the cookie
-| 'sess_expiration'			= the number of SECONDS you want the session to last.
+| 'sess_cookie_name'    = the name you want for the cookie
+| 'sess_expiration'     = the number of SECONDS you want the session to last.
 |   by default sessions last 7200 seconds (two hours).  Set to zero for no expiration.
-| 'sess_expire_on_close'	= Whether to cause the session to expire automatically
+| 'sess_expire_on_close'  = Whether to cause the session to expire automatically
 |   when the browser window is closed
-| 'sess_encrypt_cookie'		= Whether to encrypt the cookie
-| 'sess_use_database'		= Whether to save the session data to a database
-| 'sess_table_name'			= The name of the session database table
-| 'sess_match_ip'			= Whether to match the user's IP address when reading the session data
-| 'sess_match_useragent'	= Whether to match the User Agent when reading the session data
-| 'sess_time_to_update'		= how many seconds between CI refreshing Session Information
+| 'sess_encrypt_cookie'   = Whether to encrypt the cookie
+| 'sess_use_database'   = Whether to save the session data to a database
+| 'sess_table_name'     = The name of the session database table
+| 'sess_match_ip'     = Whether to match the user's IP address when reading the session data
+| 'sess_match_useragent'  = Whether to match the User Agent when reading the session data
+| 'sess_time_to_update'   = how many seconds between CI refreshing Session Information
 |
 */
-$config['sess_cookie_name']		= 'ci_session';
-$config['sess_expiration']		= 86400;
-$config['sess_expire_on_close']	= FALSE;
-$config['sess_encrypt_cookie']	= TRUE;
-$config['sess_use_database']	= TRUE;
-$config['sess_table_name']		= 'sessions';
-$config['sess_match_ip']		= FALSE;
-$config['sess_match_useragent']	= TRUE;
-$config['sess_time_to_update']	= 300;
+$config['sess_cookie_name']   = 'ci_session';
+$config['sess_expiration']    = 86400;
+$config['sess_expire_on_close'] = FALSE;
+$config['sess_encrypt_cookie']  = TRUE;
+$config['sess_use_database']  = TRUE;
+$config['sess_table_name']    = 'sessions';
+$config['sess_match_ip']    = FALSE;
+$config['sess_match_useragent'] = FALSE;
+$config['sess_time_to_update']  = 300;
 
 /*
 |--------------------------------------------------------------------------
@@ -268,10 +268,10 @@ $config['sess_time_to_update']	= 300;
 | 'cookie_secure' =  Cookies will only be set if a secure HTTPS connection exists.
 |
 */
-$config['cookie_prefix']	= "";
-$config['cookie_domain']	= "";
-$config['cookie_path']		= "/";
-$config['cookie_secure']	= FALSE;
+$config['cookie_prefix']  = "";
+$config['cookie_domain']  = "";
+$config['cookie_path']    = "/";
+$config['cookie_secure']  = FALSE;
 
 /*
 |--------------------------------------------------------------------------
@@ -396,6 +396,11 @@ else
   $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/LwbUfg2kS8cF_v_iMQ0HwPMkdWfRWWHgJ3OJJpnc_0A'));
   $config['youtube_tokens']['developer_key'] = 'AI39si49CeP7IeC6AgM8ascjGL_ncAHCSVXuUUZ3NUEUpAIN9XWz5T6Ul8FlfaG7OhImyq8_wrP0hl6kupqkruoj3A4HcjddXQ';
 }
+
+$config['expert_rating']['partner_id'] = '919851';
+$config['expert_rating']['partner_password'] = 'munich';
+$config['expert_rating']['key'] = '3434333334343333';
+$config['expert_rating']['api_url'] = 'http://dev.expertrating.com/HiretheWorld/webservices/';
 
 /* End of file config.php */
 /* Location: ./application/config/config.php */

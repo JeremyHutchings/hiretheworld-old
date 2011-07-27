@@ -44,7 +44,7 @@ class Validate extends CI_Controller {
     $this->load->view('ajax-response',$data);
   }
 
-  function unique($type,$current_value = false)
+  function unique($type, $current_value = false)
   {
     $data['data'] = false;
     if( $current_value )

@@ -4,8 +4,8 @@
  *
  * This class manages the table for fr_jobs.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Job extends BaseModel
 {
@@ -46,7 +46,10 @@ class Job extends BaseModel
 	var $hours_billed;
 	/** @var string */
 	var $english_req;
+  /** @var boolean */
 	var $deleted;
+  /** @var boolean */
+  var $notification_sent;
 
 	// Any NON-DB Attribute MUST start with _
 	/** @var string table name */
@@ -776,7 +779,7 @@ class Job extends BaseModel
 	 */
 
 	/**
-	 * Searches for browseable jobs using LIKE operators.
+	 * Searches for jobs using LIKE operators.
 	 *
 	 * @param string $condition
 	 * @param integer $page
@@ -791,7 +794,7 @@ class Job extends BaseModel
 		{
 			if( is_numeric($page) )
 				$this->db->limit( 20,($page - 1) * 20);
-			$this->db->where('( fr_jobs.status = '.self::$_STATUS['open'].' OR fr_jobs.status = '.self::$_STATUS['filled'].' )');
+			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
 			$this->db->where('fr_jobs.private = 0 ');
 			$this->db->where('fr_jobs.deleted = 0 ');
 			if( !isNull($condition) )
@@ -799,9 +802,9 @@ class Job extends BaseModel
 			$this->$index =
 				$this->db->select('fr_jobs.*')
 				->join('fr_jobs_skills','fr_jobs_skills.job_id = fr_jobs.id','left')
-				->join('skills','skills.id=fr_jobs_skills.skill_id','left')
 				->join('subcategories','subcategories.id=fr_jobs.subcategory_id')
 				->join('categories','categories.id=subcategories.category_id')
+				->join('skills','skills.id=fr_jobs_skills.skill_id','left')
 				->group_by('fr_jobs.id')->get('fr_jobs')->result();
 			$this->_custom_vars[$index] = true;
 		}
@@ -1105,37 +1108,37 @@ class Job extends BaseModel
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->subcategory_id ) )
 		{
-			$this->session->set_validationmsg('Invalid Subcategory');
+			$this->session->set_validationmsg('Invalid subcategory');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->type, 1 ) )
 		{
-			$this->session->set_validationmsg('Invalid Type');
+			$this->session->set_validationmsg('Invalid type');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->duration ) )
 		{
-			$this->session->set_validationmsg('Invalid Duration');
+			$this->session->set_validationmsg('Invalid duration');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_no_zero_not_required( $this->workload ) )
 		{
-			$this->session->set_validationmsg('Invalid Workload');
+			$this->session->set_validationmsg('Invalid workload');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_positive_money_not_required( $this->budget ) )
 		{
-			$this->session->set_validationmsg('Invalid Budget');
+			$this->session->set_validationmsg('Invalid budget');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_date_not_required( $this->estimated_start_date ) )
 		{
-			$this->session->set_validationmsg('Invalid Estimated Start Date');
+			$this->session->set_validationmsg('Invalid estimated start date');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_date_not_required( $this->estimated_end_date ) )
 		{
-			$this->session->set_validationmsg('Invalid Estimated End Date');
+			$this->session->set_validationmsg('Invalid estimated end date');
 			$valid = false;
 		}
 		if( !$this->_ov->max_length( $this->file, 50 ) )
@@ -1145,22 +1148,22 @@ class Job extends BaseModel
 		}
 		if( !$this->_ov->is_natural_no_zero( $this->owner_id ) )
 		{
-			$this->session->set_validationmsg('Invalid Owner');
+			$this->session->set_validationmsg('Invalid owner');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->private ) )
 		{
-			$this->session->set_validationmsg('Invalid Privacy Status');
+			$this->session->set_validationmsg('Invalid privacy status');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_datetime_not_required( $this->publish_date ) )
 		{
-			$this->session->set_validationmsg('Invalid Publish Date');
+			$this->session->set_validationmsg('Invalid publish date');
 			$valid = false;
 		}
 		if( !$this->_ov->valid_datetime_not_required( $this->close_date ) )
 		{
-			$this->session->set_validationmsg('Invalid Close Date');
+			$this->session->set_validationmsg('Invalid close date');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->status ) )
@@ -1170,12 +1173,12 @@ class Job extends BaseModel
 		}
 		elseif( !$this->_ov->is_natural( $this->status ) )
 		{
-			$this->session->set_validationmsg('Invalid Status');
+			$this->session->set_validationmsg('Invalid status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->english_req ) )
 		{
-			$this->session->set_validationmsg('Invalid English Requirement');
+			$this->session->set_validationmsg('Invalid English requirement');
 			$valid = false;
 		}
 		return $valid;

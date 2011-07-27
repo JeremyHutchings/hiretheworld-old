@@ -117,7 +117,7 @@
 
     $dbconfig = (object)pre_ci_load_dbconfig();
 
-    $request_uri = ltrim($request_uri,'/');
+    $request_uri = ltrim($request_uri, '/');
 
     $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
 
@@ -185,10 +185,12 @@
   function index_mkt_handle_static($root_path, $request_uri)
   {
     global $mkt_path;
+    global $mkt_path_app;
     global $mkt_path_static;
 
-    $mkt_path = $root_path . '/' . $mkt_path;
-    $mkt_path_static = $root_path . '/' . $mkt_path_static;
+    $full_mkt_path = $root_path . '/' . $mkt_path;
+    $full_mkt_path_app = $root_path . '/' . $mkt_path_app;
+    $full_mkt_path_static = $root_path . '/' . $mkt_path_static;
 
     ////////////////////////////////////////////////////////
     // handle statics                                     //
@@ -221,6 +223,19 @@
     // strip off trailing slash from request uri
     $request_uri = preg_replace('/\/$/', '', $request_uri);
 
+    // strip off query string
+    // - this is correct even for multiple '?' because regx is greedy
+    $request_file = preg_replace('/\/?\?.*$/', '', $request_uri);
+
+    // just to be safe, restrict file names to the following regx and
+    // also limit the length
+    if (preg_match('/[^a-zA-Z0-9\.\-_\/]/', $request_file) || (strlen($request_file) > 255))
+    {
+      header('HTTP/1.0 400 Bad Request', true);
+      include($full_mkt_path_app . '/errors/error_404.php');
+      exit();
+    }
+
     // Check if the file exists in static - first without an additional
     // extension, then going through the predefined list of extensions.
     $static_ext = '';
@@ -228,7 +243,7 @@
 
     // If a file already has an extension, see if it is one of the
     // supported extensions.
-    $static_file = realpath($mkt_path_static . $request_uri);
+    $static_file = realpath($full_mkt_path_static . $request_file);
     if ( $static_file && ( ! is_dir($static_file) ) )
     {
       // either the file has no extension, or an extension was already
@@ -253,16 +268,20 @@
       while (( (! $static_file) || is_dir($static_file) ) && ($static_ext_element = each($static_ext_elements)))
       {
         $static_ext = $static_ext_element['key'];
-        $static_file = realpath($mkt_path_static . $request_uri . '.' . $static_ext);
+        $static_file = realpath($full_mkt_path_static . $request_file . '.' . $static_ext);
       }
 
     }
 
+    // windows support: change back slashes to forward slashes
+    $full_mkt_path_static = preg_replace('/\\\/', '/', $full_mkt_path_static);
+    $static_file = preg_replace('/\\\/', '/', $static_file);
+
     // security check to see if we're below the marketing root path
     if (
         $static_ext_element &&
-        (strlen($mkt_path_static) <= strlen($static_file)) &&
-        (strncmp($mkt_path_static, $static_file, strlen($mkt_path_static)) == 0)
+        (strlen($full_mkt_path_static) <= strlen($static_file)) &&
+        (strncmp($full_mkt_path_static, $static_file, strlen($full_mkt_path_static)) == 0)
        )
     {
       $static_cfg = $static_ext_elements[$static_ext];
@@ -293,7 +312,7 @@
       {
         // before we do a direct include, define the constant
         // MKTBASEPATH that will be available to $static_file
-        define('MKTBASEPATH', $mkt_path);
+        define('MKTBASEPATH', $full_mkt_path);
 
         // direct include
         include($static_file);
@@ -366,11 +385,11 @@
     define('APPPATH', $mkt_path_app . '/');
 
     // this needs to be defined as well for compatibility
-    define('APPNAME','HTW');
+    define('APPNAME', 'HTW');
 
     // Done after we go to marketing.  Do NOT fall through to the
     // application because we have already run a code igniter loop.
-    require_once BASEPATH.'core/CodeIgniter'.EXT;
+    require_once BASEPATH . 'core/CodeIgniter' . EXT;
     exit();
   }
 

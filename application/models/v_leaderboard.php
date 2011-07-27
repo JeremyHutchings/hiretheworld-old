@@ -4,8 +4,8 @@
  *
  * This class the participant model.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class V_Leaderboard extends BaseModel
 {

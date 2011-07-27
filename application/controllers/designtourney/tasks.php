@@ -9,8 +9,11 @@ class Tasks extends CI_Controller {
 		$this->load->helper('email');	
 	}
 
-  function contestEnded()
+  function contestEnded( $verification = NULL )
   {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
     $this->load->model('project','project',true);
     $this->load->model('dt_user','user',true);
     $start_time = date( 'Y-m-d H:i:s', strtotime('-1 hour') );
@@ -39,8 +42,11 @@ class Tasks extends CI_Controller {
     sendEmail($data,false);
   }
   	
-	function projectsStartedLastDay($start = 0,$count = NULL)
+	function projectsStartedLastDay($verification = NULL)
 	{
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
     $day = date('N');
 		$this->load->model('project','project',true);
 		$this->load->model('dt_user','user',true);
@@ -79,8 +85,11 @@ class Tasks extends CI_Controller {
     sendEmail($data,false);
 	}
 
-  function auto_reminder()
+  function auto_reminder($verification = NULL)
   {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
     $this->load->model('htw_user','user',true);
     $this->load->model('project','project',true);
     $twelve_hours_ago = date('Y-m-d H:i:s', strtotime('-12 hours'));

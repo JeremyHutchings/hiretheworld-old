@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_projects_winners.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class ProjectWinner extends BaseModel
 {
@@ -249,6 +249,31 @@ class ProjectWinner extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->project_id) )
+    {
+      $this->session->set_validationmsg('Project ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->entry_id) )
+    {
+      $this->session->set_validationmsg('Entry ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->confirmed) )
+    {
+      $this->session->set_validationmsg('Invalid confirmed date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->prize_rank) )
+    {
+      $this->session->set_validationmsg('Prize rank is required');
+      $valid = false;
+    }
     return $valid;
 	}
 }

@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_projects.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Project extends BaseModel
 {
@@ -73,6 +73,8 @@ class Project extends BaseModel
   static $_EXTENSION_FEE = 35;
   /** @var static integer */
   static $_PER_PAGE = 15;
+  /** @var static integer */
+  static $_DEFAULT_PRIZE_COUNT = 2;
   /** @var static string */
   static $_WINNING_FILES_BUCKET = 'dt-projects-winning-files';
   static $_CONTRACTS_BUCKET = 'projects-contracts';
@@ -1248,12 +1250,7 @@ class Project extends BaseModel
    */
   public function combinedPrizeAmounts()
   {
-    $amount = 0;
-    foreach($this->prizes() as $prize)
-    {
-      $amount+=$prize->amount;
-    }
-    return $amount;
+    return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -1435,7 +1432,7 @@ class Project extends BaseModel
         if( $all )
           $this->$index = $this->db->select('dt_prizes.*')->where( array('project_id'=>$this->id))->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
         else
-          $this->$index = $this->db->select('dt_prizes.project_id,dt_prizes.prize_rank,dt_prizes.confirmed,dt_prizes.date,sum(amount) as amount')->where( array('project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
+          $this->$index = $this->db->select('dt_prizes.project_id,dt_prizes.prize_rank,dt_prizes.confirmed,dt_prizes.date,sum(amount) as amount, dt_entries.designer_id')->join('dt_projects_winners','dt_projects_winners.project_id = dt_prizes.project_id and dt_projects_winners.prize_rank = dt_prizes.prize_rank')->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
       }
       $this->_custom_vars[$index] = true;
     }
@@ -1449,7 +1446,8 @@ class Project extends BaseModel
    */
   public function numberOfPrizes()
   {
-    return count( $this->prizes() );
+    if (empty($this->id)) return self::$_DEFAULT_PRIZE_COUNT;
+    else return $this->db->select('count(dt_prizes.project_id) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -2028,12 +2026,15 @@ class Project extends BaseModel
     return $this->db->query($query)->row();
   }
 
+  /**
+   * Returns the category ID of this project object
+   * @return integer
+   */
   public function getCategoryId()
   {
     $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
     return $this->db->query($query)->row();
   }
-
   
   public function getContestTypeImg()
   {
@@ -2300,9 +2301,116 @@ class Project extends BaseModel
     return $this->_custom_vars[$index];
   }
 	
-	public function validateChild()
+public function validateChild()
 	{
     $valid = true;
-		return $valid;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->project_type_id) )
+    {
+      $this->session->set_validationmsg('Project type ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->name, 60) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 60');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->public_description, 160) )
+    {
+      $this->session->set_validationmsg('Public description cannot exceed max length of 160');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->budget_type_id) )
+    {
+      $this->session->set_validationmsg('Budget type ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->tagline, 200) )
+    {
+      $this->session->set_validationmsg('Tagline cannot exceed max length of 200');
+      $valid = false;
+    }
+    // no validation for organization_description
+    // no validation for audience_description
+    // no validation for product_description
+    // no validation for audience_comment
+    // no validation for organization_uniqueness
+    // no validation for specific_request
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->number_of_pages) )
+    {
+      $this->session->set_validationmsg('Invalid number of pages');
+      $valid = false;
+    }
+    // no validation for additional_comments
+    if( !$this->_ov->valid_datetime( $this->start_date) )
+    {
+      $this->session->set_validationmsg('Invalid start date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->length) )
+    {
+      $this->session->set_validationmsg('Invalid length');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->owner_id) )
+    {
+      $this->session->set_validationmsg('Invalid owner ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->status) )
+    {
+      $this->session->set_validationmsg('Status is required');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->user_codes_id) )
+    {
+      $this->session->set_validationmsg('Invalid user code');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->last_rated) )
+    {
+      $this->session->set_validationmsg('Invalid last rated date');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->code, 5) )
+    {
+      $this->session->set_validationmsg('Code cannot exceed max length of 5');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->draft) )
+    {
+      $this->session->set_validationmsg('Invalid draft bit');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->featured) )
+    {
+      $this->session->set_validationmsg('Invalid featured bit');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->number_of_pages) )
+    {
+      $this->session->set_validationmsg('Invalid number of pages');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->saved ) )
+    {
+      $this->session->set_validationmsg('Saved date is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->saved) )
+    {
+      $this->session->set_validationmsg('Invalid saved date');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->extended) )
+    {
+      $this->session->set_validationmsg('Invalid extended date');
+      $valid = false;
+    }
+    return $valid;
 	}
 }

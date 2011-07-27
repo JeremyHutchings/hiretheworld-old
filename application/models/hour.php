@@ -4,8 +4,8 @@
  *
  * This class manages the table of hours.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Hour extends BaseModel
@@ -48,7 +48,7 @@ class Hour extends BaseModel
     }
     elseif( !$this->_ov->valid_money( $this->amount ) )
     {
-      $this->session->set_validationmsg('Invalid Amount');
+      $this->session->set_validationmsg('Invalid amount');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -58,7 +58,7 @@ class Hour extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     if( !$this->_ov->required( $this->assignment_id ) )
@@ -68,7 +68,7 @@ class Hour extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->assignment_id ) )
     {
-      $this->session->set_validationmsg('Invalid Assignment');
+      $this->session->set_validationmsg('Invalid assignment');
       $valid = false;
     }
     return $valid;

@@ -15,10 +15,10 @@
                 <? if( !$project->is($feature) ): ?>
                   <div class="span-12">
                     <div class="span-1">
-                      <?= form_checkbox('features['.$feature['id'].']',$feature['id'],false) ?>
+                      <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>'features['.$feature['id'].']','value'=>$feature['id'],'checked'=>false)) ?>
                     </div>
                     <div class="span-11 last">
-                      <?= form_label($feature['name'].' ( free )') ?>
+                      <?= form_label($feature['name'].' ( free )', 'features['.$feature['id'].']') ?>
                     </div>
                   </div>
                 <? endif ?>
@@ -27,10 +27,10 @@
                 <? if( !$project->is($feature) ): ?>
                   <div class="span-12">
                     <div class="span-1">
-                      <?= form_checkbox('features['.$feature['id'].']',$feature['id'],false ) ?>
+                      <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>'features['.$feature['id'].']', 'value'=>$feature['id'], 'checked'=>false )) ?>
                     </div>
                     <div class="span-11 last">
-                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )') ?>: <?= $feature['description'] ?>
+                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', 'features['.$feature['id'].']') ?>: <?= $feature['description'] ?>
                     </div>
                   </div>
                 <? endif ?>
@@ -38,10 +38,10 @@
               <? if( !$project->extended ): ?>
                 <div class="span-12 append-bottom">
                   <div class="span-1">
-                    <?= form_checkbox('extend',1,false) ?>
+                    <?= form_checkbox(array('name'=>'extend','id'=>'extend','value'=>1,'checked'=>false)) ?>
                   </div>
                   <div class="span-11 last">
-                    <?= form_label('Extend your contest'.' ( '.money(project::$_EXTENSION_FEE,true).' )') ?> : Extend your contest for <?= project::$_EXTENSION_LENGTH ?> days if you need more time to pick a winner or you want to see more entries come in.
+                    <?= form_label('Extend your contest'.' ( '.money(project::$_EXTENSION_FEE,true).' )','extend') ?> : Extend your contest for <?= project::$_EXTENSION_LENGTH ?> days if you need more time to pick a winner or you want to see more entries come in.
                   </div>
                 </div>
               <? endif ?>

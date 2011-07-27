@@ -189,7 +189,7 @@ class Projects extends CI_Controller
             $data['project'] = $this->project;
             $data['source_id'] = $this->project->id;
             $data['subject'] = 'Saved contest draft';
-            $data['view'] = 'emails/contest-draft-lead';
+            $data['view'] = 'emails/admin/contest-draft-lead';
             $data['body'] = $this->project->name.' has been saved as a draft.';
             sendEmail($data);
           }
@@ -635,7 +635,8 @@ class Projects extends CI_Controller
             $paymentMethodExists = true;
             $paymentMethodAdded = true;
             $this->load->model('notification','notification',true);
-            $this->notification->newPaymentMethod($this->paymentMethod);
+            // send out a notification about the new payment method that was added 
+            $this->notification->newPaymentMethod($this->paymentMethod,'idea_contests');
           }
         }
         if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount ) )
@@ -666,9 +667,10 @@ class Projects extends CI_Controller
       if( $paymentReceived )
       {
         $this->load->model('payment','payment',true);
+        $this->load->model('notification','notification',true);
 
         $this->payment->source_id = $this->project->id;
-        $this->payment->site = payment::$_SITES['idea_contests'];
+        $this->payment->site = config_item('sites')->idea_contests;
         $this->payment->amount += $amount;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['idea contest fee'];
@@ -679,7 +681,7 @@ class Projects extends CI_Controller
         $this->payment->clear();
 
         $this->payment->source_id = $this->paymentMethod->id;
-        $this->payment->site = payment::$_SITES['idea_contests'];
+        $this->payment->site = config_item('sites')->idea_contests;
         $this->payment->amount = $amount;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
@@ -696,7 +698,6 @@ class Projects extends CI_Controller
             $this->project->savePrizes(NULL,$date);
             $this->payment->note = 'Payment to start Idea Contest "'.$this->project->name.'"';
 
-            $this->load->model('notification','notification',true);
             $this->notification->published($this->project);
 
             $this->session->set_usermsg(2,'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
@@ -728,6 +729,7 @@ class Projects extends CI_Controller
           break;
         }
         $this->payment->save();
+        $this->notification->paymentReceived($this->payment);
 
         if( $this->project->is('tp') and ENVIORNMENT == 'production' )
         {

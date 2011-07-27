@@ -280,41 +280,43 @@ class Jobs extends CI_Controller {
           }
           else
           {
-            if ($edit)// Notify all active applicants that the job criteria has been changed
-            {
-              $this->jobChangeNotification($this->job->id);
-            }
-            if (!$this->auth_user->hasCompleted('email'))
-              $this->auth_user->saveLastProject($this->job->id, 3);
-
             if (!$this->auth_user->hasCompleted('company'))
             {
               $this->session->set_usermsg(1,'Your job posting is looking great! Please fill in your contact info so that applicants can know who you are.');
               $this->history->push('users/contactInformation/');
             }
             else
-            {
               $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
-              /** @todo: this method should be invoked from the job model after successful save if the status == open*/
-              if (!$edit)
+
+            if (!$this->auth_user->hasCompleted('email'))
+              $this->auth_user->saveLastProject($this->job->id, 3);
+
+            elseif ( !$this->job->notification_sent )
+            {
+              if( !$this->job->private )
               {
-                $this->session->set_usermsg(2,'Congratulations, your job has now been posted!');
                 $this->notifyContractors($this->job->id);
-                if( ENVIRONMENT == 'production' )
-                {
-                  $this->load->helper('email');
-                  $data['user']->email_address = 'moderation@hiretheworld.com';
-                  $data['job'] = $this->job;
-                  $data['subject'] = 'New Job Posted';
-                  $data['view'] = 'emails/admin/new-job-posted';
-                  sendEmail($data,false);
-                }
+                $this->job->notification_sent = 1;
+                $this->job->save();
               }
-              else
+
+              if( ENVIRONMENT == 'production' )
               {
-                $this->session->set_usermsg(2,'Your job posting has been saved.');
+                $this->load->helper('email');
+                $data['user']->email_address = 'moderation@hiretheworld.com';
+                $data['job'] = $this->job;
+                $data['subject'] = 'New Job Posted';
+                $data['view'] = 'emails/admin/new-job-posted';
+                sendEmail($data,false);
               }
             }
+            if ($edit)// Notify all active applicants that the job criteria has been changed
+            {
+              $this->jobChangeNotification($this->job->id);
+              $this->session->set_usermsg(2,'Your job posting has been saved.');
+            }
+            elseif( $this->job->status == job::$_STATUS['open'] )
+              $this->session->set_usermsg(2,'Congratulations, your job has now been posted!');
           }
           redirect();
         }
@@ -688,6 +690,7 @@ class Jobs extends CI_Controller {
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response',$data);
   }
+    
 
   private function categories()
   {

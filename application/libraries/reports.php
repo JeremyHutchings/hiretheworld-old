@@ -160,7 +160,7 @@ class Reports {
     $this->prepareDates($start_date, $end_date);
     
     $query = "
-      select c.name category, c.id category_id, count(u.id) total_users,
+       select c.name category, c.id category_id, count(u.id) total_users,
               sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
          from users u
          join 
@@ -178,33 +178,53 @@ class Reports {
   } // countUsersCategories
   
   /**
-   * countUsersCampaigns
+   * summaryCampaigns
    *
-   * Counts users by campaigns. 
-   * Users that were registered before the end date are counted as total_users
-   * users that were registered between the start and end dates - as new_users
+   * Produces a summary report for campaigns. 
    *
-   * @param {date} $start_date : a start date of the report
-   * @param {date} $end_date : a end date of the report
-   *
+   * @param {boolean} $all : true  - show all campaigns in the report,
+   *                         false - show only active campaigns (that are not expired)
+   * 
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
-  function countUsersCampaigns($start_date = NULL, $end_date = NULL)
-  {    
-    $this->prepareDates($start_date, $end_date);
-   
+  function summaryCampaigns($all = false)
+  {
+    if ( !$all ) $condition = 'where c.expiry > now()';
+    else $condition = '';
+    
     $query = "
-       select c.name campaign, c.id campaign_id, count(u.id) total_users,
-              sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
-        from users u, users_campaigns uc, campaigns c
-        where uc.campaign_id=c.id and u.id=uc.user_id
-          and date(u.registration_date) <= '$end_date'
-        group by c.name asc with rollup";
+      select c.description campaign, c.id campaign_id, 
+             count(distinct uc.user_id) total_users, 
+             count(distinct contests.owner_id) active_clients,
+             count(distinct applications.provider_id)+count(distinct entries.designer_id) active_contractors,
+             count(distinct contests.id) contests_cnt,
+             sum(contests.budget) contests_budget,
+             count(distinct jobs.id) jobs_cnt,
+             sum(jobs.budget) jobs_budget
+      from campaigns c
+      left outer join users_campaigns uc on uc.campaign_id=c.id
+      left outer join (select d.id, d.owner_id, p.amount budget
+                         from dt_projects d, dt_prizes p
+                        where d.draft = 0 and d.id=p.project_id) contests 
+                   on uc.user_id=contests.owner_id
+      left outer join (select j.id, j.owner_id, j.budget 
+                         from fr_jobs j where j.status in (1, 2, 4)) jobs 
+                   on uc.user_id=jobs.owner_id
+      left outer join (select cd.provider_id, cd.job_id
+                         from fr_candidates cd 
+                        where cd.status in (1, 2, 3, 5, 7)) applications 
+                   on uc.user_id=applications.provider_id
+      left outer join (select e.designer_id, e.project_id
+                         from dt_entries e 
+                        where e.deleted = 0) entries 
+                   on uc.user_id=entries.designer_id
+      $condition
+       group by c.description asc with rollup";
      
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();
     return $res;
-  } // countUsersCampaigns
+  } // summaryCampaigns
   
   /**
    * listUsersCategories

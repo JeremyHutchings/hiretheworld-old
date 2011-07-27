@@ -2,7 +2,7 @@
     <?
       $base_styles = array('HTW/screen.css','HTW/custom.css','HTW/dropdown.css','HTW/ui.css');
       if( ENVIRONMENT == 'production' )
-      { 
+      {
         $style_sheets = array_merge($assets['style_sheets'],$base_styles);
         foreach( $style_sheets as $sheet )
           $this->carabiner->css( site_url('application/css/'.$sheet.'?vers='.$this->config->item('version'),true),'all' );
@@ -19,3 +19,14 @@
     ?>
     <!--[if lt IE 8]><link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks.css') ?>" /><![endif]-->
     <!--[if gt IE 7]><link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks8.css') ?>" /><![endif]-->
+<?
+  // if we're not logged in, emit the style sheets specific for marketing as well
+  if ( ! $this->auth_user->loggedIn() )
+  {
+    // marketing css
+    include('mkt/static/includes/common_variables.php');
+
+    echo "<link rel=\"stylesheet\" href=\"$css_path/mkt.css\" type=\"text/css\" />";
+    echo "<link rel=\"stylesheet\" href=\"" . site_url('application/css/HTW/mkt.css') . "\" type=\"text/css\" />";
+  }
+?>

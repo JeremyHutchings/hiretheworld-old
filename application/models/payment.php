@@ -4,8 +4,8 @@
  *
  * This class manages the table for payments.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Payment extends BaseModel
 {
@@ -199,11 +199,13 @@ class Payment extends BaseModel
   {
     if( $this->is(self::$_TYPES['assignment']) )
     {
+      // if we're transfering credits, and we have enough cash in our acccount, then just mark this transaction as funded
       if( $this->source()->job()->owner()->balance( NULL,1 ) >= abs( $this->amount($this->source()->job()->owner()) ) )
         $this->funded = 1;
       else
         $this->funded = 0;
     }
+    // THIS IS NOT USED RIGHT NOW
     elseif( $this->is(self::$_TYPES['refund']) )
     {
       // if there is money in the account or there is outstanding credits for this assignment, the transaction is funded
@@ -212,7 +214,8 @@ class Payment extends BaseModel
       else
         $this->funded = 0;
     }
-    elseif( $this->is(self::$_TYPES['payment method']) and $this->site != self::$_SITES['designtourney'] )
+    // If the transaction is a credit card payment, mark it as funded
+    elseif( $this->is(self::$_TYPES['payment method']) )
     {
       $this->funded = 1;
     }
@@ -228,6 +231,7 @@ class Payment extends BaseModel
     parent::create();
 
     // if there is a funded refund, fund as many debits as we can for the client
+    // THIS IS NOT BEING USED RIGHT NOW
     if( $this->is(self::$_TYPES['refund']) and $this->funded )
     {
       $index = '_debit_'.$this->id;
@@ -275,7 +279,9 @@ class Payment extends BaseModel
         }
       }
     }
-    elseif( $this->is(self::$_TYPES['payment method']) and $this->funded )
+    // If we just created a credit card payment transaction through the freelance nightly task, then loop through all the 
+    // payer's debits, and fund as many of them as you can. This should bring the user's balance back up to zero.
+    elseif( $this->is(self::$_TYPES['payment method']) and $this->funded and $this->site == config_item('sites')->freelance )
     {
       $index = '_debit_'.$this->id;
       $name = $index.'_model';
@@ -315,7 +321,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->source_id ) )
     {
-      $this->session->set_validationmsg('Invalid Source');
+      $this->session->set_validationmsg('Invalid source');
       $valid = false;
     }
     if( !$this->_ov->required( $this->site ) )
@@ -325,7 +331,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->site ) )
     {
-      $this->session->set_validationmsg('Invalid Site');
+      $this->session->set_validationmsg('Invalid site');
       $valid = false;
     }
     if( !$this->_ov->required( $this->amount ) )
@@ -335,7 +341,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->valid_money( $this->amount ) )
     {
-      $this->session->set_validationmsg('Invalid Amount');
+      $this->session->set_validationmsg('Invalid amount');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -345,7 +351,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     if( !$this->_ov->required( $this->type ) )
@@ -355,7 +361,7 @@ class Payment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
     {
-      $this->session->set_validationmsg('Invalid Type');
+      $this->session->set_validationmsg('Invalid type');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->note, 250 ) )
@@ -365,12 +371,12 @@ class Payment extends BaseModel
     }
     if( !$this->_ov->is_natural_not_required( $this->funded ) )
     {
-      $this->session->set_validationmsg('Invalid Funded Status');
+      $this->session->set_validationmsg('Invalid funded status');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->subtype ) )
     {
-      $this->session->set_validationmsg('Invalid Subtype');
+      $this->session->set_validationmsg('Invalid subtype');
       $valid = false;
     }
     return $valid;

@@ -52,7 +52,7 @@
       <?= form_input('url[]','','class="required"') ?>
     </div>
     <div class="span-1 text-left">
-      <?= form_checkbox('must_purchase[]',0) ?>
+      <?= form_checkbox(array('name'=>'must_purchase[]','id'=>'must_purchase[]','value'=>0)) ?>
     </div>
     <div class="span-4">
       <?= form_label('Must Purchase','must_purchase[]') ?>

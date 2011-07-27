@@ -4,8 +4,8 @@
  *
  * This class manages the table of vt_entries_votes.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class VT_Entry_Vote extends BaseModel
 {
@@ -72,6 +72,51 @@ class VT_Entry_Vote extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+		if( !$this->_ov->is_natural_no_zero( $this->entry_id ) )
+		{
+			$this->session->set_validationmsg('Entry ID is required');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_no_zero_not_required( $this->user_id ) )
+		{
+			$this->session->set_validationmsg('User ID is required');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->ip ) )
+    {
+      $this->session->set_validationmsg('IP is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->ip, 40 ) )
+    {
+      $this->session->set_validationmsg('IP cannot exceed max length of 40');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->rating ) )
+    {
+      $this->session->set_validationmsg('Rating is required');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->date ) )
+    {
+      $this->session->set_validationmsg('Date is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->valid_datetime( $this->date ) )
+    {
+      $this->session->set_validationmsg('Invalid date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->voter_type ) )
+    {
+      $this->session->set_validationmsg('Invalid voter type');
+      $valid = false;
+    }
     return $valid;
 	}
 }

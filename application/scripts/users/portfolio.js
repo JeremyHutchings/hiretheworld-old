@@ -1,5 +1,23 @@
 $(function(){
-  $('div.portfolioBox').tooltip().dynamic();
+  // $('div.portfolioBox').tooltip().dynamic();
+  $('.enlarge').live('click',function(ev){
+    ev.preventDefault();
+    var id = $(this).attr('id');
+    $('#overlay').css({display: 'block', 'z-index': '1001'});
+    
+    var left_pos = ($(document).width()/2) - (($('#tooltip-'+id).width()+22)/2); // half of the screen - half of the width of the div centers it   
+    $('#tooltip-'+id).css({position:'fixed', top: '30px', left: left_pos, display: 'block', 'z-index': '1002'});
+
+    var left_pos = ($(document).width()/2) - (($('#tooltip-'+id).width()+22)/2); // repeated because sometimes the width is not set correctly until block display
+    $('#tooltip-'+id).css({left: left_pos});
+  });
+  
+  $('a.close-tooltip').live('click',function(ev){
+    ev.preventDefault();
+    $('#overlay').css({display: 'none', 'z-index': '-1'});
+    $(this).closest('div.tooltip').css({display: 'none', 'z-index': '-1'});				
+  });
+  
   $('a.save-portfolio').live('click',function(ev){
     ev.preventDefault();
     $('form#portfolio-item-form').submit();

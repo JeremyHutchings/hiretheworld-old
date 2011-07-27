@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_styles.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Style extends BaseModel
 {
@@ -31,6 +31,31 @@ class Style extends BaseModel
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->name) )
+    {
+      $this->session->set_validationmsg('Name is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->name, 30 ) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 75');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->description) )
+    {
+      $this->session->set_validationmsg('Description is required');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->description, 500 ) )
+    {
+      $this->session->set_validationmsg('Description cannot exceed max length of 500');
+      $valid = false;
+    }
     return $valid;
 	}
 }

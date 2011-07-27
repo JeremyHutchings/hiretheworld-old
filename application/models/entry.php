@@ -4,8 +4,8 @@
  *
  * This class manages the table for dt_entries.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Entry extends BaseModel
 {
@@ -183,7 +183,7 @@ class Entry extends BaseModel
 	}
 
 	/**
-	 * Takes in the original file, $original, creates and saves a thumb version of it.
+	 * Takes in the original file, $original, creates and saves a thumbnail versions of it.
 	 *
 	 * @param string $original : The name of the original file
 	 */
@@ -193,6 +193,7 @@ class Entry extends BaseModel
 		$CI->load->library('image_lib');
 		$CI->load->library('s3');
 		$CI->load->helper('file');
+    
 
 		$folder_path = pathinfo($original);
 		
@@ -201,6 +202,7 @@ class Entry extends BaseModel
 		$folder_path = implode('/',$folder_path);*/
 
 		$thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
+    $wmthumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_watermark_thumb.'.$folder_path['extension'];
 		//$folder_path = $folder_path['dirname'];
 		/*
 		$thumb = explode('/',$original);
@@ -209,31 +211,43 @@ class Entry extends BaseModel
 		$thumb[0] = $thumb[0].'_thumb';
 		$thumb = implode('.',$thumb);
 		$thumb = $folder_path.'/'.$thumb;*/
-
+  
+    // Resizes image to 350px max on height or width while maintaining aspect ratio
 		unset($config);
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 100;
 		$config['source_image'] = $original;
 		$config['maintain_ratio'] = true;
-		if ( $width > $height )
-			$config['master_dim'] = 'width';
-		else
-			$config['master_dim'] = 'height';
 		$config['new_image'] = $thumb;
 		$config['width'] = 350;
 		$config['height'] = 350;
 		$CI->image_lib->clear();
 		$CI->image_lib->initialize($config);
 		$CI->image_lib->resize();
-		$contents = file_get_contents($thumb);
+    
+    // Overlays the resized image onto a blank background (350x350)
+    unset($config);
+    $config['quality'] = 100;
+    $config['source_image'] = './application/files/entry.png';
+    $config['wm_overlay_path'] = $thumb;
+    $config['wm_opacity'] = 100;
+    $config['wm_vrt_alignment'] = 'middle';
+    $config['wm_hor_alignment'] = 'center';
+    $config['new_image'] = $wmthumb;
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($config);
+    $CI->image_lib->image_overlay();
+    
+		$contents = file_get_contents($wmthumb);
 		if( $CI->s3->putObject($this->name(),$contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), NULL, true) )
 		{
-			unlink($thumb);
+      unlink($thumb);
 		}
+    // Resizes the 350x350 thumbnail to 100x100 for entry ratings
 		unset($config);
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
-		$config['source_image'] = $original;
+		$config['source_image'] = $wmthumb;
 		$config['maintain_ratio'] = FALSE;
 		$config['new_image'] = $thumb;
 		$config['width'] = 100;
@@ -241,10 +255,13 @@ class Entry extends BaseModel
 		$CI->image_lib->clear();
 		$CI->image_lib->initialize($config);
 		$CI->image_lib->resize();
+    
+    // Final tmp file cleanup
 		$contents = file_get_contents($thumb);
 		if( $return = $CI->s3->putObject($this->name(),$contents, $this->project()->thumbsBucket('small' ), 'authenticated-read',get_mime_by_extension($thumb), NULL, true) )
 		{
 			unlink($thumb);
+      unlink($wmthumb);
 		}
 	}
 
@@ -267,7 +284,8 @@ class Entry extends BaseModel
     $file_data['file_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
     $file_data['file_type'] = get_mime_by_extension('./application/tmp/'.$this->name());
-
+    
+    $this->portfolio->clear();
     if ($this->portfolio->saveImage($file_data)) // Saving the temporarily stored image into the portfolio
     {
       $this->portfolio->user_id = $this->designer()->id;
@@ -489,7 +507,7 @@ class Entry extends BaseModel
 		}
 		elseif( !$this->_ov->is_natural_no_zero( $this->project_id ) )
 		{
-			$this->session->set_validationmsg('Invalid Project');
+			$this->session->set_validationmsg('Invalid project');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->designer_id ) )
@@ -499,7 +517,7 @@ class Entry extends BaseModel
 		}
 		elseif( !$this->_ov->is_natural_no_zero( $this->designer_id ) )
 		{
-			$this->session->set_validationmsg('Invalid Designer');
+			$this->session->set_validationmsg('Invalid designer');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->number ) )
@@ -509,7 +527,7 @@ class Entry extends BaseModel
 		}
 		elseif( !$this->_ov->is_natural_no_zero( $this->number ) )
 		{
-			$this->session->set_validationmsg('Invalid Number');
+			$this->session->set_validationmsg('Invalid number');
 			$valid = false;
 		}
 		/* if( !$this->_ov->required( $this->extension ) )
@@ -524,32 +542,32 @@ class Entry extends BaseModel
 		}
 		if( !$this->_ov->integer( $this->rating ) )
 		{
-			$this->session->set_validationmsg('Invalid Rating');
+			$this->session->set_validationmsg('Invalid rating');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->deleted ) )
 		{
-			$this->session->set_validationmsg('Invalid Deletion Status');
+			$this->session->set_validationmsg('Invalid deletion status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->private ) )
 		{
-			$this->session->set_validationmsg('Invalid Privacy Status');
+			$this->session->set_validationmsg('Invalid privacy status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->total_vote ) )
 		{
-			$this->session->set_validationmsg('Invalid Total Vote');
+			$this->session->set_validationmsg('Invalid total vote');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->featured ) )
 		{
-			$this->session->set_validationmsg('Invalid Featured Status');
+			$this->session->set_validationmsg('Invalid featured status');
 			$valid = false;
 		}
 		if( !$this->_ov->is_natural_not_required( $this->position ) )
 		{
-			$this->session->set_validationmsg('Invalid Position');
+			$this->session->set_validationmsg('Invalid position');
 			$valid = false;
 		}
 		if( !$this->_ov->required( $this->date ) )
@@ -559,7 +577,7 @@ class Entry extends BaseModel
 		}
 		elseif( !$this->_ov->valid_datetime( $this->date ) )
 		{
-			$this->session->set_validationmsg('Invalid Date');
+			$this->session->set_validationmsg('Invalid date');
 			$valid = false;
 		}
 		return $valid;

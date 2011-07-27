@@ -4,8 +4,8 @@
  *
  * This class manages the table for ratings.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Rating extends BaseModel
 {
@@ -150,7 +150,7 @@ class Rating extends BaseModel
   public static function providerRatings($user)
   {
     return self::average(false, $user, 'pr');
-  }  
+  }
 
   /**
    * returns average rating for the user as a provider
@@ -244,11 +244,123 @@ class Rating extends BaseModel
    * @param {mixed} $user: a user ID/object to check ratings for
    * @param {mixed} $source: a source ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function score($user, $source, $project = null)
   {
     return self::average(true, $user, null, $source, $project);
+  }
+
+  /**
+   * Returns an array of feedback information for displaying on the profile/feedback pages, used on profile-employer and profile-provider-feedback pages.
+   *
+   * @param object $user : the user object, used to calculate the score
+   * @param object $project : either a job or project object
+   * @param string $site : either 'job' or 'contest'
+   *
+   * @return array $ratings : This array will hold stdObjects containing 'score' and 'comment', which are used to populate the feedback on the page.
+   */
+  public function feedback($user, $project, $site)
+  {
+    $ratings = array();
+    if ($user->owns($project)) $user_type = 'client';
+    else $user_type = 'provider';
+    switch ($site)
+    {
+      case 'job':
+        if (isset($project->id))
+        {
+          $CI = &get_instance();
+          $CI->load->model('comment','comment',true);
+
+          $rating->score = self::score($user, $project);
+          $rating->comment = $CI->comment->feedbackComments($project->id, $user_type);
+
+          if (is_object($rating->comment)) $rating->comment = $rating->comment->body;
+          else $rating->comment = null;
+
+          $ratings[] = $rating;
+          unset($rating);
+        }
+        if ( sizeof($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
+        {
+          $rating->score = 0;
+          $ratings[] = $rating;
+          unset($rating);
+        }
+      break;
+      case 'contest':
+        $CI = &get_instance();
+        $CI->load->model('comment','comment',true);
+        foreach($project->winners() as $source)
+        {
+          $this->load->model('projectwinner','projectwinner',true);
+          $this->projectwinner->read($source->id);
+
+          if ($user_type == 'client' or ($user->owns($this->projectwinner->entry())) ) // This is to filter out entries that do not belong to the provider from showing up
+          {
+            $rating->designer_id = $this->projectwinner->entry()->designer_id;
+            $rating->score = self::score($user, $source);
+            $rating->comment = $CI->comment->feedbackComments($source->id, $user_type);
+
+            if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
+            else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
+
+            /*
+               if the current stdClass object $rating..
+               1. has a score bigger than 0 and the designer is already in the array, this means that a previous feedback entry has been added for this designer. Since the designer can only have one rating, the previous $rating in the array must have a score of 0, so replace it.
+               2. if the score is bigger than 0 and the designer is not in the array, it should be added to the $ratings array.
+               3. if the score is 0, but the designer is not in the array, then $rating should be added to the $ratings array as a placeholder for this designer.
+            */
+            $designer_pos = self::designer_array_search($rating->designer_id, $ratings);
+            if (($rating->score > 0) and ($designer_pos !== false)) // case 1
+              $ratings[$designer_pos] = $rating;
+            else if ($designer_pos === false) // case 2 and 3
+              $ratings[] = $rating;
+            unset($rating);
+          }
+        }
+        if ( count($ratings) < 1) // If winners have not been chosen
+        {
+          $rating->score = 0; // Sets a 0-scored rating
+          for ($i=0; $i<$project->numberOfPrizes(); $i++) $ratings[] = $rating; // Set one feedback display for each prize
+          unset($rating);
+        }
+      break;
+    }
+    return $ratings;
+  }
+
+  /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
+   *
+   * @param integer $designer_id
+   * @param array $ratings
+   *
+   * @return integer | boolean
+   */
+  private function designer_array_search($designer_id, $ratings)
+  {
+    if (!empty($designer_id) and !empty($ratings))
+    {
+      for ($i=0; $i<count($ratings); $i++)
+      {
+        if ($designer_id == $ratings[$i]->designer_id) return $i;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns the grouped average rating for a given user on a given project
+   *
+   * @param {mixed} $user: a user ID/object to check ratings for
+   * @param {mixed} $source: a source ID/object to check ratings for
+   *
+   * @return arrat: integer
+   */
+  public static function projectScore($user, $project)
+  {
+    return self::average(true, $user, null, null, $project);
   }
 
   /**
@@ -351,10 +463,35 @@ class Rating extends BaseModel
       $this->db->insert( 'site_ratings',array( 'source_id'=>$source->id,'rating_id'=>$key,'value'=>$value,'user_id'=>$ci->auth_user->id,'date'=>date('Y-m-d H:i:s'),'site'=>$site ) );
     }
   }
-	
+
 	public function validateChild()
 	{
     $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->name ) )
+    {
+      $this->session->set_validationmsg('Name is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->name, 50) )
+    {
+      $this->session->set_validationmsg('Name cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->weight) )
+    {
+      $this->session->set_validationmsg('Invalid weight');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->type) )
+    {
+      $this->session->set_validationmsg('Type is required');
+      $valid = false;
+    }
     return $valid;
 	}
 }

@@ -8,8 +8,11 @@ class Tasks extends CI_Controller {
 		$this->load->helper( array('date','email') );	
 	}
 
-  function processTransactions()
+  function processTransactions($verification = NULL)
   {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
     $this->load->model('fr_user','user',true);
     $this->load->library('beanstream');
     $this->load->model('paymentmethod','paymentMethod',true);
@@ -37,7 +40,7 @@ class Tasks extends CI_Controller {
               if( $this->paymentMethod->chargeProfile($amount) )
               {
                 $this->payment->clear();
-                $this->payment->site = payment::$_SITES['hiretheworld']; 
+                $this->payment->site = config_item('sites')->freelance; 
                 $this->payment->amount = $amount;
                 $this->payment->source_id = $this->paymentMethod->id;
                 $this->payment->date = date( 'Y-m-d H:i:s' );

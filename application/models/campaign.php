@@ -4,8 +4,8 @@
  *
  * This class manages the table of campaigns.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Campaign extends BaseModel
@@ -14,7 +14,7 @@ class Campaign extends BaseModel
   /** @var integer campaign id */
   var $id;
   /** @var string */
-  var $name;
+  var $description;
   /** @var string */
   var $code;
   /** @var string */
@@ -45,7 +45,7 @@ class Campaign extends BaseModel
    *
    * @param string $code
    */
-  function readByCode($code)
+  public function readByCode($code)
   {
     $this->load( $this->db->where( array('code'=>$code) )->get('campaigns')->row() );
   }
@@ -54,18 +54,46 @@ class Campaign extends BaseModel
    * checks to see if a campaign has already expired
    *
    */
-  function expired()
+  public function expired()
   {
     $ci = & get_instance();
     $ci->load->helper('date');
     return time_compare( $this->expiry,'<',date('Y-m-d H:i:s') ); 
   }
+  
+  /**
+   * expire
+   * 
+   * Expires this campaign
+   * Returns the success mesage that could be used on the front-end
+   *
+   * @return {string}
+   */
+  public function expire()
+  {
+    $this->expiry = date('Y-m-d', strtotime('yesterday'));
+    $this->save();
+    return 'Campaign "'.$this->description.'" is now expired!';
+  } // expire
+  
+  /**
+   * delete
+   * 
+   * Soft-deletes this campaign by expiring it.
+   * Returns the success mesage that could be used on the front-end
+   *
+   * @return {string}
+   */
+  public function delete()
+  {
+    return $this->expire();
+  } // delete
 
   /**
    * checks to see if this campaign has an email associated with it
    *
    */
-  function hasEmail()
+  public function hasEmail()
   {
     return isset( $this->email_subject ) and isset( $this->email_file );
   }
@@ -77,9 +105,22 @@ class Campaign extends BaseModel
    *
    * @param object $user
    */
-  function addUser($user)
+  public function addUser($user)
   {
     $this->db->insert('users_campaigns',array('user_id'=>$user->id,'campaign_id'=>$this->id));
+  }
+
+  /**
+   * returns a string representation of this object
+   */
+  public function description()
+  {
+    return $this->description;
+  }
+
+  public function msgDoesntExist()
+  {
+    return 'This campaign doesn\'t exist';
   }
 
   public function validateChild()
@@ -90,14 +131,14 @@ class Campaign extends BaseModel
       $this->session->set_validationmsg('Invalid ID');
       $valid = false;
     }
-    if( !$this->_ov->required( $this->name ) )
+    if( !$this->_ov->required( $this->description ) )
     {
-      $this->session->set_validationmsg('Name is required');
+      $this->session->set_validationmsg('Description is required');
       $valid = false;
     }
-    elseif( !$this->_ov->max_length( $this->name, 250 ) )
+    elseif( !$this->_ov->max_length( $this->description, 250 ) )
     {
-      $this->session->set_validationmsg('Name cannot exceed max length of 250');
+      $this->session->set_validationmsg('Description cannot exceed max length of 250');
       $valid = false;
     }
     if( !$this->_ov->required( $this->code ) )

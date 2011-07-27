@@ -4,8 +4,8 @@
  *
  * This class manages the table of expenses.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Expense extends BaseModel
@@ -48,7 +48,7 @@ class Expense extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->category_id ) )
     {
-      $this->session->set_validationmsg('Invalid Category');
+      $this->session->set_validationmsg('Invalid category');
       $valid = false;
     }
     if( !$this->_ov->required( $this->amount ) )
@@ -58,7 +58,7 @@ class Expense extends BaseModel
     }
     elseif( !$this->_ov->valid_money( $this->amount ) )
     {
-      $this->session->set_validationmsg('Invalid Amount');
+      $this->session->set_validationmsg('Invalid amount');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -68,7 +68,7 @@ class Expense extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     return $valid;

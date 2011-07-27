@@ -4,8 +4,8 @@
  *
  * This class manages the table for organisations.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class Organisation extends BaseModel
 {
@@ -43,17 +43,17 @@ class Organisation extends BaseModel
     }
     elseif( !$this->_ov->max_length( $this->name, 250 ) )
     {
-      $this->session->set_validationmsg('Name cannoy exceed max length of 250');
+      $this->session->set_validationmsg('Name cannot exceed max length of 250');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->location_id ) )
     {
-      $this->session->set_validationmsg('Invalid Location');
+      $this->session->set_validationmsg('Invalid location');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->default ) )
     {
-      $this->session->set_validationmsg('Invalid Default');
+      $this->session->set_validationmsg('Invalid default');
       $valid = false;
     }
     return $valid;

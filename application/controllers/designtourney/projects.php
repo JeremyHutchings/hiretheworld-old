@@ -645,7 +645,8 @@ class Projects extends CI_Controller {
               $paymentMethodExists = true;
               $paymentMethodAdded = true;
               $this->load->model('notification','notification',true);
-              $this->notification->newPaymentMethod($this->paymentMethod);
+              // send out a notification about the new payment method that was added 
+              $this->notification->newPaymentMethod($this->paymentMethod,'designtourney');
             }
           }
           if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount ) )
@@ -682,9 +683,10 @@ class Projects extends CI_Controller {
       if( $paymentReceived )
       {
         $this->load->model('payment','payment',true);
+        $this->load->model('notification','notification',true);
 
         $this->payment->source_id = $this->project->id;
-        $this->payment->site = payment::$_SITES['designtourney'];
+        $this->payment->site = config_item('sites')->designtourney;
         $this->payment->amount = $amount;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['design contest fee'];
@@ -695,7 +697,7 @@ class Projects extends CI_Controller {
         $this->payment->clear();
 
         $this->payment->source_id = $this->paymentMethod->id;
-        $this->payment->site = payment::$_SITES['designtourney'];
+        $this->payment->site = config_item('sites')->designtourney;
         $this->payment->amount = $amount;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
@@ -711,8 +713,6 @@ class Projects extends CI_Controller {
               $this->project->saveFeatures(NULL,NULL,$date);
               $this->project->savePrizes(NULL,$date);
               $this->payment->note = 'Payment to start design contest "'.$this->project->name.'"';
-
-              $this->load->model('notification','notification',true);
               $this->notification->published($this->project);
 
               $this->session->set_usermsg(2,'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
@@ -744,6 +744,7 @@ class Projects extends CI_Controller {
           break;
         }
         $this->payment->save();
+        $this->notification->paymentReceived($this->payment);
 
         if( $this->project->is('tp') and ENVIRONMENT == 'production' )
         {
@@ -1196,10 +1197,9 @@ class Projects extends CI_Controller {
   function saveRating()
   {
     $this->load->model('projectwinner','projectWinner',true);
-    $this->projectWinner->read( $this->input->post('project_winner_id') );
-
+    $this->projectWinner->read( $this->input->post('project_winner_id') );    
     $this->project = $this->projectWinner->project();
-
+    
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating','rating',true);
@@ -1243,7 +1243,12 @@ class Projects extends CI_Controller {
         $this->project->payWinner($this->projectWinner->prize_rank);
         if (!$this->project->is('see') and !$this->project->is('nda'))
         {
-          $this->project->winners($this->projectWinner->prize_rank)->entry()->saveToPortfolio();
+          foreach( $this->project->winners() as $winner )
+          {
+            $this->projectWinner->load($winner); // save all of this user's entries into the portfolio
+            if ($this->projectWinner->entry()->designer_id == $this->auth_user->id)
+              $this->projectWinner->entry()->saveToPortfolio();
+          }
         }
       }
 
@@ -1256,7 +1261,9 @@ class Projects extends CI_Controller {
           break;
         }
         else
+        {
           $this->project->status = project::$_STATUS['Complete'];
+        }
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();

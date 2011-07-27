@@ -4,8 +4,8 @@
  *
  * This class manages the table for payment_methods.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  */
 class PaymentMethod extends BaseModel
 {
@@ -279,7 +279,7 @@ class PaymentMethod extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->type ) )
     {
-      $this->session->set_validationmsg('Invalid Type');
+      $this->session->set_validationmsg('Invalid type');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->identifier, 10 ) )
@@ -294,17 +294,17 @@ class PaymentMethod extends BaseModel
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User');
+      $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
     if( !$this->_ov->required( $this->verification_amount ) )
     {
-      $this->session->set_validationmsg('Verification Amount is required');
+      $this->session->set_validationmsg('Verification amount is required');
       $valid = false;
     }
     elseif( !$this->_ov->valid_verification_amount( $this->verification_amount ) )
     {
-      $this->session->set_validationmsg('Invalid Verification Amount');
+      $this->session->set_validationmsg('Invalid verification amount');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -314,7 +314,7 @@ class PaymentMethod extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -324,7 +324,7 @@ class PaymentMethod extends BaseModel
     }
     elseif( !$this->_ov->valid_datetime( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     if( !$this->_ov->required( $this->status ) )
@@ -334,7 +334,7 @@ class PaymentMethod extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->status ) )
     {
-      $this->session->set_validationmsg('Invalid Status');
+      $this->session->set_validationmsg('Invalid status');
       $valid = false;
     }
     if( !$this->_ov->required( $this->primary ) )
@@ -344,12 +344,12 @@ class PaymentMethod extends BaseModel
     }
     elseif( !$this->_ov->is_natural( $this->primary ) )
     {
-      $this->session->set_validationmsg('Invalid Primary');
+      $this->session->set_validationmsg('Invalid primary');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->tried ) )
     {
-      $this->session->set_validationmsg('Invalid Tried Status');
+      $this->session->set_validationmsg('Invalid tried status');
       $valid = false;
     }
     return $valid;

@@ -4,8 +4,8 @@
  *
  * This class manages the table of it_users.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation; check the saveNotifications function (it doesn't make sense)
  */
 class IT_User extends DT_User
@@ -66,6 +66,16 @@ class IT_User extends DT_User
   public function validateChild()
   {
     $valid = true;
+    if( !$this->_ov->required( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('User is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
+    {
+      $this->session->set_validationmsg('Invalid user');
+      $valid = false;
+    }
     return $valid;
   }
 }

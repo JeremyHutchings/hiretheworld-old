@@ -4,8 +4,8 @@
  *
  * This class manages the table of comments.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class Comment extends BaseModel
@@ -105,7 +105,24 @@ class Comment extends BaseModel
     $this->db->join('dt_winners_comments','dt_winners_comments.comment_id=comments.id');
     return $this->get( array('dt_winners_comments.entry_id'=>$entry->id,'deleted'=>0), $order_by );
   }
-
+  
+  /**
+   * Returns the comments for a project winner object; uses the dt_projects_winners, client_comments and provider_comments tables.
+   *
+   * @param {mixed} $source : either the id or the projectwinner object
+   * @param string $user_type : Must be set to 'provider' or 'client'
+   */
+  public function feedbackComments($source, $user_type = 'client')
+  {
+    if (!isset($source)) return null;
+  
+    if (is_object($source)) $source_id = $source->id;
+    else $source_id = $source;
+    
+    return $this->db->join($user_type.'_comments',$user_type.'_comments.comment_id = comments.id')
+                ->where($user_type.'_comments.source_id = '.$source_id)->get('comments')->row();
+  }
+  
    /**
    * adds a comment's data for a design contest designer into the dt_designs_comments table
    *
@@ -271,7 +288,7 @@ class Comment extends BaseModel
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
-      $this->session->set_validationmsg('Invalid User');
+      $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
     if( !$this->_ov->required( $this->body ) )
@@ -286,7 +303,7 @@ class Comment extends BaseModel
     }
     if( !$this->_ov->valid_datetime_not_required( $this->date ) )
     {
-      $this->session->set_validationmsg('Invalid Date');
+      $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->deleted ) )
