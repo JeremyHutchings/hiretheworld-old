@@ -172,7 +172,7 @@
               <td>
                 <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?></td>
               <td>
-                <? if ($paymentMethod->status == 1) $class = 'red'; else $class=""; ?>
+                <? if ($paymentMethod->status == 1 and $paymentMethod->verification_amount <= 0) $class = ' red'; else $class = ''; ?>
                 <div class="<?= $class ?>"><?= $paymentMethod->status() ?></div>
               </td>
               <td><?= format($paymentMethod->date) ?></td>

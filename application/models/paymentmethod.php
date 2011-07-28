@@ -36,23 +36,26 @@ class PaymentMethod extends BaseModel
   var $_table;
   /** @var static array */
   static $_TYPES = array(
-    1=>array('name'=>'Master Card', 'code'=>'MC'),
-    2=>array('name'=>'Visa Card', 'code'=>'VI'),
-    3=>array('name'=>'American Express Card', 'code'=>'AM'),
-    4=>array('name'=>'Diners Club Card', 'code'=>'DI'),
-    5=>array('name'=>'Discover Card', 'code'=>'NN'),
-    6=>array('name'=>'JCB Card', 'code'=>'JB'),
-    7=>array('name'=>'Nextwave Card', 'code'=>'NW'),
-    8=>array('name'=>'Sears Card', 'code'=>'SE'),
-    9=>array('name'=>'Paypal', 'code'=>'PP'),
-    10=>array('name'=>'Unknown', 'code'=>'UN')
+    1  =>array('name'=>'Master Card', 'code'=>'MC'),
+    2  =>array('name'=>'Visa Card', 'code'=>'VI'),
+    3  =>array('name'=>'American Express Card', 'code'=>'AM'),
+    4  =>array('name'=>'Diners Club Card', 'code'=>'DI'),
+    5  =>array('name'=>'Discover Card', 'code'=>'NN'),
+    6  =>array('name'=>'JCB Card', 'code'=>'JB'),
+    7  =>array('name'=>'Nextwave Card', 'code'=>'NW'),
+    8  =>array('name'=>'Sears Card', 'code'=>'SE'),
+    9  =>array('name'=>'Paypal', 'code'=>'PP'),
+    10 =>array('name'=>'Unknown', 'code'=>'UN')
   );
   /** @var static array */
   static $_MONTHS = array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
   /** @var static array */
-  static $_STATUSES = array('unverified'=>1, 'active'=>2, 'disabled'=>3);
-  /** @var static array */
-  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
+  static $_STATUSES = array(
+    'unverified'  => 1,
+    'inProgress'  => 4,
+    'active'      => 2,
+    'disabled'    => 3
+  );
 
   /** payment_methods constructor */
   function __construct()
@@ -65,6 +68,39 @@ class PaymentMethod extends BaseModel
   public function unknown()
   {
 
+  }
+
+	/**
+	 * Returns a list of all payment methods matching giving criteria
+	 *
+	 * @param {mixed} $owner : payment methods' owner object (user) or id
+	 * @param {mixed} $status : payment method status (could be a numeric ID or a string status alias)
+	 *
+	 * @return {array} 
+	 */
+	public function get($owner = null, $status = null)
+	{
+		$filterOwner = $this->prepareFilter( $owner );
+		$filterStatus = $this->prepareFilter( $status );
+		$index = 'list_'.(isset($filterOwner)?$filterOwner:'none')
+								.'_'.(isset($filterStatus)?$filterStatus:'none');
+
+		if ( !isset($this->_custom_vars[$index]) )
+		{
+      $this->applyFilter('owner_id', $filterOwner)->applyFilter('status', $filterStatus);
+			$this->_custom_vars[$index] = $this->db->get( $this->_table )->result();
+		}
+		return $this->_custom_vars[$index];
+	}
+
+  /**
+   * Returns the user who owns this payment method.
+   *
+   * @return fr_user object
+   */
+  public function owner()
+  {
+    return $this->getRelatedModel('htw_user', 'user_id');
   }
 
   /**
@@ -84,9 +120,13 @@ class PaymentMethod extends BaseModel
    * */
   public function status()
   {
-    if ($this->primary == 1 && $this->status == 2)
+    if ( $this->primary == 1 && $this->status == 2 )
     {
       return 'Primary';
+    }
+    elseif ( $this->status == 4 )
+    {
+      return 'Verification in progress';
     }
     else
     {
@@ -95,7 +135,7 @@ class PaymentMethod extends BaseModel
   }
 
   /**
-   * Returns 'true' if the card status matches $status.
+   * Returns 'true' if the payment method's status matches $status.
    *
    * @param integer $status
    *
@@ -112,7 +152,7 @@ class PaymentMethod extends BaseModel
    * @param string $code
    *
    * @return integer|false
-   * */
+   */
   public static function getTypeByCode($code)
   {
     while( $type = current(self::$_TYPES) )
@@ -137,17 +177,6 @@ class PaymentMethod extends BaseModel
   public static function extractIdentifier($number)
   {
     return substr($number, -4, 4);
-  }
-
-  /**
-   * Sets the verification amount.
-   * This amount is used to charged to the user's credit card.
-   * The user verifies by correctly giving the amount charged.
-   */
-  public function setVerificationAmount()
-  {
-    $number1 = number_format(9.00+lcg_value()*(1.00), 2);
-    $this->verification_amount = $number1;
   }
 
   /**
@@ -182,7 +211,7 @@ class PaymentMethod extends BaseModel
     $CI = &get_instance();
     $CI->load->library('beanstream');
     $CI->beanstream->orderNumber = time();
-    $CI->beanstream->customerCode = $this->paymentMethod->code;
+    $CI->beanstream->customerCode = $this->code;
     $result = $CI->beanstream->closeProfile();
     if( $result['responseCode'] == '1' )
     {
@@ -196,13 +225,38 @@ class PaymentMethod extends BaseModel
     }
   }
 
-  /** Marks this payment method as the user's primary payment method. @todo */
+  /**
+   * markPrimary
+   * 
+   * Marks this payment method as the user's primary payment method. @todo
+   */
   public function markPrimary()
   {
     $this->user->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
     $this->primary = 1;
     $this->save();
-  }
+  } // markPrimary
+
+  /**
+   * startVerification
+   *
+   * Starts the verification process for this payment method.
+   * Generates the verification that is charged to the user's credit card.
+   * The user then verifies the card by correctly giving the amount charged.
+   */
+  public function startVerification()
+  {
+    // We are not verifying methods that were already verified or disabled
+    if( $this->status == self::$_STATUSES['unverified'] )
+    {
+      $amount = number_format(9.00+lcg_value()*(1.00), 2);
+      $this->verification_amount = $amount;
+      $this->status = self::$_STATUSES['inProgress'];
+      $this->save();
+      return $this->chargeProfile( $amount );
+    }
+    return false;
+  } // startVerification
 
   /**
    * Returns 'true' if payment verification is successful.
@@ -242,26 +296,6 @@ class PaymentMethod extends BaseModel
   public function requiresManualVerification()
   {
     return $this->verification_amount == -1;
-  }
-
-  /**
-   * Returns the user who owns this payment method.
-   *
-   * @return fr_user object
-   */
-  public function owner()
-  {
-    $index = '_owner_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('fr_user', $name, true);
-      $CI->$name->read($this->user_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
   }
   
   public function validateChild()

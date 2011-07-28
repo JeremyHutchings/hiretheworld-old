@@ -198,6 +198,26 @@ class BaseModel extends CI_Model
     elseif ( is_numeric( $conditions ) ) return $conditions;
     else return null;
   }
+  
+  /**
+   * Applies a prepared filter as a 'where' clause to $this->db.
+   *
+   * @param {string} $field : a field that will be filtered
+   * @param {mixed} $value : a numeric or string value of the filter.
+   *   String values will be wrapped by 'in' SQL statement.
+   *
+   * @return {object} : $this
+   */
+  protected function applyFilter( $field, $value = null )
+  {
+    if ( isset($value) )
+    {
+      if ( is_numeric($value) ) $this->db->where( $this->_table.'.'.$field.' = '.$value );
+      else $this->db->where( $this->_table.'.'.$field.' in ('.$value.')' );
+    }
+    
+    return $this;
+  }
 
   /**
    * counts records in model's table 
