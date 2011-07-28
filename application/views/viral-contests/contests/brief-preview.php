@@ -7,7 +7,7 @@
   <img src="<?= site_url('application/images/brief-progressbar-step2.png'); ?>" />
   <div class="span-24 prepend-top note">
     <div class="span-17">
-      <div class="medium">
+      <div class="prepend-quarter small">
         Below is a preview of how your contest brief will look like to videographers.
         <br>Note: the director's package, upload entry, and submit pitch buttons are disabled until the contest is published.
       </div>
