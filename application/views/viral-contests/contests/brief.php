@@ -205,6 +205,11 @@
     </div>
     <div class="prize span-9 append-15 last">
       <div class="total span-1">&nbsp;</div>
+      <div class="black span-4 last">Early Entry</div>
+      <div class="black span-4 money"><?= money($contest->prizeAmount('early'), true) ?></div>
+    </div>
+    <div class="prize span-9 append-15 last">
+      <div class="total span-1">&nbsp;</div>
       <div class="white span-4 last">Total</div>
       <div class="white span-4 money"><?= money($contest->prizeAmount(), true) ?></div>
     </div>
