@@ -110,6 +110,8 @@ class Job extends BaseModel
 			elseif (!is_numeric($status))
 				$status = self::$_STATUS[$status];
 
+      // IMPORTANT: following 'if' statement is NOT a mistake and NOT an 'elseif'
+      // It is supposed to check again if the status finally becomes a number
 			if ( is_numeric($status) ) return $status;
 		}
 		return null;

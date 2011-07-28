@@ -165,30 +165,39 @@
       </div>
       <div id="viewDiv" class="portalContent span-24">
         <table class="span-23 last">
-          <thead><tr><th>Method</th><th>Status</th><th>Last Modified</th><th>Action</th><th>&nbsp;</th></tr></thead>
+          <thead>
+            <tr>
+              <th class="span-7">Method</th>
+              <th class="span-7">Status</th>
+              <th class="span-7">Last Modified</th>
+              <th class="span-2">&nbsp;</th>
+            </tr>
+          </thead>
           <tbody>
           <? foreach( $methods as $method ): $paymentMethod = $paymentMethodObject->load($method) ?>
             <tr>
               <td>
-                <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?></td>
+                <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?>
+              </td>
               <td>
-                <? if ($paymentMethod->status == 1 and $paymentMethod->verification_amount <= 0) $class = ' red'; else $class = ''; ?>
-                <div class="<?= $class ?>"><?= $paymentMethod->status() ?></div>
+              <? if ($paymentMethod->is('unverified')): ?>
+                <strong class="red"><?= $paymentMethod->status() ?></strong>
+                <a class="start_verification" href="<?= site_url('users/sendVerificationAmounts/'.$paymentMethod->id) ?>" title="Start verification process">[start verification]</a>
+              <? elseif( $paymentMethod->is('inProgress') ): ?>
+                <strong class="blue"><?= $paymentMethod->status() ?></strong>
+                <a href="#" class="verify" title="Complete verification">[complete verification]</a>
+                <?= form_hidden('id',$paymentMethod->id) ?>
+                <?= form_hidden('tries',3 - $paymentMethod->tried) ?>
+              <? elseif( $paymentMethod->is('active') ): ?>
+                <strong><?= $paymentMethod->status() ?></strong>
+                <? if( !$paymentMethod->primary ): ?>
+                <a href="<?= HTW.'users/choosePrimaryPaymentMethod/'.$paymentMethod->id ?>" title="make this payment method primary">[make primary]</a>
+                <? endif ?>
+              <? endif ?>
               </td>
               <td><?= format($paymentMethod->date) ?></td>
               <td>
                 <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete">delete</a>
-              </td>
-              <td>
-                <? if( $paymentMethod->status == 1 and !$paymentMethod->requiresManualVerification() ): ?>
-                  <a href="#" class="verify" title="Verify">verify</a>
-                  <?= form_hidden('id',$paymentMethod->id) ?>
-                  <?= form_hidden('tries',3 - $paymentMethod->tried) ?>
-                <? elseif( $paymentMethod->requiresManualVerification() ): ?>
-                  <a href="<?= site_url('users/sendVerificationAmounts/'.$paymentMethod->id) ?>" class="start_verification" title="make verification withdrawals">start verification process</a>
-                <? elseif( $paymentMethod->primary == 0  ): ?>
-                  <a href="<?= HTW.'users/choosePrimaryPaymentMethod/'.$paymentMethod->id ?>" title="make this payment method primary">make primary</a>
-                <? endif ?>
               </td>
             </tr>
           <? endforeach ?>

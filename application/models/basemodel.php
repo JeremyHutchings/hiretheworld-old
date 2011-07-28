@@ -125,6 +125,26 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * reads the first row of the 'get' query based on a custom filter
+   *
+   * @param {mixed} $conditions : filter
+   * 
+   * @return {boolean} true if object is created, otherwise false
+   */
+  public function readFirstRow( $conditions )
+  {
+    $this->clear();
+    $this->applyFilters( $conditions );
+    $query = $this->db->get( $this->_table );
+    if( $query->num_rows() > 0 )
+    {
+      $this->populate( $query->row_array() );
+      return true;
+    }
+    return false;
+  }
+
+  /**
    * deletes data in the table
    *
    * @return boolean true
@@ -133,6 +153,109 @@ class BaseModel extends CI_Model
   {
     $this->db->delete($this->_table, array('id'=>$this->id));
     return true;
+  }
+
+  /**
+   * Sets 'where' filters for get/count functions.
+   * If the filter value is an object - grabs this object's ID, otherwise grabs the value itself.
+   *
+   * @param {array} $conditions : an array of filter conditions
+   *  <field name> => <an object, a single id or an array of objects/IDs for filtering>
+   *
+   * @return {string} : a string summary of the filter that can be used as a key for the cache
+   */
+  protected function applyFilters( $conditions )
+  {
+    if ( !isset($conditions) or !is_array($conditions) ) return '';
+    
+    $key = '';
+    $where = array();
+    foreach ( $conditions as $field => $condition )
+    {
+      if ( is_object($condition) )
+      {
+        $where[$field] = $condition->id;
+        $key .= '_'.$field.$condition->id;
+      }
+      elseif ( is_array($condition) )
+      {
+        $key .= '_'.$field;
+        $div = ''; $ret = '';
+        foreach ( $condition as $cur )
+        {
+          if ( is_object($cur) ) $val = $cur->id;
+          else $val = $cur;
+          if ( isset($val) )
+          {
+            $ret .= $div.$val;
+            $div = ',';
+            $key .= ':'.$val;
+          }
+        }
+        $where[$field.' in'] = '('.$ret.')';
+      }
+      else
+      {
+        $where[$field] = $condition;
+        $key .= '_'.$field.$condition;
+      }
+    }
+      
+    $this->db->where( $where );
+
+    return $key;
+  }
+
+  /**
+   * counts records in model's table 
+   *
+   * @param {array} $conditions : filters
+   * @param {string} $field : a table field to count. Set to 'id' by default
+   * 
+   * @return {integer}
+   */
+  public function count( $conditions = NULL, $field = 'id' )
+  {
+    $index = 'count'.$this->applyFilters( $conditions );
+		if ( !isset($this->_custom_vars[$index]) )
+		{
+			$this->_custom_vars[$index] = $this->db
+        ->select( 'count(distinct '.$this->_table.'.'.$field.') cnt' )
+        ->get( $this->_table )->row()->cnt;
+		}
+		return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns all records in table matching specified conditions as a query
+   * result object (or the query result as an array) in an optionally
+   * specified order
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by ascending order of id's by default
+   * @param {string} $return_type 'object' (by default) or 'array'
+   * 
+   * @return {array}: query result object or pure array depending on $return_type
+   */
+  public function get( $conditions = NULL, $order_by = array('id'=>'asc'), $return_type = 'object' )
+  {
+    $index = 'list'.$this->applyFilters( $conditions );
+		if ( !isset($this->_custom_vars[$index]) )
+		{
+      foreach( $order_by as $key => $value )
+      {
+        if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
+        else $this->db->order_by( $key );
+      }
+      
+			$query = $this->_custom_vars[$index] = $this->db->get( $this->_table );
+      
+      if( $return_type == 'array' )
+        $this->_custom_vars[$index] = $query->result_array();
+      else
+        $this->_custom_vars[$index] = $query->result();
+		}
+		return $this->_custom_vars[$index];
   }
 
   /**
@@ -149,126 +272,15 @@ class BaseModel extends CI_Model
     {
       foreach($order_by as $key=>$value)
       {
-        if( strlen($key) > 1 )
-        {
-          $this->db->order_by($key, $value);
-        }
-        else
-        {
-          $this->db->order_by($key);
-        }
+        if( strlen($key) > 1 ) $this->db->order_by($key, $value);
+        else $this->db->order_by($key);
       }
-    }
-    $query = $this->db->get($this->_table);
-
-    if( $return_type == 'array' )
-    {
-      return $query->result_array();
-    }
-    else
-    {
-      return $query->result();
-    }
-  }
-
-  /**
-   * prepares a filter for get/count function: generates a string containing a single ID or
-   * a set of comma-separated IDs to be passed to 'where' clause
-   *
-   * @param {mixed} $conditions : an object, a single id or an array of objects/IDs for filtering
-   *
-   * @return {string|numeric}
-   */
-  protected function prepareFilter( $conditions )
-  {
-    if ( !isset($conditions) ) return null;
-    
-    if ( is_object($conditions) ) return $conditions->id;
-    elseif ( is_array($conditions) )
-    {
-      $div = '';
-      $ret = '';
-      foreach ( $conditions as $cur )
-      {
-        $val = $this->prepareFilter( $cur );
-        if ( isset($val) ) $ret .= $div.$val;
-      }
-      return $ret;
-    }
-    elseif ( is_numeric( $conditions ) ) return $conditions;
-    else return null;
-  }
-  
-  /**
-   * Applies a prepared filter as a 'where' clause to $this->db.
-   *
-   * @param {string} $field : a field that will be filtered
-   * @param {mixed} $value : a numeric or string value of the filter.
-   *   String values will be wrapped by 'in' SQL statement.
-   *
-   * @return {object} : $this
-   */
-  protected function applyFilter( $field, $value = null )
-  {
-    if ( isset($value) )
-    {
-      if ( is_numeric($value) ) $this->db->where( $this->_table.'.'.$field.' = '.$value );
-      else $this->db->where( $this->_table.'.'.$field.' in ('.$value.')' );
     }
     
-    return $this;
-  }
-
-  /**
-   * counts records in model's table 
-   *
-   * @param {string} $field : a table field to count. Set to 'id' by default
-   * 
-   * @return {integer}
-   */
-  public function count( $field = 'id' )
-  {
-    return $this->db->select( 'count(distinct '.$this->_table.'.'.$field.') cnt' )->get( $this->_table )->row()->cnt;
-  }
-
-  /**
-   * returns all records in table matching specified conditions as a query
-   * result object (or the query result as an array) in an optionally
-   * specified order
-   *
-   * @param array $conditions null by default
-   * @param array $order_by ascending order of id's by default
-   * @param string $return_type 'object' (by default) or 'array'
-   * @return array: query result object or pure array depending on $return_type
-   */
-  public function get($conditions = NULL, $order_by = array('id'=>'asc'), $return_type = 'object')
-  {
-    foreach($order_by as $key=>$value)
-    {
-      if( strlen($key) > 1 )
-      {
-        $this->db->order_by($key, $value);
-      }
-      else
-      {
-        $this->db->order_by($key);
-      }
-    }
-
-    if( !is_null($conditions) )
-    {
-      $this->db->where($conditions);
-    }
     $query = $this->db->get($this->_table);
 
-    if( $return_type == 'array' )
-    {
-      return $query->result_array();
-    }
-    else
-    {
-      return $query->result();
-    }
+    if( $return_type == 'array' ) return $query->result_array();
+    else return $query->result();
   }
 
   /**
@@ -300,7 +312,7 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * fills in custom variables
+   * loads this object's data from an array or another object
    *
    * @param object|array $input
    */
@@ -331,7 +343,8 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * returns an object with names of custom variables
+   * loads this object's data from an array or another object (usually a database query result).
+   * Previous content of the object is erased before the load.
    *
    * @param object $object
    * @return object

@@ -105,6 +105,28 @@ class PaymentMethod extends BaseModel
     return substr($number, -4, 4);
   } // extractIdentifier
 
+	/**
+	 * converts status alias to status id
+	 *
+	 * @param {mixed} $status : a status to check
+	 */
+	protected static function statusFilter( $status )
+	{
+		if( isset( $status ) and ($status != 'all') )
+		{
+      if ( is_array($status) )
+      {
+        foreach ( $status as $n => $cur ) $status[$n] = self::statusFilter($cur);
+        return $status;
+      }
+			elseif ( !is_numeric($status) ) $status = self::$_STATUSES[$status];
+      
+      // IMPORTANT: following 'if' statement is NOT a mistake and NOT an 'elseif'
+      // It is supposed to check again if the status finally becomes a number
+			if ( is_numeric($status) ) return $status;
+		}
+		return null;
+	}
 
   /**********************************************
    * METHODS
@@ -114,7 +136,7 @@ class PaymentMethod extends BaseModel
    *
 	 * Returns a list of all payment methods matching giving criteria
 	 *
-	 * @param {mixed} $owner : payment methods' owner object (user) or id
+	 * @param {mixed} $owner : payment methods owner object (user) or id
 	 * @param {mixed} $status : payment method status (could be a numeric ID or a string status alias)
 	 * @param {string} $include : 'live'|'deleted'|'all' - filter the list by a soft-delete flag
 	 *
@@ -122,23 +144,39 @@ class PaymentMethod extends BaseModel
 	 */
 	public function get($owner = NULL, $status = NULL, $include = 'live')
 	{
-		$filterOwner = $this->prepareFilter( $owner );
-		$filterStatus = $this->prepareFilter( $status );
-		$index = 'list_'.(isset($filterOwner)?$filterOwner:'none')
-								.'_'.(isset($filterStatus)?$filterStatus:'none')
-                .'_'.$include;
+    $conditions = array();
+    if ( !is_null($owner) ) $conditions['user_id'] = $owner;
+    if ( !is_null($status) ) $conditions['status'] = self::statusFilter($status);
 
-		if ( !isset($this->_custom_vars[$index]) )
-		{
-      $this->applyFilter('user_id', $filterOwner)->applyFilter('status', $filterStatus);
-      
-			if ( $include == 'deleted' ) $this->db->where( $this->_table.'.deleted = 1' );
-			elseif ( $include == 'live' ) $this->db->where( $this->_table.'.deleted = 0' );
-      
-			$this->_custom_vars[$index] = $this->db->get( $this->_table )->result();
-		}
-		return $this->_custom_vars[$index];
+		if ( $include == 'deleted' ) $conditions['deleted'] = 1;
+		elseif ( $include == 'live' ) $conditions['deleted'] = 0;
+    
+		return parent::get($conditions, array('primary'=>'desc','id'=>'asc'), 'object', $include);
 	} // get
+  
+	/**
+   * readPrimary
+   *
+	 * Loads a primary payment method for a given user into the current model and returns true.
+	 * If the user has no primary method, clears the model and returns false
+	 *
+	 * @param {mixed} $owner : payment methods owner object (user) or id
+	 *
+	 * @return {boolean}
+	 */
+	public function readPrimary($owner)
+	{
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+ 
+		$ret = $this->readFirstRow(array(
+      'user_id = ' => $owner_id,
+      'deleted = ' => 0,
+      'primary = ' => 1
+    ));
+    
+    return $ret;
+	} // readPrimary
 
   /**
    * owner
@@ -188,11 +226,24 @@ class PaymentMethod extends BaseModel
    * @param integer $status
    *
    * @return boolean
-   * */
+   */
   public function is( $status )
   {
+    $status = self::statusFilter($status);
     return ($status == $this->status);
   } // is
+
+  /**
+   * isVerified
+   * 
+   * Returns 'true' if the payment method is not unverified and not deleted
+   *
+   * @return boolean
+   */
+  public function isVerified()
+  {
+    return ( !$this->deleted and $this->status != self::$_STATUSES['unverified'] );
+  } // isVerified
 
   /**
    * markPrimary
@@ -229,6 +280,18 @@ class PaymentMethod extends BaseModel
     else
       return false;
   } // chargeProfile
+  
+  /**
+   * delete
+   * 
+   * Soft-deletes this payment method - a synonym for 'close()'.
+   *
+   * @return {boolean}
+   */
+  public function delete()
+  {
+    return $this->close();
+  } // delete
 
   /**
    * close
@@ -270,9 +333,13 @@ class PaymentMethod extends BaseModel
     {
       $amount = number_format(9.00+lcg_value()*(1.00), 2);
       $this->verification_amount = $amount;
-      $this->status = self::$_STATUSES['inProgress'];
-      $this->save();
-      return $this->chargeProfile( $amount );
+      $res = $this->chargeProfile( $amount );
+      if ( $res )
+      {
+        $this->status = self::$_STATUSES['inProgress'];
+        $this->save();
+      }
+      return $res;
     }
     return false;
   } // startVerification
@@ -289,7 +356,7 @@ class PaymentMethod extends BaseModel
    */
   public function verify($amount1)
   {
-    if( !$this->requiresManualVerification() and $this->verification_amount == $amount1 and $this->tried < 3 )
+    if( $this->verification_amount == $amount1 and $this->tried < 3 )
     {
       $this->status = self::$_STATUSES['active'];
       $this->save();
@@ -301,30 +368,15 @@ class PaymentMethod extends BaseModel
   /**
    * save
    * 
-   * Saves the payment method.
+   * Saves the payment method. If payment method's owner doesn't have a primary payment method,
+   * the current one will become primary
    */
   public function save()
   {
+    if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1 ) )->get($this->_table)->num_rows() == 0 )
+      $this->primary = 1;
     parent::save();
-    if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1, 'status !='=>self::$_STATUSES['disabled']) )->get($this->_table)->num_rows() == 0 )
-    {
-      $this->db->order_by('id', 'DESC');
-      $this->db->limit(1);
-      $this->db->update($this->_table, array('primary'=>1), array('user_id'=>$this->user_id, 'status !='=>self::$_STATUSES['disabled']));
-    }
   } // save
-
-  /**
-   * requiresManualVerification
-   *
-   * Returns 'true' if the payment method requires manual verification.
-   *
-   * @return boolean
-   */
-  public function requiresManualVerification()
-  {
-    return $this->verification_amount == -1;
-  } // requiresManualVerification
   
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY

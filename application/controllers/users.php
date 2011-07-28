@@ -1,4 +1,4 @@
-<?
+<?php
 class Users extends CI_Controller {
 
   function __construct()
@@ -8,6 +8,7 @@ class Users extends CI_Controller {
     $this->load->helper( array('form','date','s3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user','user',true);
+    $this->output->enable_profiler(TRUE);
   }
 
   function index()
@@ -1513,6 +1514,7 @@ class Users extends CI_Controller {
       redirect('users/login');
     }
   }
+  
   function paymentMethods()
   {
     if( $this->auth_user->loggedIn() )
