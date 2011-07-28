@@ -12,7 +12,7 @@ class TestRegister < Test::Unit::TestCase
   def setup
     puts `sh selenium_tests/clean-db.sh`
     $dbh = Mysql.real_connect("localhost", "root", "", "htw") if $dbh.nil?
-    $site = 'http://localhost' if $site.nil?
+    $site = 'http://localhost:3000' if $site.nil?
     $browser = :firefox if $driver.nil?
     $driver = Selenium::WebDriver.for $browser
     $driver.get $site
