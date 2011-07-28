@@ -85,7 +85,7 @@ $(function()
 {
   var active_page = 1,
       click_video = false,
-      url_identifier = window.location.hash.replace('#', '');
+      url_identifier = window.location.hash.replace('#', '').replace('/', '');
   function loadEntryList(url,page)
   {
     if ( page !== active_page )
@@ -286,7 +286,6 @@ $(function()
         $('.rate-it', '#public-voting-form').append('<div class="star-rating rater-0 star star-rating-applied star-rating-live star-rating-on star-rating-readonly"><a title="'+count+'">'+count+'</a></div>');
       }
       $('.rate-it', '#public-voting-form').append('</span>');
-      //$('.rate-it', '#public-voting-form').html('<img src="/application/images/stars/stars-'+public_vote+'.png"></img>');
     }
     else
     {
