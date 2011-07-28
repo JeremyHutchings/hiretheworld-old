@@ -36,7 +36,8 @@ class File extends BaseModel
     array(
       'id'=>1,
       'contest_type'=>2,
-      'name'=>'certified-freelancer.jpg'
+      'name'=>'certified-freelancer.jpg',
+      'type'=>3
     )
   );
 
@@ -57,7 +58,9 @@ class File extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
-    return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
+    if ( $this->hashed_name )
+      return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
+    return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->name);
   }
   
   /**
