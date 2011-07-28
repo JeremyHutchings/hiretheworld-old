@@ -184,7 +184,10 @@ class VT_Contest extends BaseModel
 
   public function is($what)
   {
-    return $this->status == array_search($what, self::$_STATUSES);
+    if ( $what == 'available' )
+      return ( $this->status == array_search($what, self::$_STATUSES) and time_compare(date('Y-m-d'),'>=',$this->start_date));
+    else
+      return $this->status == array_search($what, self::$_STATUSES);
   }
   
   public function owner()

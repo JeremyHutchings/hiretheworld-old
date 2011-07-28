@@ -690,7 +690,6 @@ class VT_Entry extends BaseModel
           $this->$index = $faces * self::pointType('social')->multiplier;
         break;
       }
-      echo $this->db->last_query();
       if( $this->$index > $this->social_cap )
         $this->$index = $this->social_cap * 1;
       $this->_custom_vars[$index] = true;

@@ -9,9 +9,9 @@
   </div>
   <div class="span-3 append-1">
     <a href="<?= site_url('viral-contests/contests/approve-pitches/'.$contest->id) ?>" <?= ( $page == 'approve-pitches' ) ? 'class="current"' : '' ?>>Pitch Queue</a>
-    <? if( $contest->numberOfPitches() > 0 ): ?>
+    <? if( $contest->numberOfPitches('queued') > 0 ): ?>
       <span class="remaining-count pitch-queue">
-        <?= $contest->numberOfPitches() ?>
+        <?= $contest->numberOfPitches('queued') ?>
       </span>
     <? endif ?>
   </div>
