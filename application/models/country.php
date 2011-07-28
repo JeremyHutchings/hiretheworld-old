@@ -38,8 +38,8 @@ class Country extends BaseModel
    */
   function flag()
   {
-    $flag = explode(' ',$this->name);
-    return strtolower(implode('',$flag).'_small.png');
+    $flag = explode(' ', $this->name);
+    return strtolower(implode('', $flag).'_small.png');
   }
 
   /**

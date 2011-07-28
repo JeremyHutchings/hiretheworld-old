@@ -54,14 +54,14 @@ class Pitch extends BaseModel
     $container = $this->config->item('container_bucket');
     $bucket = self::$_FILES_BUCKET;
 
-    return get_link($container,$bucket.'/'.$this->file);
+    return get_link($container, $bucket.'/'.$this->file);
   }
 
   public function saveSpecs($specs)
   {
     foreach( $specs as $spec )
     {
-      $this->db->insert('vt_pitches_specs',array('pitch_id'=>$this->id,'spec_id'=>$spec->id));
+      $this->db->insert('vt_pitches_specs', array('pitch_id'=>$this->id, 'spec_id'=>$spec->id));
     }
   }
 
@@ -73,7 +73,7 @@ class Pitch extends BaseModel
       $CI->load->library('s3');
       $CI->load->helper('file');
       $contents = file_get_contents($file['full_path']);
-      if( $CI->s3->putObject($file['file_name'],$contents, self::$_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), NULL, true) )
+      if( $CI->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), NULL, true) )
       {
         unlink($file['full_path']);
       }
@@ -88,7 +88,7 @@ class Pitch extends BaseModel
     if( !isset($this->_custom_vars[$index] ) )
     {
       $ci = &get_instance();
-      $ci->load->model('vt_user',$index,true);
+      $ci->load->model('vt_user', $index, true);
       $ci->$index->read( $this->user_id );
       $this->$index = $ci->$index;
       $this->_custom_vars[$index] = true;
@@ -168,7 +168,7 @@ class Pitch extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = &get_instance();
-      $ci->load->model('vt_contest',$index,true);
+      $ci->load->model('vt_contest', $index, true);
       $ci->$index->read( $this->contest_id );
       $this->_custom_vars[$index] = true;
       $this->$index = $ci->$index;
