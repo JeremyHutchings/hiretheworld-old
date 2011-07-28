@@ -6,6 +6,9 @@
  * with an empty save function.  Data for the source table is updated
  * by the BaseProject class only.
  *
+ * The factory methods create instances of 'job' classes.  A 'job' is
+ * a class that inherits from the BaseProject class.
+ *
  * @package Application
  * @subpackage Models
  */
@@ -34,6 +37,9 @@ class SystemProject extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
+  // classes associated with project type codes
+  static $_PROJECT_MODEL = array('d' => 'project', 'f' => 'job', 'v' => 'vt_contest');
 
   /** constructor */
   function __construct()
@@ -72,6 +78,141 @@ class SystemProject extends BaseModel
   function validateChild()
   {
     return true;
+  }
+
+  /**
+   * return a name string based on a project id
+   *
+   * This is static so that external code can get a reference.
+   *
+   * @param int
+   * @return string
+   */
+  static function project_object_name($id)
+  {
+    return "project_{$id}";
+  }
+
+  /**
+   * return a name string based on job type and id
+   *
+   * This is static so that external code can get a reference.
+   *
+   * @param string
+   * @param int
+   * @return string
+   */
+  static function job_object_name($type, $id)
+  {
+    return "project_{$type}_{$id}";
+  }
+
+  /**
+   * Create an instance of the 'job' object associated with the project.
+   * If $id is null, use the currently loaded project.
+   *
+   * $id is the project_id field in the projects table.
+   *
+   * $name is passed into directly into job_factory, unless it is true.
+   * See job_factory's documentation.
+   * - if true, call project_object_name
+   *
+   * @param int
+   * @param string
+   * @return object or false
+   */
+  function &project_factory($id = null, $name = null)
+  {
+    if ( ! is_null($id) )
+    {
+      $temp = new SystemProject();
+      if ( ! $temp->read($id) )
+      {
+        $temp = false;
+        return $temp;
+      }
+
+      $job_type = $temp->project_type;
+      $job_id = $temp->project_job_id;
+    }
+    elseif ( ! $this->exists() )
+    {
+      $temp = false;
+      return $temp;
+    }
+    else
+    {
+      $job_type = $this->project_type;
+      $job_id = $this->project_job_id;
+    }
+
+    $name = ($name === true) ? $this->project_object_name($job_id) : $name;
+    return $this->job_factory($job_type, $job_id, $name);
+  }
+
+  /**
+   * Create an instance of the 'job' object with $type and $id.  This
+   * method is called by the factory method, but can also be accessed
+   * directly.
+   *
+   * $type is the type character as found in the projects table.
+   *
+   * $id is the id of the job as found in a job table.
+   *
+   * $name is passed into load->model to name the instance of the model
+   * being loaded.
+   * - if true, call job_object_name
+   * - if false, use the default instance name, which is the same as the
+   *   model name, and read directly into the instance at $ci->instance.
+   * - if null, use the default instance name, but create a new object
+   *   that is not attached to the $ci instance.
+   *
+   * @param string
+   * @param int
+   * @return object or false
+   */
+  static function &job_factory($type, $id, $name = null)
+  {
+    if ( ! isset(self::$_PROJECT_MODEL[$type]) )
+    {
+      $temp = false;
+      return $temp;
+    }
+
+    $model_name = self::$_PROJECT_MODEL[$type];
+
+    // get $instance_name from $name
+    $instance_name = $name;
+    if ($name === true)
+    {
+      $instance_name = $this->job_object_name($type, $id);
+    }
+    elseif (($name === false) || (is_null($name)))
+    {
+      $instance_name = $model_name;
+    }
+
+    // Load model here, even if $name is null, because we want to go
+    // through code igniter's loader.
+    $ci = &get_instance();
+    $ci->load->model($model_name, $instance_name, true);
+
+    // $temp will be returned by reference
+    if (is_null($name))
+    {
+      $temp = new $model_name();
+    }
+    else
+    {
+      $temp = &$ci->$instance_name;
+    }
+
+    if ( ! $temp->read($id) )
+    {
+      $temp = false;
+    }
+
+    return $temp;
   }
 
 }
