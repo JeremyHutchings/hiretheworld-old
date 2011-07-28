@@ -156,9 +156,7 @@
           <? endif ?>
           <? if (!$entry->is('withdrawn')): ?>
             <div class="span-23 listFilter">
-              <a href="#" class="current withdraw_button">
-                  Withdraw Entry
-              </a>
+              <a href="#" class="current withdraw_button">Withdraw Entry</a>
             </div>
             <div class="span-24 listFilter last withdraw_panel hidden">
               <form class="withdraw-entry" method="post" action="<?= HTW.'viral-contests/contests/withdrawEntry' ?>">
@@ -192,17 +190,20 @@
         </div>
       </div>
     <? endforeach ?>
-    <? $counter=0; ?>
     <? foreach ($pitches as $pitch): $pitch = $pitchObject->load($pitch) ?>
       <div class="entry span-24 portalBlock last">
         <div class="portalHeader">
-          <?= ++$counter; ?>. <?= $pitch->_html->title; ?>
+          <span class="prepend-half">
+            <?= $pitch->_html->title ?>
+          </span>
         </div>
         <div class="portalBlurp">
-          <div class="span-2 last status-image">
-            <img src="/application/images/pitch-<?= $pitch->statusName($pitch->status) ?>.png"/>
+          <div class="span-2">
+            <span class="prepend-half">
+              <img src="/application/images/pitch-<?= $pitch->statusName($pitch->status) ?>.png" />
+            </span>
           </div>
-          <div class="span-21 last reason">
+          <div class="span-22 last">
             <? if ($pitch->statusName($pitch->status) == 'queued' || $pitch->statusName($pitch->status) == 'withdrawn'): ?>
               <?= $pitch->statusMessage($pitch->status) ?>
             <? elseif ($pitch->statusName($pitch->status) == 'processed'): ?>
