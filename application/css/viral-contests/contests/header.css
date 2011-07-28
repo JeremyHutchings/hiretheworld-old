@@ -1,13 +1,13 @@
 /* font-sizes */
 .giant
 {
-  font: 25px/25px Arial, Helvetica, sans-serif;
+  font: 25px/30px Arial, Helvetica, sans-serif;
   vertical-align: middle;
   margin: 0;
 }
 .medium
 {
-  font: 18px/18px Arial, Helvetica, sans-serif;
+  font: 18px/24px Arial, Helvetica, sans-serif;
   vertical-align: middle;
   margin: 0;
 }

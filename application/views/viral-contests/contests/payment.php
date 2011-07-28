@@ -1,4 +1,4 @@
-<div id="contest-preview">
+<div id="payment">
   <div id="header-yellow">
     <div class="container">
       <h1>Payment Details</h1>
@@ -8,8 +8,9 @@
     <div class="container">
       <img src="<?= site_url('application/images/brief-progressbar-step3.png') ?>" alt="step 3" />
       <div class="span-16">
-        <div class="span-14 prepend-top align-right">
-          <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action large edit">Edit Contest</a>
+        <div class="span-14 prepend-top">
+          <h3>Payment Details</h3>
+          <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action right large edit">Edit Contest</a>
         </div>
         <table class="plain summary span-14">
           <tr>
@@ -186,7 +187,7 @@
       </div>
       <div class="span-8 prepend-top last">
         <div class="blue-note">
-          <div class="giant">Can't pay the full amount on credit card or Paypal?</div>
+          <div class="medium">Can't pay the full amount on credit card or Paypal?</div>
           <div class="prepend-top">
             You can pay a deposit and send the rest to us through wire transfer or send us a cheque. Your contest will be saved but will not go live until we have received the payment in full. Please <a href="<?= site_url('contact-us') ?>">contact us</a> to complete the final step to launching your video contest!
           </div>
