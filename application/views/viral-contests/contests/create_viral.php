@@ -159,7 +159,7 @@
                         <?= form_label('by this date', 'early_prize_date', array('class'=>'tiny right')); ?>
                       </div>
                       <div class="span-3 right last">
-                        <?= form_input(array('name'=>'early_prize_date['.$p->id.']', 'class'=>'span-2 tiny right last', 'value'=>$p->date)); ?>
+                        <?= form_input(array('name'=>'early_prize_date['.$p->id.']', 'class'=>'span-2 tiny right last', 'value'=>$p->award_date)); ?>
                       </div>
                     </div>
                   <? endforeach ?>

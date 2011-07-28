@@ -120,5 +120,5 @@ $(function() {
     });  
   });
   $('select[name="countryCode"]').change();
-  $('input[type="radio"][name="payment_method_id"]:first').change();
+  $('input[type="radio"][name="payment_method_id"]:first').click();
 });
