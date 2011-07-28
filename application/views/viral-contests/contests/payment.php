@@ -45,7 +45,10 @@
 
         <!-- If we have already paid something for the contest, then allow them to pay the remainder -->
         <? if( $contest->amountPaid() > 0 and !$contest->fullyPaid() ): ?>
-          hello
+          <div class="span-24 prepend-top">
+            <?= form_radio('payment_amount','full',true,'class="payment-type" id="payment_amount_1" alt="'.$contest->cost()->remaining.'"') ?>
+            <?= form_label('Pay the remaining amount ( '.money( $contest->cost()->remaining ).' )','payment_amount_1') ?> 
+          </div>
         <? else : ?>
           <div class="span-24 prepend-top">
             <?= form_radio('payment_amount','full',true,'class="payment-type" id="payment_amount_1" alt="'.$contest->cost()->total.'"') ?>
@@ -192,7 +195,7 @@
               <?= form_hidden('amount',$amount + $tax ) ?>
               <?= form_hidden('addOns',$addOns) ?>
             <? else: ?>
-              <?= form_hidden('amount',$contest->cost()->total) ?>
+              <?= form_hidden('amount',$contest->cost()->remaining) ?>
             <? endif ?>
           </form>
         </div>

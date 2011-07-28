@@ -41,7 +41,7 @@
 $route['default_controller'] = "home";
 $route['404_override'] = '';
 
-
+$route['my-contests'] = "users/myContests";
 $route['team'] = "users/team";
 $route['team/(:any)'] = "users/team/$1";
 

@@ -1191,7 +1191,21 @@ class VT_Contest extends BaseModel
   {
     $return['subtotal'] = $this->prizeAmount() + $this->listingFee();
     $return['total'] = $return['subtotal'] + $this->tax();
+    $return['remaining'] = $return['total'] - $this->amountPaid();
     return (object)$return;
+  }
+
+  /**
+   * Checks to see if a contest has been fully paid for ( including taxes )
+   *
+   * @return boolean;
+   */
+  public function fullyPaid()
+  {
+    $ci = &get_instance();
+    $ci->load->model('payment');
+    $amount_paid = $this->amountPaid();
+    return !empty( $amount_paid ) and  $amount_paid == $this->cost()->total;
   }
   
   public function hasPromoCode()
@@ -1215,24 +1229,10 @@ class VT_Contest extends BaseModel
   {
     if( parent::save() and $date )
     {
-      if( $this->fullyPaid() )
-        $this->update( 'vt_prizes',array('date'=>$date),array('vt_prizes.contest_id'=>$this->id,'date IS NULL'=>NULL) );
+      $this->db->update( 'vt_prizes',array('date'=>$date),array('vt_prizes.contest_id'=>$this->id,'date IS NULL'=>NULL) );
       return true;
     }
     return false;
-  }
-
-  /**
-   * Checks to see if a contest has been fully paid for ( including taxes )
-   *
-   * @return boolean;
-   */
-  public function fullyPaid()
-  {
-    $ci = &get_instance();
-    $ci->load->model('payment');
-    if( $this->amountPaid() == $this->cost()->total )
-    return true;
   }
 
   /**
@@ -1323,5 +1323,10 @@ class VT_Contest extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+
+  function setOwner( $user )
+  {
+    $this->db->where('user_id',$user->id);  
   }
 }

@@ -343,9 +343,9 @@ class Contests extends CI_Controller
             if( !$this->contest->is('available') and $this->contest->fullyPaid() )
             {
               $this->contest->start_date = date('Y-m-d H:i:s');
-              $this->contest->status = $this->contest->status('available'); 
+              $this->contest->status = $this->contest->status('paid'); 
               $this->contest->save( $date );
-              $this->session->set_usermsg(2, 'Congratulations on starting a new contest!');
+              $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Your contest will be available in the next 15 minutes!');
             }
             elseif( !$this->contest->fullyPaid() )
               $this->session->set_usermsg(2, 'Partial payment received!');
@@ -364,7 +364,7 @@ class Contests extends CI_Controller
           sendEmail($data);
         }
         if( $this->contest->fullyPaid() )
-          redirect('viral-contests/brief/'.url_title($this->contest->name).'/'.$this->contest->id);
+          redirect('home');
         else
           redirect('viral-contests/contests/payment/'.$this->contest->id);
       }
@@ -925,7 +925,7 @@ class Contests extends CI_Controller
 
       $this->paypal_lib->add_field('item_name', 'Payment for Viral Contest '.$this->contest->name);
       $this->paypal_lib->add_field('item_number', 'HTW-VT:'.$this->contest->id.'.'.$this->contest->name);
-      $this->paypal_lib->add_field('amount', number_format($this->contest->cost()->total,2));
+      $this->paypal_lib->add_field('amount', number_format($this->contest->cost()->remaining,2));
     }
     elseif( $type == 'features')
     {
