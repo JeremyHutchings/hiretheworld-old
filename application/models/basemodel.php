@@ -44,7 +44,7 @@ class BaseModel extends CI_Model
 
   /**
    * get creates Readonly objects
-   */   
+   */
   function __get($name)
   {
     // dynamically initialize Readonly objects
@@ -81,8 +81,11 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * saves data into the table: updates record in table if it exists, otherwise
-   * adds it as a new record
+   * Saves data into the table: updates record in table if it exists, otherwise
+   * adds it as a new record.
+   *
+   * Return false if the save fails for some reason.  One way save can
+   * fail is if validation fails.
    *
    * @return boolean true
    */
@@ -99,6 +102,8 @@ class BaseModel extends CI_Model
         return $this->create();
       }
     }
+
+    return false;
   }
 
   /**
@@ -110,7 +115,7 @@ class BaseModel extends CI_Model
   public function read($id)
   {
     if ( $this->id === $id ) return true;
-    
+
     $this->clear();
     if( !empty($id) and is_numeric($id) )
     {
@@ -182,7 +187,7 @@ class BaseModel extends CI_Model
   protected function prepareFilter( $conditions )
   {
     if ( !isset($conditions) ) return null;
-    
+
     if ( is_object($conditions) ) return $conditions->id;
     elseif ( is_array($conditions) )
     {
@@ -200,10 +205,10 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * counts records in model's table 
+   * counts records in model's table
    *
    * @param {string} $field : a table field to count. Set to 'id' by default
-   * 
+   *
    * @return {integer}
    */
   public function count( $field = 'id' )
@@ -260,7 +265,7 @@ class BaseModel extends CI_Model
   {
     return $this->values(true);
   }
-  
+
   /**
    * returns a model object for a given property of the current model
    * positionned on that property value
