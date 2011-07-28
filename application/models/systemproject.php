@@ -33,120 +33,45 @@ class SystemProject extends BaseModel
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
-  var $_projects_table;
+  var $_table;
 
   /** constructor */
   function __construct()
   {
     parent::__construct();
-
-    // directly access the table if we were created directly, but
-    // proxy the child class if we were created as a superclass.
-    if ($this->isBaseProjectClass())
-    {
-      $this->_table = 'projects';
-    }
-    else
-    {
-      // do not set the _table property here because descendant classes
-      // will need to do that
-      $this->_projects_table = 'projects';
-    }
-
+    $this->_table = 'projects';
+    $this->_pk = 'project_id';
   }
 
   /**
-   * Return true if the class calling this function is _this_
-   * particular class.  This will return false if called by (or from) a
-   * child class.
+   * disable save
    *
-   * @return boolean
-   */
-  protected function isBaseProjectClass()
-  {
-    return (get_class() === get_class($this));
-  }
-
-  /**
-   * Passes the save call up to parent::save().  Intercepts data and
-   * saves in its own table to keep synchronized with the descendant
-   * class' data.
-   *
-   * @return boolean true
+   * @return boolean false
    */
   public function save()
   {
-    // Data in this object does NOT need to be validated because this
-    // object does not store original data.
-
-    if ($this->isBaseProjectClass())
-    {
-      // currently do not save if we are a project class
-    }
-    elseif (parent::save())
-    {
-      // pull data from descendant class' data
-
-    }
-
+    return false;
   }
 
   /**
-   * Passes the read call up to parent::read().  Load data from the
-   * object if read succeeds
+   * disable delete
    *
-   * @param $id integer
-   * @return boolean true if object is created, otherwise false
+   * @return boolean false
    */
-  public function read($id)
+  public function delete()
   {
-    if ($this->isBaseProjectClass())
-    {
-      parent::read();
-    }
-    elseif (parent::read())
-    {
-      // pull data from descendant class' data
-    }
-
+    return false;
   }
 
   /**
-   * Passes the fields call to parent::fields(), but filter out our
-   * own fields before returning
+   * Currently always validates because this class doesn't store any
+   * original data.  It also can't save.
    *
-   * @return array
+   * @param boolean returns true
    */
-  protected function fields()
+  function validateChild()
   {
-    $fields = parent::fields();
-
-    if ( ! $this->isBaseProjectClass() )
-    {
-      // remove our own fields from the field list
-    }
-
-    return $fields;
+    return true;
   }
-
-  /**
-   * returns names of custom (database) variables
-   *
-   * @return array
-   */
-  protected function fields()
-  {
-    $fields = array();
-    foreach($this as $key => $value)
-    {
-      if( !is_object($value) && substr($key,0,1) != '_' )
-      {
-        $fields[] = $key;
-      }
-    }
-
-    return $fields;
-  }
-
 
 }
