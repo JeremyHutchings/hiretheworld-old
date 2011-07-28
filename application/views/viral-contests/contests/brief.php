@@ -188,26 +188,34 @@
     <div class="small bold">
       The prizes for this contest will be awarded in three ways:
     </div>
-    <div class="prize prepend-top span-9 append-15 last">
-      <div class="choice">&nbsp;</div>
-      <div class="black span-4">Client's Choice</div>
-      <div class="black span-4 money"><?= money($contest->prizeAmount('choice'), true) ?></div>
-    </div>
-    <div class="prize span-9 append-15 last">
-      <div class="viral span-1">&nbsp;</div>
-      <div class="black span-4">Virality Ranking</div>
-      <div class="black span-4 money"><?= money($contest->prizeAmount('viral'), true) ?></div>
-    </div>
-    <div class="prize span-9 append-15 last">
-      <div class="sharing span-1">&nbsp;</div>
-      <div class="black span-4 last">Sharing</div>
-      <div class="black span-4 money"><?= money($contest->prizeAmount('sharing'), true) ?></div>
-    </div>
-    <div class="prize span-9 append-15 last">
-      <div class="total span-1">&nbsp;</div>
-      <div class="black span-4 last">Early Entry</div>
-      <div class="black span-4 money"><?= money($contest->prizeAmount('early'), true) ?></div>
-    </div>
+    <? if ( $contest->prizeAmount('choice') ): ?>
+      <div class="prize prepend-top span-9 append-15 last">
+        <div class="choice">&nbsp;</div>
+        <div class="black span-4">Client's Choice</div>
+        <div class="black span-4 money"><?= money($contest->prizeAmount('choice'), true) ?></div>
+      </div>
+    <? endif ?>
+    <? if ( $contest->prizeAmount('viral') ): ?>
+      <div class="prize span-9 append-15 last">
+        <div class="viral span-1">&nbsp;</div>
+        <div class="black span-4">Virality Ranking</div>
+        <div class="black span-4 money"><?= money($contest->prizeAmount('viral'), true) ?></div>
+      </div>
+    <? endif ?>
+    <? if ( $contest->prizeAmount('sharing') ): ?>
+      <div class="prize span-9 append-15 last">
+        <div class="sharing span-1">&nbsp;</div>
+        <div class="black span-4 last">Sharing</div>
+        <div class="black span-4 money"><?= money($contest->prizeAmount('sharing'), true) ?></div>
+      </div>
+    <? endif ?>
+    <? if ( $contest->prizeAmount('early') ): ?>
+      <div class="prize span-9 append-15 last">
+        <div class="early span-1">&nbsp;</div>
+        <div class="black span-4 last">Early Entry</div>
+        <div class="black span-4 money"><?= money($contest->prizeAmount('early'), true) ?></div>
+      </div>
+    <? endif ?>
     <div class="prize span-9 append-15 last">
       <div class="total span-1">&nbsp;</div>
       <div class="white span-4 last">Total</div>

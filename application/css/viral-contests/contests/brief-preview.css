@@ -250,6 +250,12 @@
   width: 15px;
   float: left;
 }
+#brief .early
+{
+  background: pink;
+  width: 15px;
+  float: left;
+}
 #brief .portalBlock .action
 {
   padding: 0 10px;
