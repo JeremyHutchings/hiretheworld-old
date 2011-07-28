@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the htw_user model
  *
@@ -318,7 +318,22 @@ class HTW_User extends BaseModel
 	}
 
 	/**
-	 * Returns the user's payment method object with type 'paypal'. The payment method's results cannot have 'disabled' status.
+	 * Returns all the live user's payment methods in an array.
+	 *
+	 * @param {string} $status : If set, only payment methods with $status will be returned
+	 *
+	 * @return {array:stdClass}
+	 */
+	public function paymentMethods($status = NULL)
+	{
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', 'paymentMethod', true);
+    return $CI->paymentMethod->get( $this->id, $status );
+	}
+
+	/**
+	 * Returns the user's payment method object with type 'paypal'.
+	 * The payment method's results cannot have 'disabled' status.
 	 *
 	 * @return PaymentMethod Object
 	 */
@@ -357,28 +372,6 @@ class HTW_User extends BaseModel
 			if( count($result) == 1 )
 				$CI->$name->load($result);
 			$this->$index = $CI->$name;
-		}
-		return $this->$index;
-	}
-
-	/**
-	 * Returns the user's payment methods in an array. The payment method's results cannot have 'disabled' status.
-	 *
-	 * @param string $status : If set, only payment methods with $status will be returned
-	 *
-	 * @return array : stdClass (payment_methods)
-	 */
-	public function paymentMethods($status=NULL)
-	{
-		$index = '_paymentMethods_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-			$name = $index.'_model';
-			$CI = &get_instance();
-			$CI->load->model('paymentmethod', $name, true);
-			if( isset($status) )
-				$this->db->where('status = '.$status);
-			$this->$index = $this->db->where('user_id = '.$this->id)->where('status !='.paymentMethod::$_STATUSES['disabled'])->get('payment_methods')->result();
 		}
 		return $this->$index;
 	}
