@@ -144,8 +144,7 @@ $(function()
     ev.preventDefault();
     var url = $(this).closest('form').attr('action');
     $('#comment-form').ajaxSubmit({
-      success: function(data)
-      {
+      success: function(data) {
         nowPlaying();
       }
     });
