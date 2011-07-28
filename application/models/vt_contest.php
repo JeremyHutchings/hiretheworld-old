@@ -1146,7 +1146,7 @@ class VT_Contest extends BaseModel
     {
       if( is_null($item) )
       {
-        $tourney_tax = $this->listingFee() * $this->taxRate();
+        $contest_tax = $this->listingFee() * $this->taxRate();
       }
       else
       {
@@ -1158,7 +1158,7 @@ class VT_Contest extends BaseModel
         }
       }
     }
-    return $tourney_tax + $feature_tax + $extension_tax;
+    return $contest_tax + $feature_tax + $extension_tax;
   }
 
   /**

@@ -99,6 +99,8 @@ class Payment extends BaseModel
         $CI->load->model('projectwinner', $name, true);
       elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
         $CI->load->model('project', $name, true);
+      elseif( $this->type == self::$_TYPES['viral contest fee'] )
+        $CI->load->model('vt_contest', $name, true);
 
       $CI->$name->read($this->source_id);
       $this->_custom_vars[$index] = $CI->$name;
@@ -136,7 +138,7 @@ class Payment extends BaseModel
         return - round(( $this->amount + $this->source()->tax( $this ) ), 2);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
         return - round($this->amount, 2);
-      elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
+      elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] or $this->type == self::$_TYPES['viral contest fee'] )
         return - round( $this->amount , 2);
     }
     else

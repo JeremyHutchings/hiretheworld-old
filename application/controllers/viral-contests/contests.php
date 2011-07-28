@@ -323,7 +323,7 @@ class Contests extends CI_Controller
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['viral contest fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for viral contest "'.$this->contest->name.'"';
-        $this->funded = 1;
+        $this->payment->funded = 1;
         $this->payment->save();
         $date = $this->payment->date;
         $this->payment->clear();
