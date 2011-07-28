@@ -690,7 +690,7 @@ class VT_Entry extends BaseModel
           $this->$index = $faces * self::pointType('social')->multiplier;
         break;
       }
-      
+      echo $this->db->last_query();
       if( $this->$index > $this->social_cap )
         $this->$index = $this->social_cap * 1;
       $this->_custom_vars[$index] = true;
@@ -714,13 +714,9 @@ class VT_Entry extends BaseModel
     $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
     $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
     if ($todays_count)
-    {
       $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares',array('count'=>($todays_count->count+1)));
-    }
     else
-    {
       $this->db->insert('vt_entry_url_shares',array('url_id'=>$url->id,'count'=>1,'type'=>$type->id,'date'=>$today));
-    }
     return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier,true);
   }
   

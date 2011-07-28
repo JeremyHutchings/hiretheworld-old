@@ -7,8 +7,9 @@ class Tasks extends CI_Controller {
     $this->config->setSite('viral_contests');
 	}
 
-  function youtubeStats()
+  function youtubeStats($truth)
   {
+    if ( $truth != 'david-is-a-baws' ) exit;
     $this->load->library('youtube');
     $this->load->library('csv');
     $this->load->helper('array');
@@ -69,8 +70,9 @@ class Tasks extends CI_Controller {
      
   }
 	
-	function weeklyBonus()
+	function weeklyBonus($truth)
 	{
+    if ( $truth != 'david-is-a-baws' ) exit;
 		$this->load->model('vt_contest','contest',true);
 		$this->load->model('vt_entry','entry',true);
 		$this->load->model('vt_entry','most_view',true);
@@ -195,8 +197,9 @@ class Tasks extends CI_Controller {
 		}
 	}
 
-	function socialStats()
+	function socialStats($truth)
 	{
+    if ( $truth != 'david-is-a-baws' ) exit;
 		$this->load->library( array('facebook','tweet','linkedin','simplexml') );
 		$this->load->model('vt_contest','contest',true);
 		$this->load->model('vt_entry','entry',true);
@@ -212,7 +215,7 @@ class Tasks extends CI_Controller {
       foreach( $this->entry->shareUrls() as $url )
       {
         $fql = $this->facebook->call_fql( array( 'query'=>urlencode('SELECT share_count, like_count FROM link_stat WHERE url="'.$url->url.'"') ) );
-        $fql_result = $this->simplexml->xml_parse($fql->__resp->data);
+        $fql_result = $this->simplexml->xml_parse($fql->_data);
         $fb_shares = $fql_result['link_stat']['share_count'];
         $fb_likes = $fql_result['link_stat']['share_count'];
         $facebook_shares = $fb_shares + $fb_likes;
@@ -226,8 +229,9 @@ class Tasks extends CI_Controller {
 		}
 	}
 
-	function feedbackStats()
+	function feedbackStats($truth)
 	{
+    if ( $truth != 'david-is-a-baws' ) exit;
 		$this->load->library( array('stumbleupon','reddit','digg') );
 		$this->load->model('vt_contest','contest',true);
 		$this->load->model('vt_entry','entry',true);
@@ -249,8 +253,9 @@ class Tasks extends CI_Controller {
 		}
 	}
 
-  function dailyRanks()
+  function dailyRanks($truth)
   {
+    if ( $truth != 'david-is-a-baws' ) exit;
 		echo '<pre>';
     $this->load->model('vt_contest','contest',true);
     $this->load->model('vt_entry','entry',true);
@@ -288,8 +293,9 @@ class Tasks extends CI_Controller {
 		print_r($points);
   }
   
-  function directorPackage()
+  function directorPackage($truth)
   {
+    if ( $truth != 'david-is-a-baws' ) exit;
     $this->load->model('vt_contest','contest',true);
     $paid_contests = $this->contest->get ( array('status'=>$this->contest->statusId('paid') ) );
     
@@ -335,7 +341,5 @@ class Tasks extends CI_Controller {
         $this->contest->save();
       }
     }
-     
-    exit;
   }
 }
