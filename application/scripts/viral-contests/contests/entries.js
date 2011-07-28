@@ -85,7 +85,7 @@ $(function()
 {
   var active_page = 1,
       click_video = false,
-      url_identifier = window.location.hash.replace('#', '').replace('/', '');
+      url_identifier = window.location.hash.replace('#', '');
   function loadEntryList(url,page)
   {
     if ( page !== active_page )
@@ -214,7 +214,6 @@ $(function()
     $('.video-social-links').html('');
     
     var facebook_link = image.nextAll('input[name="facebook-share-url"]').val(),
-        email_link = image.nextAll('input[name="email-share-url"]').val(),
         other_link = image.nextAll('input[name="other-share-url"]').val(),
         video_title = image.attr('title');
 
@@ -222,7 +221,7 @@ $(function()
     addWidget('twitter',other_link,video_title);
     addWidget('stumbleupon',other_link,video_title);
     addWidget('reddit',other_link,video_title);
-    addWidget('email',email_link,video_title);
+    addWidget('email',other_link,video_title);
     
     $('input','.share-bubble').val(other_link);
     

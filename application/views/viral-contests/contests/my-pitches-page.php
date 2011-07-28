@@ -54,7 +54,7 @@
             </div>
             <div class="span-3 last">
               <? if ( $entry->is('approved') ): ?>
-                <? $url = site_url('viral-contests/contests/entries/'.$entry->contest_id.'#'.$entry->identifier) ?>
+                <? $url = site_url('viral-contests/contests/entries/'.$entry->contest_id.'#'.$entry->identifier,true) ?>
                 <a href="<?= $url ?>" class="action view-contest">View Contest</a>
               <? endif ?>
             </div>
