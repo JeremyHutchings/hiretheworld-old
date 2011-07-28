@@ -23,6 +23,9 @@
       <? if ($job->deleted): ?>
       <a href="<?= HTW.'/freelance/jobs/adminRestore/'.$job->id ?>" class="delete">restore</a></td>
       <? else: ?>
+      <? if ($job->approved == 0): ?>
+      <a href="<?= HTW.'freelance/jobs/adminApprove/'.$job->id?>">approve</a> | 
+      <? endif ?>
       <a href="<?= HTW.'/freelance/jobs/adminDelete/'.$job->id ?>" class="delete">delete</a></td>
       <? endif ?>
       <td><?= money($job->budget) ?></td>

@@ -50,6 +50,8 @@ class Job extends BaseModel
 	var $deleted;
   /** @var boolean */
   var $notification_sent;
+  /** @var integer */
+  var $approved;
 
 	// Any NON-DB Attribute MUST start with _
 	/** @var string table name */
@@ -65,7 +67,7 @@ class Job extends BaseModel
 	/** @var static array */
 	static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
 	/** @var static array */
-	static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6, 'awaitingModeration'=>7);
+	static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
 
 	// All the select filters applicable to this model
 	/** @var static array */
@@ -106,7 +108,7 @@ class Job extends BaseModel
 			if ($status == 'applicable')
 				return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
 			elseif ($status == 'open')
-				return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'].', '.self::$_STATUS['awaitingModeration'];
+				return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
 			elseif (!is_numeric($status))
 				$status = self::$_STATUS[$status];
 
@@ -277,7 +279,9 @@ class Job extends BaseModel
 	{
 		if( $this->isPrivate() )
 			return 'Invite Only';
-		else
+		else if ($this->isAwaitingModeration() )
+      return 'Awaiting Approval';
+    else
 			return 'Public';
 	}
 
@@ -303,7 +307,7 @@ class Job extends BaseModel
 		$xlist = $this->db
 			->select('fr_candidates.job_id, fr_candidates.provider_id')
 			->from($this->_table)->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
-			->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3))')
+			->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3)) or fr_candidates.status=4') // or the status is invited already
 			->group_by('fr_candidates.job_id, fr_candidates.provider_id')
 			->get()->result();
 
@@ -447,6 +451,10 @@ class Job extends BaseModel
       $diff = diffToString(diff($now, $this->publish_date));
       return ($diffOnly)?$diff:'Published '.$diff;
     }
+    elseif ( $this->isAwaitingModeration() )
+    {
+      return 'Awaiting moderator confirmation';
+    }
     elseif( $this->isClosed() )
     {
       $diff = diffToString(diff($now, $this->close_date));
@@ -495,6 +503,16 @@ class Job extends BaseModel
 		$this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>0));
     return true;
 	}
+  
+  /**
+   * Updates the job status to 'open' from 'awaitingModeration'
+   */
+  public function mod_approve()
+  {
+    $this->approved = 1;
+    $this->save();
+    return true;
+  }
 
 	/**
 	 * Returns either the fixed price of the job or the hourly rate of the job, depending on the job type.
@@ -656,6 +674,16 @@ class Job extends BaseModel
   }
 
 	/**
+	 * Returns 'true' if a the job has not been approved by the moderators.
+	 *
+	 * @return boolean
+	 */
+	public function isAwaitingModeration()
+	{
+		return ( $this->approved == 0 );
+	}
+  
+	/**
 	 * Returns the file corresponding to the job. @todo unverified
 	 *
 	 * @return $this->_files @todo unverified
@@ -797,6 +825,7 @@ class Job extends BaseModel
 			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
 			$this->db->where('fr_jobs.private = 0 ');
 			$this->db->where('fr_jobs.deleted = 0 ');
+      $this->db->where('fr_jobs.approved = 1 ');
 			if( !isNull($condition) )
 				$this->db->where($condition, '', false);
 			$this->$index =
