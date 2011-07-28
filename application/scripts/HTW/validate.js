@@ -23,3 +23,17 @@ jQuery.validator.addMethod(
     return "Please enter a value less than or equal to " + params;
   }
 );
+
+jQuery.validator.addMethod(
+  "csvMaxLength",
+  function(value, element, params) {
+    var data = value.split(",");
+      for ( var i = 0; i < data.length; i++ )
+        if ( data[i].length > params )
+          return false;        
+    return true;
+  },
+  function(params) {
+    return "The max length is " + params + " between commas.";
+  }
+);
