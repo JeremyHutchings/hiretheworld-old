@@ -271,7 +271,7 @@
       <? endif ?>
       <? if ( $contest->prizeAmount('viral') ): ?>
         <div class="portalBlock span-24 last">
-          <div class="portalHeader">Virality Ranking</div>
+          <div class="portalHeader" id="virality-ranking">Virality Ranking</div>
           <div class="portalContent">
             <div class="small">
               The Virality Ranking prizes are broken down as the following:
