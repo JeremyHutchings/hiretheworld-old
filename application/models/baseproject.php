@@ -6,75 +6,63 @@
  * as a wedge between BaseModel and other project-type models (e.g.
  * design contest 'project' and freelance 'job' models).
  *
- * Derrived classes will call methods in this class to synchronize the
+ * This is an abstract class and is not intended to be independently
+ * instantiated.
+ *
+ * Derived classes will call methods in this class to synchronize the
  * data in this model with their own model data.  This class does not
  * hold any original data, but stores a copy of data existing in a
  * child model, for performance reasons (denormalize database).
  *
- * The other usage of this class is as a direct interface to the
- * projects table.  If the class is directly created, it will read from
- * the project_id of the project.  This project_id is unique for all
- * projects in the system.
+ * This class currently does not introduce any db member variables and
+ * also does not expose any.
  *
  * @package Application
  * @subpackage Models
  */
 class BaseProject extends BaseModel
 {
-  // db attributes;
+  // NOT db attributes;
   /** @var integer projects id */
-  var $project_id;
-  /** @var string */
-  var $project_type;
+  protected $_project_id;
   /** @var integer */
-  var $project_job_id;
+  protected $_project_job_id;
   /** @var integer */
-  var $project_status;
+  protected $_project_status;
   /** @var string */
-  var $project_name;
+  protected $_project_name;
   /** @var date */
-  var $project_date;
+  protected $_project_date;
   /** @var integer */
-  var $project_amount;
+  protected $_project_amount;
   /** @var integer */
-  var $project_total;
+  protected $_project_total;
   /** @var integer */
-  var $project_entries;
+  protected $_project_entries;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_projects_table;
+
+  // Derived classes MUST set the following variables to match their
+  // own specifications.
+  /** @var string */
+  protected $_project_type;
+  /** @var string */
+  protected $_project_field_job_id = 'id';
+  /** @var string */
+  protected $_project_field_status = 'status';
+  /** @var string */
+  protected $_project_field_name = 'title';
 
   /** constructor */
   function __construct()
   {
     parent::__construct();
 
-    // directly access the table if we were created directly, but
-    // proxy the child class if we were created as a superclass.
-    if ($this->isBaseProjectClass())
-    {
-      $this->_table = 'projects';
-    }
-    else
-    {
-      // do not set the _table property here because descendant classes
-      // will need to do that
-      $this->_projects_table = 'projects';
-    }
-
-  }
-
-  /**
-   * Return true if the class calling this function is _this_
-   * particular class.  This will return false if called by (or from) a
-   * child class.
-   *
-   * @return boolean
-   */
-  protected function isBaseProjectClass()
-  {
-    return (get_class() === get_class($this));
+    // do not set the _table property here because descendant classes
+    // will need to do that
+    $this->_projects_table = 'projects';
   }
 
   /**
@@ -86,35 +74,7 @@ class BaseProject extends BaseModel
    */
   public function save()
   {
-    // Data in this object does NOT need to be validated because this
-    // object does not store original data.
-
-    if ($this->isBaseProjectClass())
-    {
-      // currently do not save if we are a project class
-    }
-    elseif (parent::save())
-    {
-      // pull data from descendant class' data
-
-    }
-
-  }
-
-  /**
-   * Passes the read call up to parent::read().  Load data from the
-   * object if read succeeds
-   *
-   * @param $id integer
-   * @return boolean true if object is created, otherwise false
-   */
-  public function read($id)
-  {
-    if ($this->isBaseProjectClass())
-    {
-      parent::read();
-    }
-    elseif (parent::read())
+    if (parent::save())
     {
       // pull data from descendant class' data
     }
@@ -122,41 +82,23 @@ class BaseProject extends BaseModel
   }
 
   /**
-   * Passes the fields call to parent::fields(), but filter out our
-   * own fields before returning
+   * synchronize data from child classes
    *
-   * @return array
+   * Calls all the project_get_* methods to load data into the protected
+   * $_project_* variables.  These will be used to update the projects
+   * table.
+   *
+   * Derived classes may override this function for better efficiency.
    */
-  protected function fields()
+  public function synchronize()
   {
-    $fields = parent::fields();
-
-    if ( ! $this->isBaseProjectClass() )
-    {
-      // remove our own fields from the field list
-    }
-
-    return $fields;
   }
 
   /**
-   * returns names of custom (database) variables
-   *
-   * @return array
+   * Derived classes should return the date that will be used in the
+   * global sort order.
    */
-  protected function fields()
-  {
-    $fields = array();
-    foreach($this as $key => $value)
-    {
-      if( !is_object($value) && substr($key,0,1) != '_' )
-      {
-        $fields[] = $key;
-      }
-    }
-
-    return $fields;
-  }
+  abstract public function project_get_date();
 
 
 }
