@@ -341,36 +341,11 @@ class Contests extends CI_Controller
             {
               $this->contest->start_date = date('Y-m-d H:i:s');
               $this->contest->status = $this->contest->status('available'); 
-              $this->contest->save();
+              $this->contest->save( $date );
               $this->payment->note = 'Payment to start viral contest "'.$this->contest->name.'"';
-              $this->notification->published($this->contest);
 
               $this->session->set_usermsg(2,'Congratulations on starting a new contest!');
             }
-          break;
-          case 'features':
-            $this->payment->note = 'Payment to add features, prizes or extend Design Contest "'.$this->contest->name.'"';
-
-            if( $type == 'credit card' )
-              $addOns = $this->input->post('addOns');
-            elseif( $type == 'paypal' )
-              $addOns = $this->paypal_lib->ipn_data['custom'];
-            $addOns = json_decode($addOns,true);
-
-            foreach( $addOns as $key => $collection )
-            {
-              if( $key == 'features' )
-                $this->contest->saveFeatures($collection,null,$date);
-              elseif( $key == 'prizes' )
-                $this->contest->savePrizes($collection,$date);
-              elseif( $key == 'extend' )
-              {
-                $this->contest->extended = $date;
-                $this->contest->length += contest::$_EXTENSION_LENGTH;
-              }
-            }
-            $this->contest->save();
-            $this->session->set_usermsg(2,'Thank you. Your payment has been received and the changes have been applied to your contest.');
           break;
         }
         $this->payment->save();
@@ -385,7 +360,7 @@ class Contests extends CI_Controller
           $data['payment'] = $this->payment;
           sendEmail($data);
         }
-        redirect('viral-contests/contest/'.url_title($this->contest->name).'/brief/'.$this->contest->id);
+        redirect('viral-contests/brief/'.url_title($this->contest->name).'/'.$this->contest->id);
       }
       else
       {
@@ -935,7 +910,7 @@ class Contests extends CI_Controller
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return',site_url('viral-contests/'.$this->contest->id.'/'.url_title($this->contest->name).'/brief') );
+    $this->paypal_lib->add_field('return',site_url('viral-contests/brief/'.url_title($this->contest->name).'/'.$this->contest->id) );
     $this->paypal_lib->add_field('cancel_return', site_url('viral-contests/contests/payment/'.$this->contest->id));
     if( $type == 'initial' )
     {

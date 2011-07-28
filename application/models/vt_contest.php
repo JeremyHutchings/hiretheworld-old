@@ -1204,15 +1204,24 @@ class VT_Contest extends BaseModel
     return 0;
   }
 
-
-  public function save()
+  /**
+   * Saves the contest data, and the prize date, if date is passed.
+   *
+   * @param string $date: optional date parameter. If passed, we'll set the prize dates to the date.
+   * 
+   * @return boolean;
+   */
+  public function save( $date = null)
   {
-    if( parent::save() )
+    if( parent::save() and $date )
     {
       $payment = '_payment_'.$this->id;
       $ci = &get_instance();
       $ci->load->model('payment',$payment,true);
       $amount_paid = $ci->$payment->totalPaidFor($this,config_item('sites')->viral_contests);
+      if( $amount_paid >= $this->cost()->total )
+        $this->update( 'vt_prizes',array('date'=>$date),array('vt_prizes.contest_id'=>$this->id,'date IS NULL'=>NULL) );
+      return true;
     }
     return false;
   }
