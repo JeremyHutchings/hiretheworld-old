@@ -430,7 +430,6 @@ function get_assets($path)
           array(
             'jquery/fileUpload.js',
             'jquery/tooltip.js',
-            'jquery/validate.js',
             'jquery/jqdialog.js',
             'jquery/modal.js',
             'jquery/sharethis.js',
