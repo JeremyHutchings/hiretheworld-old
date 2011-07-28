@@ -5,7 +5,7 @@ class Tasks extends CI_Controller {
 	{
 		parent::__construct();
     $this->config->setSite('freelance');
-		$this->load->helper( array('date','email') );	
+		$this->load->helper( array('date', 'email') );	
 	}
 
   function processTransactions($verification = NULL)
@@ -13,11 +13,11 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    $this->load->model('fr_user','user',true);
+    $this->load->model('fr_user', 'user', true);
     $this->load->library('beanstream');
-    $this->load->model('paymentmethod','paymentMethod',true);
-    $this->load->model('notification','notification',true);
-    $this->load->model('payment','payment',true);
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $this->load->model('notification', 'notification', true);
+    $this->load->model('payment', 'payment', true);
     $payments = $this->payment->get( array('funded'=>0) );
     $processed_users = array();
     $user_count = 0;
@@ -27,7 +27,7 @@ class Tasks extends CI_Controller {
       if( $this->payment->is('assignment') )
       {
         $user = $this->payment->source()->job()->owner();
-        if( $user->balance(NULL,1) < 0 and !in_array($user->id,$processed_users) )
+        if( $user->balance(NULL, 1) < 0 and !in_array($user->id, $processed_users) )
         {
           $processed_users[] = $user->id;
           foreach( $user->paymentMethods(paymentMethod::$_STATUSES['active']) as $paymentMethod )
@@ -36,7 +36,7 @@ class Tasks extends CI_Controller {
             $this->paymentMethod = $this->paymentMethod->load($paymentMethod);
             if( $this->paymentMethod->primary )
             {
-              $amount = number_format( abs( $user->balance(NULL,1) ),2 );
+              $amount = number_format( abs( $user->balance(NULL, 1) ), 2 );
               if( $this->paymentMethod->chargeProfile($amount) )
               {
                 $this->payment->clear();
@@ -59,7 +59,7 @@ class Tasks extends CI_Controller {
                 break;
               }
               else
-                $this->notification->paymentFailed($this->paymentMethod,$amount);
+                $this->notification->paymentFailed($this->paymentMethod, $amount);
             }
           }
           if( count( $user->paymentMethods(paymentMethod::$_STATUSES['active'])) == 0 )
@@ -73,7 +73,7 @@ class Tasks extends CI_Controller {
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Process Transaction Cron Complete';
-    sendEmail($data,false);
+    sendEmail($data, false);
   }
 }
 ?>
