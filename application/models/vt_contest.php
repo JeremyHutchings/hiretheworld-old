@@ -407,6 +407,11 @@ class VT_Contest extends BaseModel
       return $file_formats;
   }
 
+  public function allowEntries()
+  {
+    return time_compare($this->date('ul','Y-m-d'), '<=', date('Y-m-d'));
+  }
+  
   public function saveLogo( $file_data )
   {
     $ci = &get_instance();

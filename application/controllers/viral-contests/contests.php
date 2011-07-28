@@ -635,6 +635,11 @@ class Contests extends CI_Controller
       $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
       redirect();
     }
+    if ( !$this->contest->allowEntries() )
+    {
+      $this->session->set_usermsg(9, 'The upload period has not yet begun. Please check back soon!');
+      redirect();
+    }
     if ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
       $this->contest->read($id);
