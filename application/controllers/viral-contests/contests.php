@@ -214,6 +214,7 @@ class Contests extends CI_Controller
     if ( $this->auth_user->owns( $this->contest ) )
     {
       $this->load->model('paymentmethod', 'paymentMethod', true);
+      $this->load->model('payment');
       $this->load->model('country');
       $data['paypal_form'] = $this->setupPayPal('initial');
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -225,6 +226,7 @@ class Contests extends CI_Controller
       }
 
       $data['paymentMethodObject'] = $this->paymentMethod;
+      $data['paymentObject'] = $this->payment;
 
       $data['countries'] = prepare_for_dropdown( $this->country->all(),'name','code' );
       $data['contest'] = $this->contest;
@@ -255,7 +257,7 @@ class Contests extends CI_Controller
       {
         case 'credit card':
           // recalculate amount from data (and don't trust the browser)
-          $amount = $this->contest->cost()->total;
+          $amount = $this->input->post('amount');
 
           $this->load->library('beanstream');
           if( is_numeric($this->input->post('payment_method_id')) )
@@ -337,15 +339,16 @@ class Contests extends CI_Controller
         switch( $purpose )
         {
           case 'publish':
-            if( !$this->contest->is('available') )
+            $this->payment->note = 'Payment to start viral contest "'.$this->contest->name.'"';
+            if( !$this->contest->is('available') and $this->contest->fullyPaid() )
             {
               $this->contest->start_date = date('Y-m-d H:i:s');
               $this->contest->status = $this->contest->status('available'); 
               $this->contest->save( $date );
-              $this->payment->note = 'Payment to start viral contest "'.$this->contest->name.'"';
-
-              $this->session->set_usermsg(2,'Congratulations on starting a new contest!');
+              $this->session->set_usermsg(2, 'Congratulations on starting a new contest!');
             }
+            elseif( !$this->contest->fullyPaid() )
+              $this->session->set_usermsg(2, 'Partial payment received!');
           break;
         }
         $this->payment->save();
@@ -360,7 +363,10 @@ class Contests extends CI_Controller
           $data['payment'] = $this->payment;
           sendEmail($data);
         }
-        redirect('viral-contests/brief/'.url_title($this->contest->name).'/'.$this->contest->id);
+        if( $this->contest->fullyPaid() )
+          redirect('viral-contests/brief/'.url_title($this->contest->name).'/'.$this->contest->id);
+        else
+          redirect('viral-contests/contests/payment/'.$this->contest->id);
       }
       else
       {

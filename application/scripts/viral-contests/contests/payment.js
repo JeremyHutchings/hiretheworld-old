@@ -119,6 +119,12 @@ $(function() {
         $('select[name="provinceCode"]').html('<option value="--">Select One ...');
     });  
   });
+  $('input[name="payment_amount"]').change(function(ev)
+  {
+    var amount = $(this).attr('alt');
+    $('input[name="amount"]','#paypal-form').val(amount); 
+    $('input[name="amount"]','#payment-form').val(amount); 
+  })
   $('select[name="countryCode"]').change();
   $('input[type="radio"][name="payment_method_id"]:first').click();
 });

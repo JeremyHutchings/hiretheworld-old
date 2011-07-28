@@ -10,7 +10,6 @@
       <div class="span-16">
         <div class="span-14 prepend-top">
           <h3>Payment Details</h3>
-          <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action right large edit">Edit Contest</a>
         </div>
         <table class="plain summary span-14">
           <tr>
@@ -43,6 +42,19 @@
             <td><?= money( $contest->cost()->total ) ?></td>
           </tr>
         </table>
+
+        <!-- If we have already paid something for the contest, then allow them to pay the remainder -->
+        <? if( $contest->amountPaid() > 0 and !$contest->fullyPaid() ): ?>
+          hello
+        <? else : ?>
+          <div class="span-24 prepend-top">
+            <?= form_radio('payment_amount','full',true,'class="payment-type" id="payment_amount_1" alt="'.$contest->cost()->total.'"') ?>
+            <?= form_label('Pay the full amount ( '.money( $contest->cost()->total ).' )','payment_amount_1') ?>
+            <br />
+            <?= form_radio('payment_amount','deposit',false,'class="payment-type" id="payment_amount_2" alt="500"') ?>
+            <?= form_label('Pay a deposit ( '.money(500).' )','payment_amount_2') ?> 
+          </div>
+        <? endif ?>
         <div class="span-24 prepend-top">
           <a href="<?= site_url('viral-contests/contests/pay/'.$contest->id) ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
           <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
@@ -186,7 +198,10 @@
         </div>
       </div>
       <div class="span-8 prepend-top last">
-        <div class="blue-note">
+        <div class="span-8">
+          <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action right large edit">Edit Contest</a>
+        </div>
+        <div class="span-7 blue-note prepend-top">
           <div class="medium">Can't pay the full amount on credit card or Paypal?</div>
           <div class="prepend-top">
             You can pay a deposit and send the rest to us through wire transfer or send us a cheque. Your contest will be saved but will not go live until we have received the payment in full. Please <a href="<?= site_url('contact-us') ?>">contact us</a> to complete the final step to launching your video contest!

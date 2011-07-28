@@ -1211,19 +1211,42 @@ class VT_Contest extends BaseModel
    * 
    * @return boolean;
    */
-  public function save( $date = null)
+  public function save( $date = null )
   {
     if( parent::save() and $date )
     {
-      $payment = '_payment_'.$this->id;
-      $ci = &get_instance();
-      $ci->load->model('payment',$payment,true);
-      $amount_paid = $ci->$payment->totalPaidFor($this,config_item('sites')->viral_contests);
-      if( $amount_paid >= $this->cost()->total )
+      if( $this->fullyPaid() )
         $this->update( 'vt_prizes',array('date'=>$date),array('vt_prizes.contest_id'=>$this->id,'date IS NULL'=>NULL) );
       return true;
     }
     return false;
+  }
+
+  /**
+   * Checks to see if a contest has been fully paid for ( including taxes )
+   *
+   * @return boolean;
+   */
+  public function fullyPaid()
+  {
+    $ci = &get_instance();
+    $ci->load->model('payment');
+    if( $this->amountPaid() == $this->cost()->total )
+    return true;
+  }
+
+  /**
+   * Returns the total amount paid for this contest
+   *
+   * @return float;
+   */
+  public function amountPaid()
+  {
+    $amount_paid = 0;
+    $ci = &get_instance();
+    $ci->load->model('payment');
+    $amount_paid = payment::totalPaidFor($this,'viral contest fee');
+    return $amount_paid;
   }
   
   public function validateChild()
