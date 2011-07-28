@@ -573,10 +573,11 @@ class Jobs extends CI_Controller {
     }
     if( !is_array($id) )
       $id = array($id);
+
+    $conditions = array();
     switch( $type )
     {
       case 'categories':
-        $conditions = array();
         if( count($id) > 0 )
         {
           $id = $id[0];
