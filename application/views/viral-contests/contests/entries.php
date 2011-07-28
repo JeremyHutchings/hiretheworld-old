@@ -78,8 +78,7 @@
         <? endif;?>
         <br />
         <span class="comment">Comments</span>
-        <div class="span-12 last comments-div">
-        </div>
+        <div class="span-12 last comments-div append-bottom"></div>
       </div>
     </div>
     <div class="span-8 last">

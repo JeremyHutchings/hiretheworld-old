@@ -4,6 +4,13 @@
   float: left;
   margin-bottom: 10px;
   padding: 5px 0;
+  vertical-align: middle;
+  display: table-cell;
+}
+.testestest
+{
+  display: table-cell;
+  vertical-align: middle;
 }
 #my-pitches .numbers
 {
