@@ -17,7 +17,7 @@ jQuery.validator.addMethod("parseFloatMax", function(value, element, params) {
 jQuery.validator.addMethod("csvMaxLength", function(value, element, params) {
   var data = value.split(",");
   for (i = 0; i < data.length; i++) {
-    if (data[i].length > params) {
+    if (jQuery.trim(data[i]).length > params) {
       return false;
     }
   }
