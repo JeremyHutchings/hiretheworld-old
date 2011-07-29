@@ -169,7 +169,7 @@ class PaymentMethod extends BaseModel
     if ( is_object($owner) ) $owner_id = $owner->id;
     else $owner_id = $owner;
  
-		$ret = $this->readFirstRow(array(
+		$ret = $this->read(array(
       'user_id = ' => $owner_id,
       'deleted = ' => 0,
       'primary = ' => 1
@@ -242,7 +242,7 @@ class PaymentMethod extends BaseModel
    */
   public function isVerified()
   {
-    return ( !$this->deleted and $this->status != self::$_STATUSES['unverified'] );
+    return ( !$this->deleted and !$this->is('unverified') );
   } // isVerified
 
   /**

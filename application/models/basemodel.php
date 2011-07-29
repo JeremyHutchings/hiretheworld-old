@@ -109,6 +109,8 @@ class BaseModel extends CI_Model
    */
   public function read($id)
   {
+    if ( is_array($id) ) return $this->readFirstRow($id);
+    
     if ( $this->id === $id ) return true;
     
     $this->clear();
@@ -131,7 +133,7 @@ class BaseModel extends CI_Model
    * 
    * @return {boolean} true if object is created, otherwise false
    */
-  public function readFirstRow( $conditions )
+  protected function readFirstRow( $conditions )
   {
     $this->clear();
     $filters = $this->prepareFilters( $conditions );
