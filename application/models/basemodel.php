@@ -34,6 +34,11 @@ class BaseModel extends CI_Model
   /** @var object */
   var $_ov = null;
 
+  // Use a more generic _pk variable instead of hardcoding in the 'id'
+  // string - most tables have 'id' as the primary key
+  /** @var string */
+  var $_pk = 'id';
+
   /**
    * calls parent constructor and initializes encoding helpers
    */
@@ -44,7 +49,7 @@ class BaseModel extends CI_Model
 
   /**
    * get creates Readonly objects
-   */   
+   */
   function __get($name)
   {
     // dynamically initialize Readonly objects
@@ -79,10 +84,23 @@ class BaseModel extends CI_Model
       return $ci->$name;
     }
   }
-
+  
   /**
-   * saves data into the table: updates record in table if it exists, otherwise
-   * adds it as a new record
+   * returns an active record's PK value (id)
+   *
+   * @return {integer}
+   */
+  public function getPK()
+  {
+    return $this->{$this->_pk};
+  }
+  
+  /**
+   * Saves data into the table: updates record in table if it exists, otherwise
+   * adds it as a new record.
+   *
+   * Return false if the save fails for some reason.  One way save can
+   * fail is if validation fails.
    *
    * @return boolean true
    */
@@ -99,6 +117,8 @@ class BaseModel extends CI_Model
         return $this->create();
       }
     }
+
+    return false;
   }
 
   /**
@@ -110,19 +130,21 @@ class BaseModel extends CI_Model
   public function read($id)
   {
     if ( is_array($id) ) return $this->readFirstRow($id);
-    
-    if ( $this->id === $id ) return true;
-    
+
+    if ( $this->{$this->_pk} === $id ) return true;
+
     $this->clear();
     if( !empty($id) and is_numeric($id) )
     {
-      $query = $this->db->get_where($this->_table, array('id'=>$id));
-      if( $query->num_rows() == 1 )
+      $query = $this->db->get_where($this->_table, array($this->_pk => $id));
+      if( $query->num_rows() === 1 )
       {
         $this->populate( $query->row_array() );
         return true;
       }
+
     }
+
     return false;
   }
 
@@ -147,13 +169,13 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * deletes data in the table
+   * deletes the current record from the database
    *
-   * @return boolean true
+   * @return {boolean} true
    */
   public function delete()
   {
-    $this->db->delete($this->_table, array('id'=>$this->id));
+    $this->db->delete($this->_table, array($this->_pk => $this->{$this->_pk}));
     return true;
   }
 
@@ -177,8 +199,8 @@ class BaseModel extends CI_Model
     {
       if ( is_object($condition) )
       {
-        $where[$field] = $condition->id;
-        $key .= '_'.$field.$condition->id;
+        $where[$field] = $condition->getPK();
+        $key .= '_'.$field.$where[$field];
       }
       elseif ( is_array($condition) )
       {
@@ -186,7 +208,7 @@ class BaseModel extends CI_Model
         $div = ''; $ret = '';
         foreach ( $condition as $cur )
         {
-          if ( is_object($cur) ) $val = $cur->id;
+          if ( is_object($cur) ) $val = $cur->getPK();
           else $val = $cur;
           if ( isset($val) )
           {
@@ -218,14 +240,15 @@ class BaseModel extends CI_Model
    * 
    * @return {integer}
    */
-  public function count( $conditions = NULL, $field = 'id' )
+  public function count( $conditions = NULL, $field = NULL )
   {
+    $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
     $index = 'count'.$filter['key'];
 		if ( !isset($this->_custom_vars[$index]) )
 		{
 			$this->_custom_vars[$index] = $this->db
-        ->select( 'count(distinct '.$this->_table.'.'.$field.') cnt' )
+        ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
         ->where( $filter['filter'] )
         ->get( $this->_table )->row()->cnt;
 		}
@@ -243,8 +266,10 @@ class BaseModel extends CI_Model
    * 
    * @return {array}: query result object or pure array depending on $return_type
    */
-  public function get( $conditions = NULL, $order_by = array('id'=>'asc'), $return_type = 'object' )
+  public function get( $conditions = NULL, $order_by = NULL, $return_type = 'object' )
   {
+    $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
+
     $filter = $this->prepareFilters( $conditions );
     $index = 'list'.$filter['key'];
 		if ( !isset($this->_custom_vars[$index]) )
@@ -299,7 +324,7 @@ class BaseModel extends CI_Model
   {
     return $this->values(true);
   }
-  
+
   /**
    * returns a model object for a given property of the current model
    * positionned on that property value
@@ -319,7 +344,7 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * loads this object's data from an array or another object
+   * fills in custom variables
    *
    * @param object|array $input
    */
@@ -350,8 +375,7 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * loads this object's data from an array or another object (usually a database query result).
-   * Previous content of the object is erased before the load.
+   * returns an object with names of custom variables
    *
    * @param object $object
    * @return object
@@ -387,7 +411,7 @@ class BaseModel extends CI_Model
    */
   public function exists()
   {
-    return is_numeric($this->id);
+    return is_numeric($this->{$this->_pk});
   }
 
   /**
@@ -412,7 +436,7 @@ class BaseModel extends CI_Model
     {
       if( !isset( $this->_retain[$field] ) )
       {
-        $this->$field = NULL;
+        $this->$field = null;
       }
     }
   }
@@ -425,7 +449,8 @@ class BaseModel extends CI_Model
   protected function create()
   {
     $this->db->insert($this->_table, $this->values());
-    $this->id = $this->db->insert_id();
+    $this->{$this->_pk} = $this->db->insert_id();
+
     return true;
   }
 
@@ -436,8 +461,8 @@ class BaseModel extends CI_Model
    */
   protected function update()
   {
-    $this->db->protect_identifiers($this->_table, TRUE);
-    $this->db->update($this->_table, $this->values(), array('id'=>$this->id));
+    $this->db->protect_identifiers($this->_table, true);
+    $this->db->update($this->_table, $this->values(), array($this->_pk => $this->{$this->_pk}));
     return true;
   }
 
@@ -491,7 +516,7 @@ class BaseModel extends CI_Model
         // be the number 0
         if( $value === '(NULL)' )
         {
-          $values[$key] = NULL;
+          $values[$key] = null;
         }
 
       }
