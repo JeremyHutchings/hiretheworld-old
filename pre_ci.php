@@ -28,7 +28,11 @@
   function pre_ci_load_config()
   {
     global $ci_config_path;
-    require $ci_config_path;
+
+    global $root_path;
+    $root_path = (isset($root_path)) ? $root_path : dirname(realpath(__FILE__));
+
+    require $root_path . '/' . $ci_config_path;
 
     return $config;
   }
@@ -46,7 +50,11 @@
   {
     global $ci_dbconfig_path;
     global $active_group;
-    require $ci_dbconfig_path;
+
+    global $root_path;
+    $root_path = (isset($root_path)) ? $root_path : dirname(realpath(__FILE__));
+
+    require $root_path . '/' . $ci_dbconfig_path;
 
     return $db[$active_group];
   }
@@ -304,6 +312,12 @@
       }
 
       mysql_close($link);
+    }
+    else
+    {
+      // error handler to log to error log because I'm not sure why this is failing...
+      global $active_group;
+      error_log("could not log into database server with db config ($active_group): " . json_encode($dbconfig) . json_encode($_SERVER));
     }
 
     return $data;
