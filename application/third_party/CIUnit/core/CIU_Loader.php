@@ -319,4 +319,4 @@ class CIU_Loader extends MY_Loader {
 }
 
 /* End of file CIU_Loader.php */
-/* Location ./system/application/third_party/CIUnitTest/core/CIU_Loader.php */
+/* Location ./system/application/third_party/CIUnit/core/CIU_Loader.php */

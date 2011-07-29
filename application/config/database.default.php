@@ -52,6 +52,11 @@ elseif( ENVIRONMENT == 'development' )
   $active_group = 'dev';
 elseif( ENVIRONMENT == 'local' )
   $active_group = 'local';
+
+if(defined('CIUnit_Version')){
+  $active_group = 'local_test';
+}
+
 $active_record = TRUE;
 
 $db['local']['hostname'] = 'localhost';
@@ -69,6 +74,22 @@ $db['local']['dbcollat'] = 'utf8_general_ci';
 $db['local']['swap_pre'] = '';
 $db['local']['autoinit'] = TRUE;
 $db['local']['stricton'] = TRUE;
+
+$db['local_test']['hostname'] = 'localhost';
+$db['local_test']['username'] = 'root';
+$db['local_test']['password'] = '';
+$db['local_test']['database'] = 'htw_test';
+$db['local_test']['dbdriver'] = 'mysql';
+$db['local_test']['dbprefix'] = '';
+$db['local_test']['pconnect'] = TRUE;
+$db['local_test']['db_debug'] = TRUE;
+$db['local_test']['cache_on'] = FALSE;
+$db['local_test']['cachedir'] = '';
+$db['local_test']['char_set'] = 'utf8';
+$db['local_test']['dbcollat'] = 'utf8_general_ci';
+$db['local_test']['swap_pre'] = '';
+$db['local_test']['autoinit'] = TRUE;
+$db['local_test']['stricton'] = TRUE;
 
 $db['dev']['hostname'] = 'localhost';
 $db['dev']['username'] = 'htw_dev_usr';
