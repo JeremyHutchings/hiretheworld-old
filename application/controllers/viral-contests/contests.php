@@ -13,7 +13,7 @@ class Contests extends CI_Controller
   
   function index()
   {
-    $data['view'] = 'contests/index';
+    $data['view'] = 'contests/list';
     $data['assets'] = get_assets('contests/index');
     $data['page_title'] = 'Browse Viral Contests';
     $data['page_description'] = '';
