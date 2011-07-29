@@ -154,7 +154,7 @@
               </div>
             </div>
           <? endif ?>
-          <? if (!$entry->is('withdrawn')): ?>
+          <? if (!$entry->is('withdrawn') and !$entry->is('approved')): ?>
             <div class="span-23 listFilter">
               <a href="#" class="current withdraw_button">Withdraw Entry</a>
             </div>
