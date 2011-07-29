@@ -43,5 +43,13 @@ $(function()
     timeOut = setTimeout(submit, 600);
   });
   
+  $('#update_date').live('click',function(ev){
+    if (typeof timeOut !== 'undefined') {
+      clearTimeout(timeOut);
+		}
+    timeOut = setTimeout(submit, 600);
+  });
+  
   $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
+  $('form#filter-form').validate();
 });
