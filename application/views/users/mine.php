@@ -18,7 +18,7 @@
         <h3>My Contests</h3>
       </div>
       <div class="portalContent span-24">
-        <? if( count($projects) > 0 ): ?>
+        <? if( count($projects) > 0 or count($vt_contests) > 0 ): ?>
           <table class="span-23 last">
             <thead>
               <tr>

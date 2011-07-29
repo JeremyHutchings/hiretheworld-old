@@ -102,7 +102,7 @@
       </li>
       <? // My Contests section (for logged in users) ?>
       <li class="<?= ($assets['category'] == 'mine')? 'nav-active' : 'nav-inactive' ?>">
-        <a class="aTop" href="<?= HTW.'designtourney/projects/mine/' ?>">My Contests</a>
+        <a class="aTop" href="<?= HTW.'/my-contests/' ?>">My Contests</a>
         <ul>
           <li><a href="<?= HTW.'designtourney/projects/mine/' ?>">My Contests</a></li>
           <li><a href="<?= HTW.'designtourney/projects/new/' ?>">Start a Contest</a></li>
