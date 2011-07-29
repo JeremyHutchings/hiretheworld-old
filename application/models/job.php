@@ -105,8 +105,6 @@ class Job extends BaseModel
 	{
 		if( isset( $status ) and ($status != 'all') )
 		{
-
-
       if ($this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin')
       {
         $stats = explode('+',$status);
@@ -124,8 +122,7 @@ class Job extends BaseModel
           if ($i < count($stats)-1) $filter .= ', ';
         }
         return $filter;
-      }
-      
+      }      
       else
       {
         if ($status == 'applicable')
@@ -135,11 +132,47 @@ class Job extends BaseModel
         elseif (!is_numeric($status))
           $status = self::$_STATUS[$status];
       }
-      
+
+      // NOTE!
+      // Following 'if' statement is NOT a mistake and NOT an 'elseif'
+      // It is supposed to check again if the status finally becomes a number      
 			if ( is_numeric($status) ) return $status;
 		}
 		return null;
 	}
+	
+	/**
+	 * Prepares an array of filters for get/count functions
+	 *
+	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
+	 * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
+	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
+	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
+	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
+	 *
+	 * @return {array} : a list of jobs satisfying giving filters
+	 */
+	protected function parseConditions($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
+  {
+    $conditions = array();
+    if ( !is_null($owner) ) $conditions['fr_jobs.owner_id'] = $owner;
+    if ( !is_null($status) ) $conditions['fr_jobs.status'] = self::statusFilter($status);
+    if ( !is_null($subcategory) ) $conditions['fr_jobs.subcategory_id'] = $subcategory;
+    if ( !is_null($category) )
+    {
+			$this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
+      $conditions['subcategories.category_id'] = $category;
+    }
+    if ( !$includePrivate ) $conditions['fr_jobs.private'] = 0;
+
+    if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
+    elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
+
+    if ( isset($from) ) $conditions['fr_jobs.publish_date >= '] => date('Y-m-d',strtotime($from));
+    if ( isset($to) ) $conditions['fr_jobs.publish_date <= '] => date('Y-m-d',strtotime($to));
+    
+    return $conditions;
+  }
 
 	/**
 	 * Returns a list of all jobs filtered by given parameters
@@ -158,54 +191,8 @@ class Job extends BaseModel
 	 */
 	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
 	{
-		$filterOwner = $this->prepareFilter( $owner );
-		$filterStatus = $this->statusFilter( $status );
-		$filterCategory = $this->prepareFilter( $category );
-		$filterSubcategory = $this->prepareFilter( $subcategory );
-		$index = 'list_'.(isset($filterOwner)?$filterOwner:'none')
-								.'_'.(isset($filterStatus)?$filterStatus:'none')
-								.'_'.(isset($filterCategory)?$filterCategory:'none')
-								.'_'.(isset($filterSubcategory)?$filterSubcategory:'none');
-		if ( !$includePrivate ) $index .= '_private';
-		if ( $includeDeleted and $includeLive ) $index .= '_all';
-		elseif ( $includeDeleted ) $index .= '_deleted';
-		else $index .= '_live';
-
-		if ( !isset($this->_custom_vars[$index]) )
-		{
-			if ( isset($filterCategory) )
-			{
-				$this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
-				if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
-				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
-			}
-			if ( isset($filterSubcategory) )
-			{
-				if ( is_numeric($filterSubcategory) ) $this->db->where( 'fr_jobs.subcategory_id = '.$filterSubcategory );
-				else $this->db->where( 'fr_jobs.subcategory_id in ('.$filterSubcategory.')' );
-			}
-			if ( isset($filterOwner) )
-			{
-				if ( is_numeric($filterOwner) ) $this->db->where( 'fr_jobs.owner_id = '.$filterOwner );
-				else $this->db->where( 'fr_jobs.owner_id in ('.$filterOwner.')' );
-			}
-			if ( isset($filterStatus) )
-			{
-				if ( is_numeric($filterStatus) ) $this->db->where( 'fr_jobs.status = '.$filterStatus );
-				else $this->db->where( 'fr_jobs.status in ('.$filterStatus.')' );
-			}
-
-			if ( !$includePrivate ) $this->db->where( 'fr_jobs.private = 0' );
-
-			if ( $includeDeleted and !$includeLive ) $this->db->where( 'fr_jobs.deleted = 1' );
-			elseif ( !$includeDeleted and $includeLive ) $this->db->where( 'fr_jobs.deleted = 0' );
-      
-      if ( isset($from) ) $this->db->where("fr_jobs.publish_date >= '$from'");
-      if ( isset($to) ) $this->db->where("fr_jobs.publish_date <= '$to'");
-			
-			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'publish_date', 'DESC' )->get()->result();
-		}
-		return $this->_custom_vars[$index];
+    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from = null, $to = null);
+		return parent::get($conditions, array( 'publish_date' => 'DESC' ));
 	}
 	
 	/**
@@ -221,51 +208,8 @@ class Job extends BaseModel
 	 */
 	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
 	{
-		$filterOwner = $this->prepareFilter( $owner );
-		$filterStatus = $this->statusFilter( $status );
-		$filterCategory = $this->prepareFilter( $category );
-		$filterSubcategory = $this->prepareFilter( $subcategory );
-		$index = 'count_'.(isset($filterOwner)?$filterOwner:'none')
-								.'_'.(isset($filterStatus)?$filterStatus:'none')
-								.'_'.(isset($filterCategory)?$filterCategory:'none')
-								.'_'.(isset($filterSubcategory)?$filterSubcategory:'none');
-		if ( !$includePrivate ) $index .= '_private';
-		if ( $includeDeleted and $includeLive ) $index .= '_all';
-		elseif ( $includeDeleted ) $index .= '_deleted';
-		else $index .= '_live';
-
-		if ( !isset($this->_custom_vars[$index]) )
-		{
-			if ( isset($filterCategory) )
-			{
-				$this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
-				if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
-				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
-			}
-			if ( isset($filterSubcategory) )
-			{
-				if ( is_numeric($filterSubcategory) ) $this->db->where( 'fr_jobs.subcategory_id = '.$filterSubcategory );
-				else $this->db->where( 'fr_jobs.subcategory_id in ('.$filterSubcategory.')' );
-			}
-			if ( isset($filterOwner) )
-			{
-				if ( is_numeric($filterOwner) ) $this->db->where( 'fr_jobs.owner_id = '.$filterOwner );
-				else $this->db->where( 'fr_jobs.owner_id in ('.$filterOwner.')' );
-			}
-			if ( isset($filterStatus) )
-			{
-				if ( is_numeric($filterStatus) ) $this->db->where( 'fr_jobs.status = '.$filterStatus );
-				else $this->db->where( 'fr_jobs.status in ('.$filterStatus.')' );
-			}
-
-			if ( !$includePrivate ) $this->db->where( 'fr_jobs.private = 0' );
-
-			if ( $includeDeleted and !$includeLive ) $this->db->where( 'fr_jobs.deleted = 1' );
-			elseif ( !$includeDeleted and $includeLive ) $this->db->where( 'fr_jobs.deleted = 0' );
-
-			$this->_custom_vars[$index] = $this->db->select( 'count(distinct '.$this->_table.'.id) cnt' )->from( $this->_table )->get()->row()->cnt;
-		}
-		return $this->_custom_vars[$index];
+    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive);
+		return parent::count($conditions);
 	}
 
 	/**
