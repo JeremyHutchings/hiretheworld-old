@@ -643,7 +643,7 @@ function get_assets($path)
       $assets['scripts'] = array('users/balance.js');
     break;
     case 'users/forgot':
-      $assets['style_sheets'] = array('users/common.css');
+      $assets['style_sheets'] = array();
       $assets['scripts'] = array('users/forgot.js');
     break;
     case 'users/team':
