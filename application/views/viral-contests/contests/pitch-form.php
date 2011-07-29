@@ -1,16 +1,16 @@
 <? $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="submit-pitch">
-	<hr>
-	<h1>
-		Submit a Pitch
-	</h1>
+	<hr/>
+	<h2 class="align-left">Submit a Pitch</h2>
 	<div class="note prepend-top append-bottom">
-		<p>
-			A pitch is your opportunity to sell the employer on your video concept. It is not a requirement to send a pitch before <a href="<?= HTW.'viral-contests/contests/upload-entry/'.$contest->id ?>">submitting a video entry</a> but you may find it beneficial to run through your concept with the employer if you are concerned about your entry being refused. Employers are not required to provide feedback to every pitch so make it short and sweet!
-		</p>
+		<div class="append-bottom">
+			A pitch is your opportunity to sell the employer on your video concept.
+      It is not a requirement to send a pitch before <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>">submitting a video entry,</a> but you may find it beneficial to run through your concept with the employer if you are concerned about your entry being refused.
+      Employers are not required to provide feedback to every pitch so make it short and sweet!
+    </div>
 	</div>
 	<div class="span-24 prepend-top">
-		<form id="pitch-form" method="post" action="<?= HTW.'viral-contests/contests/processPitch' ?>" enctype="multipart/form-data">
+		<form id="pitch-form" method="post" action="<?= site_url('viral-contests/contests/processPitch') ?>" enctype="multipart/form-data">
 			<div class="span-24 last">
 				<div class="span-4 append-1">
 					<?= form_label('Title','title',array('class'=>'span-4 required')) ?>
@@ -32,7 +32,6 @@
 					<?= form_label('Video Specs','specs',array('class'=>'span-4')) ?>
 				</div>
 				<? foreach( $spec_categories as $category ): $category = $categoryObject->load($category) ?>
-        
 					<div class="category">
 						<strong class="category-label"><?= $category->_html->name ?></strong>
 						<? foreach( $category->videoSpecs() as $spec ): $spec = $specObject->load($spec) ?>
@@ -58,7 +57,7 @@
 			</div>
 			<div class="prepend-5 span-19 legal-agreement prepend-top">
 				<?= form_checkbox(array('name'=>'agree','id'=>'agree'),'',false,'class="required"') ?>
-				<?= form_label('I have read, understood and agree to the terms of use, official rules, and submission agreement <span>*</span>','agree',array('class'=>'small')) ?>
+				<?= form_label('I have read, understood and agree to the <a href="#dont-have-this-yet">terms of use, official rules, and submission agreement</a> <span>*</span>','agree',array('class'=>'small')) ?>
 			</div>
 			<div class="prepend-5 span-4 action prepend-top append-bottom">
 				<a href="#" class="action large" id="submit-form">
@@ -68,8 +67,7 @@
 			<div class="span-24 prepend-top">
 				All <span>*</span> are required items before the submit pitch button works.
 			</div>
-			<?= form_hidden('contest_id',$contest->id) ?>
-			<?= form_hidden('user_id',$this->auth_user->id) ?>
+			<?= form_hidden('contest_id', $contest->id) ?>
 		</form>
 	</div>
 </div>

@@ -1,6 +1,6 @@
 <? $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="submit-video">
-<hr/>
+  <hr/>
   <h2 class="align-left">Submit an Entry</h2>
   <div class="note prepend-top append-bottom">
     <div class="append-bottom">

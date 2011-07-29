@@ -681,7 +681,7 @@ class Contests extends CI_Controller
   {
     if ( $this->auth_user->loggedIn() )
     {
-      $this->contest->read($this->input->post('contest_id'));
+      $this->contest->read( $this->input->post('contest_id') );
       if ( $this->auth_user->hasJoined($this->contest) )
       {
         $config['upload_path'] = './application/tmp/';
@@ -704,8 +704,9 @@ class Contests extends CI_Controller
         {
           $this->load->model('pitch','pitch',true);
           $this->pitch->populate($this->input);
+          $this->pitch->user_id = $this->auth_user->id;
           $this->pitch->status = $this->pitch->statusId('queued');
-          $this->pitch->submit_date = date('Y-m-d H:i:s',strtotime('now'));
+          $this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
           $this->pitch->save(); 
 
           $this->load->model('notification','notification',true);
