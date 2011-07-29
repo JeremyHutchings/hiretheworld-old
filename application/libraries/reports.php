@@ -195,7 +195,7 @@ class Reports {
     $query = "
       select c.description campaign, c.id campaign_id, 
              count(distinct uc.user_id) total_users, 
-             count(distinct contests.owner_id) active_clients,
+             count(distinct contests.owner_id)+count(distinct jobs.owner_id) active_clients,
              count(distinct applications.provider_id)+count(distinct entries.designer_id) active_contractors,
              count(distinct contests.id) contests_cnt,
              sum(contests.budget) contests_budget,
@@ -203,20 +203,21 @@ class Reports {
              sum(jobs.budget) jobs_budget
       from campaigns c
       left outer join users_campaigns uc on uc.campaign_id=c.id
-      left outer join (select d.id, d.owner_id, p.amount budget
+      left outer join (select d.owner_id, p.id, sum(p.amount) budget
                          from dt_projects d, dt_prizes p
-                        where d.draft = 0 and d.id=p.project_id) contests 
+                        where d.status in (2,3,4) and d.id=p.project_id
+                        group by d.owner_id, p.id) contests 
                    on uc.user_id=contests.owner_id
-      left outer join (select j.id, j.owner_id, j.budget 
-                         from fr_jobs j where j.status in (1, 2, 4)) jobs 
+      left outer join (select j.owner_id, j.id, sum(j.budget) budget
+                         from fr_jobs j 
+                        where j.status in (1, 2, 4) and j.deleted=0
+                        group by j.owner_id, j.id) jobs 
                    on uc.user_id=jobs.owner_id
-      left outer join (select cd.provider_id, cd.job_id
-                         from fr_candidates cd 
-                        where cd.status in (1, 2, 3, 5, 7)) applications 
+      left outer join (select cd.provider_id from fr_candidates cd 
+                        where cd.status in (1, 2, 3, 5, 7) group by cd.provider_id) applications 
                    on uc.user_id=applications.provider_id
-      left outer join (select e.designer_id, e.project_id
-                         from dt_entries e 
-                        where e.deleted = 0) entries 
+      left outer join (select e.designer_id from dt_entries e 
+                        where e.deleted = 0 group by e.designer_id) entries 
                    on uc.user_id=entries.designer_id
       $condition
        group by c.description asc with rollup";
