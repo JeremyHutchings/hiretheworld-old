@@ -134,8 +134,8 @@ class BaseModel extends CI_Model
   public function readFirstRow( $conditions )
   {
     $this->clear();
-    $this->applyFilters( $conditions );
-    $query = $this->db->get( $this->_table );
+    $filters = $this->prepareFilters( $conditions );
+    $query = $this->db->where( $filters['filter'] )->get( $this->_table );
     if( $query->num_rows() > 0 )
     {
       $this->populate( $query->row_array() );
