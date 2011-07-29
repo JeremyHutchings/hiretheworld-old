@@ -228,7 +228,7 @@
               <strong>Description: </strong>
             </div>
             <div class="description-body append-bottom">
-              <?= $pitch->_html->description ?>
+              <?= nl2br($pitch->_html->description) ?>
             </div>
           </div>
           <div class="span-7 last pitch_right">
