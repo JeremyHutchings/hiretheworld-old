@@ -294,7 +294,7 @@ class Tasks extends CI_Controller {
 		print_r($points);
   }
   
-  function directorPackage($truth)
+  function directorsPackage($truth)
   {
     if ( $truth != 'david-is-a-baws' ) exit;
     $this->load->model('vt_contest','contest',true);
