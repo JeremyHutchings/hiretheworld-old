@@ -1868,6 +1868,8 @@ class Users extends CI_Controller {
     $this->load->model('project','project',true);
     $this->load->model('vt_contest','contest',true);
     $this->load->model('dt_user','dt_user',true);
+    $this->load->model('vt_user','vt_user',true);
+    $this->vt_user->read( $this->auth_user->id );
     if( $this->auth_user->isClient() )
     {
       $data['user'] = $this->auth_user;
@@ -1885,6 +1887,7 @@ class Users extends CI_Controller {
       $projects = $this->project->paidProjects();
       $data['vt_contests'] = array();
       $data['projects'] = array();
+      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
       foreach( $projects as $project)
       {
         $this->project->load($project);
@@ -1892,6 +1895,7 @@ class Users extends CI_Controller {
       }
     }
     $data['dt_user'] = $this->dt_user;
+    $data['vt_user'] = $this->vt_user;
     $data['vt_contestObject'] = $this->contest;
     $data['projectObject'] = $this->project;
     $data['view'] = 'users/mine';
