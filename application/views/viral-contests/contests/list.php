@@ -23,7 +23,7 @@
       <? $contestObj->load($contest) ?>
       <tr>
         <td class="span-12"><a href="<?= site_url('viral-contests/contests/brief/'.$contestObj->id) ?>"><?= $contestObj->name ?></a></td>
-        <td class="span-3"><?= $contestObj->contestType() ?></td>
+        <td class="span-3"><?= ucfirst($contestObj->contestType()) ?></td>
         <td class="span-3"><?= $contestObj->timeLeft()->days ?> days <?= $contestObj->timeLeft()->hours ?> hours</td>
         <td class="span-3"><a href="<?= site_url('viral-contests/contests/brief/'.$contestObj->id.'#prizes', true) ?>"><?= money($contestObj->prizeAmount()) ?></a></td>
         <td class="span-3 last"><a href="<?= site_url('viral-contests/contests/entries/'.$contestObj->id) ?>"><?= $contestObj->count('entries') ?></a></td>

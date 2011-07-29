@@ -210,7 +210,7 @@ class VT_Contest extends BaseModel
     $index = '_contest_type_'.$this->id;
     if ( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->$index = ucfirst(array_search($this->contest_type, self::$_CONTEST_TYPES));
+      $this->$index = array_search($this->contest_type, self::$_CONTEST_TYPES);
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

@@ -273,7 +273,11 @@
   <h2 id="prizes" class="align-left">Prize Distribution</h2>
   <div class="span-24 last prepend-top">
     <div class="small bold">
-      The prizes for this contest will be awarded in three ways:
+      <? if ( $contest->prizeAmount() ): ?>
+        The prizes for this contest will be awarded as such:
+      <? else: ?>
+        This contest currently has no prizes.
+      <? endif ?>
     </div>
     <? if ( $contest->prizeAmount('choice') ): ?>
       <div class="prize prepend-top span-9 append-15 last">
@@ -303,11 +307,13 @@
         <div class="black span-4 money"><?= money($contest->prizeAmount('early'), true) ?></div>
       </div>
     <? endif ?>
-    <div class="prize span-9 append-15 last">
-      <div class="total span-1">&nbsp;</div>
-      <div class="white span-4 last">Total</div>
-      <div class="white span-4 money"><?= money($contest->prizeAmount(), true) ?></div>
-    </div>
+    <? if ( $contest->prizeAmount() ): ?>
+      <div class="prize span-9 append-15 last">
+        <div class="total span-1">&nbsp;</div>
+        <div class="white span-4 last">Total</div>
+        <div class="white span-4 money"><?= money($contest->prizeAmount(), true) ?></div>
+      </div>
+    <? endif ?>
     <div class="span-24 last prepend-top">
       <? if ( $contest->prizeAmount('choice') ): ?>
         <div class="portalBlock span-24 last">
