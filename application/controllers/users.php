@@ -1324,7 +1324,7 @@ class Users extends CI_Controller {
         $data['filter_parameters']['subcategories'] = $id;
         $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
         //$conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
-        $subcategories = array('20','22');//$id;
+        $subcategories = $id;
         $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
         break;
     }
