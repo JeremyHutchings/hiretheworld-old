@@ -1889,6 +1889,7 @@ class Users extends CI_Controller {
         $data['projects'][] = $project;
       }
     }
+    $data['vt_contestObject'] = $this->contest;
     $data['projectObject'] = $this->project;
     $data['view'] = 'users/mine';
     $data['page'] = 'mine';
