@@ -242,6 +242,7 @@ class Tasks extends CI_Controller {
 			$this->entry->load($entry);
       foreach( $this->entry->shareUrls() as $url )
       {
+        $url->url = urlencode( $url->url );
 				$stumbles = $this->stumbleupon->stumbles($url->url);
 				$reddits = $this->reddit->reddits($url->url);
 				$diggs = $this->digg->diggs($url->url);
