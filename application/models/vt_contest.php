@@ -229,8 +229,17 @@ class VT_Contest extends BaseModel
 
   public function numberOfPitches($status=null)
   {
+    
     if ($status)
+    {
+      if ( !is_int($status) )
+      {
+        $ci = &get_instance();
+        $ci->load->model('pitch');
+        $status = $ci->pitch->statusId($status);
+      }
       return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id, 'status'=>$status))->num_rows;
+    }
     else
       return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows;
   }
