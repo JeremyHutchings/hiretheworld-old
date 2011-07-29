@@ -416,8 +416,8 @@ class Contests extends CI_Controller
   function rankAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
+    $start_date = $this->contest->date('ul', 'Y-m-d');
     $time = date("Y-m-d", strtotime($this->input->get('start')));
-    $start_date = $this->contest->date('ul_period', 'Y-m-d');
     $stats = array();
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
       $source = 'total';
@@ -426,8 +426,8 @@ class Contests extends CI_Controller
     while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
     {
       $formatted_date = date('M j, Y',strtotime($time));
-      $values['num_of_videos'] = $this->contest->numberOfVideos( 'approved', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
-      $values['num_of_participants'] = $this->contest->numberOfParticipants( $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
+      $values['num_of_videos'] = $this->contest->numberOfVideos('approved', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
+      $values['num_of_participants'] = $this->contest->numberOfParticipants( $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
       $stats[$formatted_date] = $values; 
       $time = date("Y-m-d", strtotime($time.'+1 day'));
     }
@@ -638,7 +638,7 @@ class Contests extends CI_Controller
     if ( !$this->contest->allowEntries() )
     {
       $this->session->set_usermsg(9, 'The upload period has not yet begun. Please check back soon!');
-      redirect();
+      redirect('viral-contests/contests/brief/'.$id);
     }
     if ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {

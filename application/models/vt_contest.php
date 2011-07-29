@@ -678,7 +678,7 @@ class VT_Contest extends BaseModel
         ->where( array('contest_id'=>$this->id,'status'=>$ci->$index->statusId('approved')) )
         ->group_by('user_id')
         ->get('vt_entries')
-        ->num_rows();
+        ->num_rows;
     }
     return intval($this->$index);
   }
