@@ -24,7 +24,10 @@ class Contests extends CI_Controller
 
   function validateIdentifier()
   {
-    $data['response'] = vt_contest::validIdentifier($this->input->post('identifier'), $this->input->post('contest_id'));
+    if ( $this->contest->validIdentifier($this->input->post('identifier'), $this->input->post('contest_id')) )
+      $data['response'] = true;
+    else
+      $data['response'] = false;
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
@@ -490,8 +493,14 @@ class Contests extends CI_Controller
     $this->load->view('ajax-response',$data);
   }
   
-  function entries($id, $page = 1)
+  function entries($id, $page = 1, $bad_identifier=false)
   {
+    if ( $bad_identifier )
+    {
+      $this->session->set_usermsg(9, 'The video you\'re trying to access does not exist.');
+      redirect('viral-contests/contests/entries/'.$id);
+      exit;
+    }
     if ( is_numeric($id) )
     {
       $this->contest->read($id);

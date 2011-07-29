@@ -1,4 +1,5 @@
 <? $this->load->view('contests/header') ?>
+<?= form_hidden('entries-home', site_url('viral-contests/contests/entries/'.$contest->id.'/1/1')) ?>
 <div class="container prepend-top" id="entries">
   <? if ( $contest->numberOfVideos('approved') == 0 ): ?>
     <div class="no-entries span-24 append-bottom">

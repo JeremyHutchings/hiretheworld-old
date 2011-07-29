@@ -420,21 +420,6 @@ class VT_Contest extends BaseModel
   {
     return time_compare($this->date('ul','Y-m-d'), '<=', date('Y-m-d'));
   }
-  
-  public function saveLogo( $file_data )
-  {
-    $ci = &get_instance();
-    $ci->load->library('s3');
-    $ci->load->helper('file');
-    $contents = file_get_contents($file_data['full_path']);
-    $ext = get_mime_by_extension($file_data['full_path']);
-    if ($ci->s3->putObject($file['file_name'], $contents, self::$_LOGOS_BUCKET, 'public-read', $ext, null, true))
-      unlink($file['full_path']);
-    $ci->load->model('file');
-    $ci->file->name = 
-    $this->logo_id = strtolower($file['file_name']);
-    $this->save();
-  }
 
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
@@ -1292,9 +1277,9 @@ class VT_Contest extends BaseModel
     return null;
   }
   
-  public static function validIdentifier($identifier, $contest_id)
+  public function validIdentifier($identifier, $id)
   {
-    return ( $this->db->get_where('vt_entries', array('contest_id'=>$contest_id, 'identifier'=>$identifier))->num_rows == 1 );
+    return $this->db->get_where('vt_entries', array('contest_id'=>$id, 'identifier'=>$identifier))->num_rows;
   }
   
   public function validateChild()

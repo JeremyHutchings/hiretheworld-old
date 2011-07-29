@@ -74,7 +74,9 @@ $(function() {
       identifier: url_identifier,
       contest_id: $('#contest-id').val()
     }, function(data) {
-      console.log(data.response)
+      if ( data.response === false ) {
+        window.location = $('input[name="entries-home"]').val()
+      }
     }, 'json');
   }
   function loadEntryList(url, page) {
