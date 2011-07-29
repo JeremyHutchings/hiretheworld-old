@@ -108,10 +108,11 @@
                 <? endif ?>
               <? endforeach ?>
               <? foreach($vt_contests as $vt_contest): ?>
-              <? if ($user->isProvider() and $user->id == $vt_contest->owner_id): // $vt_contest is an stdClass, so owns() function does not work ?>
+              <? if ($user->isProvider() and $user->id == $vt_contest->user_id): // $vt_contest is an stdClass, so owns() function does not work ?>
                 <? $vt_contestObject->clear($vt_contest) ?>
               <? else: ?>
               <? $vt_contest = $vt_contestObject->load($vt_contest); ?>
+              <? if ( $vt_user->hasJoined( $vt_contest ) or $vt_user->owns( $vt_contest ) ): ?>
                 <tr>
                   <td class="span-1">
                   <img src="/application/images/my-contest-icons-video.png" width="25" height="25" alt="viral video contest"/>
@@ -163,10 +164,12 @@
                   <td class="span-3"><? if(!$vt_contest->is('available')): echo('-'); else: echo($remaining_time); endif ?></td>
                   <td class="span-2">$<?= number_format($vt_contest->prizeAmount(),2) ?></td>
                   <td class="span-2"><?= $vt_contest->count('entries') ?></td>
-                  <td class="span-4 last"><? if(!$vt_contest->is('available')): echo('draft'); else: echo($vt_contest->status()); endif ?></td>
+                  <? // huge hack ?>
+                  <td class="span-4 last"><? if(!$vt_contest->is('available')): echo('Draft'); else: echo "In Progress"; endif ?></td>
                 </tr>
                 <? $vt_contestObject->clear($vt_contest) ?>
                 <? endif ?>
+              <? endif ?>
               <? endforeach ?>
             </tbody>
           </table>

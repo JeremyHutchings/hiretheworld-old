@@ -1289,7 +1289,7 @@ class VT_Contest extends BaseModel
   
   function setWatcher( $user )
   {
-    $this->db->where('user_id',$user->id);  
+
   }
   
   public function validateChild()
