@@ -689,6 +689,10 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js','jquery/tooltip.js','users/password.js');
       $assets['category'] = 'settings';
       break;
+    case 'users/mine':
+        $assets['style_sheets'] = array('HTW/portal.css');
+        $assets['category'] = 'mine';
+      break;
     case 'users/profile':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/portal.css','HTW/tooltip.css','users/profile.css','users/relationship.css','users/profile-approval.css');
       $assets['scripts'] = array('jquery/modal.js','jquery/tooltip.js','users/profile.js', 'users/activity-list.js', 'jquery/sortElements.js','users/relationship.js');

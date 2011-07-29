@@ -1865,22 +1865,20 @@ class Users extends CI_Controller {
       redirect('users/login');
       exit;
     }
-    elseif( $this->auth_user->isClient() )
+    $this->load->model('project','project',true);
+    $this->load->model('vt_contest','contest',true);
+    if( $this->auth_user->isClient() )
     {
-      $this->load->model('project','project',true);
-      $this->load->model('vt_contest','contest',true);
       $data['user'] = $this->auth_user;
       $this->project->setOwner($this->auth_user);
       $data['projects'] = $this->project->get( array(), array('end_date'=>'desc') );
       $this->contest->setOwner($this->auth_user);
-      $data['projects'] = $this->contest->get( array(), array('end_date'=>'desc') );
+      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
       if( $this->auth_user->isAdministrator() )
         $data['projects'] += $this->project->recent();
     }
     elseif( $this->auth_user->isProvider() )
     {
-      $this->load->model('project','project',true);
-      $this->load->model('vt_contest','contest',true);
       $data['user'] = $this->auth_user;
       $this->project->setWatcher($this->auth_user);
       $projects = $this->project->paidProjects();
@@ -1894,7 +1892,7 @@ class Users extends CI_Controller {
     $data['projectObject'] = $this->project;
     $data['view'] = 'users/mine';
     $data['page'] = 'mine';
-    $data['assets'] = get_assets('projects/mine');
+    $data['assets'] = get_assets('users/mine');
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
