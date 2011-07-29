@@ -17,9 +17,11 @@
               <a href="<?= HTW.'viral-contests/contests/approve-videos/'.$contest->id ?>">Admin</a>
             </li>
           <? else: ?>
-            <li class="<?= $page == 'my-pitches' ? 'current' : '' ?>">
-              <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>
-            </li>
+            <? if ( $this->auth_user->hasJoined($contest) ): ?>
+              <li class="<?= $page == 'my-pitches' ? 'current' : '' ?>">
+                <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>
+              </li>
+            <? endif ?>
           <? endif ?>
         </ul>
       </div>
