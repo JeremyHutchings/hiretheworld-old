@@ -22,6 +22,13 @@ class Contests extends CI_Controller
     $this->load->view('includes/main', $data);
   }
 
+  function validateIdentifier()
+  {
+    $data['response'] = vt_contest::validIdentifier($this->input->post('identifier'), $this->input->post('contest_id'));
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+  
   function newContest()
   {
     if ( $this->auth_user->loggedIn() )

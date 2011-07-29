@@ -69,6 +69,14 @@ function adjustHoverInfo(element) {
 
 $(function() {
   var active_page = 1, click_video = false, url_identifier = window.location.hash.replace("#", "");
+  if ( url_identifier !== '' ) {
+    $.post($('input[name="valid-identifier"]').val(), {
+      identifier: url_identifier,
+      contest_id: $('#contest-id').val()
+    }, function(data) {
+      console.log(data.response)
+    }, 'json');
+  }
   function loadEntryList(url, page) {
     if (page !== active_page) {
       $.get(url, function(data) {

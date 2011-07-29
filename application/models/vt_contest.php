@@ -1292,6 +1292,11 @@ class VT_Contest extends BaseModel
     $this->db->where('user_id',$user->id);
   }
   
+  public static function validIdentifier($identifier, $contest_id)
+  {
+    return ( $this->db->get_where('vt_entries', array('contest_id'=>$contest_id, 'identifier'=>$identifier))->num_rows == 1 );
+  }
+  
   public function validateChild()
   {
     $valid = true;

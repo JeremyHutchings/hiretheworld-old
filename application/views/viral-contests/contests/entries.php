@@ -70,12 +70,12 @@
       <div class="prepend-top span-12 append-4 comment-form">
         <? if ($this->auth_user->loggedIn()):?>
           <span class="comment">Comment</span>
-          <form id="comment-form" action="<?= HTW.'viral-contests/entries/addComment' ?>" method="post">
+          <form id="comment-form" action="<?= site_url('viral-contests/entries/addComment', true) ?>" method="post">
             <textarea class="comment" name="body"></textarea>
             <?= form_hidden('entry_id','') ?>
             <a href="" class="submitter action large">Submit</a>
           </form>
-        <? endif;?>
+        <? endif ?>
         <br />
         <span class="comment">Comments</span>
         <div class="span-12 last comments-div append-bottom"></div>
@@ -84,6 +84,7 @@
     <div class="span-8 last">
       <div id="entry-list">
         <? $this->load->view('contests/entry-list') ?>
+        <?= form_hidden('valid-identifier', site_url('viral-contests/contests/validateIdentifier')) ?>
       </div>
     </div>
   <? endif ?>
