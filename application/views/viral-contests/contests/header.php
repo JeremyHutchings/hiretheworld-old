@@ -141,7 +141,7 @@
         </div>
         <div class="append-bottom">
           <a href="<?= site_url('viral-contests/contests/approve-pitches/'.$contest->id) ?>" class="action large last">
-            Approve Pitches <?= ( $contest->numberOfPitches() > 0 ) ? '( '.$contest->numberOfPitches().' )' : '' ?>
+            Approve Pitches <?= ( $contest->numberOfPitches() > 0 ) ? '( '.$contest->numberOfPitches('queued').' )' : '' ?>
           </a>
         </div>
         <div>

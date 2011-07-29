@@ -5,13 +5,13 @@
 	<div class="note prepend-top append-bottom">
 		<div class="append-bottom">
 			A pitch is your opportunity to sell the employer on your video concept.
-      It is not a requirement to send a pitch before <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>">submitting a video entry,</a> but you may find it beneficial to run through your concept with the employer if you are concerned about your entry being refused.
+      It is not a requirement to send a pitch before <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" target="_blank">submitting a video entry,</a> but you may find it beneficial to run through your concept with the employer if you are concerned about your entry being refused.
       Employers are not required to provide feedback to every pitch so make it short and sweet!
     </div>
 	</div>
 	<div class="span-24 prepend-top">
-		<form id="pitch-form" method="post" action="<?= site_url('viral-contests/contests/processPitch') ?>" enctype="multipart/form-data">
-			<div class="span-24 last">
+    <?= form_open( site_url('viral-contests/contests/processPitch'), array('enctype'=>'multipart/form-data', 'id'=>'vpitch-form') ) ?>
+			<div class="span-24">
 				<div class="span-4 append-1">
 					<?= form_label('Title','title',array('class'=>'span-4 required')) ?>
 					<p class="counter">
