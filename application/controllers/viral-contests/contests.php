@@ -570,17 +570,26 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9,'Please log in before submitting your pitch.');
       redirect('users/login/');
+      exit;
     }
     $this->contest->read($id);
     if ( $this->auth_user->owns( $this->contest ) ) 
     {
       $this->session->set_usermsg(9, 'You can\'t submit pitches to your own contest!');
       redirect('viral-contests/contests/brief/'.$id);
+      exit;
     }
     if ( !$this->contest->is('available') )
     {
-      $this->session->set_usermsg(9, 'This contest is still a draft.  Please check back later!');
+      $this->session->set_usermsg(9, 'This contest is currently unavailable.  Please check back soon!');
       redirect();
+      exit;
+    }
+    if ( !$this->contest->canSubmit() )
+    {
+      $this->session->set_usermsg(9, 'The upload period for this contest is closed.');
+      redirect();
+      exit;
     }
     if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
@@ -623,22 +632,32 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before uploading your entry.');
       redirect('users/login/');
+      exit;
     }
     $this->contest->read($id);
     if ( $this->auth_user->owns( $this->contest ) ) 
     {
       $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
       redirect('viral-contests/contests/brief/'.$id);
+      exit;
     }
     if ( !$this->contest->is('available') )
     {
       $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
       redirect();
+      exit;
     }
     if ( !$this->contest->allowEntries() )
     {
       $this->session->set_usermsg(9, 'The upload period has not yet begun. Please check back soon!');
       redirect('viral-contests/contests/brief/'.$id);
+      exit;
+    }
+    if ( !$this->contest->canSubmit() )
+    {
+      $this->session->set_usermsg(9, 'The upload period for this contest is closed.');
+      redirect();
+      exit;
     }
     if ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
@@ -820,7 +839,17 @@ class Contests extends CI_Controller
   function myPitches($id)
   {
     $this->contest->read($id);
-    if ( $this->contest->is('available') and $this->auth_user->loggedIn() or $this->auth_user->owns( $this->contest ) )
+    if ( !$this->contest->is('available') )
+    {
+      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      redirect();
+    }
+    if ( $this->auth_user->owns( $this->contest ) )
+    {
+      $this->session->set_usermsg(9, 'Approve your videos here.');
+      redirect('viral-contests/contests/approve-videos/'.$id);
+    }
+    if ( $this->auth_user->loggedIn() )
     {
       $data['page'] = 'my-pitches';
       $this->load->model('vt_user', 'user', true);
@@ -840,15 +869,10 @@ class Contests extends CI_Controller
       $data['view'] = 'contests/my-pitches-page';
       $this->load->view('includes/main',$data);
     }
-    elseif ( $this->contest->is('available') )
+    else
     {
       $this->session->set_usermsg(9,'Please log in before viewing your pitches.');
       redirect('users/login/');
-    }
-    else 
-    {
-      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
-      redirect();
     }
   }
   function withdrawPitch()

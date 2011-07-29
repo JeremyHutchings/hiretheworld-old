@@ -1257,6 +1257,11 @@ class VT_Contest extends BaseModel
     return $amount_paid;
   }
   
+  public function canSubmit()
+  {
+    return $this->is('ul');
+  }
+  
   public function validateChild()
   {
     $valid = true;
