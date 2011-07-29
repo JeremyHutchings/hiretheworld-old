@@ -3,7 +3,7 @@ class Contests extends CI_Controller
 {
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->config->setSite('viral_contests');
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_prize', 'prize', true);
@@ -227,7 +227,7 @@ class Contests extends CI_Controller
       $data['paypal_form'] = $this->setupPayPal('initial');
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
+      for( $i = 0;$i <= 10;$i++ )
       {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
@@ -351,7 +351,7 @@ class Contests extends CI_Controller
             if( !$this->contest->is('available') and $this->contest->fullyPaid() )
             {
               $this->contest->start_date = date('Y-m-d H:i:s');
-              $this->contest->status = $this->contest->status('paid'); 
+              $this->contest->status = $this->contest->status('paid');
               $this->contest->save( $date );
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Your contest will be available in the next 15 minutes!');
             }
@@ -452,7 +452,7 @@ class Contests extends CI_Controller
       $formatted_date = date('M j, Y',strtotime($time));
       $values['num_of_videos'] = $this->contest->numberOfVideos('approved', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
       $values['num_of_participants'] = $this->contest->numberOfParticipants( $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
-      $stats[$formatted_date] = $values; 
+      $stats[$formatted_date] = $values;
       $time = date("Y-m-d", strtotime($time.'+1 day'));
     }
     $data['data'] = json_encode($stats);
@@ -471,7 +471,7 @@ class Contests extends CI_Controller
       $source = vt_entry::sourceType($this->input->get('source'));
     while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
     {
-      $formatted_date = date('M j, Y',strtotime($time));      
+      $formatted_date = date('M j, Y',strtotime($time));
       $values['total'] = $this->contest->views( 'total', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
       $values['yt'] = $this->contest->views( 'youtube', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
       $values['htw'] = $this->contest->views( 'hiretheworld', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
@@ -522,7 +522,7 @@ class Contests extends CI_Controller
             $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
             $config['per_page'] = 1;
             $config['num_links'] = 1;
-            $this->pagination->initialize($config); 
+            $this->pagination->initialize($config);
             $this->load->model('vt_user','user',true);
             $this->load->model('vt_sort','sort',true);
             $data['contest'] = $this->contest;
@@ -581,7 +581,7 @@ class Contests extends CI_Controller
   { 
     if ( $this->auth_user->loggedIn() ) 
     {
-      $this->contest->read($id); 
+      $this->contest->read($id);
       if ( $this->contest->is('available') )
       {
         $this->auth_user->joinContest($this->contest);
@@ -765,17 +765,17 @@ class Contests extends CI_Controller
           $this->pitch->user_id = $this->auth_user->id;
           $this->pitch->status = $this->pitch->statusId('queued');
           $this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
-          $this->pitch->save(); 
+          $this->pitch->save();
 
           $this->load->model('notification','notification',true);
           $this->notification->pitchSubmitted($this->pitch);
-          $video_specs = array(); 
+          $video_specs = array();
           if( $specs = $this->input->post('specs') )
           {
             foreach( $specs as $spec )
               $video_specs[]->id = $spec;
           }
-          $this->pitch->saveSpecs($video_specs); 
+          $this->pitch->saveSpecs($video_specs);
           $this->pitch->saveFile($file_data);
           $this->session->set_usermsg(2,'Your pitch was successfully submitted!');
           redirect('viral-contests/contests/entries/'.$this->contest->id);
@@ -783,7 +783,7 @@ class Contests extends CI_Controller
         else
         {
           $this->session->set_flashdata('global_message',$upload_errors);
-          redirect('viral-contests/contests/submit-pitch/'.$this->contest->id); 
+          redirect('viral-contests/contests/submit-pitch/'.$this->contest->id);
         }
       }
       else
@@ -989,8 +989,8 @@ class Contests extends CI_Controller
     $this->paypal_lib->add_field('cancel_return', site_url('viral-contests/contests/payment/'.$this->contest->id));
     if( $type == 'initial' )
     {
-      $this->paypal_lib->add_field('notify_url', site_url('viral-contests/contests/pay/'.$this->contest->id.'/paypal/publish')); // <-- IPN url
-      $this->paypal_lib->add_field('custom', '1234567890'); // <-- Verify return
+      $this->paypal_lib->add_field('notify_url', site_url('viral-contests/contests/pay/'.$this->contest->id.'/paypal/publish'));// <-- IPN url
+      $this->paypal_lib->add_field('custom', '1234567890');// <-- Verify return
 
       $this->paypal_lib->add_field('item_name', 'Payment for Viral Contest '.$this->contest->name);
       $this->paypal_lib->add_field('item_number', 'HTW-VT:'.$this->contest->id.'.'.$this->contest->name);
@@ -998,8 +998,8 @@ class Contests extends CI_Controller
     }
     elseif( $type == 'features')
     {
-      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
-      $this->paypal_lib->add_field('custom', $data['addOns']); // <-- Verify return
+      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/features'));// <-- IPN url
+      $this->paypal_lib->add_field('custom', $data['addOns']);// <-- Verify return
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');

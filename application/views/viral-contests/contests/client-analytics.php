@@ -55,7 +55,7 @@
                       <img src="<?= $winner->thumbnail() ?>" />
                     </a>
                     <a href="<?= HTW.'freelancer-profile/'.$winner->user()->_html->user_name ?>">
-                      <?= $winner->user()->_html->user_name ?>
+                      <?= wordwrap($winner->user()->_html->user_name, 13, '<br/>', true) ?>
                     </a>
                   <? else: ?>
                     --
@@ -77,7 +77,7 @@
                       --
                     <? elseif( $leader->exists() ): ?>
                       <img src="<?= $contest->leader($date)->thumbnail() ?>" />
-                      <a href="<?= HTW.'freelancer-profile/'.$leader->user()->_html->user_name ?>"><?= $leader->user()->_html->user_name ?></a>
+                      <a href="<?= HTW.'freelancer-profile/'.$leader->user()->_html->user_name ?>"><?= wordwrap($leader->user()->_html->user_name, 13, '<br/>', true) ?></a>
                     <? else: ?>
                       --
                     <? endif ?>
@@ -131,7 +131,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item">
@@ -164,7 +164,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->numberOfComments() ?></div>
@@ -195,7 +195,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->numberOfViews() ?></div>
@@ -226,7 +226,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->socialPoints( $entry->date, $today ) ?></div>
@@ -257,7 +257,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->feedbackPoints($entry->date,$today) ?></div>

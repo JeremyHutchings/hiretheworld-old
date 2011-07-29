@@ -249,7 +249,7 @@ class VT_Contest extends BaseModel
     foreach( self::$_STATUSES as $key=>$value )
     {
       if( $value == $code )
-        return $key; 
+        return $key;
     }
     return false;
   }
@@ -404,7 +404,7 @@ class VT_Contest extends BaseModel
           ->get('vt_file_formats')
           ->result();
     else
-      $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result(); 
+      $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result();
     if ( $format )
     {
       $formats = array();
@@ -443,7 +443,7 @@ class VT_Contest extends BaseModel
     {
       foreach( $must_haves as $must_have )
       {
-        $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
+        $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));
       }
       if( $other_must_have )
       {
@@ -467,7 +467,7 @@ class VT_Contest extends BaseModel
         $this->db->insert('vt_file_formats',array('name'=>$file_format,'default'=>0));
         $id = $this->db->insert_id();
       }
-      $this->db->insert('vt_contests_file_formats', array('contest_id'=>$this->id, 'file_format_id'=>$id));  
+      $this->db->insert('vt_contests_file_formats', array('contest_id'=>$this->id, 'file_format_id'=>$id));
     }
   }
 
@@ -720,7 +720,7 @@ class VT_Contest extends BaseModel
       $tones = array();
       foreach ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
         $tones[] = $tone->tone_id;
-      $this->_custom_vars[$index] = $tones;   
+      $this->_custom_vars[$index] = $tones;
     }
     return $this->_custom_vars[$index];
   }
@@ -1115,7 +1115,7 @@ class VT_Contest extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->model('file');
-    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) ); 
+    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
   }
   
   public function feature($feature_name)
@@ -1141,7 +1141,7 @@ class VT_Contest extends BaseModel
         break;
       case 'must_have':
         return $this->exists() and $this->db->where('must_have_id', $property->id)->where('contest_id', $this->id)->get('vt_contests_must_haves')->num_rows() == 1;
-      break; 
+      break;
       case 'tone':
         return in_array($property, $this->tones());
       break;
@@ -1284,12 +1284,12 @@ class VT_Contest extends BaseModel
   
   function setOwner( $user )
   {
-    $this->db->where('user_id',$user->id);  
+    $this->db->where('user_id',$user->id);
   }
   
   function setWatcher( $user )
   {
-    $this->db->where('user_id',$user->id);  
+    $this->db->where('user_id',$user->id);
   }
   
   public function validateChild()
