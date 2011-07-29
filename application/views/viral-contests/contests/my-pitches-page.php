@@ -61,7 +61,7 @@
           </div>
           <div class="span-11 prepend-top">
             <div class="small bold">Description:</div>
-            <div><?= $entry->_html->description ?></div>
+            <div><?= nl2br($entry->_html->description) ?></div>
           </div>
           <div class="span-11 prepend-top">
             <div class="small bold">Tags:</div>
