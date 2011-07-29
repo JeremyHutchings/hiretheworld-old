@@ -585,7 +585,7 @@ class Admin extends CI_Controller {
       $data['dt']['weekly_income'] = 0;
       $data['dt']['daily_income'] = 0;
 
-      $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'],'last_rated >='=>$start_date,'last_rated <='=>$end_date) );
+      $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'], 'last_rated >='=>$start_date, 'last_rated <='=>$end_date) );
 
       foreach( $projectTypes as $projectType )
       {
@@ -671,7 +671,7 @@ class Admin extends CI_Controller {
         $data['dt']['weekly_income'] = 0;
         $data['dt']['monthly_income'] = 0;
 
-        $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'],'last_rated >='=>$last_month,'last_rated <='=>date('Y-m-d H:i:s')) );
+        $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'], 'last_rated >='=>$last_month, 'last_rated <='=>date('Y-m-d H:i:s')) );
         
         foreach( $projects as $project )
         {
@@ -750,7 +750,7 @@ class Admin extends CI_Controller {
 
       $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>NULL) )->get('expenses')->row()->amount;
 
-      $withdrawals = $this->db->where( array('date >='=>$last_month,'date <'=>date('Y-m-d H:i:s')) )->get('withdrawals')->result();
+      $withdrawals = $this->db->where( array('date >='=>$last_month, 'date <'=>date('Y-m-d H:i:s')) )->get('withdrawals')->result();
 
       $data['withdrawal_fees']['daily'] = 0;
       $data['withdrawal_fees']['weekly'] = 0;
@@ -788,7 +788,7 @@ class Admin extends CI_Controller {
 
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
         $years[$i] = $i;
-      $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'); 
+      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December'); 
       
       $data['years'] = $years;
       $data['months'] = $months;
@@ -853,12 +853,12 @@ class Admin extends CI_Controller {
     $this->load->model('category', 'category', true);
 
     $this->category->type = category::$_TYPES[$type];
-    if( $this->category->db->where( array('name'=>$name,'type'=>category::$_TYPES[$type]) )->get('categories')->num_rows() == 0 )
+    if( $this->category->db->where( array('name'=>$name, 'type'=>category::$_TYPES[$type]) )->get('categories')->num_rows() == 0 )
     {
       $this->category->name = ucfirst($name); 
       $this->category->save();
       
-      $result = array('result'=>true,'id'=>$this->category->id,'name'=>$this->category->name);
+      $result = array('result'=>true, 'id'=>$this->category->id, 'name'=>$this->category->name);
     }
     else
       $result = array('result'=>false);
@@ -870,7 +870,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date !=' => 'NULL', 'ADDDATE(dt_projects.start_date,dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
+      $data['projects'] = $this->project->get( array('start_date !=' => 'NULL', 'ADDDATE(dt_projects.start_date, dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
       $data['projects_in_refund'] = $this->project->get( array('status' => project::$_STATUS['Refund']), array('id'=>'DESC') );
       
       $data['projectObject'] = $this->project;
@@ -914,7 +914,7 @@ class Admin extends CI_Controller {
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
-      $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December');
+      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
       
       $data['financial_summary'] = $this->db->query("SELECT b.*, 
@@ -1098,7 +1098,7 @@ class Admin extends CI_Controller {
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
-      $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December');
+      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
       $month_count = $this->leaderboard->detNum($start_date, $end_date, 'month');
       $week_count = $this->leaderboard->detNum($start_date, $end_date, 'week');
@@ -1270,7 +1270,7 @@ class Admin extends CI_Controller {
       $data['dt']['weekly_income'] = 0;
       $data['dt']['daily_income'] = 0;
 
-      $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'],'last_rated >='=>$start_date,'last_rated <='=>$end_date) );
+      $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'], 'last_rated >='=>$start_date, 'last_rated <='=>$end_date) );
 
       foreach( $projectTypes as $projectType )
       {
@@ -1356,7 +1356,7 @@ class Admin extends CI_Controller {
         $data['dt']['weekly_income'] = 0;
         $data['dt']['monthly_income'] = 0;
 
-        $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'],'last_rated >='=>$last_month,'last_rated <='=>date('Y-m-d H:i:s')) );
+        $projects = $this->project->get( array('status'=>project::$_STATUS['Complete'], 'last_rated >='=>$last_month, 'last_rated <='=>date('Y-m-d H:i:s')) );
         
         foreach( $projects as $project )
         {
@@ -1473,7 +1473,7 @@ class Admin extends CI_Controller {
 
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
         $years[$i] = $i;
-      $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'); 
+      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December'); 
       
       $data['years'] = $years;
       $data['months'] = $months;
@@ -1547,7 +1547,7 @@ class Admin extends CI_Controller {
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
-      $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December');
+      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
       $data['years'] = $years;
       $data['months'] = $months;
@@ -1604,7 +1604,7 @@ function exportContactsToExcel($start_date = NULL, $end_date = NULL)
       
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
-      $months = array(1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December');
+      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
       $data['years'] = $years;
       $data['months'] = $months;

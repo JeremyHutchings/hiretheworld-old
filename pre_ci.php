@@ -313,6 +313,12 @@
 
       mysql_close($link);
     }
+    else
+    {
+      // error handler to log to error log because I'm not sure why this is failing...
+      global $active_group;
+      error_log("could not log into database server with db config ($active_group): " . json_encode($dbconfig) . json_encode($_SERVER));
+    }
 
     return $data;
   }
