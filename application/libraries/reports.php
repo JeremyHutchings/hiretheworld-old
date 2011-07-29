@@ -195,7 +195,7 @@ class Reports {
     $query = "
       select c.description campaign, c.id campaign_id, 
              count(distinct uc.user_id) total_users, 
-             count(distinct contests.owner_id) active_clients,
+             count(distinct contests.owner_id)+count(distinct jobs.owner_id) active_clients,
              count(distinct applications.provider_id)+count(distinct entries.designer_id) active_contractors,
              count(distinct contests.id) contests_cnt,
              sum(contests.budget) contests_budget,
