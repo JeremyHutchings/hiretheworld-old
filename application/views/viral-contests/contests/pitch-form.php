@@ -9,7 +9,6 @@
       Employers are not required to provide feedback to every pitch so make it short and sweet!
     </div>
 	</div>
-	<div class="span-24 prepend-top">
     <?= form_open( site_url('viral-contests/contests/processPitch'), array('enctype'=>'multipart/form-data', 'id'=>'vpitch-form') ) ?>
 			<div class="span-24">
 				<div class="span-4 append-1">
@@ -67,7 +66,5 @@
 			<div class="span-24 prepend-top">
 				All <span>*</span> are required items before the submit pitch button works.
 			</div>
-			<?= form_hidden('contest_id', $contest->id) ?>
-		</form>
-	</div>
+		<? form_close() ?>
 </div>
