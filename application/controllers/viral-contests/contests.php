@@ -43,10 +43,10 @@ class Contests extends CI_Controller
   {
     if ( $this->auth_user->hasRole('Client') )
     {
-      $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
       $data['assets'] = get_assets('contests/create');
       if ( $type == 'video')
       {
+        $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
         $data['page_title'] = 'Start a New Video Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_video';
@@ -58,6 +58,7 @@ class Contests extends CI_Controller
       }
       elseif ( $type == 'viral' )
       {
+        $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
         $this->load->model('vt_must_have','must_have',true);
         $data['must_haves'] = $this->must_have->get( array('default'=>1) );
         $data['page_title'] = 'Start a New Viral Contest';
@@ -73,6 +74,7 @@ class Contests extends CI_Controller
       {
         $this->session->set_usermsg(4, 'Invalid Contest Type');
         redirect('viral-contests/contests/new');
+        exit;
       }
       $this->load->model('file');
       $data['contestObj'] = $this->contest;
