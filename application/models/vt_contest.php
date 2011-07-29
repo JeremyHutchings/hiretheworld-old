@@ -1282,6 +1282,16 @@ class VT_Contest extends BaseModel
     }
   }
   
+  function setOwner( $user )
+  {
+    $this->db->where('user_id',$user->id);  
+  }
+  
+  function setWatcher( $user )
+  {
+    $this->db->where('user_id',$user->id);  
+  }
+  
   public function validateChild()
   {
     $valid = true;
@@ -1356,10 +1366,5 @@ class VT_Contest extends BaseModel
       $valid = false;
     }
     return $valid;
-  }
-
-  function setOwner( $user )
-  {
-    $this->db->where('user_id',$user->id);  
   }
 }
