@@ -1892,7 +1892,7 @@ class Users extends CI_Controller {
     $data['projectObject'] = $this->project;
     $data['view'] = 'users/mine';
     $data['page'] = 'mine';
-    $data['assets'] = get_assets('projects/mine');
+    $data['assets'] = get_assets('users/mine');
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
