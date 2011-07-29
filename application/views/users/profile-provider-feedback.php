@@ -106,7 +106,7 @@
             
             $status = 'Closed';
             $activityName = $activityObject->_html->name;
-            $activityObject->activity_type = $activityObject->getContestType()->type;
+            $activityObject->activity_type = $activityObject->getContestType();
             switch($activityObject->activity_type)
             {
               case category::$_TYPES['dt_project']:

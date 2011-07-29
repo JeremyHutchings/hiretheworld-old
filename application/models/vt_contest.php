@@ -1262,6 +1262,17 @@ class VT_Contest extends BaseModel
     return $this->is('ul');
   }
   
+  public function getContestType()
+  {
+    switch ( $this->contest_type )
+    {
+      case self::$_CONTEST_TYPES['viral']:
+        return category::$_TYPES['viral_contest'];
+      case self::$_CONTEST_TYPES['video']:
+        return category::$_TYPES['video_contest'];
+    }
+  }
+  
   public function validateChild()
   {
     $valid = true;

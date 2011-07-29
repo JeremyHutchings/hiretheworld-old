@@ -107,6 +107,67 @@
                 <? $projectObject->clear($project) ?>
                 <? endif ?>
               <? endforeach ?>
+              <? foreach($vt_contests as $vt_contest): ?>
+              <? if ($user->isProvider() and $user->id == $vt_contest->owner_id): // $vt_contest is an stdClass, so owns() function does not work ?>
+                <? $vt_contestObject->clear($vt_contest) ?>
+              <? else: ?>
+              <? $vt_contest = $vt_contestObject->load($vt_contest); ?>
+                <tr>
+                  <td class="span-1">
+                  <img src="/application/images/my-contest-icons-video.png" width="25" height="25" alt="viral video contest"/>
+                  </td>
+                  <td class="span-9">
+                    <? if( $vt_contest->is('available') ): ?>
+                        <a href="<?= site_url( contest_uri( $vt_contest ) . 'contests/brief/'.$vt_contest->id ) ?>"><?= $vt_contest->_html->name ?></a>
+                    <? elseif ( $vt_contest->status('available') and !time_compare(date('Y-m-d'),'>=',$vt_contest->start_date) ): ?>
+                        <a href="<?= site_url( contest_uri( $vt_contest ) . 'contests/brief/'.$vt_contest->id ) ?>"><?= $vt_contest->_html->name ?></a>
+                    <? elseif( $vt_contest->is('draft') ): ?>
+                        <a href="<?= site_url( contest_uri( $vt_contest ) . 'contests/create/viral/' ) ?>"><?= $vt_contest->_html->name ?></a>
+                    <? elseif( $vt_contest->is('paid') ): ?>
+                        <a href="<?= site_url( contest_uri( $vt_contest ) . 'contests/brief/'.$vt_contest->id ) ?>"><?= $vt_contest->_html->name ?></a>
+                    <? endif ?>
+                  </td>
+                  <?
+                  if( $date = diff($vt_contest->end_date) )
+                  {
+                    if($date->days > 0 and $date->hours > 0)
+                      if($date->days == 1 and $date->hours == 1)
+                        $remaining_time = $date->days.' day '.$date->hours.' hour';
+                      elseif($date->days == 1 and $date->hours != 1)
+                        $remaining_time = $date->days.' day '.$date->hours.' hours';
+                      elseif($date->days != 1 and $date->hours == 1)
+                        $remaining_time = $date->days.' days '.$date->hours.' hour';
+                      else
+                        $remaining_time = $date->days.' days '.$date->hours.' hours';
+                    elseif($date->days > 0)
+                      if($date->days == 1)
+                        $remaining_time = $date->days.' day';
+                      else
+                        $remaining_time = $date->days.' days';
+                    elseif($date->hours > 0)
+                      if($date->hours == 1 )
+                        $remaining_time = $date->hours.' hour';
+                      else
+                        $remaining_time = $date->hours.' hours';
+                    elseif($date->minutes > 0)
+                      if($date->minutes == 1 )
+                        $remaining_time = $date->minutes.' minutes';
+                      else
+                        $remaining_time = $date->minutes.' minutes';
+                    else
+                      $remaining_time = $vt_contest->status();
+                  }
+
+                  ?>
+                  <td class="span-3"><? if(!$vt_contest->is('available')): echo('-'); else: echo(format($vt_contest->start_date,'M j, Y')); endif ?></td>
+                  <td class="span-3"><? if(!$vt_contest->is('available')): echo('-'); else: echo($remaining_time); endif ?></td>
+                  <td class="span-2">$<?= number_format($vt_contest->prizeAmount(),2) ?></td>
+                  <td class="span-2"><?= $vt_contest->count('entries') ?></td>
+                  <td class="span-4 last"><? if(!$vt_contest->is('available')): echo('draft'); else: echo($vt_contest->status()); endif ?></td>
+                </tr>
+                <? $vt_contestObject->clear($vt_contest) ?>
+                <? endif ?>
+              <? endforeach ?>
             </tbody>
           </table>
         <? else: ?>
