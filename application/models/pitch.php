@@ -158,8 +158,8 @@ class Pitch extends BaseModel
     return $this->$index;
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -207,5 +207,5 @@ class Pitch extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

@@ -232,7 +232,7 @@ class VT_Contest extends BaseModel
     
     if ($status)
     {
-      if ( !is_int($status) )
+      if ( !is_numeric($status) )
       {
         $ci = &get_instance();
         $ci->load->model('pitch');
