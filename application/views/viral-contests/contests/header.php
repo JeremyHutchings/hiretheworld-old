@@ -116,7 +116,7 @@
         <div class="prepend-half append-bottom">
           <?= $contest->description ?>
         </div>
-        <div class="span-5 prepend-half">Prizes:
+        <div class="span-4 prepend-half">Prizes:
           <div class="giant">
             <?= money($contest->prizeAmount(), true) ?>
           </div>
@@ -126,7 +126,7 @@
             <?= $contest->numberOfVideos('approved') ?>
           </div>
         </div>
-        <div class="span-5 last">Ends in:
+        <div class="span-6 last">Ends in:
           <div class="giant">
             <?= $contest->timeLeft()->days ?> days
             <?= $contest->timeLeft()->hours ?> hours

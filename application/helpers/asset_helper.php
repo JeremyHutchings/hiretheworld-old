@@ -240,6 +240,18 @@ function get_assets($path)
             'HTW/portal.css'
           );
         break;
+      case 'contests/index':
+        $assets['scripts']=
+          array(
+            'viral-contests/contests/index.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'viral-contests/contests/index.css',
+            'HTW/custom.css',
+            'HTW/portal.css'
+          );
+        break;
       case 'contests/create':
         $assets['scripts']=
           array(

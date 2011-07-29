@@ -210,7 +210,7 @@ class VT_Contest extends BaseModel
     $index = '_contest_type_'.$this->id;
     if ( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->$index = array_search($this->contest_type, self::$_CONTEST_TYPES);
+      $this->$index = ucfirst(array_search($this->contest_type, self::$_CONTEST_TYPES));
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -229,8 +229,17 @@ class VT_Contest extends BaseModel
 
   public function numberOfPitches($status=null)
   {
+    
     if ($status)
+    {
+      if ( !is_int($status) )
+      {
+        $ci = &get_instance();
+        $ci->load->model('pitch');
+        $status = $ci->pitch->statusId($status);
+      }
       return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id, 'status'=>$status))->num_rows;
+    }
     else
       return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows;
   }
@@ -351,7 +360,7 @@ class VT_Contest extends BaseModel
 
   public function timeLeft()
   {
-    return diff( $this->end_date, $this->start_date );
+    return diff( $this->date('end', 'Y-m-d H:i:s'), date('Y-m-d H:i:s') );
   }
 
   public function videoType()

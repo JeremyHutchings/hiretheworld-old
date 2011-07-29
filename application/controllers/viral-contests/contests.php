@@ -13,7 +13,13 @@ class Contests extends CI_Controller
   
   function index()
   {
-    redirect('home'); 
+    $data['view'] = 'contests/index';
+    $data['assets'] = get_assets('contests/index');
+    $data['page_title'] = 'Browse Viral Contests';
+    $data['page_description'] = '';
+    $data['contests'] = $this->contest->all();
+    $data['contestObj'] = $this->contest;
+    $this->load->view('includes/main', $data);
   }
 
   function newContest()
@@ -585,12 +591,13 @@ class Contests extends CI_Controller
       redirect();
       exit;
     }
+    /*
     if ( !$this->contest->canSubmit() )
     {
       $this->session->set_usermsg(9, 'The upload period for this contest is closed.');
       redirect();
       exit;
-    }
+    }*/
     if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
       $this->load->model('category','category',true);
@@ -653,12 +660,12 @@ class Contests extends CI_Controller
       redirect('viral-contests/contests/brief/'.$id);
       exit;
     }
-    if ( !$this->contest->canSubmit() )
+    /*if ( !$this->contest->canSubmit() )
     {
       $this->session->set_usermsg(9, 'The upload period for this contest is closed.');
       redirect();
       exit;
-    }
+    }*/
     if ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
       $this->contest->read($id);
