@@ -151,7 +151,7 @@ class PaymentMethod extends BaseModel
 		if ( $include == 'deleted' ) $conditions['deleted'] = 1;
 		elseif ( $include == 'live' ) $conditions['deleted'] = 0;
     
-		return parent::get($conditions, array('primary'=>'desc','id'=>'asc'), 'object', $include);
+		return parent::get($conditions, array('primary'=>'desc','id'=>'asc'));
 	} // get
   
 	/**

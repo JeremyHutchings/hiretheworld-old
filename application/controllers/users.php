@@ -8,7 +8,6 @@ class Users extends CI_Controller {
     $this->load->helper( array('form','date','s3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user','user',true);
-    $this->output->enable_profiler(TRUE);
   }
 
   function index()
@@ -1325,7 +1324,7 @@ class Users extends CI_Controller {
         $data['filter_parameters']['subcategories'] = $id;
         $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
         //$conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
-        $subcategories = $id;
+        $subcategories = array('20','22');//$id;
         $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
         break;
     }

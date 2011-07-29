@@ -156,15 +156,16 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * Sets 'where' filters for get/count functions.
+   * Prepares filters for get/count functions.
    * If the filter value is an object - grabs this object's ID, otherwise grabs the value itself.
    *
    * @param {array} $conditions : an array of filter conditions
    *  <field name> => <an object, a single id or an array of objects/IDs for filtering>
    *
-   * @return {string} : a string summary of the filter that can be used as a key for the cache
+   * @return {array} : ['filter'] - a parsed filter ready to be passed to $this->db->where()
+   *                   ['key'] - a string summary of the filter that can be used as a key for the cache
    */
-  protected function applyFilters( $conditions )
+  protected function prepareFilters( $conditions )
   {
     if ( !isset($conditions) or !is_array($conditions) ) return '';
     
@@ -201,9 +202,10 @@ class BaseModel extends CI_Model
       }
     }
       
-    $this->db->where( $where );
-
-    return $key;
+    return array(
+      'filter' => $where,
+      'key'    => $key
+    );
   }
 
   /**
@@ -216,11 +218,13 @@ class BaseModel extends CI_Model
    */
   public function count( $conditions = NULL, $field = 'id' )
   {
-    $index = 'count'.$this->applyFilters( $conditions );
+    $filter = $this->prepareFilters( $conditions );
+    $index = 'count'.$filter['key'];
 		if ( !isset($this->_custom_vars[$index]) )
 		{
 			$this->_custom_vars[$index] = $this->db
         ->select( 'count(distinct '.$this->_table.'.'.$field.') cnt' )
+        ->where( $filter['filter'] )
         ->get( $this->_table )->row()->cnt;
 		}
 		return $this->_custom_vars[$index];
@@ -239,7 +243,8 @@ class BaseModel extends CI_Model
    */
   public function get( $conditions = NULL, $order_by = array('id'=>'asc'), $return_type = 'object' )
   {
-    $index = 'list'.$this->applyFilters( $conditions );
+    $filter = $this->prepareFilters( $conditions );
+    $index = 'list'.$filter['key'];
 		if ( !isset($this->_custom_vars[$index]) )
 		{
       foreach( $order_by as $key => $value )
@@ -248,7 +253,7 @@ class BaseModel extends CI_Model
         else $this->db->order_by( $key );
       }
       
-			$query = $this->_custom_vars[$index] = $this->db->get( $this->_table );
+			$query = $this->_custom_vars[$index] = $this->db->where( $filter['filter'] )->get( $this->_table );
       
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
