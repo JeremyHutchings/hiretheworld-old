@@ -32,22 +32,24 @@ class PaymentMethod extends BaseModel
   var $tried;
   /** @var integer */
   public $deleted;
+  /** @var integer */
+  public $external;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
   /** @var static array */
   static $_TYPES = array(
-    1  =>array('name'=>'Master Card', 'code'=>'MC'),
-    2  =>array('name'=>'Visa Card', 'code'=>'VI'),
-    3  =>array('name'=>'American Express Card', 'code'=>'AM'),
-    4  =>array('name'=>'Diners Club Card', 'code'=>'DI'),
-    5  =>array('name'=>'Discover Card', 'code'=>'NN'),
-    6  =>array('name'=>'JCB Card', 'code'=>'JB'),
-    7  =>array('name'=>'Nextwave Card', 'code'=>'NW'),
-    8  =>array('name'=>'Sears Card', 'code'=>'SE'),
-    9  =>array('name'=>'Paypal', 'code'=>'PP'),
-    10 =>array('name'=>'Unknown', 'code'=>'UN')
+    1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
+    2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
+    3  =>array('name'=>'American Express Card', 'code'=>'AM', 'external' => 0),
+    4  =>array('name'=>'Diners Club Card', 'code'=>'DI', 'external' => 0),
+    5  =>array('name'=>'Discover Card', 'code'=>'NN', 'external' => 0),
+    6  =>array('name'=>'JCB Card', 'code'=>'JB', 'external' => 0),
+    7  =>array('name'=>'Nextwave Card', 'code'=>'NW', 'external' => 0),
+    8  =>array('name'=>'Sears Card', 'code'=>'SE', 'external' => 0),
+    9  =>array('name'=>'Paypal', 'code'=>'PP', 'external' => 1),
+    10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1)
   );
   /** @var static array */
   static $_MONTHS = array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
@@ -142,7 +144,7 @@ class PaymentMethod extends BaseModel
 	 *
 	 * @return {array} 
 	 */
-	public function get($owner = NULL, $status = NULL, $include = 'live')
+	public function get($owner = NULL, $status = NULL, $include = 'live', $includeExternal = false)
 	{
     $conditions = array();
     if ( !is_null($owner) ) $conditions['user_id'] = $owner;
@@ -150,6 +152,8 @@ class PaymentMethod extends BaseModel
 
 		if ( $include == 'deleted' ) $conditions['deleted'] = 1;
 		elseif ( $include == 'live' ) $conditions['deleted'] = 0;
+
+		if ( !$external ) $conditions['external'] = 0;
     
 		return parent::get($conditions, array('primary'=>'desc','id'=>'asc'));
 	} // get
@@ -177,6 +181,48 @@ class PaymentMethod extends BaseModel
     
     return $ret;
 	} // readPrimary
+  
+	/**
+   * readExternal
+   *
+	 * Loads an external payment method for a given user into the current model.
+	 * If the user has no external payment method, a new one will be created
+	 *
+	 * @param {mixed} $owner : payment methods' owner object (user) or id
+	 * @param {string} $type : payment methods' type alias
+	 *
+	 * @return {boolean}
+	 */
+	public function readExternal($owner, $type = 'unknown')
+	{
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+    
+    if ($type == 'paypal') $type = 9;
+    elseif ($type == 'unknown') $type = 10;
+ 
+		$ret = $this->read(array(
+      'user_id = '  => $owner_id,
+      'deleted = '  => 0,
+      'external = ' => 1,
+      'type = '     => $type
+    ));
+    
+    if ( !$ret )
+    {
+			$this->type = $type;
+			$this->user_id = $owner_id;
+			$this->date = date('Y-m-d H:i:s');
+			$this->status = self::$_STATUSES['active'];
+			$this->verification_amount = -1;
+			$this->primary = 0;
+			$this->deleted = 0;
+			$this->external = 1;
+			$this->save();
+    }
+    
+    return $this;
+	} // readExternal
 
   /**
    * owner
@@ -294,9 +340,50 @@ class PaymentMethod extends BaseModel
   } // delete
 
   /**
+   * add
+   *
+   * Creates a new payment method
+   *
+   * @return boolean
+   */
+  public function add( $owner, $params )
+  {
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+    
+    $CI = &get_instance();
+    $CI->load->library('beanstream');
+    $CI->beanstream->populate($params);
+    $result = $CI->beanstream->createProfile();
+    if( $result['responseCode'] == '1' )
+    {
+      $this->type = self::getTypeByCode( $result['cardType'] );
+      $this->identifier = self::extractIdentifier( $result['trnCardNumber'] );
+      $this->code = $result['customerCode'];
+      $this->user_id = $owner_id;
+      if( array_key_exists('trnDate', $result) )
+        $this->date = date( 'Y-m-d H:i:s', strtotime($result['trnDate']) );
+      else
+        $this->date = date( 'Y-m-d H:i:s' );
+      if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0 ) )->get($this->_table)->num_rows() == 0 )
+        $this->primary = 1;
+      else  
+        $this->primary = 0;
+      $this->status = 1;
+      $this->verification_amount = -1;
+			$this->deleted = 0;
+			$this->external = 0;
+      $this->save();
+      return true;
+    }
+    else
+      return false;
+  } // add
+
+  /**
    * close
    *
-   * Closes the profile, sets the payment status to disabled, and returns 'true' if successful.
+   * Closes the payment method, sets the payment status to disabled, and returns 'true' if successful.
    *
    * @return boolean
    */
@@ -364,19 +451,6 @@ class PaymentMethod extends BaseModel
     }
     return false;
   } // verify
-
-  /**
-   * save
-   * 
-   * Saves the payment method. If payment method's owner doesn't have a primary payment method,
-   * the current one will become primary
-   */
-  public function save()
-  {
-    if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1 ) )->get($this->_table)->num_rows() == 0 )
-      $this->primary = 1;
-    parent::save();
-  } // save
   
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY

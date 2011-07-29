@@ -649,8 +649,7 @@ class Projects extends CI_Controller
         if( $this->paypal_lib->validate_ipn() )
         {
           $this->auth_user->read($this->project->owner()->id);
-          if( !$this->paymentMethod = $this->auth_user->paypalPaymentMethod()->exists() )
-            $this->paymentMethod = $this->auth_user->addPaymentMethod('paypal');
+          $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
           $paymentReceived = true;
         }
         break;
@@ -658,8 +657,7 @@ class Projects extends CI_Controller
         if( $this->auth_user->isAdministrator() )
         {
           $this->auth_user->read($this->project->owner()->id);
-          if( !$this->paymentMethod = $this->auth_user->unknownPaymentMethod()->exists() )
-            $this->paymentMethod = $this->auth_user->addPaymentMethod('unknown');
+          $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
           $paymentReceived = true;
         }
         break;

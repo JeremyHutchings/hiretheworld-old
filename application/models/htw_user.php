@@ -371,40 +371,25 @@ class HTW_User extends BaseModel
 	public function paypalPaymentMethod()
 	{
 		$index = '_payPal_paymentMethod_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-			$name = $index.'_model';
-			$CI = &get_instance();
-			$CI->load->model('paymentmethod', $name, true);
-			$type = paymentMethod::getTypeByCode('PP');
-			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
-			if( count($result) == 1 )
-				$CI->$name->load($result);
-			$this->$index = $CI->$name;
-		}
-		return $this->$index;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    $CI->$index->readExternal( $this->id, 'paypal' );
+    return $CI->$index;
 	}
 
 	/**
-	 * Returns the user's payment method object with type 'unknown'. The payment method's results cannot have 'disabled' status.
+	 * Returns the user's payment method object with type 'unknown'.
+	 * The payment method's results cannot have 'disabled' status.
 	 *
 	 * @return PaymentMethod Object
 	 */
 	public function unknownPaymentMethod()
 	{
-		$index = '_unknown_paymentMethod_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-			$name = $index.'_model';
-			$CI = &get_instance();
-			$CI->load->model('paymentmethod', $name, true);
-			$type = paymentMethod::getTypeByCode('UN');
-			$result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
-			if( count($result) == 1 )
-				$CI->$name->load($result);
-			$this->$index = $CI->$name;
-		}
-		return $this->$index;
+		$index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    $CI->$index->readExternal( $this->id );
+    return $CI->$index;
 	}
 
 	/**
@@ -417,55 +402,9 @@ class HTW_User extends BaseModel
 	public function addPaymentMethod($params)
 	{
 		$index = '_paymentMethod_'.$this->id;
-		$name = $index.'_model';
 		$CI = &get_instance();
-		$CI->load->model('paymentmethod', $name, true);
-		switch( $params )
-		{
-		case 'paypal':
-			$CI->$name->type = paymentMethod::getTypeByCode('PP');
-			$CI->$name->user_id = $this->id;
-			$CI->$name->date = date('Y-m-d H:i:s');
-			$CI->$name->status = paymentMethod::$_STATUSES['disabled'];
-			$CI->$name->verification_amount = -1;
-			$CI->$name->primary = 0;
-			$CI->$name->save();
-			return $CI->$name;
-			break;
-		case 'unknown':
-			$CI->$name->type = paymentMethod::getTypeByCode('UN');
-			$CI->$name->user_id = $this->id;
-			$CI->$name->date = date('Y-m-d H:i:s');
-			$CI->$name->status = paymentMethod::$_STATUSES['disabled'];
-			$CI->$name->verification_amount = -1;
-			$CI->$name->primary = 0;
-			$CI->$name->save();
-			return $CI->$name;
-			break;
-		default:
-			$CI->load->library('beanstream');
-			$CI->beanstream->populate($params);
-			$result = $CI->beanstream->createProfile();
-			if( $result['responseCode'] == '1')
-			{
-				$CI->$name->type = paymentMethod::getTypeByCode( $result['cardType'] );
-				$CI->$name->identifier = paymentmethod::extractIdentifier( $result['trnCardNumber'] );
-				$CI->$name->code = $result['customerCode'];
-				$CI->$name->user_id = $this->id;
-				if( array_key_exists('trnDate', $result) )
-					$CI->$name->date = date( 'Y-m-d H:i:s', strtotime($result['trnDate']) );
-				else
-					$CI->$name->date = date( 'Y-m-d H:i:s' );
-				$CI->$name->status = 1;
-				$CI->$name->verification_amount = -1;
-				$CI->$name->primary = 0;
-				$CI->$name->save();
-				return $CI->$name;
-			}
-			else
-				return false;
-			break;
-		}
+		$CI->load->model('paymentmethod', $index, true);
+    return $CI->$index->add($this->id, $params);
 	}
 
 	/**
