@@ -121,16 +121,33 @@ class BaseModel extends CI_Model
   {
     if ( $this->{$this->_pk} === $id ) return true;
 
-    $this->clear();
-    if( !empty($id) and is_numeric($id) )
+    if( !empty($id) && is_numeric($id) )
     {
-      $query = $this->db->get_where($this->_table, array($this->_pk => $id));
-      if( $query->num_rows() === 1 )
-      {
-        $this->populate( $query->row_array() );
-        return true;
-      }
+      return $this->readKey(array($this->_pk => $id));
+    }
 
+    $this->clear();
+    return false;
+  }
+
+  /**
+   * reads row based on a unique key
+   *
+   * $conditions is an array representing a unique key into $_table.
+   * e.g. array('id' => $id)
+   *
+   * @param array
+   * @return boolean true if object is created, otherwise false
+   */
+  public function readKey($conditions)
+  {
+    $this->clear();
+
+    $query = $this->db->get_where($this->_table, $conditions);
+    if( $query->num_rows() === 1)
+    {
+      $this->populate( $query->row_array() );
+      return true;
     }
 
     return false;
