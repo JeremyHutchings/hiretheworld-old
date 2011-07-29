@@ -19,9 +19,9 @@
         <label for="live">Show Live</label>
         &nbsp;|&nbsp;
         <label for="from">From</label>
-        <input name="from" id="from">
+        <input name="from" id="from" class="dateISO">
         <label for="to">To</label>
-        <input name="to" id="to">
+        <input name="to" id="to" class="dateISO">
         <input type="button" name="update_date" id="update_date" value="Update">
       </form>
     </div>

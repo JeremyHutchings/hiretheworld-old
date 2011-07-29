@@ -43,4 +43,5 @@ $(function()
     timeOut = setTimeout(submit, 600);
   });
   
+  $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
 });
