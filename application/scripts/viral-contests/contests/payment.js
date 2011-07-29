@@ -126,5 +126,5 @@ $(function() {
     $('input[name="amount"]','#payment-form').val(amount); 
   })
   $('select[name="countryCode"]').change();
-  $('input[type="radio"][name="payment_method_id"]:first').click();
+  $('input[type="radio"][name="payment_method_id"]:first').change();
 });
