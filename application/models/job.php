@@ -95,7 +95,7 @@ class Job extends BaseModel
 		parent::__construct();
 		$this->_table = 'fr_jobs';
 	}
-
+  
 	/**
 	 * handles aliases for complex statuses by generating a list of associated IDs
 	 *
@@ -105,18 +105,42 @@ class Job extends BaseModel
 	{
 		if( isset( $status ) and ($status != 'all') )
 		{
-			if ($status == 'applicable')
-				return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
-			elseif ($status == 'open')
-				return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
-			elseif (!is_numeric($status))
-				$status = self::$_STATUS[$status];
 
+
+      if ($this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin')
+      {
+        $stats = explode('+',$status);
+        $filter = '';
+        
+        for($i=0; $i < count($stats); $i++)
+        {
+          if ($stats[$i] == 'applicable')
+            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+          elseif ($stats[$i] == 'open')
+            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+          elseif (!is_numeric($stats[$i]))
+            $filter .= self::$_STATUS[$stats[$i]];
+          
+          if ($i < count($stats)-1) $filter .= ', ';
+        }
+        return $filter;
+      }
+      
+      else
+      {
+        if ($status == 'applicable')
+          return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+        elseif ($status == 'open')
+          return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+        elseif (!is_numeric($status))
+          $status = self::$_STATUS[$status];
+      }
+      
 			if ( is_numeric($status) ) return $status;
 		}
 		return null;
 	}
-	
+
 	/**
 	 * Returns a list of all jobs filtered by given parameters
 	 *
@@ -125,10 +149,14 @@ class Job extends BaseModel
 	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
+   * @param {boolean} $includeDeleted : set this flag to 'true' if you want to return deleted jobs
+   * @param boolean $includeLive : set this flag to 'true' if you want to return non-deleted jobs
+   * @param String $startRange : datetime string, used to set the range of publish_dates to look through.
+   * @param String $endRange : datetime string, used to set the range of publish_dates to look through.
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
+	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
 	{
 		$filterOwner = $this->prepareFilter( $owner );
 		$filterStatus = $this->statusFilter( $status );
@@ -171,6 +199,9 @@ class Job extends BaseModel
 
 			if ( $includeDeleted and !$includeLive ) $this->db->where( 'fr_jobs.deleted = 1' );
 			elseif ( !$includeDeleted and $includeLive ) $this->db->where( 'fr_jobs.deleted = 0' );
+      
+      if ( isset($from) ) $this->db->where("fr_jobs.publish_date >= '$from'");
+      if ( isset($to) ) $this->db->where("fr_jobs.publish_date <= '$to'");
 			
 			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'publish_date', 'DESC' )->get()->result();
 		}
@@ -440,42 +471,58 @@ class Job extends BaseModel
    */
   public function status($diffOnly = false)
   {
-    $now = date('Y-m-d H:i:s');
-    if( $this->isFilled() )
+    if ($this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin')
     {
-      $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
-      return ($diffOnly)?$diff:'Filled '.$diff;
-    }
-    elseif( $this->isOpen() )
-    {
-      $diff = diffToString(diff($now, $this->publish_date));
-      return ($diffOnly)?$diff:'Published '.$diff;
-    }
-    elseif ( $this->isAwaitingModeration() )
-    {
-      return 'Awaiting moderator confirmation';
-    }
-    elseif( $this->isClosed() )
-    {
-      $diff = diffToString(diff($now, $this->close_date));
-      return ($diffOnly)?$diff:'Closed '.$diff;
-    }
-    elseif( $this->isDraft())
-      return 'Draft posting. Not published';
-    elseif ( $this->isAwaitingEmail() )
-    {
-      return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
-    }
-    elseif ( $this->isAwaitingConfirmation() )
-    {
-      return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
+      if ($this->isDraft()) return 'Draft';
+      else if ($this->isClosed()) return 'Closed';
+      else if ($this->isFilled()) return 'Filled';
+      else if ($this->isInterviewing()) return 'Interviewing';
+      else if ($this->isOpen()) return 'Open';
     }
     else
     {
-      return '';
+      $now = date('Y-m-d H:i:s');
+      if( $this->isFilled() )
+      {
+        $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
+        return ($diffOnly)?$diff:'Filled '.$diff;
+      }
+      elseif( $this->isOpen() )
+      {
+        $diff = diffToString(diff($now, $this->publish_date));
+        return ($diffOnly)?$diff:'Published '.$diff;
+      }
+      elseif ( $this->isAwaitingModeration() )
+      {
+        return 'Awaiting moderator confirmation';
+      }
+      elseif( $this->isClosed() )
+      {
+        $diff = diffToString(diff($now, $this->close_date));
+        return ($diffOnly)?$diff:'Closed '.$diff;
+      }
+      elseif( $this->isDraft())
+        return 'Draft posting. Not published';
+      elseif ( $this->isAwaitingEmail() )
+      {
+        return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
+      }
+      elseif ( $this->isAwaitingConfirmation() )
+      {
+        return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
+      }
+      else
+      {
+        return '';
+      }
     }
   }
 
+  public function numberOfInterviews()
+  {
+    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num;
+  }
+    
 	/** Closes the job, updates the job status to 'closed' and sets the close date. */
 	public function close()
 	{
@@ -621,6 +668,16 @@ class Job extends BaseModel
 
 	}
 
+	/**
+	 * Returns 'true' if a the job posting is currently interviewing.
+	 *
+	 * @return boolean
+	 */
+  public function isInterviewing()
+  {
+    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num > 0;
+  }
+  
 	/**
 	 * Returns 'true' if a the job posting is still open (no candidates hired).
 	 *

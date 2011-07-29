@@ -107,7 +107,7 @@ class Jobs extends CI_Controller {
     }
     elseif ($this->auth_user->loggedIn())
     {
-      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this private job posting.');
+      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this job posting.');
       redirect();
     }
     else
@@ -302,7 +302,7 @@ class Jobs extends CI_Controller {
               $data['view'] = 'emails/admin/new-job-posted';
               sendEmail($data, false);
             }
-            if ($edit)// Notify all active applicants that the job criteria has been changed @eric do we send notification here? ask evan
+            if ($edit)// Notify all active applicants that the job criteria has been changed
             {
               $this->jobChangeNotification($this->job->id);
               $this->session->set_usermsg(2, 'Your job posting has been saved.');
@@ -396,7 +396,7 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
     }
-    else
+    else if (!$this->job->private and !$this->job->approved)
     {
       $this->session->set_usermsg(2, 'A moderator will look over your job posting and change the visibility for you shortly. Thank you for your patience.');
     }
