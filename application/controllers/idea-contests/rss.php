@@ -6,7 +6,7 @@ class Rss extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('idea_contests');
-		$this->load->helper(array('date','xml'));
+		$this->load->helper(array('date', 'xml'));
 	}
 	
 	function index()
@@ -16,7 +16,7 @@ class Rss extends CI_Controller {
 	
 	function projects()
 	{
-		$this->load->model('project','project',true);
+		$this->load->model('project', 'project', true);
 		$data['projects'] = $this->project->active(array('end_date'=>'asc'));
 		
 		$data['encoding'] = 'utf-8';
@@ -27,7 +27,7 @@ class Rss extends CI_Controller {
         $data['creator_email'] = 'Support(at)designtourney.com';    
 		$data['projectObject'] = $this->project;
         header("Content-Type: application/rss+xml");
-		$this->load->view('rss/projects',$data);
+		$this->load->view('rss/projects', $data);
 	}
 	
 	
