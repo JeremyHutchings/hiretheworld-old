@@ -33,7 +33,7 @@ class Admin extends CI_Controller {
    */
   function index()
   {
-    redirect('admin/unpaidProjects'); 
+    $this->unpaidProjects(); 
   }
   
   /**
@@ -104,7 +104,8 @@ class Admin extends CI_Controller {
       
       $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/users');
-      $data['view'] = 'admin/users';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/users';
       $data['page'] = 'users';
       $data['page_description'] = '';
       $data['page_title'] = 'Users';
