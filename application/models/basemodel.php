@@ -34,8 +34,10 @@ class BaseModel extends CI_Model
   /** @var object */
   var $_ov = null;
 
+  // Use a more generic _pk variable instead of hardcoding in the 'id'
+  // string - most tables have 'id' as the primary key
   /** @var string */
-  var $_pk = 'id';  // most tables have 'id' as the primary key
+  var $_pk = 'id';
 
   /**
    * calls parent constructor and initializes encoding helpers
