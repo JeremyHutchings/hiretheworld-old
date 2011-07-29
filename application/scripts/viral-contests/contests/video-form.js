@@ -24,7 +24,7 @@ $(function() {
     position: "center right",
     offset: [ 0, 10 ]
   });
-  $("form#video-form").validate({
+  $("#video-form").validate({
     rules: {
       title: {
         maxlength: 60

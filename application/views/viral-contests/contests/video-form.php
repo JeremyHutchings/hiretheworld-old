@@ -21,7 +21,7 @@
         <?= form_label('Title <span class="red">*</span>', 'title', array('class'=>'span-4 medium')) ?>
         <span class="chars_left title">60 characters left</span>
       </div>
-      <?= form_input('title', null, 'class="required span-8 limit" maxlength=60') ?>
+      <?= form_input('title', null, 'class="required span-8" maxlength=60') ?>
     </div>
     <div class="span-24 prepend-top">
       <div class="span-4 append-1 align-right">

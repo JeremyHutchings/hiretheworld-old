@@ -688,7 +688,6 @@ class Contests extends CI_Controller
         $config['allowed_types'] = '*';
         $config['max_size'] = '4096';
         $config['encrypt_name'] = true;
-
         $this->load->library('upload');
         $this->upload->initialize($config);
         $upload_errors = false;

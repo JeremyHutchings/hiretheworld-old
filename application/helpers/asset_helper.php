@@ -405,7 +405,6 @@ function get_assets($path)
         $assets['scripts']=
           array(
             'jquery/tooltip.js',
-            'jquery/validate.js',
             'jquery/jqdialog.js',
             'jquery/modal.js',
             'jquery/sharethis.js',
