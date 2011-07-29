@@ -37,7 +37,7 @@ class ST_User extends HTW_User
   public function addInterest()
   {
     if( !$this->db->where('st_users.user_id = '.$this->id)->get('st_users')->num_rows() )
-      $this->db->insert('st_users',array('user_id'=>$this->id));
+      $this->db->insert('st_users', array('user_id'=>$this->id));
   }
 
   /**

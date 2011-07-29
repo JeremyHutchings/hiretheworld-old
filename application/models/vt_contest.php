@@ -200,12 +200,12 @@ class VT_Contest extends BaseModel
 
   public function mustHaves()
   {
-    return $this->db->where('default','1')->get('vt_must_haves')->result(); 
+    return $this->db->where('default', '1')->get('vt_must_haves')->result(); 
   }
   
   public function fileFormats( $contest_type, $format = true)
   {
-    $file_formats = $this->db->where('default','1')->where('contest_type',$contest_type)->get('vt_file_formats')->result(); 
+    $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result(); 
     if( $format )
     {
       $return = '';
@@ -241,16 +241,16 @@ class VT_Contest extends BaseModel
       switch($period)
       {
         case 'prep_period':
-          $this->$index = date($format,strtotime($this->start_date));
+          $this->$index = date($format, strtotime($this->start_date));
         break;
         case 'upload_period':
-          $this->$index = date($format,strtotime($this->start_date.' + '.$this->prep_period.' days'));
+          $this->$index = date($format, strtotime($this->start_date.' + '.$this->prep_period.' days'));
         break;
         case 'tracking_period':
-          $this->$index = date($format,strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period).' days'));
+          $this->$index = date($format, strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period).' days'));
         break;
         case 'prize_period':
-          $this->$index = date($format,strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period + $this->tracking_period).' days'));
+          $this->$index = date($format, strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period + $this->tracking_period).' days'));
         break;
       }
     }
@@ -264,7 +264,7 @@ class VT_Contest extends BaseModel
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('vt_user',$name,true);
+      $ci->load->model('vt_user', $name, true);
       $ci->$name->read($this->user_id);
       $this->$index = $ci->$name;
       $this->_custom_vars[$index] = true;
@@ -281,10 +281,10 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      if( $today < $this->periodStart($period,'Y-m-d H:i:s')):
+      if( $today < $this->periodStart($period, 'Y-m-d H:i:s')):
         $this->$index = $this->$period.' Days';
       else:
-        $time_left = diff($this->periodEnd($period),$today);
+        $time_left = diff($this->periodEnd($period), $today);
         $this->$index = ceil( ($time_left->days * 24 + $time_left->hours) / 24 ).' Days Left';
         if ($this->$index == 0)
           $this->$index = 'Period Ended';
@@ -303,8 +303,8 @@ class VT_Contest extends BaseModel
       $this->$index = array();
       foreach($result as $prize)
       {
-        $prize->width = (diff($prize->date,$this->start_date)->days)*($total_width/$this->duration('day')).$unit;
-        $prize->date = date('F j, Y',strtotime($prize->date));
+        $prize->width = (diff($prize->date, $this->start_date)->days)*($total_width/$this->duration('day')).$unit;
+        $prize->date = date('F j, Y', strtotime($prize->date));
         $prize->name = $this->prizeName($prize->type)->name;
         array_push($this->$index, $prize);
       }
@@ -345,16 +345,16 @@ class VT_Contest extends BaseModel
       switch($period)
       {
         case 'prep_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->start_date.'+'.$this->prep_period.' days'));
+          $this->$index = date('Y-m-d H:i:s', strtotime($this->start_date.'+'.$this->prep_period.' days'));
         break;
         case 'upload_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('prep_period').'+'.$this->upload_period.' days'));
+          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('prep_period').'+'.$this->upload_period.' days'));
         break;
         case 'tracking_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('upload_period').'+'.$this->tracking_period.' days'));
+          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('upload_period').'+'.$this->tracking_period.' days'));
         break;
         case 'prize_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
+          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
         break;
       }
     }
@@ -369,7 +369,7 @@ class VT_Contest extends BaseModel
       $this->_custom_vars[$index] = true;
       $progress = ($this->contestProgress())*($total_width/$this->duration('day'));
       $remaining = $total_width - $progress;
-      $this->$index = (object)array('progress'=>$progress.$unit,'remaining'=>$remaining.$unit);
+      $this->$index = (object)array('progress'=>$progress.$unit, 'remaining'=>$remaining.$unit);
     }
     return $this->$index;
   }
@@ -383,7 +383,7 @@ class VT_Contest extends BaseModel
       $today = date('Y-m-d H:i:s');
       $ci->load->helper('date');
       $this->_custom_vars[$index] = true;
-      $this->$index = diff($today,$this->start_date)->days;
+      $this->$index = diff($today, $this->start_date)->days;
     }
     return $this->$index;
   }
@@ -394,7 +394,7 @@ class VT_Contest extends BaseModel
     $ci->load->helper('s3_auth');
     $container = $this->config->item('container_bucket');
     $bucket = self::$_LOGOS_BUCKET;
-    return get_link($container,$bucket.'/'.$this->logo);
+    return get_link($container, $bucket.'/'.$this->logo);
   }
 
   public function prizeAmount()
@@ -409,7 +409,7 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function duration($unit='week',$periods = NULL)
+  public function duration($unit='week', $periods = NULL)
   {
     if( is_null($periods) )
     {
@@ -443,12 +443,12 @@ class VT_Contest extends BaseModel
 
   public function bonusPerWeek()
   {
-    return ( 100/round(($this->upload_period+$this->tracking_period)/7,0) )/100;
+    return ( 100/round(($this->upload_period+$this->tracking_period)/7, 0) )/100;
   }
 
   public function bonusCalculated($date)
   {
-    return $this->db->join('vt_entries','vt_entries.id=vt_entries_bonuses.entry_id')->where( array('vt_entries.contest_id'=>$this->id,'vt_entries_bonuses.date'=>$date) )->get('vt_entries_bonuses')->num_rows() >= 1;
+    return $this->db->join('vt_entries', 'vt_entries.id=vt_entries_bonuses.entry_id')->where( array('vt_entries.contest_id'=>$this->id, 'vt_entries_bonuses.date'=>$date) )->get('vt_entries_bonuses')->num_rows() >= 1;
   }
 
   public function pitches()
@@ -457,8 +457,8 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('pitch',$index,true);
-      $this->$index = $this->db->where( array('contest_id'=>$this->id,'status'=>pitch::$_STATUS['0']['id']) )->order_by('id','asc')->get('vt_pitches')->result();
+      $ci->load->model('pitch', $index, true);
+      $this->$index = $this->db->where( array('contest_id'=>$this->id, 'status'=>pitch::$_STATUS['0']['id']) )->order_by('id', 'asc')->get('vt_pitches')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -469,34 +469,34 @@ class VT_Contest extends BaseModel
     return count( $this->pitches() );
   }
 
-  public function videos($status = 'queued',$start = NULL,$count = NULL)
+  public function videos($status = 'queued', $start = NULL, $count = NULL)
   {
     $index = '_videos_'.$this->id.'_'.$status.'_'.$start.'_'.$count;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
       $ci = &get_instance();
-      $ci->load->model('vt_entry',$index,true);
+      $ci->load->model('vt_entry', $index, true);
       if( is_numeric($start) and is_numeric($count) )
-        $this->db->limit($count,$start);
-      $this->$index = $this->db->where( array('contest_id'=>$this->id,'status'=>$ci->$index->statusId($status)) )->order_by('date','desc')->get('vt_entries')->result();
+        $this->db->limit($count, $start);
+      $this->$index = $this->db->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId($status)) )->order_by('date', 'desc')->get('vt_entries')->result();
     }
     return $this->$index;
   }
 
-  public function numberOfVideos($status = 'queued',$start_date = NULL, $end_date = NULL)
+  public function numberOfVideos($status = 'queued', $start_date = NULL, $end_date = NULL)
   {
     $index = '_number_of_videos_'.$this->id.'_'.$status.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
       $ci = &get_instance();
-      $ci->load->model('vt_entry',$index,true);
+      $ci->load->model('vt_entry', $index, true);
       if( is_null($start_date) )
         $this->$index = count( $this->videos( $status ) );
       else
-        $this->$index = $this->db->select('count(`id`) as total',false)
-          ->where( array('contest_id'=>$this->id,'status'=>$ci->$index->statusId($status),'date >='=>$start_date,'date <'=>$end_date) )
+        $this->$index = $this->db->select('count(`id`) as total', false)
+          ->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId($status), 'date >='=>$start_date, 'date <'=>$end_date) )
           ->get('vt_entries')
           ->row()->total;
     }
@@ -510,13 +510,13 @@ class VT_Contest extends BaseModel
     {
       $this->_custom_vars[$index] = true;
       $ci = &get_instance();
-      $ci->load->model('vt_entry',$index,true);
+      $ci->load->model('vt_entry', $index, true);
       if( !is_null($start_date) )
         $this->db->where( array('date >='=>$start_date) );
       if( !is_null($end_date) )
         $this->db->where( array('date <'=>$end_date) );
       $this->$index = $this->db->select('user_id')
-        ->where( array('contest_id'=>$this->id,'status'=>$ci->$index->statusId('approved')) )
+        ->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId('approved')) )
         ->group_by('user_id')
         ->get('vt_entries')
         ->num_rows();
@@ -527,17 +527,17 @@ class VT_Contest extends BaseModel
   public function saveTones($tones)
   {
     foreach( $tones as $tone )
-      $this->db->insert('vt_contests_tones',array('contest_id'=>$this->id,'tone_id'=>$tone));  
+      $this->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone));  
   }
 
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
     foreach( $must_haves as $must_have )
-      $this->db->insert('vt_contests_must_haves',array('contest_id'=>$this->id,'must_have_id'=>$must_have));  
+      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
     if( $other_must_have )
     {
-      $this->db->insert( 'vt_must_haves',array('name'=>$other_must_have,'default'=>0) );
-      $this->db->insert('vt_contests_must_haves',array('contest_id'=>$this->id,'must_have_id'=>$this->db->insert_id()));
+      $this->db->insert( 'vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
+      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$this->db->insert_id()));
     }
   }
 
@@ -545,15 +545,15 @@ class VT_Contest extends BaseModel
   {
     foreach( $file_formats as $file_format )
     {
-      $result = $this->db->where('name',$file_format)->get('vt_file_formats');
+      $result = $this->db->where('name', $file_format)->get('vt_file_formats');
       if( $result->num_rows() == 1 )
         $id = $result->row()->id;
       else
       {
-        $this->db->insert('vt_file_formats',array('name'=>trim($file_format),'default'=>0));
+        $this->db->insert('vt_file_formats', array('name'=>trim($file_format), 'default'=>0));
         $id = $this->db->insert_id();
       }
-      $this->db->insert('vt_contests_file_formats',array('contest_id'=>$this->id,'file_format_id'=>$id));  
+      $this->db->insert('vt_contests_file_formats', array('contest_id'=>$this->id, 'file_format_id'=>$id));  
     }
   }
 
@@ -567,7 +567,7 @@ class VT_Contest extends BaseModel
     $ci = &get_instance();
     $ip = $ci->session->userdata('ip_address');
     $user_agent = $ci->session->userdata('user_agent');
-    $this->db->insert('vt_contests_shares',array('contest_id'=>$this->id,'user_id'=>$user->id,'ip'=>$ip,'user_agent'=>$user_agent) );
+    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent) );
   }
 
   public function clientBonuses()
@@ -587,7 +587,7 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $data = array();
-      $results = $this->db->join('vt_entries','vt_entries_views.entry_id=vt_entries.id')->where( array('vt_entries.contest_id'=>$this->id))->get('vt_entries_views')->result();
+      $results = $this->db->join('vt_entries', 'vt_entries_views.entry_id=vt_entries.id')->where( array('vt_entries.contest_id'=>$this->id))->get('vt_entries_views')->result();
       foreach($results as $result)
       {
         $country_id = $result->country_id;
@@ -610,7 +610,7 @@ class VT_Contest extends BaseModel
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('vt_entry',$name,true);
+      $ci->load->model('vt_entry', $name, true);
       $data = array();
       $entries = $this->videos('approved');
       foreach( $entries as $entry )
@@ -632,7 +632,7 @@ class VT_Contest extends BaseModel
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('vt_entry',$name,true);
+      $ci->load->model('vt_entry', $name, true);
       $data = array();
       $entries = $this->videos('approved');
       foreach($entries as $entry)
@@ -654,7 +654,7 @@ class VT_Contest extends BaseModel
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('vt_entry',$name,true);
+      $ci->load->model('vt_entry', $name, true);
       $data = array();
       $entries = $this->videos('approved');
       foreach($entries as $entry)
@@ -674,10 +674,10 @@ class VT_Contest extends BaseModel
     $index = '_top_social_points'.$this->id.'_'.$source;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
+      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('vt_entry',$name,true);
+      $ci->load->model('vt_entry', $name, true);
       $data = array();
       $entries = $this->videos('approved');
       foreach($entries as $entry)
@@ -699,10 +699,10 @@ class VT_Contest extends BaseModel
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('vt_entry',$name,true);
+      $ci->load->model('vt_entry', $name, true);
       $data = array();
       $entries = $this->videos('approved');
-      $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
+      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
       foreach($entries as $entry)
       {
         $ci->$name->load( $entry );
@@ -722,11 +722,11 @@ class VT_Contest extends BaseModel
     {
       $name = $index.'_model';
       $ci = & get_instance();
-      $ci->load->model('vt_entry',$name,true);
-      $start_date = strtotime( $this->periodStart('upload_period','Y-m-d H:i:s') );
-      $date = date('Y-m-d H:i:s',strtotime('+ '.$week_number.' weeks',$start_date));
+      $ci->load->model('vt_entry', $name, true);
+      $start_date = strtotime( $this->periodStart('upload_period', 'Y-m-d H:i:s') );
+      $date = date('Y-m-d H:i:s', strtotime('+ '.$week_number.' weeks', $start_date));
       $query = '
-        SELECT vt_entries.*,SUM(vt_entries_bonuses.points) as points
+        SELECT vt_entries.*, SUM(vt_entries_bonuses.points) as points
         FROM vt_entries
         JOIN vt_entries_bonuses ON vt_entries_bonuses.entry_id = vt_entries.id
         WHERE vt_entries.contest_id = '.$this->id.'
@@ -751,12 +751,12 @@ class VT_Contest extends BaseModel
       $name = $index.'_model';
       $highest_points = $index.'_model_highest_points';
       $ci = & get_instance();
-      $ci->load->model('vt_entry',$name,true);
-      $ci->load->model('vt_entry',$highest_points,true);
+      $ci->load->model('vt_entry', $name, true);
+      $ci->load->model('vt_entry', $highest_points, true);
       foreach( $this->videos('approved') as $entry )
       {
         $ci->$name->load( $entry );
-        if( !$ci->$highest_points->exists() or $ci->$name->points('total',$ci->$name->date,$date) > $ci->$highest_points->points('total',$ci->$highest_points->date,$date) )
+        if( !$ci->$highest_points->exists() or $ci->$name->points('total', $ci->$name->date, $date) > $ci->$highest_points->points('total', $ci->$highest_points->date, $date) )
           $ci->$highest_points->load( $ci->$name );
       }
       $this->$index = $ci->$highest_points;
@@ -772,29 +772,29 @@ class VT_Contest extends BaseModel
     {
       $name = $index.'_model';
       $ci = & get_instance();
-      $ci->load->model('vt_entry',$name,true);
-      $this->$index = $this->db->where( array('contest_id'=>$this->id,'status'=>vt_entry::statusId($status),'date >='=>$start_date,'date <'=>$end_date) )->get('vt_entries')->result();
+      $ci->load->model('vt_entry', $name, true);
+      $this->$index = $this->db->where( array('contest_id'=>$this->id, 'status'=>vt_entry::statusId($status), 'date >='=>$start_date, 'date <'=>$end_date) )->get('vt_entries')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
 
-  public function views($type,$start_date,$end_date)
+  public function views($type, $start_date, $end_date)
   {
     $index = '_views_'.$this->id.'_'.$type.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
       $ci = & get_instance();
-      $ci->load->model('vt_entry',$name,true);
-      $entries = $this->entries('approved',$start_date,$end_date);
+      $ci->load->model('vt_entry', $name, true);
+      $entries = $this->entries('approved', $start_date, $end_date);
       $this->$index = 0;
       if ( $type == 'total' )
       {
         foreach( $entries as $entry )
         {
           $ci->$name->load( $entry );
-          $this->$index += $ci->$name->numberOfViews($start_date,$end_date);
+          $this->$index += $ci->$name->numberOfViews($start_date, $end_date);
         }
       }
       elseif ( $type == 'youtube' )
@@ -869,7 +869,7 @@ class VT_Contest extends BaseModel
       unlink($file['full_path']);
     }
 
-    $this->db->insert('vt_contests_files',array('contest_id'=>$this->id,'file'=>$file['file_name']));
+    $this->db->insert('vt_contests_files', array('contest_id'=>$this->id, 'file'=>$file['file_name']));
   }
   
   public function validateChild()

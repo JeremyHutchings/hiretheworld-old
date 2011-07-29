@@ -11,19 +11,19 @@ class Ajax extends CI_Controller {
   {
     if( isset($type) )
     {
-      $this->load->model('withdrawal','withdrawal',true);
+      $this->load->model('withdrawal', 'withdrawal', true);
       $data['data'] = $this->withdrawal->fee($type); 
     }
     else
       $data['data'] = json_encode(false);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
   function recipients($type=NULL)
   {
     if( isset($type) )
     {
-      $this->load->model('withdrawalmethod','withdrawalMethod',true);
+      $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $result = $this->auth_user->withdrawalMethods($type);
       foreach($result as &$withdrawalMethod)
       {
@@ -34,42 +34,42 @@ class Ajax extends CI_Controller {
     }
     else
       $data['data'] = json_encode(false);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
   function provinces($country_code)
   {
-    $this->load->model('province','province',true);
+    $this->load->model('province', 'province', true);
     if( is_numeric( $country_code ) )
       $data['data'] = json_encode( $this->province->getByCountryId($country_code) );
     else
       $data['data'] = json_encode( $this->province->getByCountryCode($country_code) );
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
-  function featuredEntries($start,$end,$ajax = true)
+  function featuredEntries($start, $end, $ajax = true)
 	{
-    $this->load->model('entry','entry',true);
+    $this->load->model('entry', 'entry', true);
     $this->load->helper('s3_auth');
 		if( $ajax )
     {
 			$container = $this->config->item('container_bucket');
-      $entries = $this->entry->featured($start,$end);
+      $entries = $this->entry->featured($start, $end);
       $featured_entries = array();
       foreach($entries as $entry)
       {
         $this->entry = $this->entry->load($entry);
         $bucket = $this->entry->project()->thumbsBucket();
-				$rel = get_link($container,$bucket.'/'.$this->entry->name());
+				$rel = get_link($container, $bucket.'/'.$this->entry->name());
         $featured_entry = new stdClass(); 
         $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project()->id;
         $featured_entry->image = $rel;
         $featured_entry->num_entries = $this->entry->project()->numberOfEntries();
         $featured_entry->project_name = $this->entry->project()->name;
-        array_push($featured_entries,$featured_entry);
+        array_push($featured_entries, $featured_entry);
       }
       $data['data'] = json_encode($featured_entries);
-      $this->load->view('ajax-response',$data);
+      $this->load->view('ajax-response', $data);
     }
 	}
   function mailChimpSubscribe()
@@ -90,7 +90,7 @@ class Ajax extends CI_Controller {
      $this->output->set_header('Access-Control-Allow-Methods: POST');
      $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
 
-     $this->load->view('ajax-response',$data);
+     $this->load->view('ajax-response', $data);
   }
 }	
 ?>

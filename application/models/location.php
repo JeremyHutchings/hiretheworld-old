@@ -37,7 +37,7 @@ class Location extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->where( array('location_id'=>$this->id,'default'=>1) )->order_by('name','asc')->get('organisations')->result();
+      $this->$index = $this->db->where( array('location_id'=>$this->id, 'default'=>1) )->order_by('name', 'asc')->get('organisations')->result();
     }
     return $this->$index;
   }
@@ -53,7 +53,7 @@ class Location extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->where( array('location_id'=>$this->id,'default'=>1) )->count_all_results('organisations');
+      $this->$index = $this->db->where( array('location_id'=>$this->id, 'default'=>1) )->count_all_results('organisations');
     }
     return $this->$index;
   }

@@ -31,9 +31,9 @@ class Withdrawal extends BaseModel
   /** @var string table name */
   var $_table;
   /** @var static array */
-  static $_METHODS = array(1=>array('name'=>'PayPal','type'=>1,'fee'=>1),2=>array('name'=>'Payoneer','type'=>2,'fee'=>10),3=>array('name'=>'Western Union','type'=>3,'fee'=>10));
+  static $_METHODS = array(1=>array('name'=>'PayPal', 'type'=>1, 'fee'=>1), 2=>array('name'=>'Payoneer', 'type'=>2, 'fee'=>10), 3=>array('name'=>'Western Union', 'type'=>3, 'fee'=>10));
   /** @var static array */
-  static $_STATUS = array('Requested'=>1,'Processed'=>2);
+  static $_STATUS = array('Requested'=>1, 'Processed'=>2);
 
   /** withdrawals constructor */
   function __construct()
@@ -74,7 +74,7 @@ class Withdrawal extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('withdrawalmethod',$name,true);
+      $CI->load->model('withdrawalmethod', $name, true);
       $CI->$name->read($this->method_id);
       $this->$index = $CI->$name;
     }
@@ -89,16 +89,16 @@ class Withdrawal extends BaseModel
    *
    * @return integer
    */
-  public function fees($start_date,$end_date)
+  public function fees($start_date, $end_date)
   {
     $index = '_withdrawal_fees_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('withdrawal',$name,true);
+      $ci->load->model('withdrawal', $name, true);
       $fees = 0;
-      $withdrawals = $this->db->where( array('date >='=>$start_date,'date <'=>$end_date) )->get('withdrawals')->result();
+      $withdrawals = $this->db->where( array('date >='=>$start_date, 'date <'=>$end_date) )->get('withdrawals')->result();
       foreach( $withdrawals as $withdrawal )
       {
         $ci->$name->load($withdrawal);
@@ -122,7 +122,7 @@ class Withdrawal extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('htw_user',$name,true);
+      $CI->load->model('htw_user', $name, true);
       $CI->$name->read($this->user_id);
       $this->$index = $CI->$name;
       $this->_custom_vars[$index] = true;
