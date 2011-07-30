@@ -50,7 +50,7 @@ class Address extends BaseModel
    * @param {date}  $date : a maximum date for the address to be valid
    * (if null - returns the last address registered for the user)
    */
-  public function readForUser($user, $date = NULL)
+  public function readForUser($user, $date = null)
   {
     if (is_object($user)) $userId = $user->id;
     else $userId = $user;
@@ -108,7 +108,7 @@ class Address extends BaseModel
    */
   public function areaCode()
   {
-    $ret = NULL;
+    $ret = null;
     if( ! is_null($this->phone_number) )
     {
       $number = explode('-', $this->phone_number);
@@ -127,7 +127,7 @@ class Address extends BaseModel
    */
   public function phoneNumber()
   {
-    $ret = NULL;
+    $ret = null;
     if( ! is_null($this->phone_number) )
     {
       $number = explode('-', $this->phone_number);
