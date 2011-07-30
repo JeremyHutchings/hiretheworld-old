@@ -3,7 +3,7 @@ class Contests extends CI_Controller
 {
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->config->setSite('viral_contests');
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_prize', 'prize', true);
@@ -22,6 +22,16 @@ class Contests extends CI_Controller
     $this->load->view('includes/main', $data);
   }
 
+  function validateIdentifier()
+  {
+    if ( $this->contest->validIdentifier($this->input->post('identifier'), $this->input->post('contest_id')) )
+      $data['response'] = true;
+    else
+      $data['response'] = false;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+  
   function newContest()
   {
     if ( $this->auth_user->loggedIn() )
@@ -227,7 +237,7 @@ class Contests extends CI_Controller
       $data['paypal_form'] = $this->setupPayPal('initial');
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
+      for( $i = 0;$i <= 10;$i++ )
       {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
@@ -351,7 +361,7 @@ class Contests extends CI_Controller
             if( !$this->contest->is('available') and $this->contest->fullyPaid() )
             {
               $this->contest->start_date = date('Y-m-d H:i:s');
-              $this->contest->status = $this->contest->status('paid'); 
+              $this->contest->status = $this->contest->status('paid');
               $this->contest->save( $date );
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Your contest will be available in the next 15 minutes!');
             }
@@ -386,37 +396,53 @@ class Contests extends CI_Controller
   
   function brief($id)
   {
-    $this->contest->read($id);
-    if ( $this->contest->is('available') )
+    if ( is_numeric($id) )
     {
-      if( $this->input->get('code') )
+      $this->contest->read($id);
+      if ( $this->contest->exists() )
       {
-        $this->load->model('vt_user','user',true);
-        $this->user->read($this->input->get('code'));
-        if( !$this->session->userdata('voted_for_vc_'.$this->contest->id) )
+        if ( $this->contest->is('available') )
         {
-          $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
-          $this->contest->saveSharingPoints( $this->user );
+          if( $this->input->get('code') )
+          {
+            $this->load->model('vt_user', 'user', true);
+            $this->user->read( $this->input->get('code') );
+            if( !$this->session->userdata('voted_for_vc_'.$this->contest->id) )
+            {
+              $this->session->set_userdata('voted_for_vc_'.$this->contest->id,'1');
+              $this->contest->saveSharingPoints( $this->user );
+            }
+            redirect('viral-contests/contests/brief/'.$this->contest->id);
+          }
+          else
+          {
+            $this->load->model('file');
+            $this->load->model('vt_user','user',true);
+            $data['contest'] = $this->contest;
+            $data['fileObj'] = $this->file;
+            $data['page'] = 'brief';
+            $data['assets'] = get_assets('contests/brief');
+            $data['page_title'] = 'Brief for '.$this->contest->name;
+            $data['page_description'] = '';
+            $data['view'] = 'contests/brief';
+            $this->load->view('includes/main',$data);
+          }
         }
-        redirect('viral-contests/contests/brief/'.$this->contest->id);
+        else
+        {
+          $this->session->set_usermsg(9, "This contest is currently unavailable.  Please check back soon!");
+          redirect();
+        }
       }
       else
       {
-        $this->load->model('file');
-        $this->load->model('vt_user','user',true);
-        $data['contest'] = $this->contest;
-        $data['fileObj'] = $this->file;
-        $data['page'] = 'brief';
-        $data['assets'] = get_assets('contests/brief');
-        $data['page_title'] = 'Brief for '.$this->contest->name;
-        $data['page_description'] = '';
-        $data['view'] = 'contests/brief';
-        $this->load->view('includes/main',$data);
+        $this->session->set_usermsg(9, "Invalid contest.");
+        redirect();
       }
     }
     else
     {
-      $this->session->set_usermsg(9, "That contest is still a draft.  Please check back later!");
+      $this->session->set_usermsg(9, "Invalid contest.");
       redirect();
     }
   }
@@ -436,7 +462,7 @@ class Contests extends CI_Controller
       $formatted_date = date('M j, Y',strtotime($time));
       $values['num_of_videos'] = $this->contest->numberOfVideos('approved', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
       $values['num_of_participants'] = $this->contest->numberOfParticipants( $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
-      $stats[$formatted_date] = $values; 
+      $stats[$formatted_date] = $values;
       $time = date("Y-m-d", strtotime($time.'+1 day'));
     }
     $data['data'] = json_encode($stats);
@@ -455,7 +481,7 @@ class Contests extends CI_Controller
       $source = vt_entry::sourceType($this->input->get('source'));
     while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
     {
-      $formatted_date = date('M j, Y',strtotime($time));      
+      $formatted_date = date('M j, Y',strtotime($time));
       $values['total'] = $this->contest->views( 'total', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
       $values['yt'] = $this->contest->views( 'youtube', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
       $values['htw'] = $this->contest->views( 'hiretheworld', $start_date,date("Y-m-d", strtotime($time.'+1 day')) );
@@ -467,61 +493,81 @@ class Contests extends CI_Controller
     $this->load->view('ajax-response',$data);
   }
   
-  function entries($id, $page = 1)
+  function entries($id, $page = 1, $bad_identifier=false)
   {
-    $this->contest->read($id);
-    if ( $this->contest->is('available') )
+    if ( $bad_identifier )
     {
-      $this->load->model('vt_entry', 'entry', true);
-      if ( $this->input->get('code') )
+      $this->session->set_usermsg(9, 'The video you\'re trying to access does not exist.');
+      redirect('viral-contests/contests/entries/'.$id);
+      exit;
+    }
+    if ( is_numeric($id) )
+    {
+      $this->contest->read($id);
+      if ( $this->contest->exists() )
       {
-        $this->load->model('vt_user', 'user', true);
-        $this->user->read( $this->input->get('code') );
-        if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id ) )
+        if ( $this->contest->is('available') )
         {
-          $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id, 1);
-          $this->contest->saveSharingPoints( $this->user );
+          $this->load->model('vt_entry', 'entry', true);
+          if ( $this->input->get('code') )
+          {
+            $this->load->model('vt_user', 'user', true);
+            $this->user->read( $this->input->get('code') );
+            if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id ) )
+            {
+              $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id, 1);
+              $this->contest->saveSharingPoints( $this->user );
+            }
+            redirect('viral-contests/contests/entries/'.$this->contest->id);
+          }
+          if ( $this->input->get('share') and $this->input->get('video') )
+          {
+            $this->entry->readByIdentifier( $this->input->get('video') );
+            $source = vt_entry::sourceType( $this->input->get('share') );
+            $url = $this->db->where( array('url'=>$_SERVER['REQUEST_URI']) )->get('vt_entries_urls')->row();
+            if ( isset( $source->action ) )
+            {
+              $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
+              redirect($redirect);
+            }
+          }
+          else
+          {
+            $this->load->library('pagination');
+            $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
+            $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
+            $config['per_page'] = 1;
+            $config['num_links'] = 1;
+            $this->pagination->initialize($config);
+            $this->load->model('vt_user','user',true);
+            $this->load->model('vt_sort','sort',true);
+            $data['contest'] = $this->contest;
+            $data['entries'] = $this->contest->videos('approved', 0, 10);
+            $data['entryObject'] = $this->entry;
+            $data['sortObject'] = $this->sort;
+            $data['page'] = 'entries';
+            $data['assets'] = get_assets('contests/entries');
+            $data['page_title'] = 'Video Entries for '.$this->contest->name;
+            $data['page_description'] = '';
+            $data['view'] = 'contests/entries';
+            $this->load->view('includes/main',$data);
+          }
         }
-        redirect('viral-contests/contests/entries/'.$this->contest->id);
-      }
-      if ( $this->input->get('share') and $this->input->get('video') )
-      {
-      // echo $_SERVER['REQUEST_URI'];exit;
-        $this->entry->readByIdentifier( $this->input->get('video') );
-        $source = vt_entry::sourceType( $this->input->get('share') );
-        $url = $this->db->where( array('url'=>$_SERVER['REQUEST_URI']) )->get('vt_entries_urls')->row();
-        if ( isset( $source->action ) )
+        else
         {
-          $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
-          redirect($redirect);
+          $this->session->set_usermsg(9, 'This contest is currently unavailable. Please check back soon!');
+          redirect();
         }
       }
       else
       {
-     
-        $this->load->library('pagination');
-        $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
-        $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
-        $config['per_page'] = 1;
-        $config['num_links'] = 1;
-        $this->pagination->initialize($config); 
-        $this->load->model('vt_user','user',true);
-        $this->load->model('vt_sort','sort',true);
-        $data['contest'] = $this->contest;
-        $data['entries'] = $this->contest->videos('approved', 0, 10);
-        $data['entryObject'] = $this->entry;
-        $data['sortObject'] = $this->sort;
-        $data['page'] = 'entries';
-        $data['assets'] = get_assets('contests/entries');
-        $data['page_title'] = 'Video Entries for '.$this->contest->name;
-        $data['page_description'] = '';
-        $data['view'] = 'contests/entries';
-        $this->load->view('includes/main',$data);
+        $this->session->set_usermsg(9, 'Invalid contest.');
+        redirect();
       }
     }
     else
     {
-      $this->session->set_usermsg(9,'This contest is still a draft.  Please check back later!');
+      $this->session->set_usermsg(9, 'Invalid contest.');
       redirect();
     }
   }
@@ -551,7 +597,7 @@ class Contests extends CI_Controller
   { 
     if ( $this->auth_user->loggedIn() ) 
     {
-      $this->contest->read($id); 
+      $this->contest->read($id);
       if ( $this->contest->is('available') )
       {
         $this->auth_user->joinContest($this->contest);
@@ -734,17 +780,17 @@ class Contests extends CI_Controller
           $this->pitch->user_id = $this->auth_user->id;
           $this->pitch->status = $this->pitch->statusId('queued');
           $this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
-          $this->pitch->save(); 
+          $this->pitch->save();
 
           $this->load->model('notification','notification',true);
           $this->notification->pitchSubmitted($this->pitch);
-          $video_specs = array(); 
+          $video_specs = array();
           if( $specs = $this->input->post('specs') )
           {
             foreach( $specs as $spec )
               $video_specs[]->id = $spec;
           }
-          $this->pitch->saveSpecs($video_specs); 
+          $this->pitch->saveSpecs($video_specs);
           $this->pitch->saveFile($file_data);
           $this->session->set_usermsg(2,'Your pitch was successfully submitted!');
           redirect('viral-contests/contests/entries/'.$this->contest->id);
@@ -752,7 +798,7 @@ class Contests extends CI_Controller
         else
         {
           $this->session->set_flashdata('global_message',$upload_errors);
-          redirect('viral-contests/contests/submit-pitch/'.$this->contest->id); 
+          redirect('viral-contests/contests/submit-pitch/'.$this->contest->id);
         }
       }
       else
@@ -958,8 +1004,8 @@ class Contests extends CI_Controller
     $this->paypal_lib->add_field('cancel_return', site_url('viral-contests/contests/payment/'.$this->contest->id));
     if( $type == 'initial' )
     {
-      $this->paypal_lib->add_field('notify_url', site_url('viral-contests/contests/pay/'.$this->contest->id.'/paypal/publish')); // <-- IPN url
-      $this->paypal_lib->add_field('custom', '1234567890'); // <-- Verify return
+      $this->paypal_lib->add_field('notify_url', site_url('viral-contests/contests/pay/'.$this->contest->id.'/paypal/publish'));// <-- IPN url
+      $this->paypal_lib->add_field('custom', '1234567890');// <-- Verify return
 
       $this->paypal_lib->add_field('item_name', 'Payment for Viral Contest '.$this->contest->name);
       $this->paypal_lib->add_field('item_number', 'HTW-VT:'.$this->contest->id.'.'.$this->contest->name);
@@ -967,8 +1013,8 @@ class Contests extends CI_Controller
     }
     elseif( $type == 'features')
     {
-      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
-      $this->paypal_lib->add_field('custom', $data['addOns']); // <-- Verify return
+      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/features'));// <-- IPN url
+      $this->paypal_lib->add_field('custom', $data['addOns']);// <-- Verify return
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');

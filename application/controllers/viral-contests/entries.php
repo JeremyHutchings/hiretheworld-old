@@ -3,7 +3,7 @@ class Entries extends CI_Controller {
 
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->config->setSite('viral_contests');
     $this->load->model('vt_entry','entry',true);
   }
@@ -29,7 +29,7 @@ class Entries extends CI_Controller {
       $values['points'] = $this->entry->points($this->input->get('type'), $start_date,date("Y-m-d", strtotime($time.'+1 day')), $source);
       $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), null, $source);
       $values['max_rank'] = $this->entry->contest()->numberOfVideos('approved');
-      $stats[$formatted_date] = $values; 
+      $stats[$formatted_date] = $values;
       $time = date("Y-m-d", strtotime($time.'+1 day'));
     }
     $data['data'] = json_encode($stats);
@@ -184,7 +184,7 @@ class Entries extends CI_Controller {
       {
         $data['status'] = false;
         $data['data'] = json_encode($data);
-        $this->load->view('ajax-response',$data); 
+        $this->load->view('ajax-response',$data);
       }
     }
     else
