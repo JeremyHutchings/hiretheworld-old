@@ -12,6 +12,7 @@ jQuery(document).ready(function($) {
    // Set the max chars in the about form.
    $('form.About textarea').setMaxChars(1000);
    
+	 /*
    // Popup the picture form when the link is clicked
    $('li.PictureLink a').popup({hijackForms: false, afterLoad: function() {
       $('.Popup :submit').hide();
@@ -20,6 +21,7 @@ jQuery(document).ready(function($) {
          $('.Popup .Body').html('<div class="Loading">&nbsp;</div>');
       });
    }});
+	 */
 
    // Ajax invitation uninvites and send agains if they're in a popup
    $('div.Popup a.Uninvite, div.Popup a.SendAgain').live('click', function() {

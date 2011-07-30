@@ -138,7 +138,7 @@ if (!function_exists('UserAnchor')) {
       if ($CssClass != '')
          $CssClass = ' class="'.$CssClass.'"';
 
-      return '<a href="'.Url('/profile/'.$User->UserID.'/'.rawurlencode($User->Name)).'"'.$CssClass.'>'.$User->Name.'</a>';
+      return '<a href="http://'.$_SERVER['HTTP_HOST'].'/profile/'.$User->Name.'"'.$CssClass.'>'.$User->Name.'</a>';
    }
 }
 
@@ -181,7 +181,7 @@ if (!function_exists('UserPhoto')) {
             $PhotoUrl = $User->Photo;
          }
          
-         return '<a title="'.htmlspecialchars($User->Name).'" href="'.Url('/profile/'.$User->UserID.'/'.rawurlencode($User->Name)).'"'.$LinkClass.'>'
+         return '<a title="'.htmlspecialchars($User->Name).'" href="http://'.$_SERVER['HTTP_HOST'].'/profile/'.$User->Name.'"'.$LinkClass.'>'
             .Img($PhotoUrl, array('alt' => htmlspecialchars($User->Name), 'class' => $ImgClass))
             .'</a>';
       } elseif (function_exists('UserPhotoDefault')) {
