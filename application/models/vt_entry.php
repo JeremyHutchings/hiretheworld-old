@@ -101,7 +101,7 @@ class VT_Entry extends BaseModel
     array('id'=>6, 'source'=>'digg.com', 'action'=>null, 'parents'=>array('feedback'), 'view_multiplier'=>0, 'hasURL'=>false),
     array('id'=>7, 'source'=>'reddit.com', 'action'=>null, 'parents'=>array('feedback'), 'view_multiplier'=>0, 'hasURL'=>false),
     array('id'=>8, 'source'=>'stumbleupon.com', 'action'=>null, 'parents'=>array('feedback'), 'view_multiplier'=>0, 'hasURL'=>false),
-    array('id'=>9, 'source'=>'email', 'action'=>'saveClickThru', 'parents'=>array('social'), 'view_multiplier'=>0, 'hasURL'=>true),
+    array('id'=>9, 'source'=>'email', 'action'=>'saveClickThru', 'parents'=>array('social'), 'view_multiplier'=>0, 'hasURL'=>false),
     array('id'=>10, 'source'=>'votes', 'action'=>null, 'parents'=>array('feedback'), 'view_multiplier'=>0, 'hasURL'=>false)
   );
   
@@ -717,6 +717,11 @@ class VT_Entry extends BaseModel
     else
       $this->db->insert('vt_entry_url_shares', array('url_id'=>$url->id, 'count'=>1, 'type'=>$type->id, 'date'=>$today));
     return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier,true);
+  }
+
+  public function toYoutube()
+  {
+    return 'http://www.youtube.com/watch?v='.$this->identifier;
   }
   
    /**

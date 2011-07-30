@@ -529,6 +529,7 @@ class Contests extends CI_Controller
             {
               $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
               redirect($redirect);
+              exit;
             }
           }
           else
