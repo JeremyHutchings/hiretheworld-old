@@ -524,7 +524,7 @@ class Contests extends CI_Controller
           {
             $this->entry->readByIdentifier( $this->input->get('video') );
             $source = vt_entry::sourceType( $this->input->get('share') );
-            $url = $this->db->where( array('url'=>$_SERVER['REQUEST_URI']) )->get('vt_entries_urls')->row();
+            $url = $this->db->where( 'url', current_url() )->get('vt_entries_urls')->row();
             if ( isset( $source->action ) )
             {
               $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
