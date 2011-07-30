@@ -28,7 +28,12 @@
         <span class="giant bold">
           Share this contest:
         </span>
-        <? $share_url = shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id,true)); ?>
+        <? 
+          if( $this->auth_user->exists() )
+            $share_url = shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id,true));
+          else
+            $share_url = shorten(site_url('viral-contests/contests/entries/'.$contest->id));
+        ?>
         <span class="st_facebook_custom" st_url="<?= $share_url ?>"  title="Share on Facebook">
           <img src="<?= site_url('application/images/social-facebook.png') ?>" />
         </span>
