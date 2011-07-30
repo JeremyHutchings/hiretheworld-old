@@ -616,6 +616,11 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
+  public function numberOfPitches()
+  {
+    return count( $this->pitches() );
+  }
+
   public function videos($status = 'queued', $start = null, $count = null)
   {
     $index = '_videos_'.$this->id.'_'.$status.'_'.$start.'_'.$count;
@@ -654,7 +659,7 @@ class VT_Contest extends BaseModel
   {
     return array_search($status, self::$_STATUSES);
   }
-  
+
   public function numberOfParticipants( $start_date = null, $end_date = null )
   {
     $index = '_number_of_participants_'.$this->id.'_'.$start_date.'_'.$end_date;

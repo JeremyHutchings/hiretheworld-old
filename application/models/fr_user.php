@@ -71,7 +71,7 @@ class FR_User extends HTW_User
     if( $this->exists() )
     {
       $htw_notifications = $this->notifications;
-      $this->notifications = NULL;
+      $this->notifications = null;
       $this->populate( $this->db->where('user_id', $this->id)->get('fr_users')->row_array() );
       $this->notifications = $htw_notifications.'|'.$this->notifications;
     }
@@ -245,7 +245,7 @@ class FR_User extends HTW_User
    * @param string $filter null by default
    * @return integer
    */
-  public function numberOfApplications($status = NULL)
+  public function numberOfApplications($status = null)
   {
     $index = '_number_of_applications_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
@@ -328,7 +328,7 @@ class FR_User extends HTW_User
    *
    * @todo extra-unsure
    */
-  public static function filterOptions($filter, $params = NULL)
+  public static function filterOptions($filter, $params = null)
   {
     if( isset($filter['options']) )
       return $filter['options'];
@@ -377,7 +377,7 @@ class FR_User extends HTW_User
     return false;
   }
 
-  public function rated($object, $type = 'user', $site = NULL)
+  public function rated($object, $type = 'user', $site = null)
   {
     return parent::rated($object, $type, 'freelance'); 
   }

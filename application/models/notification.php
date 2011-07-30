@@ -477,7 +477,7 @@ class Notification extends BaseModel
    *
    * @param string $groupCode - 1 character group code
    */
-  function allInGroup($groupCode = NULL , $user = NULL, $default = NULL)
+  function allInGroup($groupCode = null , $user = null, $default = null)
   {
     $ret = "";
     foreach (self::$_NOTIFICATIONS as $id => $cur)
@@ -508,7 +508,7 @@ class Notification extends BaseModel
   *
   */
   
-  function defaultFor($groupCode = NULL, $user = NULL)
+  function defaultFor($groupCode = null, $user = null)
   {
     return $this->allInGroup($groupCode, $user, true);
   }

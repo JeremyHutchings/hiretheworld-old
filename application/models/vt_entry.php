@@ -262,7 +262,7 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  public function viralRank($date = null, $type = 'total', $source=null)
+  public function viralRank($date = null, $type = 'total', $source = null)
   {
     if (is_string($type))
       $type = self::pointType($type);
@@ -288,7 +288,7 @@ class VT_Entry extends BaseModel
   
   public function savePublicVote($rating, $user, $ip)
   {
-    $this->db->insert('vt_entries_votes',array('entry_id'=>$this->id,'rating'=>$rating,'user_id'=>$user->id,'ip'=>$ip,'voter_type'=>$user->voterType()));
+    $this->db->insert('vt_entries_votes', array('entry_id'=>$this->id, 'rating'=>$rating, 'user_id'=>$user->id, 'ip'=>$ip, 'voter_type'=>$user->voterType()));
   }
   
   public function publicVote($user, $ip)
@@ -298,7 +298,7 @@ class VT_Entry extends BaseModel
     {
       if ( $user->exists() )
       {
-        $this->$index = $this->db->where( array('entry_id'=>$this->id,'user_id'=>$user->id) )->get('vt_entries_votes');
+        $this->$index = $this->db->where( array('entry_id'=>$this->id, 'user_id'=>$user->id) )->get('vt_entries_votes');
         if( $this->$index->num_rows() == 0 )
           $this->$index->rating = null;
         else
@@ -306,7 +306,7 @@ class VT_Entry extends BaseModel
       }
       else
       {
-        $this->$index = $this->db->where( array('entry_id'=>$this->id,'ip'=>$ip,'user_id IS null'=>null) )->get('vt_entries_votes');
+        $this->$index = $this->db->where( array('entry_id'=>$this->id, 'ip'=>$ip, 'user_id IS null'=>null) )->get('vt_entries_votes');
         if( $this->$index->num_rows() == 0 )
           $this->$index->rating = null;
         else
@@ -481,7 +481,7 @@ class VT_Entry extends BaseModel
         $this->db->where( array('date <'=>$end_date) );
       if( isset($client_bonus) )
         $this->db->where( array('country_id'=>$client_bonus->source) );
-      $this->$index = $this->db->select('SUM(views) as total_views',false)->where( array('entry_id'=>$this->id) )->get('vt_entries_views')->row()->total_views;
+      $this->$index = $this->db->select('SUM(views) as total_views', false)->where( array('entry_id'=>$this->id) )->get('vt_entries_views')->row()->total_views;
       if ( !is_numeric($this->$index) )
         $this->$index = 0;
       $this->_custom_vars[$index] = true;
