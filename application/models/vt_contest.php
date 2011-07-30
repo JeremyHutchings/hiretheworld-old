@@ -616,11 +616,6 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function numberOfPitches()
-  {
-    return count( $this->pitches() );
-  }
-
   public function videos($status = 'queued', $start = null, $count = null)
   {
     $index = '_videos_'.$this->id.'_'.$status.'_'.$start.'_'.$count;
