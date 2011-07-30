@@ -184,7 +184,7 @@ class Admin extends CI_Controller {
     {
       $this->load->model('job', 'job', true);
 
-      $filter = '';
+      $filter = array();
       if ($ajax)
       {
         $all = $this->input->post('all');
@@ -195,8 +195,8 @@ class Admin extends CI_Controller {
         $deleted = $this->input->post('deleted');
         $live = $this->input->post('live');
 
-        if (is_date($this->input->post('from'))) $from = format($this->input->post('from'), 'Y-m-d H:i:s');
-        if (is_date($this->input->post('to'))) $to = format($this->input->post('to'), 'Y-m-d H:i:s');
+        if (is_date($this->input->post('from'))) $from = $this->input->post('from');
+        if (is_date($this->input->post('to'))) $to = $this->input->post('to');
       }
       else
       {
@@ -204,17 +204,17 @@ class Admin extends CI_Controller {
         $live = 1;
       }
       
-      if ($draft) $filter .= 'draft+';
-      if ($open) $filter .= 'open+';
-      if ($filled) $filter .= 'filled+';
-      if ($closed) $filter .= 'closed+';
+      if ($draft) $filter[] = 'draft';
+      if ($open) $filter[] = 'open';
+      if ($filled) $filter[] = 'filled';
+      if ($closed) $filter[] = 'closed';
       if ($all) 
       {
-        $filter = 'all';
+        $job_list = $this->job->get(null, 'all', null, null, true, $deleted, $live, $from, $to);
       }
       
-      if (strlen($filter)<1) $filter = 'all';
-      $job_list = $this->job->get(null, trim($filter,'+'), null, null, true, $deleted, $live, $from, $to);
+      if (count($filter)<1) $filter = 'all';
+      $job_list = $this->job->get(null, $filter, null, null, true, $deleted, $live, $from, $to);
 
       $data['jobs'] = $job_list;
       $data['jobObject'] = $this->job;

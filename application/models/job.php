@@ -101,25 +101,24 @@ class Job extends BaseModel
 	 *
 	 * @param {mixed} $status : a status to check
 	 */
-	protected function statusFilter( $status )
+	protected static function statusFilter( $status )
 	{
+
 		if( isset( $status ) and ($status != 'all') )
 		{
-      if ($this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin')
+      if (is_array($status))
       {
-        $stats = explode('+',$status);
         $filter = '';
-        
-        for($i=0; $i < count($stats); $i++)
+        for($i=0; $i < count($status); $i++)
         {
-          if ($stats[$i] == 'applicable')
+          if ($status[$i] == 'applicable')
             $filter .= self::$_STATUS['open'].', '.self::$_STATUS['filled'];
-          elseif ($stats[$i] == 'open')
+          elseif ($status[$i] == 'open')
             $filter .= self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
-          elseif (!is_numeric($stats[$i]))
-            $filter .= self::$_STATUS[$stats[$i]];
+          elseif (!is_numeric($status[$i]))
+            $filter .= self::$_STATUS[$status[$i]];
           
-          if ($i < count($stats)-1) $filter .= ', ';
+          if ($i < count($status)-1) $filter .= ', ';
         }
         return $filter;
       }      
@@ -156,7 +155,8 @@ class Job extends BaseModel
   {
     $conditions = array();
     if ( !is_null($owner) ) $conditions['fr_jobs.owner_id'] = $owner;
-    if ( !is_null($status) ) $conditions['fr_jobs.status'] = self::statusFilter($status);
+    $status = self::statusFilter($status);
+    if ( !is_null($status) ) $conditions['fr_jobs.status'] = $status;
     if ( !is_null($subcategory) ) $conditions['fr_jobs.subcategory_id'] = $subcategory;
     if ( !is_null($category) )
     {
@@ -168,8 +168,8 @@ class Job extends BaseModel
     if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
     elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
 
-    if ( isset($from) ) $conditions['fr_jobs.publish_date >= '] => date('Y-m-d',strtotime($from));
-    if ( isset($to) ) $conditions['fr_jobs.publish_date <= '] => date('Y-m-d',strtotime($to));
+    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($from));
+    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($to));
     
     return $conditions;
   }
@@ -191,7 +191,7 @@ class Job extends BaseModel
 	 */
 	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
 	{
-    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from = null, $to = null);
+    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from, $to);
 		return parent::get($conditions, array( 'publish_date' => 'DESC' ));
 	}
 	
@@ -206,9 +206,9 @@ class Job extends BaseModel
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
+	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
 	{
-    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive);
+    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from, $to);
 		return parent::count($conditions);
 	}
 

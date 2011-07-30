@@ -51,5 +51,5 @@ $(function()
   });
   
   $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
-  $('form#filter-form').validate();
+  // $('form#filter-form').validate();
 });
