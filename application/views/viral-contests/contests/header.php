@@ -3,7 +3,7 @@
     <div class="container">
       <h1><?= $contest->name ?></h1>
       <input type="hidden" name="contest_id" id="contest-id" value="<?= $contest->id ?>" />
-      <?= form_hidden('share-url', shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id,true))) ?>
+      <input type="hidden" name="share-url" value="<?= shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id,true)) ?>" id="share-url" />
       <div class="span-12" id="sub-tabs">
         <ul>
           <li class="<?= $page == 'entries' ? 'current' : '' ?>">
@@ -29,39 +29,19 @@
         <span class="giant bold">
           Share this contest:
         </span>
-        <? if ( !$this->auth_user->loggedIn() ): ?>
-          <? $class = 'hidden' ?>
-          <span class="facebook nl" title="Share on Facebook">
-            <img src="<?= site_url('application/images/social-facebook.png') ?>" />
-          </span>
-          <span class="twitter nl" title="Share on Twitter">
-            <img src="<?= site_url('application/images/social-twitter.png') ?>" />
-          </span>
-          <span class="linkedin nl" title="Share on LinkedIn">
-            <img src="<?= site_url('application/images/social-linkedin.png') ?>" />
-          </span>
-          <span class="email nl" title="Share via Email">
-            <img src="<?= site_url('application/images/social-email.png') ?>" />
-          </span>
-          <span class="sharethis nl" title="Share ...">
-            <img src="<?= site_url('application/images/social-share.png') ?>" />
-          </span>
-        <? else: ?>
-          <? $class = '' ?>
-        <? endif ?>
-        <span class="st_facebook_custom <?= $class ?>" title="Share on Facebook">
+        <span class="st_facebook_custom" title="Share on Facebook">
           <img src="<?= site_url('application/images/social-facebook.png') ?>" />
         </span>
-        <span class="st_twitter_custom <?= $class ?>" title="Share on Twitter">
+        <span class="st_twitter_custom" title="Share on Twitter">
           <img src="<?= site_url('application/images/social-twitter.png') ?>" />
         </span>
-        <span class="st_linkedin_custom <?= $class ?>" title="Share on LinkedIn">
+        <span class="st_linkedin_custom" title="Share on LinkedIn">
           <img src="<?= site_url('application/images/social-linkedin.png') ?>" />
         </span>
-        <span class="st_email_custom <?= $class ?>" title="Share on Email">
+        <span class="st_email_custom" title="Share on Email">
           <img src="<?= site_url('application/images/social-email.png') ?>" />
         </span>
-        <span class="st_sharethis_custom <?= $class ?>" title="Share ...">
+        <span class="st_sharethis_custom" title="Share ...">
           <img src="<?= site_url('application/images/social-share.png') ?>" />
         </span>
       </div>
