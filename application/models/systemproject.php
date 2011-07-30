@@ -3,8 +3,12 @@
  * the system project model
  *
  * This class manages the table for projects.  This is a read-only class
- * with an empty save function.  Data for the source table is updated
+ * with an empty[*] save function.  Data for the source table is updated
  * by the BaseProject class only.
+ *
+ * [*] The BaseProject model calls the save_project function which
+ * passes the call up to parent::save.  The same happens with the delete
+ * function with delete_project calling parent::save.
  *
  * The factory methods create instances of 'job' classes.  A 'job' is
  * a class that inherits from the BaseProject class.
@@ -50,6 +54,43 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * alternate version of read loads by project type and job id
+   *
+   * @return boolean
+   */
+  public function read_job($type, $id)
+  {
+    $conditions['project_type'] = $type;
+    $conditions['project_job_id'] = $id;
+
+    return $this->readKey($conditions);
+  }
+
+  /**
+   * populate from BaseProject object
+   *
+   * $project is a BaseProject object.
+   *
+   * @param object
+   * @return void
+   */
+  public function populate_project($project)
+  {
+    if (is_null($project))
+    {
+      return;
+    }
+
+    $fields = $this->fields();
+    foreach ($fields as $field)
+    {
+      $project_field = '_' . $field;
+      $this->$field = $project->$project_field;
+    }
+
+  }
+
+  /**
    * disable save
    *
    * @return boolean false
@@ -60,6 +101,22 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * Alternate save function should only be called by the BaseProject
+   * model.
+   *
+   * Pass $project into populate_project first.  populate_project will
+   * ignore a null argument.
+   *
+   * @param object
+   * @return boolean
+   */
+  public function save_project($project = null)
+  {
+    $this->populate_project($project);
+    return parent::save();
+  }
+
+  /**
    * disable delete
    *
    * @return boolean false
@@ -67,6 +124,17 @@ class SystemProject extends BaseModel
   public function delete()
   {
     return false;
+  }
+
+  /**
+   * Alternate delete function should only be called by the BaseProject
+   * model.
+   *
+   * @return boolean
+   */
+  public function delete_project()
+  {
+    return parent::delete();
   }
 
   /**

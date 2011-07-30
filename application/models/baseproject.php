@@ -9,10 +9,10 @@
  * This is an abstract class and is not intended to be independently
  * instantiated.
  *
- * Derived classes will call methods in this class to synchronize the
- * data in this model with their own model data.  This class does not
- * hold any original data, but stores a copy of data existing in a
- * child model, for performance reasons (denormalize database).
+ * Subclasses will call methods in this class to synchronize the data
+ * in this model with their own model data.  This class does not hold
+ * any original data, but stores a copy of data existing in a child
+ * model, for performance reasons (denormalize database).
  *
  * This class currently does not introduce any db member variables and
  * also does not expose any.
@@ -44,10 +44,10 @@ class BaseProject extends BaseModel
   /** @var string table name */
   var $_projects_table;
 
-  // Derived classes MUST set the following variables to match their
+  // Subclasses MUST set the following variables to match their
   // own specifications.
   /** @var string */
-  protected $_project_type;
+  protected $_project_type; // must be set by subclass
   /** @var string */
   protected $_project_field_job_id = 'id';
   /** @var string */
@@ -74,9 +74,30 @@ class BaseProject extends BaseModel
    */
   public function save()
   {
+    // determine the operation type first from exists before save
+    // invalidates the result
+    $exists = $this->exists();
+
     if (parent::save())
     {
+      // create SystemProject object
+      $ci = &get_instance();
+      $ci->load->model('SystemProject');
+
       // pull data from descendant class' data
+      $this->synchronize();
+
+      // If the job already exists, the save sub-function for the
+      // SystemProject will be update.  Update needs to have an existing
+      // project_id field to update against.
+      if ($exists)
+      {
+        $ci->SystemProject->read_job($this->_project_type, $this->_project_job_id);
+      }
+
+      // Pull data from $this into the SystemProject object before
+      // saving.
+      $ci->SystemProject->save_project($this);
     }
 
   }
@@ -88,17 +109,79 @@ class BaseProject extends BaseModel
    * $_project_* variables.  These will be used to update the projects
    * table.
    *
-   * Derived classes may override this function for better efficiency.
+   * Subclasses may override this function for better efficiency.
    */
   public function synchronize()
   {
+    $this->_project_job_id = $this->{$this->$_project_field_job_id};
+    $this->_project_status = $this->{$this->$_project_field_status};
+    $this->_project_name = $this->{$this->$_project_field_name};
+
+    $this->_project_date = $this->project_get_date();
+    $this->_project_amount = $this->project_get_amount();
+    $this->_project_total = $this->project_get_total();
+    $this->_project_entries = $this->project_get_entries();
   }
 
   /**
-   * Derived classes should return the date that will be used in the
-   * global sort order.
+   * return job id
+   *
+   * @return int
+   */
+  public function project_get_job_id()
+  {
+    return $this->{$this->$_project_field_job_id};
+  }
+
+  /**
+   * return status
+   *
+   * @return int
+   */
+  public function project_get_status()
+  {
+    return $this->{$this->$_project_field_status};
+  }
+
+  /**
+   * return name/title
+   *
+   * @return string
+   */
+  public function project_get_name()
+  {
+    return $this->{$this->$_project_field_name};
+  }
+
+  /**
+   * Subclasses should return the date that will be used in the global
+   * sort order.
+   *
+   * @return date
    */
   abstract public function project_get_date();
 
+  /**
+   * Subclasses should return the job/contest maximum price/prize amount
+   * that will be used in the global sort order.
+   *
+   * @return int
+   */
+  abstract public function project_get_amount();
 
+  /**
+   * Subclasses should return the job/contest price/prize total amount
+   * that will be used in the global sort order.
+   *
+   * @return int
+   */
+  abstract public function project_get_total();
+
+  /**
+   * Subclasses should return the number of entries that will be used in
+   * the global sort order.
+   *
+   * @return int
+   */
+  abstract public function project_get_entries();
 }
