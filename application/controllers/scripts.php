@@ -37,12 +37,12 @@ class Scripts extends CI_Controller {
     $this->load->model('htw_user','user',true);
     $users = $this->user->db->query('
       select users.*
-        from users join vt_users on vt_users.user_id = users.id
+        from users 
         join users_types on users_types.user_id = users.id
         where users_types.type = 2
         group by users.id')->result();
     $data['recipients'] = '';
-    $data['subject'] = 'CEO Message on Bassano Video Contest';
+    $data['subject'] = 'Thank you for being Awesome!';
     $data['exclude_footer'] = true;
     $br = '';
     foreach( $users as $user )
