@@ -436,7 +436,7 @@ class VT_Entry extends BaseModel
       $type = (object) $type;
       if ($type->hasURL)
       {
-        $url = site_url('viral-contests/contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier,true);
+        $url = '/viral-contests/contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier . '/';
         $this->db->insert('vt_entries_urls',array('entry_id'=>$this->id,'url'=>$url,'type'=>$type->id));
       }
     }
