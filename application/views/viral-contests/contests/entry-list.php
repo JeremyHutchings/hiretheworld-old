@@ -30,7 +30,7 @@
 				<?= form_hidden('entry_id',$entry->id) ?>
 				<?= form_hidden('public_vote',$entry->publicVote($this->auth_user, $this->session->userdata('ip_address'))->rating) ?>
 				<?= form_hidden('facebook-share-url',shorten( $entry->shareUrl('facebook.com')->url) ) ?>
-				<?= form_hidden('other-share-url', shorten( $entry->shareUrl('other')->url )?>
+				<?= form_hidden('other-share-url', shorten( $entry->shareUrl('other')->url ) )?>
 				<?= form_hidden('enable-charts',time_compare( date('Y-m-d'), '>', strtotime( $entry->date.' +1 day' ) ) ) ?>
 			</div>
 		<? endforeach; ?>
