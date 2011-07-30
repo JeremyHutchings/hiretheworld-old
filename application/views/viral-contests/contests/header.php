@@ -3,7 +3,7 @@
     <div class="container">
       <h1><?= $contest->name ?></h1>
       <input type="hidden" name="contest_id" id="contest-id" value="<?= $contest->id ?>" />
-      <?= form_hidden('share-url', shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id))) ?>
+      <?= form_hidden('share-url', shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id,true))) ?>
       <div class="span-12" id="sub-tabs">
         <ul>
           <li class="<?= $page == 'entries' ? 'current' : '' ?>">
