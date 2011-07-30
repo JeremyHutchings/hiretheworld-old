@@ -169,12 +169,6 @@ class ProfileController extends Gdn_Controller {
    }
    
    public function Edit($UserReference = '') {
-	 		if ( $_SERVER['HTTP_HOST'] == 'localhost' )
-				Redirect('http://localhost/users/contactInformation');
-			if( $_SERVER['HTTP_HOST'] == 'dev.hiretheworld.com' )
-				Redirect('http://dev.hiretheworld.com/users/contactInformation');
-			if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )	
-				Redirect('http://www.hiretheworld.com/users/contactInformation');
       $this->Permission('Garden.SignIn.Allow');
       $this->GetUserInfo($UserReference);
       $Session = Gdn::Session();
@@ -291,12 +285,6 @@ class ProfileController extends Gdn_Controller {
    }   
    
    public function Password() {
-	 		if ( $_SERVER['HTTP_HOST'] == 'localhost' )
-				Redirect('http://localhost/users/changePassword');
-			if( $_SERVER['HTTP_HOST'] == 'dev.hiretheworld.com' )
-				Redirect('http://dev.hiretheworld.com/users/changePassword');
-			if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )	
-				Redirect('http://www.hiretheworld.com/users/changePassword');
       $this->Permission('Garden.SignIn.Allow');
       $this->GetUserInfo();
       $this->Form->SetModel($this->UserModel);
@@ -317,12 +305,6 @@ class ProfileController extends Gdn_Controller {
    }
    
    public function Picture($UserReference = '', $Username = '') {
-	 	 	if ( $_SERVER['HTTP_HOST'] == 'localhost' )
-				Redirect('http://localhost/users/changeAvatar');
-			if( $_SERVER['HTTP_HOST'] == 'dev.hiretheworld.com' )
-				Redirect('http://dev.hiretheworld.com/users/changeAvatar');
-			if( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )	
-				Redirect('http://www.hiretheworld.com/users/changeAvatar');
       $this->Permission('Garden.SignIn.Allow');
       $Session = Gdn::Session();
       if (!$Session->IsValid())
@@ -712,8 +694,8 @@ class ProfileController extends Gdn_Controller {
             }
             // Don't allow account editing if it has been turned off.
             if (Gdn::Config('Garden.UserAccount.AllowEdit')) {
-               $SideMenu->AddLink('Options', T('Edit My Account'), '/profile/edit', FALSE, array('class' => 'EditAccountLink'));
-               $SideMenu->AddLink('Options', T('Change My Password'), '/profile/password', FALSE, array('class' => 'PasswordLink'));
+               $SideMenu->AddLink('Options', T('Edit My Account'), '/profile/edit', FALSE, array('class' => 'Popup EditAccountLink'));
+               $SideMenu->AddLink('Options', T('Change My Password'), '/profile/password', FALSE, array('class' => 'Popup PasswordLink'));
             }
             if (Gdn::Config('Garden.Registration.Method') == 'Invitation')
                $SideMenu->AddLink('Options', T('My Invitations'), '/profile/invitations', FALSE, array('class' => 'Popup InvitationsLink'));

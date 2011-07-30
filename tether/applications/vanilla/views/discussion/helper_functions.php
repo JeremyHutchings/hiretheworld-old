@@ -52,7 +52,9 @@ function WriteComment($Object, $Sender, $Session, $CurrentOffset) {
             ?>
          </span>
          <span class="DateCreated">
-            <?= Gdn_Format::Date($Object->DateInserted); ?>
+            <?php
+            echo Anchor(Gdn_Format::Date($Object->DateInserted), $Permalink, 'Permalink', array('name' => 'Item_'.($CurrentOffset+1), 'rel' => 'nofollow'));
+            ?>
          </span>
          <?php
 			WriteOptionList($Object, $Sender, $Session);

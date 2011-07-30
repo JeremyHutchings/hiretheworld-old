@@ -1,14 +1,3 @@
-<?php
-
-			if ( $_SERVER['HTTP_HOST'] == 'localhost' )
-				Redirect('http://localhost/users/contactInformation');
-			elseif( $_SERVER['HTTP_HOST'] == 'dev.hiretheworld.com' )
-				Redirect('http://dev.hiretheworld.com/users/contactInformation');
-			elseif( $_SERVER['HTTP_HOST'] == 'www.hiretheworld.com' )	
-				Redirect('http://www.hiretheworld.com/users/contactInformation');
-
-?>
-
 <?php if (!defined('APPLICATION')) exit(); ?>
 <h2><?php echo T('Edit My Account'); ?></h2>
 <?php

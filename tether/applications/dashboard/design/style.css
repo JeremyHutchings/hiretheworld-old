@@ -2248,17 +2248,11 @@ ul.Discussions div.ItemContent a.Title {
 li.Editing {
 	background: #E3F4FF;
 }
-.Right {
-	float: right;
-}
 div.CommentForm textarea.TextBox {
    width: 100%;
    height: 100px;
    min-height: 100px;
    margin: 0 0 6px;
-}
-div.NoResize textarea.TextBox {
-	resize: none !important;
 }
 div.Comment div.CommentForm {
 	background: none;
@@ -3250,7 +3244,7 @@ body.embed div.Connect h2 {
 	font-size: 12px;
 }
 .Embed .Author {
-	display: inline;
+	display: inline-block;
 	font-size: 11px;
 	color: #777;
 	padding: 0 8px 0 0;
