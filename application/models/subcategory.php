@@ -40,23 +40,9 @@ class SubCategory extends BaseModel
 	 */
 	public function get($category = null, $freelanceReadyOnly = false)
 	{
-		$filterCategory = $this->prepareFilter( $category );
-		$index = 'list_'.(isset($filterCategory)?$filterCategory:'none');
-		if ( $freelanceReadyOnly ) $index .= '_ready';
-
-		if ( !isset($this->_custom_vars[$index]) )
-		{
-			if ( isset($filterCategory) )
-			{
-				if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
-				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
-			}
-
-			if ( $freelanceReadyOnly ) $this->db->where( 'subcategories.fr_ready = 1' );
-
-			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'name', 'ASC' )->get()->result();
-		}
-		return $this->_custom_vars[$index];
+		$conditions = array('category_id' => $category);
+		if ( $freelanceReadyOnly ) $conditions['fr_ready'] = 1;
+    return parent::get($conditions, array('name' => 'asc'));
 	}
 
   /**
