@@ -348,7 +348,7 @@ class Project extends BaseModel
    *
    * @return array : Returning a array of $_FEATURES entries @todo verify
    */
-  public function features($type, $date = NULL)
+  public function features($type, $date = null)
   {
     $index = '_features_'.$type.'_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
@@ -474,7 +474,7 @@ class Project extends BaseModel
    * @param {mixed} $free_features : Either an array or null
    * @param datetime $date : Used to update the date of the features @todo unsure of type
    */
-  public function saveFeatures($paid_features = NULL, $free_features = NULL, $date = NULL)
+  public function saveFeatures($paid_features = null, $free_features = null, $date = null)
   {
     if( is_array($paid_features) )
     {
@@ -594,7 +594,7 @@ class Project extends BaseModel
    * @param integer array $prizes : A list of prize amounts that will be added into the project if set. Default null.
    * @param datetime $date : If set, $date will be updated into each prize. If $prizes is not set, all existing prizes for this project will be updated with $date. Default null.
    */
-  public function savePrizes($prizes = NULL, $date = NULL)
+  public function savePrizes($prizes = null, $date = null)
   {
     if( is_array($prizes) )
     {
@@ -645,7 +645,7 @@ class Project extends BaseModel
    *
    * @return {mixed} : boolean | stdClass (dt_files AND dt_entries.designer_id) | stdClass (dt_projects_files)
    */
-  public function file( $file_id = NULL)
+  public function file( $file_id = null)
   {
     $index = '_file_'.$file_id;
     if( !isset($this->_custom_vars[$index]) )
@@ -681,7 +681,7 @@ class Project extends BaseModel
    *
    * @return boolean : Always returns 'true'
    */
-  public function deleteFile( $type = 'project_file', $file_id = NULL)
+  public function deleteFile( $type = 'project_file', $file_id = null)
   {
     $CI = &get_instance();
     $CI->load->library('s3');
@@ -733,7 +733,7 @@ class Project extends BaseModel
    *
    * @return array : stdClass (dt_projects)
    */
-  public function paidProjects($page_number = NULL, $project_type_id = NULL, $status = NULL, $category_type = NULL)
+  public function paidProjects($page_number = null, $project_type_id = null, $status = null, $category_type = null)
   {
     $index = '_paid_projects_'.$page_number.'_'.$project_type_id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
@@ -764,7 +764,7 @@ class Project extends BaseModel
    *
    * @return integer
    */
-  public function numberOfPaidProjects($project_type_id = NULL, $status = NULL, $category_type = NULL)
+  public function numberOfPaidProjects($project_type_id = null, $status = null, $category_type = null)
   {
     $index = '_number_of_paid_projects_'.$project_type_id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
@@ -876,7 +876,7 @@ class Project extends BaseModel
    * @access public
    * @return array
    */
-  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, $user = NULL)
+  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, $user = null)
   {
     if( !isset($user) )
     {
@@ -1286,7 +1286,7 @@ class Project extends BaseModel
    *
    * @return integer
    */
-  public function tourneyCharge($prize_rank = NULL)
+  public function tourneyCharge($prize_rank = null)
   {
     if($prize_rank)
       return $this->prize($prize_rank)->amount * self:: $_TOURNEY_PERCENT;
@@ -1492,7 +1492,7 @@ class Project extends BaseModel
    *
    * @return array : stdClass (dt_projects_winners)
    */
-  public function winners($prize_rank = NULL)
+  public function winners($prize_rank = null)
   {
     $index = '_winners_'.$prize_rank.'_'.$this->id;
     if( !isset($_custom_vars[$index] ) )
@@ -1768,7 +1768,7 @@ class Project extends BaseModel
    *
    * @param integer $prize_rank
    */
-  public function payWinner( $prize_rank, $site = NULL, $type = NULL )
+  public function payWinner( $prize_rank, $site = null, $type = null )
   {
     if (!isset($site))
     {
@@ -1947,7 +1947,7 @@ class Project extends BaseModel
    * @param $question_id int
    * @return $answer string
    */
-  public function getAnswer($question_id = NULL)
+  public function getAnswer($question_id = null)
   {
     $result = $this->db->select('answer')->from('contest_answers')->where( array('question_id'=>$question_id) )->where( array('project_id'=>$this->id) )->get();
 
@@ -2111,7 +2111,7 @@ class Project extends BaseModel
    *
    * @return boolean|string
    */
-  public function status( $status = NULL )
+  public function status( $status = null )
   {
     if( is_null($status) )
     {

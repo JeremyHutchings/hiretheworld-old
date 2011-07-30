@@ -815,7 +815,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (fr_jobs)
 	 */
-	public function jobs($condition, $page = NULL)
+	public function jobs($condition, $page = null)
 	{
 		$index = '_jobs_'.$condition.'_'.$page;
 
@@ -946,7 +946,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (categories OR subcategories)
 	 */
-	public static function filterOptions($filter, $params = NULL)
+	public static function filterOptions($filter, $params = null)
 	{
 		if( isset($filter['options']) )
 		{
@@ -1056,7 +1056,7 @@ class Job extends BaseModel
 	 *
 	 * @return integer
 	 */
-	public function zend_numberOfJobs($keyword = NULL, $category_id = NULL)
+	public function zend_numberOfJobs($keyword = null, $category_id = null)
 	{
 		// return count( $this->zend_jobs($keyword, $category_id) );
 	}
@@ -1070,7 +1070,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (fr_jobs)
 	 */
-	public function zend_jobs($keyword = NULL, $category_id = NULL, $page = NULL)
+	public function zend_jobs($keyword = null, $category_id = null, $page = null)
 	{
 		// $this->load->library('zend');
 		// $this->zend->load('Zend/Search/Lucene');
