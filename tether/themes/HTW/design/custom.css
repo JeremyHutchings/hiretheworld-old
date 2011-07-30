@@ -6,3 +6,76 @@
 #Head .Menu h1 {
   padding-top: 10px;
 }
+#Menu a {
+  height: 38px;
+  top: 7px;
+}
+#Menu a:hover {
+  background: white;
+  color: black !important;
+}
+#Head form input.Button {
+  background: #FECB02;
+  color: black;
+  text-shadow: none;
+}
+a.Active, div.Tabs li.Active a {
+  background: transparent;
+  border: 0;
+  font-size: 110%;
+}
+div.MessageForm, div.Tabs, div.Heading {
+  border: 0;
+  background: lightgrey;
+  border-radius: 10px 10px 0 0;
+}
+ul.DataList div.Meta strong {
+  background: #FEC802;
+  padding: 3px 5px;
+}
+a.Bookmark, a.Bookmarked, a.Bookmarking {
+  margin-top: 10px;
+}
+ul.DataList li.Item {
+  border: 0;
+}
+ul.DataList li.Item:nth-child(even)
+{
+  background: #EDEDED;
+}
+.Tags ul.PanelInfo {
+  border: 0;
+}
+#Panel .Tags h4 {
+  padding-bottom: 7px;
+}
+.Tags ul.PanelInfo li {
+background: rgba(246, 218, 168, .2);
+display: inline-block;
+margin: 2px 0;
+padding: 5px 3px;
+text-align: left;
+line-height: 100%;
+border: solid 1px #EED3A2;
+-moz-border-radius: 3px;
+-webkit-border-radius: 3px;
+border-radius: 3px;
+}
+.Tags ul.PanelInfo li a {
+  font-size: 90%;
+  font-weight: bold;
+  line-height: 120%;
+font-weight: bold;
+float: none;
+}
+.Tags .Count {
+  background: none repeat scroll 0 0 #744000;
+  color: #FEF7DF;
+  padding: 0 3px;
+  -moz-border-radius: 3px;
+  -webkit-border-radius: 3px;
+  border-radius: 3px;
+}
+div.MorePager a, div.MorePager a:link, div.MorePager a:hover, div.MorePager a:active, div.MorePager a:visited, a.TabLink, a.TabLink:link, a.TabLink:hover, a.TabLink:active, a.TabLink:visited, div.Tabs li a, div.Tabs li a:link, div.Tabs li a:hover, div.Tabs li a:active, div.Tabs li a:visite {
+
+}

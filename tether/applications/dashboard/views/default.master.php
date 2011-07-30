@@ -55,7 +55,7 @@
       <div id="Foot">
 			<?php
 				$this->RenderAsset('Foot');
-				echo Wrap(Anchor(T('Powered by Vanilla'), C('Garden.VanillaUrl')), 'div');
+				//echo Wrap(Anchor(T('Powered by Vanilla'), C('Garden.VanillaUrl')), 'div');
 			?>
 		</div>
    </div>
