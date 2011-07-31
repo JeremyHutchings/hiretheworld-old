@@ -5,7 +5,9 @@
    <?php $this->FireEvent('BeforeSignInButton'); ?>
    
    <?php
-   if (strcasecmp(C('Garden.Registration.Method'), 'Connect') != 0) {
+   // DAVID: display signin and apply for membership because it redirects to hiretheworld
+   // if (strcasecmp(C('Garden.Registration.Method'), 'Connect') != 0) {
+   if ( true ) {
       echo '<div class="P">';
 
       echo Anchor(T('Sign In'), SignInUrl($this->_Sender->SelfUrl), 'Button'.(SignInPopup() ? ' SignInPopup' : ''));

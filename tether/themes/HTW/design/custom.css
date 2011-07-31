@@ -95,8 +95,6 @@ div.Box {
   border-radius: 7px;
   border: 1px solid #ccc;
   background: lightgrey;
-  padding: 6px 10px;
-  margin: 0 0 10px;
   box-shadow: none;
 }
 div.Box h4, div.Box h4 a {
@@ -112,7 +110,7 @@ ul.PanelInfo li {
 ul.PanelInfo li.Active, .Tags ul.PanelInfo li {
   border: 0;
 }
-a.BigButton, a.BigButton:hover {
+a.BigButton, a.BigButton:hover, a.Button, .Button {
   background: #0978BE url('/application/images/header-CTA.png') repeat-x;
   border: 0;
   text-shadow: none;
@@ -120,9 +118,30 @@ a.BigButton, a.BigButton:hover {
   border-radius: 5px;
   box-shadow: none;
 }
-a.BigButton:hover {
+a.BigButton:hover, a.Button:hover, .Button:hover {
   text-decoration: underline;
+  border: 0;
+  color: white;
 }
-ul.PanelInfo div.Meta, ul.PanelDiscussions li strong {
-  display: inline-block;
+
+ul.PanelActivity li, ul.PanelActivity, body.Profile ul.PanelInfo {
+  background: lightgrey;
+  border: 0;
+}
+ul.PanelActivity li a {
+  color: #008BCF;
+}
+div.Popup h1, div.Popup h2, .Foot {
+  background: lightgrey;
+  color: black;
+  border: 0;
+}
+a.Close {
+  color: white;
+}
+a.Close:hover {
+  color: black;
+}
+.Foot {
+  border-radius: 0 0 10px 10px;
 }
