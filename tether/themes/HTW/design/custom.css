@@ -87,7 +87,7 @@ div.MorePager a, div.MorePager a:link, div.MorePager a:hover, div.MorePager a:ac
 div.Tabs li a:hover {
   background: white;
 }
-div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category {
+div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category, #Menu a span, #Menu li.Active a span, #Menu li.Highlight a:hover span {
   background: #FECB02;
   color: black;
 }
@@ -150,4 +150,8 @@ a.Close:hover {
 }
 .NumberedPager a.Next, .NumberedPager a.Previous {
   color: grey;
+}
+#Content .CommentForm {
+  border-radius: 0 0 10px 10px;
+  padding-bottom: 10px;
 }
