@@ -1,4 +1,4 @@
-<?
+<?php
   // Support functions for interfacing with code igniter before code
   // igniter is loaded.
   //

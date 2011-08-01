@@ -121,19 +121,19 @@ class Project extends BaseModel
     array('state'=>'QC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
     array('state'=>'SK', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
     array('state'=>'YT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'AB', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.05),
-    array('state'=>'BC', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.12),
-    array('state'=>'MB', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.05),
-    array('state'=>'NB', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.13),
-    array('state'=>'NL', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.13),
-    array('state'=>'NS', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.15),
-    array('state'=>'NT', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.05),
-    array('state'=>'NU', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.05),
-    array('state'=>'ON', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.13),
-    array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.05),
-    array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.05),
-    array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.05),
-    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>NULL, 'rate'=>0.05)
+    array('state'=>'AB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'BC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.12),
+    array('state'=>'MB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'NB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'NL', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'NS', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15),
+    array('state'=>'NT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'NU', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'ON', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
   );
 
   /** dt_projects constructor */
@@ -261,7 +261,7 @@ class Project extends BaseModel
     $index = '_requires_rating_project_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS NULL'=>NULL) )->get()->num_rows() == 0;
+      $this->$index = $this->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS null'=>NULL) )->get()->num_rows() == 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -333,7 +333,7 @@ class Project extends BaseModel
     {
       if( $feature_type['name'] == $type )
       {
-        return (object) $feature_type;
+        return (object)$feature_type;
       }
     }
 
@@ -581,7 +581,7 @@ class Project extends BaseModel
     }
     $contents = file_get_contents($file['full_path']);
     $this->db->insert( 'dt_projects_files', array('project_id'=>$this->id, 'file'=>$file['file_name']) );
-    if( $CI->s3->putObject($file['file_name'], $contents, 'dt-projects-files', 'authenticated-read', get_mime_by_extension($file['full_path']), NULL, true) )
+    if( $CI->s3->putObject($file['file_name'], $contents, 'dt-projects-files', 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
     {
       unlink($file['full_path']);
     }
@@ -632,7 +632,7 @@ class Project extends BaseModel
    */
   public function isConfirmed($prize_rank)
   {
-    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('project_id'=>$this->id, 'confirmed IS NOT NULL'=>NULL, 'prize_rank'=>$prize_rank))->get();
+    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('project_id'=>$this->id, 'confirmed IS NOT null'=>NULL, 'prize_rank'=>$prize_rank))->get();
     return $result->num_rows() >= 1;
   }
 
@@ -714,7 +714,7 @@ class Project extends BaseModel
    *
    * @return array :stdClass (dt_projects + 'end_date', 'sort', 'active' fields)
    */
-  public function get($conditions=NULL, $order_by = array('id'=>'asc'), $return_type = 'object')
+  public function get($conditions=null, $order_by = array('id'=>'asc'), $return_type = 'object')
   {
     $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
     $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
@@ -738,7 +738,7 @@ class Project extends BaseModel
     $index = '_paid_projects_'.$page_number.'_'.$project_type_id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $conditions['start_date !='] = 'NULL';
+      $conditions['start_date !='] = 'null';
       if( is_numeric($page_number) )
         $this->db->limit(self::$_PER_PAGE, ($page_number -1 ) * self::$_PER_PAGE);
       if( is_numeric($project_type_id) )
@@ -769,7 +769,7 @@ class Project extends BaseModel
     $index = '_number_of_paid_projects_'.$project_type_id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $conditions['start_date !='] = 'NULL';
+      $conditions['start_date !='] = 'null';
       if( is_numeric($project_type_id) )
         $conditions['project_type_id'] = $project_type_id;
       if( $status == 'open' )
@@ -828,7 +828,7 @@ class Project extends BaseModel
    */
   public function future($order_by = array('dt_projects.id'=>'asc'))
   {
-    return $this->get( array('start_date'=>NULL), $order_by );
+    return $this->get( array('start_date'=>null), $order_by );
   }
 
   /**
@@ -841,8 +841,8 @@ class Project extends BaseModel
   public function archived($order_by = array('dt_projects.id'=>'asc'))
   {
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
-    $this->db->where('dt_projects_winners.entry_id !=', 'NULL');
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'dt_projects_winners.confirmed IS NOT NULL'=>NULL), $order_by );
+    $this->db->where('dt_projects_winners.entry_id !=', 'null');
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'dt_projects_winners.confirmed IS NOT null'=>NULL), $order_by );
   }
 
   /**
@@ -856,8 +856,8 @@ class Project extends BaseModel
   {
     $this->db->select('dt_projects.*, dt_projects_winners.*');
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
-    $this->db->where('(dt_projects_winners.entry_id IS NULL OR dt_projects_winners.confirmed IS NULL)');
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'start_date !='=>'NULL'), $order_by );
+    $this->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS NULL)');
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'start_date !='=>'null'), $order_by );
   }
 
   /**
@@ -868,15 +868,15 @@ class Project extends BaseModel
    * @param int $page specify offset from page 1 (1 page = 40 entries);
    *    defaults to 1
    * @param mixed $condition any additional conditions to be added in an AND
-   *    WHERE clause; defaults to NULL
+   *    WHERE clause; defaults to null
    * @param mixed $or_condition any additional conditions added in on OR WHERE
-   *    clause; defaults to NULL
+   *    clause; defaults to null
    * @param dt_user $user specify entries by a particular user; defaults to
-   *    NULL
+   *    null
    * @access public
    * @return array
    */
-  public function entries($filter=NULL, $page=1, $condition=NULL, $or_condition=NULL, $user = null)
+  public function entries($filter=null, $page=1, $condition=NULL, $or_condition=NULL, $user = null)
   {
     if( !isset($user) )
     {
@@ -1001,7 +1001,7 @@ class Project extends BaseModel
    *
    * @return integer
    */
-  public function numberOfEntries($filter=NULL)
+  public function numberOfEntries($filter=null)
   {
     $index = '_numberOfEntries_' . $this->id;
     $filter_index = '_numberOfEntries_' . $this->id . '_filter';
@@ -1196,7 +1196,7 @@ class Project extends BaseModel
   {
     if( trim($referral_code) == '' )
     {
-      return NULL;
+      return null;
     }
     else
     {
@@ -1208,7 +1208,7 @@ class Project extends BaseModel
       }
       else
       {
-        return NULL;
+        return null;
       }
     }
   }
@@ -1321,7 +1321,7 @@ class Project extends BaseModel
    *
    * @param string $item : Used to get specific tax types. Currently will work with 'extension_tax' for getting the extension tax. Default null.
    */
-  public function tax($item=NULL)
+  public function tax($item=null)
   {
     $tourney_tax = 0;
     $feature_tax = 0;
@@ -1366,7 +1366,7 @@ class Project extends BaseModel
    */
   function prize($prize_rank)
   {
-    $index = '_prize'.'_'.$this->id.'_'.$prize_rank;
+    $index = '_prize_'.$this->id.'_'.$prize_rank;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->$index = $this->db->select('dt_prizes.id, dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, SUM(dt_prizes.amount) as amount')->where(array('project_id'=>$this->id, 'prize_rank'=>$prize_rank ) )->group_by('dt_prizes.prize_rank')->get('dt_prizes')->row();
@@ -1576,7 +1576,7 @@ class Project extends BaseModel
     $CI->load->library('s3');
     $CI->load->helper('file');
     $contents = file_get_contents($file['full_path']);
-    if( $CI->s3->putObject($file['file_name'], $contents, self::$_WINNING_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), NULL, true) )
+    if( $CI->s3->putObject($file['file_name'], $contents, self::$_WINNING_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
     {
       unlink($file['full_path']);
     }
@@ -1620,7 +1620,7 @@ class Project extends BaseModel
    */
   public function featured()
   {
-    $projects = $this->get( array('featured'=>'1', 'start_date !='=>'NULL'), array('active'=>'desc', 'end_date'=>'desc') );
+    $projects = $this->get( array('featured'=>'1', 'start_date !='=>'null'), array('active'=>'desc', 'end_date'=>'desc') );
     return $projects;
   }
 
