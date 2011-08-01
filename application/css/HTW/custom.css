@@ -1263,3 +1263,11 @@ a.reject-offer:hover
   left: -15px;
   top: 5px;
 }
+.bold
+{
+  font-weight: bold !important;
+}
+.align-center
+{
+  text-align: center;
+}

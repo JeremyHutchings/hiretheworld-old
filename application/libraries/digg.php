@@ -15,7 +15,8 @@ class digg
     if( isset($stories->stories) )
     {
       foreach($stories->stories as $story):
-        $diggs += $story->diggs;
+        if( $story->link == $url )
+          $diggs += $story->diggs;
       endforeach;
     }
 		return $diggs;

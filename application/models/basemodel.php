@@ -140,7 +140,7 @@ class BaseModel extends CI_Model
       if( $query->num_rows() === 1 )
       {
         $this->populate( $query->row_array() );
-        return true;
+        return $this;
       }
 
     }
