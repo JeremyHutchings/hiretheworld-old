@@ -240,7 +240,7 @@ class BaseModel extends CI_Model
    * 
    * @return {integer}
    */
-  public function count( $conditions = NULL, $field = NULL )
+  public function count( $conditions = null, $field = null )
   {
     $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
@@ -266,7 +266,7 @@ class BaseModel extends CI_Model
    * 
    * @return {array}: query result object or pure array depending on $return_type
    */
-  public function get( $conditions = NULL, $order_by = NULL, $return_type = 'object' )
+  public function get( $conditions = null, $order_by = null, $return_type = 'object' )
   {
     $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
 
@@ -298,7 +298,7 @@ class BaseModel extends CI_Model
    * @param array $order_by null by default
    * @return array: query result object or pure array depending on $return_type
    */
-  public function all($return_type = 'object', $order_by = NULL)
+  public function all($return_type = 'object', $order_by = null)
   {
     if( isset($order_by) )
     {

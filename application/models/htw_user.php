@@ -390,7 +390,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return PaymentMethod Object
 	 */
-	public function primaryPaymentMethod($site = NULL)
+	public function primaryPaymentMethod($site = null)
 	{
 		$index = '_primary_paymentMethod_'.$this->id.'_'.$site;
 		if( !isset($this->_custom_vars[$index]) )
@@ -415,7 +415,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return boolean
 	 */
-	public function hasVerifiedPaymentMethod($site = NULL)
+	public function hasVerifiedPaymentMethod($site = null)
 	{
 		$index = '_has_verified_'.$this->id.'_'.$site;
 		if( !isset($this->_custom_vars[$index]) )
@@ -482,7 +482,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return integer|float
 	 */
-	public function balance($end_date = NULL, $funded = NULL)
+	public function balance($end_date = null, $funded = null)
 	{
 		$index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded;
 		if( !isset($this->_custom_vars[$index]) )
@@ -619,7 +619,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return array : stdClass (payments)
 	 */
-	public function credits($start_date, $end_date, $limit = NULL, $funded = NULL)
+	public function credits($start_date, $end_date, $limit = null, $funded = null)
 	{
 		$start_date .=' 00:00:00';
 		$end_date .=' 23:59:59';
@@ -659,7 +659,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return integer|float
 	 */
-	public function totalCredits($start_date, $end_date, $funded = NULL, $include_cc = TRUE)
+	public function totalCredits($start_date, $end_date, $funded = null, $include_cc = TRUE)
 	{
 		$index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
 		$name = $index.'_model';
@@ -684,7 +684,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return integer|float
 	 */
-	public function totalDebits($start_date, $end_date, $funded = NULL)
+	public function totalDebits($start_date, $end_date, $funded = null)
 	{
 		$index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
 		$name = $index.'_model';
@@ -740,7 +740,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return array : stdClass (payments)
 	 */
-	public function debits($start_date, $end_date, $funded = NULL)
+	public function debits($start_date, $end_date, $funded = null)
 	{
 		$start_date .=' 00:00:00';
 		$end_date .=' 23:59:59';
@@ -825,7 +825,7 @@ class HTW_User extends BaseModel
 	 * @access public
 	 * @return boolean
 	 */
-	public function rated($object, $type = 'user', $site = NULL)
+	public function rated($object, $type = 'user', $site = null)
 	{
 		$index = '_rated_'.$type.'_'.$this->id.'_'.$object->id.'_'.$site;
 		if( !isset($this->_custom_vars[$index]) )
@@ -993,7 +993,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return array : stdClass (users JOIN fr_users)
 	 */
-	public function contractors($condition, $subcategory, $page = NULL)
+	public function contractors($condition, $subcategory, $page = null)
 	{
 		$index = '_contractors_'.$condition.'_'.$page;
 		if( !isset($this->_custom_vars[$index]) )
@@ -1184,7 +1184,7 @@ class HTW_User extends BaseModel
 	public function loginError()
 	{
 		if( !isset($this->_login_error) )
-			$this->_login_error = NULL;
+			$this->_login_error = null;
 		return $this->_login_error;
 	}
 
@@ -1220,7 +1220,7 @@ class HTW_User extends BaseModel
 	 *		or gravatar depending on user's preference; if $avatar_type is anything
 	 *		else, returns path to gravatar
 	 */
-	public function avatar($avatar_type = NULL)
+	public function avatar($avatar_type = null)
 	{
 		$CI = &get_instance();
 		$pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
@@ -1241,7 +1241,7 @@ class HTW_User extends BaseModel
 	 * @access public
 	 * @return string
 	 */
-	public function address($date = NULL)
+	public function address($date = null)
 	{
 		$CI = &get_instance();
 		$CI->load->model('address', 'address', true);
