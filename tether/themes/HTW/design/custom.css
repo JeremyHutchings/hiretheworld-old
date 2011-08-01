@@ -145,3 +145,9 @@ a.Close:hover {
 .Foot {
   border-radius: 0 0 10px 10px;
 }
+.NumberedPager a {
+  color: #1E79A7;
+}
+.NumberedPager a.Next, .NumberedPager a.Previous {
+  color: grey;
+}
