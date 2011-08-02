@@ -179,7 +179,7 @@ class Admin extends CI_Controller {
    *
    * Genrates a list of opened jobs including private and deleted jobs
    */
-  function jobs($ajax=null, $all=1, $draft=0, $open=0, $interviewing=0, $filled=0, $closed=0, $deleted=1, $live=1, $from=null, $to=null)
+  function jobs($ajax=null, $all=1, $draft=0, $open=0, $filled=0, $closed=0, $deleted=1, $live=1, $from=null, $to=null)
   {
     if( $this->auth_user->isAdministrator() )
     {
