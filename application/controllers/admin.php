@@ -1,11 +1,11 @@
-<?
+<?php
 /**
  * the admin controller
  *
  * Manages administrative functionality and reports
  *
- * @package Application
- * @subpackage controllers
+ * @package HTW
+ * @subpackage admin_portal
  * @todo clean up
  */
 class Admin extends CI_Controller {
@@ -44,7 +44,7 @@ class Admin extends CI_Controller {
    * @param {date} $start_date
    * @param {date} $end_date
    */
-  function users($start_date = NULL, $end_date = NULL)
+  function users($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -373,7 +373,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date'=>NULL), array('id'=>'DESC') );
+      $data['projects'] = $this->project->get( array('start_date'=>null), array('id'=>'DESC') );
       $data['projectObject'] = $this->project;
 
       $data['assets'] = get_assets('admin/unpaidProjects');
@@ -454,7 +454,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function revenue($start_date = NULL, $end_date = NULL)
+  function revenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -568,7 +568,7 @@ class Admin extends CI_Controller {
       $data['sortedSubcategories'] = $sortedSubcategories;
 
 
-      $projectTypes = $this->projectType->get( array('minimum_price IS NOT NULL'=>NULL) );
+      $projectTypes = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
       $data['projectTypes'] = $projectTypes;
 
       $data['dt']['revenue'] = 0;
@@ -749,7 +749,7 @@ class Admin extends CI_Controller {
         $start = add_date(1, 'month', $start);
       }
 
-      $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>NULL) )->get('expenses')->row()->amount;
+      $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>null) )->get('expenses')->row()->amount;
 
       $withdrawals = $this->db->where( array('date >='=>$last_month, 'date <'=>date('Y-m-d H:i:s')) )->get('withdrawals')->result();
 
@@ -871,7 +871,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date !=' => 'NULL', 'ADDDATE(dt_projects.start_date, dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
+      $data['projects'] = $this->project->get( array('start_date !=' => 'null', 'ADDDATE(dt_projects.start_date, dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
       $data['projects_in_refund'] = $this->project->get( array('status' => project::$_STATUS['Refund']), array('id'=>'DESC') );
 
       $data['projectObject'] = $this->project;
@@ -889,7 +889,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function financial_summary($start_date = NULL, $end_date = NULL)
+  function financial_summary($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1071,7 +1071,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function leaderboard($start_date = NULL, $end_date = NULL)
+  function leaderboard($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1139,7 +1139,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function exportRevenueToExcel($start_date = NULL, $end_date = NULL)
+  function exportRevenueToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1253,7 +1253,7 @@ class Admin extends CI_Controller {
       $data['sortedSubcategories'] = $sortedSubcategories;
 
 
-      $projectTypes = $this->projectType->get( array('minimum_price IS NOT NULL'=>NULL) );
+      $projectTypes = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
       $data['projectTypes'] = $projectTypes;
 
       $data['dt']['revenue'] = 0;
@@ -1434,7 +1434,7 @@ class Admin extends CI_Controller {
         $start = add_date(1, 'month', $start);
       }
 
-      $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>NULL) )->get('expenses')->row()->amount;
+      $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>null) )->get('expenses')->row()->amount;
 
       $withdrawals = $this->db->where( array('date >='=>$last_month, 'date <'=>date('Y-m-d H:i:s')) )->get('withdrawals')->result();
 
@@ -1519,7 +1519,7 @@ class Admin extends CI_Controller {
 
   }
 
-  function exportAccountsToExcel($start_date = NULL, $end_date = NULL)
+  function exportAccountsToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1576,7 +1576,7 @@ class Admin extends CI_Controller {
     }
   }
 
-function exportContactsToExcel($start_date = NULL, $end_date = NULL)
+function exportContactsToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {

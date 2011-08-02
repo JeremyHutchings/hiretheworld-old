@@ -14,7 +14,7 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function recipients($type=NULL)
+  function recipients($type=null)
   {
     $this->history->exclude();
     if( isset($type) )

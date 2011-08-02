@@ -5,13 +5,12 @@ class Entries extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('viral_contests');
-    $this->load->model('vt_entry','entry',true);
-  }
-
-  function index($user=null)
-  {
-    // wut?
-  }
+    $this->load->model('vt_entry', 'entry', true);
+	}
+	
+	function index($user=null)
+	{
+	}
 
   function analytics()
   {
@@ -82,55 +81,46 @@ class Entries extends CI_Controller {
   
   function setThumbnail($id)
   {
-    $this->load->model('vt_contest', 'contest', true);
-    $this->contest->read( $id );
-    if ( $this->auth_user->loggedIn() )
-    {
-      $config['upload_path'] = './application/tmp/';
-      $config['allowed_types'] = 'gif|jpg|jpeg|png';
-      $config['max_size'] = '10240';
-      $config['encrypt_name'] = true;
-      $this->load->library('upload');
-      $this->load->library('image_lib');
-      $this->upload->initialize($config);
-      if ( $_FILES['thumbnail']['size'] > 0 )
-      {
-        if ( $this->upload->do_upload('thumbnail') )
-        {
-          $file_data = $this->upload->data();
-          $upload_errors = false;
-        }
-        else
-          $upload_errors = $this->upload->display_errors();
-      }
-      if ( !$upload_errors )
-      {
-        unset($config);
-        $config['image_library'] = 'gd2';
-        $config['quality'] = 100;
-        $config['source_image'] = $file_data['full_path'];
-        $this->image_lib->clear();
-        $this->image_lib->initialize($config);
-        $this->image_lib->convert('png');
-        if ( $file_data['file_type'] != 'image/png' )
-          unlink($file_data['full_path']);
-        $file_data['full_path'] = $file_data['file_path'].$file_data['raw_name'].'.png';
-        $file_data['file_name'] = $file_data['raw_name'].'.png';
-        $this->entry->status = $this->entry->statusId('queued');
-        $this->entry->saveImage($file_data);
-        $data['status'] = true;
-        $data['entry_id'] = $this->entry->id;
-      }
-      else
-        $data['status'] = false;
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response',$data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before uploading your video.');
-      redirect('users/login');
-    }
+		$this->load->model('vt_contest', 'contest', true);
+		$this->contest->read( $id );
+		if ($this->auth_user->hasJoined($this->contest))
+		{
+			$config['upload_path'] = './application/tmp/';
+			$config['allowed_types'] = '*';
+			$config['max_size'] = '4096';
+			$config['encrypt_name'] = true;
+
+			$this->load->library('upload');
+			$this->upload->initialize($config) ;
+			$upload_errors = false;
+			$file_data = array();
+			
+			if( $_FILES['thumbnail']['name'] != '' )
+			{
+				if( $this->upload->do_upload('thumbnail') )
+					$file_data = $this->upload->data();
+				else
+					$upload_errors = $this->upload->display_errors();
+			}
+			if( !$upload_errors )
+			{
+				$this->entry->status = $this->entry->statusId('queued');
+				$this->entry->saveImage($file_data);
+				$data['status'] = true;
+				$data['entry_id'] = $this->entry->id;
+			}
+			else
+				$data['status'] = false;
+
+			$data['status'] = true;
+			$data['data'] = json_encode($data);
+			$this->load->view('ajax-response', $data);
+		}
+		else
+		{
+			$this->session->set_usermsg(9, 'Please log in before uploading your video.');
+			redirect('users/login/');
+		}
   }
 
   function setIdentifier($id)
