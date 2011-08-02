@@ -55,7 +55,7 @@
 
   // read from dynamic routes
   // - put these in the app-paths list
-  require_once('application/config/database.php');
+  require_once("$appdir/config/database.php");
 
   $db_creds = $db[$active_group];
   $db_name = $db_creds['database'];
