@@ -70,28 +70,44 @@ class Blog_Integration extends CI_Controller {
     return $data;
   }
 
-  function getHeader($user=NULL)
+  /**
+   * Gets all integration segments in returns the segments in a JSON
+   * object.  This saves a few calls to the web server.
+   */
+  function getIntegrationData($user = null)
+  {
+    $data = $this->getData($user);
+
+    $json->header = $this->load->view('includes/top', $data, true);
+    $json->footer = $this->load->view('includes/bottom', $data, true);
+    $json->css = $this->load->view('includes/css', $data, true);
+    $json->js = $this->load->view('includes/basic_javascript', $data, true);
+
+    echo json_encode($json);
+  }
+
+  function getHeader($user = null)
   {
     $data = $this->getData($user);
     $output = $this->load->view('includes/top', $data, true);
     echo $output;
   }
 
-  function getFooter($user=NULL)
+  function getFooter($user = null)
   {
     $data = $this->getData($user);
     $output = $this->load->view('includes/bottom', $data, true);
     echo $output;
   }
 
-  function getCSS($user=NULL)
+  function getCSS($user = null)
   {
     $data = $this->getData($user);
     $output = $this->load->view('includes/css', $data, true);
     echo $output;
   }
 
-  function getJavascript($user=NULL)
+  function getJavascript($user = null)
   {
     $data = $this->getData($user);
     $output = $this->load->view('includes/basic_javascript', $data, true);
