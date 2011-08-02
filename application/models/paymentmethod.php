@@ -298,7 +298,7 @@ class PaymentMethod extends BaseModel
    */
   public function markPrimary()
   {
-    $this->user->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
+    $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
     $this->primary = 1;
     $this->save();
   } // markPrimary
@@ -399,6 +399,14 @@ class PaymentMethod extends BaseModel
     {
       $this->deleted = 1;
       $this->save();
+      
+      // If we've just deleted a primary method, another one should become primary
+      if ( $this->primary )
+      {
+        $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
+        $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status'=>self::$_STATUSES['active']));
+      }
+      
       return true;
     }
     else
