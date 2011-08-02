@@ -16,8 +16,24 @@ class Api extends CI_Controller
     {
       echo "UniqueID={$this->auth_user->id}
       Name={$this->auth_user->user_name}
-      Email={$this->auth_user->email_address}";
+      Email={$this->auth_user->email_address}
+      Access={$this->auth_user->forum_flag}";
     }
+
+  }
+
+  /**
+   * Sets a user message into session data.
+   *
+   * $data is a json-encoded object with two members:
+   * - code
+   * - str
+   */
+  function set_usermsg($code, $msg)
+  {
+    $code = intval($code);
+    $msg = urldecode($msg);
+    $this->session->set_usermsg($code, $msg);
   }
 
   function avatar($username)
@@ -31,7 +47,7 @@ class Api extends CI_Controller
     $this->load->library('s3');
     $this->load->helper('file');
     $contents = file_get_contents(HTW.'forum/uploads/'.$file);
-    $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_extension(HTW.'forum/'.$file), NULL, true);
+    $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_extension(HTW.'forum/'.$file), null, true);
     $link = $this->get_link($bucket, $file);
     echo $link;
   }

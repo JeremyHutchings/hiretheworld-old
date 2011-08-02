@@ -53,16 +53,13 @@ class Pitch extends BaseModel
     $ci->load->helper('s3_auth');
     $container = $this->config->item('container_bucket');
     $bucket = self::$_FILES_BUCKET;
-
     return get_link($container, $bucket.'/'.$this->file);
   }
 
   public function saveSpecs($specs)
   {
     foreach( $specs as $spec )
-    {
       $this->db->insert('vt_pitches_specs', array('pitch_id'=>$this->id, 'spec_id'=>$spec->id));
-    }
   }
 
   public function saveFile($file)
@@ -102,12 +99,9 @@ class Pitch extends BaseModel
     foreach (self::$_STATUS as $status)
     {
       if ($name == $status['name'])
-      {
         return $status['id'];
-      }
     }
-
-    // NEEDS RETURN
+    return false;
   }
 
   public function statusName($id)
@@ -115,12 +109,9 @@ class Pitch extends BaseModel
     foreach (self::$_STATUS as $status)
     {
       if ($id == $status['id'])
-      {
         return $status['name'];
-      }
     }
-
-    // NEEDS RETURN
+    return false;
   }
 
   public function statusMessage($id)
@@ -128,12 +119,9 @@ class Pitch extends BaseModel
     foreach (self::$_STATUS as $status)
     {
       if ($id == $status['id'])
-      {
         return $status['message'];
-      }
     }
-
-    // NEEDS RETURN
+    return false;
   }
 
   public function responseName($id)
@@ -141,12 +129,9 @@ class Pitch extends BaseModel
     foreach (self::$_RESPONSE as $response)
     {
       if ($id == $response['id'])
-      {
         return $response['name'];
-      }
     }
-
-    // NEEDS RETURN
+    return false;
   }
 
   public function responseMessage($id)
@@ -154,12 +139,9 @@ class Pitch extends BaseModel
     foreach (self::$_RESPONSE as $response)
     {
       if ($id == $response['id'])
-      {
         return $response['body'];
-      }
     }
-
-    // NEEDS RETURN
+    return false;
   }
 
   public function contest()
@@ -176,8 +158,8 @@ class Pitch extends BaseModel
     return $this->$index;
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -225,5 +207,5 @@ class Pitch extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

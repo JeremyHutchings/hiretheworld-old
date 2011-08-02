@@ -1,11 +1,11 @@
-<?
+<?php
 /**
  * the admin controller
  *
  * Manages administrative functionality and reports
  *
- * @package Application
- * @subpackage controllers
+ * @package HTW
+ * @subpackage admin_portal
  * @todo clean up
  */
 class Admin extends CI_Controller {
@@ -44,7 +44,7 @@ class Admin extends CI_Controller {
    * @param {date} $start_date
    * @param {date} $end_date
    */
-  function users($start_date = NULL, $end_date = NULL)
+  function users($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -179,25 +179,60 @@ class Admin extends CI_Controller {
    *
    * Genrates a list of opened jobs including private and deleted jobs
    */
-  function jobs()
+  function jobs($options = 'all+deleted+live', $from = null, $to = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('job', 'job', true);
+      $ajax = $this->input->post('ajax');
+      
+      $filter = array();
+      if ($ajax)
+      {
+        $all = $this->input->post('all');
+        $draft = $this->input->post('draft');
+        $open = $this->input->post('open');
+        $filled = $this->input->post('filled');
+        $closed = $this->input->post('closed');
+        $deleted = $this->input->post('deleted');
+        $live = $this->input->post('live');
 
-      $job_list = $this->job->get(null, 'open', null, null, true, true);
+        if (is_date($this->input->post('from'))) $from = $this->input->post('from');
+        if (is_date($this->input->post('to'))) $to = $this->input->post('to');
+      }
+      else
+      {
+        $all = $draft = $open = $filled = $closed = $deleted = $live = 0;
+        $options = explode('+', $options);
+        foreach ($options as $option) $$option = true;
+        if ($deleted == 0 and $live == 0) $live = 1; // show live jobs if both are checked off
+      }
 
+      if ($draft) $filter[] = 'draft';
+      if ($open) $filter[] = 'open';
+      if ($filled) $filter[] = 'filled';
+      if ($closed) $filter[] = 'closed';
+      
+      if ($all or count($filter)<1) $filter = 'all';
+      $job_list = $this->job->get(null, $filter, null, null, true, $deleted, $live, $from, $to);
+
+      $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
       $data['jobs'] = $job_list;
       $data['jobObject'] = $this->job;
 
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/jobs';
+      $data['view_tab'] = 'admin/jobs-list';
       $data['page'] = 'jobs';
       $data['page_description'] = '';
-      $data['page_title'] = 'Open Jobs';
-
-      $this->load->view('includes/main', $data);
+      $data['page_title'] = 'Jobs';
+      $data['ajax'] = $ajax;
+      
+      if( $ajax )
+        $this->load->view('admin/jobs-list',$data);
+      else
+        $this->load->view('includes/main', $data);
     }
     else
     {
@@ -373,7 +408,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date'=>NULL), array('id'=>'DESC') );
+      $data['projects'] = $this->project->get( array('start_date'=>null), array('id'=>'DESC') );
       $data['projectObject'] = $this->project;
 
       $data['assets'] = get_assets('admin/unpaidProjects');
@@ -454,7 +489,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function revenue($start_date = NULL, $end_date = NULL)
+  function revenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -568,7 +603,7 @@ class Admin extends CI_Controller {
       $data['sortedSubcategories'] = $sortedSubcategories;
 
 
-      $projectTypes = $this->projectType->get( array('minimum_price IS NOT NULL'=>NULL) );
+      $projectTypes = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
       $data['projectTypes'] = $projectTypes;
 
       $data['dt']['revenue'] = 0;
@@ -749,7 +784,7 @@ class Admin extends CI_Controller {
         $start = add_date(1, 'month', $start);
       }
 
-      $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>NULL) )->get('expenses')->row()->amount;
+      $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>null) )->get('expenses')->row()->amount;
 
       $withdrawals = $this->db->where( array('date >='=>$last_month, 'date <'=>date('Y-m-d H:i:s')) )->get('withdrawals')->result();
 
@@ -871,7 +906,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date !=' => 'NULL', 'ADDDATE(dt_projects.start_date, dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
+      $data['projects'] = $this->project->get( array('start_date !=' => 'null', 'ADDDATE(dt_projects.start_date, dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
       $data['projects_in_refund'] = $this->project->get( array('status' => project::$_STATUS['Refund']), array('id'=>'DESC') );
 
       $data['projectObject'] = $this->project;
@@ -889,7 +924,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function financial_summary($start_date = NULL, $end_date = NULL)
+  function financial_summary($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1071,7 +1106,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function leaderboard($start_date = NULL, $end_date = NULL)
+  function leaderboard($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1139,7 +1174,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function exportRevenueToExcel($start_date = NULL, $end_date = NULL)
+  function exportRevenueToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1253,7 +1288,7 @@ class Admin extends CI_Controller {
       $data['sortedSubcategories'] = $sortedSubcategories;
 
 
-      $projectTypes = $this->projectType->get( array('minimum_price IS NOT NULL'=>NULL) );
+      $projectTypes = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
       $data['projectTypes'] = $projectTypes;
 
       $data['dt']['revenue'] = 0;
@@ -1434,7 +1469,7 @@ class Admin extends CI_Controller {
         $start = add_date(1, 'month', $start);
       }
 
-      $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>NULL) )->get('expenses')->row()->amount;
+      $monthly_burn = $this->expense->db->select('SUM(amount) as amount')->where( array('date IN ( SELECT MAX(date) FROM expenses)'=>null) )->get('expenses')->row()->amount;
 
       $withdrawals = $this->db->where( array('date >='=>$last_month, 'date <'=>date('Y-m-d H:i:s')) )->get('withdrawals')->result();
 
@@ -1519,7 +1554,7 @@ class Admin extends CI_Controller {
 
   }
 
-  function exportAccountsToExcel($start_date = NULL, $end_date = NULL)
+  function exportAccountsToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1576,7 +1611,7 @@ class Admin extends CI_Controller {
     }
   }
 
-function exportContactsToExcel($start_date = NULL, $end_date = NULL)
+function exportContactsToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
