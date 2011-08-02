@@ -108,17 +108,21 @@ class Job extends BaseModel
 		{
       if (is_array($status))
       {
-        $filter = '';
+        $filter = array();
         for($i=0; $i < count($status); $i++)
         {
           if ($status[$i] == 'applicable')
-            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+          {
+            $filter[] = self::$_STATUS['open'];
+            $filter[] = self::$_STATUS['filled'];
+          }
           elseif ($status[$i] == 'open')
-            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+          {
+            $filter[] = self::$_STATUS['open'];
+            $filter[] = self::$_STATUS['awaitingEmail'];
+          }
           elseif (!is_numeric($status[$i]))
-            $filter .= self::$_STATUS[$status[$i]];
-          
-          if ($i < count($status)-1) $filter .= ', ';
+            $filter[] = self::$_STATUS[$status[$i]];
         }
         return $filter;
       }      

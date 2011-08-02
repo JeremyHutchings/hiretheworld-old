@@ -209,15 +209,10 @@ class Admin extends CI_Controller {
       if ($open) $filter[] = 'open';
       if ($filled) $filter[] = 'filled';
       if ($closed) $filter[] = 'closed';
-      if ($all) 
-      {
-        $job_list = $this->job->get(null, 'all', null, null, true, $deleted, $live, $from, $to);
-            echo '<pre>'; var_dump($this->db->last_query()); echo '</pre>';
-      }
-      
-      if (count($filter)<1) $filter = 'all';
+
+      if ($all or count($filter)<1) $filter = 'all';
       $job_list = $this->job->get(null, $filter, null, null, true, $deleted, $live, $from, $to);
-    echo '<pre>'; var_dump($this->db->last_query()); echo '</pre>';
+      
       $data['jobs'] = $job_list;
       $data['jobObject'] = $this->job;
 
