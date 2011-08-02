@@ -179,13 +179,43 @@ class Admin extends CI_Controller {
    *
    * Genrates a list of opened jobs including private and deleted jobs
    */
-  function jobs()
+  function jobs($ajax=null, $all=1, $draft=0, $open=0, $interviewing=0, $filled=0, $closed=0, $deleted=1, $live=1, $from=null, $to=null)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('job', 'job', true);
 
-      $job_list = $this->job->get(null, 'open', null, null, true, true);
+      $filter = array();
+      if ($ajax)
+      {
+        $all = $this->input->post('all');
+        $draft = $this->input->post('draft');
+        $open = $this->input->post('open');
+        $filled = $this->input->post('filled');
+        $closed = $this->input->post('closed');
+        $deleted = $this->input->post('deleted');
+        $live = $this->input->post('live');
+
+        if (is_date($this->input->post('from'))) $from = $this->input->post('from');
+        if (is_date($this->input->post('to'))) $to = $this->input->post('to');
+      }
+      else
+      {
+        $deleted = 1;
+        $live = 1;
+      }
+      
+      if ($draft) $filter[] = 'draft';
+      if ($open) $filter[] = 'open';
+      if ($filled) $filter[] = 'filled';
+      if ($closed) $filter[] = 'closed';
+      if ($all) 
+      {
+        $job_list = $this->job->get(null, 'all', null, null, true, $deleted, $live, $from, $to);
+      }
+      
+      if (count($filter)<1) $filter = 'all';
+      $job_list = $this->job->get(null, $filter, null, null, true, $deleted, $live, $from, $to);
 
       $data['jobs'] = $job_list;
       $data['jobObject'] = $this->job;
@@ -193,11 +223,16 @@ class Admin extends CI_Controller {
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/jobs';
+      $data['view_tab'] = 'admin/jobs-list';
       $data['page'] = 'jobs';
       $data['page_description'] = '';
-      $data['page_title'] = 'Open Jobs';
+      $data['page_title'] = 'Jobs';
+      $data['ajax'] = $ajax;
 
-      $this->load->view('includes/main', $data);
+      if( $ajax )
+        $this->load->view('admin/jobs-list',$data);
+      else
+        $this->load->view('includes/main', $data);
     }
     else
     {
