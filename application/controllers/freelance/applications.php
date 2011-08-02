@@ -153,7 +153,7 @@ class Applications extends CI_Controller {
       {
         $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
-        $config['encrypt_name'] = TRUE;
+        $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
         if( !$this->upload->do_upload('attachment') )
@@ -462,7 +462,7 @@ class Applications extends CI_Controller {
       {
         $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
-        $config['encrypt_name'] = TRUE;
+        $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
         if( !$this->upload->do_upload('attachment') )

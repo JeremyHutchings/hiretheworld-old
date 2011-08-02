@@ -42,7 +42,7 @@ class Entries extends CI_Controller {
       $data['page'] = 'add';
       $data['content_file'] = 'entries/form';
       $data['error'] = $this->upload->display_errors();
-      $data['project_discussion'] = $this->load->view('projects/discussion', $data, TRUE);
+      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
       $data['assets'] = get_assets('entries/add');
       $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Idea';
       $data['page_description'] = '';
@@ -145,7 +145,7 @@ class Entries extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['project'] = $this->project;
-      $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, TRUE);
+      $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
       $data['page'] = 'entries';
       $data['assets'] = get_assets('entries/view');
       $data['view'] = 'entries/view';
@@ -216,7 +216,7 @@ class Entries extends CI_Controller {
     }
     else
     {
-      $data['data'] = TRUE;
+      $data['data'] = true;
     }
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
@@ -304,7 +304,7 @@ class Entries extends CI_Controller {
     $config['upload_path'] = './application/firmlogos/';
     $config['allowed_types'] = 'gif|jpg|png';
     $config['max_size'] = '4096';
-    $config['encrypt_name'] = TRUE;
+    $config['encrypt_name'] = true;
 
     $this->upload->initialize($config) ;
     if ( $this->upload->do_upload('upload'))
@@ -315,7 +315,7 @@ class Entries extends CI_Controller {
       $config['image_library'] = 'GD2';
       $config['quality'] = 85;
       $config['source_image'] = $file_data['full_path'];
-      $config['maintain_ratio'] = TRUE;
+      $config['maintain_ratio'] = true;
       $config['width'] = 350;
       $config['height'] = 350;
       $this->image_lib->clear();
@@ -341,7 +341,7 @@ class Entries extends CI_Controller {
     pdf_create($html, 'entries-'.$this->project->id, true);
   }
 
-  private function sendEmail($type, $data = NULL)
+  private function sendEmail($type, $data = null)
   {
     if( isset($this->email) )
       $this->email->clear();

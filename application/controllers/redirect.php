@@ -9,7 +9,7 @@ class Redirect extends CI_Controller {
 		$this->load->helper( array('form','date') );
 	}
 
-  function toPage($name,$campaign_code = NULL)
+  function toPage($name,$campaign_code = null)
   {
     if( $name == 'bassano' )
       redirect('viral-contests/'.$name.'/'.$campaign_code);

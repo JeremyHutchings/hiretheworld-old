@@ -8,7 +8,7 @@ class Tasks extends CI_Controller {
 		$this->load->helper( array('date', 'email') );	
 	}
 
-  function processTransactions($verification = NULL)
+  function processTransactions($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -27,7 +27,7 @@ class Tasks extends CI_Controller {
       if( $this->payment->is('assignment') )
       {
         $user = $this->payment->source()->job()->owner();
-        if( $user->balance(NULL, 1) < 0 and !in_array($user->id, $processed_users) )
+        if( $user->balance(null, 1) < 0 and !in_array($user->id, $processed_users) )
         {
           $processed_users[] = $user->id;
           if( $this->paymentMethod->readPrimary( $user->id ) )

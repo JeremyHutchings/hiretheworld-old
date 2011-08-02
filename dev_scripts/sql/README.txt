@@ -26,3 +26,6 @@ run in order).  i.e. <branch>_<number>.sql
 Note that with the current environment names, the bare .sql
 extension will always run last.  If it needs to run in a different
 order, use the suggested _<number> suffix form.
+
+Note also that if you are adding or removing a table, you may need to
+edit db_clean_local.php so that it is properly cleaned for unit tests.

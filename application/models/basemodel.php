@@ -140,7 +140,7 @@ class BaseModel extends CI_Model
       if( $query->num_rows() === 1 )
       {
         $this->populate( $query->row_array() );
-        return true;
+        return $this;
       }
 
     }
@@ -216,7 +216,7 @@ class BaseModel extends CI_Model
           }
         }
       }
-      else
+      elseif ( !is_null($condition) )
       {
         $where[$field] = $condition;
         $key .= '_'.$field.$condition;
@@ -285,9 +285,9 @@ class BaseModel extends CI_Model
         if ( is_array($value) ) $this->db->where_in($name, $value);
         else $this->db->where($name, $value);
       }
-      
+
 			$query = $this->_custom_vars[$index] = $this->db->get( $this->_table );
-      
+
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
       else
