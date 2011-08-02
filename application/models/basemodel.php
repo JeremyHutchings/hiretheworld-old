@@ -140,7 +140,7 @@ class BaseModel extends CI_Model
       if( $query->num_rows() === 1 )
       {
         $this->populate( $query->row_array() );
-        return true;
+        return $this;
       }
 
     }
@@ -205,21 +205,18 @@ class BaseModel extends CI_Model
       elseif ( is_array($condition) )
       {
         $key .= '_'.$field;
-        $div = ''; $ret = '';
         foreach ( $condition as $cur )
         {
           if ( is_object($cur) ) $val = $cur->getPK();
           else $val = $cur;
           if ( isset($val) )
           {
-            $ret .= $div.$val;
-            $div = ',';
+            $where[$field][] = $val;
             $key .= ':'.$val;
           }
         }
-        $where[$field.' in'] = '('.$ret.')';
       }
-      else
+      elseif ( !is_null($condition) )
       {
         $where[$field] = $condition;
         $key .= '_'.$field.$condition;
@@ -247,9 +244,13 @@ class BaseModel extends CI_Model
     $index = 'count'.$filter['key'];
 		if ( !isset($this->_custom_vars[$index]) )
 		{
+      foreach ( $filter['filter'] as $name => $value )
+      {
+        if ( is_array($value) ) $this->db->where_in($name, $value);
+        else $this->db->where($name, $value);
+      }
 			$this->_custom_vars[$index] = $this->db
         ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
-        ->where( $filter['filter'] )
         ->get( $this->_table )->row()->cnt;
 		}
 		return $this->_custom_vars[$index];
@@ -279,9 +280,12 @@ class BaseModel extends CI_Model
         if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
         else $this->db->order_by( $key );
       }
-      
-			$query = $this->_custom_vars[$index] = $this->db->where( $filter['filter'] )->get( $this->_table );
-      
+      foreach ( $filter['filter'] as $name => $value )
+      {
+        if ( is_array($value) ) $this->db->where_in($name, $value);
+        else $this->db->where($name, $value);
+      }
+			$query = $this->_custom_vars[$index] = $this->db->get( $this->_table );
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
       else

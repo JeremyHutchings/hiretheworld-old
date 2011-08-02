@@ -72,7 +72,7 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
       redirect();
     }
-    elseif (!$this->job->private or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
+    elseif ((!$this->job->private and $this->job->approved) or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
     {
       if ( $this->auth_user->owns($this->job) and $this->job->isDraft() ) { $this->create(null); return; }
       
@@ -107,7 +107,7 @@ class Jobs extends CI_Controller {
     }
     elseif ($this->auth_user->loggedIn())
     {
-      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this private job posting.');
+      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this job posting.');
       redirect();
     }
     else
@@ -122,7 +122,7 @@ class Jobs extends CI_Controller {
     get all the available styles, a blank project
     and load the form.
   */
-  function create($error = NULL)
+  function create($error = null)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -150,12 +150,12 @@ class Jobs extends CI_Controller {
   function edit($id)
   {
     $this->job->read($id);
-    $this->create(NULL);
+    $this->create(null);
   }
 
   /**
    * Reads the job by $id and displays the information after setting the
-   * id, estimated start and end dates to NULL. Allows the job to be
+   * id, estimated start and end dates to null. Allows the job to be
    * duplicated.
    *
    * @param mixed $id id of job to be duplicated
@@ -165,10 +165,10 @@ class Jobs extends CI_Controller {
   function repost($id)
   {
     $this->job->read($id);
-    $this->job->id = NULL;
-    $this->job->estimated_end_date   = NULL;
-    $this->job->estimated_start_date = NULL;
-    $this->create(NULL);
+    $this->job->id = null;
+    $this->job->estimated_end_date   = null;
+    $this->job->estimated_start_date = null;
+    $this->create(null);
   }
 
   /**
@@ -186,7 +186,7 @@ class Jobs extends CI_Controller {
     {
       if( is_numeric( $this->input->post('id') ) )
         $this->job->read($this->input->post('id') );
-      $errors = FALSE;
+      $errors = false;
 
       $edit = false;
       if ( $this->job->exists() )
@@ -208,7 +208,7 @@ class Jobs extends CI_Controller {
         {
           $config['upload_path'] = './application/tmp/';
           $config['max_size'] = '5120';
-          $config['encrypt_name'] = TRUE;
+          $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);
           if( !$this->upload->do_upload('attachment') )
@@ -225,13 +225,13 @@ class Jobs extends CI_Controller {
           $this->job->type = job::$_FIXED_BUDGET_TYPE; // forcing type to be fixed budget until hourly is implemented
           if( $this->job->type == job::$_HOURLY_TYPE )
           {
-            $this->job->budget = NULL;
-            $this->job->estimated_end_date = NULL;
+            $this->job->budget = null;
+            $this->job->estimated_end_date = null;
           }
           elseif( $this->job->type == job::$_FIXED_BUDGET_TYPE )
           {
-            $this->job->duration = NULL;
-            $this->job->workload = NULL;
+            $this->job->duration = null;
+            $this->job->workload = null;
           }
           if( !$this->input->post('private') ) $this->job->private = 0;
           $this->job->owner_id = $this->auth_user->id;
@@ -242,17 +242,19 @@ class Jobs extends CI_Controller {
             $draft = false;
           }
 
+          // Set 'approved' to false, this means that the job will need moderators to approve it
+          $this->approved = 0;
+          
           // Setting the job status
-          if( $this->job->publish_date == '(NULL)')
+          if( $this->job->publish_date == '(null)')
           {
-            $this->job->publish_date = NULL;
+            $this->job->publish_date = null;
             $this->job->status = job::$_STATUS['draft'];
           }
           //elseif( !$this->auth_user->hasCompleted('company') )
           //  $this->job->status = job::$_STATUS['awaitingCompany'];
           elseif( !$this->auth_user->hasCompleted('email') )
             $this->job->status = job::$_STATUS['awaitingEmail'];
-          /** @todo: set the job to an awaitingModeration stage instead of the open stage */
           else
             $this->job->status = job::$_STATUS['open'];
 
@@ -291,24 +293,14 @@ class Jobs extends CI_Controller {
             if (!$this->auth_user->hasCompleted('email'))
               $this->auth_user->saveLastProject($this->job->id, 3);
 
-            elseif ( !$this->job->notification_sent )
+            elseif ( !$this->job->notification_sent and ENVIRONMENT == 'production')
             {
-              if( !$this->job->private )
-              {
-                $this->notifyContractors($this->job->id);
-                $this->job->notification_sent = 1;
-                $this->job->save();
-              }
-
-              if( ENVIRONMENT == 'production' )
-              {
-                $this->load->helper('email');
-                $data['user']->email_address = 'moderation@hiretheworld.com';
-                $data['job'] = $this->job;
-                $data['subject'] = 'New Job Posted';
-                $data['view'] = 'emails/admin/new-job-posted';
-                sendEmail($data, false);
-              }
+              $this->load->helper('email');
+              $data['user']->email_address = 'moderation@hiretheworld.com';
+              $data['job'] = $this->job;
+              $data['subject'] = 'New Job Posted';
+              $data['view'] = 'emails/admin/new-job-posted';
+              sendEmail($data, false);
             }
             if ($edit)// Notify all active applicants that the job criteria has been changed
             {
@@ -400,7 +392,14 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
     $this->job->private = !$this->job->private;
     $this->job->save();
-    $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
+    if ($this->job->approved)
+    {
+      $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
+    }
+    else if (!$this->job->private and !$this->job->approved)
+    {
+      $this->session->set_usermsg(2, 'A moderator will look over your job posting and change the visibility for you shortly. Thank you for your patience.');
+    }
     if ( is_null($path) )
       redirect('freelance/jobs/'.$this->job->id);
     else
@@ -440,6 +439,31 @@ class Jobs extends CI_Controller {
     }
   }
 
+  public function adminApprove($id)
+  {
+    $this->job->read($id);
+    if( $this->auth_user->isAdministrator())
+    {
+      $this->job->mod_approve();
+      $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
+      
+      if( !$this->job->notification_sent and !$this->job->private and $this->job->status == job::$_STATUS['open'] )
+      {
+        $this->notifyContractors($this->job->id);
+        $this->job->notification_sent = 1;
+        $this->job->save();
+        $this->session->set_usermsg(2, "Notifications have been sent out to interested contractors.");
+      }
+      
+      redirect('admin/jobs');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+  }
+
   public function adminDelete($id)
   {
     $this->job->read($id);
@@ -464,7 +488,7 @@ class Jobs extends CI_Controller {
       redirect('users/login');
     }
   }
-
+  
   public function adminRestore($id)
   {
     $this->job->read($id);
@@ -533,7 +557,7 @@ class Jobs extends CI_Controller {
 
     $data['categoryObject'] = $this->category;
     $data['subcategoryObject'] = $this->subcategory;
-    $data['filter_parameters']['search'] = NULL;
+    $data['filter_parameters']['search'] = null;
 
     $data['view'] = 'jobs/browse-view';
     $data['view_tab'] = 'jobs/browse-category';
@@ -545,10 +569,10 @@ class Jobs extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function browse($type = NULL, $id = NULL, $page_number = 1, $ajax = NULL)
+  public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
     $this->load->helper('array');
-    $data['filter_parameters']['search'] = NULL;
+    $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
     // if there are post content, that means we are using the filters on the page
@@ -639,7 +663,7 @@ class Jobs extends CI_Controller {
       $this->load->view('includes/main', $data);
   }
 
-  public function search($keyword = NULL, $page = 1)
+  public function search($keyword = null, $page = 1)
   {
     if( is_null($keyword) )
       $keyword = $this->input->post('keyword');

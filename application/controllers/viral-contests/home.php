@@ -8,12 +8,12 @@ class Home extends CI_Controller {
     $this->config->setSite('viral_contests');
 	}
 	
-	function index($user=NULL)
+	function index($user=null)
 	{
     redirect('viral-contests/bassano'); 
 	}
 
-  function intro($contest_name, $campaign_code=NULL)
+  function intro($contest_name, $campaign_code=null)
   {
     if( $this->auth_user->loggedIn() )
       redirect('viral-contests/contests/entries/1');

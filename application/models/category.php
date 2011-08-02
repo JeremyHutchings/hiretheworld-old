@@ -33,7 +33,8 @@ class Category extends BaseModel
     'video_genre'   =>6,
     'rating'        =>7,
     'idea_contest'  =>8,
-    'video_contest' =>9
+    'video_contest' =>9,
+    'viral_contest' =>10
   );
 
 	/**

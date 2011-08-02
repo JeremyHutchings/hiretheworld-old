@@ -1,0 +1,11 @@
+#payment .blue-note
+{
+  border: 1px solid #2F91D0;
+  background: #B0E0FF;
+  color: black;
+  padding: 15px;
+}
+#payment input.payment-type
+{
+  vertical-align: top;
+}

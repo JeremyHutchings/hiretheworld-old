@@ -7,7 +7,7 @@ class Ajax extends CI_Controller {
     $this->config->setSite('hiretheworld');
 	}
   
-  function withdrawalFee($type = NULL)
+  function withdrawalFee($type = null)
   {
     if( isset($type) )
     {
@@ -19,7 +19,7 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function recipients($type=NULL)
+  function recipients($type=null)
   {
     if( isset($type) )
     {
