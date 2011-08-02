@@ -216,7 +216,7 @@ class BaseModel extends CI_Model
           }
         }
       }
-      else
+      elseif ( !is_null($condition) )
       {
         $where[$field] = $condition;
         $key .= '_'.$field.$condition;

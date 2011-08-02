@@ -109,37 +109,27 @@ class Job extends BaseModel
       if (is_array($status))
       {
         $filter = array();
-        for($i=0; $i < count($status); $i++)
+        foreach ($status as $cur)
         {
-          if ($status[$i] == 'applicable')
-          {
-            $filter[] = self::$_STATUS['open'];
-            $filter[] = self::$_STATUS['filled'];
-          }
-          elseif ($status[$i] == 'open')
-          {
-            $filter[] = self::$_STATUS['open'];
-            $filter[] = self::$_STATUS['awaitingEmail'];
-          }
-          elseif (!is_numeric($status[$i]))
-            $filter[] = self::$_STATUS[$status[$i]];
+          $ret = self::statusFilter($cur);
+          $filter = array_merge($filter, $ret);
         }
         return $filter;
       }      
       else
       {
         if ($status == 'applicable')
-          return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+          return array(self::$_STATUS['open'], self::$_STATUS['filled']);
         elseif ($status == 'open')
-          return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
         elseif (!is_numeric($status))
-          $status = self::$_STATUS[$status];
+          return array(self::$_STATUS[$status]);
       }
 
       // NOTE!
       // Following 'if' statement is NOT a mistake and NOT an 'elseif'
       // It is supposed to check again if the status finally becomes a number      
-			if ( is_numeric($status) ) return $status;
+			if ( is_numeric($status) ) return array($status);
 		}
 		return null;
 	}
