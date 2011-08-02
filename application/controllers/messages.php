@@ -93,7 +93,7 @@ class Messages extends CI_Controller {
     {
       $config['upload_path'] = './application/tmp/';
 		  $config['max_size']	= '5120';
-      $config['encrypt_name'] = TRUE;
+      $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload',$config);
       if( !$this->upload->do_upload('attachment') )
@@ -171,7 +171,7 @@ class Messages extends CI_Controller {
 		redirect('messages');
 	}
 	
-	public function view($id, $errors = NULL)
+	public function view($id, $errors = null)
 	{
 		$this->message->read( $id );
 		if( !( $this->auth_user->sent($this->message) or $this->auth_user->received($this->message) ) )

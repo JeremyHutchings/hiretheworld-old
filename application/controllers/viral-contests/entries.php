@@ -9,7 +9,7 @@ class Entries extends CI_Controller {
     $this->load->model('vt_entry', 'entry', true);
 	}
 	
-	function index($user=NULL)
+	function index($user=null)
 	{
 	}
 
@@ -87,7 +87,7 @@ class Entries extends CI_Controller {
 			$config['upload_path'] = './application/tmp/';
 			$config['allowed_types'] = '*';
 			$config['max_size'] = '4096';
-			$config['encrypt_name'] = TRUE;
+			$config['encrypt_name'] = true;
 
 			$this->load->library('upload');
 			$this->upload->initialize($config) ;

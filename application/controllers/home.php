@@ -16,7 +16,7 @@ class Home extends CI_Controller {
     $this->load->helper( array('form','date') );
   }
 
-  function index($user=NULL)
+  function index($user=null)
   {
     $this->history->clear();
     $this->history->push('home');
