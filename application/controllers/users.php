@@ -1857,6 +1857,54 @@ class Users extends CI_Controller {
     }
   }
 
+  function myContests() 
+  {
+  if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
+      redirect('users/login');
+      exit;
+    }
+    $this->load->model('project','project',true);
+    $this->load->model('vt_contest','contest',true);
+    $this->load->model('dt_user','dt_user',true);
+    $this->load->model('vt_user','vt_user',true);
+    $this->vt_user->read( $this->auth_user->id );
+    if( $this->auth_user->isClient() )
+    {
+      $data['user'] = $this->auth_user;
+      $this->project->setOwner($this->auth_user);
+      $data['projects'] = $this->project->get( array(), array('end_date'=>'desc') );
+      $this->contest->setOwner($this->auth_user);
+      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
+      if( $this->auth_user->isAdministrator() )
+        $data['projects'] += $this->project->recent();
+    }
+    elseif( $this->auth_user->isProvider() )
+    {
+      $data['user'] = $this->auth_user;
+      $this->project->setWatcher($this->auth_user);
+      $projects = $this->project->paidProjects();
+      $data['vt_contests'] = array();
+      $data['projects'] = array();
+      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
+      foreach( $projects as $project)
+      {
+        $this->project->load($project);
+        $data['projects'][] = $project;
+      }
+    }
+    $data['dt_user'] = $this->dt_user;
+    $data['vt_user'] = $this->vt_user;
+    $data['vt_contestObject'] = $this->contest;
+    $data['projectObject'] = $this->project;
+    $data['view'] = 'users/mine';
+    $data['page'] = 'mine';
+    $data['assets'] = get_assets('users/mine');
+    $data['page_title'] = 'My Contests';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
+  }
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/

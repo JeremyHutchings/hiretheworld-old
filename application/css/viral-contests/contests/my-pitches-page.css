@@ -1,38 +1,26 @@
-#my-pitches .portalBlock .portalBlurp
+#my-pitches .portalBlurp
 {
-	background-color: #FFFC9F;
-	padding: 7px;
-	display: table-cell;
-	width: inherit;
-	height: 100%;
+	background-color: #fffc9f;
+  float: left;
+  margin-bottom: 10px;
+  padding: 5px 0;
+  vertical-align: middle;
+  display: table-cell;
 }
-#my-pitches .portalBlock .portalContent
+.testestest
 {
-	width: inherit;
+  display: table-cell;
+  vertical-align: middle;
 }
-#my-pitches .portalBlock .portalBlurp img
+#my-pitches .numbers
 {
-	vertical-align: middle;
+  background-color: #e5e6e6;
+  padding: 5px;
 }
-#my-pitches .status-image
+#my-pitches .view-contest
 {
-	text-align: center;
-}
-#my-pitches h1
-{
-	font-size: 25px;
-}
-#my-pitches .portalHeader, #my-pitches .portalBlurp
-{
-  padding-left: 15px;
-}
-#my-pitches .portalBlurp img
-{
-	padding-right: 15px;
-}
-#my-pitches .reason, #my-pitches .description-body
-{
-	word-wrap: break-word;
+  padding: 5px;
+  margin-top: 10px;
 }
 #my-pitches .entries-title
 {
@@ -40,23 +28,9 @@
 	font-size: 17px;
 	font-weight: bold;
 }
-#my-pitches .portalHeader .submit_time
+#my-pitches .current
 {
-	float: right;
-	font-size: 13px;
-	vertical-align: middle;
-	font-weight: normal;
-}
-#my-pitches .portalContent .grey
-{
-	padding: 7px;
-	background-color: #E5E6E6;
-	font-size: 17px;
-	font-weight: normal;
-}
-#my-pitches .align-right
-{
-	text-align: right;
+  padding: 0;
 }
 #my-pitches .analytics-title
 {
@@ -103,10 +77,6 @@
 {
 	height: 300px;
 }
-#my-pitches .grey .rating, .video_description .video_info
-{
-	font-size: 11px;
-}
 #my-pitches .listFilter .withdraw_button
 {
 	width: 150px;
@@ -134,14 +104,6 @@
 {
 	min-height: 30px;
 	padding-top: 8px;
-}
-#my-pitches a.action
-{
-	margin-top: 0;
-}
-#my-pitches a.current
-{
-	padding:0;
 }
 #my-pitches select
 {

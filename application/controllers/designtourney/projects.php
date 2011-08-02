@@ -37,7 +37,7 @@ class Projects extends CI_Controller {
 
   public function checkType()
   {
-    if( $this->project->getContestType()->type != category::$_TYPES['dt_project'] )
+    if( $this->project->getContestType() != category::$_TYPES['dt_project'] )
     {
       show_404();
     }

@@ -2023,7 +2023,7 @@ class Project extends BaseModel
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
           WHERE p.id = ' . $this->id ;
 
-    return $this->db->query($query)->row();
+    return $this->db->query($query)->row()->type;
   }
 
   /**
@@ -2040,7 +2040,7 @@ class Project extends BaseModel
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
-    $contestType = $this->getContestType()->type;
+    $contestType = $this->getContestType();
     switch ($contestType) {
       case category::$_TYPES['dt_project']:
         return 'my-contest-icons-design';
@@ -2060,7 +2060,7 @@ class Project extends BaseModel
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
-    $contestType = $this->getContestType()->type;
+    $contestType = $this->getContestType();
     switch ($contestType)
     {
       case category::$_TYPES['dt_project']:
@@ -2237,7 +2237,7 @@ class Project extends BaseModel
     $ci = &get_instance();
     $ci->load->model('category');
     $contest_type = $this->getContestType();
-    return category::$_TYPES[$type] == $contest_type->type;
+    return category::$_TYPES[$type] == $contest_type;
   }
 
   /**
