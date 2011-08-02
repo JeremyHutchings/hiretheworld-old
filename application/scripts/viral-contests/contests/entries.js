@@ -81,6 +81,9 @@ $(function() {
   }
   function loadEntryList(url, page) {
     if (page !== active_page) {
+      var ajax_loader = $('img','#ajax-loader').clone();
+      ajax_loader.addClass('ajax_loader');
+      $('.portalContent','#entry-list').html( ajax_loader );
       $.get(url, function(data) {
         $("#entry-list").html(data);
         active_page = page;

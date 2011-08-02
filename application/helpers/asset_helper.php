@@ -348,7 +348,7 @@ function get_assets($path)
             'viral-contests/contests/header.css',
             'viral-contests/contests/entries.css',
             'HTW/rating.css',
-            'HTW/plot.css'
+            'HTW/plot.css',
           );
         $assets['external_scripts']=
           array(
