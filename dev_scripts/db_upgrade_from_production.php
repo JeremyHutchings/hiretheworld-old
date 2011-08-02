@@ -17,9 +17,10 @@
    * environments, supply the name as the first argument: e.g.
    *   db_upgrade_from_production.php dev
    *
-   * The files in the sql subdirectory should be deleted after they are
-   * run after a new revision of the production branch is deployed on
-   * live.
+   * The files in the sql subdirectory are moved to the 'sql/done'
+   * subdirectory after they are run - only on the 'prod' environment.
+   * These files may be deleted from the 'sql/done' directory after a
+   * new revision of the production branch is deployed on live.
    *
    * Suggested names for .sql files are the same name as the branch, but
    * with _<number> suffixes if there are more than one (these will be
@@ -55,6 +56,7 @@
 
   // sql directory
   $sqldir = './sql';
+  $donedir = './sql/done';
 
   // application directory
   $appdir = '../application';
@@ -85,6 +87,7 @@
 
   // glob all the .sql files in the sql subdirectory
   $files = scandir($sqldir);
+  sort($files);
   foreach ($files as $file)
   {
     if (preg_match('/\.sql/', $file))
@@ -95,9 +98,26 @@
         continue;
       }
 
-      $file = "$sqldir/$file";
-      echo "running $file\n";
-      system("$db_cmd < $file");
+      $filepath = "$sqldir/$file";
+      echo "running $filepath: ";
+      $output = `$db_cmd < $filepath 2>&1`;
+      if (preg_match('/^ERROR\s(\d+)/', $output, $matches))
+      {
+        $error = $matches[1];
+        echo "FAILED with ERROR $error\n\nError output...\n\n$output\n";
+        exit();
+      }
+      else
+      {
+        if ($environment == 'prod')
+        {
+          $done_filepath = "$donedir/$file";
+          rename($filepath, $done_filepath);
+        }
+
+        echo "OK\n";
+      }
+
     }
 
   }
