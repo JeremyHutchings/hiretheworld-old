@@ -1,11 +1,11 @@
-<?
+<?php
 /**
  * the admin controller
  *
  * Manages administrative functionality and reports 
  *
- * @package Application
- * @subpackage controllers
+ * @package HTW
+ * @subpackage admin_portal
  * @todo clean up
  */
 class Admin extends CI_Controller {

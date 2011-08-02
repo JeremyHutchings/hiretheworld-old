@@ -1,4 +1,12 @@
-<?
+<?php
+/**
+ * the home controller
+ *
+ * Manages homepage and some secondary public visible pages ('contact us', 'careers', ...)
+ *
+ * @package HTW
+ * @subpackage dashboard
+ */
 class Home extends CI_Controller {
 
   function __construct()

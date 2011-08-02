@@ -1,4 +1,12 @@
-<?
+<?php
+/**
+ * the messages controller
+ *
+ * Manages internal messaging pages
+ *
+ * @package HTW
+ * @subpackage messages
+ */
 class Messages extends CI_Controller {
 
 	function __construct()

@@ -1,4 +1,12 @@
-<?
+<?php
+/**
+ * the notification controller
+ *
+ * Manages notification subscription
+ *
+ * @package HTW
+ * @subpackage notifications
+ */
 class Notifications extends CI_Controller {
 
   function __construct()
