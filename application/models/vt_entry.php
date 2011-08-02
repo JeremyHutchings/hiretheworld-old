@@ -740,7 +740,7 @@ class VT_Entry extends BaseModel
     foreach( $data as $row )
     {
       $source = url_cleanup($row['Detail']);
-      if( $row['Referred views'] > 0 )
+      if( $row['Referred views'] > 0 and isset( self::referralType( $row['Source Type'] ) ) )
       {
         $ci->country->readByCode( $row['Region'] );
         $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>self::referralType($row['Source type'])->id, 'source'=>self::sourceType($source)->id, 'views'=>$row['Referred views'], 'date'=>$row['Date']);
@@ -898,7 +898,8 @@ class VT_Entry extends BaseModel
       array('id'=>9, 'code'=>'RELATED_VIDEO'),
       array('id'=>10, 'code'=>'YT_CHANNEL'),
       array('id'=>11, 'code'=>'YT_OTHER_PAGE'),
-      array('id'=>12, 'code'=>'YT_SEARCH')
+      array('id'=>12, 'code'=>'YT_SEARCH'),
+      array('id'=>13, 'code'=>'SUBSCRIBER')
     );
 
     foreach( $referral_types as $type )
