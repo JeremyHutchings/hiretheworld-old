@@ -748,31 +748,25 @@ class VT_Contest extends BaseModel
     }
     else
       arsort( $prizes );
+    $this->db->delete( 'vt_prizes',array('contest_id'=>$this->id,'type'=>$type) );
     foreach( $prizes as $id=>$prize_amount )
     {
       if ($prize_amount)
       {
         if ( !isset($dates[$id]) )
           $dates[$id] = null;
-        if ($this->db->get_where('vt_prizes', array('id'=>$id, 'contest_id'=>$this->id, 'type'=>$type))->num_rows)
-          $this->db->update('vt_prizes', array('amount'=>$prize_amount, 'award_date'=>$dates[$id]), array('id'=>$id));
-        else
-          $this->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type, 'award_date'=>$dates[$id]));
+        $this->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type, 'award_date'=>$dates[$id]));
       }
     }
   }
 
   public function saveGeoBonuses($countries, $mults)
   {
+    $this->db->delete( 'vt_contests_geo_bonuses', array('contest_id'=>$this->id) );
     foreach( $countries as $id=>$country_id )
     {
       if ($country_id)
-      {
-        if ($this->db->get_where('vt_contests_geo_bonuses', array('id'=>$id, 'contest_id'=>$this->id))->num_rows)
-          $this->db->update('vt_contests_geo_bonuses', array('multiplier'=>$mults[$id], 'country_id'=>$country_id), array('id'=>$id, 'contest_id'=>$this->id));
-        else
-          $this->db->insert('vt_contests_geo_bonuses', array('contest_id'=>$this->id, 'country_id'=>$country_id, 'multiplier'=>$mults[$id]));
-      }
+        $this->db->insert('vt_contests_geo_bonuses', array('contest_id'=>$this->id, 'country_id'=>$country_id, 'multiplier'=>$mults[$id]));
     }
   }
   

@@ -133,7 +133,7 @@
                 <? else: ?>
                   <?= form_label('1st Prize', 'choice_prize', array('class'=>'span-4')); ?>
                   <div class="span-3 last">
-                    <?= form_input(array('name'=>'choice_prize[1]', 'class'=>'span-3')); ?>
+                    <?= form_input(array('name'=>'choice_prize[]', 'class'=>'span-3')); ?>
                   </div>
                   <?= form_label('2nd Prize (optional)', 'choice_prize', array('class'=>'span-4')); ?>
                   <div class="span-3 last">
@@ -153,13 +153,13 @@
                         <?= form_label('Early Entry Prize', 'early_prize', array('class'=>'right')); ?>
                       </div>
                       <div class="span-3 right last">
-                        <?= form_input(array('name'=>'early_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                        <?= form_input(array('name'=>'early_prize[]', 'class'=>'span-3', 'value'=>$p->amount)); ?>
                       </div>
                       <div class="span-3 append-1">
                         <?= form_label('by this date', 'early_prize_date', array('class'=>'tiny right')); ?>
                       </div>
                       <div class="span-3 right last">
-                        <?= form_input(array('name'=>'early_prize_date['.$p->id.']', 'class'=>'span-2 tiny right last', 'value'=>$p->award_date)); ?>
+                        <?= form_input(array('name'=>'early_prize_date[]', 'class'=>'span-2 tiny right last', 'value'=>$p->award_date)); ?>
                       </div>
                     </div>
                   <? endforeach ?>
@@ -209,7 +209,7 @@
                       <? foreach ($contestObj->prizes('viral') as $p): ?>
                         <?= form_label(ordinal($c).' Prize'.$op, 'viral_prize', array('class'=>'span-4')); ?>
                         <div class="span-3 last">
-                          <?= form_input(array('name'=>'viral_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                          <?= form_input(array('name'=>'viral_prize[]', 'class'=>'span-3', 'value'=>$p->amount)); ?>
                         </div>
                         <? $c++; $op=' (optional)'; ?>
                       <? endforeach ?>
@@ -238,10 +238,10 @@
                     <? foreach($contestObj->geoBonuses() as $b): ?>
                       <div>
                         <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
-                        <?= form_dropdown('country['.$b->id.']', $countries, array($b->country_id), 'class="span-4 last"'); ?>
+                        <?= form_dropdown('country[]', $countries, array($b->country_id), 'class="span-4 last"'); ?>
                       </div>
                       <div class="prepend-2">
-                        <?= form_input(array('name'=>'point_multiplier['.$b->id.']', 'class'=>'span-2', 'value'=>$b->multiplier,'min'=>'2')); ?>
+                        <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2', 'value'=>$b->multiplier,'min'=>'2')); ?>
                         <?= form_label('x Points', 'point_multiplier', array('class'=>'span-2 last')); ?>
                       </div>
                     <? endforeach ?>
@@ -276,7 +276,7 @@
                       <? foreach ($contestObj->prizes('sharing') as $p): ?>
                         <?= form_label(ordinal($c).' Prize'.$op, 'sharing_prize', array('class'=>'span-3')); ?>
                         <div class="span-3 last">
-                          <?= form_input(array('name'=>'sharing_prize['.$p->id.']', 'class'=>'span-3', 'value'=>$p->amount)); ?>
+                          <?= form_input(array('name'=>'sharing_prize[]', 'class'=>'span-3', 'value'=>$p->amount)); ?>
                         </div>
                         <? $c++; $op=' (optional)'; ?>
                       <? endforeach ?>

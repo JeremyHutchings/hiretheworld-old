@@ -168,7 +168,7 @@ $(function() {
   });
   $(".bonus_adder").live("click", function(ev) {
     ev.preventDefault();
-    $(".geo_bonuses").append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">' + $('select[name="country[]"]').html() + '</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2" min="1.5"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
+    $(".geo_bonuses").append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">' + $('select[name="country[]"]').html() + '</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
   });
   $(".file-remover").live("click", function(ev) {
     ev.preventDefault();
