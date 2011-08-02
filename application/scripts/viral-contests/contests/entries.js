@@ -209,16 +209,20 @@ $(function() {
     $('input[name="entry_id"]', "#public-voting-form").val(entry_id);
     $('input[name="entry_id"]', "#client-rating-form").val(entry_id);
     var public_vote = image.nextAll('input[name="public_vote"]').val();
-    if (public_vote !== "") {
+    $(".rate-it", "#public-voting-form").html('<input name="public_vote" value="1" type="radio" class="star" /><input name="public_vote" value="2" type="radio" class="star" /><input name="public_vote" value="3" type="radio" class="star" /><input name="public_vote" value="4" type="radio" class="star" /><input name="public_vote" value="5" type="radio" class="star" />');
+    if (public_vote !== "") 
+    {
       $(".rate-blurp", "#public-voting-form").html("Thanks for voting!");
-      $(".rate-it", "#public-voting-form").html('<span class="star-rating-control star-rating-readonly">');
-      for (var count = 0; count < public_vote; count++) {
-        $(".rate-it", "#public-voting-form").append('<div class="star-rating rater-0 star star-rating-applied star-rating-live star-rating-on star-rating-readonly"><a title="' + count + '">' + count + "</a></div>");
-      }
-      $(".rate-it", "#public-voting-form").append("</span>");
-    } else {
+      $('input[type="radio"][value="' + public_vote+ '"]', "#public-voting-form").attr("checked", "checked");
+      $('input.star','#public-voting-form').rating(
+      {
+        required: true,
+        readOnly: true
+      });
+    } 
+    else 
+    {
       $(".rate-blurp", "#public-voting-form").html("Rate this video!");
-      $(".rate-it", "#public-voting-form").html('<input name="public_vote" value="1" type="radio" class="star" /><input name="public_vote" value="2" type="radio" class="star" /><input name="public_vote" value="3" type="radio" class="star" /><input name="public_vote" value="4" type="radio" class="star" /><input name="public_vote" value="5" type="radio" class="star" />');
       $("input.star", "#public-voting-form").rating({
         required: true,
         callback: function() {
