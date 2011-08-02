@@ -1200,7 +1200,7 @@ class VT_Contest extends BaseModel
     $ci = &get_instance();
     $ci->load->model('payment');
     $amount_paid = $this->amountPaid();
-    return !empty( $amount_paid ) and  $amount_paid == $this->cost()->total;
+    return !empty( $amount_paid ) and  money( $amount_paid ) == money( $this->cost()->total );
   }
   
   public function hasPromoCode()
