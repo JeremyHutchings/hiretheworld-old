@@ -987,7 +987,7 @@ class HTW_User extends BaseModel
       $subcategoryFilter = $subcategoryFilter['filter'];
       if ($subcategory)
       {
-        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in '.implode(',',$subcategoryFilter).'),1,0) sorting', false);
+        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in '.implode(', ', $subcategoryFilter).'), 1, 0) sorting', false);
         $this->db->order_by('sorting', 'desc');
       }
       else
