@@ -27,7 +27,7 @@
     </div>
   </div>
   
-  <div id='jobs_list'>
+  <div id="jobs_list" class="container">
   <? $this->load->view($view_tab) ?>
   </div>
 </div>
