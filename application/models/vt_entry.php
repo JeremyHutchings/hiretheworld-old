@@ -261,7 +261,7 @@ class VT_Entry extends BaseModel {
     }
 		return $this->$index;
 	}
-	public function viralRank($date = NULL, $type = 'total', $source=NULL)
+	public function viralRank($date = null, $type = 'total', $source=NULL)
 	{
 		if (is_string($type))
 			$type = self::pointType($type);
@@ -299,7 +299,7 @@ class VT_Entry extends BaseModel {
 			{
 				$this->$index = $this->db->where( array('entry_id'=>$this->id, 'user_id'=>$user->id) )->get('vt_entries_votes');
 				if( $this->$index->num_rows() == 0 )
-					$this->$index->rating = NULL;
+					$this->$index->rating = null;
 				else
 					$this->$index = $this->$index->row();
 			}
@@ -307,7 +307,7 @@ class VT_Entry extends BaseModel {
 			{
 				$this->$index = $this->db->where( array('entry_id'=>$this->id, 'ip'=>$ip, 'user_id IS NULL'=>NULL) )->get('vt_entries_votes');
 				if( $this->$index->num_rows() == 0 )
-					$this->$index->rating = NULL;
+					$this->$index->rating = null;
 				else
 					$this->$index = $this->$index->row();
 			}
@@ -460,9 +460,9 @@ class VT_Entry extends BaseModel {
     }
 	}
 	
-	public function numberOfViews($start_date = NULL, $end_date = NULL, $client_bonus = NULL)
+	public function numberOfViews($start_date = null, $end_date = null, $client_bonus = null)
 	{	
-    $client_bonus_id = NULL;
+    $client_bonus_id = null;
     if( isset($start_date) )
       $start_date = date('Y-m-d', strtotime($start_date));
     if( isset($end_date) )
@@ -486,10 +486,10 @@ class VT_Entry extends BaseModel {
 		return intval($this->$index);
 	}
 	
-	public function referrals($start_date = NULL, $end_date = NULL, $source_type = NULL, $client_bonus = NULL)
+	public function referrals($start_date = null, $end_date = null, $source_type = null, $client_bonus = null)
 	{
-    $source_type_id = NULL;
-    $client_bonus_id = NULL;
+    $source_type_id = null;
+    $client_bonus_id = null;
     if( isset($start_date) )
       $start_date = date('Y-m-d', strtotime($start_date));
     if( isset($end_date) )
@@ -526,7 +526,7 @@ class VT_Entry extends BaseModel {
 		return $this->viewPoints($start_date, $end_date, $source, $client_bonus);
 	}
 	
-	public function viewPoints($start_date, $end_date, $source = 'total', $client_bonus = NULL)
+	public function viewPoints($start_date, $end_date, $source = 'total', $client_bonus = null)
 	{
     $start_date = date('Y-m-d', strtotime($start_date));
     $end_date = date('Y-m-d', strtotime($end_date));
@@ -607,7 +607,7 @@ class VT_Entry extends BaseModel {
 		return $this->$index;
 	}
 
-  public function bonusPoints($start_date, $end_date, $type = NULL)
+  public function bonusPoints($start_date, $end_date, $type = null)
   {
     $start_date = date('Y-m-d', strtotime($start_date));
     $end_date = date('Y-m-d', strtotime($end_date));
@@ -865,7 +865,7 @@ class VT_Entry extends BaseModel {
 		}
 		else
 		{
-			$other_type = NULL;
+			$other_type = null;
 			foreach( self::$_SOURCE_TYPES as $type )
 			{
 				$type = (object) $type;

@@ -50,6 +50,8 @@ class Job extends BaseModel
 	var $deleted;
   /** @var boolean */
   var $notification_sent;
+  /** @var integer */
+  var $approved;
 
 	// Any NON-DB Attribute MUST start with _
 	/** @var string table name */
@@ -65,7 +67,7 @@ class Job extends BaseModel
 	/** @var static array */
 	static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
 	/** @var static array */
-	static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6, 'awaitingModeration'=>7);
+	static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
 
 	// All the select filters applicable to this model
 	/** @var static array */
@@ -93,7 +95,7 @@ class Job extends BaseModel
 		parent::__construct();
 		$this->_table = 'fr_jobs';
 	}
-
+  
 	/**
 	 * handles aliases for complex statuses by generating a list of associated IDs
 	 *
@@ -103,15 +105,35 @@ class Job extends BaseModel
 	{
 		if( isset( $status ) and ($status != 'all') )
 		{
-			if ($status == 'applicable')
-				return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
-			elseif ($status == 'open')
-				return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'].', '.self::$_STATUS['awaitingModeration'];
-			elseif (!is_numeric($status))
-				$status = self::$_STATUS[$status];
+      if (is_array($status))
+      {
+        $filter = '';
+        for($i=0; $i < count($status); $i++)
+        {
+          if ($status[$i] == 'applicable')
+            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+          elseif ($status[$i] == 'open')
+            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+          elseif (!is_numeric($status[$i]))
+            $filter .= self::$_STATUS[$status[$i]];
+          
+          if ($i < count($status)-1) $filter .= ', ';
+        }
+        return $filter;
+      }      
+      else
+      {
+        if ($status == 'applicable')
+          return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+        elseif ($status == 'open')
+          return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+        elseif (!is_numeric($status))
+          $status = self::$_STATUS[$status];
+      }
 
-      // IMPORTANT: following 'if' statement is NOT a mistake and NOT an 'elseif'
-      // It is supposed to check again if the status finally becomes a number
+      // NOTE!
+      // Following 'if' statement is NOT a mistake and NOT an 'elseif'
+      // It is supposed to check again if the status finally becomes a number      
 			if ( is_numeric($status) ) return $status;
 		}
 		return null;
@@ -128,11 +150,12 @@ class Job extends BaseModel
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	protected function parseConditions($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
+	protected function parseConditions($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
   {
     $conditions = array();
     if ( !is_null($owner) ) $conditions['fr_jobs.owner_id'] = $owner;
-    if ( !is_null($status) ) $conditions['fr_jobs.status'] = self::statusFilter($status);
+    $status = self::statusFilter($status);
+    if ( !is_null($status) ) $conditions['fr_jobs.status'] = $status;
     if ( !is_null($subcategory) ) $conditions['fr_jobs.subcategory_id'] = $subcategory;
     if ( !is_null($category) )
     {
@@ -144,9 +167,12 @@ class Job extends BaseModel
     if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
     elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
     
+    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($from));
+    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($to));
+    
     return $conditions;
   }
-  
+
 	/**
 	 * Returns a list of all jobs filtered by given parameters
 	 *
@@ -155,12 +181,16 @@ class Job extends BaseModel
 	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
+   * @param {boolean} $includeDeleted : set this flag to 'true' if you want to return deleted jobs
+   * @param boolean $includeLive : set this flag to 'true' if you want to return non-deleted jobs
+   * @param String $startRange : datetime string, used to set the range of publish_dates to look through.
+   * @param String $endRange : datetime string, used to set the range of publish_dates to look through.
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
+	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
 	{
-    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive);
+    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from, $to);
 		return parent::get($conditions, array( 'publish_date' => 'DESC' ));
 	}
 	
@@ -175,9 +205,9 @@ class Job extends BaseModel
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
+	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
 	{
-    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive);
+    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from, $to);
 		return parent::count($conditions);
 	}
 
@@ -223,7 +253,9 @@ class Job extends BaseModel
 	{
 		if( $this->isPrivate() )
 			return 'Invite Only';
-		else
+		else if ($this->isAwaitingModeration() )
+      return 'Awaiting Approval';
+    else
 			return 'Public';
 	}
 
@@ -249,7 +281,7 @@ class Job extends BaseModel
 		$xlist = $this->db
 			->select('fr_candidates.job_id, fr_candidates.provider_id')
 			->from($this->_table)->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
-			->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3))')
+			->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3)) or fr_candidates.status=4') // or the status is invited already
 			->group_by('fr_candidates.job_id, fr_candidates.provider_id')
 			->get()->result();
 
@@ -382,38 +414,58 @@ class Job extends BaseModel
    */
   public function status($diffOnly = false)
   {
-    $now = date('Y-m-d H:i:s');
-    if( $this->isFilled() )
+    if ($this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin')
     {
-      $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
-      return ($diffOnly)?$diff:'Filled '.$diff;
-    }
-    elseif( $this->isOpen() )
-    {
-      $diff = diffToString(diff($now, $this->publish_date));
-      return ($diffOnly)?$diff:'Published '.$diff;
-    }
-    elseif( $this->isClosed() )
-    {
-      $diff = diffToString(diff($now, $this->close_date));
-      return ($diffOnly)?$diff:'Closed '.$diff;
-    }
-    elseif( $this->isDraft())
-      return 'Draft posting. Not published';
-    elseif ( $this->isAwaitingEmail() )
-    {
-      return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
-    }
-    elseif ( $this->isAwaitingConfirmation() )
-    {
-      return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
+      if ($this->isDraft()) return 'Draft';
+      else if ($this->isClosed()) return 'Closed';
+      else if ($this->isFilled()) return 'Filled';
+      else if ($this->isInterviewing()) return 'Interviewing';
+      else if ($this->isOpen()) return 'Open';
     }
     else
     {
-      return '';
+      $now = date('Y-m-d H:i:s');
+      if( $this->isFilled() )
+      {
+        $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
+        return ($diffOnly)?$diff:'Filled '.$diff;
+      }
+      elseif( $this->isOpen() )
+      {
+        $diff = diffToString(diff($now, $this->publish_date));
+        return ($diffOnly)?$diff:'Published '.$diff;
+      }
+      elseif ( $this->isAwaitingModeration() )
+      {
+        return 'Awaiting moderator confirmation';
+      }
+      elseif( $this->isClosed() )
+      {
+        $diff = diffToString(diff($now, $this->close_date));
+        return ($diffOnly)?$diff:'Closed '.$diff;
+      }
+      elseif( $this->isDraft())
+        return 'Draft posting. Not published';
+      elseif ( $this->isAwaitingEmail() )
+      {
+        return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
+      }
+      elseif ( $this->isAwaitingConfirmation() )
+      {
+        return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
+      }
+      else
+      {
+        return '';
+      }
     }
   }
 
+  public function numberOfInterviews()
+  {
+    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num;
+  }
+    
 	/** Closes the job, updates the job status to 'closed' and sets the close date. */
 	public function close()
 	{
@@ -441,6 +493,16 @@ class Job extends BaseModel
 		$this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>0));
     return true;
 	}
+  
+  /**
+   * Updates the job status to 'open' from 'awaitingModeration'
+   */
+  public function mod_approve()
+  {
+    $this->approved = 1;
+    $this->save();
+    return true;
+  }
 
 	/**
 	 * Returns either the fixed price of the job or the hourly rate of the job, depending on the job type.
@@ -550,6 +612,16 @@ class Job extends BaseModel
 	}
 
 	/**
+	 * Returns 'true' if a the job posting is currently interviewing.
+	 *
+	 * @return boolean
+	 */
+  public function isInterviewing()
+  {
+    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num > 0;
+  }
+  
+	/**
 	 * Returns 'true' if a the job posting is still open (no candidates hired).
 	 *
 	 * @return boolean
@@ -601,6 +673,16 @@ class Job extends BaseModel
     return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 1 );
   }
 
+	/**
+	 * Returns 'true' if a the job has not been approved by the moderators.
+	 *
+	 * @return boolean
+	 */
+	public function isAwaitingModeration()
+	{
+		return ( $this->approved == 0 );
+	}
+  
 	/**
 	 * Returns the file corresponding to the job. @todo unverified
 	 *
@@ -732,7 +814,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (fr_jobs)
 	 */
-	public function jobs($condition, $page = NULL)
+	public function jobs($condition, $page = null)
 	{
 		$index = '_jobs_'.$condition.'_'.$page;
 
@@ -743,6 +825,7 @@ class Job extends BaseModel
 			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
 			$this->db->where('fr_jobs.private = 0 ');
 			$this->db->where('fr_jobs.deleted = 0 ');
+      $this->db->where('fr_jobs.approved = 1 ');
 			if( !isNull($condition) )
 				$this->db->where($condition, '', false);
 			$this->$index =
@@ -862,7 +945,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (categories OR subcategories)
 	 */
-	public static function filterOptions($filter, $params = NULL)
+	public static function filterOptions($filter, $params = null)
 	{
 		if( isset($filter['options']) )
 		{
@@ -972,7 +1055,7 @@ class Job extends BaseModel
 	 *
 	 * @return integer
 	 */
-	public function zend_numberOfJobs($keyword = NULL, $category_id = NULL)
+	public function zend_numberOfJobs($keyword = null, $category_id = null)
 	{
 		// return count( $this->zend_jobs($keyword, $category_id) );
 	}
@@ -986,7 +1069,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (fr_jobs)
 	 */
-	public function zend_jobs($keyword = NULL, $category_id = NULL, $page = NULL)
+	public function zend_jobs($keyword = null, $category_id = null, $page = null)
 	{
 		// $this->load->library('zend');
 		// $this->zend->load('Zend/Search/Lucene');

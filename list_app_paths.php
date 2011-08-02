@@ -1,4 +1,4 @@
-<?
+<?php
   // List all the paths that go into the application.  This will be
   // everything that apache serves directly, as well as everything
   // that codeigniter handles in a controller
@@ -91,7 +91,7 @@
 
   ksort($appdirs);
 
-  echo "<?\n";
+  echo "<?php\n";
 
   foreach ($appdirs as $key => $value)
   {
