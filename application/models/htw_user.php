@@ -1003,8 +1003,14 @@ class HTW_User extends BaseModel
 			$this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
       $subcategoryFilter = $this->prepareFilters(array('subcategories.id'=>$subcategory));
       $subcategoryFilter = $subcategoryFilter['filter'];
-      $this->db->select('users.*, users_badges.badge_id')
-				->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
+      if ($subcategory)
+      {
+        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in '.implode(',',$subcategoryFilter).'),1,0) sorting', false);
+        $this->db->order_by('sorting', 'desc');
+      }
+      else
+        $this->db->select('users.*, users_badges.badge_id');
+			$this->db->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
 				->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
 				->join('categories', 'categories.id=subcategories.category_id', 'left')
 				->join('users_skills', 'users_skills.user_id=users.id', 'left')
@@ -1013,8 +1019,6 @@ class HTW_User extends BaseModel
 				->join('users_types', 'users_types.user_id=users.id')
 				->where('(users_badges.badge_id IS NULL OR users_badges.badge_id = 1)')
 				->group_by('users.id');
-      if ($subcategory)
-        $this->db->order_by('(subcategories.id in ('.implode(',',$subcategoryFilter).')) desc');
 			$this->$index = $this->db
         ->order_by('users_badges.badge_id', 'desc')
         ->order_by('users.rating_weight_provider', 'desc')
