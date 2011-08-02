@@ -3,8 +3,8 @@ RewriteEngine on
 # move the blog to mkt/blog
 # - this rule needs to be before the force-https rules or else we will
 #   have a redirection loop
-RewriteRule blog$ mkt/blog/ [L]
-RewriteRule blog/(.*)$ mkt/blog/$1 [L]
+RewriteRule ^blog$ mkt/blog/ [L]
+RewriteRule ^blog/(.*)$ mkt/blog/$1 [L]
 
 #Force WWW in URL
 RewriteCond %{HTTP_HOST} ^hiretheworld\.com
@@ -78,3 +78,9 @@ RewriteRule ^(.*)$ ./index.php/$1/ [L,QSA]
 RedirectMatch 404 /\\.[^/]+?(/|$)
 RedirectMatch 404 \.sh$
 RedirectMatch 404 /dev_scripts(/|$)
+
+# use custom 404
+# - This is a hack!  /error_404 doesn't exist, so it will get handled by
+#   index.php, which will go through the normal 404 path.  We do this to
+#   hide the fact that we're doing a RedirectMatch 404.
+ErrorDocument 404 /error_404
