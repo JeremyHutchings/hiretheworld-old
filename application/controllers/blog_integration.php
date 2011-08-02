@@ -1,9 +1,14 @@
 <?
 class Blog_Integration extends CI_Controller {
 
+  function __construct()
+  {
+    parent::__construct();
+    $this->load->helper( array('form', 'date') );
+  }
+
   function getHeader($user=NULL)
   {
-    $this->load->helper( array('form', 'date') );
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('fr_user', 'fr_user', true);
@@ -40,7 +45,6 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $output = $this->load->view('includes/top', $data, true);
     }
     else
     {
@@ -58,14 +62,14 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
       $data['page_description'] = '';
-      $output = $this->load->view('includes/top', $data, true);
     }
+
+    $output = $this->load->view('includes/top', $data, true);
     echo $output;
   }
 
   function getFooter($user=NULL)
   {
-    $this->load->helper( array('form', 'date') );
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('fr_user', 'fr_user', true);
@@ -102,7 +106,6 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $output = $this->load->view('includes/bottom', $data, true);
     }
     else
     {
@@ -120,14 +123,14 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
       $data['page_description'] = '';
-      $output = $this->load->view('includes/bottom', $data, true);
     }
+
+    $output = $this->load->view('includes/bottom', $data, true);
     echo $output;
   }
 
   function getCSS($user=NULL)
   {
-    $this->load->helper( array('form', 'date') );
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('fr_user', 'fr_user', true);
@@ -164,7 +167,6 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $output = $this->load->view('includes/css', $data, true);
     }
     else
     {
@@ -182,14 +184,14 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
       $data['page_description'] = '';
-      $output = $this->load->view('includes/css', $data, true);
     }
+
+    $output = $this->load->view('includes/css', $data, true);
     echo $output;
   }
 
   function getJavascript($user=NULL)
   {
-    $this->load->helper( array('form', 'date') );
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('fr_user', 'fr_user', true);
@@ -226,7 +228,6 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $output = $this->load->view('includes/basic_javascript', $data, true);
     }
     else
     {
@@ -244,8 +245,9 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
       $data['page_description'] = '';
-      $output = $this->load->view('includes/basic_javascript', $data, true);
     }
+
+    $output = $this->load->view('includes/basic_javascript', $data, true);
     echo $output;
   }
 
