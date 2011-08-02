@@ -2,7 +2,7 @@
 /**
  * the notification controller
  *
- * Manages notification subscription
+ * Manages user's subscription for system notifications
  *
  * @package HTW
  * @subpackage notifications
