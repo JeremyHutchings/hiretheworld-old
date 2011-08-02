@@ -15,9 +15,9 @@ environments, supply the name as the first argument: e.g.
   db_upgrade_from_production.php dev
 
 The files in the sql subdirectory are moved to the 'sql/done'
-subdirectory after they are run.  These files may be deleted from
-the 'sql/done' directory after a new revision of the production
-branch is deployed on live.
+subdirectory after they are run - only on the 'prod' environment.
+These files may be deleted from the 'sql/done' directory after a
+new revision of the production branch is deployed on live.
 
 Suggested names for .sql files are the same name as the branch, but
 with _<number> suffixes if there are more than one (these will be
