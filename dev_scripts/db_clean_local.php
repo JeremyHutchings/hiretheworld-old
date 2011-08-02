@@ -20,6 +20,12 @@ define('ENVIRONMENT', 'dummy');
 // application directory
 $app_dir = '../application';
 
+// find out where this script is run from, and update directories
+// relative to the location of the script.
+
+$script_path = dirname(realpath($argv[0]));
+$app_dir = "$script_path/$app_dir";
+
 // get database login credentials
 require_once("$app_dir/config/database.php");
 
@@ -39,7 +45,7 @@ if (!$link)
 // select the db
 $db_selected = mysql_select_db($db_database, $link);
 if (!$db_selected) {
-    die("Cannae use " . $db_database . ": " . mysql_error());
+  die("Cannae use " . $db_database . ": " . mysql_error());
 }
 // Build $tables array, a list of tables to be truncated.
 // This array needs to be updated manually.
