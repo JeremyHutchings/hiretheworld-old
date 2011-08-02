@@ -54,11 +54,11 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(4, 'You have chosen an invalid contest type.');
       redirect('home');
     }
-    elseif( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
-      redirect('users/login');  // checked message and aware of problems
-    }
+#    elseif( !$this->auth_user->loggedIn() )
+#    {
+#      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
+#      redirect('users/login');  // checked message and aware of problems
+#    }
     else
     {
       if( is_numeric($project_id) )
@@ -1316,8 +1316,8 @@ class Projects extends CI_Controller {
 
   function newProject()
   {
-    if( $this->auth_user->loggedIn())
-    {
+#    if( $this->auth_user->loggedIn())
+#    {
       $data['project'] = $this->project;
       $this->load->model('category', 'category', true);
       $this->load->model('projectType', 'projectType', true);
@@ -1329,12 +1329,12 @@ class Projects extends CI_Controller {
       $data['page_title'] = 'Start a New Contest';
       $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
       $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
-      redirect('users/login'); // checked message and aware of problems
-    }
+#    }
+#    else
+#    {
+#      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
+#      redirect('users/login'); // checked message and aware of problems
+#    }
   }
 
   /*function pdf($project_id)
