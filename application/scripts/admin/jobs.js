@@ -25,9 +25,10 @@ $(function()
     {
       var name = $(this).attr('name').split('[');
       name = name[0];
+
       $(':checkbox',context).not(this).attr('checked',!$(this).attr('checked'));
-      $(':checkbox',context).not('live').attr('checked',true);
-      $(':checkbox',context).not('deleted').attr('checked',true);
+      $(':checkbox#live').attr('checked',true);
+      $(':checkbox#deleted').attr('checked',true);
       $(':checkbox[parent="'+name+'"]').attr('checked','checked').change();
     }
     else
@@ -37,19 +38,9 @@ $(function()
         $(':checkbox#all',context).attr('checked',false);
       }
 		}
-    if (typeof timeOut !== 'undefined') {
-      clearTimeout(timeOut);
-		}
-    timeOut = setTimeout(submit, 600);
   });
   
-  $('#update_date').live('click',function(ev){
-    if (typeof timeOut !== 'undefined') {
-      clearTimeout(timeOut);
-		}
-    timeOut = setTimeout(submit, 600);
-  });
+  $('#update_date').live('click',submit);
   
   $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
-  // $('form#filter-form').validate();
 });

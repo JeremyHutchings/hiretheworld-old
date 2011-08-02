@@ -53,8 +53,8 @@
     
     <td><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a></td>
 
-    <td><?= format($job->publish_date) ?></td>
-    <td><?= format($job->owner()->_html->last_active) ?></td>
+    <td><? if ($job->publish_date) echo format($job->publish_date); ?></td>
+    <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active) ?></td>
     </tr>
   <? endforeach ?>
   </tbody>
