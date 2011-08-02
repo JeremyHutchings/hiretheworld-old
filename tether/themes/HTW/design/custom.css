@@ -28,7 +28,6 @@ a:hover {
 a.Active, div.Tabs li.Active a {
   background: transparent;
   border: 0;
-  font-size: 120%;
 }
 div.MessageForm, div.Tabs, div.Heading {
   border: 0;
