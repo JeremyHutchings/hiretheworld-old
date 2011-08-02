@@ -1,1 +1,0 @@
-sprint_5.sql
