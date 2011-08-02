@@ -404,7 +404,8 @@ class HTW_User extends BaseModel
 		$index = '_paymentMethod_'.$this->id;
 		$CI = &get_instance();
 		$CI->load->model('paymentmethod', $index, true);
-    return $CI->$index->add($this->id, $params);
+    if ( $CI->$index->add($this->id, $params) === false ) return false;
+    else return $CI->$index;
 	}
 
 	/**

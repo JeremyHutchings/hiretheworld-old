@@ -4,8 +4,8 @@
  *
  * This class manages the table for payment_methods.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage Finance
  */
 class PaymentMethod extends BaseModel
 {
@@ -153,7 +153,7 @@ class PaymentMethod extends BaseModel
 		if ( $include == 'deleted' ) $conditions['deleted'] = 1;
 		elseif ( $include == 'live' ) $conditions['deleted'] = 0;
 
-		if ( !$external ) $conditions['external'] = 0;
+		if ( !$includeExternal ) $conditions['external'] = 0;
     
 		return parent::get($conditions, array('primary'=>'desc','id'=>'asc'));
 	} // get
@@ -354,6 +354,7 @@ class PaymentMethod extends BaseModel
     $CI = &get_instance();
     $CI->load->library('beanstream');
     $CI->beanstream->populate($params);
+    $CI->beanstream->orderNumber = time();
     $result = $CI->beanstream->createProfile();
     if( $result['responseCode'] == '1' )
     {
