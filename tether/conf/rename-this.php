@@ -26,6 +26,7 @@ $Configuration['EnabledPlugins']['Signatures'] = TRUE;
 $Configuration['EnabledPlugins']['SplitMerge'] = TRUE;
 $Configuration['EnabledPlugins']['LastEdited'] = TRUE;
 $Configuration['EnabledPlugins']['Gravatar'] = TRUE;
+$Configuration['EnabledPlugins']['PrivateCommunity'] = TRUE;
 
 // Garden
 $Configuration['Garden']['Title'] = 'Hire the World';
@@ -52,6 +53,7 @@ $Configuration['Garden']['SignIn']['Popup'] = FALSE;
 $Configuration['Garden']['Errors']['MasterView'] = 'deverror.master.php';
 $Configuration['Garden']['Html']['SafeStyles'] = FALSE;
 $Configuration['Garden']['EditContentTimeout'] = '-1';
+$Configuration['Garden']['PrivateCommunity'] = FALSE;
 
 // Plugin
 $Configuration['Plugin']['ProxyConnect']['IntegrationManager'] = 'proxyconnectmanual';

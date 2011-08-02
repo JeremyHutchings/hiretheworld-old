@@ -205,7 +205,9 @@ class ProxyConnectPlugin extends Gdn_Plugin {
    protected function SigninLoopback($Sender) {
       if (!Gdn::Authenticator()->IsPrimary('proxy')) return;
       // DAVID: the GetValue below used to be HTTP_REFERER
-      $Redirect = Gdn::Request()->GetValue('REQUEST_URI');
+      $Redirect = Gdn::Request()->GetValue('HTTP_REFERER');
+      if ( !$Redirect )
+        $Redirect = Gdn::Request()->GetValue('REQUEST_URI');
       $SigninURL = Gdn::Authenticator()->GetURL(Gdn_Authenticator::URL_REMOTE_SIGNIN, $Redirect);
       $SignoutURL = Gdn::Authenticator()->GetURL(Gdn_Authenticator::URL_SIGNOUT, NULL);
       $RealUserID = Gdn::Authenticator()->GetRealIdentity();
