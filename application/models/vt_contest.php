@@ -409,7 +409,7 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function duration($unit='week', $periods = NULL)
+  public function duration($unit='week', $periods = null)
   {
     if( is_null($periods) )
     {
@@ -469,7 +469,7 @@ class VT_Contest extends BaseModel
     return count( $this->pitches() );
   }
 
-  public function videos($status = 'queued', $start = NULL, $count = NULL)
+  public function videos($status = 'queued', $start = null, $count = null)
   {
     $index = '_videos_'.$this->id.'_'.$status.'_'.$start.'_'.$count;
     if( !isset($this->_custom_vars[$index]) )
@@ -484,7 +484,7 @@ class VT_Contest extends BaseModel
     return $this->$index;
   }
 
-  public function numberOfVideos($status = 'queued', $start_date = NULL, $end_date = NULL)
+  public function numberOfVideos($status = 'queued', $start_date = null, $end_date = null)
   {
     $index = '_number_of_videos_'.$this->id.'_'.$status.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
@@ -503,7 +503,7 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
-  public function numberOfParticipants( $start_date = NULL, $end_date = NULL )
+  public function numberOfParticipants( $start_date = null, $end_date = null )
   {
     $index = '_number_of_participants_'.$this->id.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )

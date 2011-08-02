@@ -568,7 +568,7 @@ class Candidate extends FR_User
    * @param {mixed} $status null by default
    * @return {integer}
    */
-  public function countForUser($user, $status = NULL)
+  public function countForUser($user, $status = null)
   {
     $where = $this->filterStatus($status);
     if ($where) $this->db->where($where);
@@ -590,7 +590,7 @@ class Candidate extends FR_User
    * @param {mixed} $status null by default
    * @return {integer}
    */
-  public function countForJob($job, $status = NULL)
+  public function countForJob($job, $status = null)
   {
     $where = $this->filterStatus($status);
     if ($where) $this->db->where($where);
