@@ -2237,7 +2237,7 @@ class Project extends BaseModel
     $ci = &get_instance();
     $ci->load->model('category');
     $contest_type = $this->getContestType();
-    return category::$_TYPES[$type] == $contest_type->type;
+    return category::$_TYPES[$type] == $contest_type;
   }
 
   /**
