@@ -1,12 +1,7 @@
-<? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
-  <input type="hidden" id="<?= $budgetType['name'] ?>-type-id" value="<?= $budgetType['id'] ?>" />
-<? endforeach ?>
-<div id="new-project">
-  <div id="budget-box">
-    <? #include('budget_box.php'); ?>
-  </div>
+
+<div id="new-project" onload="init()">
   <div id="header-yellow">
-    <div class="container">
+    <? /*<div class="container">
       <h1>Select Your Contest Type:</h1>
       <div class="coming-soon-arrow">
         <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
@@ -18,29 +13,42 @@
           <li class="video"><a href="<?= HTW.'viral-contests/contests/new/' ?>">Video Contests</a></li>
           <li class="sound"><a href="#">Sound Contests</a></li>
         </ul>
-      </div>
+      </div> */ ?>
     </div>
   </div>
-  <div id="content" class="prepend-top">
+  <div id="content">
     <div class="container">
-      <? foreach( $categories as $category ): $category = $categoryObject->load($category) ?>
-        <div class="span-24 append-bottom">
-          <div class="span-3">
-            <h3><?= $category->_html->name ?></h3>
-          </div>
-          <div class="span-21 last">
-            <? foreach( $category->projectTypes() as $projectType ): $projectType = $projectTypeObject->load($projectType) ?>
-              <div class="span-6 box">
-                <div class="span-6 last">
-                  <?= form_hidden('project_type_id',$projectType->id,false) ?>
-                  <h4><?= $projectType->_html->name ?></h4>
-                  <?= $projectType->_html->description ?>
-                </div>
-              </div>
-            <? endforeach ?>
-          </div>
+      <div class="span-23 start-a-design append-bottom">
+        <div class="span-11"><h1>Start a Design Contest</h1></div>
+        <div class="span-11">
+          <img src="#"></img>
         </div>
-      <? endforeach ?>
+      </div>
     </div>
+    <div class="container">
+      <div id="tabs">
+      <ul>
+        <li><a href="#project-type">Design Project Type</a></li>
+        <li><a href="#create-brief">Design Brief</a></li>
+        <li><a href="#contest-details">Design Contest Details</a></li>
+        <li><a href="#start-contest">Start Your Contest</a><li>
+      <ul>
+      </div>
+    </div>
+    
+        <div class="tabContent" id="project-type">
+          <? include('application/views/designtourney/projects/project-types.php'); ?>
+        </div>
+        <div class="tabContent" id="create-brief">
+          <? include('application/views/designtourney/projects/create-brief.php'); ?>
+        </div>
+        <div class="tabContent" id="contest-details">
+          <? include('application/views/designtourney/projects/contest-details.php'); ?>
+        </div>
+        <div class="tabContent" id="start-contest">
+          <? include('application/views/designtourney/projects/start-contest.php'); ?>
+        </div>
+
+    </div> 
   </div>
 </div>

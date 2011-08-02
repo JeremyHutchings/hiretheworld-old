@@ -36,7 +36,7 @@ function get_assets($path)
         $assets['category'] = 'browse';
       break;
       case 'projects/create':
-        $assets['style_sheets'] = array('HTW/ui.css','HTW/tooltip.css', 'designtourney/form.css');
+        $assets['style_sheets'] = array('HTW/tooltip.css', 'designtourney/form.css');
         $assets['scripts'] = array('jquery/ui.js','jquery/tooltip.js','jquery/progressbar.js','designtourney/projects/form.js', 'designtourney/projects/prizes.js','jquery/validate.js');
         $assets['category'] = 'projects';
       break;
@@ -99,7 +99,7 @@ function get_assets($path)
       break;
       case 'projects/newProject':
         $assets['style_sheets'] = array('HTW/tooltip.css','designtourney/new.css');
-        $assets['scripts'] = array('jquery/tooltip.js','designtourney/projects/new.js');
+        $assets['scripts'] = array('jquery/tabs.js', 'jquery/tooltip.js','designtourney/projects/new.js');
         $assets['category'] = 'projects';
       break;
     }
