@@ -623,7 +623,8 @@ class Projects extends CI_Controller {
       {
         case 'credit card':
           // recalculate amount from data (and don't trust the browser)
-          $amount = $this->project->amount();
+          //$amount = $this->project->amount();
+          $amount = $this->input->post('amount');
 
           $this->load->library('beanstream');
           if( is_numeric($this->input->post('payment_method_id')) )
