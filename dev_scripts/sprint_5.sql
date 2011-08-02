@@ -1,0 +1,181 @@
+-- populate the projects table
+
+-- source tables are:
+
+-- - fr_jobs
+
+-- - dt_projects
+
+-- - vt_pitches
+
+
+
+
+
+-- create the projects table
+
+DROP TABLE IF EXISTS `projects`;
+
+CREATE TABLE `projects` (
+
+  `project_id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'this will (eventually) be the universal id that all jobs are referenced by',
+
+  `project_type` char(1) NOT NULL COMMENT '[f]reelance job, [d]esign or idea contest, or [v]ideo contest',
+
+  `project_job_id` int(11) NOT NULL COMMENT 'the id of the target table',
+
+  `project_status` tinyint(4) NOT NULL COMMENT 'status of each job (interpretation depends on project_type)',
+
+  `project_name` varchar(75) DEFAULT NULL COMMENT 'name or title',
+
+  `project_date` datetime NOT NULL COMMENT 'date to use for sorting (should be start date for active projects, and end date for completed projects)',
+
+  `project_amount` int(11) NOT NULL DEFAULT '0' COMMENT 'price or maximum prize amount (integer dollars only)',
+
+  `project_total` int(11) NOT NULL DEFAULT '0' COMMENT 'price or total prize amount (integer dollars only)',
+
+  `project_entries` int(11) NOT NULL DEFAULT '0' COMMENT 'number of applications for a job, or number of entries in a contest',
+
+  PRIMARY KEY (`project_id`),
+
+  KEY `project_job_id` (`project_job_id`),
+
+  KEY `project_date` (`project_date`),
+
+  KEY `project_amount` (`project_amount`),
+
+  KEY `project_total` (`project_total`),
+
+  KEY `project_entries` (`project_entries`)
+
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COMMENT='parent table of jobs and contests';
+
+
+
+
+
+-- populate from freelance jobs
+
+-- if close_date is available, the job is closed
+
+-- else if publish_date is available, the job is started
+
+-- else use estimated_start_date which is our best guess at what the start date should be
+
+INSERT INTO `projects` (`project_type`, `project_job_id`, `project_status`, `project_name`, `project_date`, `project_amount`, `project_total`, `project_entries`)
+
+
+
+SELECT 'f', `id`, `status`, `title`, IFNULL(`close_date`, IFNULL(`publish_date`, `estimated_start_date`)), `budget`, `budget`, 0
+
+FROM `fr_jobs`;
+
+
+
+-- update the entries field
+
+UPDATE
+
+`projects` AS p
+
+INNER JOIN
+
+(SELECT `job_id` AS project_job_id, COUNT(`provider_id`) AS `project_entries` FROM `fr_candidates` GROUP BY `project_job_id`) AS t
+
+ON p.`project_job_id` = t.`project_job_id`
+
+SET p.`project_entries` = t.`project_entries`;
+
+
+
+
+
+-- populate from design and idea contests
+
+-- if the contest is open, use the start date, otherwise, calculate the end date
+
+INSERT INTO `projects` (`project_type`, `project_job_id`, `project_status`, `project_name`, `project_date`, `project_amount`, `project_total`, `project_entries`)
+
+
+
+SELECT 'd', `id`, `status`, `name`, IF(`status` IN (4,5), `start_date`, DATE_ADD(`start_date`, INTERVAL `length` DAY)), 0, 0, 0
+
+FROM `dt_projects`;
+
+
+
+-- update amount fields
+
+UPDATE
+
+`projects` AS p
+
+INNER JOIN
+
+(SELECT `project_id` AS `project_job_id`, MAX(amount) AS `project_amount`, SUM(amount) AS `project_total` FROM dt_prizes GROUP BY `project_id`) AS t
+
+ON p.`project_job_id` = t.`project_job_id`
+
+SET p.`project_amount` = t.`project_amount`, p.`project_total` = t.`project_total`;
+
+
+
+-- update the entries field
+
+UPDATE
+
+`projects` AS p
+
+INNER JOIN
+
+(SELECT `project_id` AS `project_job_id`, COUNT(`designer_id`) AS `project_entries` FROM `dt_entries` GROUP BY `project_id`) AS t
+
+ON p.`project_job_id` = t.`project_job_id`
+
+SET p.`project_entries` = t.`project_entries`;
+
+
+
+
+
+-- populate from video contests
+
+INSERT INTO `projects` (`project_type`, `project_job_id`, `project_status`, `project_name`, `project_date`, `project_amount`, `project_total`, `project_entries`)
+
+
+
+SELECT 'v', `id`, `status`, `title`, `submit_date`, 0, 0, 0
+
+FROM `vt_pitches`;
+
+
+
+-- update amount fields
+
+UPDATE
+
+`projects` AS p
+
+INNER JOIN
+
+(SELECT `contest_id` AS `project_job_id`, MAX(amount) AS `project_amount`, SUM(amount) AS `project_total` FROM vt_prizes GROUP BY `contest_id`) AS t
+
+ON p.`project_job_id` = t.`project_job_id`
+
+SET p.`project_amount` = t.`project_amount`, p.`project_total` = t.`project_total`;
+
+
+
+-- update the entries field
+
+UPDATE
+
+`projects` AS p
+
+INNER JOIN
+
+(SELECT `contest_id` AS `project_job_id`, COUNT(`user_id`) AS `project_entries` FROM `vt_entries` GROUP BY `contest_id`) AS t
+
+ON p.`project_job_id` = t.`project_job_id`
+
+SET p.`project_entries` = t.`project_entries`;
