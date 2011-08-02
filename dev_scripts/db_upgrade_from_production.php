@@ -55,11 +55,11 @@
   echo "using environment $environment\n";
 
   // sql directory
-  $sqldir = './sql';
-  $donedir = './sql/done';
+  $sql_dir = 'sql';
+  $done_dir = 'sql/done';
 
   // application directory
-  $appdir = '../application';
+  $app_dir = '../application';
 
   // mysql binary
   $MYSQL = 'mysql';
@@ -68,10 +68,19 @@
   define('BASEPATH', 'dummy');
   define('ENVIRONMENT', 'dummy');
 
+  // find out where this script is run from, and update directories
+  // relative to the location of the script.
+
+  $script_path = dirname(realpath($argv[0]));
+
+  $sql_dir = "$script_path/$sql_dir";
+  $done_dir = "$script_path/$done_dir";
+  $app_dir = "$script_path/$app_dir";
+
   //////////////////////////////////////////////////////////////////////
 
   // get database login credentials
-  require_once("$appdir/config/database.php");
+  require_once("$app_dir/config/database.php");
 
   $db_creds = $db[$environment];
   $db_database = $db_creds['database'];
@@ -86,7 +95,7 @@
   $db_cmd = "$MYSQL $db_hostname $db_username $db_password $db_database";
 
   // glob all the .sql files in the sql subdirectory
-  $files = scandir($sqldir);
+  $files = scandir($sql_dir);
   sort($files);
   foreach ($files as $file)
   {
@@ -98,9 +107,9 @@
         continue;
       }
 
-      $filepath = "$sqldir/$file";
-      echo "running $filepath: ";
-      $output = `$db_cmd < $filepath 2>&1`;
+      $file_path = "$sql_dir/$file";
+      echo "running $file_path: ";
+      $output = `$db_cmd < $file_path 2>&1`;
       if (preg_match('/^ERROR\s(\d+)/', $output, $matches))
       {
         $error = $matches[1];
@@ -111,8 +120,8 @@
       {
         if ($environment == 'prod')
         {
-          $done_filepath = "$donedir/$file";
-          rename($filepath, $done_filepath);
+          $done_file_path = "$done_dir/$file";
+          rename($file_path, $done_file_path);
         }
 
         echo "OK\n";
