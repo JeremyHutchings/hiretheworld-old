@@ -740,7 +740,7 @@ class VT_Entry extends BaseModel
     foreach( $data as $row )
     {
       $source = url_cleanup($row['Detail']);
-      $referrer = self::referralType( $row['Source Type'] );
+      $referrer = self::referralType( $row['Source type'] );
       if( $row['Referred views'] > 0 and isset( $referrer ) )
       {
         $ci->country->readByCode( $row['Region'] );
