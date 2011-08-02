@@ -1,5 +1,4 @@
 
-<div id="new-project" onload="init()">
   <div id="header-yellow">
     <? /*<div class="container">
       <h1>Select Your Contest Type:</h1>
@@ -51,4 +50,3 @@
 
     </div> 
   </div>
-</div>

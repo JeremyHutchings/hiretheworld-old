@@ -20,3 +20,34 @@
   text-align: left;
   margin: 0;
 }
+
+#create-brief h2
+{
+  text-align: left;
+  margin: 0;
+  color: white;
+}
+
+#create-brief .title, #create-brief .title a
+{
+  background-color: #0878BD;
+  color: white;
+  width: 100%;
+}
+
+#create-brief .best-logo
+{
+  float: left;
+}
+
+#create-brief textarea
+{
+  width: 300px;
+  padding: 0;
+  height: 150px;
+}
+
+#create-brief label
+{
+  float: left;
+}
