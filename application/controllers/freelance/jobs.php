@@ -72,7 +72,7 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
       redirect();
     }
-    elseif (!$this->job->private or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
+    elseif ((!$this->job->private and $this->job->approved) or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
     {
       if ( $this->auth_user->owns($this->job) and $this->job->isDraft() ) { $this->create(null); return; }
       
@@ -107,7 +107,7 @@ class Jobs extends CI_Controller {
     }
     elseif ($this->auth_user->loggedIn())
     {
-      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this private job posting.');
+      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this job posting.');
       redirect();
     }
     else
@@ -242,6 +242,9 @@ class Jobs extends CI_Controller {
             $draft = false;
           }
 
+          // Set 'approved' to false, this means that the job will need moderators to approve it
+          $this->approved = 0;
+          
           // Setting the job status
           if( $this->job->publish_date == '(null)')
           {
@@ -252,7 +255,6 @@ class Jobs extends CI_Controller {
           //  $this->job->status = job::$_STATUS['awaitingCompany'];
           elseif( !$this->auth_user->hasCompleted('email') )
             $this->job->status = job::$_STATUS['awaitingEmail'];
-          /** @todo: set the job to an awaitingModeration stage instead of the open stage */
           else
             $this->job->status = job::$_STATUS['open'];
 
@@ -291,24 +293,14 @@ class Jobs extends CI_Controller {
             if (!$this->auth_user->hasCompleted('email'))
               $this->auth_user->saveLastProject($this->job->id, 3);
 
-            elseif ( !$this->job->notification_sent )
+            elseif ( !$this->job->notification_sent and ENVIRONMENT == 'production')
             {
-              if( !$this->job->private )
-              {
-                $this->notifyContractors($this->job->id);
-                $this->job->notification_sent = 1;
-                $this->job->save();
-              }
-
-              if( ENVIRONMENT == 'production' )
-              {
-                $this->load->helper('email');
-                $data['user']->email_address = 'moderation@hiretheworld.com';
-                $data['job'] = $this->job;
-                $data['subject'] = 'New Job Posted';
-                $data['view'] = 'emails/admin/new-job-posted';
-                sendEmail($data, false);
-              }
+              $this->load->helper('email');
+              $data['user']->email_address = 'moderation@hiretheworld.com';
+              $data['job'] = $this->job;
+              $data['subject'] = 'New Job Posted';
+              $data['view'] = 'emails/admin/new-job-posted';
+              sendEmail($data, false);
             }
             if ($edit)// Notify all active applicants that the job criteria has been changed
             {
@@ -400,7 +392,14 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
     $this->job->private = !$this->job->private;
     $this->job->save();
-    $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
+    if ($this->job->approved)
+    {
+      $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
+    }
+    else if (!$this->job->private and !$this->job->approved)
+    {
+      $this->session->set_usermsg(2, 'A moderator will look over your job posting and change the visibility for you shortly. Thank you for your patience.');
+    }
     if ( is_null($path) )
       redirect('freelance/jobs/'.$this->job->id);
     else
@@ -440,6 +439,31 @@ class Jobs extends CI_Controller {
     }
   }
 
+  public function adminApprove($id)
+  {
+    $this->job->read($id);
+    if( $this->auth_user->isAdministrator())
+    {
+      $this->job->mod_approve();
+      $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
+      
+      if( !$this->job->notification_sent and !$this->job->private and $this->job->status == job::$_STATUS['open'] )
+      {
+        $this->notifyContractors($this->job->id);
+        $this->job->notification_sent = 1;
+        $this->job->save();
+        $this->session->set_usermsg(2, "Notifications have been sent out to interested contractors.");
+      }
+      
+      redirect('admin/jobs');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+  }
+
   public function adminDelete($id)
   {
     $this->job->read($id);
@@ -464,7 +488,7 @@ class Jobs extends CI_Controller {
       redirect('users/login');
     }
   }
-
+  
   public function adminRestore($id)
   {
     $this->job->read($id);
