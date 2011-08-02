@@ -1067,10 +1067,11 @@ class VT_Contest extends BaseModel
         foreach( $entries as $entry )
         {
           $ci->$name->load( $entry );
-          $this->$index =
-            $ci->$name->viewsByType('EMBEDDED', $start_date, $end_date)
-            - $this->views('hiretheworld', $start_date, $end_date);
+          $this->$index +=
+            $ci->$name->viewsByType('EMBEDDED', $start_date, $end_date);
         }
+        
+        $this->$index -= $this->views('hiretheworld', $start_date, $end_date);
       }
       $this->_custom_vars[$index] = true;
     }
