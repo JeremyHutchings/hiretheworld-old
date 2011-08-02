@@ -130,7 +130,7 @@ ul.PanelActivity li, ul.PanelActivity, body.Profile ul.PanelInfo {
 ul.PanelActivity li a {
   color: #008BCF;
 }
-div.Popup h1, div.Popup h2, .Foot {
+div.Popup h1, div.Popup h2, .Foot, #DiscussionForm form {
   background: lightgrey;
   color: black;
   border: 0;
@@ -153,4 +153,7 @@ a.Close:hover {
 #Content .CommentForm {
   border-radius: 0 0 10px 10px;
   padding-bottom: 10px;
+}
+#DiscussionForm form {
+  border-radius: 10px;
 }
