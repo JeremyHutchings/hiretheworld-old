@@ -160,13 +160,13 @@ class Payment extends BaseModel
    *
    * @return float
    */
-  public static function totalPaidFor($source,$type)
+  public static function totalPaidFor($source, $type)
   {
     $ci = &get_instance();
     return $ci->db
     ->select_sum('amount')
-    ->where('source_id',$source->id)
-    ->where('type',self::$_TYPES[$type])
+    ->where('source_id', $source->id)
+    ->where('type', self::$_TYPES[$type])
     ->get('payments')
     ->row()
     ->amount;

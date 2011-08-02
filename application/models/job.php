@@ -162,8 +162,8 @@ class Job extends BaseModel
     if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
     elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
 
-    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($from));
-    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($to));
+    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($from));
+    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($to));
     
     return $conditions;
   }
