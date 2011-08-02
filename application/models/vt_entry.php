@@ -740,10 +740,11 @@ class VT_Entry extends BaseModel
     foreach( $data as $row )
     {
       $source = url_cleanup($row['Detail']);
-      if( $row['Referred views'] > 0 and isset( self::referralType( $row['Source Type'] ) ) )
+      $referrer = self::referralType( $row['Source Type'] );
+      if( $row['Referred views'] > 0 and isset( $referrer ) )
       {
         $ci->country->readByCode( $row['Region'] );
-        $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>self::referralType($row['Source type'])->id, 'source'=>self::sourceType($source)->id, 'views'=>$row['Referred views'], 'date'=>$row['Date']);
+        $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>$referrer->id, 'source'=>self::sourceType($source)->id, 'views'=>$row['Referred views'], 'date'=>$row['Date']);
         $this->db->insert('vt_entries_referrers', $values);
       }
     }
