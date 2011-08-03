@@ -12,7 +12,7 @@ include FormFillHelper
 class TestRegister < Test::Unit::TestCase
 
   def setup
-    puts `php ../dev_scripts/db_clean_local.php`
+    puts `php dev_scripts/db_clean_local.php`
 
     db = YAML.load(ERB.new(File.read("config/database.yml")).result)
     db_host     = db['local']['host']
