@@ -93,7 +93,7 @@ class ProjectWinner extends BaseModel
       }
       elseif ( $this->project()->projectType()->category()->is('dt_project') )
       {
-        $this->db->select('`dt_projects_winners`.`confirmed`, IF (`dt_projects_winners`.`confirmed` IS NULL, "2", "1") as isConfirmed', false);
+        $this->db->select('`dt_projects_winners`.`confirmed`, IF (`dt_projects_winners`.`confirmed` IS null, "2", "1") as isConfirmed', false);
         $this->db->order_by('isConfirmed DESC, confirmed DESC');
         $this->db->where('`dt_entries`.`designer_id` IN ( SELECT `designer_id` FROM `dt_entries` WHERE `id` = '.$this->entry_id.')');
         $this->$index = $this->db->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$this->project_id) )->get()->row();

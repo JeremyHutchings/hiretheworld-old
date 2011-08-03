@@ -1231,7 +1231,7 @@ class VT_Contest extends BaseModel
   {
     if( parent::save() and $date )
     {
-      $this->db->update( 'vt_prizes', array('date'=>$date), array('vt_prizes.contest_id'=>$this->id, 'date IS NULL'=>NULL) );
+      $this->db->update( 'vt_prizes', array('date'=>$date), array('vt_prizes.contest_id'=>$this->id, 'date IS null'=>null) );
       return true;
     }
     return false;
