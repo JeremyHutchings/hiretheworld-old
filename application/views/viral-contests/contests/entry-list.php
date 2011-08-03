@@ -28,9 +28,9 @@
 				<?= form_hidden('comments', $entry->numberOfComments()) ?>
 				<?= form_hidden('entry_id', $entry->id) ?>
 				<?= form_hidden('public_vote',$entry->publicVote($this->auth_user, $this->session->userdata('ip_address'))->rating) ?>
-				<?= form_hidden('facebook-share-url', shorten( $entry->shareUrl('facebook.com')->url) ) ?>
-				<?= form_hidden('other-share-url', shorten( $entry->shareUrl('other')->url ) )?>
-				<?= form_hidden( 'enable-charts', $entry->hasRank() ) ?>
+				<?= form_hidden('facebook-share-url', $entry->shareUrl('facebook.com')->short_url) ?>
+				<?= form_hidden('other-share-url', $entry->shareUrl('other')->short_url)?>
+				<?= form_hidden('enable-charts', $entry->hasRank()) ?>
 			</div>
 		<? endforeach; ?>
 	</div>
