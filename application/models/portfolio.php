@@ -59,7 +59,7 @@ class Portfolio extends BaseModel
     }
     else $this->db->where( 'user_id = '.$owner);
 
-    $this->db->order_by('ddate','DESC');
+    $this->db->order_by('ddate', 'DESC');
 
     return $this->db->from($this->_table)->get()->result();
   }
@@ -87,12 +87,12 @@ class Portfolio extends BaseModel
     if (isset($this->_custom_vars[$index])) return $this->$index;
     else
     {
-      $this->db->where( 'user_id = '.$owner_id)->where('featured = 1')->order_by('ddate','DESC');
+      $this->db->where( 'user_id = '.$owner_id)->where('featured = 1')->order_by('ddate', 'DESC');
       $res = $this->db->get($this->_table)->result();
       if (count($res) > 0) $this->$index = $res[0]->image;
       else
       {
-        $this->db->where( 'user_id = '.$owner_id)->order_by('ddate','DESC');
+        $this->db->where( 'user_id = '.$owner_id)->order_by('ddate', 'DESC');
         $res = $this->db->from($this->_table)->get()->result();
         if (count($res) > 0) $this->$index = $res[0]->image;
         else return false;
@@ -113,7 +113,7 @@ class Portfolio extends BaseModel
     $CI = &get_instance();
     $CI->load->library('s3');
     $contents = file_get_contents($file_data['full_path']);
-    if( $this->s3->putObject($file_data['file_name'],$contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], NULL, true) )
+    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
     {
       $this->image = $file_data['file_name'];
       $this->save();
@@ -132,7 +132,7 @@ class Portfolio extends BaseModel
    */
   public function makeFeatured()
   {
-    $this->db->update($this->_table,array('featured'=>0),array('user_id'=>$this->user_id));
+    $this->db->update($this->_table, array('featured'=>0), array('user_id'=>$this->user_id));
     $this->featured = 1;
     $this->save();
   }

@@ -33,24 +33,24 @@ class Assignment extends BaseModel
   /** @var string table name */
   var $_table;
   /** @var array */
-  static $_STATUS = array('active'=>1,'ended'=>2,'pending'=>3, 'rejected'=>4);
+  static $_STATUS = array('active'=>1, 'ended'=>2, 'pending'=>3, 'rejected'=>4);
   /** @var array */
-  static $_FEES = array( array('start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.15) );
+  static $_FEES = array( array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15) );
   /** @var array */
   static $_TAXES = array(
-    array('state'=>'AB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'BC','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.12),
-    array('state'=>'MB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'NB','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
-    array('state'=>'NL','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
-    array('state'=>'NS','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.15),
-    array('state'=>'NT','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'NU','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'ON','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.13),
-    array('state'=>'PE','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'QC','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'SK','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05),
-    array('state'=>'YT','start_date'=>'2010-06-01','end_date'=>NULL,'rate'=>0.05) );
+    array('state'=>'AB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'BC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.12),
+    array('state'=>'MB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'NB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'NL', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'NS', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15),
+    array('state'=>'NT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'NU', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'ON', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05) );
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -70,12 +70,12 @@ class Assignment extends BaseModel
     $now = date('Y-m-d H:i:s');
     if( $this->isActive() )
     {
-      $started = diffToString(diff($now,$this->start_date));
+      $started = diffToString(diff($now, $this->start_date));
       return 'Started '.$started;
     }
     elseif( $this->isEnded() )
     {
-      $ended = diffToString(diff($now,$this->end_date));
+      $ended = diffToString(diff($now, $this->end_date));
       return 'Ended '.$ended;
     }
   }
@@ -92,8 +92,8 @@ class Assignment extends BaseModel
     {
       $name = $index.'_model';
       $CI = & get_instance();
-      $CI->load->model('candidate',$name,true);
-      $CI->$name->read($this->provider_id,$this->job_id);
+      $CI->load->model('candidate', $name, true);
+      $CI->$name->read($this->provider_id, $this->job_id);
       $this->_custom_vars[$index] = true;
       $this->$index = $CI->$name;
     }
@@ -142,8 +142,8 @@ class Assignment extends BaseModel
     if (!is_numeric($status) and isset(self::$_STATUS[$status])) $status = self::$_STATUS[$status];
     if (is_object($user)) $user_id = $user->id; else $user_id = $user;
 
-    $this->load->model('candidate','candidate',true);
-    $this->db->order_by('end_date','desc')->order_by('start_date','desc');
+    $this->load->model('candidate', 'candidate', true);
+    $this->db->order_by('end_date', 'desc')->order_by('start_date', 'desc');
     if ($userType == 'client')
       $this->db->where('fr_jobs.owner_id = '.$user_id);
     elseif ($userType == 'provider')
@@ -152,16 +152,16 @@ class Assignment extends BaseModel
       $this->db->where('(fr_jobs.owner_id = '.$user_id.' OR fr_assignments.provider_id = '.$user_id.')');
 
     if( $status == self::$_STATUS['active'] )
-      $this->db->where('fr_assignments.end_date IS NULL')
-               ->where('fr_candidates.status not in ('.candidate::$_APP_STATUS['rejected'].','.candidate::$_APP_STATUS['withdrawn'].','.candidate::$_APP_STATUS['pending'].','.candidate::$_APP_STATUS['draft'].')');
+      $this->db->where('fr_assignments.end_date IS null')
+               ->where('fr_candidates.status not in ('.candidate::$_APP_STATUS['rejected'].', '.candidate::$_APP_STATUS['withdrawn'].', '.candidate::$_APP_STATUS['pending'].', '.candidate::$_APP_STATUS['draft'].')');
     elseif( $status == self:: $_STATUS['pending'] )
-      $this->db->where('fr_assignments.end_date IS NULL')
+      $this->db->where('fr_assignments.end_date IS null')
                ->where('fr_candidates.status = '.candidate::$_APP_STATUS['pending']);
     elseif( $status == self:: $_STATUS['ended'] )
-      $this->db->where('fr_assignments.end_date IS NOT NULL');
+      $this->db->where('fr_assignments.end_date IS NOT null');
 
-    return $this->db->select('fr_assignments.*')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')
-           ->join('fr_candidates','fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id','left')
+    return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
+           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')
            ->get('fr_assignments')->result();
   }
 
@@ -263,9 +263,9 @@ class Assignment extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('payment',$name,true);
+      $CI->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
-      $withheld_payments = $this->db->from('payments')->where('source_id',$this->id)->where('type = '.payment::$_TYPES['freelance final payment'])->get()->result();
+      $withheld_payments = $this->db->from('payments')->where('source_id', $this->id)->where('type = '.payment::$_TYPES['freelance final payment'])->get()->result();
       $this->$index = 0;
       foreach ($withheld_payments as $payment)
       {
@@ -287,9 +287,9 @@ class Assignment extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('payment',$name,true);
+      $CI->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->from('payments')->where( array('source_id'=>$this->id,'type'=>payment::$_TYPES['refund']) )->get()->result();
+      $this->$index = $this->db->from('payments')->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['refund']) )->get()->result();
     }
     return $this->$index;
   }
@@ -307,7 +307,7 @@ class Assignment extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('payment',$name,true);
+      $CI->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       if( $outstanding )
       {
@@ -342,7 +342,7 @@ class Assignment extends BaseModel
    */
   public function balance($user)
   {
-    return abs( number_format($this->billedToDate($user),2) - number_format($this->paidToDate($user),2) );
+    return abs( number_format($this->billedToDate($user), 2) - number_format($this->paidToDate($user), 2) );
   }
 
   /**
@@ -351,7 +351,7 @@ class Assignment extends BaseModel
    * @param array $ratings
    * @param string $user_type 'client' or 'provider'
    */
-  public function rateSite($ratings,$user_type)
+  public function rateSite($ratings, $user_type)
   {
     if( $user_type == 'client' )
       $user_id = $this->job()->owner()->id;
@@ -359,7 +359,7 @@ class Assignment extends BaseModel
       $user_id = $this->provider_id;
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings',array( 'source_id'=>$this->id,'rating_id'=>$key,'user_id'=>$user_id,'value'=>$value,'date'=>date('Y-m-d H:i:s'),'site'=>config_item('sites')->freelance ) );
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
     }
   }
 
@@ -370,7 +370,7 @@ class Assignment extends BaseModel
    * @param string $type 'short' by default
    * @return string
    */
-  public function terms($user,$type='short')
+  public function terms($user, $type='short')
   {
     $amount = 0;
     if( $user->id == $this->client()->id )
@@ -387,7 +387,7 @@ class Assignment extends BaseModel
       case 'full':
         if( $this->job()->isFixed() )
         {
-          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->provider()->upfront_payment,2).' Upfront, Delivery in '.$this->provider()->delivery().')';
+          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->provider()->upfront_payment, 2).' Upfront, Delivery in '.$this->provider()->delivery().')';
         }
         elseif( $this->job()->isHourly() )
         {
@@ -461,7 +461,7 @@ class Assignment extends BaseModel
   public function feedbackScore($userType)
   {
     $CI = &get_instance();
-    $CI->load->model('rating','rating',true);
+    $CI->load->model('rating', 'rating', true);
     if ($userType == 'client' or $userType == 'cl')
     {
       return rating::score($this->job()->owner_id, $this->id);
@@ -512,7 +512,7 @@ class Assignment extends BaseModel
   public function feedbackRatings($userType)
   {
     $CI = &get_instance();
-    $CI->load->model('rating','rating',true);
+    $CI->load->model('rating', 'rating', true);
 
     if ($userType == 'client' or $userType == 'cl')
     {
@@ -541,7 +541,7 @@ class Assignment extends BaseModel
     {
       $res = $this->db
         ->from($table)
-        ->join('comments',$table.'.comment_id=comments.id')
+        ->join('comments', $table.'.comment_id=comments.id')
         ->where('source_id = '.$this->id)
         ->where('site = '.config_item('sites')->freelance)
         ->get()->row();

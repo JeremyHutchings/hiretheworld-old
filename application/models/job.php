@@ -50,6 +50,8 @@ class Job extends BaseModel
 	var $deleted;
   /** @var boolean */
   var $notification_sent;
+  /** @var integer */
+  var $approved;
 
 	// Any NON-DB Attribute MUST start with _
 	/** @var string table name */
@@ -61,11 +63,11 @@ class Job extends BaseModel
 	/** @var static string */
 	static $_FILE_BUCKET = 'fr-jobs-files';
 	/** @var static array */
-	static $_DURATIONS = array(1=>'Less than 1 week',2=>'Less than 1 month',3=>'1 to 3 months',4=>'3 to 6 months',5=>'More than 6 months');
+	static $_DURATIONS = array(1=>'Less than 1 week', 2=>'Less than 1 month', 3=>'1 to 3 months', 4=>'3 to 6 months', 5=>'More than 6 months');
 	/** @var static array */
-	static $_WORK_LOADS = array(1=>'Less than 10 hours a week',2=>'10 to 30 hours a week',3=>'More than 30 hours a week');
+	static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
 	/** @var static array */
-	static $_STATUS = array('open'=>1,'closed'=>2,'draft'=>3,'filled'=>4,'awaitingCompany'=>5,'awaitingEmail'=>6,'awaitingModeration'=>7);
+	static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
 
 	// All the select filters applicable to this model
 	/** @var static array */
@@ -93,86 +95,97 @@ class Job extends BaseModel
 		parent::__construct();
 		$this->_table = 'fr_jobs';
 	}
-
+  
 	/**
 	 * handles aliases for complex statuses by generating a list of associated IDs
 	 *
 	 * @param {mixed} $status : a status to check
 	 */
-	protected function statusFilter( $status )
+	protected static function statusFilter( $status )
 	{
 		if( isset( $status ) and ($status != 'all') )
 		{
-			if ($status == 'applicable')
-				return self::$_STATUS['open'].','.self::$_STATUS['filled'];
-			elseif ($status == 'open')
-				return self::$_STATUS['open'].','.self::$_STATUS['awaitingEmail'].','.self::$_STATUS['awaitingModeration'];
-			elseif (!is_numeric($status))
-				$status = self::$_STATUS[$status];
+      if (is_array($status))
+      {
+        $filter = array();
+        foreach ($status as $cur)
+        {
+          $ret = self::statusFilter($cur);
+          $filter = array_merge($filter, $ret);
+        }
+        return $filter;
+      }      
+      else
+      {
+        if ($status == 'applicable')
+          return array(self::$_STATUS['open'], self::$_STATUS['filled']);
+        elseif ($status == 'open')
+          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
+        elseif (!is_numeric($status))
+          return array(self::$_STATUS[$status]);
+      }
 
-			if ( is_numeric($status) ) return $status;
+      // NOTE!
+      // Following 'if' statement is NOT a mistake and NOT an 'elseif'
+      // It is supposed to check again if the status finally becomes a number      
+			if ( is_numeric($status) ) return array($status);
 		}
 		return null;
 	}
 	
 	/**
-	 * Returns a list of all jobs filtered by given parameters
+	 * Prepares an array of filters for get/count functions
 	 *
 	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-	 * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
+	 * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
 	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
+	protected function parseConditions($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
+  {
+    $conditions = array();
+    if ( !is_null($owner) ) $conditions['fr_jobs.owner_id'] = $owner;
+    $status = self::statusFilter($status);
+    if ( !is_null($status) ) $conditions['fr_jobs.status'] = $status;
+    if ( !is_null($subcategory) ) $conditions['fr_jobs.subcategory_id'] = $subcategory;
+    if ( !is_null($category) )
+    {
+			$this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
+      $conditions['subcategories.category_id'] = $category;
+    }
+    if ( !$includePrivate ) $conditions['fr_jobs.private'] = 0;
+
+    if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
+    elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
+    
+    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($from));
+    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($to));
+    
+    return $conditions;
+  }
+
+	/**
+	 * Returns a list of all jobs filtered by given parameters
+	 *
+	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
+	 * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
+	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
+	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
+	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
+   * @param {boolean} $includeDeleted : set this flag to 'true' if you want to return deleted jobs
+   * @param boolean $includeLive : set this flag to 'true' if you want to return non-deleted jobs
+   * @param String $startRange : datetime string, used to set the range of publish_dates to look through.
+   * @param String $endRange : datetime string, used to set the range of publish_dates to look through.
+	 *
+	 * @return {array} : a list of jobs satisfying giving filters
+	 */
+	public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
 	{
-		$filterOwner = $this->prepareFilter( $owner );
-		$filterStatus = $this->statusFilter( $status );
-		$filterCategory = $this->prepareFilter( $category );
-		$filterSubcategory = $this->prepareFilter( $subcategory );
-		$index = 'list_'.(isset($filterOwner)?$filterOwner:'none')
-								.'_'.(isset($filterStatus)?$filterStatus:'none')
-								.'_'.(isset($filterCategory)?$filterCategory:'none')
-								.'_'.(isset($filterSubcategory)?$filterSubcategory:'none');
-		if ( !$includePrivate ) $index .= '_private';
-		if ( $includeDeleted and $includeLive ) $index .= '_all';
-		elseif ( $includeDeleted ) $index .= '_deleted';
-		else $index .= '_live';
-
-		if ( !isset($this->_custom_vars[$index]) )
-		{
-			if ( isset($filterCategory) )
-			{
-				$this->db->join('subcategories','subcategories.id = fr_jobs.subcategory_id');
-				if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
-				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
-			}
-			if ( isset($filterSubcategory) )
-			{
-				if ( is_numeric($filterSubcategory) ) $this->db->where( 'fr_jobs.subcategory_id = '.$filterSubcategory );
-				else $this->db->where( 'fr_jobs.subcategory_id in ('.$filterSubcategory.')' );
-			}
-			if ( isset($filterOwner) )
-			{
-				if ( is_numeric($filterOwner) ) $this->db->where( 'fr_jobs.owner_id = '.$filterOwner );
-				else $this->db->where( 'fr_jobs.owner_id in ('.$filterOwner.')' );
-			}
-			if ( isset($filterStatus) )
-			{
-				if ( is_numeric($filterStatus) ) $this->db->where( 'fr_jobs.status = '.$filterStatus );
-				else $this->db->where( 'fr_jobs.status in ('.$filterStatus.')' );
-			}
-
-			if ( !$includePrivate ) $this->db->where( 'fr_jobs.private = 0' );
-
-			if ( $includeDeleted and !$includeLive ) $this->db->where( 'fr_jobs.deleted = 1' );
-			elseif ( !$includeDeleted and $includeLive ) $this->db->where( 'fr_jobs.deleted = 0' );
-			
-			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'publish_date','DESC' )->get()->result();
-		}
-		return $this->_custom_vars[$index];
+    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from, $to);
+		return parent::get($conditions, array( 'publish_date' => 'DESC' ));
 	}
 	
 	/**
@@ -186,53 +199,10 @@ class Job extends BaseModel
 	 *
 	 * @return {array} : a list of jobs satisfying giving filters
 	 */
-	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true)
+	public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
 	{
-		$filterOwner = $this->prepareFilter( $owner );
-		$filterStatus = $this->statusFilter( $status );
-		$filterCategory = $this->prepareFilter( $category );
-		$filterSubcategory = $this->prepareFilter( $subcategory );
-		$index = 'count_'.(isset($filterOwner)?$filterOwner:'none')
-								.'_'.(isset($filterStatus)?$filterStatus:'none')
-								.'_'.(isset($filterCategory)?$filterCategory:'none')
-								.'_'.(isset($filterSubcategory)?$filterSubcategory:'none');
-		if ( !$includePrivate ) $index .= '_private';
-		if ( $includeDeleted and $includeLive ) $index .= '_all';
-		elseif ( $includeDeleted ) $index .= '_deleted';
-		else $index .= '_live';
-
-		if ( !isset($this->_custom_vars[$index]) )
-		{
-			if ( isset($filterCategory) )
-			{
-				$this->db->join('subcategories','subcategories.id = fr_jobs.subcategory_id');
-				if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
-				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
-			}
-			if ( isset($filterSubcategory) )
-			{
-				if ( is_numeric($filterSubcategory) ) $this->db->where( 'fr_jobs.subcategory_id = '.$filterSubcategory );
-				else $this->db->where( 'fr_jobs.subcategory_id in ('.$filterSubcategory.')' );
-			}
-			if ( isset($filterOwner) )
-			{
-				if ( is_numeric($filterOwner) ) $this->db->where( 'fr_jobs.owner_id = '.$filterOwner );
-				else $this->db->where( 'fr_jobs.owner_id in ('.$filterOwner.')' );
-			}
-			if ( isset($filterStatus) )
-			{
-				if ( is_numeric($filterStatus) ) $this->db->where( 'fr_jobs.status = '.$filterStatus );
-				else $this->db->where( 'fr_jobs.status in ('.$filterStatus.')' );
-			}
-
-			if ( !$includePrivate ) $this->db->where( 'fr_jobs.private = 0' );
-
-			if ( $includeDeleted and !$includeLive ) $this->db->where( 'fr_jobs.deleted = 1' );
-			elseif ( !$includeDeleted and $includeLive ) $this->db->where( 'fr_jobs.deleted = 0' );
-
-			$this->_custom_vars[$index] = $this->db->select( 'count(distinct '.$this->_table.'.id) cnt' )->from( $this->_table )->get()->row()->cnt;
-		}
-		return $this->_custom_vars[$index];
+    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from, $to);
+		return parent::count($conditions);
 	}
 
 	/**
@@ -277,7 +247,9 @@ class Job extends BaseModel
 	{
 		if( $this->isPrivate() )
 			return 'Invite Only';
-		else
+		else if ($this->isAwaitingModeration() )
+      return 'Awaiting Approval';
+    else
 			return 'Public';
 	}
 
@@ -286,7 +258,7 @@ class Job extends BaseModel
 	 *
 	 * this is used to prevent an employer from inviting a candidate who
 	 * has applied already, is being interviewed with the employer, has been invited already,
-	 * (has accepted,) has withdrawn, has been hired,
+	 * (has accepted, ) has withdrawn, has been hired,
 	 * has not accepted a hiring offer from the employer yet, or has not completed registration yet
 	 *
 	 * @param {mixed} $owner : Jobs' owner user object or jobs' owner id
@@ -303,7 +275,7 @@ class Job extends BaseModel
 		$xlist = $this->db
 			->select('fr_candidates.job_id, fr_candidates.provider_id')
 			->from($this->_table)->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
-			->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3))')
+			->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3)) or fr_candidates.status=4') // or the status is invited already
 			->group_by('fr_candidates.job_id, fr_candidates.provider_id')
 			->get()->result();
 
@@ -331,8 +303,8 @@ class Job extends BaseModel
 		if( trim($skills) != '' )
 		{
 			$CI = & get_instance();
-			$CI->load->model('skill','skill',true);
-			$skills = explode(',',$skills);
+			$CI->load->model('skill', 'skill', true);
+			$skills = explode(', ', $skills);
 			foreach( $skills as $skill )
 			{
 				$skill = trim($skill);
@@ -345,8 +317,8 @@ class Job extends BaseModel
 						$CI->skill->name = $skill;
 						$CI->skill->save();
 					}
-					$this->db->delete('fr_jobs_skills',array('job_id'=>$this->id,'skill_id'=>$CI->skill->id));
-					$this->db->insert('fr_jobs_skills',array('job_id'=>$this->id,'skill_id'=>$CI->skill->id));
+					$this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+					$this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
 				}
 			}
 		}
@@ -365,7 +337,7 @@ class Job extends BaseModel
 		$CI->load->library('s3');
 		$contents = file_get_contents($file_data['full_path']);
 
-		if( $this->s3->putObject($file_data['file_name'],$contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], NULL, true) )
+		if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
 		{
 			$this->file = $file_data['file_name'];
 			unlink($file_data['full_path']);
@@ -382,9 +354,9 @@ class Job extends BaseModel
 	{
 		$CI = &get_instance();
 		$CI->load->library('s3');
-		if( $this->s3->deleteObject($this->file,self::$_FILE_BUCKET) )
+		if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
 		{
-			$this->file = '(NULL)';
+			$this->file = '(null)';
 			$this->save();
 		}
 	}
@@ -402,7 +374,7 @@ class Job extends BaseModel
 		if( !isset($this->_custom_vars[$index]) )
 		{
 			$ci = &get_instance();
-			$ci->load->model('candidate','candidate',true);
+			$ci->load->model('candidate', 'candidate', true);
 			$this->_custom_vars[$index] = $ci->candidate->allForJob($this->id, $status);
 		}
 		return $this->_custom_vars[$index];
@@ -421,7 +393,7 @@ class Job extends BaseModel
 		if( !isset($this->_custom_vars[$index]) )
 		{
 			$ci = &get_instance();
-			$ci->load->model('candidate','candidate',true);
+			$ci->load->model('candidate', 'candidate', true);
 			$this->_custom_vars[$index] = $ci->candidate->countForJob($this->id, $status);
 		}
 		return $this->_custom_vars[$index];
@@ -436,38 +408,58 @@ class Job extends BaseModel
    */
   public function status($diffOnly = false)
   {
-    $now = date('Y-m-d H:i:s');
-    if( $this->isFilled() )
+    if ($this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin')
     {
-      $diff = diffToString(diff($now,$this->lastAssignment()->start_date));
-      return ($diffOnly)?$diff:'Filled '.$diff;
-    }
-    elseif( $this->isOpen() )
-    {
-      $diff = diffToString(diff($now,$this->publish_date));
-      return ($diffOnly)?$diff:'Published '.$diff;
-    }
-    elseif( $this->isClosed() )
-    {
-      $diff = diffToString(diff($now,$this->close_date));
-      return ($diffOnly)?$diff:'Closed '.$diff;
-    }
-    elseif( $this->isDraft())
-      return 'Draft posting. Not published';
-    elseif ( $this->isAwaitingEmail() )
-    {
-      return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
-    }
-    elseif ( $this->isAwaitingConfirmation() )
-    {
-      return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
+      if ($this->isDraft()) return 'Draft';
+      else if ($this->isClosed()) return 'Closed';
+      else if ($this->isFilled()) return 'Filled';
+      else if ($this->isInterviewing()) return 'Interviewing';
+      else if ($this->isOpen()) return 'Open';
     }
     else
     {
-      return '';
+      $now = date('Y-m-d H:i:s');
+      if( $this->isFilled() )
+      {
+        $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
+        return ($diffOnly)?$diff:'Filled '.$diff;
+      }
+      elseif( $this->isOpen() )
+      {
+        $diff = diffToString(diff($now, $this->publish_date));
+        return ($diffOnly)?$diff:'Published '.$diff;
+      }
+      elseif ( $this->isAwaitingModeration() )
+      {
+        return 'Awaiting moderator confirmation';
+      }
+      elseif( $this->isClosed() )
+      {
+        $diff = diffToString(diff($now, $this->close_date));
+        return ($diffOnly)?$diff:'Closed '.$diff;
+      }
+      elseif( $this->isDraft())
+        return 'Draft posting. Not published';
+      elseif ( $this->isAwaitingEmail() )
+      {
+        return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
+      }
+      elseif ( $this->isAwaitingConfirmation() )
+      {
+        return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
+      }
+      else
+      {
+        return '';
+      }
     }
   }
 
+  public function numberOfInterviews()
+  {
+    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num;
+  }
+    
 	/** Closes the job, updates the job status to 'closed' and sets the close date. */
 	public function close()
 	{
@@ -495,6 +487,16 @@ class Job extends BaseModel
 		$this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>0));
     return true;
 	}
+  
+  /**
+   * Updates the job status to 'open' from 'awaitingModeration'
+   */
+  public function mod_approve()
+  {
+    $this->approved = 1;
+    $this->save();
+    return true;
+  }
 
 	/**
 	 * Returns either the fixed price of the job or the hourly rate of the job, depending on the job type.
@@ -505,7 +507,7 @@ class Job extends BaseModel
 	{
 		if( $this->isFixed() )
 		{
-			return 'Fixed price - $'.number_format($this->budget,2).' USD. Estimated end date: '.format($this->estimated_end_date,'M j, Y');
+			return 'Fixed price - $'.number_format($this->budget, 2).' USD. Estimated end date: '.format($this->estimated_end_date, 'M j, Y');
 		}
 		elseif( $this->isHourly() )
 		{
@@ -524,7 +526,7 @@ class Job extends BaseModel
 		{
 			$this->_custom_vars['_candidate'] = true;
 			if( $this->exists() )
-				$this->_skills = $this->db->from('skills')->join('fr_jobs_skills','fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
+				$this->_skills = $this->db->from('skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
 			else
 				$this->_skills = array();
 		}
@@ -596,13 +598,23 @@ class Job extends BaseModel
     $index = '_is_filled_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS NULL)')->get('fr_assignments')->num_rows() > 0;
+      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS null)')->get('fr_assignments')->num_rows() > 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
 
 	}
 
+	/**
+	 * Returns 'true' if a the job posting is currently interviewing.
+	 *
+	 * @return boolean
+	 */
+  public function isInterviewing()
+  {
+    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num > 0;
+  }
+  
 	/**
 	 * Returns 'true' if a the job posting is still open (no candidates hired).
 	 *
@@ -656,6 +668,16 @@ class Job extends BaseModel
   }
 
 	/**
+	 * Returns 'true' if a the job has not been approved by the moderators.
+	 *
+	 * @return boolean
+	 */
+	public function isAwaitingModeration()
+	{
+		return ( $this->approved == 0 );
+	}
+  
+	/**
 	 * Returns the file corresponding to the job. @todo unverified
 	 *
 	 * @return $this->_files @todo unverified
@@ -700,9 +722,9 @@ class Job extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('candidate',$name,true);
+			$CI->load->model('candidate', $name, true);
 			$this->_custom_vars[$index] = true;
-			$this->$index = $this->db->from('fr_candidates')->join('users','users.id = fr_candidates.provider_id')->where('fr_candidates.job_id = '.$this->id.' AND fr_candidates.provider_id = '.$candidate_id)->get()->row();
+			$this->$index = $this->db->from('fr_candidates')->join('users', 'users.id = fr_candidates.provider_id')->where('fr_candidates.job_id = '.$this->id.' AND fr_candidates.provider_id = '.$candidate_id)->get()->row();
 			$this->$index = $CI->$name->load($this->$index);
 		}
 		return $this->$index;
@@ -723,8 +745,8 @@ class Job extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('candidate',$name,true);
-			$CI->$name->read($user_id,$this->id);
+			$CI->load->model('candidate', $name, true);
+			$CI->$name->read($user_id, $this->id);
 			$this->_custom_vars[$index] = $CI->$name->status;
 		}
 		return $this->_custom_vars[$index];
@@ -741,9 +763,9 @@ class Job extends BaseModel
 		{
 			$name = $index.'_model';
 			$CI = &get_instance();
-			$CI->load->model('assignment',$name,true);
+			$CI->load->model('assignment', $name, true);
 			$this->_custom_vars[$index] = true;
-			$this->$index = $this->db->from('fr_assignments')->where('fr_assignments.job_id = '.$this->id)->order_by('fr_assignments.start_date','DESC')->get()->row();
+			$this->$index = $this->db->from('fr_assignments')->where('fr_assignments.job_id = '.$this->id)->order_by('fr_assignments.start_date', 'DESC')->get()->row();
 			$this->$index = $CI->$name->load($this->$index);
 		}
 		return $this->$index;
@@ -759,7 +781,7 @@ class Job extends BaseModel
 	public function feedbackScore($userType)
 	{
 		$CI = &get_instance();
-		$CI->load->model('rating','rating',true);
+		$CI->load->model('rating', 'rating', true);
 		if ($userType == 'client' or $userType == 'cl')
 		{
 			return rating::score($this->owner_id, 0, $this->id);
@@ -786,25 +808,26 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (fr_jobs)
 	 */
-	public function jobs($condition,$page = NULL)
+	public function jobs($condition, $page = null)
 	{
 		$index = '_jobs_'.$condition.'_'.$page;
 
 		if( !isset($this->_custom_vars[$index]) )
 		{
 			if( is_numeric($page) )
-				$this->db->limit( 20,($page - 1) * 20);
+				$this->db->limit( 20, ($page - 1) * 20);
 			$this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
 			$this->db->where('fr_jobs.private = 0 ');
 			$this->db->where('fr_jobs.deleted = 0 ');
+      $this->db->where('fr_jobs.approved = 1 ');
 			if( !isNull($condition) )
-				$this->db->where($condition,'',false);
+				$this->db->where($condition, '', false);
 			$this->$index =
 				$this->db->select('fr_jobs.*')
-				->join('fr_jobs_skills','fr_jobs_skills.job_id = fr_jobs.id','left')
-				->join('subcategories','subcategories.id=fr_jobs.subcategory_id')
-				->join('categories','categories.id=subcategories.category_id')
-				->join('skills','skills.id=fr_jobs_skills.skill_id','left')
+				->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')
+				->join('subcategories', 'subcategories.id=fr_jobs.subcategory_id')
+				->join('categories', 'categories.id=subcategories.category_id')
+				->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left')
 				->group_by('fr_jobs.id')->get('fr_jobs')->result();
 			$this->_custom_vars[$index] = true;
 		}
@@ -833,7 +856,7 @@ class Job extends BaseModel
 			{
 				if (strlen($job->title)>25)
 				{
-					$job->title = substr($job->title,0,25);
+					$job->title = substr($job->title, 0, 25);
 					$job->title .= '...';
 				}
 			}
@@ -859,15 +882,15 @@ class Job extends BaseModel
 			$this->db->where('fr_jobs.deleted = 0 ');
 			if( !isNull($condition) )
 			{
-				$this->db->where($condition,'',false);
+				$this->db->where($condition, '', false);
 			}
 
 			$this->$index=
 				$this->db->select('count(distinct fr_jobs.id) as num')
-				->join('fr_jobs_skills','fr_jobs_skills.job_id = fr_jobs.id','left')
-				->join('subcategories','subcategories.id=fr_jobs.subcategory_id')
-				->join('categories','categories.id=subcategories.category_id')
-				->join('skills','skills.id=fr_jobs_skills.skill_id','left')
+				->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')
+				->join('subcategories', 'subcategories.id=fr_jobs.subcategory_id')
+				->join('categories', 'categories.id=subcategories.category_id')
+				->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left')
 				->get('fr_jobs')->row()->num;
 			$this->_custom_vars[$index] = true;
 		}
@@ -884,7 +907,7 @@ class Job extends BaseModel
 		$index = '_proposed_bid_'.$this->id;
 		$name = $index.'_model';
 		$CI = &get_instance();
-		$CI->load->model('assignment',$name,true);
+		$CI->load->model('assignment', $name, true);
 		return $CI->$name->feeRate();
 	}
 
@@ -916,7 +939,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (categories OR subcategories)
 	 */
-	public static function filterOptions($filter,$params = NULL)
+	public static function filterOptions($filter, $params = null)
 	{
 		if( isset($filter['options']) )
 		{
@@ -929,12 +952,12 @@ class Job extends BaseModel
 			{
 				case 'categories':
 					$ci->load->model('category');
-					return $ci->db->order_by('name','asc')->where( array('type'=>category::$_TYPES['category'],'fr_ready'=>1) )->get('categories')->result_array();
+					return $ci->db->order_by('name', 'asc')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
 					break;
 				case 'subcategories':
 					if( isset($params) )
 					{
-						return $ci->db->where_in('category_id',$params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
+						return $ci->db->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
 					}
 					else
 					{
@@ -954,7 +977,7 @@ class Job extends BaseModel
 	 *
 	 * @return @todo
 	 */
-	public static function optionValue($filter_name,$option_id)
+	public static function optionValue($filter_name, $option_id)
 	{
 		$ci = &get_instance();
 		foreach( self::$_FILTERS as $filter )
@@ -1026,9 +1049,9 @@ class Job extends BaseModel
 	 *
 	 * @return integer
 	 */
-	public function zend_numberOfJobs($keyword = NULL,$category_id = NULL)
+	public function zend_numberOfJobs($keyword = null, $category_id = null)
 	{
-		// return count( $this->zend_jobs($keyword,$category_id) );
+		// return count( $this->zend_jobs($keyword, $category_id) );
 	}
 
 	/**
@@ -1040,7 +1063,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (fr_jobs)
 	 */
-	public function zend_jobs($keyword = NULL,$category_id = NULL,$page = NULL)
+	public function zend_jobs($keyword = null, $category_id = null, $page = null)
 	{
 		// $this->load->library('zend');
 		// $this->zend->load('Zend/Search/Lucene');

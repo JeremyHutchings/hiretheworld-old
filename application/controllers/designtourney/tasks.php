@@ -9,13 +9,13 @@ class Tasks extends CI_Controller {
 		$this->load->helper('email');	
 	}
 
-  function contestEnded( $verification = NULL )
+  function contestEnded( $verification = null )
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    $this->load->model('project','project',true);
-    $this->load->model('dt_user','user',true);
+    $this->load->model('project', 'project', true);
+    $this->load->model('dt_user', 'user', true);
     $start_time = date( 'Y-m-d H:i:s', strtotime('-1 hour') );
     $end_time = date( 'Y-m-d H:i:s');
     $projects = $this->project->get( array('status'=>project::$_STATUS['Open']) );
@@ -28,7 +28,7 @@ class Tasks extends CI_Controller {
       {
         $this->project->status = project::$_STATUS['Wrap Up'];
         $this->project->save();
-        $this->load->model('notification','notification',true);
+        $this->load->model('notification', 'notification', true);
         $this->notification->contestEnded($this->project);
         $user_count++;
       }
@@ -39,25 +39,25 @@ class Tasks extends CI_Controller {
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Contest Ended Cron Complete';
-    sendEmail($data,false);
+    sendEmail($data, false);
   }
   	
-	function projectsStartedLastDay($verification = NULL)
+	function projectsStartedLastDay($verification = null)
 	{
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
     $day = date('N');
-		$this->load->model('project','project',true);
-		$this->load->model('dt_user','user',true);
+		$this->load->model('project', 'project', true);
+		$this->load->model('dt_user', 'user', true);
     if( is_numeric($count) )
-      $this->user->db->limit($count,$start);
+      $this->user->db->limit($count, $start);
     $users = $this->user->db
       ->select('users.*')
-      ->join('users_types','users_types.user_id = users.id')
+      ->join('users_types', 'users_types.user_id = users.id')
       ->where( array('users_types.type'=>htw_user::$_USER_TYPES['Provider']) )
       ->where('users.notifications LIKE \'%37_'.$day.'%\'')
-      ->order_by('users.id','asc')
+      ->order_by('users.id', 'asc')
       ->get('users')
       ->result();
     $user_count = 0;
@@ -82,19 +82,19 @@ class Tasks extends CI_Controller {
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'New Projects Cron Complete';
-    sendEmail($data,false);
+    sendEmail($data, false);
 	}
 
-  function auto_reminder($verification = NULL)
+  function auto_reminder($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    $this->load->model('htw_user','user',true);
-    $this->load->model('project','project',true);
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('project', 'project', true);
     $twelve_hours_ago = date('Y-m-d H:i:s', strtotime('-12 hours'));
     $twenty_four_hours_ago = date('Y-m-d H:i:s', strtotime('-24 hours'));
-    $projects = $this->project->get( array('start_date IS NULL'=>NULL,'status'=>project::$_STATUS['Draft'],'saved >='=>$twenty_four_hours_ago,'saved <'=>$twelve_hours_ago) );
+    $projects = $this->project->get( array('start_date IS null'=>null, 'status'=>project::$_STATUS['Draft'], 'saved >='=>$twenty_four_hours_ago, 'saved <'=>$twelve_hours_ago) );
 
     $user_count = 0;
 
@@ -105,7 +105,7 @@ class Tasks extends CI_Controller {
       $data['project'] = $this->project;
       $data['view'] = 'emails/draft-reminder';
       $data['subject'] = 'Your contest is almost ready!';
-      sendEmail($data,false);
+      sendEmail($data, false);
       $user_count++;
     }
     $data['user_count'] = $user_count;
@@ -114,7 +114,7 @@ class Tasks extends CI_Controller {
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Auto Reminder Cron Complete';
-    sendEmail($data,false);
+    sendEmail($data, false);
   }
 }
 ?>

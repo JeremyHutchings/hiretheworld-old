@@ -29,7 +29,8 @@
           <div class="span-7 prepend-third last">
             <div class="option">
               <?= form_label('Type of Video', 'video_type', array('class'=>'medium span-7')); ?>
-              <? foreach( $contestObj->member('_VIDEO_TYPES') as $video): $video = (object)$video; ?>
+              <? foreach ( vt_contest::$_VIDEO_TYPES as $video): ?>
+                <? $video = (object)$video ?>
                 <div class="span-7 last">
                   <?= form_radio('video_type', $video->id, $video->id == 1 ? true :  false); ?>
                   <?= $video->img != null ? '<img src="'.HTW.$video->img.'" />' : ''; ?>
@@ -72,12 +73,12 @@
               (Extra <?= '$'.$contestObj->feature('enable_pitches')->cost ?>)
             </div>
             <div class="prepend-1 span-10">
-              <?= form_radio('enable_pitches', 1, true); ?>
-              <span>Yes please, I'd like to hear ideas from talented videographers.</span>
+              <?= form_radio( array('name'=>'enable_pitches','id'=>'enable_pitches_1'), 1, true); ?>
+              <span><?= form_label('Yes please, I\'d like to hear ideas from talented videographers.','enable_pitches_1') ?></span>
             </div>
             <div class="span-6 last">
-              <?= form_radio('enable_pitches', 0, false); ?>
-              <span>No thanks, I have a script.</span>
+              <?= form_radio( array('name'=>'enable_pitches','id'=>'enable_pitches_0'), 0, false); ?>
+              <span><? form_label('No thanks, I have a script.','enable_pitches_0') ?></span>
             </div>
           </div>
         </div>
@@ -101,9 +102,10 @@
           <?= form_label('Subject of your Video Campaign', 'campaign_subject', array('class'=>'span-8')); ?>
         </div>
         <div class="span-15 prepend-1 last append-bottom">
-          <?= form_dropdown('campaign_subject', $contestObj->member('_CAMPAIGN_SUBJECTS'), '', 'class="span-6"'); ?>
+          <?= form_dropdown('campaign_subject', vt_contest::$_CAMPAIGN_SUBJECTS, '', 'class="span-6"'); ?>
         </div>
-        <? foreach( $contestObj->member('_COMPANY_INFO_TEXTAREAS') as $textarea ): $textarea = (object)$textarea; ?>
+        <? foreach ( vt_contest::$_COMPANY_INFO_TEXTAREAS as $textarea ): ?>
+          <? $textarea = (object)$textarea ?>
           <? $explaination = $textarea->explaination != null ? '<span class="input_description">'.$textarea->explaination.'</span><br />' : ''; ?>
           <div class="span-8 prepend-1 align-right append-bottom">
             <?=
@@ -139,7 +141,8 @@
         </div>
       </div>
       <div class="section-body span-24 append-bottom">
-        <? foreach( $contestObj->member('_VIDEO_MSG_TEXTAREAS') as $textarea ): $textarea = (object)$textarea; ?>
+        <? foreach ( vt_contest::$_VIDEO_MSG_TEXTAREAS as $textarea ): ?>
+          <? $textarea = (object)$textarea ?>
           <? $explaination = $textarea->explaination != null ? '<span class="input_description">'.$textarea->explaination.'</span><br />' : ''; ?>
           <div class="span-8 prepend-1 align-right append-bottom">
             <?=
@@ -172,14 +175,14 @@
           ?>
         </div>
         <div class="span-15 last append-bottom">
-          <?= form_dropdown('sexual_content', $contestObj->member('_SEXUAL_CONTENT'), '', 'class="span-6"'); ?>
+          <?= form_dropdown('sexual_content', vt_contest::$_SEXUAL_CONTENT, '', 'class="span-6"'); ?>
         </div>
         <div class="span-24">
           <div class="span-8 prepend-1 align-right append-bottom">
             <?= form_label('Language', 'language', array('class'=>'span-8')); ?>
           </div>
           <div class="span-15 last append-bottom">
-            <?= form_dropdown('language', $contestObj->member('_LANGUAGE'), '', 'class="span-6"'); ?>
+            <?= form_dropdown('language', vt_contest::$_LANGUAGE, '', 'class="span-6"'); ?>
           </div>
         </div>
         <div class="span-24">
@@ -196,7 +199,7 @@
             ?>
           </div>
           <div class="span-15 last append-bottom">
-            <? foreach( $contestObj->member('_TONE_AND_MANNER') as $tm_id=>$tm_label): ?>
+            <? foreach ( vt_contest::$_TONE_AND_MANNER as $tm_id=>$tm_label): ?>
               <div class="span-15 last append-bottom">
                 <?= form_checkbox('tone_and_manner_'.$tm_id, $tm_id, false, 'class="span-1"'); ?>
                 <span class="span-14 last"><?= $tm_label; ?></span>
@@ -239,14 +242,14 @@
           <div class="span-15 last append-bottom">
             <div class="file_formats span-15">
               <span class="default_file_formats">
-                <?= $contestObj->fileFormats(vt_contest::$_CONTEST_TYPES[$type]); ?>
+                <?= $contestObj->fileFormats($type); ?>
               </span>
               <?=
                 form_input(
                   array(
                     'name'=>'file_formats',
                     'class'=>'span-6 last hidden',
-                    'value'=>$contestObj->fileFormats(vt_contest::$_CONTEST_TYPES[$type])
+                    'value'=>$contestObj->fileFormats($type)
                   )
                 );
               ?>
@@ -280,7 +283,7 @@
             <?= form_label('Every video must have', 'must_haves', array('class'=>'span-8')); ?>
           </div>
           <div class="span-15 last append-bottom">
-            <? foreach( $contestObj->member('_MUST_HAVES') as $mh_id=>$mh_label): ?>
+            <? foreach ( vt_contest::$_MUST_HAVES as $mh_id=>$mh_label): ?>
               <div class="span-15 last append-bottom">
                 <?= form_checkbox('must_have_'.$mh_id, $mh_id, false, 'class="span-1"'); ?>
                 <span class="span-14 last">

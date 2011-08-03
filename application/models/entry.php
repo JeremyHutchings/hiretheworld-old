@@ -48,7 +48,7 @@ class Entry extends BaseModel
 	/** @var static integer */
 	static $_PER_PAGE = 40;
 	/** @var static array */
-	static $_SITES = array('hiretheworld'=>1,'designtourney'=>2,'freelance'=>3);
+	static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
 	/** dt_entries constructor */
 	function __construct()
@@ -68,7 +68,7 @@ class Entry extends BaseModel
 	 */
 	public function get($conditions, $order_by = array('id'=>'asc'), $return_type = 'object')
 	{
-		$this->db->select('dt_entries.*, users.user_name as designer'.$extra_select)->join('users','users.id=dt_entries.designer_id')->join('dt_projects_winners','dt_projects_winners.entry_id=dt_entries.id','left');
+		$this->db->select('dt_entries.*, users.user_name as designer'.$extra_select)->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left');
 		return parent::get( $conditions, $order_by, $return_type );
 	}
 
@@ -145,12 +145,12 @@ class Entry extends BaseModel
 		$budgetType = $this->project()->budgetType();
 		if( $this->project()->prize($prize_rank)->amount < $this->project()->projectType()->minimum_price * $budgetType['prize_multiplier'] )
 		{
-			$this->db->insert('dt_projects_winners',array('project_id'=>$this->project_id,'entry_id'=>$this->id,'prize_rank'=>$prize_rank,'confirmed'=>date('Y-m-d H:i:s')));
+			$this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>date('Y-m-d H:i:s')));
 			$this->project()->payWinner($prize_rank, $site, $type);
 		}
 		else
 		{
-			$this->db->insert('dt_projects_winners',array('project_id'=>$this->project_id,'entry_id'=>$this->id,'prize_rank'=>$prize_rank));
+			$this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
 		}
 		/*if( !$this->project()->professional and !$this->project()->private and $this->project()->featured )
 		{
@@ -197,19 +197,19 @@ class Entry extends BaseModel
 
 		$folder_path = pathinfo($original);
 		
-		/*$folder_path = explode('/',$original);
+		/*$folder_path = explode('/', $original);
 		array_pop($folder_path);
-		$folder_path = implode('/',$folder_path);*/
+		$folder_path = implode('/', $folder_path);*/
 
 		$thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
     $wmthumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_watermark_thumb.'.$folder_path['extension'];
 		//$folder_path = $folder_path['dirname'];
 		/*
-		$thumb = explode('/',$original);
+		$thumb = explode('/', $original);
 		$thumb = array_pop($thumb);
-		$thumb = explode('.',$thumb);
+		$thumb = explode('.', $thumb);
 		$thumb[0] = $thumb[0].'_thumb';
-		$thumb = implode('.',$thumb);
+		$thumb = implode('.', $thumb);
 		$thumb = $folder_path.'/'.$thumb;*/
   
     // Resizes image to 350px max on height or width while maintaining aspect ratio
@@ -239,7 +239,7 @@ class Entry extends BaseModel
     $CI->image_lib->image_overlay();
     
 		$contents = file_get_contents($wmthumb);
-		if( $CI->s3->putObject($this->name(),$contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), NULL, true) )
+		if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
 		{
       unlink($thumb);
 		}
@@ -248,7 +248,7 @@ class Entry extends BaseModel
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $wmthumb;
-		$config['maintain_ratio'] = FALSE;
+		$config['maintain_ratio'] = false;
 		$config['new_image'] = $thumb;
 		$config['width'] = 100;
 		$config['height'] = 100;
@@ -258,7 +258,7 @@ class Entry extends BaseModel
     
     // Final tmp file cleanup
 		$contents = file_get_contents($thumb);
-		if( $return = $CI->s3->putObject($this->name(),$contents, $this->project()->thumbsBucket('small' ), 'authenticated-read',get_mime_by_extension($thumb), NULL, true) )
+		if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
 		{
 			unlink($thumb);
       unlink($wmthumb);
@@ -271,15 +271,15 @@ class Entry extends BaseModel
   public function saveToPortfolio()
   {
     $CI = &get_instance();
-    $CI->load->model('portfolio','portfolio',true);
-    $CI->load->model('category','category',true);
+    $CI->load->model('portfolio', 'portfolio', true);
+    $CI->load->model('category', 'category', true);
 		$CI->load->helper('file');
     $CI->load->library('s3');
     $CI->category->readByName('Design');
     
     $bucket = $this->project()->bucket(); // The bucket of entry file images
-		$image = $this->s3->getObject($this->name(),$bucket); // Grabbing the image object from the s3 server
-		file_put_contents('./application/tmp/'.$this->name(),$image); // Temporarily saves $image to './application/tmp/'.$this->name()
+		$image = $this->s3->getObject($this->name(), $bucket); // Grabbing the image object from the s3 server
+		file_put_contents('./application/tmp/'.$this->name(), $image); // Temporarily saves $image to './application/tmp/'.$this->name()
     
     $file_data['file_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
@@ -313,8 +313,8 @@ class Entry extends BaseModel
 			$watermark_url = 'withdrawn';
 		else if ($type == 'non-guaranteed')
 			$watermark_url = 'nonguaranteed';
-		$image = $this->s3->getObject($this->name(),$bucket);
-		file_put_contents('./application/tmp/'.$this->name(),$image);
+		$image = $this->s3->getObject($this->name(), $bucket);
+		file_put_contents('./application/tmp/'.$this->name(), $image);
 
 		$config['image_library'] = 'gd2';
 		$config['source_image'] = './application/tmp/'.$this->name();
@@ -330,13 +330,13 @@ class Entry extends BaseModel
 
 		$contents = file_get_contents('./application/tmp/'.$this->name());
 		$filetype = get_mime_by_extension('./application/tmp/'.$this->name());
-		$CI->s3->putObject($this->name(),$contents, $bucket, 'authenticated-read', $filetype, NULL, true);
+		$CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
 		unlink('./application/tmp/'.$this->name());
 		//small image//
 		unset($config);
 		$CI->image_lib->clear();
-		$image = $CI->s3->getObject($this->name(),$bucket_small);
-		file_put_contents('./application/tmp/'.$this->name(),$image);
+		$image = $CI->s3->getObject($this->name(), $bucket_small);
+		file_put_contents('./application/tmp/'.$this->name(), $image);
 		$config['source_image'] = './application/tmp/'.$this->name();
 		$config['wm_overlay_path'] = './application/files/' . $watermark_url . '-small.png';
 		$config['wm_type'] = 'overlay';
@@ -346,7 +346,7 @@ class Entry extends BaseModel
 		$CI->image_lib->watermark();
 
 		$contents = file_get_contents('./application/tmp/'.$this->name());
-		$CI->s3->putObject($this->name(),$contents, $bucket_small, 'authenticated-read', $filetype, NULL, true);
+		$CI->s3->putObject($this->name(), $contents, $bucket_small, 'authenticated-read', $filetype, null, true);
 		//small image//
 		unlink('./application/tmp/'.$this->name());
 	}
@@ -363,7 +363,7 @@ class Entry extends BaseModel
 		if( !isset($this->_custom_vars[$index]) )
 		{
 			$CI= & get_instance();
-			$CI->load->model('project',$name,true);
+			$CI->load->model('project', $name, true);
 			$CI->$name->read( $this->project_id );
 			$this->_custom_vars[$index] = true;
 			$this->$index = $CI->$name;
@@ -376,15 +376,15 @@ class Entry extends BaseModel
 	 *
 	 * @param boolean $removing : Default 'false'
 	 */
-	public function reposition($removing = FALSE)
+	public function reposition($removing = false)
 	{
-		if($removing == FALSE)
+		if($removing == false)
 		{
-			$this->db->set('position', 'position+1', FALSE);
+			$this->db->set('position', 'position+1', false);
 		}
 		else
 		{
-			$this->db->set('position', 'position-1', FALSE);
+			$this->db->set('position', 'position-1', false);
 		}
 		$this->db->where(array('project_id'=>$this->project_id, 'rating'=>$this->rating, 'position >='=>$this->position, 'id !='=>$this->id));
 		$this->db->update('dt_entries');
@@ -400,7 +400,7 @@ class Entry extends BaseModel
 		$index = '_is_winner_'.$this->id.'_'.$this->project_id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
-			$result = $this->db->select('prize_rank')->from('dt_projects_winners')->where( array('entry_id'=>$this->id,'project_id'=>$this->project_id) )->get();
+			$result = $this->db->select('prize_rank')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get();
 			$this->_custom_vars[$index] = true;
 			$this->$index = ($result->num_rows() == 1)? $result->row()->prize_rank: 0;
 		}
@@ -416,7 +416,7 @@ class Entry extends BaseModel
 	 */
 	public function registerVote($name, $vote)
 	{
-		$this->db->insert('dt_entries_votes', array('name'=>$name,'entry_id'=>$this->id) );
+		$this->db->insert('dt_entries_votes', array('name'=>$name, 'entry_id'=>$this->id) );
 	}
 
 	/**
@@ -470,11 +470,11 @@ class Entry extends BaseModel
 	 *
 	 * @return array : stdClass (dt_entries)
 	 */
-	public function featured($start,$end)
+	public function featured($start, $end)
 	{
 		$total = $end - $start;
 		$this->db->limit($total, $start);
-		return $this->db->select('dt_entries.*')->from('dt_entries')->where( array('dt_entries.featured'=>1) )->order_by('id','desc')->get()->result();
+		return $this->db->select('dt_entries.*')->from('dt_entries')->where( array('dt_entries.featured'=>1) )->order_by('id', 'desc')->get()->result();
 	}
 
 	public function winner()
@@ -484,7 +484,7 @@ class Entry extends BaseModel
 		{
 			$name = $index.'_model';
 			$ci = &get_instance();
-			$ci->load->model('projectwinner',$name,true);
+			$ci->load->model('projectwinner', $name, true);
 			$this->$index = $ci->$name->load( $this->db->where( array('entry_id'=>$this->id) )->get('dt_projects_winners')->row() );
 
 			$this->_custom_vars[$index] = true;

@@ -44,7 +44,7 @@ class ProjectType extends BaseModel
     {
       $name = $index.'_model';
       $CI = & get_instance();
-      $CI->load->model('category',$name,true);
+      $CI->load->model('category', $name, true);
       $CI->$name->read( $this->category_id );
       $this->_custom_vars[$index] = true;
       $this->$index = $CI->$name;
@@ -59,15 +59,15 @@ class ProjectType extends BaseModel
    *
    * @return integer
    */
-  function numberOfProjects($status = NULL)
+  function numberOfProjects($status = null)
   {
     $index = '_number_of_projects_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['project_type_id'] = $this->id;
-      $conditions['start_date !='] = 'NULL';
+      $conditions['start_date !='] = 'null';
       if( $status == 'open' )
-        $conditions['ADDDATE(dt_projects.start_date,dt_projects.length) >'] = date('Y-m-d H:i:s');
+        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = date('Y-m-d H:i:s');
       $this->$index = $this->db->from('dt_projects')->where( $conditions )->count_all_results();
       $this->_custom_vars[$index] = true;
     }
@@ -81,15 +81,15 @@ class ProjectType extends BaseModel
    *
    * @return array : stdClass (fr_projects)
    */
-  function projects($status = NULL)
+  function projects($status = null)
   {
     $index = '_projects_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['project_type_id'] = $this->id;
-      $conditions['start_date !='] = 'NULL';
+      $conditions['start_date !='] = 'null';
       if( $status == 'open' )
-        $conditions['ADDDATE(dt_projects.start_date,dt_projects.length) >'] = date('Y-m-d H:i:s');
+        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = date('Y-m-d H:i:s');
       $this->$index = $this->db->from('dt_projects')->where( $conditions )->get()->result();
       $this->_custom_vars[$index] = true;
     }

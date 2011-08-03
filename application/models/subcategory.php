@@ -40,23 +40,9 @@ class SubCategory extends BaseModel
 	 */
 	public function get($category = null, $freelanceReadyOnly = false)
 	{
-		$filterCategory = $this->prepareFilter( $category );
-		$index = 'list_'.(isset($filterCategory)?$filterCategory:'none');
-		if ( $freelanceReadyOnly ) $index .= '_ready';
-
-		if ( !isset($this->_custom_vars[$index]) )
-		{
-			if ( isset($filterCategory) )
-			{
-				if ( is_numeric($filterCategory) ) $this->db->where( 'subcategories.category_id = '.$filterCategory );
-				else $this->db->where( 'subcategories.category_id in ('.$filterCategory.')' );
-			}
-
-			if ( $freelanceReadyOnly ) $this->db->where( 'subcategories.fr_ready = 1' );
-
-			$this->_custom_vars[$index] = $this->db->from( $this->_table )->order_by( 'name','ASC' )->get()->result();
-		}
-		return $this->_custom_vars[$index];
+		$conditions = array('category_id' => $category);
+		if ( $freelanceReadyOnly ) $conditions['fr_ready'] = 1;
+    return parent::get($conditions, array('name' => 'asc'));
 	}
 
   /**
@@ -78,7 +64,7 @@ class SubCategory extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->count( null,'applicable', null, $this->id );
+    return $CI->job->count( null, 'applicable', null, $this->id );
   }
 
   /**
@@ -104,9 +90,9 @@ class SubCategory extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->$index =
-        $this->db->select('count(distinct users.id) as numrows',false)
-        ->join('users_subcategories','users_subcategories.user_id=users.id')
-        ->join('users_types','users_types.user_id=users.id')
+        $this->db->select('count(distinct users.id) as numrows', false)
+        ->join('users_subcategories', 'users_subcategories.user_id=users.id')
+        ->join('users_types', 'users_types.user_id=users.id')
         ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_subcategories.subcategory_id = '.$this->id.' AND users.search_accept = 1')
         ->get('users')
         ->row()->numrows;
@@ -127,8 +113,8 @@ class SubCategory extends BaseModel
     {
       $this->$index =
         $this->db->select('users.*')
-        ->join('users_subcategories','users_subcategories.user_id=users.id')
-        ->join('users_types','users_types.user_id=users.id')
+        ->join('users_subcategories', 'users_subcategories.user_id=users.id')
+        ->join('users_types', 'users_types.user_id=users.id')
         ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_subcategories.subcategory_id = '.$this->id)
         ->group_by('users.id')->get('users')
         ->result();

@@ -50,7 +50,7 @@ class Address extends BaseModel
    * @param {date}  $date : a maximum date for the address to be valid
    * (if null - returns the last address registered for the user)
    */
-  public function readForUser($user, $date = NULL)
+  public function readForUser($user, $date = null)
   {
     if (is_object($user)) $userId = $user->id;
     else $userId = $user;
@@ -61,7 +61,7 @@ class Address extends BaseModel
     {
       if( is_null($date) ) $date = date('Y-m-d H:i:s');
       
-      $res = $this->db->where( array('user_id'=>$userId,'date <='=>$date) )->order_by('date','desc')->limit(1)->get('addresses');//
+      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('date', 'desc')->limit(1)->get('addresses');//
       if ($res->num_rows()>0)
       {
         $this->load($res->row());
@@ -92,11 +92,11 @@ class Address extends BaseModel
   {
     if( is_null($this->phone_number) )
     {
-      return NULL;
+      return null;
     }
     else
     {
-      $number = explode('-',$this->phone_number);
+      $number = explode('-', $this->phone_number);
       return $number[0];
     }
   }
@@ -108,10 +108,10 @@ class Address extends BaseModel
    */
   public function areaCode()
   {
-    $ret = NULL;
+    $ret = null;
     if( ! is_null($this->phone_number) )
     {
-      $number = explode('-',$this->phone_number);
+      $number = explode('-', $this->phone_number);
       if( array_key_exists(1, $number) )
       {
         $ret = $number[1];
@@ -127,10 +127,10 @@ class Address extends BaseModel
    */
   public function phoneNumber()
   {
-    $ret = NULL;
+    $ret = null;
     if( ! is_null($this->phone_number) )
     {
-      $number = explode('-',$this->phone_number);
+      $number = explode('-', $this->phone_number);
       if ( array_key_exists(2, $number) )
       {
         $ret = $number[2];
@@ -154,7 +154,7 @@ class Address extends BaseModel
       }
       else
       {
-        $active_address = $this->db->where( array('user_id'=>$this->user_id,'date < '=>date('Y-m-d H:i:s')) )->order_by('date','desc')->limit(1)->get('addresses');
+        $active_address = $this->db->where( array('user_id'=>$this->user_id, 'date < '=>date('Y-m-d H:i:s')) )->order_by('date', 'desc')->limit(1)->get('addresses');
         if( $active_address->num_rows() == 1 )
         {
           $active_address = $active_address->row();

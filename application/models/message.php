@@ -185,15 +185,15 @@ class Message extends BaseModel
    */
   public function readByThread($thread_id)
   {
-    $this->db->select('messages.*, LEFT(messages.body,80) as excerpt, users.user_name as sender',false)->join('users','users.id=messages.sender_id');
-    return $this->get( array('thread_id'=>$thread_id), array('thread_id,date_sent'=>'asc') );
+    $this->db->select('messages.*, LEFT(messages.body, 80) as excerpt, users.user_name as sender', false)->join('users', 'users.id=messages.sender_id');
+    return $this->get( array('thread_id'=>$thread_id), array('thread_id, date_sent'=>'asc') );
   }
 
   /** Marks the message as read. */
   public function markRead()
   {
-    $this->db->where( array('thread_id'=>$this->thread_id,'receiver_id'=>$this->receiver_id) );
-    $this->db->update('messages',array('read'=>1));
+    $this->db->where( array('thread_id'=>$this->thread_id, 'receiver_id'=>$this->receiver_id) );
+    $this->db->update('messages', array('read'=>1));
   }
 
   /**
@@ -210,7 +210,7 @@ class Message extends BaseModel
     $CI->load->helper('file');
     $contents = file_get_contents($file_data['full_path']);
 
-    if( $CI->s3->putObject($file_data['file_name'],$contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), NULL, true) )
+    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), null, true) )
     {
       $this->file = $file_data['file_name'];
       unlink($file_data['full_path']);

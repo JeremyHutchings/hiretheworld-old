@@ -26,11 +26,11 @@
     case 'dev.hiretheworld.com':
       define('ENVIRONMENT', 'development');
     break;
-    case 'localhost':
-      define('ENVIRONMENT', 'local');
-    break;
     case 'stage.hiretheworld.com':
       define('ENVIRONMENT', 'stage');
+    break;
+    default:
+      define('ENVIRONMENT', 'local');
     break;
   }
 

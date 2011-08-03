@@ -6,44 +6,44 @@ class Entries extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('designtourney');
-		$this->load->helper(array('form','date','s3_auth'));
+		$this->load->helper(array('form', 'date', 's3_auth'));
 		$this->load->library(array('upload'));
-		$this->load->model('entry','entry',true);
+		$this->load->model('entry', 'entry', true);
 	}
   
 	function add($project_id)
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->load->model('project','project',true);
+      $this->load->model('project', 'project', true);
       $this->project->read( $project_id );
 
       if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 ) 
       {
-        $this->session->set_usermsg(4,'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
         exit;
       }
 
       if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
       {
-        $this->session->set_usermsg(4,'You must sign the Non-Disclosure Agreement before submitting your entry.');
+        $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
         redirect('designtourney/projects/nda/'.$this->project->id);
       }
       elseif( $this->project->ended() )
       {
-        $this->session->set_usermsg(4,'Sorry, you can no longer submit entries because this contest is now closed.');
+        $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
       }
       elseif( $this->auth_user->owns($this->project) )
       {
-        $this->session->set_usermsg(4,'Sorry, you can not submit entries to your own project.');
+        $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
       }
-      $this->load->model('comment','comment',true);
-      $this->load->model('dt_user','designer',true);
+      $this->load->model('comment', 'comment', true);
+      $this->load->model('dt_user', 'designer', true);
 
-      $this->load->model('dt_user','author',true);
+      $this->load->model('dt_user', 'author', true);
       $this->comment->project_id = $this->project->id;
 
       $data['comments'] = $this->project->comments();
@@ -54,13 +54,13 @@ class Entries extends CI_Controller {
       $data['page'] = 'add';
       $data['content_file'] = 'entries/form';
       $data['error'] = $this->upload->display_errors();
-      $data['project_discussion'] = $this->load->view('projects/discussion', $data, TRUE);
+      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
       $data['assets'] = get_assets('entries/add');
       $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
       $data['page_description'] = '';
       $data['view'] = 'projects/view';
 
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -73,13 +73,13 @@ class Entries extends CI_Controller {
 	{
     if( $this->auth_user->loggedIn() )
     {
-      $this->load->helper(array('path','file'));
-      $this->load->model('project','project',true);
+      $this->load->helper(array('path', 'file'));
+      $this->load->model('project', 'project', true);
       $this->project->read($this->input->post('project_id'));
          
       if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 ) 
       {
-        $this->session->set_usermsg(4,'Sorry, you can submit only a maximum of 5 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
         exit;
       }
@@ -90,10 +90,10 @@ class Entries extends CI_Controller {
       $config['max_size'] = '4096';
       $config['max_width'] = '1280';
       $config['max_height'] = '1280';
-      $config['encrypt_name'] = TRUE;
+      $config['encrypt_name'] = true;
 
       // Activate the freelancer and design contest account views
-      $this->load->model('dt_user','dt_user',true);
+      $this->load->model('dt_user', 'dt_user', true);
       $this->dt_user->read($this->auth_user->id);
       $this->dt_user->addInterest();
       $this->auth_user->addType('Provider');
@@ -125,7 +125,7 @@ class Entries extends CI_Controller {
         $this->entry->date = date('Y-m-d H:i:s');
         $this->entry->rating = 0;
         $this->entry->save();
-        $this->load->model('notification','notification',true);
+        $this->load->model('notification', 'notification', true);
         $this->notification->newEntries($this->entry->project());
 
         $this->auth_user->watch($this->project);
@@ -135,16 +135,16 @@ class Entries extends CI_Controller {
         $this->load->library('s3');
         $contents = file_get_contents($original);
 
-        if( $this->s3->putObject($this->entry->name(),$contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
+        if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
         {
           unlink($original);
-          $this->session->set_usermsg(2,'Your entry has been successfully submitted. Good luck!');
+          $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
           $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
         }
       }
       else
       {
-        $this->session->set_usermsg(4,$this->upload->display_errors());
+        $this->session->set_usermsg(4, $this->upload->display_errors());
         redirect('designtourney/entries/add/'.$this->input->post('project_id'));
       }
       redirect();
@@ -158,21 +158,21 @@ class Entries extends CI_Controller {
 
 	function view($id)
 	{
-    $this->load->model('paymentmethod','paymentMethod',true);
+    $this->load->model('paymentmethod', 'paymentMethod', true);
 		$this->entry->read($id);
 		if( !$this->auth_user->canView($this->entry) )
 		{
-			$this->session->set_usermsg(9,'Sorry, you do not have access to view this entry.');
+			$this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
 			redirect('users/login'); // checked message and aware of problems
 		}
     else
     {
-      $this->load->model('paymentmethod','paymentMethod',true);
+      $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->project = $this->entry->project();
       $this->load->helper('s3_auth');
-      $this->load->model('comment','comment',true);
+      $this->load->model('comment', 'comment', true);
 
-      $this->load->model('dt_user','author',true);
+      $this->load->model('dt_user', 'author', true);
       $this->comment->project_id = $this->project->id;
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
@@ -181,8 +181,8 @@ class Entries extends CI_Controller {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
       }
-      $this->load->model('country','country',true);
-      $data['countries'] = prepare_for_dropdown( $this->country->all(),'name','code' );
+      $this->load->model('country', 'country', true);
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['comments'] = $this->comment->designs( $this->entry->designer() );
       $data['author'] = $this->author;
       $data['description'] = $this->entry->description;
@@ -193,13 +193,13 @@ class Entries extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['project'] = $this->project;
-      $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, TRUE);
+      $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
       $data['page'] = 'entries';
       $data['assets'] = get_assets('entries/view');
       $data['view'] = 'entries/view';
       $data['page_title'] = $this->entry->project()->name.' &raquo; Design Entry #'.$this->entry->number;
       $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->user_name.' for &quot;'.$this->entry->project()->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->name.' - '.$this->entry->project()->projectType()->name.'.';
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
 	  }
 	}
 
@@ -207,14 +207,14 @@ class Entries extends CI_Controller {
 	{
 		$this->history->exclude();
 		$this->session->keep_flashdata('message');
-		$this->load->model('project','project',true);
+		$this->load->model('project', 'project', true);
 		$this->entry->read( $this->input->post('id') );
 		$this->project->read( $this->entry->project_id );
 		if( !$this->auth_user->owns($this->project) )
 		{
-			$this->session->set_usermsg(9,'Please log in as this contest\'s employer before rating its entries.');
+			$this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
 			$data['data'] = 'users/login'; // checked message and aware of problems
-			$this->load->view('ajax-response',$data);
+			$this->load->view('ajax-response', $data);
 		}
 		else
 		{
@@ -223,14 +223,14 @@ class Entries extends CI_Controller {
 			$this->project->last_rated = date('Y-m-j H:i:s');
 			$this->project->save();
       $data['data'] = true;
-      $this->load->view('ajax-response',$data);
+      $this->load->view('ajax-response', $data);
 		}
 	}
 
 	public function processMove($entry_id, $dragged_to_id, $new_position)
 	{
-		$this->load->model('entry','entry',true);
-		$this->load->model('project','project',true);
+		$this->load->model('entry', 'entry', true);
+		$this->load->model('project', 'project', true);
 		$this->entry->read($entry_id);
 		$this->project->read($this->entry->project_id);
 		$initial_rating = $this->entry->rating;
@@ -242,31 +242,31 @@ class Entries extends CI_Controller {
 
 		if($initial_rating != '-1' && $this->entry->rating == '-1')
 		{
-			$this->load->model('entry','entryObject',true);
+			$this->load->model('entry', 'entryObject', true);
 			$entry = $this->entryObject->load($this->entry);
 			$this->entry->watermark('not-interested');
 			$bucket = $this->project->thumbsBucket();
 			$container = $this->config->item('container_bucket');
-			$data['data'] = htmlspecialchars_decode(get_link($container,$bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket('small').'/'.$entry->name()));
+			$data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
 		}
 		elseif($initial_rating == '-1' && $this->entry->rating != '-1')
 		{
 
-			$this->load->model('entry','entryObject',true);
+			$this->load->model('entry', 'entryObject', true);
 			$entry = $this->entryObject->load($this->entry);
 			$this->load->library('s3');
 			$container = $this->config->item('container_bucket');
 			$bucket = $this->project->bucket();
-			$image = $this->s3->getObject($entry->name(),$bucket);
-			file_put_contents('./application/tmp/'.$entry->name(),$image);
+			$image = $this->s3->getObject($entry->name(), $bucket);
+			file_put_contents('./application/tmp/'.$entry->name(), $image);
 			$image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
 			$entry->createThumb($image);
 			unlink($image);
-			$data['data'] = htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container,$this->project->thumbsBucket('small').'/'.$entry->name()));
+			$data['data'] = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
 		}
 		else
 		{
-			$data['data'] = TRUE;
+			$data['data'] = true;
 		}
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
@@ -276,11 +276,11 @@ class Entries extends CI_Controller {
 	{
 		$this->load->helper('file');
 		$this->history->exclude();
-		$this->load->model('project','project',true);
+		$this->load->model('project', 'project', true);
 		$this->entry->read( $this->input->post('id') );
 		if( !$this->auth_user->owns($this->entry->project()) )
 		{
-			$this->session->set_usermsg(9,'Please log in as this contest\'s employer before picking a contest winner.');
+			$this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
 		}
 		else
@@ -296,19 +296,19 @@ class Entries extends CI_Controller {
       $data['project'] = $this->project;
       $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
       $data['prize_rank'] = $this->input->post('prize_rank');
-      $data['file'] = get_link($this->config->item('container_bucket'),$this->project->thumbsBucket().'/'.$this->entry->name());
+      $data['file'] = get_link($this->config->item('container_bucket'), $this->project->thumbsBucket().'/'.$this->entry->name());
 
       $html = $this->load->view('contracts/transfer-of-rights', $data, true);
       $this->load->helper('pdf');
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
 			$original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
 			$this->load->library('s3');
-			if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf',file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
+			if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
 				unlink($original);
 
-      $this->load->model('notification','notification',true);
+      $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());
-      $this->session->set_usermsg(2,'Congratulations! The contest winner has now been notified via email.');
+      $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
       else
@@ -327,7 +327,7 @@ class Entries extends CI_Controller {
 		$this->entry->read( $id );
 		if( !$this->auth_user->owns($this->entry) )
 		{
-			$this->session->set_usermsg(9,'Please log in as this entry\'s provider before deleting it.');
+			$this->session->set_usermsg(9, 'Please log in as this entry\'s provider before deleting it.');
 			redirect('users/login'); // checked message and aware of problems
 		}
 		else
@@ -335,20 +335,20 @@ class Entries extends CI_Controller {
 			$this->entry->deleted = 1;
 			$this->entry->save();
 
-			$this->session->set_usermsg(2,'You have successfully withdrawn your entry.');
+			$this->session->set_usermsg(2, 'You have successfully withdrawn your entry.');
 			redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
 		}
 	}
 
 	public function generatePDF()
 	{
-		$this->load->model('project','project',true);
+		$this->load->model('project', 'project', true);
 		$this->project->read( $this->input->post('project_id') );
 
 		$config['upload_path'] = './application/firmlogos/';
 		$config['allowed_types'] = 'gif|jpg|png';
 		$config['max_size'] = '4096';
-		$config['encrypt_name'] = TRUE;
+		$config['encrypt_name'] = true;
 
 		$this->upload->initialize($config) ;
 		if ( $this->upload->do_upload('upload'))
@@ -359,7 +359,7 @@ class Entries extends CI_Controller {
 			$config['image_library'] = 'GD2';
 			$config['quality'] = 85;
 			$config['source_image'] = $file_data['full_path'];
-			$config['maintain_ratio'] = TRUE;
+			$config['maintain_ratio'] = true;
 			$config['width'] = 350;
 			$config['height'] = 350;
 			$this->image_lib->clear();
@@ -377,11 +377,11 @@ class Entries extends CI_Controller {
 		$two = $this->input->post('2_star');
 		$one = $this->input->post('1_star');
 		$unrated = $this->input->post('unrated');
-		$data['entries'] = $this->project->pdfEntries($five,$four,$three,$two,$one,$unrated);
+		$data['entries'] = $this->project->pdfEntries($five, $four, $three, $two, $one, $unrated);
 		$data['object'] = $this->entry;
 		$html = $this->load->view('entries/pdf-data', $data, true);
 		$this->load->helper('pdf');
-		pdf_create($html, 'entries-'.$this->project->id,true);
+		pdf_create($html, 'entries-'.$this->project->id, true);
 	}
 }
 ?>

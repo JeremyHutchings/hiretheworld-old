@@ -29,7 +29,7 @@ class Skill extends BaseModel
   /** @var string table name */
   var $_table;
   /** @var static array */
-  static $_LEVELS = array(1=>'Familiar',2=>'Good',3=>'Very good',4=>'Proficient',5=>'Expert');
+  static $_LEVELS = array(1=>'Familiar', 2=>'Good', 3=>'Very good', 4=>'Proficient', 5=>'Expert');
 
   /** skills constructor */
   function __construct()
@@ -47,7 +47,7 @@ class Skill extends BaseModel
    */
   public function readByName($name)
   {
-    $result = $this->db->from($this->_table)->where('name',$name)->get()->row_array();
+    $result = $this->db->from($this->_table)->where('name', $name)->get()->row_array();
     $this->populate($result);
   }
 
@@ -63,7 +63,7 @@ class Skill extends BaseModel
     {
       $name = $index.'_model';
       $CI = & get_instance();
-      $CI->load->model('category',$name,true);
+      $CI->load->model('category', $name, true);
       $CI->$name->read($this->category_id);
       $this->_custom_vars[$index] = true;
       $this->$index = $CI->$name;
@@ -78,12 +78,12 @@ class Skill extends BaseModel
    */
   public function all()
   {
-    return $this->db->where('category_id IS NOT NULL')->group_by('name')->get($this->_table)->result();
+    return $this->db->where('category_id IS NOT null')->group_by('name')->get($this->_table)->result();
   }
   
   public function categorySkills($category_id)
   {
-    return $this->db->where('category_id IS NOT NULL')
+    return $this->db->where('category_id IS NOT null')
       ->order_by('category_id = '.$category_id, 'desc')
       ->order_by('name', 'asc')
       ->group_by('name')
@@ -100,7 +100,7 @@ class Skill extends BaseModel
     $index = '_jobs_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->join('fr_jobs_skills','fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->count_all_results('fr_jobs');
+      $this->$index = $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->count_all_results('fr_jobs');
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -118,8 +118,8 @@ class Skill extends BaseModel
     {
       $name = $index.'_model';
       $CI = &get_instance();
-      $CI->load->model('job',$name,true);
-      $this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills','fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
+      $CI->load->model('job', $name, true);
+      $this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -136,8 +136,8 @@ class Skill extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_contractors =
-        $this->db->join('users_skills','users_skills.user_id=users.id')
-        ->join('users_types','users_types.user_id=users.id')
+        $this->db->join('users_skills', 'users_skills.user_id=users.id')
+        ->join('users_types', 'users_types.user_id=users.id')
         ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_skills.skill_id = '.$this->id.' AND users.search_accept = 1')
         ->group_by('users.id')
         ->count_all_results('users');
@@ -158,8 +158,8 @@ class Skill extends BaseModel
     {
       $this->_contractors =
         $this->db->select('users.*')
-        ->join('users_types','users_types.user_id=users.id')
-        ->join('users_skills','users_skills.user_id=users.id')
+        ->join('users_types', 'users_types.user_id=users.id')
+        ->join('users_skills', 'users_skills.user_id=users.id')
         ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_skills.skill_id = '.$this->id)
         ->group_by('users.id')->get('users')
         ->result();
