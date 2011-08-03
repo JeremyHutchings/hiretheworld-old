@@ -1963,7 +1963,7 @@ class Project extends BaseModel
    * @param void
    * @return array of objects or empty on failure
    */
-  public function questions( $where = null, $type = 1 )
+  public function questions( $where = null, $type = 'text' )
   {
     if ( $where )
       switch ( $where )
@@ -1977,7 +1977,7 @@ class Project extends BaseModel
         default:
           break;
       }
-    return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id,'type'=>$type) )->order_by('display_order')->get()->result();  
+    return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id,'type'=>self::$_QUESTION_TYPES[$type]) )->order_by('display_order')->get()->result();  
     
   }
 

@@ -52,8 +52,9 @@
         <hr/>
         <div class="values">
           <h3> What values should your logo communicate </h3>
-          <? // sliders ?>
-          <div id="value-slider" class="ui-slider-handle"></div>
+          <div id="value-slider" class="ui-slider-handle">
+            <? //loaded via ajax on project_type pick ?>
+          </div>
         </div>
         <hr/>
         <div class="audience span-10">
@@ -67,9 +68,3 @@
     </div>
 	</div>
 </div>
-
-<? foreach ( vt_contest::$_CRITERIAS as $key=>$crit): ?>
-                <?= form_label($crit, 'criteria'.$key, array('class'=>'span-8 prepend-third last')); ?>
-                <div id="criteria-<?= $key ?>" class="span-4 criteria-slider"></div>
-                <?= form_hidden('criteria['.$key.']',$contestObj->criteria($key)->value) ?>
-              <? endforeach; ?>

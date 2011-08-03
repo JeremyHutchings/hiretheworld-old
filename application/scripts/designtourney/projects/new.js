@@ -1,17 +1,15 @@
 $(function()
 {
+  var sliders;
+  $.ajax({
+    url: $('#base_url').val() + 'designtourney/projects/sliderQuestions/1',
+    success: function ( data ){
+      console.log( data );
+    }
+  });
+  
   $('#value-slider').slider({
   
   });
 });
 
-  // $("#video-length-slider").slider({
-    // min: 30,
-    // max: 600,
-    // value: $('input[name="video_length"]').val(),
-    // step: 30,
-    // slide: function(event, ui) {
-      // $('input[name="video_length"]').val(ui.value);
-      // $(".digital").html(custom_convert(ui.value));
-    // }
-  // });
