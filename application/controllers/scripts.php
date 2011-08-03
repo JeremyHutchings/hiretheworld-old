@@ -37,12 +37,12 @@ class Scripts extends CI_Controller {
     $this->load->model('htw_user','user',true);
     $users = $this->user->db->query('
       select users.*
-        from users join vt_users on vt_users.user_id = users.id
+        from users 
         join users_types on users_types.user_id = users.id
         where users_types.type = 2
         group by users.id')->result();
     $data['recipients'] = '';
-    $data['subject'] = 'CEO Message on Bassano Video Contest';
+    $data['subject'] = 'Thank you for being Awesome!';
     $data['exclude_footer'] = true;
     $br = '';
     foreach( $users as $user )
@@ -234,7 +234,7 @@ class Scripts extends CI_Controller {
     $this->load->model('projectwinner','winner',true);
     $this->load->model('project','project',true);
     $this->load->model('payment','payment',true);
-    $projects = $this->project->get( array('start_date IS NOT NULL'=>NULL) );
+    $projects = $this->project->get( array('start_date IS NOT null'=>null) );
   
     foreach( $projects as $project )
     {
@@ -257,7 +257,7 @@ class Scripts extends CI_Controller {
     foreach( $users as $user )
     {
       $this->user->load($user);
-      if( ($balance = $this->user->balance(NULL,1) ) > 0 )
+      if( ($balance = $this->user->balance(null,1) ) > 0 )
       {
         echo $user->user_name.' Has '.$balance.'<br />'; 
       }
@@ -272,7 +272,7 @@ class Scripts extends CI_Controller {
     foreach( $users as $user )
     {
       $this->user->load($user);
-      if( ($balance = $this->user->balance(NULL,1)) < 0 ) 
+      if( ($balance = $this->user->balance(null,1)) < 0 ) 
         echo $this->user->user_name.' owes '.$balance.'<br />';
     }
   }
@@ -337,7 +337,7 @@ class Scripts extends CI_Controller {
       if( $projectWinner->confirmed )
         $this->projectWinner->date = $this->projectWinner->project()->end_date(); 
       else
-        $this->projectWinner->date = '(NULL)';
+        $this->projectWinner->date = '(null)';
       $this->projectWinner->save();
     }
   }
@@ -512,9 +512,9 @@ class Scripts extends CI_Controller {
   function mailChimpSubscribeAll()
   {
     $this->load->model('htw_user','user', true);
-    $result = $this->user->db->select("email_address as 'EMAIL', first_name as 'FNAME', last_name as 'LNAME', 'HTW' as 'SOURCELOC', '1' as 'HTWUSER'", FALSE)
+    $result = $this->user->db->select("email_address as 'EMAIL', first_name as 'FNAME', last_name as 'LNAME', 'HTW' as 'SOURCELOC', '1' as 'HTWUSER'", false)
       ->from('users')
-      ->where('id in ( SELECT users_types.user_id FROM users_types WHERE users_types.type = 1 )', NULL, FALSE)
+      ->where('id in ( SELECT users_types.user_id FROM users_types WHERE users_types.type = 1 )', null, false)
       ->order_by('lname asc')
       ->limit('100')->get()->result();
      

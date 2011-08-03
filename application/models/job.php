@@ -103,39 +103,32 @@ class Job extends BaseModel
 	 */
 	protected static function statusFilter( $status )
 	{
-
 		if( isset( $status ) and ($status != 'all') )
 		{
       if (is_array($status))
       {
-        $filter = '';
-        for($i=0; $i < count($status); $i++)
+        $filter = array();
+        foreach ($status as $cur)
         {
-          if ($status[$i] == 'applicable')
-            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['filled'];
-          elseif ($status[$i] == 'open')
-            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
-          elseif (!is_numeric($status[$i]))
-            $filter .= self::$_STATUS[$status[$i]];
-          
-          if ($i < count($status)-1) $filter .= ', ';
+          $ret = self::statusFilter($cur);
+          $filter = array_merge($filter, $ret);
         }
         return $filter;
       }      
       else
       {
         if ($status == 'applicable')
-          return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+          return array(self::$_STATUS['open'], self::$_STATUS['filled']);
         elseif ($status == 'open')
-          return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
         elseif (!is_numeric($status))
-          $status = self::$_STATUS[$status];
+          return array(self::$_STATUS[$status]);
       }
 
       // NOTE!
       // Following 'if' statement is NOT a mistake and NOT an 'elseif'
       // It is supposed to check again if the status finally becomes a number      
-			if ( is_numeric($status) ) return $status;
+			if ( is_numeric($status) ) return array($status);
 		}
 		return null;
 	}
@@ -167,7 +160,7 @@ class Job extends BaseModel
 
     if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
     elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
-
+    
     if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($from));
     if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($to));
     
@@ -178,7 +171,7 @@ class Job extends BaseModel
 	 * Returns a list of all jobs filtered by given parameters
 	 *
 	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-	 * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
+	 * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
 	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list

@@ -1,13 +1,13 @@
-<?
+<?php
 class Users extends CI_Controller {
 
   function __construct()
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->helper( array('form','date','s3_auth') );
+    $this->load->helper( array('form', 'date', 's3_auth') );
     $this->load->library('form_validation');
-    $this->load->model('htw_user','user',true);
+    $this->load->model('htw_user', 'user', true);
   }
 
   function index()
@@ -70,12 +70,12 @@ class Users extends CI_Controller {
 
     if( $this->input->get('facebook_logout') )
     {
-      $this->session->set_usermsg(2,'You have successfully disconnected your Facebook account from your HiretheWorld account.');
+      $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
       $this->facebook->logout();
     }
     if( $this->input->get('twitter_logout') )
     {
-      $this->session->set_usermsg(2,'You have successfully disconnected your Twitter account from your HiretheWorld account.');
+      $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
       $this->tweet->logout();
     }
 
@@ -130,7 +130,7 @@ class Users extends CI_Controller {
     }
 
     if( $data['selected_user_type'] )
-      $this->session->set_userdata('selected_user_type',$data['selected_user_type']);
+      $this->session->set_userdata('selected_user_type', $data['selected_user_type']);
     elseif( $this->session->userdata('selected_user_type') )
       $data['selected_user_type'] = $this->session->userdata('selected_user_type');
 
@@ -139,7 +139,7 @@ class Users extends CI_Controller {
     $data['page_title'] = 'Register &raquo; Users';
     $data['page_description'] = 'Register at HiretheWorld to hire contractors from around the world or make money as a contractor';
     $data['page'] = 'register';
-    $this->load->view('includes/main',$data);
+    $this->load->view('includes/main', $data);
   }
 
   /*
@@ -189,7 +189,7 @@ class Users extends CI_Controller {
     if (!$this->form_validation->run())
     {
       // we should log this?
-      $this->session->set_usermsg(4,'You have supplied an invalid user type.');
+      $this->session->set_usermsg(4, 'You have supplied an invalid user type.');
       redirect('users/register');
       return;
     }
@@ -211,14 +211,14 @@ class Users extends CI_Controller {
 
       $this->session->set_userdata('auth_user_id',$this->user->id);
 
-      $this->user->setType( $this->input->post('user_type_id',TRUE) );
+      $this->user->setType( $this->input->post('user_type_id',true) );
       if( $this->tweet->logged_in() )
       {
-        $this->user->saveToken( $this->tweet->oauth_token(),'twitter_oauth' );
-        $this->user->saveToken( $this->tweet->oauth_secret(),'twitter_secret' );
+        $this->user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
+        $this->user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );
       }
       if( $this->facebook->logged_in() )
-        $this->user->saveToken( $this->facebook->access_token(),'facebook' );
+        $this->user->saveToken( $this->facebook->access_token(), 'facebook' );
 
       $this->load->helper('email');
       $data['user'] = $this->user;
@@ -231,7 +231,7 @@ class Users extends CI_Controller {
       // emails if they exits.
       if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
       {
-        $this->load->model('campaign','campaign',true);
+        $this->load->model('campaign', 'campaign',true);
         $this->campaign->readByCode($campaign->code);
         if( $this->campaign->exists() and !$this->campaign->expired() )
         {
@@ -244,7 +244,7 @@ class Users extends CI_Controller {
             if( isset( $this->campaign->email_attachment ) )
             {
               $this->load->library('s3');
-              $attachment = $this->s3->getObject($this->campaign->email_attachment,'static');
+              $attachment = $this->s3->getObject($this->campaign->email_attachment, 'static');
               $attachment_name = time().'-'.$this->campaign->email_attachment;
               file_put_contents('./application/tmp/'.$attachment_name,$attachment);
               $data['attachment'] = './application/tmp/'.$attachment_name;
@@ -256,7 +256,7 @@ class Users extends CI_Controller {
         }
 
         //unset the cookie, because they've already been saved into the database now
-        $cookie = array('name'=>'campaign','value'=>$ci->campaign->id,'expire'=>'');
+        $cookie = array('name'=>'campaign', 'value'=>$ci->campaign->id, 'expire'=>'');
         $this->input->set_cookie($cookie);
       }
       redirect();
@@ -277,7 +277,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9,'Please log in before changing your password.');
+      $this->session->set_usermsg(9, 'Please log in before changing your password.');
       redirect('users/login');
     }
   }
@@ -288,14 +288,14 @@ class Users extends CI_Controller {
     {
       $this->auth_user->password = md5($this->input->post('new_password'));
       $this->auth_user->save();
-      $this->session->set_usermsg(2,'Success! You have changed your password.');
-      $this->load->model('notification','notification',true);
+      $this->session->set_usermsg(2, 'Success! You have changed your password.');
+      $this->load->model('notification', 'notification',true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));
       redirect('profile/'.$this->auth_user->user_name);
     }
     else
     {
-      $this->session->set_usermsg(9,'Please log in before changing your password.');
+      $this->session->set_usermsg(9, 'Please log in before changing your password.');
       redirect('users/login');
     }
   }
@@ -313,7 +313,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9,'Please log in before changing your avatar.');
+      $this->session->set_usermsg(9, 'Please log in before changing your avatar.');
       redirect('users/login');
     }
   }
@@ -327,7 +327,7 @@ class Users extends CI_Controller {
         $this->load->library('upload');
         $config['upload_path'] = './application/tmp/';
         $config['allowed_types'] = 'gif|jpg|png';
-        $config['encrypt_name'] = TRUE;
+        $config['encrypt_name'] = true;
 
         $this->upload->initialize($config) ;
         if( $this->upload->do_upload('image') )
@@ -412,7 +412,7 @@ class Users extends CI_Controller {
    * Login:
    * displays the log in page.
    */
-  function login($error = NULL)
+  function login($error = null)
   {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
@@ -819,7 +819,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function delete_skills($skill_id, $user_id = NULL)
+  function delete_skills($skill_id, $user_id = null)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -842,7 +842,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function edit_employment($id = NULL)
+  function edit_employment($id = null)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -875,7 +875,7 @@ class Users extends CI_Controller {
       $this->employment->populate($this->input);
       $error = false;
       $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
-      if ( !$error and $this->employment->end_date != "(NULL)" ) // Not null; there is end date
+      if ( !$error and $this->employment->end_date != "(null)" ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
         if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', date("Y-m-d")))
         {
@@ -936,7 +936,7 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response',$data);
   }
 
-  function edit_education($id = NULL)
+  function edit_education($id = null)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -969,7 +969,7 @@ class Users extends CI_Controller {
       $this->education->populate($this->input);
       $error = false;
       $error = time_compare($this->education->start_date, '>', date("Y-m-d")); // start_date can't happen after today
-      if ( $this->education->end_date != "(NULL)" ) // Not null; there is end date
+      if ( $this->education->end_date != "(null)" ) // Not null; there is end date
       { // start_date can't be bigger than end_date
         if (time_compare($this->education->start_date, '>', $this->education->end_date) or time_compare($this->education->end_date, '>', date("Y-m-d")))
         {
@@ -1018,7 +1018,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function editPortfolioItem($id = NULL)
+  function editPortfolioItem($id = null)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -1061,7 +1061,7 @@ class Users extends CI_Controller {
       {
         $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
-        $config['encrypt_name'] = TRUE;
+        $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload',$config);
         if( !$this->upload->do_upload('image') )
@@ -1124,7 +1124,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function profile($username = '', $page = 'overview', $profile_type = NULL)
+  function profile($username = '', $page = 'overview', $profile_type = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
     {
@@ -1257,7 +1257,7 @@ class Users extends CI_Controller {
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['contractors'] = array();
     $data['searching'] = false;
-    $data['filter_parameters']['search'] = NULL;
+    $data['filter_parameters']['search'] = null;
 
     $data['categoryObject'] = $this->category;
     $data['subcategoryObject'] = $this->subcategory;
@@ -1274,10 +1274,10 @@ class Users extends CI_Controller {
     $this->load->view('includes/main',$data);
   }
 
-  public function browse($type = NULL, $id = NULL, $page_number = 1, $ajax = NULL)
+  public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
     $this->load->helper('array');
-    $data['filter_parameters']['search'] = NULL;
+    $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
     // if there are post content, that means we are using the filters on the page
@@ -1391,7 +1391,7 @@ class Users extends CI_Controller {
   }
 
 
-  public function searchContractors($keyword=NULL,$page=1)
+  public function searchContractors($keyword=null,$page=1)
   {
     $this->load->model('job','job',true);
     if( is_null($keyword) )
@@ -1513,6 +1513,7 @@ class Users extends CI_Controller {
       redirect('users/login');
     }
   }
+  
   function paymentMethods()
   {
     if( $this->auth_user->loggedIn() )
@@ -1574,17 +1575,16 @@ class Users extends CI_Controller {
 
   function sendVerificationAmounts($id)
   {
-    $this->load->model('paymentmethod','paymentMethod',true);
+    $this->load->model('paymentmethod', 'paymentMethod',true);
     $this->paymentMethod->read($id);
     if( $this->auth_user->owns($this->paymentMethod) )
     {
-      $this->paymentMethod->setVerificationAmount();
-      if( $this->paymentMethod->chargeProfile( $this->paymentMethod->verification_amount ) )
+      if( $this->paymentMethod->startVerification() )
       {
         $this->paymentMethod->save();
-        $this->load->model('notification','notification',true);
+        $this->load->model('notification', 'notification',true);
         $this->notification->verificationSent($this->paymentMethod);
-        $this->session->set_usermsg(2,'Your verification withdrawal was successful. Please refer to the email that was sent to '.$this->auth_user->email_address.'. Check our <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">help center</a> for instructions on how to proceed with verification.');
+        $this->session->set_usermsg(2, 'Your verification withdrawal was successful. Please refer to the email that was sent to '.$this->auth_user->email_address.'. Check our <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">help center</a> for instructions on how to proceed with verification.');
         redirect('financials/payments');
       }
       else
@@ -1749,7 +1749,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( $this->auth_user->balance(NULL,true) >= $this->input->post('amount') )
+      if( $this->auth_user->balance(null,true) >= $this->input->post('amount') )
       {
         $this->load->model('withdrawal','withdrawal',true);
         $this->load->model('payment','payment',true);

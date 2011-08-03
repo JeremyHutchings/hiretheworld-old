@@ -25,7 +25,7 @@
       <div id="note" class="span-6 last note">
         <div class="span-6 last header-lg">
           <? if ($this->auth_user->owns($job)): ?>
-            <strong><a href="<?= site_url('freelance/jobs/view/'.$job->id.'/applied/#applicants') ?>" class="action">View Applicants ( <?= $job->numberOfCandidates('applied') ?> )</a></strong>
+            <strong><a href="<?= site_url('freelance/jobs/view/'.$job->id.'/applied/#applicants',true) ?>" class="action">View Applicants ( <?= $job->numberOfCandidates('applied') ?> )</a></strong>
           <? else: ?>
             <strong> Applicants: <?= $job->numberOfCandidates() ?></strong>
           <? endif ?>
@@ -186,10 +186,12 @@
         <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
         <div class="span-6 last">
           <strong>
-          <? if( $job->owner()->hasVerifiedPaymentMethod() ): ?>
-            <span class="verified">Verified Payment method</span>
+          <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
+            <span class="green">Verified Payment method</span>
+          <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
+            <span class="blue">Payment method verification in progress</span>
           <? else: ?>
-            <span class="non-verified">No payment method</span>
+            <span class="red">No payment method</span>
           <? endif ?>
           </strong>
         </div>

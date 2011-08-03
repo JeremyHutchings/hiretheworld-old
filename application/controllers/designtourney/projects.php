@@ -43,7 +43,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  public function create($project_type_id, $budget_type_id, $project_id = NULL)
+  public function create($project_type_id, $budget_type_id, $project_id = null)
   {
     $this->project->initializeProject($project_type_id, $budget_type_id);
     if (
@@ -143,7 +143,7 @@ class Projects extends CI_Controller {
       {
         $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
-        $config['encrypt_name'] = TRUE;
+        $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
         if( !$this->upload->do_upload('file_1') )
@@ -357,7 +357,7 @@ class Projects extends CI_Controller {
         else
           $data['page'] = 'entries';
         $data['content_file'] = 'projects/entriesList';
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, TRUE);
+        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/viewEntries');
@@ -467,7 +467,7 @@ class Projects extends CI_Controller {
             }
           }
           $this->project->save();
-          $this->project->saveFeatures(NULL, $free_features);
+          $this->project->saveFeatures(null, $free_features);
         }
         if( $data['extend'] )
         {
@@ -623,7 +623,8 @@ class Projects extends CI_Controller {
       {
         case 'credit card':
           // recalculate amount from data (and don't trust the browser)
-          $amount = $this->project->amount();
+          //$amount = $this->project->amount();
+          $amount = $this->input->post('amount');
 
           $this->load->library('beanstream');
           if( is_numeric($this->input->post('payment_method_id')) )
@@ -660,10 +661,7 @@ class Projects extends CI_Controller {
           {
             $amount = $this->paypal_lib->ipn_data['mc_gross'];
             $this->auth_user->read($this->project->owner()->id);
-            if( !$this->auth_user->paypalPaymentMethod()->exists() )
-              $this->paymentMethod = $this->auth_user->addPaymentMethod('paypal');
-            else
-              $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+            $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
             $paymentReceived = true;
           }
         break;
@@ -671,10 +669,7 @@ class Projects extends CI_Controller {
           if( $this->auth_user->isAdministrator() )
           {
             $this->auth_user->read($this->project->owner()->id);
-            if( !$this->auth_user->unknownPaymentMethod()->exists() )
-              $this->paymentMethod = $this->auth_user->addPaymentMethod('unknown');
-            else
-              $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
+            $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
             $amount = $this->project->amount();
             $paymentReceived = true;
           }
@@ -710,8 +705,8 @@ class Projects extends CI_Controller {
               $this->project->start_date = date('Y-m-d H:i:s');
               $this->project->status = project::$_STATUS['Open'];
               $this->project->save();
-              $this->project->saveFeatures(NULL, NULL, $date);
-              $this->project->savePrizes(NULL, $date);
+              $this->project->saveFeatures(null, null, $date);
+              $this->project->savePrizes(null, $date);
               $this->payment->note = 'Payment to start design contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
 
@@ -730,7 +725,7 @@ class Projects extends CI_Controller {
             foreach( $addOns as $key => $collection )
             {
               if( $key == 'features' )
-                $this->project->saveFeatures($collection, NULL, $date);
+                $this->project->saveFeatures($collection, null, $date);
               elseif( $key == 'prizes' )
                 $this->project->savePrizes($collection, $date);
               elseif( $key == 'extend' )
@@ -833,7 +828,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function extend($id, $type=NULL)
+  function extend($id, $type=null)
   {
     $this->project->read( $id );
     if( is_null($type) )
@@ -913,7 +908,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function all($project_type_id = NULL, $page_number = 1, $status = NULL)
+  function all($project_type_id = null, $page_number = 1, $status = null)
   {
     $this->load->library('pagination');
     $config['per_page'] = 1;
@@ -1062,7 +1057,7 @@ class Projects extends CI_Controller {
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
     $config['max_size'] = '20480';
-    $config['encrypt_name'] = TRUE;
+    $config['encrypt_name'] = true;
 
     $this->load->model('entry', 'entry', true);
     $this->entry->read($this->input->post('entry_id'));
@@ -1277,7 +1272,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function removeFile($project_id, $file_id = NULL)
+  function removeFile($project_id, $file_id = null)
   {
     $this->project->read($project_id);
     $data['data'] = true;
@@ -1367,7 +1362,7 @@ class Projects extends CI_Controller {
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['page'] = 'pdf';
       $data['content_file'] = 'projects/pdf';
-      $data['project_discussion'] = $this->load->view('projects/discussion', $data, TRUE);
+      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
       $data['view'] = 'projects/view';
       $data['assets'] = get_assets('projects/pdf');
       $data['page_title'] = 'Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Generate PDF';
@@ -1391,15 +1386,15 @@ class Projects extends CI_Controller {
     redirect('designtourney/projects/pdf/'.$this->project->id);
   }*/
 
-  function entries_ajax($project_id, $filter='all', $page_number=1, $designer_id=NULL)
+  function entries_ajax($project_id, $filter='all', $page_number=1, $designer_id=null)
   {
     $data['canViewRatings'] = false;
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->project->read($project_id);
     $this->checkType();
-    $conditions = NULL;
-    if( $page_number == 'NULL' )
+    $conditions = null;
+    if( $page_number == 'null' )
     {
       unset($page_number);
       $conditions = array('dt_entries.deleted'=>0);
@@ -1416,11 +1411,11 @@ class Projects extends CI_Controller {
     {
       if( $this->auth_user->canViewRatings($this->project) or $this->session->userdata('canVote'.$this->project->id) )
       {
-        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, NULL);
+        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null);
         $data['canViewRatings'] = true;
       }
       else
-        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, NULL, $this->auth_user);
+        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user);
       $data['rating'] = 'no';
     }
     $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
@@ -1475,7 +1470,7 @@ class Projects extends CI_Controller {
     $bucket = $this->project->bucket();
 
     $this->load->model('entry', 'entryObject', true);
-    foreach($this->project->entries(NULL, NULL) as $entry)
+    foreach($this->project->entries(null, null) as $entry)
     {
       $entry = $this->entryObject->load($entry);
       $image = $this->s3->getObject($entry->name(), $bucket);
@@ -1530,7 +1525,7 @@ class Projects extends CI_Controller {
     return $directions;
   }
 
-  private function setupPayPal($type, $data = NULL)
+  private function setupPayPal($type, $data = null)
   {
     $this->load->library('paypal_lib');
     if( ENVIRONMENT == 'production' )

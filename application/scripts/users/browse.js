@@ -75,7 +75,7 @@ $(function(){
         function(data){
           if( data === true )
           {
-            invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/candidates/'+job_id+'/invited/">'+job_name+'</a>\"<br />';
+            invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
             invite_msg_div.append(invite_msg).show();
             // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
             data_div.find('select option:selected').remove();
