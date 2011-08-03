@@ -457,8 +457,6 @@ class VT_Contest extends BaseModel
 
   public function period($period)
   {
-    $ci = &get_instance();
-    $ci->load->helper('date');
     $today = date('Y-m-d H:i:s');
     $index = '_current_period_'.$this->id.'_'.$period;
     if( !isset($this->_custom_vars[$index]) )
@@ -514,7 +512,6 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $this->load->helper('date');
       switch($period)
       {
         case 'dl_period':
@@ -539,8 +536,6 @@ class VT_Contest extends BaseModel
     $index = '_contest_progress_'.$this->id.'_'.$this->start_date;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = &get_instance();
-      $ci->load->helper('date');
       $today = date('Y-m-d H:i:s');
       $this->_custom_vars[$index] = true;
       $this->$index = diff($today, $this->start_date);

@@ -6,7 +6,7 @@ class Projects extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('designtourney');
-    $this->load->helper( array('form', 'date', 's3_auth', 'number', 'string') );
+    $this->load->helper( array('form', 's3_auth', 'number', 'string') );
     $this->load->library('form_validation');
     $this->load->model('project', 'project', true);
     $this->load->model('paymentmethod', 'paymentMethod', true);

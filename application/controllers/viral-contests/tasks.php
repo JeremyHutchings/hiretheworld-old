@@ -13,7 +13,6 @@ class Tasks extends CI_Controller {
     $this->load->library('youtube');
     $this->load->library('csv');
     $this->load->helper('array');
-    $this->load->helper('date');
 
     $this->load->model('vt_entry', 'entry', true);
     $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved') ) );

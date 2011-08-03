@@ -5,7 +5,7 @@ class Tasks extends CI_Controller {
 	{
 		parent::__construct();
     $this->config->setSite('freelance');
-		$this->load->helper( array('date', 'email') );	
+		$this->load->helper( array('email') );	
 	}
 
   function processTransactions($verification = null)

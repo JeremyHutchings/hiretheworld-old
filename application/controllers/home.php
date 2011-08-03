@@ -13,7 +13,7 @@ class Home extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->helper( array('form','date') );
+    $this->load->helper( array('form') );
   }
 
   function index($user=null)

@@ -6,7 +6,7 @@ class Entries extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('idea_contests');
-    $this->load->helper(array('form', 'date', 's3_auth'));
+    $this->load->helper(array('form', 's3_auth'));
     $this->load->library(array('upload'));
     $this->load->model('entry', 'entry', true);
   }
