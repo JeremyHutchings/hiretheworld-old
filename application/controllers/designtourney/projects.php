@@ -1324,6 +1324,7 @@ class Projects extends CI_Controller {
       $data['projectTypeObject'] = $this->projectType;
       $data['categoryObject'] = $this->category;
       $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
+      $data['styles'] = $this->getStyles();
       $data['view'] = 'projects/new';
       $data['assets'] = get_assets('projects/newProject');
       $data['page_title'] = 'Start a New Contest';

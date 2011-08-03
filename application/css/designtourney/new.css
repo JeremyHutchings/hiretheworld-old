@@ -47,7 +47,12 @@
   height: 150px;
 }
 
-#create-brief label
+#create-brief .all-styles .box
 {
-  float: left;
+  height: 226px;
+}
+
+#create-brief .all-styles img
+{
+  position: relative;
 }

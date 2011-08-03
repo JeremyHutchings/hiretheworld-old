@@ -23,11 +23,28 @@
         <div class="span-11">
           <?= form_label('I have no preference','no-pref'); ?>
           <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', true ); ?>
-        </div>
+        </div>  
         <div class="span-11">
           <?= form_label('I have a specific style in mind','pref'); ?>
           <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', false ); ?>
         </div>
+        
+        <div class="all-styles">
+        <? foreach( $styles as $style): ?>
+            <div class="span-9 box append-bottom append-2">
+            <div class="span-1 left">
+              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id[]', 'value'=>$style->id, 'checked'=>false)); ?>
+            </div>
+                <div class="span-8 last">
+                  <label for="style_id[]"><?=_htmltransform($style->name)?></label>
+                </div>
+                <div class="prepend-1 span-8 last">
+                  <? eval("?>".$style->description."<?"); ?>
+                </div>
+            </div>
+          <? endforeach ?>
+        </div>
+      
       </div>
         <hr/>
         <div class="values">
