@@ -638,7 +638,7 @@ class VT_Contest extends BaseModel
     {
       $this->_custom_vars[$index] = true;
       $ci = &get_instance();
-      $ci->load->model('vt_entry', $index,true);
+      $ci->load->model('vt_entry', $index, true);
       if( is_null($start_date) )
         $this->$index = count( $this->videos( $status ) );
       else
