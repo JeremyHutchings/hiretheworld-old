@@ -102,9 +102,9 @@ class FR_User extends HTW_User
   public function hours()
   {
     if( $this->isProvider() )
-      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->where('fr_assignments.provider_id = '.$this->id.' AND fr_assignments.start_date IS NOT NULL')->get('fr_hours')->row()->amount;
+      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->where('fr_assignments.provider_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->get('fr_hours')->row()->amount;
     else
-      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT NULL')->get('fr_hours')->row()->amount;
+      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->get('fr_hours')->row()->amount;
   }
 
   /**
@@ -116,9 +116,9 @@ class FR_User extends HTW_User
   public function team($status)
   {
     if( $status == 'active' )
-      return $this->db->select('users.*, fr_users.*')->from('users')->join('fr_users', 'fr_users.user_id=users.id')->join('fr_assignments', 'users.id = fr_assignments.provider_id')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.end_date IS NULL')->group_by('users.id')->get()->result();
+      return $this->db->select('users.*, fr_users.*')->from('users')->join('fr_users', 'fr_users.user_id=users.id')->join('fr_assignments', 'users.id = fr_assignments.provider_id')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.end_date IS null')->group_by('users.id')->get()->result();
     elseif( $status == 'previous' )
-      return $this->db->select('users.*, fr_users.*')->join('fr_users', 'fr_users.user_id=users.id')->from('users')->join('fr_assignments', 'users.id = fr_assignments.provider_id')->join('fr_jobs', 'jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.end_date IS NOT NULL')->group_by('users.id')->get()->result();
+      return $this->db->select('users.*, fr_users.*')->join('fr_users', 'fr_users.user_id=users.id')->from('users')->join('fr_assignments', 'users.id = fr_assignments.provider_id')->join('fr_jobs', 'jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.end_date IS NOT null')->group_by('users.id')->get()->result();
     else
       return $this->db->select('users.*, fr_users.*')->from('users')->join('fr_users', 'fr_users.user_id=users.id')->join('fr_assignments', 'users.id = fr_assignments.provider_id')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->group_by('users.id')->get()->result();
   }
@@ -131,7 +131,7 @@ class FR_User extends HTW_User
   public function recentAssignments()
   {
     if( $this->isProvider() )
-      return $this->db->select('fr_assignments.*')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*')->where('provider_id = '.$this->id.' AND start_date IS NOT null')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
     else
       return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
   }
@@ -146,9 +146,9 @@ class FR_User extends HTW_User
   public function recentActiveAssignments()
   {
     if( $this->isProvider() )
-      return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND ((reason_id IS NULL) OR (reason_id IS NOT NULL AND value IS NULL))')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT null AND ((reason_id IS null) OR (reason_id IS NOT null AND value IS null))')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
     else
-      return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.reason_id IS NULL')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.reason_id IS null')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
   }
   
   /**
@@ -160,7 +160,7 @@ class FR_User extends HTW_User
    */
   public function frFeedbackAssignments( $job_id )
   {
-    return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT NULL AND (reason_id IS NOT NULL AND value IS NULL)')->where('job_id', $job_id)->get('fr_assignments')->row();
+    return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT null AND (reason_id IS NOT null AND value IS null)')->where('job_id', $job_id)->get('fr_assignments')->row();
   }
 
   /**
@@ -169,18 +169,18 @@ class FR_User extends HTW_User
    * @param string $filter null (by default), 'completed', or 'in progress'
    * @return integer
    */
-  public function numberOfAssignments($filter=NULL)
+  public function numberOfAssignments($filter=null)
   {
     $index = '_number_of_assignments_'.$this->id.'_'.$filter;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $filter == 'completed' )
-        $this->db->where('fr_assignments.end_date IS NOT NULL');
+        $this->db->where('fr_assignments.end_date IS NOT null');
       elseif( $filter == 'in progress' )
-        $this->db->where('fr_assignments.end_date IS NULL');
+        $this->db->where('fr_assignments.end_date IS null');
 
       if( $this->isProvider() )
-        $this->$index = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT NULL')->count_all_results('fr_assignments');
+        $this->$index = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->count_all_results('fr_assignments');
       elseif( $this->isClient() )
         $this->$index = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->count_all_results('fr_assignments');
 

@@ -338,7 +338,7 @@ class Job extends BaseModel
 		$CI->load->library('s3');
 		$contents = file_get_contents($file_data['full_path']);
 
-		if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], NULL, true) )
+		if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
 		{
 			$this->file = $file_data['file_name'];
 			unlink($file_data['full_path']);
@@ -357,7 +357,7 @@ class Job extends BaseModel
 		$CI->load->library('s3');
 		if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
 		{
-			$this->file = '(NULL)';
+			$this->file = '(null)';
 			$this->save();
 		}
 	}
@@ -599,7 +599,7 @@ class Job extends BaseModel
     $index = '_is_filled_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS NULL)')->get('fr_assignments')->num_rows() > 0;
+      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS null)')->get('fr_assignments')->num_rows() > 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
