@@ -1570,14 +1570,5 @@ class Projects extends CI_Controller {
 
     return $temp;
   }
-  public function sliderQuestions ( $project_type_id ) 
-  {
-    $this->project->populate( array('project_type_id'=>$project_type_id) );
-    $data['data'] = $this->project->questions( false, 'slider' );
-    $data['data']['query'] = $this->project->db->last_query();
-    $data['data'] = json_encode( $data['data'] );
-  
-    $this->load->view( 'ajax-response',$data );
-  }
 }
 ?>
