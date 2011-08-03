@@ -285,7 +285,9 @@ class BaseModel extends CI_Model
         if ( is_array($value) ) $this->db->where_in($name, $value);
         else $this->db->where($name, $value);
       }
+
 			$query = $this->_custom_vars[$index] = $this->db->get( $this->_table );
+
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
       else
@@ -518,7 +520,7 @@ class BaseModel extends CI_Model
 
         // the following comparison needs to be === because $value may
         // be the number 0
-        if( $value === '(NULL)' )
+        if( $value === '(null)' )
         {
           $values[$key] = null;
         }

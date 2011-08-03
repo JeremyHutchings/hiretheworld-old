@@ -261,7 +261,7 @@ class Project extends BaseModel
     $index = '_requires_rating_project_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS null'=>NULL) )->get()->num_rows() == 0;
+      $this->$index = $this->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS null'=>null) )->get()->num_rows() == 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -632,7 +632,7 @@ class Project extends BaseModel
    */
   public function isConfirmed($prize_rank)
   {
-    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('project_id'=>$this->id, 'confirmed IS NOT null'=>NULL, 'prize_rank'=>$prize_rank))->get();
+    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('project_id'=>$this->id, 'confirmed IS NOT null'=>null, 'prize_rank'=>$prize_rank))->get();
     return $result->num_rows() >= 1;
   }
 
@@ -842,7 +842,7 @@ class Project extends BaseModel
   {
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
     $this->db->where('dt_projects_winners.entry_id !=', 'null');
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'dt_projects_winners.confirmed IS NOT null'=>NULL), $order_by );
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'dt_projects_winners.confirmed IS NOT null'=>null), $order_by );
   }
 
   /**
@@ -856,7 +856,7 @@ class Project extends BaseModel
   {
     $this->db->select('dt_projects.*, dt_projects_winners.*');
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
-    $this->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS NULL)');
+    $this->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS null)');
     return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'start_date !='=>'null'), $order_by );
   }
 
@@ -876,7 +876,7 @@ class Project extends BaseModel
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=NULL, $or_condition=NULL, $user = null)
+  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null)
   {
     if( !isset($user) )
     {
@@ -1693,7 +1693,7 @@ class Project extends BaseModel
    * Returns a string which indicates the feedback score for the project.
    *
    * @param user object $user
-   * @param boolean $enforce_rules : default TRUE
+   * @param boolean $enforce_rules : default true
    *
    * @return string $text
    */

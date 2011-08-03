@@ -1,11 +1,11 @@
-<?
+<?php
 /**
  * the paymentmethod model
  *
  * This class manages the table for payment_methods.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage Finance
  */
 class PaymentMethod extends BaseModel
 {
@@ -30,29 +30,35 @@ class PaymentMethod extends BaseModel
   var $primary;
   /** @var integer */
   var $tried;
+  /** @var integer */
+  public $deleted;
+  /** @var integer */
+  public $external;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
   /** @var static array */
   static $_TYPES = array(
-    1=>array('name'=>'Master Card', 'code'=>'MC'),
-    2=>array('name'=>'Visa Card', 'code'=>'VI'),
-    3=>array('name'=>'American Express Card', 'code'=>'AM'),
-    4=>array('name'=>'Diners Club Card', 'code'=>'DI'),
-    5=>array('name'=>'Discover Card', 'code'=>'NN'),
-    6=>array('name'=>'JCB Card', 'code'=>'JB'),
-    7=>array('name'=>'Nextwave Card', 'code'=>'NW'),
-    8=>array('name'=>'Sears Card', 'code'=>'SE'),
-    9=>array('name'=>'Paypal', 'code'=>'PP'),
-    10=>array('name'=>'Unknown', 'code'=>'UN')
+    1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
+    2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
+    3  =>array('name'=>'American Express Card', 'code'=>'AM', 'external' => 0),
+    4  =>array('name'=>'Diners Club Card', 'code'=>'DI', 'external' => 0),
+    5  =>array('name'=>'Discover Card', 'code'=>'NN', 'external' => 0),
+    6  =>array('name'=>'JCB Card', 'code'=>'JB', 'external' => 0),
+    7  =>array('name'=>'Nextwave Card', 'code'=>'NW', 'external' => 0),
+    8  =>array('name'=>'Sears Card', 'code'=>'SE', 'external' => 0),
+    9  =>array('name'=>'Paypal', 'code'=>'PP', 'external' => 1),
+    10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1)
   );
   /** @var static array */
   static $_MONTHS = array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
   /** @var static array */
-  static $_STATUSES = array('unverified'=>1, 'active'=>2, 'disabled'=>3);
-  /** @var static array */
-  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
+  static $_STATUSES = array(
+    'unverified'  => 1,
+    'inProgress'  => 4,
+    'active'      => 2
+  );
 
   /** payment_methods constructor */
   function __construct()
@@ -61,58 +67,18 @@ class PaymentMethod extends BaseModel
     $this->_table = 'payment_methods';
   }
 
-  /** Empty function @todo @deprecated */
-  public function unknown()
-  {
-
-  }
-
+  /**********************************************
+   * STATIC METHODS
+   **********************************************/
   /**
-   * Returns the card type, by its name (i.e. Master Card, Visa Card, Paypal).
-   *
-   * @return string
-   * */
-  public function cardType()
-  {
-    return self::$_TYPES[$this->type]['name'];
-  }
-
-  /**
-   * Returns the card's status (Primary, Unverified, Active, Disabled).
-   *
-   * @return string
-   * */
-  public function status()
-  {
-    if ($this->primary == 1 && $this->status == 2)
-    {
-      return 'Primary';
-    }
-    else
-    {
-      return ucfirst(array_search($this->status, self::$_STATUSES));
-    }
-  }
-
-  /**
-   * Returns 'true' if the card status matches $status.
-   *
-   * @param integer $status
-   *
-   * @return boolean
-   * */
-  public function is( $status )
-  {
-    return ($status == $this->status);
-  }
-
-  /**
+   * @static getTypeByCode
+   * 
    * Returns the card type by matching with $code.
    *
    * @param string $code
    *
    * @return integer|false
-   * */
+   */
   public static function getTypeByCode($code)
   {
     while( $type = current(self::$_TYPES) )
@@ -125,32 +91,221 @@ class PaymentMethod extends BaseModel
       next(self::$_TYPES);
     }
     return false;
-  }
+  } // getTypeByCode
 
   /**
+   * @static extractIdentifier
+   * 
    * Extracts the identifier from the card number.
    *
    * @param string $number
    *
    * @return string
-   * */
+   */
   public static function extractIdentifier($number)
   {
     return substr($number, -4, 4);
-  }
+  } // extractIdentifier
+
+	/**
+	 * converts status alias to status id
+	 *
+	 * @param {mixed} $status : a status to check
+	 */
+	protected static function statusFilter( $status )
+	{
+		if( isset( $status ) and ($status != 'all') )
+		{
+      if ( is_array($status) )
+      {
+        foreach ( $status as $n => $cur ) $status[$n] = self::statusFilter($cur);
+        return $status;
+      }
+			elseif ( !is_numeric($status) ) $status = self::$_STATUSES[$status];
+      
+      // IMPORTANT: following 'if' statement is NOT a mistake and NOT an 'elseif'
+      // It is supposed to check again if the status finally becomes a number
+			if ( is_numeric($status) ) return $status;
+		}
+		return null;
+	}
+
+  /**********************************************
+   * METHODS
+   **********************************************/
+	/**
+   * get
+   *
+	 * Returns a list of all payment methods matching giving criteria
+	 *
+	 * @param {mixed} $owner : payment methods owner object (user) or id
+	 * @param {mixed} $status : payment method status (could be a numeric ID or a string status alias)
+	 * @param {string} $include : 'live'|'deleted'|'all' - filter the list by a soft-delete flag
+	 *
+	 * @return {array} 
+	 */
+	public function get($owner = null, $status = null, $include = 'live', $includeExternal = false)
+	{
+    $conditions = array();
+    if ( !is_null($owner) ) $conditions['user_id'] = $owner;
+    if ( !is_null($status) ) $conditions['status'] = self::statusFilter($status);
+
+		if ( $include == 'deleted' ) $conditions['deleted'] = 1;
+		elseif ( $include == 'live' ) $conditions['deleted'] = 0;
+
+		if ( !$includeExternal ) $conditions['external'] = 0;
+    
+		return parent::get($conditions, array('primary'=>'desc','id'=>'asc'));
+	} // get
+  
+	/**
+   * readPrimary
+   *
+	 * Loads a primary payment method for a given user into the current model and returns true.
+	 * If the user has no primary method, clears the model and returns false
+	 *
+	 * @param {mixed} $owner : payment methods owner object (user) or id
+	 *
+	 * @return {boolean}
+	 */
+	public function readPrimary($owner)
+	{
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+ 
+		$ret = $this->read(array(
+      'user_id = ' => $owner_id,
+      'deleted = ' => 0,
+      'primary = ' => 1
+    ));
+    
+    return $ret;
+	} // readPrimary
+  
+	/**
+   * makeExternal
+   *
+	 * Loads an external payment method for a given user into the current model.
+	 * If the user has no external payment method, a new one will be created
+	 *
+	 * @param {mixed} $owner : payment methods' owner object (user) or id
+	 * @param {string} $type : payment methods' type alias
+	 *
+	 * @return {boolean}
+	 */
+	public function makeExternal($owner, $type = 'unknown')
+	{
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+    
+    if ($type == 'paypal') $type = 9;
+    elseif ($type == 'unknown') $type = 10;
+ 
+		$ret = $this->read(array(
+      'user_id = '  => $owner_id,
+      'deleted = '  => 0,
+      'external = ' => 1,
+      'type = '     => $type
+    ));
+    
+    if ( !$ret )
+    {
+			$this->type = $type;
+			$this->user_id = $owner_id;
+			$this->date = date('Y-m-d H:i:s');
+			$this->status = self::$_STATUSES['active'];
+			$this->verification_amount = -1;
+			$this->primary = 0;
+			$this->deleted = 0;
+			$this->external = 1;
+			$this->save();
+    }
+    
+    return $this;
+	} // makeExternal
 
   /**
-   * Sets the verification amount.
-   * This amount is used to charged to the user's credit card.
-   * The user verifies by correctly giving the amount charged.
+   * owner
+   *
+   * Returns the user who owns this payment method.
+   *
+   * @return {object:htw_user}
    */
-  public function setVerificationAmount()
+  public function owner()
   {
-    $number1 = number_format(9.00+lcg_value()*(1.00), 2);
-    $this->verification_amount = $number1;
-  }
+    return $this->getRelatedModel('htw_user', 'user_id');
+  } // owner
 
   /**
+   * cardType
+   *
+   * Returns the card type, by its name (i.e. Master Card, Visa Card, Paypal).
+   *
+   * @return string
+   */
+  public function cardType()
+  {
+    return self::$_TYPES[$this->type]['name'];
+  } // cardType
+
+  /**
+   * status
+   *
+   * Returns text representation of the card's status
+   * (Primary, Verification in progress, Unverified, Active, Disabled).
+   *
+   * @return string
+   */
+  public function status()
+  {
+    if ( $this->deleted == 1 ) return 'Disabled';
+    if ( $this->primary == 1 && $this->status == 2 ) return 'Primary';
+    elseif ( $this->status == 4 ) return 'Verification in progress';
+    else return ucfirst(array_search($this->status, self::$_STATUSES));
+  } // status
+
+  /**
+   * is
+   * 
+   * Returns 'true' if the payment method's status matches $status.
+   *
+   * @param integer $status
+   *
+   * @return boolean
+   */
+  public function is( $status )
+  {
+    $status = self::statusFilter($status);
+    return ($status == $this->status);
+  } // is
+
+  /**
+   * isVerified
+   * 
+   * Returns 'true' if the payment method is not unverified and not deleted
+   *
+   * @return boolean
+   */
+  public function isVerified()
+  {
+    return ( !$this->deleted and !$this->is('unverified') );
+  } // isVerified
+
+  /**
+   * markPrimary
+   * 
+   * Marks this payment method as the user's primary payment method. @todo
+   */
+  public function markPrimary()
+  {
+    $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
+    $this->primary = 1;
+    $this->save();
+  } // markPrimary
+  
+  /**
+   * chargeProfile
+   *
    * Charges the user $amount, and returns 'true' if charging is approved.
    *
    * @param integer $amount
@@ -170,10 +325,66 @@ class PaymentMethod extends BaseModel
       return true;
     else
       return false;
-  }
+  } // chargeProfile
+  
+  /**
+   * delete
+   * 
+   * Soft-deletes this payment method - a synonym for 'close()'.
+   *
+   * @return {boolean}
+   */
+  public function delete()
+  {
+    return $this->close();
+  } // delete
 
   /**
-   * Closes the profile, sets the payment status to disabled, and returns 'true' if successful.
+   * add
+   *
+   * Creates a new payment method
+   *
+   * @return boolean
+   */
+  public function add( $owner, $params )
+  {
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+    
+    $CI = &get_instance();
+    $CI->load->library('beanstream');
+    $CI->beanstream->populate($params);
+    $CI->beanstream->orderNumber = time();
+    $result = $CI->beanstream->createProfile();
+    if( $result['responseCode'] == '1' )
+    {
+      $this->type = self::getTypeByCode( $result['cardType'] );
+      $this->identifier = self::extractIdentifier( $result['trnCardNumber'] );
+      $this->code = $result['customerCode'];
+      $this->user_id = $owner_id;
+      if( array_key_exists('trnDate', $result) )
+        $this->date = date( 'Y-m-d H:i:s', strtotime($result['trnDate']) );
+      else
+        $this->date = date( 'Y-m-d H:i:s' );
+      if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0 ) )->get($this->_table)->num_rows() == 0 )
+        $this->primary = 1;
+      else  
+        $this->primary = 0;
+      $this->status = 1;
+      $this->verification_amount = -1;
+			$this->deleted = 0;
+			$this->external = 0;
+      $this->save();
+      return true;
+    }
+    else
+      return false;
+  } // add
+
+  /**
+   * close
+   *
+   * Closes the payment method, sets the payment status to disabled, and returns 'true' if successful.
    *
    * @return boolean
    */
@@ -182,88 +393,77 @@ class PaymentMethod extends BaseModel
     $CI = &get_instance();
     $CI->load->library('beanstream');
     $CI->beanstream->orderNumber = time();
-    $CI->beanstream->customerCode = $this->paymentMethod->code;
+    $CI->beanstream->customerCode = $this->code;
     $result = $CI->beanstream->closeProfile();
     if( $result['responseCode'] == '1' )
     {
-      $this->status = self::$_STATUSES['disabled'];
+      $this->deleted = 1;
       $this->save();
+      
+      // If we've just deleted a primary method, another one should become primary
+      if ( $this->primary )
+      {
+        $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
+        $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status'=>self::$_STATUSES['active']));
+      }
+      
       return true;
     }
     else
     {
       return false;
     }
-  }
-
-  /** Marks this payment method as the user's primary payment method. @todo */
-  public function markPrimary()
-  {
-    $this->user->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
-    $this->primary = 1;
-    $this->save();
-  }
+  } // close
 
   /**
-   * Returns 'true' if payment verification is successful.
+   * startVerification
    *
-   * @param integer $amount1 : Amount to be verified
+   * Starts the verification process for this payment method.
+   * Generates the verification that is charged to the user's credit card.
+   * The user then verifies the card by correctly giving the amount charged.
+   */
+  public function startVerification()
+  {
+    // We are not verifying methods that were already verified or disabled
+    if( $this->status == self::$_STATUSES['unverified'] )
+    {
+      $amount = number_format(9.00+lcg_value()*(1.00), 2);
+      $this->verification_amount = $amount;
+      $res = $this->chargeProfile( $amount );
+      if ( $res )
+      {
+        $this->status = self::$_STATUSES['inProgress'];
+        $this->save();
+      }
+      return $res;
+    }
+    return false;
+  } // startVerification
+
+  /**
+   * verify
    *
-   * @return boolean
+   * Performs payment method verification. If verification is successful,
+   * changes payment method status to 'active' and returns true.
+   *
+   * @param {integer} $amount1 : Amount to be verified
+   *
+   * @return {boolean}
    */
   public function verify($amount1)
   {
-    if( !$this->requiresManualVerification() and $this->verification_amount == $amount1 and $this->tried < 3 )
+    if( $this->verification_amount == $amount1 and $this->tried < 3 )
     {
       $this->status = self::$_STATUSES['active'];
       $this->save();
       return true;
     }
     return false;
-  }
-
-  /** Saves the payment method. */
-  public function save()
-  {
-    parent::save();
-    if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1, 'status !='=>self::$_STATUSES['disabled']) )->get($this->_table)->num_rows() == 0 )
-    {
-      $this->db->order_by('id', 'DESC');
-      $this->db->limit(1);
-      $this->db->update($this->_table, array('primary'=>1), array('user_id'=>$this->user_id, 'status !='=>self::$_STATUSES['disabled']));
-    }
-  }
-
-  /**
-   * Returns 'true' if the payment method requires manual verification.
-   *
-   * @return boolean
-   */
-  public function requiresManualVerification()
-  {
-    return $this->verification_amount == -1;
-  }
-
-  /**
-   * Returns the user who owns this payment method.
-   *
-   * @return fr_user object
-   */
-  public function owner()
-  {
-    $index = '_owner_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('fr_user', $name, true);
-      $CI->$name->read($this->user_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
+  } // verify
   
+  /**********************************************
+   * FORM VALIDATION FUNCTIONALITY
+   **********************************************/
   public function validateChild()
   {
     $valid = true;
@@ -353,5 +553,14 @@ class PaymentMethod extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+
+  /**********************************************
+   * DEPRECATED FUNCTIONALITY
+   **********************************************/
+  /** Empty function @todo @deprecated */
+  public function unknown()
+  {
+
   }
 }

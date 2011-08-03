@@ -230,7 +230,7 @@ class Admin extends CI_Controller {
       $data['ajax'] = $ajax;
       
       if( $ajax )
-        $this->load->view('admin/jobs-list',$data);
+        $this->load->view('admin/jobs-list', $data);
       else
         $this->load->view('includes/main', $data);
     }

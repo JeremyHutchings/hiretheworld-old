@@ -186,10 +186,12 @@
         <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
         <div class="span-6 last">
           <strong>
-          <? if( $job->owner()->hasVerifiedPaymentMethod() ): ?>
-            <span class="verified">Verified Payment method</span>
+          <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
+            <span class="green">Verified Payment method</span>
+          <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
+            <span class="blue">Payment method verification in progress</span>
           <? else: ?>
-            <span class="non-verified">No payment method</span>
+            <span class="red">No payment method</span>
           <? endif ?>
           </strong>
         </div>
