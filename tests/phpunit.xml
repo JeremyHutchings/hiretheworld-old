@@ -6,8 +6,8 @@
   bootstrap="../application/third_party/CIUnit/bootstrap_phpunit.php">
   <php>
     <const name="CIUnit_Version" value="0.17"/>
-    <const name="ENVIRONMENT" value="local"/>
-    <server name="SERVER_NAME" value="http:///localhost" />
+    <const name="ENVIRONMENT" value="local_test"/>
+    <server name="SERVER_NAME" value="http://localhost" />
     <server name="HTTP_HOST" value="localhost" />
   </php>
   <testsuites>
