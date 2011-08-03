@@ -240,7 +240,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->get($this->id, $status, false, false, $includePrivate);
+    return $CI->job->get($this->id, $status, null, null, $includePrivate);
   }
 
   /**
