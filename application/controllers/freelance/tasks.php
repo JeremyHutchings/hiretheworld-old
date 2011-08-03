@@ -24,7 +24,7 @@ class Tasks extends CI_Controller {
     foreach( $payments as $payment )
     {
       $this->payment->load( $payment );
-      if( $this->payment->is('assignment') )
+      if( $this->payment->is('assignment') or $this->payment->is('freelance final payment') )
       {
         $user = $this->payment->source()->job()->owner();
         if( $user->balance(null, 1) < 0 and !in_array($user->id, $processed_users) )
@@ -32,8 +32,8 @@ class Tasks extends CI_Controller {
           $processed_users[] = $user->id;
           if( $this->paymentMethod->readPrimary( $user->id ) )
           {
-            $amount = number_format( abs( $user->balance(NULL, 1) ), 2 );
-            if( $this->paymentMethod->chargeProfile($amount) )
+            $amount = abs( $user->balance(NULL, 1) );
+            if( $this->paymentMethod->chargeProfile(number_format($amount)) )
             {
               $this->payment->clear();
               $this->payment->site = config_item('sites')->freelance; 
