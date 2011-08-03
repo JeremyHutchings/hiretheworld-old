@@ -352,7 +352,7 @@ class VT_Entry extends BaseModel
           $this->$index += $this->feedbackPoints($start_date, $end_date, 'stumbleupon.com');
           $this->$index += $this->feedbackPoints($start_date, $end_date, 'reddit.com');
           $this->$index += $this->feedbackPoints($start_date, $end_date, 'digg.com');
-          $weekly_bonus_points = $this->db->select('SUM(`points`) as points',false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['feedback']) )->get('vt_entries_bonuses')->row()->points;
+          $weekly_bonus_points = $this->db->select('SUM(`points`) as points', false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['feedback']) )->get('vt_entries_bonuses')->row()->points;
           if( is_numeric($weekly_bonus_points) )
             $this->$index += $weekly_bonus_points;
         break;
@@ -369,15 +369,15 @@ class VT_Entry extends BaseModel
           $this->$index = $vote_points;
         break;
         case 'stumbleupon.com':
-          $stumbles = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('stumbleupon.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $stumbles = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('stumbleupon.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $stumbles * self::pointType('feedback')->multiplier;
         break;
         case 'reddit.com':
-          $reddits = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('reddit.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $reddits = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('reddit.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $reddits * self::pointType('feedback')->multiplier;
         break;
         case 'digg.com':
-          $diggs = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('digg.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $diggs = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('digg.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $diggs * self::pointType('feedback')->multiplier;
         break;
       }
@@ -454,7 +454,7 @@ class VT_Entry extends BaseModel
   public function saveViews($data)
   {
     $ci = &get_instance();
-    $ci->load->model('country', 'country',true);
+    $ci->load->model('country', 'country', true);
     foreach( $data as $row )
     {
       if( $row['Views'] > 0 )
@@ -518,7 +518,7 @@ class VT_Entry extends BaseModel
       }
       if( isset($client_bonus) )
         $this->db->where( array('country_id'=>$client_bonus->source) );
-      $this->$index = $this->db->select('SUM(views) as total_views',false)->where( array('entry_id'=>$this->id) )->get('vt_entries_referrers')->row()->total_views;
+      $this->$index = $this->db->select('SUM(views) as total_views', false)->where( array('entry_id'=>$this->id) )->get('vt_entries_referrers')->row()->total_views;
       if( !is_numeric( $this->$index ) )
         $this->$index = 0;
       $this->_custom_vars[$index] = true;
@@ -604,7 +604,7 @@ class VT_Entry extends BaseModel
       if( !$client_bonus_only and !$source_only )
       {
         $points += ( $total_views - $total_bonus_views - $total_source_views + $total_combo_views ) * self::pointType('view')->multiplier;
-        $weekly_bonus_points = $this->db->select('SUM(`points`) as points',false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['view']) )->get('vt_entries_bonuses')->row()->points;
+        $weekly_bonus_points = $this->db->select('SUM(`points`) as points', false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['view']) )->get('vt_entries_bonuses')->row()->points;
         if( is_numeric($weekly_bonus_points) )
           $points += $weekly_bonus_points;
       }
@@ -622,7 +622,7 @@ class VT_Entry extends BaseModel
     {
       if( isset($type) )
         $this->db->where( array('type'=>$type) );
-      $this->$index = $this->db->select('SUM(points) as total',false)->where( array('date >='=>$start_date, 'date <'=>$end_date, 'entry_id'=>$this->id) )->get('vt_entries_bonuses')->row()->total;
+      $this->$index = $this->db->select('SUM(points) as total', false)->where( array('date >='=>$start_date, 'date <'=>$end_date, 'entry_id'=>$this->id) )->get('vt_entries_bonuses')->row()->total;
       if ( !is_numeric($this->$index) )
         $this->$index = 0;
       $this->_custom_vars[$index] = true;
@@ -670,26 +670,26 @@ class VT_Entry extends BaseModel
           $tweets = $this->socialPoints($start_date, $end_date, $source='linkedin.com');
           $links = $this->socialPoints($start_date, $end_date, $source='twitter.com');
           $emails = $this->socialPoints($start_date, $end_date, $source='facebook.com');
-          $others = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('other')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $others = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('other')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = ($faces + $tweets + $links + $emails + $others) * self::pointType('social')->multiplier;
-          $weekly_bonus_points = $this->db->select('SUM(`points`) as points',false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['social']) )->get('vt_entries_bonuses')->row()->points;
+          $weekly_bonus_points = $this->db->select('SUM(`points`) as points', false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['social']) )->get('vt_entries_bonuses')->row()->points;
           if( is_numeric($weekly_bonus_points) )
             $this->$index += $weekly_bonus_points;
         break;
         case 'email':
-          $emails = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('email')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $emails = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('email')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $emails * self::pointType('social')->multiplier;
         break;
         case 'linkedin.com':
-          $links = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('linkedin.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $links = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('linkedin.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $links * self::pointType('social')->multiplier;
         break;
         case 'twitter.com':
-          $tweets = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('twitter.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $tweets = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('twitter.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $tweets * self::pointType('social')->multiplier;
         break;
         case 'facebook.com':
-          $faces = $this->db->select('SUM(count) as total',false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('facebook.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
+          $faces = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('facebook.com')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $faces * self::pointType('social')->multiplier;
         break;
       }
@@ -705,7 +705,7 @@ class VT_Entry extends BaseModel
     if( $count > 0 )
     {
       $type = self::sourceType($type);
-      $previous_count = $this->db->select('SUM(count) as total',false)->where( array('url_id'=>$url->id, 'date <='=>$date, 'type'=>$type->id) )->get('vt_entry_url_shares')->row()->total;
+      $previous_count = $this->db->select('SUM(count) as total', false)->where( array('url_id'=>$url->id, 'date <='=>$date, 'type'=>$type->id) )->get('vt_entry_url_shares')->row()->total;
       if( $count - $previous_count > 0)
         $this->db->insert('vt_entry_url_shares', array('url_id'=>$url->id, 'count'=>$count - $previous_count, 'type'=>$type->id, 'date'=>$date));
     }
@@ -713,18 +713,13 @@ class VT_Entry extends BaseModel
 
   public function saveClickThru($type, $url)
   {
-    $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
+    $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
     $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
     if ($todays_count)
       $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares', array('count'=>($todays_count->count+1)));
     else
       $this->db->insert('vt_entry_url_shares', array('url_id'=>$url->id, 'count'=>1, 'type'=>$type->id, 'date'=>$today));
-    return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier,true);
-  }
-
-  public function toYoutube()
-  {
-    return 'http://www.youtube.com/watch?v='.$this->identifier;
+    return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier, true);
   }
   
    /**
@@ -736,7 +731,7 @@ class VT_Entry extends BaseModel
   public function saveReferrers($data)
   {
     $ci = &get_instance();
-    $ci->load->model('country', 'country',true);
+    $ci->load->model('country', 'country', true);
     foreach( $data as $row )
     {
       $source = url_cleanup($row['Detail']);
@@ -759,7 +754,7 @@ class VT_Entry extends BaseModel
   public function saveViewTypes($data)
   {
     $ci = &get_instance();
-    $ci->load->model('country', 'country',true);
+    $ci->load->model('country', 'country', true);
     foreach( $data as $row )
     {
       if( $row['Views'] > 0 )
@@ -846,7 +841,7 @@ class VT_Entry extends BaseModel
       $this->_custom_vars[$index] = true;
       $this->$index = 
         $this->db
-          ->select('SUM(views) as total',false)
+          ->select('SUM(views) as total', false)
           ->where( array(
             'entry_id'=>$this->id,
             'date >='=>$start_date,
