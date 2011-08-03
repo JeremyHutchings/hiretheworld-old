@@ -65,7 +65,7 @@ class ProjectType extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['project_type_id'] = $this->id;
-      $conditions['start_date !='] = 'NULL';
+      $conditions['start_date !='] = 'null';
       if( $status == 'open' )
         $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = date('Y-m-d H:i:s');
       $this->$index = $this->db->from('dt_projects')->where( $conditions )->count_all_results();
@@ -87,7 +87,7 @@ class ProjectType extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['project_type_id'] = $this->id;
-      $conditions['start_date !='] = 'NULL';
+      $conditions['start_date !='] = 'null';
       if( $status == 'open' )
         $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = date('Y-m-d H:i:s');
       $this->$index = $this->db->from('dt_projects')->where( $conditions )->get()->result();

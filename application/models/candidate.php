@@ -426,7 +426,7 @@ class Candidate extends FR_User
     $CI->load->library('s3');
     $contents = file_get_contents($file_data['full_path']);
 
-    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], NULL, true) )
+    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
     {
       $this->file = $file_data['file_name'];
       unlink($file_data['full_path']);
@@ -612,7 +612,7 @@ class Candidate extends FR_User
    * @param {mixed} $status null by default
    * @return {array: stdObject}
    */
-  public function allForUser($user, $status=NULL)
+  public function allForUser($user, $status=null)
   {
     $where = $this->filterStatus($status);
     if ($where) $this->db->where($where);
@@ -635,7 +635,7 @@ class Candidate extends FR_User
    * @param {mixed} $status : null by default
    * @return {array: stdObject}
    */
-  public function allForJob($job, $status=NULL)
+  public function allForJob($job, $status=null)
   {
     $where = $this->filterStatus($status);
     if ($where) $this->db->where($where);
@@ -707,7 +707,7 @@ class Candidate extends FR_User
    */
   protected function update()
   {
-    $this->db->protect_identifiers('fr_candidates', TRUE);
+    $this->db->protect_identifiers('fr_candidates', true);
     $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
     return true;
   }
