@@ -24,12 +24,6 @@ class Tag extends BaseModel
     $this->load( $this->db->where( array('name'=>$name) )->get($this->_table)->row() );
   }
 
-  public function save()
-  {
-    $this->readByName($this->name);
-    parent::save();
-  }
-
 	public function validateChild()
 	{
     $valid = true;

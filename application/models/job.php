@@ -108,34 +108,28 @@ class Job extends BaseModel
 		{
       if (is_array($status))
       {
-        $filter = '';
-        for($i=0; $i < count($status); $i++)
+        $filter = array();
+        foreach ($status as $cur)
         {
-          if ($status[$i] == 'applicable')
-            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['filled'];
-          elseif ($status[$i] == 'open')
-            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
-          elseif (!is_numeric($status[$i]))
-            $filter .= self::$_STATUS[$status[$i]];
-          
-          if ($i < count($status)-1) $filter .= ', ';
+          $ret = self::statusFilter($cur);
+          $filter = array_merge($filter, $ret);
         }
         return $filter;
       }      
       else
       {
         if ($status == 'applicable')
-          return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+          return array(self::$_STATUS['open'], self::$_STATUS['filled']);
         elseif ($status == 'open')
-          return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
         elseif (!is_numeric($status))
-          $status = self::$_STATUS[$status];
+          return array(self::$_STATUS[$status]);
       }
 
       // NOTE!
       // Following 'if' statement is NOT a mistake and NOT an 'elseif'
       // It is supposed to check again if the status finally becomes a number      
-			if ( is_numeric($status) ) return $status;
+			if ( is_numeric($status) ) return array($status);
 		}
 		return null;
 	}
@@ -815,7 +809,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (fr_jobs)
 	 */
-	public function jobs($condition, $page = NULL)
+	public function jobs($condition, $page = null)
 	{
 		$index = '_jobs_'.$condition.'_'.$page;
 
@@ -946,7 +940,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (categories OR subcategories)
 	 */
-	public static function filterOptions($filter, $params = NULL)
+	public static function filterOptions($filter, $params = null)
 	{
 		if( isset($filter['options']) )
 		{
@@ -1056,7 +1050,7 @@ class Job extends BaseModel
 	 *
 	 * @return integer
 	 */
-	public function zend_numberOfJobs($keyword = NULL, $category_id = NULL)
+	public function zend_numberOfJobs($keyword = null, $category_id = null)
 	{
 		// return count( $this->zend_jobs($keyword, $category_id) );
 	}
@@ -1070,7 +1064,7 @@ class Job extends BaseModel
 	 *
 	 * @return array : stdClass (fr_jobs)
 	 */
-	public function zend_jobs($keyword = NULL, $category_id = NULL, $page = NULL)
+	public function zend_jobs($keyword = null, $category_id = null, $page = null)
 	{
 		// $this->load->library('zend');
 		// $this->zend->load('Zend/Search/Lucene');

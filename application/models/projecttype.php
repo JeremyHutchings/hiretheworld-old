@@ -59,7 +59,7 @@ class ProjectType extends BaseModel
    *
    * @return integer
    */
-  function numberOfProjects($status = NULL)
+  function numberOfProjects($status = null)
   {
     $index = '_number_of_projects_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
@@ -81,7 +81,7 @@ class ProjectType extends BaseModel
    *
    * @return array : stdClass (fr_projects)
    */
-  function projects($status = NULL)
+  function projects($status = null)
   {
     $index = '_projects_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )

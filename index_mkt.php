@@ -1,4 +1,4 @@
-<?
+<?php
   // This is a wedge that we insert into index.php right before we
   // define the APPPATH constant.  We can't insert it after because
   // we can't redefine a constant.

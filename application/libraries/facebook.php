@@ -18,6 +18,7 @@
 			$this->_obj->load->helper('connect');
 			
 			$this->_api_url 	= $this->_obj->config->item('facebook_api_url');
+      $this->_fql_url 	= $this->_obj->config->item('facebook_fql_url');
 			$this->_api_key 	= $this->_obj->config->item('facebook_app_id');
 			$this->_api_secret 	= $this->_obj->config->item('facebook_api_secret');
 			
@@ -62,7 +63,7 @@
 
     public function call_fql( $data = array() )
     {
-      return $this->call('get',$this->_fql_url,$data);
+      return $this->call('fql', $this->_fql_url, $data);
     }
   
     public function call($method, $uri, $data = array(), $user = null)
@@ -76,7 +77,9 @@
 					case 'get':
 						$response = $this->connection->get($this->append_token($this->_api_url.$uri));
 					break;
-					
+					case 'fql':
+            $response = $this->connection->get($uri, $data);
+          break;
 					case 'post':
 						$response = $this->connection->post($this->append_token($this->_api_url.$uri), $data);
 					break;
@@ -155,7 +158,7 @@
 			if ( count($params) > 0 )
 			{
 				$url .= '?';
-			
+
 				foreach( $params as $k => $v )
 				{
 					$url .= "{$k}={$v}&";
@@ -163,7 +166,6 @@
 				
 				$url = substr($url, 0, -1);
 			}
-			
 			$this->_initConnection($url);
 			$response = $this->_addCurl($url, $params);
 
@@ -297,9 +299,12 @@
 			if ($this->__resp->code < 200 || $this->__resp->code > 299) return FALSE;
 
 			$result = array();
-
+      
+      if( $name === '_data' )
+        return $this->__resp->data;
 			if ( is_string($this->__resp->data ) )
 			{
+        echo $this->__resp->data;exit;
 				parse_str($this->__resp->data, $result);
 				$this->__resp->data = (object) $result;
 			}
