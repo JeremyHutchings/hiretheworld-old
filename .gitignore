@@ -7,3 +7,4 @@ application/tests/TEMPLATE*
 *.orig
 /.htaccess
 /app_paths.php
+application/tmp/*

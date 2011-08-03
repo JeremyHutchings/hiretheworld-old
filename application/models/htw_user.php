@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the htw_user model
  *
@@ -319,119 +319,96 @@ class HTW_User extends BaseModel
     return strtolower( $this->address()->country()->code ) == 'ca';
   }
 
-  /**
-   * Returns the user's payment method object with type 'paypal'. The payment method's results cannot have 'disabled' status.
-   *
-   * @return PaymentMethod Object
-   */
-  public function paypalPaymentMethod()
-  {
-    $index = '_payPal_paymentMethod_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $name, true);
-      $type = paymentMethod::getTypeByCode('PP');
-      $result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
-      if( count($result) == 1 )
-        $CI->$name->load($result);
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns all the live user's payment methods in an array.
+	 *
+	 * @param {string} $status : If set, only payment methods with $status will be returned
+	 *
+	 * @return {array:stdClass}
+	 */
+	public function paymentMethods($status = NULL)
+	{
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', 'paymentMethod', true);
+    return $CI->paymentMethod->get( $this->id, $status );
+	}
 
-  /**
-   * Returns the user's payment method object with type 'unknown'. The payment method's results cannot have 'disabled' status.
-   *
-   * @return PaymentMethod Object
-   */
-  public function unknownPaymentMethod()
-  {
-    $index = '_unknown_paymentMethod_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $name, true);
-      $type = paymentMethod::getTypeByCode('UN');
-      $result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
-      if( count($result) == 1 )
-        $CI->$name->load($result);
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns the user's primary payment method if there is one.
+	 * Otherwise returns an empty 'PaymentMethod' object
+	 *
+	 * @return {object:PaymentMethod}
+	 */
+	public function primaryPaymentMethod()
+	{
+    $index = 'primaryPaymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    $CI->$index->readPrimary( $this->id );
+    return $CI->$index;
+	}
 
-  /**
-   * Returns the user's payment methods in an array. The payment method's results cannot have 'disabled' status.
-   *
-   * @param string $status : If set, only payment methods with $status will be returned
-   *
-   * @return array : stdClass (payment_methods)
-   */
-  public function paymentMethods($status=NULL)
-  {
-    $index = '_paymentMethods_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $name, true);
-      if( isset($status) )
-        $this->db->where('status = '.$status);
-      $this->$index = $this->db->where('user_id = '.$this->id)->where('status !='.paymentMethod::$_STATUSES['disabled'])->get('payment_methods')->result();
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns 'true' if the user has a primary, verified payment method.
+	 *
+	 * @return boolean
+	 */
+	public function hasVerifiedPaymentMethod()
+	{
+		$index = '_has_verified_'.$this->id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+      $method = $this->primaryPaymentMethod();
+      $this->_custom_vars[$index] = $method->isVerified();
+		}
+		return $this->_custom_vars[$index];
+	}
 
-  /**
-   * Returns the user's primary payment method. Status must be 'active' unless $site is set.
-   *
-   * @param integer $site : If set to 2 ('designtourney') then status can also be 'unverified'. Default null.
-   *
-   * @return PaymentMethod Object
-   */
-  public function primaryPaymentMethod($site = null)
-  {
-    $index = '_primary_paymentMethod_'.$this->id.'_'.$site;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $name, true);
-      if( $site == paymentMethod::$_SITES['designtourney'] )
-        $result = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR `status` = 1 ) AND `primary` = 1' )->get('payment_methods')->row();
-      else
-        $result = $this->db->where( array('status'=>paymentMethod::$_STATUSES['active'], 'primary'=>1, 'user_id'=>$this->id) )->get('payment_methods')->row();
-      $this->$index = $CI->$name->load($result);
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns the user's payment method object with type 'paypal'.
+	 * The payment method's results cannot have 'disabled' status.
+	 *
+	 * @return PaymentMethod Object
+	 */
+	public function paypalPaymentMethod()
+	{
+		$index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    $CI->$index->makeExternal( $this->id, 'paypal' );
+    return $CI->$index;
+	}
 
-  /**
-   * Returns 'true' if the user has a primary, verified payment method.
-   *
-   * @param integer $site : If set to 2 ('designtourney') then status can also be 'unverified'. Default null.
-   *
-   * @return boolean
-   */
-  public function hasVerifiedPaymentMethod($site = null)
-  {
-    $index = '_has_verified_'.$this->id.'_'.$site;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentMethod', $name, true);
-      if( $site == paymentMethod ::$_SITES['designtourney'] )
-        $this->$index = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR `status` = 1 ) AND `primary` = 1' )->get('payment_methods')->num_rows == 1;
-      else
-        $this->$index = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR ( `status` = '.paymentMethod::$_STATUSES['unverified'].' AND `verification_amount` >0 ) ) AND `primary` = 1' )->get('payment_methods')->num_rows == 1;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns the user's payment method object with type 'unknown'.
+	 * The payment method's results cannot have 'disabled' status.
+	 *
+	 * @return PaymentMethod Object
+	 */
+	public function unknownPaymentMethod()
+	{
+		$index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    $CI->$index->makeExternal( $this->id );
+    return $CI->$index;
+	}
+
+	/**
+	 * Adds a payment method $params. @todo
+	 *
+	 * @param mixed $params : Can be string or array
+	 *
+	 * @return boolean
+	 */
+	public function addPaymentMethod($params)
+	{
+		$index = '_paymentMethod_'.$this->id;
+		$CI = &get_instance();
+		$CI->load->model('paymentmethod', $index, true);
+    if ( $CI->$index->add($this->id, $params) === false ) return false;
+    else return $CI->$index;
+	}
 
   /**
    * Return the undeleted withdrawal methods of this user.
@@ -1651,8 +1628,6 @@ class HTW_User extends BaseModel
 			return $this->id == $source->owner_id;
 	}
 
-
-
 	/**
 	 * Returns the user's user_name, trimmed to five characters with "..." appended.
 	 *
@@ -1668,7 +1643,6 @@ class HTW_User extends BaseModel
 			$user_name .= '...';
 		}
 		return $user_name;
-
 	}
 
 	/**
@@ -1891,80 +1865,19 @@ class HTW_User extends BaseModel
     }
   }
 
-  /**
-   * Adds a payment method $params. @todo
-   *
-   * @param mixed $params : Can be string or array
-   *
-   * @return boolean
-   */
-  public function addPaymentMethod($params)
-  {
-    $index = '_paymentMethod_'.$this->id;
-    $name = $index.'_model';
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $name, true);
-    switch( $params )
-    {
-    case 'paypal':
-      $CI->$name->type = paymentMethod::getTypeByCode('PP');
-      $CI->$name->user_id = $this->id;
-      $CI->$name->date = date('Y-m-d H:i:s');
-      $CI->$name->status = paymentMethod::$_STATUSES['disabled'];
-      $CI->$name->verification_amount = -1;
-      $CI->$name->primary = 0;
-      $CI->$name->save();
-      return $CI->$name;
-      break;
-    case 'unknown':
-      $CI->$name->type = paymentMethod::getTypeByCode('UN');
-      $CI->$name->user_id = $this->id;
-      $CI->$name->date = date('Y-m-d H:i:s');
-      $CI->$name->status = paymentMethod::$_STATUSES['disabled'];
-      $CI->$name->verification_amount = -1;
-      $CI->$name->primary = 0;
-      $CI->$name->save();
-      return $CI->$name;
-      break;
-    default:
-      $CI->load->library('beanstream');
-      $CI->beanstream->populate($params);
-      $result = $CI->beanstream->createProfile();
-      if( $result['responseCode'] == '1')
-      {
-        $CI->$name->type = paymentMethod::getTypeByCode( $result['cardType'] );
-        $CI->$name->identifier = paymentmethod::extractIdentifier( $result['trnCardNumber'] );
-        $CI->$name->code = $result['customerCode'];
-        $CI->$name->user_id = $this->id;
-        if( array_key_exists('trnDate', $result) )
-          $CI->$name->date = date( 'Y-m-d H:i:s', strtotime($result['trnDate']) );
-        else
-          $CI->$name->date = date( 'Y-m-d H:i:s' );
-        $CI->$name->status = 1;
-        $CI->$name->verification_amount = -1;
-        $CI->$name->primary = 0;
-        $CI->$name->save();
-        return $CI->$name;
-      }
-      else
-        return false;
-      break;
-    }
-  }
-
-  /**
-   * @todo
-   *
-   * @param boolean $allow_nulls
-   *
-   * @return array $values
-   */
-  public function values($allow_nulls = false)
-  {
-    $values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
-    unset($values['notifications']);
-    return $values;
-  }
+	/**
+	 * @todo
+	 *
+	 * @param boolean $allow_nulls
+	 *
+	 * @return array $values
+	 */
+	public function values($allow_nulls = false)
+	{
+		$values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
+		unset($values['notifications']);
+		return $values;
+	}
 
   public function values_candidate($allow_nulls = false)
   {
