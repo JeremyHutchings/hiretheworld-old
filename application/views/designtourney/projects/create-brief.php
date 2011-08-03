@@ -9,11 +9,11 @@
         <h3> Describe the best logo design for your brand. </h3>
         <p> To get a great logo for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Calrity helps attract the world's best designers. </p>
       </div>
-      <div class="organization append-bottom">
+      <div class="organization append-bottom span-10 append-13">
         <?= form_label('What is the name of your organization or brand?','organization'); ?>
-        <?= form_textarea( array('id'=>'organization','name'=>'organization') ); ?>
+        <?= form_textarea( array('id'=>'organization','name'=>'organization'), '' ); ?>
       </div>
-      <div class="describe append-bottom">
+      <div class="describe append-bottom span-13 append-10">
         <?= form_label('Briefly describe what your organization or brand does in one or two sentences:'); ?>
         <?= form_input( array('id'=>'organization','name'=>'describe') ); ?>
       </div>
@@ -31,17 +31,20 @@
         
         <div class="all-styles">
         <? foreach( $styles as $style): ?>
-            <div class="span-9 box append-bottom append-2">
+          <div class="span-9 box append-bottom">
             <div class="span-1 left">
               <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id[]', 'value'=>$style->id, 'checked'=>false)); ?>
             </div>
-                <div class="span-8 last">
-                  <label for="style_id[]"><?=_htmltransform($style->name)?></label>
-                </div>
-                <div class="prepend-1 span-8 last">
-                  <? eval("?>".$style->description."<?"); ?>
-                </div>
+            <div class="span-8 last">
+              <label for="style_id[]"><?=_htmltransform($style->name)?></label>
             </div>
+            <div class="prepend-1 span-8 last">
+              <?= $style->description ?>
+            </div>
+            <div class="span-9 last">
+              <img src="<?= HTW .'application/images/projects/'. $style->image_name ?>"/>
+            </div>
+          </div>
           <? endforeach ?>
         </div>
       
@@ -50,9 +53,10 @@
         <div class="values">
           <h3> What values should your logo communicate </h3>
           <? // sliders ?>
+          <div id="value-slider" class="ui-slider-handle"></div>
         </div>
         <hr/>
-        <div class="audience">
+        <div class="audience span-10">
           <?= form_label('Describe the target audience for this logo', 'audience'); ?>
           <?= form_textarea( array('name'=>'audience','id'=>'audience') ); ?>
         </div>
@@ -63,3 +67,9 @@
     </div>
 	</div>
 </div>
+
+<? foreach ( vt_contest::$_CRITERIAS as $key=>$crit): ?>
+                <?= form_label($crit, 'criteria'.$key, array('class'=>'span-8 prepend-third last')); ?>
+                <div id="criteria-<?= $key ?>" class="span-4 criteria-slider"></div>
+                <?= form_hidden('criteria['.$key.']',$contestObj->criteria($key)->value) ?>
+              <? endforeach; ?>

@@ -99,7 +99,7 @@ function get_assets($path)
       break;
       case 'projects/newProject':
         $assets['style_sheets'] = array('HTW/tooltip.css','designtourney/new.css');
-        $assets['scripts'] = array('jquery/tabs.js', 'jquery/tooltip.js','designtourney/projects/new.js');
+        $assets['scripts'] = array('jquery/tabs.js', 'jquery/tooltip.js','designtourney/projects/new.js','jquery/slider.js');
         $assets['category'] = 'projects';
       break;
     }

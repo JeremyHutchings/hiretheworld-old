@@ -42,17 +42,31 @@
 
 #create-brief textarea
 {
-  width: 300px;
+  width: 314px;
   padding: 0;
   height: 150px;
 }
 
-#create-brief .all-styles .box
+#create-brief label
 {
-  height: 226px;
+  line-height: 2em;
+}
+
+#create-brief input[type=text]
+{
+  width: 314px;
 }
 
 #create-brief .all-styles img
 {
-  position: relative;
+  display: table-cell;
+  margin: 0px auto;
+}
+
+#create-brief .all-styles .box
+{
+  height: 176px;
+  width: 400px;
+  padding: 0;
+  margin: 10px 25px 10px 10px;
 }
