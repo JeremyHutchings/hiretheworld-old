@@ -17,7 +17,14 @@ $(function() {
         success: function(data) {
           $.modal.close();
           if (data.status === true) {
-            approve_form.closest(".video_frame").hide("slow");
+            approve_form.closest(".video_frame").animate(
+            {
+              opacity: 'hide'
+            },
+            'slow',
+            function() {
+              $(this).remove(); 
+            });
             $(".video-queue").html(parseInt($(".video-queue").html(), 10) - 1);
           } else {
             alert("Error");
