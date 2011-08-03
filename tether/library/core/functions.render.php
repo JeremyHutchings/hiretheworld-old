@@ -138,7 +138,7 @@ if (!function_exists('UserAnchor')) {
       if ($CssClass != '')
          $CssClass = ' class="'.$CssClass.'"';
 
-      return '<a href="http://'.$_SERVER['HTTP_HOST'].'/profile/'.$User->Name.'"'.$CssClass.'>'.$User->Name.'</a>';
+      return '<a href="http://'.$_SERVER['HTTP_HOST'].'/tether/profile/'.$User->Name.'"'.$CssClass.'>'.$User->Name.'</a>';
    }
 }
 
