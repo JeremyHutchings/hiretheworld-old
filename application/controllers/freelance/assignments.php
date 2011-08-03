@@ -1,4 +1,12 @@
-<?
+<?php
+/**
+ * the assignments controller
+ *
+ * Manages freelance assignments (contracts)
+ *
+ * @package Freelance
+ * @subpackage assignments
+ */
 class Assignments extends CI_Controller {
 
   function __construct()

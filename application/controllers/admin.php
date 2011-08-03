@@ -4,7 +4,7 @@
  *
  * Manages administrative functionality and reports
  *
- * @package HTW
+ * @package HTW-Admin
  * @subpackage admin_portal
  * @todo clean up
  */
@@ -48,7 +48,6 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
       $this->load->helper('form');
       $this->load->library('reports');
 
@@ -884,6 +883,9 @@ class Admin extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  /**
+   * adds expense category
+   */
   function addCategory($name, $type)
   {
     $this->load->model('category', 'category', true);
@@ -902,7 +904,8 @@ class Admin extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function refunds() {
+  function refunds()
+  {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
@@ -1611,7 +1614,7 @@ class Admin extends CI_Controller {
     }
   }
 
-function exportContactsToExcel($start_date = null, $end_date = null)
+  function exportContactsToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {

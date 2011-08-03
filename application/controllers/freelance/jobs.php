@@ -1,4 +1,12 @@
-<?
+<?php
+/**
+ * the job controller
+ *
+ * Manages freelance job postings
+ *
+ * @package Freelance
+ * @subpackage jobs
+ */
 class Jobs extends CI_Controller {
 
   function __construct()

@@ -1,4 +1,12 @@
 <?php
+/**
+ * the users controller
+ *
+ * Manages all user-related requests
+ *
+ * @package HTW
+ * @subpackage users
+ */
 class Users extends CI_Controller {
 
   function __construct()

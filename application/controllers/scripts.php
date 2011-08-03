@@ -1,4 +1,12 @@
 <?
+/**
+ * the scripts controller
+ *
+ * Manages admin/maintanance scripts
+ *
+ * @package HTW-Admin
+ * @subpackage scripts
+ */
 class Scripts extends CI_Controller {
 
 	function __construct()
