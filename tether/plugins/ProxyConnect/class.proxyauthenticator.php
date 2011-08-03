@@ -439,7 +439,9 @@ class Gdn_ProxyAuthenticator extends Gdn_Authenticator implements Gdn_IHandshake
 
                if (preg_match('/(^.+?)\/api\//', $ForeignIdentityUrl, $matches))
                {
-                  header('Location: ' . $matches[1]);
+                  // go to hardcoded login page with forced redirect to this URI
+                  // - replicates vanilla forum behaviour
+                  header('Location: ' . $matches[1] . '/users/login/?redirect=' . urlencode($_SERVER['REQUEST_URI']));
                }
 
                // always exit if we don't have access

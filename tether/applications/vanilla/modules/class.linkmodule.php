@@ -1,0 +1,50 @@
+<?php if (!defined('APPLICATION')) exit();
+/*
+Copyright 2008, 2009 Vanilla Forums Inc.
+This file is part of Garden.
+Garden is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+Garden is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+You should have received a copy of the GNU General Public License along with Garden.  If not, see <http://www.gnu.org/licenses/>.
+Contact Vanilla Forums Inc. at support [at] vanillaforums [dot] com
+*/
+
+/**
+ * Renders the discussion categories.
+ */
+class LinkModule extends Gdn_Module {
+   
+   /*public function __construct($Sender = '') {
+      // Load categories
+      $this->Data = FALSE;
+      if (C('Vanilla.Categories.Use') == TRUE && !C('Vanilla.Categories.HideModule')) {
+         if (!property_exists($Sender, 'CategoryModel') || !is_object($Sender->CategoryModel)) {
+            $Sender->CategoryModel = new CategoryModel();
+         }
+         $Sender->CategoryModel->Watching = TRUE;
+         $this->Data = $Sender->CategoryModel->GetFull();
+      }
+      parent::__construct($Sender);
+   }*/
+
+   public function AssetTarget() {
+      return 'Panel';
+   }
+
+   public function ToString() {
+		$String = '';
+		ob_start();
+		?>
+			<div id="LinkToHiretheWorld" class="Box">
+				<a href="//<?= $_SERVER['SERVER_NAME'] ?>/contact-us">
+          <h4><?php echo T("Contact Us"); ?></h4>
+        </a>
+				<a href="//<?= $_SERVER['SERVER_NAME'] ?>">
+          <h4><?php echo T("Back to HiretheWorld"); ?></h4>
+        </a>
+      </div>
+		<?php
+		$String = ob_get_contents();
+		@ob_end_clean();
+		return $String;
+   }
+}
