@@ -19,18 +19,18 @@
 					Now Playing
 				</div>
 				<img src="<?= $entry->thumbnail() ?> " class="preview" alt="<?= $entry->_html->identifier ?>" title="<?= $entry->_html->title ?>"/>
-				<?= form_hidden('rank',$entry->viralRank()) ?>
+				<?= form_hidden('rank', $entry->viralRank()) ?>
 				<?= form_hidden('rating',$entry->rating) ?>
 				<?= ($this->auth_user->owns( $entry->contest() ))? form_hidden('allow_rating',1) : form_hidden('allow_rating',0) ?>
-				<?= form_hidden('date',date("F j, Y ", strtotime($entry->date))) ?>
-				<?= form_hidden('user',$entry->user()->user_name) ?>
-				<?= form_hidden('views',$entry->numberOfViews()) ?>
-				<?= form_hidden('comments',$entry->numberOfComments()) ?>
-				<?= form_hidden('entry_id',$entry->id) ?>
+				<?= form_hidden('date', date("F j, Y ", strtotime($entry->date))) ?>
+				<?= form_hidden('user', $entry->user()->user_name) ?>
+				<?= form_hidden('views', $entry->numberOfViews()) ?>
+				<?= form_hidden('comments', $entry->numberOfComments()) ?>
+				<?= form_hidden('entry_id', $entry->id) ?>
 				<?= form_hidden('public_vote',$entry->publicVote($this->auth_user, $this->session->userdata('ip_address'))->rating) ?>
-				<?= form_hidden('facebook-share-url',shorten( $entry->shareUrl('facebook.com')->url) ) ?>
+				<?= form_hidden('facebook-share-url', shorten( $entry->shareUrl('facebook.com')->url) ) ?>
 				<?= form_hidden('other-share-url', shorten( $entry->shareUrl('other')->url ) )?>
-				<?= form_hidden('enable-charts',time_compare( date('Y-m-d'), '>', strtotime( $entry->date.' +1 day' ) ) ) ?>
+				<?= form_hidden( 'enable-charts', $entry->hasRank() ) ?>
 			</div>
 		<? endforeach; ?>
 	</div>

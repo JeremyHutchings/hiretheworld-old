@@ -285,6 +285,11 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
+
+  public function hasRank()
+  {
+    return $this->viralRank() > 0; 
+  }
   
   public function savePublicVote($rating, $user, $ip)
   {
@@ -948,6 +953,8 @@ class VT_Entry extends BaseModel
     }
     return $return;
   }
+
+
   
   public function validateChild()
   {

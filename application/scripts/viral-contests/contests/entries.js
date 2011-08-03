@@ -79,7 +79,7 @@ $(function() {
       }
     }, 'json');
   }
-  function loadEntryList(url, page) {
+  function loadEntryList(url, page) { 
     if (page !== active_page) {
       var ajax_loader = $('img','#ajax-loader').clone();
       ajax_loader.addClass('ajax_loader');
@@ -160,9 +160,10 @@ $(function() {
     ev.preventDefault();
     var image = $("img", this);
     var identifier = image.attr("alt");
+    var enable_chart = image.nextAll('input[name="enable-charts"]').val();
     window.location.hash = identifier;
     $(".video-player iframe").attr("src", "https://www.youtube.com/embed/" + identifier + "?wmode=transparent").attr("now-playing", identifier);
-    if (image.nextAll('input[name="enable-charts"]').val()) {
+    if ( enable_chart ) {
       $(".video-title").html(image.attr("title") + '<a class="action analytics-toggler" href="#">Toggle Analytics</a>');
     } else {
       $(".video-title").html(image.attr("title"));
@@ -247,9 +248,10 @@ $(function() {
     adjustHoverInfo(this);
     $(".share-bubble").hide();
     var chart_area = $("div.chart-area");
-    $(".datepicker:first").val(image.nextAll('input[name="date"]').val());
+    var video_date = new Date(date);
+    $(".datepicker:first").val(date);
     $(".datepicker").each(function(index, element) {
-      $(element).datepicker("option", "minDate", new Date(image.nextAll('input[name="date"]').val()));
+      $(element).datepicker("option", "minDate", video_date);
     });
     $(".analytics-toggler").unbind();
     if (chart_area.is(":visible")) {
@@ -259,14 +261,25 @@ $(function() {
         $(".datepickers").fadeToggle("slow");
         $(".how-it-works").fadeToggle("slow");
       });
-      $.getJSON($('input[name="analytics-url"]').val(), {
-        type: "total",
-        id: image.nextAll('input[name="entry_id"]').val(),
-        start: $("input.datepicker:first").val(),
-        end: $("input.datepicker:last").val()
-      }, function(data) {
-        drawChart(data, chart_area);
-      });
+      if( enable_chart )
+      {
+        $.getJSON($('input[name="analytics-url"]').val(), {
+          type: "total",
+          id: image.nextAll('input[name="entry_id"]').val(),
+          start: $("input.datepicker:first").val(),
+          end: $("input.datepicker:last").val()
+        }, 
+        function(data) 
+        {
+          drawChart(data, chart_area);
+        });
+      }
+      else
+      {
+        chart_area.slideToggle("slow");
+        $(".datepickers").fadeToggle("slow");
+        $(".how-it-works").fadeToggle("slow");
+      }
     } else {
       $(".analytics-toggler").one("click", function(ev) {
         ev.preventDefault();
