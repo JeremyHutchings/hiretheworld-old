@@ -239,7 +239,7 @@ class Entry extends BaseModel
     $CI->image_lib->image_overlay();
     
 		$contents = file_get_contents($wmthumb);
-		if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), NULL, true) )
+		if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
 		{
       unlink($thumb);
 		}
@@ -248,7 +248,7 @@ class Entry extends BaseModel
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $wmthumb;
-		$config['maintain_ratio'] = FALSE;
+		$config['maintain_ratio'] = false;
 		$config['new_image'] = $thumb;
 		$config['width'] = 100;
 		$config['height'] = 100;
@@ -258,7 +258,7 @@ class Entry extends BaseModel
     
     // Final tmp file cleanup
 		$contents = file_get_contents($thumb);
-		if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_extension($thumb), NULL, true) )
+		if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
 		{
 			unlink($thumb);
       unlink($wmthumb);
@@ -330,7 +330,7 @@ class Entry extends BaseModel
 
 		$contents = file_get_contents('./application/tmp/'.$this->name());
 		$filetype = get_mime_by_extension('./application/tmp/'.$this->name());
-		$CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, NULL, true);
+		$CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
 		unlink('./application/tmp/'.$this->name());
 		//small image//
 		unset($config);
@@ -346,7 +346,7 @@ class Entry extends BaseModel
 		$CI->image_lib->watermark();
 
 		$contents = file_get_contents('./application/tmp/'.$this->name());
-		$CI->s3->putObject($this->name(), $contents, $bucket_small, 'authenticated-read', $filetype, NULL, true);
+		$CI->s3->putObject($this->name(), $contents, $bucket_small, 'authenticated-read', $filetype, null, true);
 		//small image//
 		unlink('./application/tmp/'.$this->name());
 	}
@@ -376,15 +376,15 @@ class Entry extends BaseModel
 	 *
 	 * @param boolean $removing : Default 'false'
 	 */
-	public function reposition($removing = FALSE)
+	public function reposition($removing = false)
 	{
-		if($removing == FALSE)
+		if($removing == false)
 		{
-			$this->db->set('position', 'position+1', FALSE);
+			$this->db->set('position', 'position+1', false);
 		}
 		else
 		{
-			$this->db->set('position', 'position-1', FALSE);
+			$this->db->set('position', 'position-1', false);
 		}
 		$this->db->where(array('project_id'=>$this->project_id, 'rating'=>$this->rating, 'position >='=>$this->position, 'id !='=>$this->id));
 		$this->db->update('dt_entries');

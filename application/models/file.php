@@ -68,7 +68,7 @@ class File extends BaseModel
 	 *
 	 * @param string|int $type : string to search by code, int to search by id 
 	 */
-  public function type($param = NULL)
+  public function type($param = null)
   {
     if( is_null($param) )
       $param = $this->type;
@@ -81,7 +81,7 @@ class File extends BaseModel
     return false; 
   }
 
-  public function save( $file_data = NULL, $authenticated = true )
+  public function save( $file_data = null, $authenticated = true )
   {
     if( isset($file_data) )
     {

@@ -144,7 +144,7 @@ class PaymentMethod extends BaseModel
 	 *
 	 * @return {array} 
 	 */
-	public function get($owner = NULL, $status = NULL, $include = 'live', $includeExternal = false)
+	public function get($owner = null, $status = null, $include = 'live', $includeExternal = false)
 	{
     $conditions = array();
     if ( !is_null($owner) ) $conditions['user_id'] = $owner;

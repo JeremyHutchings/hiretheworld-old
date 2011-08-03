@@ -113,7 +113,7 @@ class Portfolio extends BaseModel
     $CI = &get_instance();
     $CI->load->library('s3');
     $contents = file_get_contents($file_data['full_path']);
-    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], NULL, true) )
+    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
     {
       $this->image = $file_data['file_name'];
       $this->save();
