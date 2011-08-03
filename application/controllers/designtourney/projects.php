@@ -75,8 +75,8 @@ class Projects extends CI_Controller {
       $data['budgetType'] = $this->project->budgetType();
       $data['project'] = $this->project;
 
-      $data['mandatory_questions'] = $this->project->getMandatoryQuestions();
-      $data['optional_questions'] = $this->project->getOptionalQuestions();
+      $data['mandatory_questions'] = $this->project->questions( 'mandatory' );
+      $data['optional_questions'] = $this->project->questions( 'optional' );
       $data['view'] = 'projects/default-form';
       $data['styles'] = $this->getStyles();
       $data['page'] = 'create';
