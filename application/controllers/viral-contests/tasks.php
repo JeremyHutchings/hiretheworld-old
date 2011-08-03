@@ -18,6 +18,7 @@ class Tasks extends CI_Controller {
 
     $this->load->model('vt_entry', 'entry', true);
     $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved') ) );
+    $processd_objects = 0;
 
     foreach( $entries as $entry )
     {
@@ -60,6 +61,7 @@ class Tasks extends CI_Controller {
             $this->entry->saveDemographics( $data, date('Y-m-d', $start_date) ); 
         }
       }
+      $processd_objects++;
       
     }
 
@@ -68,7 +70,13 @@ class Tasks extends CI_Controller {
     if( $url_array['endtime'] < $url_array['user_endtime'] )
       $url_array['user_endtime'] = $url_array['endtime'];
     $url_query = '';*/
-     
+    $data['processd_objects'] = $processd_objects;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Youtube Stats Cron Complete';
+    sendEmail($data, false);     
   }
 	
 	function weeklyBonus( $verification = null )
@@ -84,6 +92,7 @@ class Tasks extends CI_Controller {
 		$this->load->model('vt_entry_vote', 'vote', true);
 		$today = date('Y-m-d H:i:s');
 		$contests = $this->contest->get(array('end_date >'=>$today));
+    $processd_objects = 0;
 		foreach($contests as $contest)
 		{
 			$this->contest->load($contest);
@@ -197,7 +206,15 @@ class Tasks extends CI_Controller {
 				$end_date = date('Y-m-d H:i:s', strtotime($end_date.'+1 week'));
 				$week_number++;
 			}
+      $processd_objects++;
 		}
+    $data['processd_objects'] = $processd_objects;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Weekly Bonus Cron Complete';
+    sendEmail($data, false);
 	}
 
 	function socialStats( $verification = null )
@@ -211,6 +228,7 @@ class Tasks extends CI_Controller {
 		$today = date('Y-m-d H:i:s');
 		$tomorrow = date('Y-m-d H:i:s', strtotime('+1 day', strtotime($today)));
 		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
+    $processd_objects = 0;
 		foreach($entries as $entry)
 		{
 			$this->entry->load($entry);
@@ -231,7 +249,15 @@ class Tasks extends CI_Controller {
         $this->entry->savePoints($url, $tweets, $date, 'twitter.com');
         $this->entry->savePoints($url, $linkedin_shares, $date, 'linkedin.com');
       }
+      $processd_objects++;
 		}
+    $data['processd_objects'] = $processd_objects;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Social Stats Cron Complete';
+    sendEmail($data, false);
 	}
 
 	function feedbackStats( $verification = null )
@@ -244,6 +270,7 @@ class Tasks extends CI_Controller {
 		$this->load->model('vt_entry', 'entry', true);
 		$today = date('Y-m-d H:i:s');
 		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
+    $processd_objects = 0;
 		foreach($entries as $entry)
 		{
 			$this->entry->load($entry);
@@ -258,7 +285,15 @@ class Tasks extends CI_Controller {
         $this->entry->savePoints($url, $reddits, $date, 'reddit.com');
         $this->entry->savePoints($url, $diggs, $date, 'digg.com');
       }
+      $processd_objects++;
 		}
+    $data['processd_objects'] = $processd_objects;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Feedback Stats Cron Complete';
+    sendEmail($data, false);
 	}
 
   function dailyRanks( $verification = null )
@@ -272,6 +307,7 @@ class Tasks extends CI_Controller {
     $today = date('Y-m-d');
 		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $ranks = array();
+    $processd_objects = 0;
 		foreach($entries as $entry)
 		{
 			$this->entry->load($entry);
@@ -285,6 +321,7 @@ class Tasks extends CI_Controller {
           $points[$type->name][$source->source][$this->entry->id] = $this->entry->points($type->name, $this->entry->date, $today, $source);
         }
       }
+      $processd_objects++;
 		}
 		foreach($points as $point_type=>&$point)
 		{
@@ -301,6 +338,13 @@ class Tasks extends CI_Controller {
 			}
 		}
 		print_r($points);
+    $data['processd_objects'] = $processd_objects;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Daily Ranks Cron Complete';
+    sendEmail($data, false);
   }
   
   function directorsPackage( $verification = null )
@@ -310,7 +354,8 @@ class Tasks extends CI_Controller {
       return;
     $this->load->model('vt_contest', 'contest', true);
     $paid_contests = $this->contest->get ( array('status'=>$this->contest->statusId('paid') ) );
-    
+    $processd_objects = 0;
+     
     foreach ( $paid_contests as $contest )
     {
       $this->contest->read( $contest->id );
@@ -352,6 +397,14 @@ class Tasks extends CI_Controller {
         $this->contest->status = $this->contest->statusId('available');
         $this->contest->save();
       }
+      $processd_objects++;
     }
+    $data['processd_objects'] = $processd_objects;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Directors Package Cron Complete';
+    sendEmail($data, false);
   }
 }
