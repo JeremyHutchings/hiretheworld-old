@@ -240,7 +240,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->get($this->id, $status, false, false, $includePrivate);
+    return $CI->job->get($this->id, $status, null, null, $includePrivate);
   }
 
   /**
@@ -326,7 +326,7 @@ class HTW_User extends BaseModel
 	 *
 	 * @return {array:stdClass}
 	 */
-	public function paymentMethods($status = NULL)
+	public function paymentMethods($status = null)
 	{
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
@@ -417,7 +417,7 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (withdrawal methods)
    */
-  public function withdrawalMethods($type=NULL)
+  public function withdrawalMethods($type=null)
   {
     if( isset($type) )
       $this->db->where('type = '.$type);
@@ -509,7 +509,7 @@ class HTW_User extends BaseModel
     if( $this->isProvider() )
       return $CI->notification->defaultFor('m', 'p').$CI->notification->defaultFor('f', 'p').$CI->notification->defaultFor('s', 'p').$CI->notification->defaultFor('t', 'p');
     else
-      return $CI->notification->defaultFor(NULL, 'c');
+      return $CI->notification->defaultFor(null, 'c');
   }
 
   /**
@@ -638,14 +638,14 @@ class HTW_User extends BaseModel
    *
    * @return integer|float
    */
-  public function totalCredits($start_date, $end_date, $funded = null, $include_cc = TRUE)
+  public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true)
   {
     $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
     $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
     $CI->load->model('payment', $name, true);
-    foreach( $this->credits($start_date, $end_date, NULL, $funded) as $credit )
+    foreach( $this->credits($start_date, $end_date, null, $funded) as $credit )
     {
       $CI->$name->load($credit);
       if( $include_cc or !$CI->$name->is('payment method') )
@@ -936,7 +936,7 @@ class HTW_User extends BaseModel
 
         $relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
           ->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')
-          ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
+          ->where('reason_id IS null')->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
           ->join('fr_candidates', 'fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
           ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
           ->order_by('fr_assignments.start_date', 'desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
@@ -983,11 +983,9 @@ class HTW_User extends BaseModel
 			if( !isNull($condition) )
 				$this->db->where($condition, '', false);
 			$this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
-      $subcategoryFilter = $this->prepareFilters(array('subcategories.id'=>$subcategory));
-      $subcategoryFilter = $subcategoryFilter['filter'];
       if ($subcategory)
       {
-        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in '.implode(', ', $subcategoryFilter).'), 1, 0) sorting', false);
+        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(',',$subcategory).')),1,0) sorting', false);
         $this->db->order_by('sorting', 'desc');
       }
       else
@@ -999,7 +997,7 @@ class HTW_User extends BaseModel
 				->join('skills', 'skills.id=users_skills.skill_id', 'left')
 				->join('users_badges', 'users_badges.user_id=users.id', 'left')
 				->join('users_types', 'users_types.user_id=users.id')
-				->where('(users_badges.badge_id IS NULL OR users_badges.badge_id = 1)')
+				->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
 				->group_by('users.id');
 			$this->$index = $this->db
         ->order_by('users_badges.badge_id', 'desc')
@@ -1197,10 +1195,10 @@ class HTW_User extends BaseModel
   /**
    * Returns path to the user's avatar or gravatar
    *
-   * @param string $avatar_type useful values are NULL or 'Hiretheworld'
+   * @param string $avatar_type useful values are null or 'Hiretheworld'
    * @access public
    * @return string if $avatar_type is 'Hiretheworld', returns path to local
-   *    avatar; if $avatar_type is NULL, returns path either to local avatar
+   *    avatar; if $avatar_type is null, returns path either to local avatar
    *    or gravatar depending on user's preference; if $avatar_type is anything
    *    else, returns path to gravatar
    */
@@ -1241,7 +1239,7 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (subcategories)
    */
-  public function subcategories($category=NULL)
+  public function subcategories($category=null)
   {
     if( isset($category) )
       $this->db->where('subcategories.category_id = '.$category->id);
@@ -1295,12 +1293,12 @@ class HTW_User extends BaseModel
     $skillsCnt = count($this->skills());
     $employmentCnt = count($this->employments());
     $educationCnt = count($this->education());
-    $availability = $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>NULL) )->num_rows();
-    $title = $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>NULL) )->num_rows();
-    $role = $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>NULL) )->num_rows();
-    $about = $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>NULL) )->num_rows();
-    $hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>NULL) )->num_rows();
-    $english = $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>NULL) )->num_rows();
+    $availability = $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>null) )->num_rows();
+    $title = $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>null) )->num_rows();
+    $role = $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>null) )->num_rows();
+    $about = $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>null) )->num_rows();
+    $hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>null) )->num_rows();
+    $english = $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>null) )->num_rows();
     $portfolioCnt = count($this->portfolio());
 
     $rate = .2; // start at 20% once they have verified emails etc
@@ -1340,17 +1338,17 @@ class HTW_User extends BaseModel
     case 'education':
       return ( count($this->education()) > 0 );
     case 'availability':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>null) )->num_rows() == 0 );
     case 'title':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>null) )->num_rows() == 0 );
     case 'role':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>null) )->num_rows() == 0 );
     case 'about':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>null) )->num_rows() == 0 );
     case 'hourlyRate':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>null) )->num_rows() == 0 );
     case 'english':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>null) )->num_rows() == 0 );
     case 'portfolio':
       return ( count($this->portfolio()) > 2 );
     default:
@@ -1409,12 +1407,12 @@ class HTW_User extends BaseModel
 	 * @access public
 	 * @return array
 	 */
-	public function skills($category=NULL)
+	public function skills($category=null)
 	{
 		if( isset($category) and $category->exists() )
 			$this->db->where('skills.category_id = '.$category->id);
 		elseif( isset($category) )
-			$this->db->where('skills.category_id IS NULL');
+			$this->db->where('skills.category_id IS null');
 		$this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
 		$this->_custom_vars['_skills'] = true;
 		return $this->_skills;
@@ -1835,7 +1833,7 @@ class HTW_User extends BaseModel
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $original;
-		$config['maintain_ratio'] = TRUE;
+		$config['maintain_ratio'] = true;
     $config['width'] = 80;
     $config['height'] = 80;
 
@@ -1859,7 +1857,7 @@ class HTW_User extends BaseModel
 
     $contents = file_get_contents($avatar);
     $fileType = get_mime_by_extension($avatar);
-    if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, NULL, true) )
+    if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
     {
       unlink($avatar);
     }
@@ -1936,7 +1934,7 @@ class HTW_User extends BaseModel
    * @return array
    */
   public function getUsersList() {
-    return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'NULL\') as user_name, coalesce(nullif(first_name, \'\'), \'NULL\') as first_name, coalesce(nullif(last_name, \'\'), \'NULL\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'NULL\') as first_char from users order by first_char, user_name;')->result_array();
+    return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'null\') as user_name, coalesce(nullif(first_name, \'\'), \'null\') as first_name, coalesce(nullif(last_name, \'\'), \'null\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'null\') as first_char from users order by first_char, user_name;')->result_array();
   }
 
   /**

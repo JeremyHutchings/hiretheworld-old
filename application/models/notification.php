@@ -521,7 +521,7 @@ class Notification extends BaseModel
    *
    * @return array : stdClass (notification)
    */
-  function forUser($user, $limit=NULL)
+  function forUser($user, $limit=null)
   {
     if( isset($limit) )
       $this->db->limit($limit);
@@ -543,7 +543,7 @@ class Notification extends BaseModel
    *
    * @return array : stdClass (notification)
    */
-  function inbox($user, $limit=NULL)
+  function inbox($user, $limit=null)
   {
     return $this->forUser($user, $limit);
   }
@@ -556,7 +556,7 @@ class Notification extends BaseModel
    *
    * @return array : stdClass (notification)
    */
-  function trash($user, $limit=NULL)
+  function trash($user, $limit=null)
   {
     if( isset($limit) )
       $this->db->limit($limit);
@@ -1402,7 +1402,7 @@ class Notification extends BaseModel
     $data['user'] = $user;
     $data['view'] = 'emails/no-payment-method';
     $data['subject'] = 'Payment method missing.';
-    $data['balance'] = $user->balance(NULL, 1);
+    $data['balance'] = $user->balance(null, 1);
     $data['body'] = 'Please set up your payment method.';
     $this->event('4', 'hiretheworld' , $data);
   }
