@@ -408,7 +408,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date'=>null), array('id'=>'DESC') );
+      $data['projects'] = $this->project->get( array('start_date'=>null,'status'=>1), array('id'=>'DESC') );
       $data['projectObject'] = $this->project;
 
       $data['assets'] = get_assets('admin/unpaidProjects');
