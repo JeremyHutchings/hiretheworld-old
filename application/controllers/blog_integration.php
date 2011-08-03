@@ -4,7 +4,7 @@ class Blog_Integration extends CI_Controller {
   function __construct()
   {
     parent::__construct();
-    $this->load->helper( array('form', 'date') );
+    $this->load->helper( array('form') );
   }
 
   /**

@@ -5,7 +5,7 @@ class Applications extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('freelance');
-    $this->load->helper( array('form', 'date', 's3_auth') );
+    $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('candidate', 'candidate', true);

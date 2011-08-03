@@ -518,7 +518,7 @@ class VT_Entry extends BaseModel
       }
       if( isset($client_bonus) )
         $this->db->where( array('country_id'=>$client_bonus->source) );
-      $this->$index = $this->db->select('SUM(views) as total_views', false)->where( array('entry_id'=>$this->id) )->get('vt_entries_referrers')->row()->total_views;
+      $this->$index = $this->db->select('SUM(views) as total_views',false)->where( array('entry_id'=>$this->id) )->get('vt_entries_referrers')->row()->total_views;
       if( !is_numeric( $this->$index ) )
         $this->$index = 0;
       $this->_custom_vars[$index] = true;
@@ -713,7 +713,7 @@ class VT_Entry extends BaseModel
 
   public function saveClickThru($type, $url)
   {
-    $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+    $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
     $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
     if ($todays_count)
       $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares', array('count'=>($todays_count->count+1)));
@@ -841,7 +841,7 @@ class VT_Entry extends BaseModel
       $this->_custom_vars[$index] = true;
       $this->$index = 
         $this->db
-          ->select('SUM(views) as total', false)
+          ->select('SUM(views) as total',false)
           ->where( array(
             'entry_id'=>$this->id,
             'date >='=>$start_date,

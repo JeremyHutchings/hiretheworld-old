@@ -7,7 +7,6 @@
 	</div>
 	<div class="span-8 last portalContent">
 		<? foreach($entries as $entry): $entry = $entryObject->load($entry) ?>
-		<? list($width, $height) = getimagesize($entry->thumbnail());?>
 			<div class="span-4 last preview">
 				<div class="hover-info span-4 last">
 					<strong><?= $entry->_html->title ?></strong>

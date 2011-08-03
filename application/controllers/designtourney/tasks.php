@@ -4,8 +4,7 @@ class Tasks extends CI_Controller {
 	function __construct()
 	{
 		parent::__construct();	
-    $this->config->setSite('designtourney');
-		$this->load->helper('date');	
+    $this->config->setSite('designtourney');	
 		$this->load->helper('email');	
 	}
 

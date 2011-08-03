@@ -75,7 +75,7 @@ $(function() {
       contest_id: $('#contest-id').val()
     }, function(data) {
       if ( data.response === false ) {
-        window.location = $('input[name="entries-home"]').val()
+        window.location = $('input[name="entries-home"]').val();
       }
     }, 'json');
   }
