@@ -3,6 +3,8 @@ gem "test-unit"
 require "test/unit"
 require "selenium-webdriver"
 require "mysql"
+require "yaml"
+require "erb"
 Dir[File.dirname(__FILE__) + '/helpers/*.rb'].each {|file| require file }
 include MainButtonHelper
 include FormFillHelper
@@ -10,8 +12,15 @@ include FormFillHelper
 class TestRegister < Test::Unit::TestCase
 
   def setup
-    puts `sh selenium_tests/clean-db.sh`
-    $dbh = Mysql.real_connect("localhost", "root", "", "htw") if $dbh.nil?
+    puts `php ../dev_scripts/db_clean_local.php`
+
+    db = YAML.load(ERB.new(File.read("config/database.yml")).result)
+    db_host     = db['local']['host']
+    db_username = db['local']['username']
+    db_password = db['local']['password']
+    db_database = db['local']['database']
+    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
+
     $site = 'http://localhost:3000' if $site.nil?
     $browser = :firefox if $driver.nil?
     $driver = Selenium::WebDriver.for $browser
