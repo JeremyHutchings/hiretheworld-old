@@ -292,23 +292,17 @@ class Contests extends CI_Controller
           if( $this->paypal_lib->validate_ipn() )
           {
             $amount = $this->paypal_lib->ipn_data['mc_gross'];
-            $this->auth_user->read($this->contest->owner()->id);
-            if( !$this->auth_user->paypalPaymentMethod()->exists() )
-              $this->paymentMethod = $this->auth_user->addPaymentMethod('paypal');
-            else
-              $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+            $this->auth_user->read($this->project->owner()->id);
+            $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
             $paymentReceived = true;
           }
         break;
         case 'manual':
           if( $this->auth_user->isAdministrator() )
           {
-            $this->auth_user->read($this->contest->owner()->id);
-            if( !$this->auth_user->unknownPaymentMethod()->exists() )
-              $this->paymentMethod = $this->auth_user->addPaymentMethod('unknown');
-            else
-              $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
-            $amount = $this->contest->amount();
+            $this->auth_user->read($this->project->owner()->id);
+            $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
+            $amount = $this->project->amount();
             $paymentReceived = true;
           }
         break;
