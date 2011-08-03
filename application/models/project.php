@@ -1447,7 +1447,7 @@ class Project extends BaseModel
   public function numberOfPrizes()
   {
     if (empty($this->id)) return self::$_DEFAULT_PRIZE_COUNT;
-    else return $this->db->select('count(dt_prizes.project_id) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
+    else return $this->db->select('count(distinct dt_prizes.prize_rank) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
