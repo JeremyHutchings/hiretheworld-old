@@ -183,7 +183,7 @@ class PaymentMethod extends BaseModel
 	} // readPrimary
   
 	/**
-   * readExternal
+   * makeExternal
    *
 	 * Loads an external payment method for a given user into the current model.
 	 * If the user has no external payment method, a new one will be created
@@ -193,7 +193,7 @@ class PaymentMethod extends BaseModel
 	 *
 	 * @return {boolean}
 	 */
-	public function readExternal($owner, $type = 'unknown')
+	public function makeExternal($owner, $type = 'unknown')
 	{
     if ( is_object($owner) ) $owner_id = $owner->id;
     else $owner_id = $owner;
@@ -222,7 +222,7 @@ class PaymentMethod extends BaseModel
     }
     
     return $this;
-	} // readExternal
+	} // makeExternal
 
   /**
    * owner

@@ -375,7 +375,7 @@ class HTW_User extends BaseModel
 		$index = '_payPal_paymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
-    $CI->$index->readExternal( $this->id, 'paypal' );
+    $CI->$index->makeExternal( $this->id, 'paypal' );
     return $CI->$index;
 	}
 
@@ -390,7 +390,7 @@ class HTW_User extends BaseModel
 		$index = '_payPal_paymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
-    $CI->$index->readExternal( $this->id );
+    $CI->$index->makeExternal( $this->id );
     return $CI->$index;
 	}
 
