@@ -1557,6 +1557,7 @@ if (!function_exists('ProxyRequest')) {
     if ($Timeout === FALSE)
       $Timeout = C('Garden.SocketTimeout', 1.0);
 
+      $MaxRedirs = 5;
       $UrlParts = parse_url($Url);
       $Scheme = GetValue('scheme', $UrlParts, 'http');
       $Host = GetValue('host', $UrlParts, '');
@@ -1583,6 +1584,8 @@ if (!function_exists('ProxyRequest')) {
          $Handler = curl_init();
          curl_setopt($Handler, CURLOPT_URL, $Url);
          curl_setopt($Handler, CURLOPT_PORT, $Port);
+         curl_setopt($Handler, CURLOPT_FOLLOWLOCATION, 1);
+         curl_setopt($Handler, CURLOPT_MAXREDIRS, $MaxRedirs);
          curl_setopt($Handler, CURLOPT_HEADER, 1);
          curl_setopt($Handler, CURLOPT_USERAGENT, ArrayValue('HTTP_USER_AGENT', $_SERVER, 'Vanilla/2.0'));
          curl_setopt($Handler, CURLOPT_RETURNTRANSFER, 1);
