@@ -54,6 +54,8 @@ $Configuration['Garden']['Errors']['MasterView'] = 'deverror.master.php';
 $Configuration['Garden']['Html']['SafeStyles'] = FALSE;
 $Configuration['Garden']['EditContentTimeout'] = '-1';
 $Configuration['Garden']['PrivateCommunity'] = FALSE;
+$Configuration['Garden']['UserAccount']['AllowEdit'] = FALSE;
+$Configuration['Garden']['Profile']['ShowActivities'] = FALSE;
 
 // Plugin
 $Configuration['Plugin']['ProxyConnect']['IntegrationManager'] = 'proxyconnectmanual';

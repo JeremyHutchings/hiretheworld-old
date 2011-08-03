@@ -323,7 +323,7 @@ class Rating extends BaseModel
         if ( count($ratings) < 1) // If winners have not been chosen
         {
           $rating->score = 0; // Sets a 0-scored rating
-          for ($i=0; $i<$project->numberOfPrizes(); $i++) $ratings[] = $rating; // Set one feedback display for each prize
+          $ratings[] = $rating; // Set one feedback display for each prize
           unset($rating);
         }
       break;

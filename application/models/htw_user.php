@@ -2045,12 +2045,14 @@ class HTW_User extends BaseModel
       from dt_projects
       left join dt_entries on dt_projects.id = dt_entries.project_id
       left join dt_projects_winners on dt_entries.id = dt_projects_winners.entry_id
+      where dt_projects.status not in (1,5)
 
       union
 
       select 'job' activity_type, fr_assignments.id as `source_id`, fr_jobs.id as `project_id`, 0 as `entry_id`, fr_jobs.owner_id as `user_id`, ifnull( ifnull(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) as `date`
       from fr_jobs
-      left join fr_assignments on fr_jobs.id = fr_assignments.job_id) as activities
+      left join fr_assignments on fr_jobs.id = fr_assignments.job_id
+      where status not in (3,5) ) as activities
       where user_id = $this->id
       group by project_id
       order by date desc

@@ -1,6 +1,9 @@
 a, ul.PanelInfo li.Active a {
   color: black;
 }
+.Message a {
+  text-decoration: underline;
+}
 a:hover {
   color: #1E79A7;
 }
