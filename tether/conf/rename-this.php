@@ -28,6 +28,9 @@ $Configuration['EnabledPlugins']['LastEdited'] = TRUE;
 $Configuration['EnabledPlugins']['Gravatar'] = TRUE;
 $Configuration['EnabledPlugins']['PrivateCommunity'] = TRUE;
 
+// Modules
+$Configuration['Modules']['Vanilla']['Panel'] = array('NewDiscussionModule', 'CategoriesModule', 'TagModule', 'LinkModule');
+
 // Garden
 $Configuration['Garden']['Title'] = 'Hire the World';
 $Configuration['Garden']['Cookie']['Salt'] = '4H8D4KLIX8';
