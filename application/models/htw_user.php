@@ -1006,11 +1006,9 @@ class HTW_User extends BaseModel
 			if( !isNull($condition) )
 				$this->db->where($condition, '', false);
 			$this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
-      $subcategoryFilter = $this->prepareFilters(array('subcategories.id'=>$subcategory));
-      $subcategoryFilter = $subcategoryFilter['filter'];
       if ($subcategory)
       {
-        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in '.implode(',',$subcategoryFilter).'),1,0) sorting', false);
+        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(',',$subcategory).')),1,0) sorting', false);
         $this->db->order_by('sorting', 'desc');
       }
       else
