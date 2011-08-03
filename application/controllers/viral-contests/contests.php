@@ -7,12 +7,31 @@ class Contests extends CI_Controller
     $this->config->setSite('viral_contests');
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_prize', 'prize', true);
-		$this->load->helper('form');
-	}
-	
-	function index($user=null)
-	{
-	}
+    $this->load->model('country', 'country', true);
+    $this->load->helper(array('form'));
+  }
+  
+  function index()
+  {
+    $data['view'] = 'contests/list';
+    $data['assets'] = get_assets('contests/index');
+    $data['page_title'] = 'Browse Viral Contests';
+    $data['page_description'] = '';
+    $data['contests'] = $this->contest->all();
+    $data['contestObj'] = $this->contest;
+    $this->load->view('includes/main', $data);
+  }
+
+  function validateIdentifier()
+  {
+    if ( $this->contest->validIdentifier($this->input->post('identifier'), $this->input->post('contest_id')) )
+      $data['response'] = true;
+    else
+      $data['response'] = false;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+  
   function newContest()
   {
     if ( $this->auth_user->loggedIn() )
