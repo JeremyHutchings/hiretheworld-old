@@ -7,15 +7,16 @@ class Tasks extends CI_Controller {
     $this->config->setSite('viral_contests');
 	}
 
-  function youtubeStats()
+  function youtubeStats($truth)
   {
+    if ( $truth != 'david-is-a-baws' ) exit;
     $this->load->library('youtube');
     $this->load->library('csv');
     $this->load->helper('array');
     $this->load->helper('date');
 
     $this->load->model('vt_entry', 'entry', true);
-    $entries = $this->entry->get( array('status'=>vt_entry::$_STATUS['approved']) );
+    $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved') ) );
 
     foreach( $entries as $entry )
     {
@@ -69,8 +70,9 @@ class Tasks extends CI_Controller {
      
   }
 	
-	function weeklyBonus()
+	function weeklyBonus($truth)
 	{
+    if ( $truth != 'david-is-a-baws' ) exit;
 		$this->load->model('vt_contest', 'contest', true);
 		$this->load->model('vt_entry', 'entry', true);
 		$this->load->model('vt_entry', 'most_view', true);
@@ -82,7 +84,7 @@ class Tasks extends CI_Controller {
 		foreach($contests as $contest)
 		{
 			$this->contest->load($contest);
-      $end_date = strtotime( $this->contest->periodStart('upload_period', 'Y-m-d H:i:s') );
+      $end_date = strtotime( $this->contest->date('ul_period', 'Y-m-d H:i:s') );
       $end_date = date('Y-m-d H:i:s', strtotime('+1 week', $end_date));
 			$week_number=1;
 			$entries = $this->contest->videos('approved');
@@ -195,14 +197,15 @@ class Tasks extends CI_Controller {
 		}
 	}
 
-	function socialStats()
+	function socialStats($truth)
 	{
+    if ( $truth != 'david-is-a-baws' ) exit;
 		$this->load->library( array('facebook', 'tweet', 'linkedin', 'simplexml') );
 		$this->load->model('vt_contest', 'contest', true);
 		$this->load->model('vt_entry', 'entry', true);
 		$today = date('Y-m-d H:i:s');
 		$tomorrow = date('Y-m-d H:i:s', strtotime('+1 day', strtotime($today)));
-		$entries = $this->entry->get( array('status'=>vt_entry::$_STATUS['approved']) );
+		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
 		foreach($entries as $entry)
 		{
 			$this->entry->load($entry);
@@ -212,7 +215,7 @@ class Tasks extends CI_Controller {
       foreach( $this->entry->shareUrls() as $url )
       {
         $fql = $this->facebook->call_fql( array( 'query'=>urlencode('SELECT share_count, like_count FROM link_stat WHERE url="'.$url->url.'"') ) );
-        $fql_result = $this->simplexml->xml_parse($fql->__resp->data);
+        $fql_result = $this->simplexml->xml_parse($fql->_data);
         $fb_shares = $fql_result['link_stat']['share_count'];
         $fb_likes = $fql_result['link_stat']['share_count'];
         $facebook_shares = $fb_shares + $fb_likes;
@@ -226,18 +229,20 @@ class Tasks extends CI_Controller {
 		}
 	}
 
-	function feedbackStats()
+	function feedbackStats($truth)
 	{
+    if ( $truth != 'david-is-a-baws' ) exit;
 		$this->load->library( array('stumbleupon', 'reddit', 'digg') );
 		$this->load->model('vt_contest', 'contest', true);
 		$this->load->model('vt_entry', 'entry', true);
 		$today = date('Y-m-d H:i:s');
-		$entries = $this->entry->get( array('status'=>vt_entry::$_STATUS['approved']) );
+		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
 		foreach($entries as $entry)
 		{
 			$this->entry->load($entry);
       foreach( $this->entry->shareUrls() as $url )
       {
+        $url->url = urlencode( $url->url );
 				$stumbles = $this->stumbleupon->stumbles($url->url);
 				$reddits = $this->reddit->reddits($url->url);
 				$diggs = $this->digg->diggs($url->url);
@@ -249,13 +254,14 @@ class Tasks extends CI_Controller {
 		}
 	}
 
-  function dailyRanks()
+  function dailyRanks($truth)
   {
+    if ( $truth != 'david-is-a-baws' ) exit;
 		echo '<pre>';
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
     $today = date('Y-m-d');
-		$entries = $this->entry->get( array('status'=>vt_entry::$_STATUS['approved']) );
+		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $ranks = array();
 		foreach($entries as $entry)
 		{
@@ -286,5 +292,55 @@ class Tasks extends CI_Controller {
 			}
 		}
 		print_r($points);
+  }
+  
+  function directorsPackage($truth)
+  {
+    if ( $truth != 'david-is-a-baws' ) exit;
+    $this->load->model('vt_contest', 'contest', true);
+    $paid_contests = $this->contest->get ( array('status'=>$this->contest->statusId('paid') ) );
+    
+    foreach ( $paid_contests as $contest )
+    {
+      $this->contest->read( $contest->id );
+      $this->load->model('file', 'file', true);
+      $this->load->library('s3');
+      $this->load->library('zip');
+      $this->load->helper('file');
+
+      //make our folder
+      if ( !file_exists('./application/tmp/vcdp-'.$this->contest->id) )
+        mkdir('./application/tmp/vcdp-'.$this->contest->id);
+      
+      //get our files 
+      $files = $this->file->htw_files( $this->contest->contest_type );
+      $bucket = $this->file->type('static')->bucket;      
+      foreach( $files as $file )
+      {
+        $data = $this->s3->getObject( $file['name'] , $bucket);
+        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'.$file['name'], $data);
+      }     
+      
+      //get their files
+      $bucket = $this->file->type('vcbf')->bucket;
+      $files = $this->contest->files();
+      foreach( $files as $file ) 
+      { 
+        $data = $this->s3->getObject( $file->hashed_name , $bucket);
+        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'. $file->name , $data);
+      }
+      
+      //add files to zip
+      $this->zip->read_dir('./application/tmp/vcdp-'.$this->contest->id.'/', FALSE);
+      $this->zip->archive('./application/tmp/vcdp-'.$this->contest->id.'.zip');
+      
+      if ( $this->s3->putObject( 'vcdp-'.$this->contest->id.'.zip', file_get_contents('./application/tmp/vcdp-'.$this->contest->id.'.zip'), $bucket, 'authenticated-read', get_mime_by_extension('./application/tmp/vcdp-'.$this->contest->id.'.zip') ) )
+      {
+        unlink('./application/tmp/vcdp-'.$this->contest->id.'.zip');
+        delete_directory('./application/tmp/vcdp-'.$this->contest->id);
+        $this->contest->status = $this->contest->statusId('available');
+        $this->contest->save();
+      }
+    }
   }
 }

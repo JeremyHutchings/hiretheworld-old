@@ -217,7 +217,7 @@ class DT_User extends HTW_User {
   {
     if( !isset($this->_custom_vars['_tourneysStarted']) )
     {
-      $result = $this->db->select('dt_projects.*')->from('dt_projects')->where( array('dt_projects.owner_id'=>$this->id, 'start_date !='=>'NULL') )->get();
+      $result = $this->db->select('dt_projects.*')->from('dt_projects')->where( array('dt_projects.owner_id'=>$this->id, 'start_date !='=>'null') )->get();
       $this->_custom_vars['_tourneysStarted'] = true;
       $this->_tourneysStarted = $result->result();
     }
@@ -244,7 +244,7 @@ class DT_User extends HTW_User {
     $query = '
       SELECT *
       FROM dt_projects
-      WHERE start_date IS NULL
+      WHERE start_date IS null
       AND owner_id = '.$this->id.'
       ORDER BY id desc
       LIMIT 1';

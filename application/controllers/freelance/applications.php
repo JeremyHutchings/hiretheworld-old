@@ -153,7 +153,7 @@ class Applications extends CI_Controller {
       {
         $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
-        $config['encrypt_name'] = TRUE;
+        $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
         if( !$this->upload->do_upload('attachment') )
@@ -327,7 +327,7 @@ class Applications extends CI_Controller {
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      if ($this->auth_user->hasVerifiedPaymentMethod(3))
+      if ($this->auth_user->hasVerifiedPaymentMethod())
       {
         $this->load->model('dt_user', 'dt_user', true);
         $this->load->model('assignment', 'assignment', true);
@@ -462,7 +462,7 @@ class Applications extends CI_Controller {
       {
         $config['upload_path'] = './application/tmp/';
         $config['max_size'] = '5120';
-        $config['encrypt_name'] = TRUE;
+        $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
         if( !$this->upload->do_upload('attachment') )
