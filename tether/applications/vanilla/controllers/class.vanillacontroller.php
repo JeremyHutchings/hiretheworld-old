@@ -44,6 +44,9 @@ class VanillaController extends Gdn_Controller {
       $this->AddModule('GuestModule');
       $this->AddModule('SignedInModule');
       
+      // DAVID: custom link to hiretheworld.com module
+      $this->AddModule('LinkModule');
+      
       parent::Initialize();
    }
 
