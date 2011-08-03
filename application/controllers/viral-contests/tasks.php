@@ -5,6 +5,7 @@ class Tasks extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('viral_contests');
+    $this->load->model( 'htw_user' , 'user' , true );
 	}
 
   function youtubeStats( $verification = null )
