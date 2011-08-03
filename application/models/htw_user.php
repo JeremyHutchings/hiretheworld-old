@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the htw_user model
  *
@@ -228,7 +228,6 @@ class HTW_User extends BaseModel
     $CI->load->model('project', 'project', true);
     return $CI->project->all($this->id, $status);
   }
-<<<<<<< HEAD
 
   /**
    * Returns all jobs owned by this user with optional job status in parameter
@@ -241,7 +240,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
-    return $CI->job->get($this->id, $status, false, false, $includePrivate);
+    return $CI->job->get($this->id, $status, null, null, $includePrivate);
   }
 
   /**
@@ -320,119 +319,96 @@ class HTW_User extends BaseModel
     return strtolower( $this->address()->country()->code ) == 'ca';
   }
 
-  /**
-   * Returns the user's payment method object with type 'paypal'. The payment method's results cannot have 'disabled' status.
-   *
-   * @return PaymentMethod Object
-   */
-  public function paypalPaymentMethod()
-  {
-    $index = '_payPal_paymentMethod_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $name, true);
-      $type = paymentMethod::getTypeByCode('PP');
-      $result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
-      if( count($result) == 1 )
-        $CI->$name->load($result);
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns all the live user's payment methods in an array.
+	 *
+	 * @param {string} $status : If set, only payment methods with $status will be returned
+	 *
+	 * @return {array:stdClass}
+	 */
+	public function paymentMethods($status = null)
+	{
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', 'paymentMethod', true);
+    return $CI->paymentMethod->get( $this->id, $status );
+	}
 
-  /**
-   * Returns the user's payment method object with type 'unknown'. The payment method's results cannot have 'disabled' status.
-   *
-   * @return PaymentMethod Object
-   */
-  public function unknownPaymentMethod()
-  {
-    $index = '_unknown_paymentMethod_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $name, true);
-      $type = paymentMethod::getTypeByCode('UN');
-      $result = $this->db->where( array('status !='=>paymentMethod::$_STATUSES['disabled'], 'user_id'=>$this->id, 'type'=>$type) )->get('payment_methods')->row();
-      if( count($result) == 1 )
-        $CI->$name->load($result);
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns the user's primary payment method if there is one.
+	 * Otherwise returns an empty 'PaymentMethod' object
+	 *
+	 * @return {object:PaymentMethod}
+	 */
+	public function primaryPaymentMethod()
+	{
+    $index = 'primaryPaymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    $CI->$index->readPrimary( $this->id );
+    return $CI->$index;
+	}
 
-  /**
-   * Returns the user's payment methods in an array. The payment method's results cannot have 'disabled' status.
-   *
-   * @param string $status : If set, only payment methods with $status will be returned
-   *
-   * @return array : stdClass (payment_methods)
-   */
-  public function paymentMethods($status=NULL)
-  {
-    $index = '_paymentMethods_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $name, true);
-      if( isset($status) )
-        $this->db->where('status = '.$status);
-      $this->$index = $this->db->where('user_id = '.$this->id)->where('status !='.paymentMethod::$_STATUSES['disabled'])->get('payment_methods')->result();
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns 'true' if the user has a primary, verified payment method.
+	 *
+	 * @return boolean
+	 */
+	public function hasVerifiedPaymentMethod()
+	{
+		$index = '_has_verified_'.$this->id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+      $method = $this->primaryPaymentMethod();
+      $this->_custom_vars[$index] = $method->isVerified();
+		}
+		return $this->_custom_vars[$index];
+	}
 
-  /**
-   * Returns the user's primary payment method. Status must be 'active' unless $site is set.
-   *
-   * @param integer $site : If set to 2 ('designtourney') then status can also be 'unverified'. Default null.
-   *
-   * @return PaymentMethod Object
-   */
-  public function primaryPaymentMethod($site = NULL)
-  {
-    $index = '_primary_paymentMethod_'.$this->id.'_'.$site;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $name, true);
-      if( $site == paymentMethod::$_SITES['designtourney'] )
-        $result = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR `status` = 1 ) AND `primary` = 1' )->get('payment_methods')->row();
-      else
-        $result = $this->db->where( array('status'=>paymentMethod::$_STATUSES['active'], 'primary'=>1, 'user_id'=>$this->id) )->get('payment_methods')->row();
-      $this->$index = $CI->$name->load($result);
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns the user's payment method object with type 'paypal'.
+	 * The payment method's results cannot have 'disabled' status.
+	 *
+	 * @return PaymentMethod Object
+	 */
+	public function paypalPaymentMethod()
+	{
+		$index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    $CI->$index->makeExternal( $this->id, 'paypal' );
+    return $CI->$index;
+	}
 
-  /**
-   * Returns 'true' if the user has a primary, verified payment method.
-   *
-   * @param integer $site : If set to 2 ('designtourney') then status can also be 'unverified'. Default null.
-   *
-   * @return boolean
-   */
-  public function hasVerifiedPaymentMethod($site = NULL)
-  {
-    $index = '_has_verified_'.$this->id.'_'.$site;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('paymentMethod', $name, true);
-      if( $site == paymentMethod ::$_SITES['designtourney'] )
-        $this->$index = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR `status` = 1 ) AND `primary` = 1' )->get('payment_methods')->num_rows == 1;
-      else
-        $this->$index = $this->db->where( 'user_id = '.$this->id.' AND (`status` = '.paymentMethod::$_STATUSES['active'].' OR ( `status` = '.paymentMethod::$_STATUSES['unverified'].' AND `verification_amount` >0 ) ) AND `primary` = 1' )->get('payment_methods')->num_rows == 1;
-    }
-    return $this->$index;
-  }
+	/**
+	 * Returns the user's payment method object with type 'unknown'.
+	 * The payment method's results cannot have 'disabled' status.
+	 *
+	 * @return PaymentMethod Object
+	 */
+	public function unknownPaymentMethod()
+	{
+		$index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    $CI->$index->makeExternal( $this->id );
+    return $CI->$index;
+	}
+
+	/**
+	 * Adds a payment method $params. @todo
+	 *
+	 * @param mixed $params : Can be string or array
+	 *
+	 * @return boolean
+	 */
+	public function addPaymentMethod($params)
+	{
+		$index = '_paymentMethod_'.$this->id;
+		$CI = &get_instance();
+		$CI->load->model('paymentmethod', $index, true);
+    if ( $CI->$index->add($this->id, $params) === false ) return false;
+    else return $CI->$index;
+	}
 
   /**
    * Return the undeleted withdrawal methods of this user.
@@ -441,7 +417,7 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (withdrawal methods)
    */
-  public function withdrawalMethods($type=NULL)
+  public function withdrawalMethods($type=null)
   {
     if( isset($type) )
       $this->db->where('type = '.$type);
@@ -485,7 +461,7 @@ class HTW_User extends BaseModel
    *
    * @return integer|float
    */
-  public function balance($end_date = NULL, $funded = NULL)
+  public function balance($end_date = null, $funded = null)
   {
     $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded;
     if( !isset($this->_custom_vars[$index]) )
@@ -533,7 +509,7 @@ class HTW_User extends BaseModel
     if( $this->isProvider() )
       return $CI->notification->defaultFor('m', 'p').$CI->notification->defaultFor('f', 'p').$CI->notification->defaultFor('s', 'p').$CI->notification->defaultFor('t', 'p');
     else
-      return $CI->notification->defaultFor(NULL, 'c');
+      return $CI->notification->defaultFor(null, 'c');
   }
 
   /**
@@ -622,7 +598,7 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (payments)
    */
-  public function credits($start_date, $end_date, $limit = NULL, $funded = NULL)
+  public function credits($start_date, $end_date, $limit = null, $funded = null)
   {
     $start_date .=' 00:00:00';
     $end_date .=' 23:59:59';
@@ -662,14 +638,14 @@ class HTW_User extends BaseModel
    *
    * @return integer|float
    */
-  public function totalCredits($start_date, $end_date, $funded = NULL, $include_cc = TRUE)
+  public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true)
   {
     $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
     $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
     $CI->load->model('payment', $name, true);
-    foreach( $this->credits($start_date, $end_date, NULL, $funded) as $credit )
+    foreach( $this->credits($start_date, $end_date, null, $funded) as $credit )
     {
       $CI->$name->load($credit);
       if( $include_cc or !$CI->$name->is('payment method') )
@@ -687,7 +663,7 @@ class HTW_User extends BaseModel
    *
    * @return integer|float
    */
-  public function totalDebits($start_date, $end_date, $funded = NULL)
+  public function totalDebits($start_date, $end_date, $funded = null)
   {
     $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
     $name = $index.'_model';
@@ -743,7 +719,7 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (payments)
    */
-  public function debits($start_date, $end_date, $funded = NULL)
+  public function debits($start_date, $end_date, $funded = null)
   {
     $start_date .=' 00:00:00';
     $end_date .=' 23:59:59';
@@ -759,7 +735,9 @@ class HTW_User extends BaseModel
 
       $dt_projects_fees = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) '.$funded_string.' )';
 
-      $assignments1 = $assignments1.' UNION '.$dt_projects_fees;
+      $vt_contests_fees = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) '.$funded_string.' )';
+
+      $assignments1 = $assignments1.' UNION '.$dt_projects_fees.' UNION '.$vt_contests_fees;
       // PROVIDER PART
       $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
 
@@ -826,7 +804,7 @@ class HTW_User extends BaseModel
    * @access public
    * @return boolean
    */
-  public function rated($object, $type = 'user', $site = NULL)
+  public function rated($object, $type = 'user', $site = null)
   {
     $index = '_rated_'.$type.'_'.$this->id.'_'.$object->id.'_'.$site;
     if( !isset($this->_custom_vars[$index]) )
@@ -908,6 +886,7 @@ class HTW_User extends BaseModel
       // Client part
       $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['refund'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].' ) )';
       $dt_projects1 = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) )';
+      $vt_contests1 = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) )';
 
       // Provider part
       $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '. payment::$_TYPES['refund'].' ) )';
@@ -916,7 +895,7 @@ class HTW_User extends BaseModel
       $withdrawals = '( SELECT payments.* FROM payments JOIN withdrawals ON payments.source_id = withdrawals.id WHERE withdrawals.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['withdrawal'].' )';
       $payment_methods = '( SELECT payments.* FROM payments JOIN payment_methods ON payment_methods.id = payments.source_id WHERE payment_methods.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['payment method'].' ) )';
 
-      $query = $assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' UNION '.$payment_methods.' UNION '.$dt_projects1.' UNION '.$dt_projects2.' ORDER BY date DESC';
+      $query = $assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' UNION '.$payment_methods.' UNION '.$dt_projects1.' UNION '.$dt_projects2.' UNION '.$vt_contests1.' ORDER BY date DESC';
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->query($query)->result();
     }
@@ -957,7 +936,7 @@ class HTW_User extends BaseModel
 
         $relationship['currently_contracted'] = $this->db->select('fr_assignments.id as assignment_id, fr_jobs.title, fr_assignments.reason_id, fr_assignments.provider_id, fr_jobs.owner_id')
           ->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')
-          ->where('reason_id IS NULL')->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
+          ->where('reason_id IS null')->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
           ->join('fr_candidates', 'fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
           ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
           ->order_by('fr_assignments.start_date', 'desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
@@ -1004,11 +983,9 @@ class HTW_User extends BaseModel
 			if( !isNull($condition) )
 				$this->db->where($condition, '', false);
 			$this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
-      $subcategoryFilter = $this->prepareFilters(array('subcategories.id'=>$subcategory));
-      $subcategoryFilter = $subcategoryFilter['filter'];
       if ($subcategory)
       {
-        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in '.implode(',',$subcategoryFilter).'),1,0) sorting', false);
+        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(',',$subcategory).')),1,0) sorting', false);
         $this->db->order_by('sorting', 'desc');
       }
       else
@@ -1020,7 +997,7 @@ class HTW_User extends BaseModel
 				->join('skills', 'skills.id=users_skills.skill_id', 'left')
 				->join('users_badges', 'users_badges.user_id=users.id', 'left')
 				->join('users_types', 'users_types.user_id=users.id')
-				->where('(users_badges.badge_id IS NULL OR users_badges.badge_id = 1)')
+				->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
 				->group_by('users.id');
 			$this->$index = $this->db
         ->order_by('users_badges.badge_id', 'desc')
@@ -1218,10 +1195,10 @@ class HTW_User extends BaseModel
   /**
    * Returns path to the user's avatar or gravatar
    *
-   * @param string $avatar_type useful values are NULL or 'Hiretheworld'
+   * @param string $avatar_type useful values are null or 'Hiretheworld'
    * @access public
    * @return string if $avatar_type is 'Hiretheworld', returns path to local
-   *    avatar; if $avatar_type is NULL, returns path either to local avatar
+   *    avatar; if $avatar_type is null, returns path either to local avatar
    *    or gravatar depending on user's preference; if $avatar_type is anything
    *    else, returns path to gravatar
    */
@@ -1262,7 +1239,7 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (subcategories)
    */
-  public function subcategories($category=NULL)
+  public function subcategories($category=null)
   {
     if( isset($category) )
       $this->db->where('subcategories.category_id = '.$category->id);
@@ -1316,12 +1293,12 @@ class HTW_User extends BaseModel
     $skillsCnt = count($this->skills());
     $employmentCnt = count($this->employments());
     $educationCnt = count($this->education());
-    $availability = $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>NULL) )->num_rows();
-    $title = $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>NULL) )->num_rows();
-    $role = $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>NULL) )->num_rows();
-    $about = $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>NULL) )->num_rows();
-    $hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>NULL) )->num_rows();
-    $english = $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>NULL) )->num_rows();
+    $availability = $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>null) )->num_rows();
+    $title = $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>null) )->num_rows();
+    $role = $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>null) )->num_rows();
+    $about = $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>null) )->num_rows();
+    $hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>null) )->num_rows();
+    $english = $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>null) )->num_rows();
     $portfolioCnt = count($this->portfolio());
 
     $rate = .2; // start at 20% once they have verified emails etc
@@ -1361,17 +1338,17 @@ class HTW_User extends BaseModel
     case 'education':
       return ( count($this->education()) > 0 );
     case 'availability':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>null) )->num_rows() == 0 );
     case 'title':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>null) )->num_rows() == 0 );
     case 'role':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>null) )->num_rows() == 0 );
     case 'about':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>null) )->num_rows() == 0 );
     case 'hourlyRate':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>null) )->num_rows() == 0 );
     case 'english':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>NULL) )->num_rows() == 0 );
+      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>null) )->num_rows() == 0 );
     case 'portfolio':
       return ( count($this->portfolio()) > 2 );
     default:
@@ -1430,12 +1407,12 @@ class HTW_User extends BaseModel
 	 * @access public
 	 * @return array
 	 */
-	public function skills($category=NULL)
+	public function skills($category=null)
 	{
 		if( isset($category) and $category->exists() )
 			$this->db->where('skills.category_id = '.$category->id);
 		elseif( isset($category) )
-			$this->db->where('skills.category_id IS NULL');
+			$this->db->where('skills.category_id IS null');
 		$this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
 		$this->_custom_vars['_skills'] = true;
 		return $this->_skills;
@@ -1649,8 +1626,6 @@ class HTW_User extends BaseModel
 			return $this->id == $source->owner_id;
 	}
 
-
-
 	/**
 	 * Returns the user's user_name, trimmed to five characters with "..." appended.
 	 *
@@ -1666,7 +1641,6 @@ class HTW_User extends BaseModel
 			$user_name .= '...';
 		}
 		return $user_name;
-
 	}
 
 	/**
@@ -1859,7 +1833,7 @@ class HTW_User extends BaseModel
 		$config['image_library'] = 'gd2';
 		$config['quality'] = 85;
 		$config['source_image'] = $original;
-		$config['maintain_ratio'] = TRUE;
+		$config['maintain_ratio'] = true;
     $config['width'] = 80;
     $config['height'] = 80;
 
@@ -1883,86 +1857,25 @@ class HTW_User extends BaseModel
 
     $contents = file_get_contents($avatar);
     $fileType = get_mime_by_extension($avatar);
-    if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, NULL, true) )
+    if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
     {
       unlink($avatar);
     }
   }
 
-  /**
-   * Adds a payment method $params. @todo
-   *
-   * @param mixed $params : Can be string or array
-   *
-   * @return boolean
-   */
-  public function addPaymentMethod($params)
-  {
-    $index = '_paymentMethod_'.$this->id;
-    $name = $index.'_model';
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $name, true);
-    switch( $params )
-    {
-    case 'paypal':
-      $CI->$name->type = paymentMethod::getTypeByCode('PP');
-      $CI->$name->user_id = $this->id;
-      $CI->$name->date = date('Y-m-d H:i:s');
-      $CI->$name->status = paymentMethod::$_STATUSES['disabled'];
-      $CI->$name->verification_amount = -1;
-      $CI->$name->primary = 0;
-      $CI->$name->save();
-      return $CI->$name;
-      break;
-    case 'unknown':
-      $CI->$name->type = paymentMethod::getTypeByCode('UN');
-      $CI->$name->user_id = $this->id;
-      $CI->$name->date = date('Y-m-d H:i:s');
-      $CI->$name->status = paymentMethod::$_STATUSES['disabled'];
-      $CI->$name->verification_amount = -1;
-      $CI->$name->primary = 0;
-      $CI->$name->save();
-      return $CI->$name;
-      break;
-    default:
-      $CI->load->library('beanstream');
-      $CI->beanstream->populate($params);
-      $result = $CI->beanstream->createProfile();
-      if( $result['responseCode'] == '1')
-      {
-        $CI->$name->type = paymentMethod::getTypeByCode( $result['cardType'] );
-        $CI->$name->identifier = paymentmethod::extractIdentifier( $result['trnCardNumber'] );
-        $CI->$name->code = $result['customerCode'];
-        $CI->$name->user_id = $this->id;
-        if( array_key_exists('trnDate', $result) )
-          $CI->$name->date = date( 'Y-m-d H:i:s', strtotime($result['trnDate']) );
-        else
-          $CI->$name->date = date( 'Y-m-d H:i:s' );
-        $CI->$name->status = 1;
-        $CI->$name->verification_amount = -1;
-        $CI->$name->primary = 0;
-        $CI->$name->save();
-        return $CI->$name;
-      }
-      else
-        return false;
-      break;
-    }
-  }
-
-  /**
-   * @todo
-   *
-   * @param boolean $allow_nulls
-   *
-   * @return array $values
-   */
-  public function values($allow_nulls = false)
-  {
-    $values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
-    unset($values['notifications']);
-    return $values;
-  }
+	/**
+	 * @todo
+	 *
+	 * @param boolean $allow_nulls
+	 *
+	 * @return array $values
+	 */
+	public function values($allow_nulls = false)
+	{
+		$values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
+		unset($values['notifications']);
+		return $values;
+	}
 
   public function values_candidate($allow_nulls = false)
   {
@@ -2021,7 +1934,7 @@ class HTW_User extends BaseModel
    * @return array
    */
   public function getUsersList() {
-    return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'NULL\') as user_name, coalesce(nullif(first_name, \'\'), \'NULL\') as first_name, coalesce(nullif(last_name, \'\'), \'NULL\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'NULL\') as first_char from users order by first_char, user_name;')->result_array();
+    return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'null\') as user_name, coalesce(nullif(first_name, \'\'), \'null\') as first_name, coalesce(nullif(last_name, \'\'), \'null\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'null\') as first_char from users order by first_char, user_name;')->result_array();
   }
 
   /**

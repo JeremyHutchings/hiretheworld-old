@@ -1513,6 +1513,7 @@ class Users extends CI_Controller {
       redirect('users/login');
     }
   }
+  
   function paymentMethods()
   {
     if( $this->auth_user->loggedIn() )
@@ -1578,8 +1579,7 @@ class Users extends CI_Controller {
     $this->paymentMethod->read($id);
     if( $this->auth_user->owns($this->paymentMethod) )
     {
-      $this->paymentMethod->setVerificationAmount();
-      if( $this->paymentMethod->chargeProfile( $this->paymentMethod->verification_amount ) )
+      if( $this->paymentMethod->startVerification() )
       {
         $this->paymentMethod->save();
         $this->load->model('notification', 'notification',true);

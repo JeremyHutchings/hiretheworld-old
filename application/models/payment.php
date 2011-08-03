@@ -160,13 +160,13 @@ class Payment extends BaseModel
    *
    * @return float
    */
-  public static function totalPaidFor($source,$type)
+  public static function totalPaidFor($source, $type)
   {
     $ci = &get_instance();
     return $ci->db
     ->select_sum('amount')
-    ->where('source_id',$source->id)
-    ->where('type',self::$_TYPES[$type])
+    ->where('source_id', $source->id)
+    ->where('type', self::$_TYPES[$type])
     ->get('payments')
     ->row()
     ->amount;
@@ -224,7 +224,7 @@ class Payment extends BaseModel
     if( $this->is(self::$_TYPES['assignment']) )
     {
       // if we're transfering credits, and we have enough cash in our acccount, then just mark this transaction as funded
-      if( $this->source()->job()->owner()->balance( NULL, 1 ) >= abs( $this->amount($this->source()->job()->owner()) ) )
+      if( $this->source()->job()->owner()->balance( null, 1 ) >= abs( $this->amount($this->source()->job()->owner()) ) )
         $this->funded = 1;
       else
         $this->funded = 0;
@@ -233,7 +233,7 @@ class Payment extends BaseModel
     elseif( $this->is(self::$_TYPES['refund']) )
     {
       // if there is money in the account or there is outstanding credits for this assignment, the transaction is funded
-      if( $this->source()->provider()->balance( NULL, 1) >= abs( $this->amount($this->source()->provider()) ) or $this->source()->outstandingCredits() >= abs( $this->amount( $this->source()->provider()) ) )
+      if( $this->source()->provider()->balance( null, 1) >= abs( $this->amount($this->source()->provider()) ) or $this->source()->outstandingCredits() >= abs( $this->amount( $this->source()->provider()) ) )
         $this->funded = 1;
       else
         $this->funded = 0;

@@ -70,7 +70,7 @@ class Pitch extends BaseModel
       $CI->load->library('s3');
       $CI->load->helper('file');
       $contents = file_get_contents($file['full_path']);
-      if( $CI->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), NULL, true) )
+      if( $CI->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
       {
         unlink($file['full_path']);
       }

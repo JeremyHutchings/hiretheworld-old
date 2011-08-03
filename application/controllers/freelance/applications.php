@@ -327,7 +327,7 @@ class Applications extends CI_Controller {
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      if ($this->auth_user->hasVerifiedPaymentMethod(3))
+      if ($this->auth_user->hasVerifiedPaymentMethod())
       {
         $this->load->model('dt_user', 'dt_user', true);
         $this->load->model('assignment', 'assignment', true);
