@@ -1953,7 +1953,7 @@ class Project extends BaseModel
    */
   public function briefQuestions( $side )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
+    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id,'type'=>self::$_QUESTION_TYPES['text']) )->order_by('display_order')->get();
     return $result->result();
   }
 
@@ -1963,9 +1963,8 @@ class Project extends BaseModel
    * @param void
    * @return array of objects or empty on failure
    */
-  public function questions( $where = null )
+  public function questions( $where = null, $type = 1 )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
     if ( $where )
       switch ( $where )
       {
@@ -1978,7 +1977,8 @@ class Project extends BaseModel
         default:
           break;
       }
-    return $result->result();
+    return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id,'type'=>$type) )->order_by('display_order')->get()->result();  
+    
   }
 
   /**
