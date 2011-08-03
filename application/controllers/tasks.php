@@ -7,7 +7,7 @@ class Tasks extends CI_Controller {
     $this->load->library('email');
 	}
 
-  function sendEmails( $verification = NULL )
+  function sendEmails( $verification = null )
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )

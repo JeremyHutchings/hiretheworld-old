@@ -1417,7 +1417,7 @@ class Project extends BaseModel
    */
   function prizes($available = false, $all = false)
   {
-    $index = '_prizes'.$this->id.'_'.$available;
+    $index = '_prizes'.$this->id.'_'.$available.'_'.$all;
     if( !isset($this->_custom_vars[$index]) )
     {
       if($available)
@@ -1432,7 +1432,7 @@ class Project extends BaseModel
         if( $all )
           $this->$index = $this->db->select('dt_prizes.*')->where( array('project_id'=>$this->id))->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
         else
-          $this->$index = $this->db->select('dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, sum(amount) as amount, dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.project_id = dt_prizes.project_id and dt_projects_winners.prize_rank = dt_prizes.prize_rank')->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
+          $this->$index = $this->db->select('dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, sum(amount) as amount')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
       }
       $this->_custom_vars[$index] = true;
     }
@@ -1447,7 +1447,7 @@ class Project extends BaseModel
   public function numberOfPrizes()
   {
     if (empty($this->id)) return self::$_DEFAULT_PRIZE_COUNT;
-    else return $this->db->select('count(dt_prizes.project_id) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
+    else return $this->db->select('count(distinct dt_prizes.prize_rank) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -2023,7 +2023,7 @@ class Project extends BaseModel
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
           WHERE p.id = ' . $this->id ;
 
-    return $this->db->query($query)->row();
+    return $this->db->query($query)->row()->type;
   }
 
   /**
@@ -2040,7 +2040,7 @@ class Project extends BaseModel
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
-    $contestType = $this->getContestType()->type;
+    $contestType = $this->getContestType();
     switch ($contestType) {
       case category::$_TYPES['dt_project']:
         return 'my-contest-icons-design';
@@ -2060,7 +2060,7 @@ class Project extends BaseModel
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
-    $contestType = $this->getContestType()->type;
+    $contestType = $this->getContestType();
     switch ($contestType)
     {
       case category::$_TYPES['dt_project']:
@@ -2237,7 +2237,7 @@ class Project extends BaseModel
     $ci = &get_instance();
     $ci->load->model('category');
     $contest_type = $this->getContestType();
-    return category::$_TYPES[$type] == $contest_type->type;
+    return category::$_TYPES[$type] == $contest_type;
   }
 
   /**

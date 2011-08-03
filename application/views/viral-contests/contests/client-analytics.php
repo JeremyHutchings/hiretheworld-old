@@ -1,93 +1,83 @@
 <? $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="client-analytics">
   <? $this->load->view('contests/admin-header') ?>
-	<?= form_hidden('rank-analytics-url',HTW.'viral-contests/contests/rankAnalytics') ?>
-	<?= form_hidden('view-analytics-url',HTW.'viral-contests/contests/viewAnalytics') ?>
-	<div class="span-24 prepend-top">
-    <div class="span-6 prepend-top">
-      <h1>
-				Contest Statistics
-			</h1>
-    </div>
+  <?= form_hidden('rank-analytics-url', site_url('viral-contests/contests/rankAnalytics')) ?>
+  <?= form_hidden('view-analytics-url', site_url('viral-contests/contests/viewAnalytics')) ?>
+  <div class="span-24 prepend-top">
+    <h2 class="align-left">Contest Statistics</h2>
   </div>
-  <? if( $contest->numberOfVideos('approved') > 0 ): ?>
+  <? if ( $contest->has('videos', 'approved') > 0 ): ?>
     <div class="span-24 last align-right contest-datepickers">
-      <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($contest->periodStart('upload_period'))) ?>"/>
+      <?= form_input( array('class'=>'datepicker', 'name'=>'total_points_start', 'value'=>$contest->date('ul')) ) ?>
       to
-      <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
+      <?= form_input( array('class'=>'datepicker', 'name'=>'total_points_end', 'value'=>date('F j, Y')) ) ?>
     </div>
     <div class="span-24 chart-area" id="contest-chart"></div>
     <div class="span-24 last align-right views-datepickers">
-      <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($contest->periodStart('upload_period'))) ?>"/>
+      <?= form_input( array('class'=>'datepicker', 'name'=>'total_points_start', 'value'=>$contest->date('ul')) ) ?>
       to
-      <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
+      <?= form_input( array('class'=>'datepicker', 'name'=>'total_points_end', 'value'=>date('F j, Y')) ) ?>
     </div>
     <div class="span-24 chart-area" id="views-chart"></div>
     <div class="span-24 analytics-title">
-			<h1 class=" prepend-top append-bottom">
-				Virality Rank Statistics
-			</h1>
-		</div>
+      <h2 class="align-left">Virality Rank Statistics</h2>
+    </div>
     <div class="span-24 append-bottom">
       <div class="span-24 last rank-stats append-bottom">
         <div class="span-2 last table-titles">
           <table class="span-2 last">
             <tr>
-              <td class="weekly-winner-title">
-								Weekly Winner
-							</td>
+              <td class="weekly-winner-title">Weekly Winner</td>
             </tr>
             <tr>
-              <td class="overall-winner-title">
-								Overall Winner
-							</td>
+              <td class="overall-winner-title">Overall Winner</td>
             </tr>
           </table>
         </div>
         <div class="span-22 portalBlock last">
-          <? $week_width = 850 / $contest->duration('week',array('upload_period','tracking_period')) ?>
+          <? $week_width = 850 / $contest->duration('week', array('ul', 'tracking_period')) ?>
           <div class="portalHeader span-22 last weeks">
-						<table>
-							<tr>
-								<? for( $week_number = 1; $week_number <= $contest->duration('week',array('upload_period','tracking_period')); $week_number++ ): ?>
-									<td style=" width: <?= round(870/$contest->duration('week',array('upload_period','tracking_period')),1) ?>px;">Week <?= $week_number ?></td>
-								<? endfor ?>
-							</tr>
-						</table>
+            <table>
+              <tr>
+                <? for( $week_number = 1; $week_number <= $contest->duration('week', array('ul_period','tracking_period')); $week_number++ ): ?>
+                  <td style=" width: <?= round(870/$contest->duration('week',array('ul_period','tracking_period')),1) ?>px;">Week <?= $week_number ?></td>
+                <? endfor ?>
+              </tr>
+            </table>
           </div>
           <div class="portalContent span-22 last">
             <table class="weekly-winners-row span-22 last">
               <tr>
-              <? for( $week_number = 1; $week_number <= $contest->duration('week',array('upload_period','tracking_period')); $week_number++ ): $winner = $contest->weeklyWinner($week_number) ?>
-                <td style="width: <?= round(870/$contest->duration('week',array('upload_period','tracking_period')),1) ?>px;" class="weekly-winners">
-                <? if( $winner->exists() ): ?>
-                  <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$winner->_html->identifier ?>">
-                    <img src="<?= $winner->thumbnail() ?>" />
-                  </a>
-                  <a href="<?= HTW.'freelancer-profile/'.$winner->user()->_html->user_name ?>">
-                    <?= $winner->user()->_html->user_name ?>
-                  </a>
-                <? else: ?>
-                  --
-                <? endif ?>
-                </td>
-              <? endfor ?>
+                <? for( $week_number = 1; $week_number <= $contest->duration('week',array('ul_period','tracking_period')); $week_number++ ): $winner = $contest->weeklyWinner($week_number) ?>
+                  <td style="width: <?= round(870/$contest->duration('week',array('ul_period','tracking_period')),1) ?>px;" class="weekly-winners">
+                  <? if( $winner->exists() ): ?>
+                    <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$winner->identifier ?>">
+                      <img src="<?= $winner->thumbnail() ?>" />
+                    </a>
+                    <a href="<?= HTW.'freelancer-profile/'.$winner->user()->_html->user_name ?>">
+                      <?= wordwrap($winner->user()->_html->user_name, 13, '<br/>', true) ?>
+                    </a>
+                  <? else: ?>
+                    --
+                  <? endif ?>
+                  </td>
+                <? endfor ?>
               </tr>
             </table>
             <table class="overall-winners-row">
               <tr>
-                <? for( $week_number = 1; $week_number <= $contest->duration('week',array('upload_period','tracking_period')); $week_number++ ): ?>
+                <? for( $week_number = 1; $week_number <= $contest->duration('week',array('ul_period','tracking_period')); $week_number++ ): ?>
                   <?
-                    $date = strtotime( $contest->periodStart('upload_period') );
-                    $date = date('Y-m-d H:i:s',strtotime('+ '.$week_number.' weeks',$date));
+                    $date = strtotime( $contest->date('ul_period') );
+                    $date = date('Y-m-d H:i:s', strtotime('+ '.$week_number.' weeks',$date));
                     $leader = $contest->leader($date);
                   ?>
-                  <td style="width: <?= round(870/$contest->duration('week',array('upload_period','tracking_period')),1) ?>px;" class="overall-winners">
+                  <td style="width: <?= round(870/$contest->duration('week',array('ul_period','tracking_period')),1) ?>px;" class="overall-winners">
                     <? if( $date > $today ): ?>
                       --
                     <? elseif( $leader->exists() ): ?>
                       <img src="<?= $contest->leader($date)->thumbnail() ?>" />
-                      <a href="<?= HTW.'freelancer-profile/'.$leader->user()->_html->user_name ?>"><?= $leader->user()->_html->user_name ?></a>
+                      <a href="<?= HTW.'freelancer-profile/'.$leader->user()->_html->user_name ?>"><?= wordwrap($leader->user()->_html->user_name, 13, '<br/>', true) ?></a>
                     <? else: ?>
                       --
                     <? endif ?>
@@ -141,7 +131,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item">
@@ -174,7 +164,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->numberOfComments() ?></div>
@@ -205,7 +195,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->numberOfViews() ?></div>
@@ -236,7 +226,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->socialPoints( $entry->date, $today ) ?></div>
@@ -267,7 +257,7 @@
                     <img src="<?= $entry->thumbnail() ?>" />
                   </a>
                   <a href="<?= HTW.'freelancer-profile/'.$entry->user()->_html->user_name?>">
-                    <?= $entry->user()->_html->user_name ?>
+                    <?= wordwrap($entry->user()->_html->user_name, 13, '<br/>', true) ?>
                   </a>
                 </div>
                 <div class="number-cell cell-item"><?= $entry->feedbackPoints($entry->date,$today) ?></div>
