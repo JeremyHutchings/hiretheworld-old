@@ -10,7 +10,7 @@ class TestLoginSuccess < Test::Unit::TestCase
 
   def setup
     puts `php ../dev_scripts/db_clean_local.php`
-    $site = 'http://localhost:3000' if $site.nil?
+    $site = 'http://localhost' if $site.nil?
     $browser = :firefox if $driver.nil?
     $driver = Selenium::WebDriver.for $browser
     $driver.get $site

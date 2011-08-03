@@ -21,7 +21,7 @@ class TestRegister < Test::Unit::TestCase
     db_database = db['local']['database']
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
 
-    $site = 'http://localhost:3000' if $site.nil?
+    $site = 'http://localhost' if $site.nil?
     $browser = :firefox if $driver.nil?
     $driver = Selenium::WebDriver.for $browser
     $driver.get $site
