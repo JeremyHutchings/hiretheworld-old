@@ -20,7 +20,7 @@ class Tasks extends CI_Controller {
     $this->load->model('payment', 'payment', true);
     $payments = $this->payment->get( array('funded'=>0) );
     $processed_users = array();
-    $processd_objects = 0;
+    $processed_objects = 0;
     foreach( $payments as $payment )
     {
       $this->payment->load( $payment );
@@ -51,7 +51,7 @@ class Tasks extends CI_Controller {
               $data['payment'] = $this->payment;
               sendEmail($data);
               
-              $processd_objects++;
+              $processed_objects++;
               break;
             }
             else
@@ -62,7 +62,7 @@ class Tasks extends CI_Controller {
         }
       }
     }
-    $data['processd_objects'] = $processd_objects;
+    $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
