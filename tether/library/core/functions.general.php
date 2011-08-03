@@ -1560,7 +1560,7 @@ if (!function_exists('ProxyRequest')) {
       $UrlParts = parse_url($Url);
       $Scheme = GetValue('scheme', $UrlParts, 'http');
       $Host = GetValue('host', $UrlParts, '');
-      $Port = GetValue('port', $UrlParts, '80');
+      $Port = GetValue('port', $UrlParts, ($Scheme === 'https') ? 443 : 80);
       $Path = GetValue('path', $UrlParts, '');
       $Query = GetValue('query', $UrlParts, '');
       // Get the cookie.
