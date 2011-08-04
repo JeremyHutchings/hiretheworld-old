@@ -16,9 +16,9 @@ class TestRegister < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    puts `php dev_scripts/db_clean_local.php`
+    `php #{File.dirname(__FILE__)}/../dev_scripts/db_clean_local.php`
 
-    db = YAML.load(ERB.new(File.read("config/database.yml")).result)
+    db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/config/database.yml")).result)
     db_host     = db['local']['host']
     db_username = db['local']['username']
     db_password = db['local']['password']
@@ -38,7 +38,7 @@ class TestRegister < Test::Unit::TestCase
   # teardown is run after every test
   def teardown
     # take a screenshot using imagemagick's import command
-    %x[import -window root selenium_results/test_register_$(date +%Y%m%d_%H%M%S).png]
+    `import -window root #{File.dirname(__FILE__)}/selenium_results/test_register_$(date +%Y%m%d_%H%M%S).png`
 
     $driver.quit
     $dbh.close if $dbh
