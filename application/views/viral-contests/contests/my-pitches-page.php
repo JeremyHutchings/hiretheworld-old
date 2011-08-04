@@ -35,7 +35,7 @@
           </div>
         </div>
         <div class="portalContent span-24">
-          <? if( $entry->is('failed') ): ?>
+          <? if( $entry->is('failed') or $entry->is('processing') ): ?>
             <div class="span-12 append-bottom">
               <img src="<?= $entry->thumbnail() ?>" class="preview" />
             </div>
