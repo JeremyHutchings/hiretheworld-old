@@ -883,7 +883,7 @@ class Users extends CI_Controller {
       $this->employment->populate($this->input);
       $error = false;
       $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
-      if ( !$error and $this->employment->end_date != "(null)" ) // Not null; there is end date
+      if ( !$error and strtolower($this->employment->end_date) != '(null)' ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
         if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', date("Y-m-d")))
         {
