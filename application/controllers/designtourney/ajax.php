@@ -14,7 +14,7 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function recipients($type=NULL)
+  function recipients($type=null)
   {
     $this->history->exclude();
     if( isset($type) )
@@ -39,6 +39,28 @@ class Ajax extends CI_Controller {
     $this->projectType->read($id);
     $data['data'] = json_encode( $this->projectType->attributes() );
     $this->load->view('ajax-response', $data);  
+  }
+  
+  public function sliderQuestions ( $project_type_id ) 
+  {
+    $this->load->model( 'project','project',true );
+    $this->project->populate( array('project_type_id'=>$project_type_id) );
+    $sliderQuestions = $this->project->questions( false, 'slider' );
+    $data['data'] = '';
+    
+    foreach( $sliderQuestions as $slider ) 
+    {
+      $label = explode ( ', ', $slider->question_text );
+      $data['data'] .= 
+        '<div class="span-23 last append-bottom">
+          <div class="span-3">'.$label[0].'</div>
+            <div id="'.$slider->question_name.'" class="span-8 value-slider center">
+          </div>
+          <div class="span-3">'.$label[1].'</div>
+        </div>';
+    }
+    
+    $this->load->view( 'ajax-response', $data );
   }
 }	
 ?>

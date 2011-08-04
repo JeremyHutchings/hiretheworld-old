@@ -210,7 +210,7 @@ class Message extends BaseModel
     $CI->load->helper('file');
     $contents = file_get_contents($file_data['full_path']);
 
-    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), NULL, true) )
+    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), null, true) )
     {
       $this->file = $file_data['file_name'];
       unlink($file_data['full_path']);

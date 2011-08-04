@@ -103,39 +103,32 @@ class Job extends BaseModel
 	 */
 	protected static function statusFilter( $status )
 	{
-
 		if( isset( $status ) and ($status != 'all') )
 		{
       if (is_array($status))
       {
-        $filter = '';
-        for($i=0; $i < count($status); $i++)
+        $filter = array();
+        foreach ($status as $cur)
         {
-          if ($status[$i] == 'applicable')
-            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['filled'];
-          elseif ($status[$i] == 'open')
-            $filter .= self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
-          elseif (!is_numeric($status[$i]))
-            $filter .= self::$_STATUS[$status[$i]];
-          
-          if ($i < count($status)-1) $filter .= ', ';
+          $ret = self::statusFilter($cur);
+          $filter = array_merge($filter, $ret);
         }
         return $filter;
       }      
       else
       {
         if ($status == 'applicable')
-          return self::$_STATUS['open'].', '.self::$_STATUS['filled'];
+          return array(self::$_STATUS['open'], self::$_STATUS['filled']);
         elseif ($status == 'open')
-          return self::$_STATUS['open'].', '.self::$_STATUS['awaitingEmail'];
+          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
         elseif (!is_numeric($status))
-          $status = self::$_STATUS[$status];
+          return array(self::$_STATUS[$status]);
       }
 
       // NOTE!
       // Following 'if' statement is NOT a mistake and NOT an 'elseif'
       // It is supposed to check again if the status finally becomes a number      
-			if ( is_numeric($status) ) return $status;
+			if ( is_numeric($status) ) return array($status);
 		}
 		return null;
 	}
@@ -167,9 +160,9 @@ class Job extends BaseModel
 
     if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
     elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
-
-    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($from));
-    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($to));
+    
+    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($from));
+    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($to));
     
     return $conditions;
   }
@@ -178,7 +171,7 @@ class Job extends BaseModel
 	 * Returns a list of all jobs filtered by given parameters
 	 *
 	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-	 * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
+	 * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
 	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
@@ -344,7 +337,7 @@ class Job extends BaseModel
 		$CI->load->library('s3');
 		$contents = file_get_contents($file_data['full_path']);
 
-		if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], NULL, true) )
+		if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
 		{
 			$this->file = $file_data['file_name'];
 			unlink($file_data['full_path']);
@@ -363,7 +356,7 @@ class Job extends BaseModel
 		$CI->load->library('s3');
 		if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
 		{
-			$this->file = '(NULL)';
+			$this->file = '(null)';
 			$this->save();
 		}
 	}
@@ -605,7 +598,7 @@ class Job extends BaseModel
     $index = '_is_filled_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS NULL)')->get('fr_assignments')->num_rows() > 0;
+      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS null)')->get('fr_assignments')->num_rows() > 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

@@ -84,29 +84,12 @@ class Project extends BaseModel
   static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5);
   /** @var static array */
   static $_FEATURES = array();
-/*  static $_FEATURES = array(
-    array('name'=>'Legal contract', 'code'=>'lc', 'id'=>1, 'can_edit'=>false, 'default'=>true, 'price'=>35, 'description'=>'We provide all the paperwork so you don\'t have to worry about it.'),
-    array('name'=>'Group testing', 'code'=>'gt', 'id'=>2, 'can_edit'=>true, 'default'=>true, 'price'=>5, 'description'=>'Share with your co-workers, customers, friends, and family to vote on their favourite entries.'),
-    array('name'=>'Search Engine exclusion', 'code'=>'see', 'id'=>3, 'can_edit'=>true, 'default'=>true, 'price'=>29, 'description'=>'Protect your entries by excluding it from public search engines such as Google and Bing'),
-    array('name'=>'Non-Disclosure agreement', 'code'=>'nda', 'id'=>4, 'can_edit'=>true, 'default'=>true, 'price'=>29, 'description'=>'Every freelancer has to digitally agree to a Non-Disclosure Agreement before viewing your project details. This protects your company\'s confidential information.'),
-    array('name'=>'Promotion to top designers', 'code'=>'ptd', 'id'=>5, 'can_edit'=>true, 'default'=>true, 'price'=>15, 'description'=>'Have your contest described in our private newsletters that we send to our top freelancers.'),
-    array('name'=>'Privacy setting', 'code'=>'ps', 'id'=>6, 'can_edit'=>true, 'default'=>false, 'price'=>15, 'description'=>'The option of allowing your contest entries to be seen by other contestants or protected to you and your group'),
-    array('name'=>'Twitter promotion', 'code'=>'tp', 'id'=>7, 'can_edit'=>true, 'default'=>true, 'price'=>45, 'description'=>'Have your contest promoted to over 5000 followers in the design community, including many top tier freelancers.')
-  );*/
   /** @var static array */
   static $_BUDGET_TYPES = array();
-  //static $_BUDGET_TYPES = array(
-  //  array('id'=>1, 'name'=>'Budget', 'fee'=>35, 'features'=>array(1), 'min_length'=>3, 'max_length'=>14, 'prize_multiplier'=>1),
-  //  array('id'=>2, 'name'=>'Standard', 'fee'=>79, 'features'=>array(1, 2, 3, 4), 'min_length'=>3, 'max_length'=>14, 'prize_multiplier'=>1),
-  //  array('id'=>3, 'name'=>'Pro', 'fee'=>139, 'features'=>array(1, 2, 3, 4, 5, 6, 7), 'min_length'=>3, 'max_length'=>30, 'prize_multiplier'=>4)
-  //);
   /** @var static array */
   static $_FEATURE_TYPES = array();
-  //static $_FEATURE_TYPES = array(
-  //  array( 'name'=>'free', 'id'=>1 ),
-  //  array( 'name'=>'paid', 'id'=>2 )
-  //);
   /** @var static array */
+  static $_QUESTION_TYPES = array('text'=>1,'slider'=>2); 
   static $_TAXES = array(
     array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
     array('state'=>'BC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
@@ -261,7 +244,7 @@ class Project extends BaseModel
     $index = '_requires_rating_project_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS null'=>NULL) )->get()->num_rows() == 0;
+      $this->$index = $this->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS null'=>null) )->get()->num_rows() == 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -512,7 +495,7 @@ class Project extends BaseModel
    */
   public function saveAnswers()
   {
-    $questions = $this->getAllQuestions();
+    $questions = $this->questions();
     foreach ($questions as $question)
     {
       $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id));
@@ -632,7 +615,7 @@ class Project extends BaseModel
    */
   public function isConfirmed($prize_rank)
   {
-    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('project_id'=>$this->id, 'confirmed IS NOT null'=>NULL, 'prize_rank'=>$prize_rank))->get();
+    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('project_id'=>$this->id, 'confirmed IS NOT null'=>null, 'prize_rank'=>$prize_rank))->get();
     return $result->num_rows() >= 1;
   }
 
@@ -842,7 +825,7 @@ class Project extends BaseModel
   {
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
     $this->db->where('dt_projects_winners.entry_id !=', 'null');
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'dt_projects_winners.confirmed IS NOT null'=>NULL), $order_by );
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'dt_projects_winners.confirmed IS NOT null'=>null), $order_by );
   }
 
   /**
@@ -856,7 +839,7 @@ class Project extends BaseModel
   {
     $this->db->select('dt_projects.*, dt_projects_winners.*');
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
-    $this->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS NULL)');
+    $this->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS null)');
     return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'start_date !='=>'null'), $order_by );
   }
 
@@ -876,7 +859,7 @@ class Project extends BaseModel
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=NULL, $or_condition=NULL, $user = null)
+  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null)
   {
     if( !isset($user) )
     {
@@ -1417,7 +1400,7 @@ class Project extends BaseModel
    */
   function prizes($available = false, $all = false)
   {
-    $index = '_prizes'.$this->id.'_'.$available;
+    $index = '_prizes'.$this->id.'_'.$available.'_'.$all;
     if( !isset($this->_custom_vars[$index]) )
     {
       if($available)
@@ -1432,7 +1415,7 @@ class Project extends BaseModel
         if( $all )
           $this->$index = $this->db->select('dt_prizes.*')->where( array('project_id'=>$this->id))->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
         else
-          $this->$index = $this->db->select('dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, sum(amount) as amount, dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.project_id = dt_prizes.project_id and dt_projects_winners.prize_rank = dt_prizes.prize_rank')->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
+          $this->$index = $this->db->select('dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, sum(amount) as amount')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
       }
       $this->_custom_vars[$index] = true;
     }
@@ -1447,7 +1430,7 @@ class Project extends BaseModel
   public function numberOfPrizes()
   {
     if (empty($this->id)) return self::$_DEFAULT_PRIZE_COUNT;
-    else return $this->db->select('count(dt_prizes.project_id) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
+    else return $this->db->select('count(distinct dt_prizes.prize_rank) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -1693,7 +1676,7 @@ class Project extends BaseModel
    * Returns a string which indicates the feedback score for the project.
    *
    * @param user object $user
-   * @param boolean $enforce_rules : default TRUE
+   * @param boolean $enforce_rules : default true
    *
    * @return string $text
    */
@@ -1963,38 +1946,14 @@ class Project extends BaseModel
   }
 
   /**
-   * Queries database for all optional questions only, with a given project_type_id
-   *
-   * @param void
-   * @return array of objects or empty on failure
-   */
-  public function getOptionalQuestions()
-  {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('mandatory'=>0) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
-  }
-
-  /**
-   * Queries database for all mandatory questions only, with a given project_type_id
-   *
-   * @param void
-   * @return array of objects or empty on failure
-   */
-  public function getMandatoryQuestions()
-  {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('mandatory'=>1) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
-  }
-
-  /**
    * Queries database for all questions with the display_side set to $side
    *
    * @param tinyint(1) $side
    * @return array of objects or empty on failure
    */
-  public function getBriefQuestions($side)
+  public function briefQuestions( $side )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
+    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id,'type'=>self::$_QUESTION_TYPES['text']) )->order_by('display_order')->get();
     return $result->result();
   }
 
@@ -2004,10 +1963,22 @@ class Project extends BaseModel
    * @param void
    * @return array of objects or empty on failure
    */
-  public function getAllQuestions()
+  public function questions( $where = null, $type = 'text' )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
+    if ( $where )
+      switch ( $where )
+      {
+        case 'mandatory':
+          $this->db->where( array('mandatory'=>1) );
+          break;
+        case 'optional':
+          $this->db->where( array('mandatory'=>0) );
+          break;
+        default:
+          break;
+      }
+    return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id,'type'=>self::$_QUESTION_TYPES[$type]) )->order_by('display_order')->get()->result();  
+    
   }
 
   /**
@@ -2023,7 +1994,7 @@ class Project extends BaseModel
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
           WHERE p.id = ' . $this->id ;
 
-    return $this->db->query($query)->row();
+    return $this->db->query($query)->row()->type;
   }
 
   /**
@@ -2040,7 +2011,7 @@ class Project extends BaseModel
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
-    $contestType = $this->getContestType()->type;
+    $contestType = $this->getContestType();
     switch ($contestType) {
       case category::$_TYPES['dt_project']:
         return 'my-contest-icons-design';
@@ -2060,7 +2031,7 @@ class Project extends BaseModel
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
-    $contestType = $this->getContestType()->type;
+    $contestType = $this->getContestType();
     switch ($contestType)
     {
       case category::$_TYPES['dt_project']:
@@ -2237,7 +2208,7 @@ class Project extends BaseModel
     $ci = &get_instance();
     $ci->load->model('category');
     $contest_type = $this->getContestType();
-    return category::$_TYPES[$type] == $contest_type->type;
+    return category::$_TYPES[$type] == $contest_type;
   }
 
   /**

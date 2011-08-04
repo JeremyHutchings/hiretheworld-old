@@ -9,7 +9,7 @@ class Tasks extends CI_Controller {
 		$this->load->helper('email');	
 	}
 
-  function contestEnded( $verification = NULL )
+  function contestEnded( $verification = null )
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -42,7 +42,7 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
   	
-	function projectsStartedLastDay($verification = NULL)
+	function projectsStartedLastDay($verification = null)
 	{
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -85,7 +85,7 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
 	}
 
-  function auto_reminder($verification = NULL)
+  function auto_reminder($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -94,7 +94,7 @@ class Tasks extends CI_Controller {
     $this->load->model('project', 'project', true);
     $twelve_hours_ago = date('Y-m-d H:i:s', strtotime('-12 hours'));
     $twenty_four_hours_ago = date('Y-m-d H:i:s', strtotime('-24 hours'));
-    $projects = $this->project->get( array('start_date IS NULL'=>NULL, 'status'=>project::$_STATUS['Draft'], 'saved >='=>$twenty_four_hours_ago, 'saved <'=>$twelve_hours_ago) );
+    $projects = $this->project->get( array('start_date IS null'=>null, 'status'=>project::$_STATUS['Draft'], 'saved >='=>$twenty_four_hours_ago, 'saved <'=>$twelve_hours_ago) );
 
     $user_count = 0;
 

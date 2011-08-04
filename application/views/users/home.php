@@ -307,7 +307,7 @@
                 <? endif; ?>
               <? elseif ( $contest->status('Wrap Up') and $dt_user->wins($contest) ): ?>
                 <div class="span-3 prepend-11 align-right last">
-                  <a class="span-3 button yellow" href="<?= site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id ) ?>"><?= ($contest->getContestType()->type === category::$_TYPES['dt_project']) ? "upload files!" : "click here!" ?></a>
+                  <a class="span-3 button yellow" href="<?= site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id ) ?>"><?= ($contest->getContestType() === category::$_TYPES['dt_project']) ? "upload files!" : "click here!" ?></a>
                 </div>
               <? endif ?>
             </div>

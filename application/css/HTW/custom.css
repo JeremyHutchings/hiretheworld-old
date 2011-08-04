@@ -1223,12 +1223,17 @@ a.notification:hover {
 .blue {
   color: #0987BE !important;
   font-weight: bold !important;
-  font-size: 14px;
+  font-size: 12px;
 }
 .red {
   color: #fd2e09 !important;
   font-weight: bold !important;
-  font-size: 14px;
+  font-size: 12px;
+}
+.green {
+  color: green !important;
+  font-weight: bold !important;
+  font-size: 12px;
 }
 
 table.plain tbody tr td {
@@ -1265,4 +1270,13 @@ a.reject-offer:hover
   z-index: 10;
   left: -15px;
   top: 5px;
+}
+
+.bold
+{
+  font-weight: bold !important;
+}
+.align-center
+{
+  text-align: center;
 }

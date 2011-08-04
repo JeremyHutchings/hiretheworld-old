@@ -1,25 +1,170 @@
-.preview-notice
+/* timeline */
+#brief .timeline
 {
-  border: 1px solid #F2E841;
-  background-color: #FEFF88;
-  padding-top: 8px;
+  padding: 0;
+  margin: 0;
+  width: inherit;
+  border-top: 1px solid lightgrey;
+  border-left: 1px solid lightgrey;
+  border-right: 1px solid lightgrey;
+  border-collapse: collapse;
 }
-.contest-logo
+#brief .lengths td
+{
+  border: 1px solid lightgrey;
+  background: url('/application/images/button-silver-bg.png');
+  cursor: pointer;
+  height: 20px;
+  font-size: 11px;
+  position: relative;
+}
+#brief .lengths div
+{
+  background: black;
+  color: white;
+  display: none;
+  padding: 10px;
+  position: absolute;
+  top: 30px;
+  left: 0;
+}
+#brief .lengths td:hover div
+{
+  display: block;
+}
+#brief .contest-progress
+{
+  position: relative;
+  height: 0;
+  width: inherit;
+}
+#brief .contest-progress .progress-bar
+{
+  background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
+  height: 3px;
+  position: absolute;
+  padding: 0;
+  margin: 0;
+}
+#brief .contest-progress .prize
+{
+  background: black;
+  width: 5px;
+  height: 7px;
+  
+  position: absolute;
+  padding: 0;
+  margin: -2px 0 0 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+#brief .contest-progress .prize div
+{
+  background: black;
+  color: white;
+  display: none;
+  padding: 10px;
+  position: absolute;
+  top: 30px;
+  left: 0;
+  width: 100px;
+}
+#brief .contest-progress .prize:hover div
+{
+  display: block;
+}
+#brief .start-dates td
+{
+  padding-top: 0;
+  padding-bottom: 0;
+}
+#brief .start-dates td
+{
+  border-right: 1px solid lightgrey;
+  background: transparent;
+}
+/* contest info */
+#brief .contest-logo
 {
   width: 100%;
 }
-span.upload
+#brief .upload-entry, #brief .submit-pitch
+{
+  width: 100px;
+  padding: 10px 0 10px 0 !important;
+  margin: 0;
+  vertical-align: middle;
+}
+#brief .upload
 {
   background: url("/application/images/upload-arrow.png") no-repeat left center;
   display: block;
   margin-left: 15px;
-  padding-left: 10px;
+  padding-left: 35px;
 }
-.package
+/* font sizes */
+#brief .giant
+{
+  font: 25px/25px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .medium
+{
+  font: 18px/18px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+  margin-left: 10px;
+}
+#brief .small
+{
+  font: 15px/15px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief .tiny
+{
+  font: 10px/10px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#brief ul, #brief li
+{
+  margin: 0;
+  padding: 0;
+}
+#brief .note
+{
+  border: 1px solid #F2E841;
+  background-color: #FEFF88;
+  padding: 7px 0;
+}
+#brief .contest-logo
+{
+  width: 100%;
+}
+/* buttons */
+#brief .upload
+{
+  background: url("/application/images/upload-arrow.png") no-repeat left center;
+  display: block;
+  margin-left: 15px;
+  padding-left: 35px;
+}
+#brief .download
+{
+  background: url("/application/images/download-arrow.png") no-repeat left center;
+  display: block;
+  margin-left: 25px;
+  padding-left: 50px;
+  height: inherit;
+}
+#brief .package
 {
   padding: 10px 0 !important;
   height: 50px;
   display: block;
+  width: 100%;
 }
 .upload-entry, .submit-pitch
 {
@@ -28,38 +173,8 @@ span.upload
   margin: 0;
   vertical-align: middle;
 }
-#brief table
-{
-	border-collapse: collapse;
-	text-align: center;
-	border: 1px solid #0090DA;
-}
-#brief .portalHeader
-{
-	padding-left: 13px;
-}
-#brief .red-text
-{
-	color: red;
-	font-weight: bold;
-}
-#brief .portion-title
-{
-	font-size: 20px;
-	font-weight: bold;
-	padding-bottom: 10px;
-}
-#brief .listFilter
-{
-	padding-bottom: 10px;
-}
-#brief .back-to-top
-{
-	font-size: 13px;
-	margin-bottom: 10px;
-	text-align: right;
-}
-#brief .css-arrow
+/* css arrow */
+#brief .up
 {
   border-style: dashed;
   border-color: transparent;
@@ -72,115 +187,97 @@ span.upload
   position: relative;
   vertical-align: top;
   width: 0;
-	border-bottom-width: 1em;
+  border-bottom-width: 1em;
   border-bottom-style: solid;
   border-bottom-color: #0987BE;
   bottom: 0.25em;
-	margin-left: 5px;
-	margin-top: -8px;
+  margin-left: 5px;
+  margin-top: -8px;
 }
-#brief .prize-black-bg
+/* all areas */
+#brief .portalHeader
 {
-	background: black;
-	color: white;
-	padding-left: 7px;
+  padding-left: 15px;
 }
-#brief .prize-white-bg
+/* prize area */
+#brief .prize
 {
-	background: transparent;
-	color: black;
-	padding-left: 7px;
+  padding-bottom: 5px;
+  font-size: 16px;
 }
-#brief .client-color
+#brief .prize div
 {
-	background: #FF2E2D;
-	width: 13px;
-	margin-right:0;
+  margin-right: 0 !important;
 }
-#brief .viral-color
+#brief .prize .black
 {
-	background: #0090DA;
-	width: 13px;
-	margin-right: 0;
+  background: black;
+  color: white;
+  padding-left: 10px;
 }
-#brief .sharing-color
+#brief .prize .white
 {
-	background: #00C129;
-	width: 13px;
-	margin-right: 0;
-}
-#brief .total-color
-{
-	background: transparent;
-	width: 13px;
-	margin-right: 0;
-}
-#brief .prize-label
-{
-	padding-bottom: 3px;
-	font-size: 16px;
+  background: white;
+  color: black;
+  padding-left: 10px;
 }
 #brief .money
 {
-	text-align: right;
-	padding-right: 5px;
+  text-align: right;
+  padding-right: 5px;
 }
-#brief .add-border-top
+#brief .choice
 {
-	border-top: 1px solid black;
+  background: #FF2E2D;
+  width: 15px;
+  float: left;
 }
-#brief .center
+#brief .viral
 {
-	margin: 0 auto;
+  background: #0090DA;
+  width: 15px;
+  float: left;
 }
-#brief .extra-padding
+#brief .sharing
 {
-	padding: 5px 0;
+  background: #00C129;
+  width: 15px;
+  float: left;
 }
-#brief .more-details
+#brief .total
 {
-	padding-left: 10px;
-	padding-right: 10px;
-	display: inline;
-	margin-left: 5px;
+  background: white;
+  width: 15px;
+  float: left;
 }
-#brief .points-details
+#brief .early
 {
-	display: none;
+  background: pink;
+  width: 15px;
+  float: left;
 }
-#brief .promote-advice
+#brief .portalBlock .action
 {
-	text-align: center;
-	text-decoration: underline;
-	font-weight: bold;
-	font-size: 20px;
+  padding: 0 10px;
+  margin: 0 0 0 5px;
 }
-#brief .bonus-table tr
+#brief .sharing-action
 {
-	font-size: 11px;
+  border-top: 1px solid #00C129;
+  background: #00C129 url('/application/images/header-CTA-green.png') repeat-x;
 }
-#brief .bonus-table tr:first-child td, #brief .timeline-table tr:first-child td
+/* tables */
+#brief .portalBlock table
 {
-	background-color: #0090DA !important;
-	color: white;
-	font-weight: bold;
+  border: 1px solid #0090DA;
+  border-collapse: collapse;
 }
-#brief .bonus-table td, #brief .timeline-table td
+#brief .portalBlock td
 {
-	padding:0;
-	border-bottom: 1px solid #0090DA;
+  border-bottom: 1px solid #0090DA !important;
 }
-#brief .bonus-table td
+#brief .portalBlock th
 {
-	text-align: center;
-}
-#brief .bonus-table tr td:first-child, #brief .timeline-table tr td:first-child
-{
-	padding-left: 5px;
-	font-weight: bold;
-	text-align: left;
-}
-#brief .share-rank-toggler
-{
-	background: #00C129 url('/application/images/header-CTA-green.png') repeat-x;
+  color: white;
+  background: #0090DA !important;
 }

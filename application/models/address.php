@@ -92,7 +92,7 @@ class Address extends BaseModel
   {
     if( is_null($this->phone_number) )
     {
-      return NULL;
+      return null;
     }
     else
     {
