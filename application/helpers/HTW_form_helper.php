@@ -58,4 +58,18 @@ if ( ! function_exists('set_value'))
     }
   }
 }
-?>
+
+function ordinal($n)
+{
+  $rem = $n%10;
+  if ($rem === 1 && $n !== 11) {
+    $str = $n.'st';
+  } else if ($rem === 2 && $n !== 12) {
+    $str =  $n.'nd';
+  } else if ($rem === 3 && $n !== 13) {
+    $str =  $n.'rd';
+  } else {
+    $str =  $n.'th';
+  }
+  return $str;
+}

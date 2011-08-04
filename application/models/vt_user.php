@@ -76,7 +76,7 @@ class VT_User extends HTW_User
 
   public function hasJoined($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows() == 1;
+    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
   }
 
   public function pitches($contest)
@@ -101,6 +101,30 @@ class VT_User extends HTW_User
       return $ci->$model->voterType('active')->id;
     else
       return $ci->$model->voterType('member')->id;
+  }
+
+  function hasContest($type, $status = 'draft')
+  {
+    if ( $status )
+    {
+      $array = vt_contest::$_STATUSES;
+      $status = array_search('draft', $array);
+      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->num_rows;
+    }
+    else
+      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->num_rows;
+  }
+  
+  function contest($type, $status = 'draft')
+  {
+    if ( $status )
+    {
+      $array = vt_contest::$_STATUSES;
+      $status = array_search('draft', $array);
+      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->row();
+    }
+    else
+      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->row();
   }
 
 	public function validateChild()

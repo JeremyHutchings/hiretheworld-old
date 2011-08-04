@@ -1,0 +1,169 @@
+a, ul.PanelInfo li.Active a {
+  color: black;
+}
+.Message a {
+  text-decoration: underline;
+}
+a:hover {
+  color: #1E79A7;
+}
+#Head {
+  background: black url('/mkt/images/nav-bg.png') repeat-x 0 0;
+  height: 65px;
+  border-bottom: 5px solid #FEC802;
+}
+#Head .Menu h1 {
+  padding-top: 10px;
+}
+#Menu a {
+  height: 38px;
+  top: 7px;
+}
+#Menu a:hover {
+  background: white;
+  color: black !important;
+}
+#Head form input.Button, .Tags .Count {
+  background: #FECB02;
+  color: black;
+  text-shadow: none;
+}
+a.Active, div.Tabs li.Active a {
+  background: transparent;
+  border: 0;
+}
+div.MessageForm, div.Tabs, div.Heading {
+  border: 0;
+  background: lightgrey;
+  border-radius: 10px 10px 0 0;
+}
+ul.DataList div.Meta strong {
+  background: #FEC802;
+  padding: 3px 5px;
+}
+a.Bookmark, a.Bookmarked, a.Bookmarking {
+  margin-top: 10px;
+}
+ul.DataList li.Item {
+  border: 0;
+}
+ul.DataList li.Item:nth-child(even)
+{
+  background: #EDEDED;
+}
+.Tags ul.PanelInfo {
+  border: 0;
+}
+#Panel .Tags h4 {
+  padding-bottom: 7px;
+}
+.Mine {
+  background: transparent;
+}
+.Tags ul.PanelInfo li {
+  background: F6DAA8;
+  display: inline-block;
+  margin: 2px 0;
+  padding: 5px 3px;
+  text-align: left;
+  line-height: 100%;
+  border: solid 1px #EED3A2;
+  border-radius: 3px;
+}
+.Tags ul.PanelInfo li a {
+  font-size: 90%;
+  padding-right: 3px;
+  font-weight: bold;
+  line-height: 120%;
+  float: none;
+}
+.Tags .Count {
+  padding: 0 3px;
+  border-radius: 3px;
+}
+div.MorePager a, div.MorePager a:link, div.MorePager a:hover, div.MorePager a:active, div.MorePager a:visited, a.TabLink, a.TabLink:link, a.TabLink:hover, a.TabLink:active, a.TabLink:visited, div.Tabs li a, div.Tabs li a:link, div.Tabs li a:hover, div.Tabs li a:active, div.Tabs li a:visited {
+  border: 0;
+  background: transparent;
+  color: black;
+}
+div.Tabs li a:hover {
+  background: white;
+}
+div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category, #Menu a span, #Menu li.Active a span, #Menu li.Highlight a:hover span {
+  background: #FECB02;
+  color: black;
+}
+div.Box {
+  border-radius: 7px;
+  border: 1px solid #ccc;
+  background: lightgrey;
+  box-shadow: none;
+}
+div.Box h4, div.Box h4 a {
+  color: black;
+}
+ul.PanelInfo {
+  border: none;
+}
+ul.PanelInfo li {
+  background: lightgrey;
+  border: 0;
+}
+ul.PanelInfo li.Active, .Tags ul.PanelInfo li {
+  border: 0;
+}
+a.BigButton, a.BigButton:hover, a.Button, .Button {
+  background: #0978BE url('/application/images/header-CTA.png') repeat-x;
+  border: 0;
+  text-shadow: none;
+  color: white;
+  border-radius: 5px;
+  box-shadow: none;
+}
+a.BigButton:hover, a.Button:hover, .Button:hover {
+  text-decoration: underline;
+  border: 0;
+  color: white;
+}
+
+ul.PanelActivity li, ul.PanelActivity, body.Profile ul.PanelInfo {
+  background: lightgrey;
+  border: 0;
+}
+ul.PanelActivity li a {
+  color: #008BCF;
+}
+div.Popup h1, div.Popup h2, .Foot, #DiscussionForm form {
+  background: lightgrey;
+  color: black;
+  border: 0;
+}
+a.Close {
+  color: white;
+}
+a.Close:hover {
+  color: black;
+}
+.Foot {
+  border-radius: 0 0 10px 10px;
+}
+.NumberedPager a {
+  color: #1E79A7;
+}
+.NumberedPager a.Next, .NumberedPager a.Previous {
+  color: grey;
+}
+#Content .CommentForm {
+  border-radius: 0 0 10px 10px;
+  padding-bottom: 10px;
+}
+#DiscussionForm form {
+  border-radius: 10px;
+}
+#Content .Tabs a {
+  background: url('/application/images/greyButton.png') repeat-x;
+}
+#Content .Tabs a span {
+  background: grey;
+  color: white;
+}

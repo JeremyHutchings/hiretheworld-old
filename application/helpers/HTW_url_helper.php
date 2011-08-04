@@ -57,13 +57,16 @@ function contest_uri( $project )
   $CI =& get_instance();
   $CI->load->model('category','category',true);
   $contestType = $project->getContestType();
-  switch ($contestType->type) 
+  switch ($contestType) 
   {
     case category::$_TYPES['dt_project']:
       return 'designtourney/';
       break;		
     case category::$_TYPES['idea_contest']:
       return 'idea-contests/';
+      break;
+    case category::$_TYPES['viral_contest']:
+      return 'viral-contests/';
       break;
     default: //something broke, we should probably go to home page; returning nothing and relying on the outer site_url that should accompany this function call
       return;

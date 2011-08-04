@@ -1,0 +1,23 @@
+#filter_options
+{
+  background: #edd9a6;
+  margin-bottom: 20px;
+  padding: 2px 0px 2px 0px;
+}
+
+#filters
+{
+  margin-left: 5px;
+  height: 25px;
+  vertical-align: middle;
+}
+
+#datebox
+{
+  height: 25px;
+}
+
+#from, #to
+{
+  width: 80px;
+}

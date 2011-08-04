@@ -1,4 +1,12 @@
-<?
+<?php
+/**
+ * the home controller
+ *
+ * Manages homepage and some secondary public visible pages ('contact us', 'careers', ...)
+ *
+ * @package HTW
+ * @subpackage dashboard
+ */
 class Home extends CI_Controller {
 
   function __construct()
@@ -8,7 +16,7 @@ class Home extends CI_Controller {
     $this->load->helper( array('form','date') );
   }
 
-  function index($user=NULL)
+  function index($user=null)
   {
     $this->history->clear();
     $this->history->push('home');
@@ -53,58 +61,6 @@ class Home extends CI_Controller {
       $data['page_description'] = '';
       $this->load->view('includes/main',$data);
     }
-    else
-    {
-      // to support the marketing wrapper, if we're logged out, we
-      // should go to '/' if we're currently at /home
-      if (preg_match('/\/home\/?$/', $this->uri->uri_string))
-      {
-        redirect('/');
-      }
-      else
-      {
-        $data['view'] = 'home/index';
-        $data['assets'] = get_assets('home/index');
-        $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
-        $data['page_description'] = '';
-        $this->load->view('includes/main',$data);
-      }
-
-    }
-  }
-
-  function howItWorks($section = 'design')
-  {
-    $data['view'] = 'home/how-it-works-'.$section;
-    $data['assets'] = get_assets('home/howItWorks');
-    if ($section == 'design')
-    {
-      $data['page_title'] = 'How Design Contests Work';
-    }
-    if ($section == 'freelance')
-    {
-      $data['page_title'] = 'How Freelance Jobs Work';
-    }
-    if ($section == 'idea')
-    {
-      $data['page_title'] = 'How Idea Contests Work';
-    }
-    if ($section == 'video')
-    {
-      $data['page_title'] = 'How Viral Video Contests Work';
-    }
-
-    $data['page_description'] = '';
-    $this->load->view('includes/main',$data);
-  }
-
-  function help()
-  {
-    $data['view'] = 'home/help';
-    $data['assets'] = get_assets('home/help');
-    $data['page_title'] ='Frequently Asked Questions';
-    $data['page_description'] = 'Find the answer to most of your questions about design contests here.';
-    $this->load->view('includes/main',$data);
   }
 
   function careers()

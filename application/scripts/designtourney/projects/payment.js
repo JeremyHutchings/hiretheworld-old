@@ -147,7 +147,7 @@ $(function()
       $('div#new-card').show();
     else
       $('div#new-card').hide();
-  })
+  });
   $('a#submit-payment').click(function(ev)
   {
     ev.preventDefault();
