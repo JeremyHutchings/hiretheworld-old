@@ -1,2 +1,0 @@
-INSERT INTO `GDN_UserAuthenticationProvider` (`AuthenticationKey`, `AuthenticationSchemeAlias`, `Name`, `URL`, `AssociationSecret`, `AssociationHashMethod`, `AuthenticateUrl`, `RegisterUrl`, `SignInUrl`, `SignOutUrl`, `PasswordUrl`, `ProfileUrl`, `Attributes`) VALUES
-('k646bb08014e2a8b318996c47a34798d8aa4409d4', 'proxy', NULL, 'http://localhost/', 'sa825b2a6690f75685884cf11f57eb19935654b92', 'HMAC-SHA1', 'http://localhost/api/session_data', 'http://localhost/users/register/', 'http://localhost/users/login/', 'http://localhost/users/logout/', NULL, NULL, NULL);
