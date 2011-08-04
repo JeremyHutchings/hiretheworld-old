@@ -113,9 +113,9 @@ abstract class BaseProject extends BaseModel
    */
   public function synchronize()
   {
-    $this->_project_job_id = $this->{$this->$_project_field_job_id};
-    $this->_project_status = $this->{$this->$_project_field_status};
-    $this->_project_name = $this->{$this->$_project_field_name};
+    $this->_project_job_id = $this->{$this->_project_field_job_id};
+    $this->_project_status = $this->{$this->_project_field_status};
+    $this->_project_name = $this->{$this->_project_field_name};
 
     $this->_project_date = $this->project_get_date();
     $this->_project_amount = $this->project_get_amount();
@@ -130,7 +130,7 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_job_id()
   {
-    return $this->{$this->$_project_field_job_id};
+    return $this->{$this->_project_field_job_id};
   }
 
   /**
@@ -140,7 +140,7 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_status()
   {
-    return $this->{$this->$_project_field_status};
+    return $this->{$this->_project_field_status};
   }
 
   /**
@@ -150,7 +150,7 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_name()
   {
-    return $this->{$this->$_project_field_name};
+    return $this->{$this->_project_field_name};
   }
 
   /**
