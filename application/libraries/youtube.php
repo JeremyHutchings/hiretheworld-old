@@ -276,7 +276,6 @@ class youtube
     public function videoState( $video_id )
     {
       $response = $this->getVideoEntry( $video_id, true ); 
-      $response = file_get_contents( './application/tmp/response' );
       $this->CI->load->library('simplexml');
       $this->CI->load->helper('array');
       $data = $this->CI->simplexml->xml_parse($response);
