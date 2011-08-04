@@ -273,6 +273,74 @@ class youtube
       return get_array_value($data,$keys);
     }
 
+    public function videoState( $video_id )
+    {
+      $response = $this->getVideoEntry( $video_id, true ); 
+      $response = file_get_contents( './application/tmp/response' );
+      $this->CI->load->library('simplexml');
+      $this->CI->load->helper('array');
+      $data = $this->CI->simplexml->xml_parse($response);
+      $response = array();
+      $status = 'available';
+      $reason_code = null;
+      $reason_explanation = null;
+      if( array_key_exists( 'app:control', $data ) )
+        $status = $data['app:control']['yt:state']['@attributes']['name'];
+      if( $status === 'rejected' or $status == 'failed' )
+      {
+        $reason_code = $data['app:control']['yt:state']['@attributes']['reasonCode'];
+        $reason_explanation = $this->reasonExplanation( $reason_code );
+      }
+      $response['status'] = $status;
+      $response['reason_code'] = $reason_code;
+      $response['reason_explanation'] = $reason_explanation;
+      return (object) $response;
+    }
+
+    private function reasonExplanation( $code )
+    {
+      switch( $code )
+      {
+        case 'copyright':
+          return 'The video commits a copyright infringement.';
+        break;
+        case 'inappropriate':
+          return 'The video contains inappropriate content.';
+        break; 
+        case 'duplicate':
+          return 'The video is a duplicate of another uploaded video.';
+        break; 
+        case 'termsOfUse':
+          return 'The video commits a terms of use violate.';
+        break; 
+        case 'suspended':
+          return 'The account associated with the video has been suspended.';
+        break; 
+        case 'tooLong':
+          return 'The video exceeds the maximum duration of 10 minutes.';
+        break; 
+        case 'blocked':
+          return 'The video has been blocked by the content owner.';
+        break; 
+        case 'cantProcess':
+          return 'YouTube is unable to convert the video file.';
+        break; 
+        case 'invalidFormat':
+          return 'The uploaded video is in an invalid file format.';
+        break; 
+        case 'unsupportedCodec':
+          return 'The video uses an unsupported codec.';
+        break; 
+        case 'empty':
+          return 'The uploaded file is empty.';
+        break; 
+        case 'tooSmall':
+          return 'The uploaded file is too small.';
+        break; 
+      }
+    }
+
+
     /**
      * Retrieves a feed of videos related to the specified video ID.
      *
