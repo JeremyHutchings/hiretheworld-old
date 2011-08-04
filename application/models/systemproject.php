@@ -108,12 +108,29 @@ class SystemProject extends BaseModel
    * Pass $project into populate_project first.  populate_project will
    * ignore a null argument.
    *
+   * If $project is not null, but $project->_project_id is null, and
+   * $force_update is true, we will retain a copy of the project id
+   * before saving to force an update.
+   *
    * @param object
+   * @param bool
    * @return boolean
    */
-  public function save_project($project = null)
+  public function save_project($project = null, $force_update = false)
   {
+    $current_project_id = false;
+    if ( ! is_null($this->project_id) )
+    {
+      $current_project_id = $this->project_id;
+    }
+
     $this->populate_project($project);
+
+    if ($force_update && $current_project_id)
+    {
+      $this->project_id = $current_project_id;
+    }
+
     return parent::save();
   }
 
