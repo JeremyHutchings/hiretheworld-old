@@ -256,8 +256,11 @@
         <div class="portalContent">
           <table class="events">
             <tr class="heading"><th>Date</th><th>Event</th></tr>
-            <tr><td><?= $contest->date('start') ?></td><td>Start Date and Download Period</td></tr>
+            <tr><td><?= $contest->date('dl') ?></td><td>Download Period</td></tr>
             <tr><td><?= $contest->date('ul') ?></td><td>Upload Period</td></tr>
+            <? foreach($contest->prizes('early') as $p): ?>
+              <tr><td><?= date('F j, Y', strtotime($p->award_date)) ?></td><td>Early Entry Prize</td></tr>
+            <? endforeach ?>
             <tr><td><?= $contest->date('tracking') ?></td><td>Tracking Period</td></tr>
             <tr><td><?= $contest->date('prize') ?></td><td>Prize Period</td></tr>
             <tr><td><?= $contest->date('end') ?></td><td>End Date</td></tr>
