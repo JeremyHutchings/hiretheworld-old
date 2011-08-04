@@ -112,7 +112,7 @@ class Entries extends CI_Controller {
 			}
 			if( !$upload_errors )
 			{
-				$this->entry->status = $this->entry->statusId('queued');
+				$this->entry->status = $this->entry->statusId('processing');
 				$this->entry->saveImage($file_data);
 				$data['response'] = true;
 				$data['entry_id'] = $this->entry->id;

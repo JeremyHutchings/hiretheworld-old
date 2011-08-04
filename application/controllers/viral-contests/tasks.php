@@ -409,4 +409,33 @@ class Tasks extends CI_Controller {
     $data['subject'] = 'Directors Package Cron Complete';
     sendEmail($data, false);
   }
+
+  public function processVideos( $verification = null )
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+    $this->load->library('youtube');
+    $this->load->library('csv');
+    $this->load->helper('array');
+
+    $this->load->model('vt_entry', 'entry', true);
+    $this->load->model('notification', 'notification', true);
+    $entries = $this->entry->get( array('status'=>$this->entry->statusId('processing') ) );
+    $processed_objects = 0;
+
+    foreach( $entries as $entry )
+    {
+      $this->entry->load($entry);
+      if( $this->youtube->videoAvailable( $this->entry->identifier ) )
+      {
+				$this->entry->status = $this->entry->statusId('queued');
+        $this->entry->save();
+        $this->notification->clear();
+        $this->notification->entrySubmitted($this->entry);
+      }
+      $processed_objects++;
+    }
+     
+  }
 }

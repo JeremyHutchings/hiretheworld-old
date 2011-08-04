@@ -75,7 +75,11 @@ class VT_Entry extends BaseModel
     array(
       'id'=>4,
       'name'=>'withdrawn',
-      'message'=>'This entry has been withdrawn from the contest and the anlaytics have stopped tracking.')
+      'message'=>'This entry has been withdrawn from the contest and the anlaytics have stopped tracking.'),
+    array(
+      'id'=>5,
+      'name'=>'processing',
+      'message'=>'This entry has been uploaded and is being processed. It will become available within 15 minutes')
     );
   static $_RESPONSE = array(
     array(
