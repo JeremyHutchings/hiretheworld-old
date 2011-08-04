@@ -439,13 +439,19 @@ class Tasks extends CI_Controller {
       elseif( true )
 //      elseif( $videoState->status === 'failed' or $videoState->status === 'rejected' )
       {
-        $this->notification->entryFailed( $this->entry );
         $this->entry->status = $this->entry->statusId('failed');
         $this->entry->reason = $videoState->reason_explanation;
         $this->entry->save(); 
+        $this->notification->entryFailed( $this->entry );
       }
       $processed_objects++;
     }
-     
+    $data['processed_objects'] = $processed_objects;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Directors Package Cron Complete';
+    sendEmail($data, false); 
   }
 }
