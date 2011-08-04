@@ -396,15 +396,16 @@ class VT_Contest extends BaseModel
     switch ($of)
     {
       case 'entries':
-        return $this->db->select('COUNT(`id`) as count')->get_where('vt_entries', array('contest_id'=>$this->id))->row()->count;
+        $table = 'vt_entries';
         break;
       case 'pitches':
-        return $this->db->select('COUNT(`id`) as count')->get_where('vt_pitches', array('contest_id'=>$this->id))->row()->count;
+        $table = 'vt_pitches';
         break;
       case 'prizes':
-        return $this->db->select('COUNT(`id`) as count')->get_where('vt_prizes', array('contest_id'=>$this->id))->row()->count;
+        $table = 'vt_prizes';
         break;
     }
+    return $this->db->select('COUNT(`id`) as count')->get_where($table, array('contest_id'=>$this->id))->row()->count;
   }
 
   public function timeLeft()
