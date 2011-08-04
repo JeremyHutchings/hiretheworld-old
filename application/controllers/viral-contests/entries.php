@@ -78,6 +78,14 @@ class Entries extends CI_Controller {
       redirect('users/login');
     }
   }
+
+
+  function checkStatus($identifier)
+  {
+    $this->load->library('youtube');
+    $this->load->library('simplexml');
+    echo $this->youtube->getVideoEntry($identifier);
+  }
   
   function setThumbnail($id)
   {
@@ -134,7 +142,7 @@ class Entries extends CI_Controller {
     $this->session->set_usermsg(2, 'Success! Your video entry was submitted!');
     redirect('viral-contests/contests/my-pitches/'.$this->entry->contest_id);
   }
-
+  
   function approve()
   {
     $this->entry->read( $this->input->post('id') );
