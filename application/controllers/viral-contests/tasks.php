@@ -429,13 +429,15 @@ class Tasks extends CI_Controller {
       $this->notification->clear();
       $this->entry->load($entry);
       $videoState = $this->youtube->videoState( $this->entry->identifier );
-      if( $videoState->status === 'available' )
+      //if( $videoState->status === 'available' )
+      if( false )
       {
 				$this->entry->status = $this->entry->statusId('queued');
         $this->entry->save();
         $this->notification->entrySubmitted($this->entry);
       }
-      elseif( $videoState->status === 'failed' or $videoState->status === 'rejected' )
+      elseif( true )
+//      elseif( $videoState->status === 'failed' or $videoState->status === 'rejected' )
       {
         $this->notification->entryFailed( $this->entry );
         $this->entry->status = $this->entry->statusId('failed');
