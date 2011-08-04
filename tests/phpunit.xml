@@ -10,6 +10,9 @@
     <server name="SERVER_NAME" value="http://localhost" />
     <server name="HTTP_HOST" value="localhost" />
   </php>
+  <listeners>
+    <listener class="\Mockery\Adapter\Phpunit\TestListener" file="Mockery/Adapter/Phpunit/TestListener.php"></listener>
+  </listeners>
   <testsuites>
     <testsuite name="ControllerTests">
       <directory>controllers</directory>
