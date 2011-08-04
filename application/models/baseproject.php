@@ -93,6 +93,7 @@ abstract class BaseProject extends BaseModel
       if ($exists)
       {
         $ci->SystemProject->read_job($this->_project_type, $this->_project_job_id);
+        $this->_project_id = $ci->SystemProject->project_id;
       }
 
       // Pull data from $this into the SystemProject object before
