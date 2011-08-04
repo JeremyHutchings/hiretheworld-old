@@ -189,6 +189,56 @@ class VT_Contest extends BaseModel
     else
       return $this->status == array_search($what, self::$_STATUSES);
   }
+
+  public function currentPeriod()
+  {
+    // before the download period ( hasn't started )
+    $before_dl = !$this->is('available');
+    if ( $before_dl )
+      $result = false;
+      
+    // in the download period
+    $after_dl = time_compare(date('Y-m-d'), '>=', $this->date('dl', 'Y-m-d'));
+    $before_ul = time_compare(date('Y-m-d'), '<', $this->date('ul', 'Y-m-d'));
+    if ( $after_dl and $before_ul )
+      $result = 1;
+      
+    // in the upload period
+    $after_ul = time_compare(date('Y-m-d'), '>=', $this->date('ul', 'Y-m-d'));
+    $before_tracking = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    if ( $after_ul and $before_tracking )
+      $result = 2;
+      
+    // in the tracking period
+    $after_tracking = time_compare(date('Y-m-d'), '>=', $this->date('tracking', 'Y-m-d'));
+    $before_prize = time_compare(date('Y-m-d'), '<', $this->date('prize', 'Y-m-d'));
+    if ( $after_tracking and $before_prize )
+      $result = 3;
+      
+    // in the prize distribution period
+    $after_prize = time_compare(date('Y-m-d'), '>=', $this->date('prize', 'Y-m-d'));
+    $before_end = time_compare(date('Y-m-d'), '<', $this->date('end', 'Y-m-d'));
+    if ( $after_prize and $before_end )
+      $result = 4;
+      
+    // contest ended ( no period )
+    $after_end = time_compare(date('Y-m-d'), '>=', $this->date('end', 'Y-m-d'));
+    if ( $after_end )
+      $result = false;
+    
+    // return a period object
+    return $this->periodObj($result);
+  }
+
+  public function periodObj($param)
+  {
+    foreach( self::$_PERIODS as $p )
+    {
+      if ( in_array($param, $p) )
+        return (object)$p;
+    }
+    return false;
+  }
   
   public function owner()
   {
