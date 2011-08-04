@@ -421,11 +421,13 @@
         <div class="span-15 last append-bottom">
           <div class="span-15 last append-bottom">
             <span class="files span-15 append-bottom">
-              <? foreach($contestObj->files() as $file): $file = $fileObj->load($file) ?>
-                <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
-                <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
-                <br/>
-              <? endforeach ?>
+              <? if ( $contestObj->exists() ): ?>
+                <? foreach($contestObj->files() as $file): $file = $fileObj->load($file) ?>
+                  <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
+                  <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
+                  <br/>
+                <? endforeach ?>
+              <? endif ?>
               <?= form_upload('file_1') ?><a href="#" class="clear-file">(-) Clear</a>
               <br/>
             </span>
