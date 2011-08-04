@@ -137,9 +137,7 @@ class Entries extends CI_Controller {
     $this->entry->identifier = $this->input->get('id');
     $this->entry->date = date('Y-m-d H:i:s');
     $this->entry->save();
-    $this->load->model('notification', 'notification', true);
-    $this->notification->entrySubmitted($this->entry);
-    $this->session->set_usermsg(2, 'Success! Your video entry was submitted!');
+    $this->session->set_usermsg(2, 'Success! Your video entry was submitted! It will be available to the employer within the next 15 minutes');
     redirect('viral-contests/contests/my-pitches/'.$this->entry->contest_id);
   }
   
