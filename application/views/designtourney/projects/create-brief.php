@@ -52,17 +52,21 @@
         <hr/>
         <div class="values">
           <h3> What values should your logo communicate </h3>
-          <div id="value-slider" class="ui-slider-handle">
+          <div id="value-slider" class="prepend-top ui-slider-handle">
             <? //loaded via ajax on project_type pick ?>
           </div>
         </div>
         <hr/>
-        <div class="audience span-10">
+        
+        <div class="audience span-10 append-13 last append-bottom">
           <?= form_label('Describe the target audience for this logo', 'audience'); ?>
           <?= form_textarea( array('name'=>'audience','id'=>'audience') ); ?>
         </div>
+        <div class="descriptive span-23 last"><a href="#">Want to be more descriptive?</a></div>
         <a href=""></a>
-        <div class="upload">
+        <div class="upload span-23 last">
+          <?= form_label('Upload File(s)') ?>
+          <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. </span>
         </div>
       </div>
     </div>

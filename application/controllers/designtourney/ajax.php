@@ -45,9 +45,22 @@ class Ajax extends CI_Controller {
   {
     $this->load->model( 'project','project',true );
     $this->project->populate( array('project_type_id'=>$project_type_id) );
-    $data['data'] = $this->project->questions( false, 'slider' );
-    $data['data'] = json_encode( $data['data'] );
-    $this->load->view( 'ajax-response',$data );
+    $sliderQuestions = $this->project->questions( false, 'slider' );
+    $data['data'] = '';
+    
+    foreach( $sliderQuestions as $slider ) 
+    {
+      $label = explode ( ', ', $slider->question_text );
+      $data['data'] .= 
+        '<div class="span-23 last append-bottom">
+          <div class="span-3">'.$label[0].'</div>
+            <div id="'.$slider->question_name.'" class="span-8 value-slider center">
+          </div>
+          <div class="span-3">'.$label[1].'</div>
+        </div>';
+    }
+    
+    $this->load->view( 'ajax-response', $data );
   }
 }	
 ?>

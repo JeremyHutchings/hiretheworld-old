@@ -70,3 +70,8 @@
   padding: 0;
   margin: 10px 25px 10px 10px;
 }
+
+#create-brief .value-slider 
+{
+  margin: 0 10px 0 10px;
+}
