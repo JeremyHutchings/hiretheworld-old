@@ -69,7 +69,7 @@
  *
  * This is the path to the tests folder.
  */
-    $tests_folder = "../tests";
+    $tests_folder = "../phpunit_tests";
 
 // --------------------------------------------------------------------
 // END OF USER CONFIGURABLE SETTINGS.  DO NOT EDIT BELOW THIS LINE
