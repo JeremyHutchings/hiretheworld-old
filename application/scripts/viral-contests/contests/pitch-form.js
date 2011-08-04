@@ -15,7 +15,6 @@ $(function() {
   });
   $("#submit-form").click(function(ev) {
     ev.preventDefault();
-    console.log($("#pitch-form").valid())
     if ($("#pitch-form").valid()) {
       $("#ajax-loader").modal({
         close: false,
