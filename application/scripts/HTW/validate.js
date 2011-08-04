@@ -25,3 +25,10 @@ jQuery.validator.addMethod("csvMaxLength", function(value, element, params) {
 }, function(params) {
   return "The max length is " + params + " between commas.";
 });
+
+jQuery.validator.addMethod("accept", function(value, element, param) {
+  return value.match(new RegExp("." + param + "$"));
+}, function(params) {
+  if( params == '[a-zA-Z]+')
+    return "Please enter letters only."; 
+});
