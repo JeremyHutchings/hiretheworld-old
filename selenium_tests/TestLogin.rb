@@ -12,7 +12,7 @@ class TestLogin < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    puts `php dev_scripts/db_clean_local.php`
+    `php #{File.dirname(__FILE__)}/../dev_scripts/db_clean_local.php`
     $site = 'http://localhost' if $site.nil?
     $browser = :firefox if $driver.nil?
     $driver = Selenium::WebDriver.for $browser
