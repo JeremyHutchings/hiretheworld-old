@@ -87,7 +87,7 @@ class Reports {
         select date_format(registration_date, '%M %Y') period_name,
                date_format(registration_date, '%Y-%m') array_key,
                count(id) cnt,
-               count(distinct date(registration_date)) days
+               to_days(date_format(registration_date, '%Y-%m')) days
           from users
          where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
          group by date_format(registration_date, '%Y-%m') asc";
@@ -99,7 +99,7 @@ class Reports {
         select date_format(registration_date, 'Week %v of %x') period_name,
                date_format(registration_date, '%x-%v') array_key,
                count(id) cnt,
-               count(distinct date(registration_date)) days
+               to_days(date_format(registration_date, '%x-%v')) days
           from users
          where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
          group by date_format(registration_date, '%x-%v') asc";
@@ -111,7 +111,7 @@ class Reports {
         select date_format(registration_date, '%m/%d/%y') period_name,
                date_format(registration_date, '%Y-%m-%d') array_key,
                count(id) cnt,
-               count(distinct date(registration_date)) days
+               to_days(date_format(registration_date, '%Y-%m-%d')) days
           from users
          where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
          group by date_format(registration_date, '%d') asc";

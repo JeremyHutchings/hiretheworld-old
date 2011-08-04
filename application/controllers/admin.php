@@ -488,6 +488,38 @@ class Admin extends CI_Controller {
     }
   }
 
+  /**
+   * marketing
+   *
+   * marketing summary report
+   */
+  function marketing()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->history->push('admin/campaigns');
+
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      $data['assets'] = get_assets('admin/campaigns');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/campaigns';
+      $data['page'] = 'campaigns';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Campaigns';
+
+      $data['campaigns'] = $this->reports->summaryCampaigns($all);
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // marketing
+
   function revenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
