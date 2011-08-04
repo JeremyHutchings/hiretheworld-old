@@ -39,9 +39,10 @@ FROM `fr_jobs`;
 UPDATE
 `projects` AS p
 INNER JOIN
-(SELECT `job_id` AS project_job_id, COUNT(`provider_id`) AS `project_entries` FROM `fr_candidates` GROUP BY `project_job_id`) AS t
+(SELECT `job_id` AS project_job_id, COUNT(`provider_id`) AS `project_entries` FROM `fr_candidates` WHERE status NOT IN (3, 4, 6, 9) GROUP BY `project_job_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
-SET p.`project_entries` = t.`project_entries`;
+SET p.`project_entries` = t.`project_entries`
+WHERE p.project_type = 'f';
 
 
 -- populate from design and idea contests
@@ -57,7 +58,8 @@ UPDATE
 INNER JOIN
 (SELECT `project_id` AS `project_job_id`, MAX(amount) AS `project_amount`, SUM(amount) AS `project_total` FROM dt_prizes GROUP BY `project_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
-SET p.`project_amount` = t.`project_amount`, p.`project_total` = t.`project_total`;
+SET p.`project_amount` = t.`project_amount`, p.`project_total` = t.`project_total`
+WHERE p.project_type = 'd';
 
 -- update the entries field
 UPDATE
@@ -65,7 +67,8 @@ UPDATE
 INNER JOIN
 (SELECT `project_id` AS `project_job_id`, COUNT(`designer_id`) AS `project_entries` FROM `dt_entries` GROUP BY `project_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
-SET p.`project_entries` = t.`project_entries`;
+SET p.`project_entries` = t.`project_entries`
+WHERE p.project_type = 'd';
 
 
 -- populate from video contests
@@ -80,7 +83,8 @@ UPDATE
 INNER JOIN
 (SELECT `contest_id` AS `project_job_id`, MAX(amount) AS `project_amount`, SUM(amount) AS `project_total` FROM vt_prizes GROUP BY `contest_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
-SET p.`project_amount` = t.`project_amount`, p.`project_total` = t.`project_total`;
+SET p.`project_amount` = t.`project_amount`, p.`project_total` = t.`project_total`
+WHERE p.project_type = 'v';
 
 -- update the entries field
 UPDATE
@@ -88,5 +92,6 @@ UPDATE
 INNER JOIN
 (SELECT `contest_id` AS `project_job_id`, COUNT(`user_id`) AS `project_entries` FROM `vt_entries` GROUP BY `contest_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
-SET p.`project_entries` = t.`project_entries`;
+SET p.`project_entries` = t.`project_entries`
+WHERE p.project_type = 'v';
 
