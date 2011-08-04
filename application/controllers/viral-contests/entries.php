@@ -114,7 +114,6 @@ class Entries extends CI_Controller {
 			{
 				$this->entry->status = $this->entry->statusId('processing');
 				$this->entry->saveImage($file_data);
-        var_dump( $this->)
 				$data['response'] = true;
 				$data['entry_id'] = $this->entry->id;
 			}
