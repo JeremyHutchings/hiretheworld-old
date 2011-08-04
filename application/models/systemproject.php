@@ -156,6 +156,26 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * Special function to update the number of entries for a job.  This
+   * is because the job entry count is often changed outside of a job
+   * model (and inside of an entry mode).
+   *
+   * Returns the save status, or false on read error.
+   *
+   * @return boolean
+   */
+  function update_job_entries($type, $id, $entries)
+  {
+    if ($this->read_job($type, $id))
+    {
+      $this->project_entries = $entries;
+      return parent::save();
+    }
+
+    return false;
+  }
+
+  /**
    * Currently always validates because this class doesn't store any
    * original data.  It also can't save.
    *

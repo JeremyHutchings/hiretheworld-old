@@ -64,18 +64,15 @@ class Entry extends BaseModel
   {
     if (parent::save())
     {
+      // directly update SystemProject model
       $CI = & get_instance();
 
       $CI->load->model('Project', 'Project');
-
       $CI->Project->read($this->project_id);
       $entries = $CI->Project->project_get_entries();
 
       $CI->load->model('SystemProject', 'SystemProject');
-
-      $CI->SystemProject->read_job('d', $this->project_id);
-      $CI->SystemProject->project_entries = $entries;
-      $CI->SystemProject->save_project();
+      $CI->SystemProject->update_job_entries('d', $this->project_id, $entries);
     }
 
   }

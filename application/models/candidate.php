@@ -751,10 +751,7 @@ class Candidate extends FR_User
 
     $CI = & get_instance();
     $CI->load->model('SystemProject', 'SystemProject');
-
-    $CI->SystemProject->read_job('f', $this->job_id);
-    $CI->SystemProject->project_entries = $entries;
-    $CI->SystemProject->save_project();
+    $CI->SystemProject->update_job_entries('f', $this->job_id, $entries);
   }
 
   public function validateChild()
