@@ -5,7 +5,22 @@
   </div>
   <div class="span-14 last">
   <? if (array_key_exists('validation', $field)) $extra = $field['validation']; else $extra = ""; ?>
-  <?= form_input($field['field'],'','class="required '.$extra.'"') ?>
+  <? 
+    $attr = '';
+    if ( array_key_exists('attributes', $field) )
+    {
+      foreach( $field['attributes'] as $label=>$value )
+      {
+        $attr .= $label.'= "'.$value.'" ';
+      }
+    }
+  ?>
+
+  <? if( array_key_exists('field_type', $field) and $field['field_type'] == 'dropdown' ): ?>
+    <?= form_dropdown($field['field'], $countries, false,'class="required '.$extra.'" '.$attr) ?>
+  <? else: ?>
+    <?= form_input($field['field'],'','class="required '.$extra.'" '.$attr) ?>
+  <? endif ?>
   </div>
 </div>
 <? endforeach; ?>
