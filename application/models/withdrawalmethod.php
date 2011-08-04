@@ -240,10 +240,4 @@ class WithdrawalMethod extends BaseModel
     }
     return $valid;
 	}
-  
-  function sanitize()
-  {
-    $this->db->get($this->_table)->result();
-    $this->db->delete($this->_table, array('type' => 0)); 
-  }
 }
