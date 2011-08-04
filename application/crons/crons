@@ -10,4 +10,4 @@ MAILTO=""
 0 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/dailyRanks/6810006839/
 15 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/weeklyBonus/6810006839/
 0/15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/directorsPackage/6810006839/
-
+0/15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/processVideos/6810006839/
