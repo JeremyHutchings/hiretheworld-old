@@ -79,14 +79,6 @@ class Entries extends CI_Controller {
     }
   }
 
-
-  function checkStatus($identifier)
-  {
-    $this->load->library('youtube');
-    $this->load->library('simplexml');
-    echo $this->youtube->getVideoEntry($identifier);
-  }
-  
   function setThumbnail($id)
   {
 		$this->load->model('vt_contest', 'contest', true);
