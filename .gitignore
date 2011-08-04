@@ -1,10 +1,10 @@
-/application/config/database.php
+*.db
+*.orig
+.hg/*
+/.htaccess
 /application/config/config.php
+/application/config/database.php
 /application/tests/TEMPLATE*
 /application/tmp
 /app_paths.php
 /index.php
-/.htaccess
-*.db
-.hg/*
-*.orig
