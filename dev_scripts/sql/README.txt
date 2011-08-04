@@ -29,3 +29,9 @@ order, use the suggested _<number> suffix form.
 
 Note also that if you are adding or removing a table, you may need to
 edit db_clean_local.php so that it is properly cleaned for unit tests.
+
+-------------------------------------------------------------------
+
+After the sql files in a branch have been run on production, delete
+the sql files from the branch.  Merge the deletions to master, and
+then to production to prevent the sql files from being used again.
