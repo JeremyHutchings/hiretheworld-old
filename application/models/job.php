@@ -173,14 +173,14 @@ $CI->load->modelOnly('BaseProject');
     return $conditions;
   }
 
-  /**
-   * Returns a list of all jobs filtered by given parameters
-   *
-   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-   * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
-   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
-   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
-   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
+	/**
+	 * Returns a list of all jobs filtered by given parameters
+	 *
+	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
+	 * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
+	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
+	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
+	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
    * @param {boolean} $includeDeleted : set this flag to 'true' if you want to return deleted jobs
    * @param boolean $includeLive : set this flag to 'true' if you want to return non-deleted jobs
    * @param String $startRange : datetime string, used to set the range of publish_dates to look through.
