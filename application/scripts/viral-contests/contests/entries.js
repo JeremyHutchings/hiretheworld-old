@@ -53,7 +53,7 @@ function nowPlaying() {
       $(".comments-div").append("No comments yet.");
     } else {
       for (i = 0; i < comments.length; i = i + 1) {
-        var profile = '<a href="https://www.hiretheworld.com/profile/' + comments[i].commenter + '/">' + comments[i].commenter + "</a>", date = '<span class="smalldate">' + comments[i].formatted_date + "</span>", comment = $('<div class="comment-body span-12 last prepend-top">' + comments[i].body.replace(/\n/g, "<br />") + "<br />" + profile + " " + date + "</div>");
+        var profile = '<a href="' + $('#base_url').val() + 'profile/' + comments[i].commenter + '/">' + comments[i].commenter + "</a>", date = '<span class="smalldate">' + comments[i].formatted_date + "</span>", comment = $('<div class="comment-body span-12 last prepend-top">' + comments[i].body.replace(/\n/g, "<br />") + "<br />" + profile + " " + date + "</div>");
         $(".comments-div").append(comment);
       }
     }
