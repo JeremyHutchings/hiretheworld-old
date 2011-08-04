@@ -590,16 +590,24 @@ class Contests extends CI_Controller
   }
   
   function join($id)
-  { 
-    if ( $this->auth_user->loggedIn() ) 
+  {
+    if ( $this->auth_user->loggedIn() )
     {
       $this->contest->read($id);
       if ( $this->contest->is('available') )
       {
-        $this->auth_user->joinContest($this->contest);
-        $this->auth_user->addInterest();
-        $this->session->set_usermsg(2, 'Success. You are now part of this contest.');
-        redirect('viral-contests/contests/brief/'.$id.'/');
+        if ( $this->contest->allowJoin() )
+        {
+          $this->auth_user->joinContest($this->contest);
+          $this->auth_user->addInterest();
+          $this->session->set_usermsg(2, 'Success. You are now part of this contest.');
+          redirect('viral-contests/contests/brief/'.$id.'/');
+        }
+        else
+        {
+          $this->session->set_usermsg(9, 'This contest is no longer accepting entries.');
+          redirect('home');
+        }
       }
       else
       {

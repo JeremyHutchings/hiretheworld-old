@@ -422,6 +422,12 @@ class VT_Contest extends BaseModel
     return $today_is_after_ul_period and $today_is_before_tracking_period;
   }
 
+  public function allowJoin()
+  {
+    $today_is_after_tracking_period = time_compare(date('Y-m-d'), '>=', $this->date('tracking', 'Y-m-d'));
+    return !$today_is_after_tracking_period;
+  }
+  
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
     $this->db->delete('vt_contests_must_haves',array('contest_id'=>$this->id));

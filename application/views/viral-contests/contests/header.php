@@ -146,7 +146,11 @@
               &nbsp;
             <? endif ?>
           <? else: ?>
-            <a href="<?= site_url('viral-contests/contests/join/'.$contest->id) ?>" class="action large join"><span>Join this Contest</span></a> 
+            <? if ( $contest->allowJoin() ): ?>
+              <a href="<?= site_url('viral-contests/contests/join/'.$contest->id) ?>" class="action large join"><span>Join this Contest</span></a>
+            <? else: ?>
+              &nbsp;
+            <? endif ?>
           <? endif ?>
         <? endif ?>
       </div>
