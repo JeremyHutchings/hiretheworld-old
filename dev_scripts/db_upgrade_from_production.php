@@ -29,6 +29,12 @@
    * Note that with the current environment names, the bare .sql
    * extension will always run last.  If it needs to run in a different
    * order, use the suggested _<number> suffix form.
+   *
+   * -------------------------------------------------------------------
+   *
+   * After the sql files in a branch have been run on production, delete
+   * the sql files from the branch.  Merge the deletions to master, and
+   * then to production to prevent the sql files from being used again.
    */
 
   // restrict access to cli invocation only

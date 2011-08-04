@@ -160,3 +160,10 @@ a.Close:hover {
 #DiscussionForm form {
   border-radius: 10px;
 }
+#Content .Tabs a {
+  background: url('/application/images/greyButton.png') repeat-x;
+}
+#Content .Tabs a span {
+  background: grey;
+  color: white;
+}
