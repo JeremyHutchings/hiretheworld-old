@@ -164,3 +164,13 @@ require_once ('PHPUnit/Autoload.php');
 
 // Load the CIUnit Framework
 require_once CIUPATH. 'libraries/CIUnit.php';
+
+/*
+ * --------------------------------------------------------------------
+ * LOAD MOCKERY
+ * --------------------------------------------------------------------
+ */
+require_once 'Mockery/Loader.php';
+require_once 'Hamcrest/hamcrest.php';
+$loader = new \Mockery\Loader;
+$loader->register();
