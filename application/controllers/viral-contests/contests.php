@@ -635,13 +635,12 @@ class Contests extends CI_Controller
       redirect();
       exit;
     }
-    /*
-    if ( !$this->contest->canSubmit() )
+    if ( !$this->contest->allowEntries() )
     {
-      $this->session->set_usermsg(9, 'The upload period for this contest is closed.');
-      redirect();
+      $this->session->set_usermsg(9, 'The contest is not in its upload period.');
+      redirect('viral-contests/contests/brief/'.$id);
       exit;
-    }*/
+    }
     if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
       $this->load->model('category', 'category', true);
@@ -669,7 +668,7 @@ class Contests extends CI_Controller
         $this->session->set_usermsg(9, 'Please confirm your email before submitting your pitch.');
         redirect('home');
       }
-      else // we're done our checks, tell the user to join the contest if they havent already
+      else
       { 
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id.'/');
@@ -700,16 +699,10 @@ class Contests extends CI_Controller
     }
     if ( !$this->contest->allowEntries() )
     {
-      $this->session->set_usermsg(9, 'The upload period has not yet begun. Please check back soon!');
+      $this->session->set_usermsg(9, 'The contest is not in its upload period.');
       redirect('viral-contests/contests/brief/'.$id);
       exit;
     }
-    /*if ( !$this->contest->canSubmit() )
-    {
-      $this->session->set_usermsg(9, 'The upload period for this contest is closed.');
-      redirect();
-      exit;
-    }*/
     if ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
       $this->contest->read($id);
@@ -739,7 +732,7 @@ class Contests extends CI_Controller
         $this->session->set_usermsg(9, 'Please confirm your email before submitting your pitch.');
         redirect('home');
       }
-      else // we're done our checks, tell the user to join the contest if they havent already
+      else
       { 
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id);

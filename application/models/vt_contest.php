@@ -1210,12 +1210,7 @@ class VT_Contest extends BaseModel
     $amount_paid = payment::totalPaidFor($this, 'viral contest fee');
     return $amount_paid;
   }
-  
-  public function canSubmit()
-  {
-    return $this->is('ul');
-  }
-  
+
   public function getContestType()
   {
     switch ( $this->contest_type )
