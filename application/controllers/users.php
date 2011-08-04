@@ -5,7 +5,7 @@ class Users extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->helper( array('form', 'date', 's3_auth') );
+    $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user', 'user', true);
   }
@@ -875,7 +875,7 @@ class Users extends CI_Controller {
       $this->employment->populate($this->input);
       $error = false;
       $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
-      if ( !$error and strtolower($this->employment->end_date) != '(null)' ) // Not null; there is end date
+      if ( !$error and $this->employment->end_date != "(null)" ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
         if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', date("Y-m-d")))
         {
@@ -1714,6 +1714,11 @@ class Users extends CI_Controller {
     {
       $this->load->model('withdrawalmethod','withdrawalMethod',true);
       $data['type'] = withdrawalMethod::$_TYPES[$typeId];
+      if( $typeId == 3 )
+      {
+        $this->load->model('country');
+        $data['countries'] = $this->getCountries(); 
+      }
       $this->load->view('users/withdrawal-method-form',$data);
     }
     else
@@ -1731,11 +1736,17 @@ class Users extends CI_Controller {
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
       $this->withdrawalMethod->date = date('Y-m-d H:i:s');
-      $this->withdrawalMethod->save();
+      
+      //we set deleted to default 0 so that we pass validation
+      $this->withdrawalMethod->deleted = 0;
+      
+      if( $this->withdrawalMethod->save() )
+      {
+        $this->load->model('notification','notification',true);
+        $this->notification->withdrawalMethodAdded($this->withdrawalMethod);
+        $this->session->set_usermsg(2,'Your withdrawal method has been saved.');
+      }
 
-      $this->load->model('notification','notification',true);
-      $this->notification->withdrawalMethodAdded($this->withdrawalMethod);
-      $this->session->set_usermsg(2,'Your withdrawal method has been saved.');
       redirect('financials/withdrawals');
     }
     else
@@ -1798,7 +1809,7 @@ class Users extends CI_Controller {
       $this->load->model('notification','notification',true);
       $this->notification->withdrawalMethodRemoved($this->withdrawalMethod);
       $this->session->set_usermsg(2,'Your withdrawal method has been removed.');
-      redirect($this->history->pop());
+      redirect('financials/withdrawals');
     }
     else
     {
