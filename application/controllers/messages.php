@@ -128,7 +128,7 @@ class Messages extends CI_Controller {
     		$this->message->save();
         $this->notification->privateMessage($this->message);
       }
-      $data['status'] = true;
+      $data['response'] = true;
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response',$data); 
     }

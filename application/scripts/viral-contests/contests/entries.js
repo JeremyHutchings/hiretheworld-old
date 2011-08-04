@@ -193,7 +193,7 @@ $(function() {
           $("#client-rating-form").ajaxSubmit({
             dataType: "json",
             success: function(data) {
-              if (data.status === true) {
+              if (data.response === true) {
                 image.nextAll('input[name="rating"]').attr("value", data.vote);
                 $(".float-left").css("font-weight", "normal").css("color", "black");
               }
@@ -233,7 +233,7 @@ $(function() {
           $("#public-voting-form").ajaxSubmit({
             dataType: "json",
             success: function(data) {
-              if (data.status === true) {
+              if (data.response === true) {
                 $('input[name="public_vote"]', "form#public-voting-form").rating("disable");
                 image.nextAll('input[name="public_vote"]').val(data.vote);
                 $(".rate-blurp").html("Thanks for voting!");

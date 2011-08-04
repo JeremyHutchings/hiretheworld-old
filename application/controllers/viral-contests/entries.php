@@ -106,13 +106,13 @@ class Entries extends CI_Controller {
 			{
 				$this->entry->status = $this->entry->statusId('queued');
 				$this->entry->saveImage($file_data);
-				$data['status'] = true;
+				$data['response'] = true;
 				$data['entry_id'] = $this->entry->id;
 			}
 			else
-				$data['status'] = false;
+				$data['response'] = false;
 
-			$data['status'] = true;
+			$data['response'] = true;
 			$data['data'] = json_encode($data);
 			$this->load->view('ajax-response', $data);
 		}
@@ -164,7 +164,7 @@ class Entries extends CI_Controller {
         $this->entry->rating = $this->input->post('client_rating');
         $this->entry->status = $this->entry->statusId('approved');
         $this->entry->save();
-        $data['status'] = true;
+        $data['response'] = true;
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
         $this->load->model('notification', 'notification', true);
@@ -172,7 +172,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-        $data['status'] = false;
+        $data['response'] = false;
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
@@ -192,7 +192,7 @@ class Entries extends CI_Controller {
       $this->entry->populate( $this->input );
       $this->entry->status = $this->entry->statusId('rejected');
       $this->entry->save();
-      $data['status'] = true;
+      $data['response'] = true;
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data);
       $this->load->model('notification', 'notification', true);
@@ -240,7 +240,7 @@ class Entries extends CI_Controller {
       $rating = $this->input->post('client_rating');
 
       $this->entry->saveClientRating($rating, $this->contest);
-      $data['status'] = true;
+      $data['response'] = true;
       $data['vote'] = $this->input->post('client_rating');
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data);
@@ -258,7 +258,7 @@ class Entries extends CI_Controller {
     $rating = $this->input->post('public_vote');
     $ip = $this->session->userdata('ip_address');
     $this->entry->savePublicVote($rating, $this->auth_user, $ip);
-    $data['status'] = true;
+    $data['response'] = true;
     $data['vote'] = $this->input->post('public_vote');
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);

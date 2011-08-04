@@ -16,7 +16,7 @@ $(function() {
         dataType: "json",
         success: function(data) {
           $.modal.close();
-          if (data.status === true) {
+          if (data.response === true) {
             approve_form.closest(".video_frame").animate(
             {
               opacity: 'hide'
@@ -46,7 +46,7 @@ $(function() {
         dataType: "json",
         success: function(data) {
           $.modal.close();
-          if (data.status === true) {
+          if (data.response === true) {
             decline_form.closest(".video_frame").hide("slow");
             $(".video-queue").html(parseInt($(".video-queue").html(), 10) - 1);
           } else {

@@ -81,9 +81,9 @@ class Ajax extends CI_Controller {
     $this->mcapi->listSubscribe( $listID, $email_address, array( 'SOURCELOC' => $this->input->post('SOURCELOC') ), true);
     
     if ( $this->mcapi->errorCode )
-      $data['status'] = false;
+      $data['response'] = false;
      else
-      $data['status'] = true;
+      $data['response'] = true;
      $data['data'] = json_encode($data);
      
      $this->output->set_header('Access-Control-Allow-Origin: *');

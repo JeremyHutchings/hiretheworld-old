@@ -774,6 +774,7 @@ class Contests extends CI_Controller
 				$this->pitch->populate($this->input);
 				$this->pitch->status = $this->pitch->statusId('queued');
 				$this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
+        $this->pitch->user_id = $this->auth_user->id;
 				$this->pitch->save(); 
 
         $this->load->model('notification', 'notification', true);
@@ -842,7 +843,7 @@ class Contests extends CI_Controller
 			$this->pitch->save();
 			$this->load->model('notification', 'notification', true);
 			$this->notification->pitchReplied($this->pitch);
-			$data['status'] = true;
+			$data['response'] = true;
 			$data['data'] = json_encode($data);
 			$this->load->view('ajax-response', $data);
 		}
