@@ -102,7 +102,8 @@ class SystemProject extends BaseModel
 
   /**
    * Alternate save function should only be called by the BaseProject
-   * model.
+   * model.  The exception is for models like candidate which need to
+   * modify project information, but are not job models.
    *
    * Pass $project into populate_project first.  populate_project will
    * ignore a null argument.
