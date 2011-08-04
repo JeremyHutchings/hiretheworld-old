@@ -47,6 +47,7 @@ $db_selected = mysql_select_db($db_database, $link);
 if (!$db_selected) {
   die("Cannae use " . $db_database . ": " . mysql_error());
 }
+
 // Build $tables array, a list of tables to be truncated.
 // This array needs to be updated manually.
 $tables = array(
@@ -131,6 +132,19 @@ $tables = array(
   'withdrawal_methods',
   'withdrawals'
 );
+
+// flush all them tables first
+echo "flushing tables...";
+flush();
+$result = mysql_query('FLUSH TABLES;');
+if (!$result)
+{
+  echo "Problem: " . mysql_error() . "\n";
+}
+else
+{
+  echo "OK\n";
+}
 
 foreach( $tables as $table )
 {
