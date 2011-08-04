@@ -8,7 +8,7 @@ Dir[File.dirname(__FILE__) + '/helpers/*.rb'].each {|file| require file }
 include MainButtonHelper
 include FormFillHelper
 
-class TestLoginSuccess < Test::Unit::TestCase
+class TestLogin < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
