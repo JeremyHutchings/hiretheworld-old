@@ -38,7 +38,7 @@ class TestRegister < Test::Unit::TestCase
   # teardown is run after every test
   def teardown
     # take a screenshot using imagemagick's import command
-    `import -window root #{File.dirname(__FILE__)}/selenium_results/test_register_$(date +%Y%m%d_%H%M%S).png`
+    `import -window root #{File.dirname(__FILE__)}/screenshots/test_register_$(date +%Y%m%d_%H%M%S).png`
 
     $driver.quit
     $dbh.close if $dbh
