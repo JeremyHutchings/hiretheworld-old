@@ -54,6 +54,23 @@ elseif( ENVIRONMENT == 'local' )
   $active_group = 'local';
 $active_record = TRUE;
 
+// local_test group isn't used by the app ever, only by dev_scripts
+$db['local_test']['hostname'] = 'localhost';
+$db['local_test']['username'] = 'root';
+$db['local_test']['password'] = '';
+$db['local_test']['database'] = 'htw_test';
+$db['local_test']['dbdriver'] = 'mysql';
+$db['local_test']['dbprefix'] = '';
+$db['local_test']['pconnect'] = TRUE;
+$db['local_test']['db_debug'] = TRUE;
+$db['local_test']['cache_on'] = FALSE;
+$db['local_test']['cachedir'] = '';
+$db['local_test']['char_set'] = 'utf8';
+$db['local_test']['dbcollat'] = 'utf8_general_ci';
+$db['local_test']['swap_pre'] = '';
+$db['local_test']['autoinit'] = TRUE;
+$db['local_test']['stricton'] = TRUE;
+
 $db['local']['hostname'] = 'localhost';
 $db['local']['username'] = 'root';
 $db['local']['password'] = '';

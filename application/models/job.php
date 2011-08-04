@@ -103,6 +103,7 @@ class Job extends BaseModel
 	 */
 	protected static function statusFilter( $status )
 	{
+
 		if( isset( $status ) and ($status != 'all') )
 		{
       if (is_array($status))
@@ -160,9 +161,9 @@ class Job extends BaseModel
 
     if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
     elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
-    
-    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($from));
-    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($to));
+
+    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($from));
+    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($to));
     
     return $conditions;
   }
@@ -171,7 +172,7 @@ class Job extends BaseModel
 	 * Returns a list of all jobs filtered by given parameters
 	 *
 	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-	 * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
+	 * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
 	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
 	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list

@@ -1295,14 +1295,6 @@ class Project extends BaseModel
   }
 
   /**
-   * @todo cannot find $_NON_GUARANTEED_PERCENT in the variables defined
-   */
-  public function nonGuaranteedFee()
-  {
-    return $this->combinedPrizeAmounts() * self:: $_NON_GUARANTEED_PERCENT;
-  }
-
-  /**
    * If there is a promo code, return the discounted price after applying the promotional discount.
    * Returns 0 if there is no promo code.
    *
