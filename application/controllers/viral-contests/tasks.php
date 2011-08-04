@@ -270,7 +270,6 @@ class Tasks extends CI_Controller {
 		$this->load->library( array('stumbleupon', 'reddit', 'digg') );
 		$this->load->model('vt_contest', 'contest', true);
 		$this->load->model('vt_entry', 'entry', true);
-		$today = date('Y-m-d H:i:s');
 		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $processed_objects = 0;
 		foreach($entries as $entry)
