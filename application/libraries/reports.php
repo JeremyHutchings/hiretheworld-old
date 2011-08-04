@@ -4,8 +4,8 @@
  *
  * This class manages complex queries and data structures for reports
  *
- * @package application
- * @subpackage libraries
+ * @package reports
+ * @subpackage admin_portal
  */
 class Reports {
   /**********************************************
@@ -86,7 +86,8 @@ class Reports {
       $query = "
         select date_format(registration_date, '%M %Y') period_name,
                date_format(registration_date, '%Y-%m') array_key,
-               count(id) cnt
+               count(id) cnt,
+               count(distinct date(registration_date)) days
           from users
          where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
          group by date_format(registration_date, '%Y-%m') asc";
@@ -97,7 +98,8 @@ class Reports {
       $query = "
         select date_format(registration_date, 'Week %v of %x') period_name,
                date_format(registration_date, '%x-%v') array_key,
-               count(id) cnt
+               count(id) cnt,
+               count(distinct date(registration_date)) days
           from users
          where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
          group by date_format(registration_date, '%x-%v') asc";
@@ -108,7 +110,8 @@ class Reports {
       $query = "
         select date_format(registration_date, '%m/%d/%y') period_name,
                date_format(registration_date, '%Y-%m-%d') array_key,
-               count(id) cnt
+               count(id) cnt,
+               count(distinct date(registration_date)) days
           from users
          where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
          group by date_format(registration_date, '%d') asc";
@@ -130,7 +133,7 @@ class Reports {
       {
         $aRes[$key] = (object)array(
           'period_name' => $cur->period_name,
-          'new_users'   => $cur->cnt,
+          'new_users'   => round($cur->cnt/$cur->days,1),
           'total_users' => $prevUsers + $cur->cnt
         );
         $curDate = date('Y-m-d',strtotime($curDate.' +1 '.$period));

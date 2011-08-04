@@ -95,7 +95,7 @@ class Admin extends CI_Controller {
       foreach( $historyData as $cur )
       {
         $gchart_xname[] = $cur->period_name;
-        $gchart_total_new[] = $cur->new_users;
+        $gchart_total_new[] = $cur->new_users; // New users PER DAY
         $gchart_total[] = $cur->total_users;
       }
 

@@ -170,9 +170,9 @@
         data1.setValue(<?=$i?>, 1,<?=$gchart_total_new[$i]?>);
         data3.setValue(<?=$i?>, 1,<?=$gchart_total[$i]?>);
     <? endfor ?>
-    <? foreach ($data as $d):?>
-      var <?="chart".$d?> = new google.visualization.LineChart(document.getElementById(<?="'chart_div".$d."'"?>));
-      <?="chart".$d?>.draw(<?="data".$d?>, {width: 400, height: 200, title: <?="'Number of Users by ".$interval."'"?>});
-      <? endforeach ?>
-      }
+    var chart1 = new google.visualization.LineChart(document.getElementById("chart_div1"));
+    chart1.draw(data1, {width: 400, height: 200, title: <?="'Average New Users per Day by ".$interval."'"?>});
+    var chart3 = new google.visualization.LineChart(document.getElementById("chart_div3"));
+    chart3.draw(data3, {width: 400, height: 200, title: <?="'Total Number of Users by ".$interval."'"?>});
+  }
 --></script>
