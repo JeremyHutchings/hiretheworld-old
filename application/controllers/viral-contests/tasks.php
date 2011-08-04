@@ -439,6 +439,7 @@ class Tasks extends CI_Controller {
       {
         $this->notification->entryFailed( $this->entry );
         $this->entry->status = $this->entry->statusId('failed');
+        $this->entry->reason = $videoState->reason_explanation;
         $this->entry->save(); 
       }
       $processed_objects++;

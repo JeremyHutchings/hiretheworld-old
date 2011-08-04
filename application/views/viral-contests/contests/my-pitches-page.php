@@ -35,9 +35,15 @@
           </div>
         </div>
         <div class="portalContent span-24">
-          <div class="span-12 append-bottom">
-            <iframe width="470" height="297" src="//www.youtube.com/embed/<?= $entry->identifier ?>"></iframe>
-          </div>
+          <? if( $entry->is('failed') ): ?>
+            <div class="span-12 append-bottom">
+              <img src="<?= $entry->thumbnail() ?>" class="preview" />
+            </div>
+          <? else: ?>
+            <div class="span-12 append-bottom">
+              <iframe width="470" height="297" src="//www.youtube.com/embed/<?= $entry->identifier ?>"></iframe>
+            </div>
+          <? endif ?>
           <div class="span-11 numbers last">
             <div class="span-5">
               <div class="medium">
