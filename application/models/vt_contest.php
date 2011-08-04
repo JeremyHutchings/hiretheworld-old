@@ -404,6 +404,9 @@ class VT_Contest extends BaseModel
       case 'prizes':
         $table = 'vt_prizes';
         break;
+      case 'participants':
+        $table = 'vt_contests_participants';
+        break;
     }
     return $this->db->select('COUNT(`id`) as count')->get_where($table, array('contest_id'=>$this->id))->row()->count;
   }
