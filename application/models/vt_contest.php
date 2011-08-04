@@ -417,7 +417,9 @@ class VT_Contest extends BaseModel
 
   public function allowEntries()
   {
-    return time_compare($this->date('ul', 'Y-m-d'), '<=', date('Y-m-d'));
+    $today_is_after_ul_period = time_compare(date('Y-m-d'), '>=', $this->date('ul', 'Y-m-d'));
+    $today_is_before_tracking_period = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    return $today_is_after_ul_period and $today_is_before_tracking_period;
   }
 
   public function saveMustHaves($must_haves, $other_must_have = false)
@@ -455,26 +457,6 @@ class VT_Contest extends BaseModel
     }
   }
 
-  public function period($period)
-  {
-    $today = date('Y-m-d H:i:s');
-    $index = '_current_period_'.$this->id.'_'.$period;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      if( $today < $this->date($period, 'Y-m-d H:i:s'))
-        $this->$index = $this->$period.' Days';
-      else
-      {
-        $time_left = diff($this->periodEnd($period), $today);
-        $this->$index = ceil( ($time_left->days * 24 + $time_left->hours) / 24 ).' Days Left';
-        if ($this->$index == 0)
-          $this->$index = 'Period Ended';
-      }
-    }
-    return $this->$index;
-  }
-
   public function earlyPrizes()
   {
     $index = '_prizes_'.$this->id;
@@ -491,17 +473,6 @@ class VT_Contest extends BaseModel
         array_push($this->$index, $prize);
       }
       $this->$index = (object)$this->$index;
-    }
-    return $this->$index;
-  }
-
-  public function periodWidth($period, $total_width=950, $unit='px')
-  {
-    $index = '_period_width_'.$period.'_'.$total_width.'_'.$unit.'_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      $this->$index = ($this->$period)*($total_width/$this->duration('day')).$unit;
     }
     return $this->$index;
   }

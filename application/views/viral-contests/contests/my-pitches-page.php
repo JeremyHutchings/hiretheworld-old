@@ -146,7 +146,7 @@
               <div class="bonus-pts-section section">
                 <?= form_hidden('point-type','client_bonus') ?>
                 <div class="analytics-title span-14">
-                  Client Bonus Points: <?= $entry->points('client_bonus',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
+                  Geographic View Bonus Points: <?= $entry->points('client_bonus',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
                   <a class="action analytics-toggler viewership-pts" href="#">
                     Toggle Analytics
                   </a>
