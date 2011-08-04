@@ -20,7 +20,7 @@
  * @package Application
  * @subpackage Models
  */
-class BaseProject extends BaseModel
+abstract class BaseProject extends BaseModel
 {
   // NOT db attributes;
   /** @var integer projects id */
