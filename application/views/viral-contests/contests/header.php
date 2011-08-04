@@ -54,7 +54,7 @@
   </div>
   <div class="container">
     <div class="span-24 prepend-top append-bottom">
-      <table class="timeline">
+      <table class="timeline" cellspacing=0>
         <tr class="lengths">
           <? foreach ( vt_contest::$_PERIODS as $period ): ?>
             <? $period = (object)$period ?>
