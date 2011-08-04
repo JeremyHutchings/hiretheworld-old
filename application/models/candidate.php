@@ -239,6 +239,7 @@ class Candidate extends FR_User
   {
     $this->db->where('provider_id ='.$this->id);
     $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['interviewing']));
+    $this->updateSystemProject();
   }
 
   /**
@@ -256,7 +257,8 @@ class Candidate extends FR_User
     {
       $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['invited'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
     }
-    error_log('asd');
+
+    $this->updateSystemProject();
   }
 
   /**
@@ -267,6 +269,7 @@ class Candidate extends FR_User
     $this->db->where('provider_id ='.$this->provider_id);
     $this->db->where('job_id = '.$this->job_id);
     $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['rejected'], 'activity_date'=>date('Y-m-d H:i:s')));
+    $this->updateSystemProject();
   }
 
   /**
@@ -475,6 +478,8 @@ class Candidate extends FR_User
       $this->db->delete('fr_candidates', array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
       $this->db->insert('fr_candidates', $this->values());
     }
+
+    $this->updateSystemProject();
   }
 
   /**
@@ -484,6 +489,7 @@ class Candidate extends FR_User
   {
     $this->activity_date = date('Y-m-d H:i:s');
     $this->db->update('fr_candidates', array('upfront_payment'=>$this->upfront_payment, 'delivery'=>$this->delivery, 'bid'=>$this->bid, 'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
+    $this->updateSystemProject();
   }
 
   /**
@@ -492,6 +498,7 @@ class Candidate extends FR_User
   public function delete()
   {
     $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['withdrawn'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
+    $this->updateSystemProject();
   }
 
   /**
@@ -720,7 +727,34 @@ class Candidate extends FR_User
   protected function create()
   {
     $this->db->insert('fr_candidates', $this->values());
+    $this->updateSystemProject();
+
     return true;
+  }
+
+  /**
+   * update SystemProject model whenever the candidate model changes
+   *
+   * Because the candidate model is independent of the job model and
+   * does its own updates to the database, we need to hook onto the
+   * places where it does updates to also update the SystemProject model
+   * too.
+   *
+   * Currently called by: apply, create, delete, interview, invite,
+   * reapply, reject.
+   *
+   * @return void
+   */
+  private function updateSystemProject()
+  {
+    $entries = $this->countForJob($this->job_id, 'active');
+
+    $CI = & get_instance();
+    $CI->load->model('SystemProject', 'SystemProject');
+
+    $CI->SystemProject->read_job('f', $this->job_id);
+    $CI->SystemProject->project_entries = $entries;
+    $CI->SystemProject->save_project();
   }
 
   public function validateChild()
