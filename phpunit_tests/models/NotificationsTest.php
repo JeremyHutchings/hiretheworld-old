@@ -22,6 +22,9 @@ class NotificationTest extends CIUnit_TestCase
     $this->CI->load->helper('encoding');
     $this->CI->load->helper('test_email');
 
+    $this->CI->load->model('HTW_User');
+    $this->CI->load->model('Notification');
+
   }
 
   public function setUp()
@@ -30,12 +33,10 @@ class NotificationTest extends CIUnit_TestCase
     $this->tearDown();
     parent::setUp();
 
-    $user = m::mock('htw_user');
-    $blah = m::mock('it_user');
-    var_dump($blah->_mockery_name);
-    $notification = m::mock('Notification[loadEmailHelper]');
-    //$this->CI->load->model('Notification', 'notification', true);
-    //$notification = $this->CI->notification;
+    $user = m::mock('HTW_User');
+    $notification = m::mock('Notification[loadEmailHelper,save]');
+    $notification->shouldReceive('loadEmailHelper')->andReturn(null);
+    $notification->shouldReceive('save');
 
     $user->_html = new Readonly_htmlentities($user, null, true, ENT_QUOTES, 'UTF-8');
     $user->id = 1;
@@ -44,6 +45,7 @@ class NotificationTest extends CIUnit_TestCase
     $user->notifications = '30|31|';
     //$user->expects($this->any())->method('displayName')->will($this->returnValue('zoltan_hermegemony'));
     $user->user_name = 'zoltan_hermegemony';
+    $user->shouldReceive('displayName')->andReturn('Zoltan H');
   }
 
   public function tearDown()
