@@ -43,14 +43,8 @@ class NotificationTest extends CIUnit_TestCase
     $user->first_name = 'Zoltan';
     $user->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $user->notifications = '30|31|';
-    //$user->expects($this->any())->method('displayName')->will($this->returnValue('zoltan_hermegemony'));
     $user->user_name = 'zoltan_hermegemony';
     $user->shouldReceive('displayName')->andReturn('Zoltan H');
-  }
-
-  public function tearDown()
-  {
-    parent::tearDown();
   }
 
   public function testPasswordChange()
