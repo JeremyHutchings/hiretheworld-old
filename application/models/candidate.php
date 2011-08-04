@@ -72,7 +72,7 @@ class Candidate extends FR_User
     $ret = true;
     if( $read_parent )
       $ret = parent::read($provider_id);
-    
+
     if (is_null($job_id))
     {
       $query = $this->db->get_where('fr_candidates', array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
@@ -578,7 +578,7 @@ class Candidate extends FR_User
 
     return $this->db
       ->select('count(*) cnt')
-      ->where( 'fr_candidates.provider_id = '.$userId )
+      ->where('fr_candidates.provider_id', $userId)
       ->get('fr_candidates')->row()->cnt;
   }
 
@@ -600,7 +600,7 @@ class Candidate extends FR_User
 
     return $this->db
       ->select('count(*) cnt')
-      ->where( 'fr_candidates.job_id = '.$jobId)
+      ->where('fr_candidates.job_id', $jobId)
       ->get('fr_candidates')->row()->cnt;
   }
 
@@ -616,7 +616,7 @@ class Candidate extends FR_User
   {
     $where = $this->filterStatus($status);
     if ($where) $this->db->where($where);
-    
+
     if (is_object($user)) $userId = $user->id;
     else $userId = $user;
 
@@ -723,8 +723,8 @@ class Candidate extends FR_User
     return true;
   }
 
-public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -783,5 +783,5 @@ public function validateChild()
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
