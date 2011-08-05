@@ -184,7 +184,7 @@ class VT_Contest extends BaseProject
   {
     parent::__construct();
     $this->_table = 'vt_contests';
-    $this->_project_type = 'v';
+    $this->_project_type = $this->config->item('sites')->viral_contests;
 
     $this->_project_field_status = '';
     $this->_project_field_name = 'name';

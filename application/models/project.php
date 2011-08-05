@@ -146,7 +146,7 @@ class Project extends BaseProject
   {
     parent::__construct();
     $this->_table = 'dt_projects';
-    $this->_project_type = 'd';
+    $this->_project_type = $this->config->item('sites')->designtourney;
 
     $this->_project_field_name = 'name';
 

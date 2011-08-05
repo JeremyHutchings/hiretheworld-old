@@ -72,7 +72,7 @@ class Entry extends BaseModel
       $entries = $CI->Project->project_get_entries();
 
       $CI->load->model('SystemProject', 'SystemProject');
-      $CI->SystemProject->update_job_entries('d', $this->project_id, $entries);
+      $CI->SystemProject->update_job_entries($CI->config->item('sites')->designtourney, $this->project_id, $entries);
     }
 
   }

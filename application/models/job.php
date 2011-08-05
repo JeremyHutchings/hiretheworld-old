@@ -99,7 +99,7 @@ class Job extends BaseProject
   {
     parent::__construct();
     $this->_table = 'fr_jobs';
-    $this->_project_type = 'f';
+    $this->_project_type = $this->config->item('sites')->freelance;
 
     $this->_project_field_name = 'title';
   }
@@ -138,23 +138,23 @@ class Job extends BaseProject
     return null;
   }
 
-	/**
-	 * Prepares an array of filters for get/count functions
-	 *
-	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-	 * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
-	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
-	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
-	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
-	 *
-	 * @return {array} : a list of jobs satisfying giving filters
-	 */
-	protected function parseConditions($conditions = null)
+  /**
+   * Prepares an array of filters for get/count functions
+   *
+   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
+   * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
+   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
+   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
+   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
+   *
+   * @return {array} : a list of jobs satisfying giving filters
+   */
+  protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
     if ( isset($conditions['category_id']) )
     {
-			$this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
+      $this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
       $conditions['subcategories.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
@@ -181,17 +181,17 @@ class Job extends BaseProject
     return $conditions;
   }
 
-	/**
-	 * Returns a list of all jobs filtered by given parameters
-	 *
+  /**
+   * Returns a list of all jobs filtered by given parameters
+   *
    * @param {array} $conditions : filters
    * @param {array} $order_by ascending order of id's by default
    * @param {string} $return_type 'object' (by default) or 'array'
-	 *
-	 * @return {array} : a list of jobs satisfying giving filters
-	 */
-	public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
-	{
+   *
+   * @return {array} : a list of jobs satisfying giving filters
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
     $conditions = $this->parseConditions($conditions);
     $this->db->group_by($this->_table.'.id');
     if ( is_null($order_by) ) $order_by = array( 'publish_date' => 'DESC' );
@@ -200,21 +200,21 @@ class Job extends BaseProject
       if ( !is_null($start) ) $this->db->limit( $limit, $start );
       else $this->db->limit( $limit );
     }
-		return parent::get( $conditions, $order_by );
-	}
-	
-	/**
-	 * Returns the number of jobs owhed by a given user and filtered by given parameters
-	 *
+    return parent::get( $conditions, $order_by );
+  }
+
+  /**
+   * Returns the number of jobs owhed by a given user and filtered by given parameters
+   *
    * @param {array} $conditions : filters
-	 *
-	 * @return {array} : a list of jobs satisfying giving filters
-	 */
-	public function count( $conditions = null )
-	{
+   *
+   * @return {array} : a list of jobs satisfying giving filters
+   */
+  public function count( $conditions = null )
+  {
     $conditions = $this->parseConditions(  $conditions );
-		return parent::count( $conditions );
-	}
+    return parent::count( $conditions );
+  }
 
 
   /**
@@ -1110,93 +1110,93 @@ class Job extends BaseProject
   }
 
   public function validateChild()
-	{
-		$valid = true;
-		if( !$this->_ov->valid_id_not_required( $this->id ) )
-		{
-			$this->session->set_validationmsg('Invalid ID');
-			$valid = false;
-		}
-		if( !$this->_ov->max_length( $this->title, 60 ) )
-		{
-			$this->session->set_validationmsg('Title cannot exceed max length of 60');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_no_zero_not_required( $this->subcategory_id ) )
-		{
-			$this->session->set_validationmsg('Invalid subcategory');
-			$valid = false;
-		}
-		if( !$this->_ov->max_length( $this->type, 1 ) )
-		{
-			$this->session->set_validationmsg('Invalid type');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_no_zero_not_required( $this->duration ) )
-		{
-			$this->session->set_validationmsg('Invalid duration');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_no_zero_not_required( $this->workload ) )
-		{
-			$this->session->set_validationmsg('Invalid workload');
-			$valid = false;
-		}
-		if( !$this->_ov->valid_positive_money_not_required( $this->budget ) )
-		{
-			$this->session->set_validationmsg('Invalid budget');
-			$valid = false;
-		}
-		if( !$this->_ov->valid_date_not_required( $this->estimated_start_date ) )
-		{
-			$this->session->set_validationmsg('Invalid estimated start date');
-			$valid = false;
-		}
-		if( !$this->_ov->valid_date_not_required( $this->estimated_end_date ) )
-		{
-			$this->session->set_validationmsg('Invalid estimated end date');
-			$valid = false;
-		}
-		if( !$this->_ov->max_length( $this->file, 50 ) )
-		{
-			$this->session->set_validationmsg('File cannot exceed max length of 50');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_no_zero( $this->owner_id ) )
-		{
-			$this->session->set_validationmsg('Invalid owner');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_not_required( $this->private ) )
-		{
-			$this->session->set_validationmsg('Invalid privacy status');
-			$valid = false;
-		}
-		if( !$this->_ov->valid_datetime_not_required( $this->publish_date ) )
-		{
-			$this->session->set_validationmsg('Invalid publish date');
-			$valid = false;
-		}
-		if( !$this->_ov->valid_datetime_not_required( $this->close_date ) )
-		{
-			$this->session->set_validationmsg('Invalid close date');
-			$valid = false;
-		}
-		if( !$this->_ov->required( $this->status ) )
-		{
-			$this->session->set_validationmsg('Status is required');
-			$valid = false;
-		}
-		elseif( !$this->_ov->is_natural( $this->status ) )
-		{
-			$this->session->set_validationmsg('Invalid status');
-			$valid = false;
-		}
-		if( !$this->_ov->is_natural_not_required( $this->english_req ) )
-		{
-			$this->session->set_validationmsg('Invalid English requirement');
-			$valid = false;
-		}
-		return $valid;
-	}
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->title, 60 ) )
+    {
+      $this->session->set_validationmsg('Title cannot exceed max length of 60');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->subcategory_id ) )
+    {
+      $this->session->set_validationmsg('Invalid subcategory');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->type, 1 ) )
+    {
+      $this->session->set_validationmsg('Invalid type');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->duration ) )
+    {
+      $this->session->set_validationmsg('Invalid duration');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->workload ) )
+    {
+      $this->session->set_validationmsg('Invalid workload');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_positive_money_not_required( $this->budget ) )
+    {
+      $this->session->set_validationmsg('Invalid budget');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_date_not_required( $this->estimated_start_date ) )
+    {
+      $this->session->set_validationmsg('Invalid estimated start date');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_date_not_required( $this->estimated_end_date ) )
+    {
+      $this->session->set_validationmsg('Invalid estimated end date');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->file, 50 ) )
+    {
+      $this->session->set_validationmsg('File cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero( $this->owner_id ) )
+    {
+      $this->session->set_validationmsg('Invalid owner');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->private ) )
+    {
+      $this->session->set_validationmsg('Invalid privacy status');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime_not_required( $this->publish_date ) )
+    {
+      $this->session->set_validationmsg('Invalid publish date');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime_not_required( $this->close_date ) )
+    {
+      $this->session->set_validationmsg('Invalid close date');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->status ) )
+    {
+      $this->session->set_validationmsg('Status is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->is_natural( $this->status ) )
+    {
+      $this->session->set_validationmsg('Invalid status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->english_req ) )
+    {
+      $this->session->set_validationmsg('Invalid English requirement');
+      $valid = false;
+    }
+    return $valid;
+  }
 }
