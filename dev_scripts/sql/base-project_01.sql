@@ -90,7 +90,7 @@ WHERE p.project_type = 'v';
 UPDATE
 `projects` AS p
 INNER JOIN
-(SELECT `contest_id` AS `project_job_id`, COUNT(`user_id`) AS `project_entries` FROM `vt_entries` GROUP BY `contest_id`) AS t
+(SELECT `contest_id` AS `project_job_id`, COUNT(`id`) AS `project_entries` FROM `vt_entries` GROUP BY `contest_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
 SET p.`project_entries` = t.`project_entries`
 WHERE p.project_type = 'v';
