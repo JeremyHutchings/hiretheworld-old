@@ -375,8 +375,8 @@ class Tasks extends CI_Controller {
       $bucket = $this->file->type('static')->bucket;      
       foreach( $files as $file )
       {
-        $data = $this->s3->getObject( $file['name'] , $bucket);
-        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'.$file['name'], $data);
+        $file_content = $this->s3->getObject( $file['name'] , $bucket);
+        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'.$file['name'], $file_content);
       }     
       
       //get their files
@@ -384,8 +384,8 @@ class Tasks extends CI_Controller {
       $files = $this->contest->files();
       foreach( $files as $file ) 
       { 
-        $data = $this->s3->getObject( $file->hashed_name , $bucket);
-        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'. $file->name , $data);
+        $file_content = $this->s3->getObject( $file->hashed_name , $bucket);
+        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'. $file->name , $file_content);
       }
       
       //add files to zip
@@ -402,7 +402,6 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
@@ -429,15 +428,13 @@ class Tasks extends CI_Controller {
       $this->notification->clear();
       $this->entry->load($entry);
       $videoState = $this->youtube->videoState( $this->entry->identifier );
-      //if( $videoState->status === 'available' )
-      if( false )
+      if( $videoState->status === 'available' )
       {
 				$this->entry->status = $this->entry->statusId('queued');
         $this->entry->save();
         $this->notification->entrySubmitted($this->entry);
       }
-      elseif( true )
-//      elseif( $videoState->status === 'failed' or $videoState->status === 'rejected' )
+      elseif( $videoState->status === 'failed' or $videoState->status === 'rejected' )
       {
         $this->entry->status = $this->entry->statusId('failed');
         $this->entry->reason = $videoState->reason_explanation;
@@ -451,7 +448,7 @@ class Tasks extends CI_Controller {
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Directors Package Cron Complete';
+    $data['subject'] = 'Process Video Cron Complete';
     sendEmail($data, false); 
   }
 }
