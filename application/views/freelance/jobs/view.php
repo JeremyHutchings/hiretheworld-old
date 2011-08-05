@@ -85,9 +85,7 @@
           <div class="span-3">
             <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
               Archived
-              <?
-                $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')';
-              ?>
+              <? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
             </a>
           </div>
         </div>
