@@ -21,7 +21,7 @@
   </div>
   <div class="span-3">
     <a href="<?= HTW.'freelance/applications/archive' ?>" title="Archive" class="<?= ($filter_tab=='archive')? 'current':'' ?>">
-      Archive<? $cnt = $this->auth_user->numberOfApplications('archived'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+      Archive<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
 </div>
