@@ -47,6 +47,7 @@ class Ajax extends CI_Controller {
     $this->project->populate( array('project_type_id'=>$project_type_id) );
     $sliderQuestions = $this->project->questions( false, 'slider' );
     $data['data'] = '';
+    $hidden_fields = '';
     
     foreach( $sliderQuestions as $slider ) 
     {
@@ -58,9 +59,22 @@ class Ajax extends CI_Controller {
           </div>
           <div class="span-3">'.$label[1].'</div>
         </div>';
+      $hidden_fields .=
+        '<input type="hidden" name="question_'.$slider->id.'" value="50">';
     }
     
+    $data['data'] .= $hidden_fields;
+    
     $this->load->view( 'ajax-response', $data );
+  }
+  
+  public function projectTypeInfo ( $project_type_id )
+  {
+    $this->load->model( 'project','project',true );
+    $this->project->populate( array('project_type_id'=>$project_type_id) );
+    $data['project_type'] = $this->project->projectType();
+    $data['data'] = json_encode( $this->projectType->attributes() );
+    $this->load->view('ajax-response', $data);
   }
 }	
 ?>

@@ -19,7 +19,7 @@
       </div>
       <hr/>
       <div class="logo-style span-23">
-        <span class="span-23"><h3> What style of logo would you like?</h3></span>
+        <span class="span-23 append-bottom"><h3> What style of logo would you like?</h3></span>
         <div class="span-11">
           <?= form_label('I have no preference','no-pref'); ?>
           <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', true ); ?>
@@ -29,7 +29,7 @@
           <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', false ); ?>
         </div>
         
-        <div class="all-styles">
+        <div id="all-styles" class="hidden">
         <? foreach( $styles as $style): ?>
           <div class="span-9 box append-bottom">
             <div class="span-1 left">
@@ -66,7 +66,7 @@
       <a href=""></a>
       <div class="upload span-23 last">
         <?= form_label('Upload File(s)') ?>
-        <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. </span>
+        <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. <br/> </span>
         <?= form_upload('file_1','','class="help"') ?>
       </div>
       <div class="span-24 align-left prepend-top">
