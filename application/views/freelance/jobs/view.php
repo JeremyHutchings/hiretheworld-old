@@ -85,9 +85,7 @@
           <div class="span-3">
             <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
               Archived
-              <?
-                $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')';
-              ?>
+              <? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
             </a>
           </div>
         </div>
@@ -231,41 +229,34 @@
         <? // UPDATE BID IF NOT PENDING OR HIRED ?>
           <? if (!$candidate->isPending($job) and !$candidate->isHired($job)): ?>
           <form id="bid-change" name="bid-change" action="<?= HTW.'freelance/applications/changeBidSubmit/'.$job->id ?>" method="post" enctype="multipart/form-data">
-            <div class="span-23 note">
-  
-              <div id="bid-change-left" class="span-6">
+            <div class="span-23 note">  
+              <div id="bid-change-left" class="span-7">
                 <p>Employer's Budget:</p>
-                <div class="span-6 last append-bottom">
+                <div class="span-7 last append-bottom">
                   <div class="span-4 align-right header-lg">
                     Proposed Bid:
                   </div>
-                  <div style="float:left">
-                    <strong>$ &nbsp;</strong>
-                  </div>
-                  <div class="span-5 append-3 header-lg last">
-                    <?= format_number($job->proposedBid(),2) ?>
+                  <div class="span-3 header-lg last">
+                    <?= money($job->proposedBid()) ?>
                   </div>
                 </div>
   
-                <div class="span-6 last">
+                <div class="span-7 last">
                   <div class="span-4 align-right">
-                    <?= form_label('+ HiretheWorld fee (' . $job->feeRate() * 100 . '%)') ?>
+                    <?= form_label('+ HiretheWorld fee (' . $job->feeRate() * 100 . '%)') ?>:
                   </div>
-                  <div class="span-3">
+                  <div class="span-3 last">
                     <?= money($job->proposedFee()) ?>
                   </div>
                 </div>
-                <div class="span-14 last">
-                  <div class="span-5 prepend-1">
-                    <hr />
-                  </div>
-                </div>
+                
+                <div class="span-7 last"><hr /></div>
   
-                <div class="span-6 last append-bottom">
+                <div class="span-7 last append-bottom">
                   <div class="span-4 align-right">
-                    <?= form_label('Charged to employer') ?>
+                    <?= form_label('Charged to employer') ?>:
                   </div>
-                  <div class="span-3">
+                  <div class="span-3 last">
                     <?= money($job->budget) ?>
                   </div>
                 </div>

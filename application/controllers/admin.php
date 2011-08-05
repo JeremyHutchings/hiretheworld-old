@@ -215,7 +215,7 @@ class Admin extends CI_Controller {
       
       if ($all or count($status)<1) $status = 'all';
       
-       = array( 'status' => $status, 'date_from' => $from, 'date_to' => $to )
+      $filter = array( 'status' => $status, 'date_from' => $from, 'date_to' => $to );
       if ( $deleted and !$live ) $filter['deleted'] = 1;
       elseif ( !$deleted and $live ) $filter['deleted'] = 0;
       
