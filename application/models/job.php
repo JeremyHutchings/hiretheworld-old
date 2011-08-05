@@ -100,6 +100,8 @@ class Job extends BaseProject
     parent::__construct();
     $this->_table = 'fr_jobs';
     $this->_project_type = 'f';
+
+    $this->_project_field_name = 'title';
   }
 
   /**

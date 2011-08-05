@@ -53,7 +53,7 @@ abstract class BaseProject extends BaseModel
   /** @var string */
   protected $_project_field_status = 'status';
   /** @var string */
-  protected $_project_field_name = 'title';
+  protected $_project_field_name; // must be set by subclass
 
   /** constructor */
   function __construct()
