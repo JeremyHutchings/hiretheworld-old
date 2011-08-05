@@ -1,4 +1,12 @@
 <?php
+/**
+ * the users controller
+ *
+ * Manages all the user-related site-wide functions
+ *
+ * @package HTW
+ * @subpackage users
+ */
 class Users extends CI_Controller {
 
   function __construct()
@@ -13,15 +21,6 @@ class Users extends CI_Controller {
   function index()
   {
     $this->login();
-  }
-
-  /*
-   * All:
-   * Get a list of designers and organizations
-   * that have registered, grouped by confirmation status.
-   */
-  function all()
-  {
   }
 
   function toggleName()
@@ -1229,10 +1228,9 @@ class Users extends CI_Controller {
       }
       if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('applicable', true)>0 )
       {
-        $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
+        $openJobs = $this->auth_user->jobs('applicable', true); 
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-
       }
       else $data['openJobs'] = array();
 
@@ -1367,8 +1365,7 @@ class Users extends CI_Controller {
 
     if( $this->auth_user->numberOfJobs('applicable', true) > 0 )
     {
-      $this->load->model('job','job',true);
-      $openJobs = $this->job->get($this->auth_user,'applicable',null,null,true); // includePrivate set to true
+      $openJobs = $this->auth_user->jobs('applicable', true); 
       $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
@@ -1388,35 +1385,6 @@ class Users extends CI_Controller {
       $this->load->view('users/browse-provider-list',$data);
     else
       $this->load->view('includes/main',$data);
-  }
-
-
-  public function searchContractors($keyword=null,$page=1)
-  {
-    $this->load->model('job','job',true);
-    if( is_null($keyword) )
-      $keyword = $this->input->post('keyword');
-    $data['contractors'] = $this->fr_user->search( $keyword,$page );
-    $data['contractorObject'] = $this->fr_user;
-    $data['openings'] = prepare_for_dropdown( $this->job->get($this->auth_user,'applicable',null,null,true),'title','id' );
-
-    $data['page_title'] = '';
-    $data['page'] = 'Search contractors in '.$keyword;
-    $data['keyword'] = $keyword;
-    $data['page_description'] = '';
-    $data['assets'] = get_assets('users/browse');
-    $data['view'] = 'users/search';
-
-    $pagination['base_url'] = site_url('contractors/search/'.$keyword);
-    $pagination['uri_segment'] = 4;
-    $pagination['total_rows'] = floor($this->fr_user->numberOfContractors($keyword,'search')/ 20 + 1);
-    $pagination['per_page'] = 1;
-    $this->load->library('pagination',$pagination);
-    $data['pagination'] = $this->pagination;
-    if( $this->fr_user->numberOfContractors($keyword,'search') == 0 )
-      $data['error'] = 'No contractors matched your search keyword';
-
-    $this->load->view('includes/main',$data);
   }
 
   public function invoice($id)

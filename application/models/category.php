@@ -1,11 +1,10 @@
-<?
+<?php
 /**
  * the category model
  *
  * This class manages the table of categories.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
  * @todo verification of documentation
  */
 class Category extends BaseModel
@@ -99,27 +98,41 @@ class Category extends BaseModel
 	}
 
 	/**
-	 * returns the number of jobs
+	 * works with jobs related to this category
+	 *
+	 * @return {mixed}
+	 */
+	protected function queryJobs($function)
+	{
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);
+    return $CI->job->$function(array(
+      'status'         => 'open',
+      'deleted'        => 0,
+      'private'        => 0,
+      'approved'       => 1,
+      'category_id'    => $this->id
+    ));
+	}
+
+	/**
+	 * returns the number of jobs related to this category
 	 *
 	 * @return integer
 	 */
 	public function numberOfJobs()
 	{
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    return $CI->job->count( null, 'applicable', $this->id );
+    return $this->queryJobs('count');
 	}
 
 	/**
-	 * returns jobs of a category or subcategory
+	 * returns jobs of a category 
 	 *
 	 * @return array: stdObject
 	 */
 	public function jobs()
 	{
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    return $CI->job->get( null, 'open', $this->id );
+    return $this->queryJobs('get');
 	}
 
 	/**

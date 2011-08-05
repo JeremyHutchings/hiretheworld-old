@@ -201,22 +201,15 @@
             <? foreach($jobs as $job): $job = $jobObject->load($job); ?>
               <? $hr ? '<hr class="span-14 prepend-top" />' : '' ?>
               <div class="span-14">
-                <div class="span-8 last">
+                <div class="span-10 last">
                   <a href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $job->_html->title ?></a>
-                </div>
-                <div class="span-2 last">
-                  <?= $job->visibility() ?>
-                </div>
-                <div class="span-4 last">
-                  <?= $job->status() ?>
-                </div>
-                <div class="span-4 last">
-                  Number of applicants:
-                </div>
-                <div class="span-2 last">
+                  <br/>Number of applicants:
                   <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
                 </div>
-                <div class="span-8 last">&nbsp;</div>
+                <div class="span-4 last">
+                  <strong><?= $job->visibility() ?></strong>
+                  <br/><?= $job->status() ?>
+                </div>
               </div>
               <? $hr = true; ?>
             <? endforeach; ?>

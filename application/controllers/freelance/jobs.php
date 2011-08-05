@@ -1,4 +1,4 @@
-<?
+<?php
 class Jobs extends CI_Controller {
 
   function __construct()
@@ -18,7 +18,7 @@ class Jobs extends CI_Controller {
       $this->history->push('freelance/jobs/'.$tab.'/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get($this->auth_user, $tab);
+      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0));
 
       $data['view'] = 'list-view';
       $data['view_tab'] = 'jobs/'.$tab;
@@ -575,9 +575,9 @@ class Jobs extends CI_Controller {
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
+    
     // if there are post content, that means we are using the filters on the page
-    if( isNull($id) )
-      $id = array();
+    if( isNull($id) ) $id = array();
 
     // categories_all should override subcategories
     if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
@@ -590,15 +590,17 @@ class Jobs extends CI_Controller {
     {
       $type = 'categories';
       if( $this->input->post('categories') )
-      {
         foreach( $this->input->post('categories') as $category_id )
           $id[] = $category_id;
-      }
     }
-    if( !is_array($id) )
-      $id = array($id);
+    if( !is_array($id) ) $id = array($id);
 
-    $conditions = array();
+    $conditions = array(
+      'status'   => 'open',
+      'private'  => 0,
+      'deleted'  => 0,
+      'approved' => 1
+    );
     switch( $type )
     {
       case 'categories':
@@ -606,16 +608,16 @@ class Jobs extends CI_Controller {
         {
           $id = $id[0];
           $data['filter_parameters']['categories'] = array($id);
-          $conditions[] = '`categories`.`id` = '.$id;
+          $conditions['category_id'] = $id;
         }
         $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/categories/'.$id);
       break;
       case 'subcategories':
         $this->load->model('subcategory', 'subcategory', true);
-        $this->subcategory->read(is_array($id)?$id[0]:$id);
+        $this->subcategory->read($id[0]);
         $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
         $data['filter_parameters']['subcategories'] = $id;
-        $conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
+        $conditions['subcategory_id'] = $id;
         $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/subcategories/'.$id[0]);
       break;
     }
@@ -623,21 +625,17 @@ class Jobs extends CI_Controller {
     {
       $keyword = $this->input->post('search');
       $data['filter_parameters']['search'] = $keyword;
-      $conditions[] = '
-        (
-          fr_jobs.title like \'%'.$keyword.'%\'
-          OR fr_jobs.description like \'%'.$keyword.'%\'
-          OR skills.name like \'%'.$keyword.'%\'
-        )';
+      $conditions['search'] = $keyword;
     }
 
-    if( count( $conditions ) > 0 )
-      $conditions = implode(' AND ', $conditions);
-    $data['jobs'] = $this->job->jobs( $conditions, $page_number );
+    if( is_numeric($page_number) ) 
+      $data['jobs'] = $this->job->get( $conditions, null, 20, ($page_number - 1) * 20 );
+    else
+      $data['jobs'] = $this->job->get( $conditions );
     $data['jobObject'] = $this->job;
 
     $pagination['uri_segment'] = 5;
-    $pagination['total_rows'] = ceil( $this->job->numberOfJobs($conditions) / 20 );
+    $pagination['total_rows'] = ceil( $this->job->count($conditions) / 20 );
     $pagination['per_page'] = 1;
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
@@ -661,41 +659,6 @@ class Jobs extends CI_Controller {
       $this->load->view('jobs/browse-jobs-list', $data);
     else
       $this->load->view('includes/main', $data);
-  }
-
-  public function search($keyword = null, $page = 1)
-  {
-    if( is_null($keyword) )
-      $keyword = $this->input->post('keyword');
-    $this->load->model('candidate', 'candidate', true);
-    $this->load->model('category', 'category', true);
-    $this->load->model('subcategory', 'subCategory', true);
-    $this->load->model('skill', 'skill', true);
-    $data['skillObject'] = $this->skill;
-    $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subCategory;
-    $data['jobs'] = $this->job->search( $keyword, $page );
-    $data['jobObject'] = $this->job;
-    $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-    $data['numberOfJobs'] = $this->job->numberOfJobs($keyword);
-
-    $data['page_title'] = 'Searching for Jobs in '.$keyword;
-    $data['page'] = '';
-    $data['keyword'] = $keyword;
-    $data['page_description'] = '';
-    $data['assets'] = get_assets('freelance/jobs/browse');
-    $data['view'] = 'jobs/search';
-
-    $pagination['base_url'] = site_url('freelance/jobs/search/'.$keyword);
-    $pagination['uri_segment'] = 4;
-    $pagination['total_rows'] = floor( $this->job->numberOfJobs($keyword) / 20 + 1);
-    $pagination['per_page'] = 1;
-    $this->load->library('pagination', $pagination);
-    $data['pagination'] = $this->pagination;
-    if( $this->job->numberOfJobs($keyword) == 0 )
-      $data['error'] = 'No jobs matched your search keyword';
-
-    $this->load->view('includes/main', $data);
   }
 
   public function subCategories($category_id)
