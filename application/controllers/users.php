@@ -13,7 +13,7 @@ class Users extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->helper( array('form', 's3_auth', 'date') );
+    $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user', 'user', true);
   }
