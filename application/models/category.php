@@ -111,7 +111,7 @@ class Category extends BaseModel
       'deleted'        => 0,
       'private'        => 0,
       'approved'       => 1,
-      'category_id' => $this->id
+      'category_id'    => $this->id
     ));
 	}
 
