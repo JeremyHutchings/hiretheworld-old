@@ -1,15 +1,22 @@
 <?php
-class Entries extends CI_Controller {
-
+class Entries extends CI_Controller
+{
   function __construct()
   {
     parent::__construct();
+    if ( ENVIRONMENT == 'production' )
+    {
+      $this->session->set_usermsg(3, 'Coming Soon!');
+      redirect();
+      exit;
+    }
     $this->config->setSite('viral_contests');
     $this->load->model('vt_entry', 'entry', true);
 	}
 	
-	function index($user=null)
+	function index()
 	{
+    redirect('viral-contests/contests');
 	}
 
   function analytics()
