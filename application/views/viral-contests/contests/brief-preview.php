@@ -18,7 +18,7 @@
     </div>
   </div>
   <div class="span-24 prepend-top append-bottom">
-    <table class="timeline">
+    <table class="timeline" cellspacing=0>
       <tr class="lengths">
         <? foreach ( vt_contest::$_PERIODS as $period ): ?>
           <? $period = (object)$period ?>
@@ -63,7 +63,7 @@
     </div>
     <div class="span-13">
       <div class="prepend-half append-bottom">
-        <?= $contest->description ?>
+        <?= nl2br($contest->description) ?>
       </div>
       <div class="span-5 prepend-half">Prizes:
         <div class="giant">
