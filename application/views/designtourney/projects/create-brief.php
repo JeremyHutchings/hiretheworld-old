@@ -14,8 +14,8 @@
         <?= form_textarea( array('id'=>'organization','name'=>'organization'), '' ); ?>
       </div>
       <div class="describe append-bottom span-13 append-10">
-        <?= form_label('Briefly describe what your organization or brand does in one or two sentences:'); ?>
-        <?= form_input( array('id'=>'organization','name'=>'describe') ); ?>
+        <?= form_label('Briefly describe what your organization or brand does in one or two sentences:','describe'); ?>
+        <?= form_input( array('id'=>'describe','name'=>'describe') ); ?>
       </div>
       <hr/>
       <div class="logo-style span-23">

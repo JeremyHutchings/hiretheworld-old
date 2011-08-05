@@ -1311,6 +1311,17 @@ class Projects extends CI_Controller {
 
   function newProject()
   {
+    $this->project->clear();
+    $this->project->status = 1;
+    $this->project->save();
+    
+    print_r ( $this->project );
+    
+    $contest_cookie_name = 'contest-draft';
+    $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+    
+     $this->input->cookie('hello', true);
+     exit;
 #    if( $this->auth_user->loggedIn())
 #    {
       $data['project'] = $this->project;
