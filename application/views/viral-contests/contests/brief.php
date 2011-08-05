@@ -82,7 +82,6 @@
           <div class="bold">Director's Package will include</div>
           <div class="prepend-half">
             <ul>
-              
               <? foreach($contest->files() as $file): $file = $fileObj->load($file) ?>
                 <li><a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a></li>
               <? endforeach ?>

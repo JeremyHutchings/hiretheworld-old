@@ -172,6 +172,9 @@
               <? foreach($contest->files() as $file): $file = $fileObj->load($file) ?>
                 <li><a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a></li>
               <? endforeach ?>
+              <? foreach($fileObj->htw_files( $contest->contest_type ) as $file): $file = $fileObj->load($file); ?>
+                <li><a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a></li>
+              <? endforeach ?>
             </ul>
           </div>
         </div>
