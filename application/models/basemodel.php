@@ -125,63 +125,49 @@ class BaseModel extends CI_Model
    * reads row based on id
    *
    * @param $id integer
-   * @return boolean true if object is created, otherwise false
+   * @return object if object is created or is current, otherwise false
    */
   public function read($id)
   {
-    if ( is_array($id) ) return $this->readFirstRow($id);
-
-    if ( $this->{$this->_pk} === $id ) return true;
-
-    if( !empty($id) && is_numeric($id) )
+    if ( $this->{$this->_pk} === $id )
     {
-      return $this->readKey(array($this->_pk => $id));
-    }
-
-    $this->clear();
-    return false;
-  }
-
-  /**
-   * reads row based on a unique key
-   *
-   * $conditions is an array representing a unique key into $_table.
-   * e.g. array('id' => $id)
-   *
-   * @param array
-   * @return boolean true if object is created, otherwise false
-   */
-  public function readKey($conditions)
-  {
-    $this->clear();
-
-    $query = $this->db->get_where($this->_table, $conditions);
-    if( $query->num_rows() === 1)
-    {
-      $this->populate( $query->row_array() );
       return $this;
     }
+    elseif( ( ! empty($id) ) && is_numeric($id) )
+    {
+      return $this->readFirstRow(array($this->_pk => $id));
+    }
+    elseif ( is_array($id) )
+    {
+      return $this->readFirstRow($id);
+    }
 
+    $this->clear();
     return false;
   }
 
   /**
    * reads the first row of the 'get' query based on a custom filter
    *
+   * The custom filter $conditions should result in only one row being
+   * matched.  If anything other than one row is matched, return false.
+   *
    * @param {mixed} $conditions : filter
    *
-   * @return {boolean} true if object is created, otherwise false
+   * @return object if object is created, otherwise false
    */
   protected function readFirstRow( $conditions )
   {
     $this->clear();
+
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->get( $this->_table );
-    if( $query->num_rows() === 1 )
+    if( $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
-      return true;
+      return $this;
     }
+
     return false;
   }
 

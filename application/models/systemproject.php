@@ -63,7 +63,7 @@ class SystemProject extends BaseModel
     $conditions['project_type'] = $type;
     $conditions['project_job_id'] = $id;
 
-    return $this->readKey($conditions);
+    return $this->read($conditions);
   }
 
   /**
