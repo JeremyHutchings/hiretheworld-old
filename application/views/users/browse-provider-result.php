@@ -31,9 +31,9 @@
       </div>
       <div class="span-13 append-bottom">
         <div class="span-3 last medium">$<?= format_number($contractor->hourly_rate,2) ?>/hour</div>
-        <div class="span-3 last medium">Availability: <?= format_number($contractor->availability,2) ?> hours/week</div>
-        <div class="span-3 last medium">Last Worked: <?= dateShort($contractor->last_active) ?></div>
-        <div class="span-4 last medium right">Location:&nbsp;<?= $contractor->address()->country()->_html->name ?></div>
+        <div class="span-3 last medium">Availability:<br/><?= format_number($contractor->availability,0) ?> hours/week</div>
+        <div class="span-3 last medium">Last Worked:<br/><?= dateShort($contractor->last_active) ?></div>
+        <div class="span-4 last medium right">Location:<br/><?= $contractor->address()->country()->_html->name ?></div>
       </div>
       <div class="span-1 last">
         <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_html->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" />

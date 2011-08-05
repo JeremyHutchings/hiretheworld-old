@@ -1,11 +1,11 @@
-<?
+<?php
 /**
  * the job model
  *
  * This class manages the table for fr_jobs.
  *
- * @package Application
- * @subpackage Models
+ * @package Freelance
+ * @subpackage jobs
  */
 
 // job model depends on the BaseProject model
@@ -126,92 +126,96 @@ class Job extends BaseProject
       else
       {
         if ($status == 'applicable')
-          return array(self::$_STATUS['open'], self::$_STATUS['filled']);
+          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail'], self::$_STATUS['filled']);
         elseif ($status == 'open')
           return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
-        elseif (!is_numeric($status))
+        elseif (isset(self::$_STATUS[$status]))
           return array(self::$_STATUS[$status]);
+        elseif (is_numeric($status))
+          return array($status);
       }
-
-      // NOTE!
-      // Following 'if' statement is NOT a mistake and NOT an 'elseif'
-      // It is supposed to check again if the status finally becomes a number
-      if ( is_numeric($status) ) return array($status);
     }
     return null;
   }
 
-  /**
-   * Prepares an array of filters for get/count functions
-   *
-   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-   * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
-   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
-   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
-   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
-   *
-   * @return {array} : a list of jobs satisfying giving filters
-   */
-  protected function parseConditions($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
+	/**
+	 * Prepares an array of filters for get/count functions
+	 *
+	 * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
+	 * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
+	 * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
+	 * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
+	 * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
+	 *
+	 * @return {array} : a list of jobs satisfying giving filters
+	 */
+	protected function parseConditions($conditions = null)
   {
-    $conditions = array();
-    if ( !is_null($owner) ) $conditions['fr_jobs.owner_id'] = $owner;
-    $status = self::statusFilter($status);
-    if ( !is_null($status) ) $conditions['fr_jobs.status'] = $status;
-    if ( !is_null($subcategory) ) $conditions['fr_jobs.subcategory_id'] = $subcategory;
-    if ( !is_null($category) )
+    if ( !is_array($conditions) ) $conditions = array();
+    if ( isset($conditions['category_id']) )
     {
-      $this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
-      $conditions['subcategories.category_id'] = $category;
+			$this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
+      $conditions['subcategories.category_id'] = $conditions['category_id'];
+      unset($conditions['category_id']);
     }
-    if ( !$includePrivate ) $conditions['fr_jobs.private'] = 0;
-
-    if ( $includeDeleted and !$includeLive ) $conditions['fr_jobs.deleted'] = 1;
-    elseif ( !$includeDeleted and $includeLive ) $conditions['fr_jobs.deleted'] = 0;
-
-    if ( isset($from) ) $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($from));
-    if ( isset($to) ) $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($to));
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+    if ( isset($conditions['date_from']) )
+    {
+      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($conditions['date_from']));
+      unset($conditions['date_from']);
+    }
+    if ( isset($conditions['date_to']) )
+    {
+      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($conditions['date_to']));
+      unset($conditions['date_to']);
+    }
+    if ( isset($conditions['search']) )
+    {
+      $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
+      $keyword = $conditions['search'];
+      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
+      unset($conditions['search']);
+    }
 
     return $conditions;
   }
 
-  /**
-   * Returns a list of all jobs filtered by given parameters
-   *
-   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-   * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
-   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
-   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
-   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
-   * @param {boolean} $includeDeleted : set this flag to 'true' if you want to return deleted jobs
-   * @param boolean $includeLive : set this flag to 'true' if you want to return non-deleted jobs
-   * @param String $startRange : datetime string, used to set the range of publish_dates to look through.
-   * @param String $endRange : datetime string, used to set the range of publish_dates to look through.
-   *
-   * @return {array} : a list of jobs satisfying giving filters
-   */
-  public function get($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
-  {
-    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from, $to);
-    return parent::get($conditions, array( 'publish_date' => 'DESC' ));
-  }
+	/**
+	 * Returns a list of all jobs filtered by given parameters
+	 *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by ascending order of id's by default
+   * @param {string} $return_type 'object' (by default) or 'array'
+	 *
+	 * @return {array} : a list of jobs satisfying giving filters
+	 */
+	public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+	{
+    $conditions = $this->parseConditions($conditions);
+    $this->db->group_by($this->_table.'.id');
+    if ( is_null($order_by) ) $order_by = array( 'publish_date' => 'DESC' );
+    if ( !is_null($limit) )
+    {
+      if ( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+		return parent::get( $conditions, $order_by );
+	}
+	
+	/**
+	 * Returns the number of jobs owhed by a given user and filtered by given parameters
+	 *
+   * @param {array} $conditions : filters
+	 *
+	 * @return {array} : a list of jobs satisfying giving filters
+	 */
+	public function count( $conditions = null )
+	{
+    $conditions = $this->parseConditions(  $conditions );
+		return parent::count( $conditions );
+	}
 
-  /**
-   * Returns the number of jobs owhed by a given user and filtered by given parameters
-   *
-   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-   * @param {mixed} $status : job status to filter a list (could be a numeric ID or a string status alias)
-   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
-   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
-   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
-   *
-   * @return {array} : a list of jobs satisfying giving filters
-   */
-  public function count($owner = null, $status = null, $category = null, $subcategory = null, $includePrivate = false, $includeDeleted = false, $includeLive = true, $from = null, $to = null)
-  {
-    $conditions = $this->parseConditions($owner, $status, $category, $subcategory, $includePrivate, $includeDeleted, $includeLive, $from, $to);
-    return parent::count($conditions);
-  }
 
   /**
    * Returns the owner of the job.
@@ -804,44 +808,6 @@ class Job extends BaseProject
     }
   }
 
-  /*
-   SEARCH AND FILTERING
-   */
-
-  /**
-   * Searches for jobs using LIKE operators.
-   *
-   * @param string $condition
-   * @param integer $page
-   *
-   * @return array : stdClass (fr_jobs)
-   */
-  public function jobs($condition, $page = null)
-  {
-    $index = '_jobs_'.$condition.'_'.$page;
-
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      if( is_numeric($page) )
-        $this->db->limit( 20, ($page - 1) * 20);
-      $this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
-      $this->db->where('fr_jobs.private = 0 ');
-      $this->db->where('fr_jobs.deleted = 0 ');
-      $this->db->where('fr_jobs.approved = 1 ');
-      if( !isNull($condition) )
-        $this->db->where($condition, '', false);
-      $this->$index =
-        $this->db->select('fr_jobs.*')
-        ->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')
-        ->join('subcategories', 'subcategories.id=fr_jobs.subcategory_id')
-        ->join('categories', 'categories.id=subcategories.category_id')
-        ->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left')
-        ->group_by('fr_jobs.id')->get('fr_jobs')->result();
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
   /**
    * Retrieves 6 jobs for the footer display.
    *
@@ -868,39 +834,6 @@ class Job extends BaseProject
           $job->title .= '...';
         }
       }
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns the number of jobs found using LIKE operators.
-   *
-   * @param string $condition
-   * @param integer $page
-   *
-   * @return integer
-   */
-  public function numberOfJobs($condition)
-  {
-    $index = '_number_of_jobs_'.$condition;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
-      $this->db->where('fr_jobs.private = 0 ');
-      $this->db->where('fr_jobs.deleted = 0 ');
-      if( !isNull($condition) )
-      {
-        $this->db->where($condition, '', false);
-      }
-
-      $this->$index=
-        $this->db->select('count(distinct fr_jobs.id) as num')
-        ->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')
-        ->join('subcategories', 'subcategories.id=fr_jobs.subcategory_id')
-        ->join('categories', 'categories.id=subcategories.category_id')
-        ->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left')
-        ->get('fr_jobs')->row()->num;
-      $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
@@ -1177,93 +1110,93 @@ class Job extends BaseProject
   }
 
   public function validateChild()
-  {
-    $valid = true;
-    if( !$this->_ov->valid_id_not_required( $this->id ) )
-    {
-      $this->session->set_validationmsg('Invalid ID');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->title, 60 ) )
-    {
-      $this->session->set_validationmsg('Title cannot exceed max length of 60');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->subcategory_id ) )
-    {
-      $this->session->set_validationmsg('Invalid subcategory');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->type, 1 ) )
-    {
-      $this->session->set_validationmsg('Invalid type');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->duration ) )
-    {
-      $this->session->set_validationmsg('Invalid duration');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->workload ) )
-    {
-      $this->session->set_validationmsg('Invalid workload');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_positive_money_not_required( $this->budget ) )
-    {
-      $this->session->set_validationmsg('Invalid budget');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_date_not_required( $this->estimated_start_date ) )
-    {
-      $this->session->set_validationmsg('Invalid estimated start date');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_date_not_required( $this->estimated_end_date ) )
-    {
-      $this->session->set_validationmsg('Invalid estimated end date');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->file, 50 ) )
-    {
-      $this->session->set_validationmsg('File cannot exceed max length of 50');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero( $this->owner_id ) )
-    {
-      $this->session->set_validationmsg('Invalid owner');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->private ) )
-    {
-      $this->session->set_validationmsg('Invalid privacy status');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_datetime_not_required( $this->publish_date ) )
-    {
-      $this->session->set_validationmsg('Invalid publish date');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_datetime_not_required( $this->close_date ) )
-    {
-      $this->session->set_validationmsg('Invalid close date');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->status ) )
-    {
-      $this->session->set_validationmsg('Status is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->is_natural( $this->status ) )
-    {
-      $this->session->set_validationmsg('Invalid status');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->english_req ) )
-    {
-      $this->session->set_validationmsg('Invalid English requirement');
-      $valid = false;
-    }
-    return $valid;
-  }
+	{
+		$valid = true;
+		if( !$this->_ov->valid_id_not_required( $this->id ) )
+		{
+			$this->session->set_validationmsg('Invalid ID');
+			$valid = false;
+		}
+		if( !$this->_ov->max_length( $this->title, 60 ) )
+		{
+			$this->session->set_validationmsg('Title cannot exceed max length of 60');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_no_zero_not_required( $this->subcategory_id ) )
+		{
+			$this->session->set_validationmsg('Invalid subcategory');
+			$valid = false;
+		}
+		if( !$this->_ov->max_length( $this->type, 1 ) )
+		{
+			$this->session->set_validationmsg('Invalid type');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_no_zero_not_required( $this->duration ) )
+		{
+			$this->session->set_validationmsg('Invalid duration');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_no_zero_not_required( $this->workload ) )
+		{
+			$this->session->set_validationmsg('Invalid workload');
+			$valid = false;
+		}
+		if( !$this->_ov->valid_positive_money_not_required( $this->budget ) )
+		{
+			$this->session->set_validationmsg('Invalid budget');
+			$valid = false;
+		}
+		if( !$this->_ov->valid_date_not_required( $this->estimated_start_date ) )
+		{
+			$this->session->set_validationmsg('Invalid estimated start date');
+			$valid = false;
+		}
+		if( !$this->_ov->valid_date_not_required( $this->estimated_end_date ) )
+		{
+			$this->session->set_validationmsg('Invalid estimated end date');
+			$valid = false;
+		}
+		if( !$this->_ov->max_length( $this->file, 50 ) )
+		{
+			$this->session->set_validationmsg('File cannot exceed max length of 50');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_no_zero( $this->owner_id ) )
+		{
+			$this->session->set_validationmsg('Invalid owner');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_not_required( $this->private ) )
+		{
+			$this->session->set_validationmsg('Invalid privacy status');
+			$valid = false;
+		}
+		if( !$this->_ov->valid_datetime_not_required( $this->publish_date ) )
+		{
+			$this->session->set_validationmsg('Invalid publish date');
+			$valid = false;
+		}
+		if( !$this->_ov->valid_datetime_not_required( $this->close_date ) )
+		{
+			$this->session->set_validationmsg('Invalid close date');
+			$valid = false;
+		}
+		if( !$this->_ov->required( $this->status ) )
+		{
+			$this->session->set_validationmsg('Status is required');
+			$valid = false;
+		}
+		elseif( !$this->_ov->is_natural( $this->status ) )
+		{
+			$this->session->set_validationmsg('Invalid status');
+			$valid = false;
+		}
+		if( !$this->_ov->is_natural_not_required( $this->english_req ) )
+		{
+			$this->session->set_validationmsg('Invalid English requirement');
+			$valid = false;
+		}
+		return $valid;
+	}
 }

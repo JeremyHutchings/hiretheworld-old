@@ -55,7 +55,6 @@
       <ul>
         <li class="current"><a href="#">Design Contests</a></li>
         <li><a href="<?= HTW . "idea-contests/projects"?>">Idea Contests</a></li>
-        <li><a href="<?= site_url('viral-contests/contests') ?>">Viral Contests</a></li>
       </ul>
     </div>
   </div>
