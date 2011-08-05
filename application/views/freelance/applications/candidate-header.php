@@ -3,21 +3,21 @@
       <? if ($candidate->isWithdrawn() and $candidate->assignment()->reason_id == 4): // 4 represents a rejected job offer ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
-            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> did not accept your offer for the job project: <strong><? echo $job->_html->title ?></strong>.
+            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> did not accept your offer for <strong><? echo $job->_html->title ?></strong>.
           </div>
         </div>
     <? // USER IS OFFERED A JOB BUT NOT HIRED YET ?>
       <? elseif ($candidate->isPending($job)): ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
-            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> has not replied to your offer for the job project: <strong><? echo $job->_html->title ?></strong>.
+            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> has not replied to your offer for <strong><? echo $job->_html->title ?></strong>.
           </div>
         </div>
     <? // USER IS HIRED ?>
       <? elseif ($candidate->isHired($job)): ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
-            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> accepted your offer for the job project: <strong><? echo $job->_html->title ?></strong>. <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>">Click here to view the contract</a>.
+            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> accepted your offer for <strong><? echo $job->_html->title ?></strong>. <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>">Click here to view the contract</a>.
           </div>
         </div>
     <? endif ?>

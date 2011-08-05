@@ -52,11 +52,6 @@
         <div class="span-24 last">
           <?= nl2br($comment->_html->body) ?>
         </div>
-      <? if($comment->user_id != $this->auth_user->id): ?>
-        <div class="span-24 last prepend-top">
-          <a href="#" class="interview action">Reply</a>
-        </div>
-      <? endif ?>
       </div> 
       <? if( isset($comment->file) ): ?>
       <div class="span-24 last">

@@ -207,13 +207,18 @@ class Admin extends CI_Controller {
         if ($deleted == 0 and $live == 0) $live = 1; // show live jobs if both are checked off
       }
 
-      if ($draft) $filter[] = 'draft';
-      if ($open) $filter[] = 'open';
-      if ($filled) $filter[] = 'filled';
-      if ($closed) $filter[] = 'closed';
+      if ($draft) $status[] = 'draft';
+      if ($open) $status[] = 'open';
+      if ($filled) $status[] = 'filled';
+      if ($closed) $status[] = 'closed';
       
-      if ($all or count($filter)<1) $filter = 'all';
-      $job_list = $this->job->get(null, $filter, null, null, true, $deleted, $live, $from, $to);
+      if ($all or count($status)<1) $status = 'all';
+      
+      $filter = array( 'status' => $status, 'date_from' => $from, 'date_to' => $to );
+      if ( $deleted and !$live ) $filter['deleted'] = 1;
+      elseif ( !$deleted and $live ) $filter['deleted'] = 0;
+      
+      $job_list = $this->job->get($filter);
 
       $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
       $data['jobs'] = $job_list;
