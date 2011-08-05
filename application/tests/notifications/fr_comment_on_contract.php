@@ -39,7 +39,7 @@ class FRCommentOnContractTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In FRCommentOnContractTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/commentOnContract</li>';
@@ -76,29 +76,29 @@ class FRCommentOnContractTest extends UnitTestCase
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '19|';
-    $client->returns('displayName','zoltan_hermegemony');
-    $client->returns('owns',true);
+    $client->returns('displayName', \1zoltan_hermegemony');
+    $client->returns('owns', \1rue);
 
     $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
     $provider->id = 2;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '19|';
-    $provider->returns('displayName','consuela_don_de_leon');
+    $provider->returns('displayName', \1consuela_don_de_leon');
 
     // set up mock job
     $job->_html = new Readonly_htmlentities($job, null, true, ENT_QUOTES, 'UTF-8');
     $job->id = 123;
     $job->title = 'Bland Job Title';
-    $job->returnsByReference('owner',$client);
+    $job->returnsByReference('owner', \1client);
 
     // set up mock assignment
     $assignment->_html = new Readonly_htmlentities($assignment, null, true, ENT_QUOTES, 'UTF-8');
     $assignment->id = 123;
     $assignment->title = 'Bland Assignment Title';
-    $assignment->returnsByReference('job',$job);
-    $assignment->returnsByReference('provider',$provider);
-    $assignment->returnsByReference('client',$client);
+    $assignment->returnsByReference('job', \1job);
+    $assignment->returnsByReference('provider', \1provider);
+    $assignment->returnsByReference('client', \1client);
 
     // set up mock comment
     $comment->_html = new Readonly_htmlentities($comment, null, true, ENT_QUOTES, 'UTF-8');
@@ -126,7 +126,7 @@ class FRCommentOnContractTest extends UnitTestCase
   function testCommentOnContractByProvider()
   {
     global $assignment, $provider, $comment, $notification;
-    $comment->returnsByReference('author',$provider);
+    $comment->returnsByReference('author', \1provider);
     $notification->commentOnContract($comment, $assignment);
   }
 
@@ -139,7 +139,7 @@ class FRCommentOnContractTest extends UnitTestCase
   function testCommentOnContractByClient()
   {
     global $assignment, $client, $comment, $notification;
-    $comment->returnsByReference('author',$client);
+    $comment->returnsByReference('author', \1client);
     $notification->commentOnContract($comment, $assignment);
   }
 

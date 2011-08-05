@@ -39,7 +39,7 @@ class VTEntriesTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In VTEntriesTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/entrySubmitted</li>';
@@ -64,10 +64,10 @@ class VTEntriesTest extends UnitTestCase
     // also mock its return values since notification/event() does stuff with them
     $notification = new NotificationTestVersion();
     $notification->db = new MockDB();
-    $notification->db->returnsByReference('where',new MockDB());
-    $notification->db->where(0)->returnsByReference('get',new MockCI_DB_Result());
-    $notification->db->where(0)->get(0)->returns('row',(object)(array('id'=>1)));
-    $notification->db->where(0)->get(0)->returns('num_rows',1);
+    $notification->db->returnsByReference('where', \1ew MockDB());
+    $notification->db->where(0)->returnsByReference('get', \1ew MockCI_DB_Result());
+    $notification->db->where(0)->get(0)->returns('row', \1object)(array('id'=>1)));
+    $notification->db->where(0)->get(0)->returns('num_rows', \1);
 
     // generate mock objects which are used by both test functions
     $client    = new MockHTW_User();
@@ -81,29 +81,29 @@ class VTEntriesTest extends UnitTestCase
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '43|45|46|';
-    $client->returns('displayName','zoltan_hermegemony');
-    $client->returns('owns',true);
+    $client->returns('displayName', \1zoltan_hermegemony');
+    $client->returns('owns', \1rue);
 
     $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
     $provider->id = 8888;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '43|45|46|';
-    $provider->returns('displayName','consuela_don_de_leon');
-    $provider->returns('owns',false);
+    $provider->returns('displayName', \1consuela_don_de_leon');
+    $provider->returns('owns', \1alse);
 
     // set up mock contest
     $contest->_html = new Readonly_htmlentities($contest, null, true, ENT_QUOTES, 'UTF-8');
-    $contest->returns('numberOfVideos',5000);
-    $contest->returnsByReference('owner',$client);
+    $contest->returns('numberOfVideos', \1000);
+    $contest->returnsByReference('owner', \1client);
 
     // set up mock entry
     $entry->_html = new Readonly_htmlentities($entry, null, true, ENT_QUOTES, 'UTF-8');
     $entry->id = 123;
     $entry->contest_id = 777;
     $entry->title = 'Bland Viral Contest Entry Title';
-    $entry->returnsByReference('contest',$contest);
-    $entry->returnsByReference('user',$provider);
+    $entry->returnsByReference('contest', \1contest);
+    $entry->returnsByReference('user', \1provider);
 
   }
 

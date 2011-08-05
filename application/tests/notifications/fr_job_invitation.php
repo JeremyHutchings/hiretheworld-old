@@ -37,7 +37,7 @@ class FRJobInvitationTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In FRJobInvitationTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/jobInvitation</li>';
@@ -73,29 +73,29 @@ class FRJobInvitationTest extends UnitTestCase
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '20|33|';
-    $client->returns('displayName','zoltan_hermegemony');
-    $client->returns('owns',true);
+    $client->returns('displayName', \1zoltan_hermegemony');
+    $client->returns('owns', \1rue);
 
     $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
     $provider->id = 2;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '20|33|';
-    $provider->returns('displayName','consuela_don_de_leon');
+    $provider->returns('displayName', \1consuela_don_de_leon');
 
     // set up the candidate, which should have the same info as the provider
     $candidate->_html = new Readonly_htmlentities($candidate, null, true, ENT_QUOTES, 'UTF-8');
     $candidate->first_name = 'Consuela';
     $candidate->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $candidate->notifications = '20|33|';
-    $candidate->returnsByReference('job',$job);
-    $candidate->returnsByReference('provider',$provider);
+    $candidate->returnsByReference('job', \1job);
+    $candidate->returnsByReference('provider', \1provider);
 
     // set up mock job
     $job->_html = new Readonly_htmlentities($job, null, true, ENT_QUOTES, 'UTF-8');
     $job->id = 123;
     $job->title = 'Bland Job Title';
-    $job->returnsByReference('owner',$client);
+    $job->returnsByReference('owner', \1client);
   }
 
   /**
@@ -131,7 +131,7 @@ class FRJobInvitationTest extends UnitTestCase
   function testJobInvitationWithMsg()
   {
     global $job, $candidate, $notification;
-    $candidate->returns('inviteMsg','Generic invitation message which is neither captivating nor original.');
+    $candidate->returns('inviteMsg', \1Generic invitation message which is neither captivating nor original.');
     $notification->jobInvitation($job, $candidate);
   }
 
