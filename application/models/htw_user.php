@@ -230,17 +230,38 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * loads job model and prepares a filter to work with this user's jobs
+   *
+   * @param string $status job status
+   * @access protected
+   * @return array
+   */
+  protected function jobFilter($status, $includePrivate, $includeNotApproved)
+  {
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);
+    $filter = array(
+      'owner_id'  => $this->auth_user,
+      'status'    => $status,
+      'deleted'   => 0
+    );
+    if ( !$includePrivate ) $filter['private'] = 0;
+    if ( !$includeNotApproved ) $filter['approved'] = 1;
+    return $filter;
+  }
+
+  /**
    * Returns all jobs owned by this user with optional job status in parameter
    *
    * @param string $status job status
    * @access public
    * @return array
    */
-  public function jobs($status = 'all', $includePrivate = false)
+  public function jobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
   {
     $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    return $CI->job->get($this->id, $status, null, null, $includePrivate);
+    $filter = $this->jobFilter($status, $includePrivate, $includeNotApproved);
+    return $CI->job->get($filter);
   }
 
   /**
@@ -250,11 +271,11 @@ class HTW_User extends BaseModel
    * @access public
    * @return integer
    */
-  public function numberOfJobs($status = 'all', $includePrivate = false)
+  public function numberOfJobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
   {
     $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    return $CI->job->count($this->id, $status, null, null, $includePrivate);
+    $filter = $this->jobFilter($status, $includePrivate, $includeNotApproved);
+    return $CI->job->count($filter);
   }
 
   /**
@@ -264,10 +285,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function recentJobs($status = 'all', $includePrivate = false)
+  public function recentJobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
   {
     $this->db->limit(5);
-    return $this->jobs($status, $includePrivate);
+    return $this->jobs($status, $includePrivate, $includeNotApproved);
   }
 
   /**
