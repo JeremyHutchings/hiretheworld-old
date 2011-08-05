@@ -227,15 +227,16 @@ class Tasks extends CI_Controller {
 		$this->load->library( array('facebook', 'tweet', 'linkedin', 'simplexml') );
 		$this->load->model('vt_contest', 'contest', true);
 		$this->load->model('vt_entry', 'entry', true);
-		$today = date('Y-m-d H:i:s');
-		$tomorrow = date('Y-m-d H:i:s', strtotime('+1 day', strtotime($today)));
+    $today = date('Y-m-d H:i:s');
+		$yesterday = date('Y-m-d H:i:s', strtotime('-1 day', strtotime($today)));
+		$two_days_ago = date('Y-m-d H:i:s', strtotime('-2 days', strtotime($today)));
 		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $processed_objects = 0;
 		foreach($entries as $entry)
 		{
 			$this->entry->load($entry);
       // for every view, you can share the video twice
-      $this->entry->social_cap += $this->entry->numberOfViews($today, $tomorrow) * vt_entry::pointType('social')->multiplier * 2;
+      $this->entry->social_cap += $this->entry->numberOfViews($two_days_ago, $yesterday) * vt_entry::pointType('social')->multiplier * 2;
       $this->entry->save();
       foreach( $this->entry->shareUrls() as $url )
       {
