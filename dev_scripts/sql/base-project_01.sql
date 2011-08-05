@@ -8,14 +8,15 @@
 -- create the projects table
 DROP TABLE IF EXISTS `projects`;
 CREATE TABLE `projects` (
-  `project_id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'this will (eventually) be the universal id that all jobs are referenced by',
+  `project_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'this will (eventually) be the universal id that all jobs are referenced by',
+  `project_deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'deleted flag',
   `project_type` char(1) NOT NULL COMMENT '[f]reelance job, [d]esign or idea contest, or [v]ideo contest',
   `project_job_id` int(11) NOT NULL COMMENT 'the id of the target table',
   `project_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT 'status of each job (interpretation depends on project_type)',
   `project_name` varchar(75) DEFAULT NULL COMMENT 'name or title',
   `project_date` datetime NOT NULL COMMENT 'date to use for sorting (should be start date for active projects, and end date for completed projects)',
-  `project_amount` int(11) NOT NULL DEFAULT '0' COMMENT 'price or maximum prize amount (integer dollars only)',
-  `project_total` int(11) NOT NULL DEFAULT '0' COMMENT 'price or total prize amount (integer dollars only)',
+  `project_amount` decimal(9,2) NOT NULL DEFAULT '0.00' COMMENT 'price or maximum prize amount',
+  `project_total` decimal(9,2) NOT NULL DEFAULT '0.00' COMMENT 'price or total prize amount',
   `project_entries` int(11) NOT NULL DEFAULT '0' COMMENT 'number of applications for a job, or number of entries in a contest',
   PRIMARY KEY (`project_id`),
   KEY `project_job_id` (`project_job_id`),
