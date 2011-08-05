@@ -1,5 +1,9 @@
 <?php
-class VT_Contest extends BaseModel
+// project model depends on the BaseProject model
+$CI = & get_instance();
+$CI->load->modelOnly('BaseProject');
+
+class VT_Contest extends BaseProject
 {
   var $id;
   var $user_id;
@@ -31,7 +35,7 @@ class VT_Contest extends BaseModel
   var $status;
 
   var $_table;
-  
+
   static $_LISTING_FEE_MULTIPLIER = 0.2;
   static $_STATUSES = array(1=>'draft', 2=>'paid', 3=>'available', 4=>'finished');
   static $_CONTEST_TYPES = array('video'=>1, 'viral'=>2);
@@ -180,6 +184,10 @@ class VT_Contest extends BaseModel
   {
     parent::__construct();
     $this->_table = 'vt_contests';
+    $this->_project_type = 'v';
+
+    $this->_project_field_status = '';
+    $this->_project_field_name = 'name';
   }
 
   public function is($what)
@@ -189,7 +197,7 @@ class VT_Contest extends BaseModel
     else
       return $this->status == array_search($what, self::$_STATUSES);
   }
-  
+
   public function owner()
   {
     $index = '_owner_of_contest_'.$this->id;
@@ -229,7 +237,7 @@ class VT_Contest extends BaseModel
 
   public function numberOfPitches($status=null)
   {
-    
+
     if ($status)
     {
       if ( !is_numeric($status) )
@@ -253,7 +261,7 @@ class VT_Contest extends BaseModel
     }
     return false;
   }
-  
+
   public function date($type, $format='F j, Y')
   {
     if ( $type == 'start' or $type == 'start_date' )
@@ -377,7 +385,7 @@ class VT_Contest extends BaseModel
   {
     return $this->prizeAmount() * self::$_LISTING_FEE_MULTIPLIER;
   }
-  
+
   public function mustHaves( $type = 'all' )
   {
     if( $type == 'all' )
@@ -396,7 +404,7 @@ class VT_Contest extends BaseModel
   public function fileFormats($contest_type = '2', $format = true)
   {
     if( $this->exists() )
-      $file_formats = 
+      $file_formats =
         $this->db
           ->select('vt_file_formats.*')
           ->join('vt_contests_file_formats', 'vt_contests_file_formats.file_format_id=vt_file_formats.id')
@@ -585,7 +593,7 @@ class VT_Contest extends BaseModel
   {
     return 100 / $this->numberOfBonusWeeks();
   }
-  
+
   public function bonusForWeek($week_number, $decimal_form = false)
   {
     if ( $decimal_form )
@@ -655,7 +663,7 @@ class VT_Contest extends BaseModel
   {
     return array_search($status, self::$_STATUSES);
   }
-  
+
   public function numberOfParticipants( $start_date = null, $end_date = null )
   {
     $index = '_number_of_participants_'.$this->id.'_'.$start_date.'_'.$end_date;
@@ -723,7 +731,7 @@ class VT_Contest extends BaseModel
       }
     }
   }
-  
+
   public function criteria($id)
   {
     $criteria->value = '';
@@ -776,7 +784,7 @@ class VT_Contest extends BaseModel
       }
     }
   }
-  
+
   public function geoBonuses()
   {
     $ci = &get_instance();
@@ -793,17 +801,17 @@ class VT_Contest extends BaseModel
   {
     return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->num_rows();
   }
-  
+
   public function sexualContent()
   {
     return self::$_SEXUAL_CONTENT[$this->sexual_content];
   }
-  
+
   public function language()
   {
     return self::$_LANGUAGE[$this->language];
   }
-  
+
   public function prizes( $type = null )
   {
     if (is_string($type))
@@ -817,7 +825,7 @@ class VT_Contest extends BaseModel
       $this->db->where('type', self::$_PRIZE_TYPES[$type]);
     return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->num_rows();
   }
-  
+
   public function saveSharingPoints($user)
   {
     $ci = &get_instance();
@@ -1095,14 +1103,14 @@ class VT_Contest extends BaseModel
     }
     return $return;
   }
-  
+
   public function files()
   {
     $ci = & get_instance();
     $ci->load->model('file');
     return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
   }
-  
+
   public function feature($feature_name)
   {
     foreach ( self::$_FEATURES as $feature )
@@ -1138,7 +1146,7 @@ class VT_Contest extends BaseModel
       break;
     }
   }
-  
+
   public function tax($item = null)
   {
     $contest_tax = 0;
@@ -1188,7 +1196,7 @@ class VT_Contest extends BaseModel
     else
       return 0;
   }
-  
+
   public function cost()
   {
     $return['subtotal'] = $this->prizeAmount() + $this->listingFee();
@@ -1209,12 +1217,12 @@ class VT_Contest extends BaseModel
     $amount_paid = $this->amountPaid();
     return !empty( $amount_paid ) and  $amount_paid == $this->cost()->total;
   }
-  
+
   public function hasPromoCode()
   {
     return false;
   }
-  
+
   public function adjustment()
   {
     return 0;
@@ -1224,7 +1232,7 @@ class VT_Contest extends BaseModel
    * Saves the contest data, and the prize date, if date is passed.
    *
    * @param string $date: optional date parameter. If passed, we'll set the prize dates to the date.
-   * 
+   *
    * @return boolean;
    */
   public function save( $date = null )
@@ -1250,12 +1258,12 @@ class VT_Contest extends BaseModel
     $amount_paid = payment::totalPaidFor($this, 'viral contest fee');
     return $amount_paid;
   }
-  
+
   public function canSubmit()
   {
     return $this->is('ul');
   }
-  
+
   public function getContestType()
   {
     switch ( $this->contest_type )
@@ -1266,22 +1274,65 @@ class VT_Contest extends BaseModel
         return category::$_TYPES['video_contest'];
     }
   }
-  
+
   function setOwner( $user )
   {
     $this->db->where('user_id', $user->id);
   }
-  
+
   function setWatcher( $user )
   {
     return null;
   }
-  
+
   public function validIdentifier($identifier, $id)
   {
     return $this->db->get_where('vt_entries', array('contest_id'=>$id, 'identifier'=>$identifier))->num_rows;
   }
-  
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return ($this->start_date < $this->end_date) ? $this->start_date : $this->end_date;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    $prizes = $this->prizes();
+    sort($prizes);
+
+    return isset($prizes[0]) ? $prizes[0] : 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    return $this->prizeAmount();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    return $this->count();
+  }
+
   public function validateChild()
   {
     $valid = true;
