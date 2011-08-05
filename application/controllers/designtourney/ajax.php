@@ -54,7 +54,7 @@ class Ajax extends CI_Controller {
       $data['data'] .= 
         '<div class="span-23 last append-bottom">
           <div class="span-3">'.$label[0].'</div>
-            <div id="'.$slider->question_name.'" class="span-8 value-slider center">
+            <div id="question_'.$slider->id.'" class="span-8 value-slider center">
           </div>
           <div class="span-3">'.$label[1].'</div>
         </div>';

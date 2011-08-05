@@ -1,4 +1,3 @@
-<div>
   <div id="header-yellow"></div>
   <div id="content" class="start-a-contest">
     <div class="container">
@@ -30,5 +29,6 @@
     <div class="tabContent step-4" id="start-contest">
       <? include('application/views/designtourney/projects/start-contest.php'); ?>
     </div>
+    
+    <?= form_hidden('project_type_id',''); ?>
   </div>
-</div>

@@ -1,8 +1,18 @@
 $(function()
 {
+
+  
+  $('.design-item').live('click', function(ev){
+    $('input[name="project_type_id"]').val( $(this).attr('id') );
+     initSliders();
+  });
+  
+});
+
+function initSliders() {
   var sliders;
   $.ajax({
-    url: $('#base_url').val() + 'designtourney/ajax/sliderQuestions/1',
+    url: $('#base_url').val() + 'designtourney/ajax/sliderQuestions/' + $('input[name="project_type_id"]').val(),
     success: function ( data ){
       $('#value-slider').html( (data) );
         $('.value-slider').each( function(){
@@ -15,9 +25,7 @@ $(function()
               $(".digital").html(custom_convert(ui.value));
             }
             });
-          
         });
     }
   });
-});
-
+}
