@@ -37,7 +37,7 @@ class DTWinnerTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In DTWinnerTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/filesUploaded</li>';
@@ -73,36 +73,36 @@ class DTWinnerTest extends UnitTestCase
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '29|';
-    $client->returns('displayName','zoltan_hermegemony');
-    $client->returns('owns',true);
+    $client->returns('displayName', \1zoltan_hermegemony');
+    $client->returns('owns', \1rue);
 
     $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
     $provider->id = 8888;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '29|';
-    $provider->returns('displayName','consuela_don_de_leon');
+    $provider->returns('displayName', \1consuela_don_de_leon');
 
     // set up mock project
     $project->_html = new Readonly_htmlentities($project, null, true, ENT_QUOTES, 'UTF-8');
     $project->id = 777;
     $project->name = 'Real Cool Contest';
-    $project->returns('site','designtourney');
-    $project->returns('budgetType',array('prize_multiplier'=>1));
-    $project->returnsByReference('owner',$client);
+    $project->returns('site', \1designtourney');
+    $project->returns('budgetType', \1rray('prize_multiplier'=>1));
+    $project->returnsByReference('owner', \1client);
     $contestType->type = 'dt_project';
-    $project->returnsByReference('getContestType',$contestType);
+    $project->returnsByReference('getContestType', \1contestType);
     $projectType->minimum_price = 1000;
-    $project->returnsByReference('projectType',$projectType);
+    $project->returnsByReference('projectType', \1projectType);
 
     // set up mock entry
     $entry->_html = new Readonly_htmlentities($entry, null, true, ENT_QUOTES, 'UTF-8');
     $entry->id = 123;
     $entry->project_id = 777; // should match $project->id
     $entry->title = 'Bland Viral Project Entry Title';
-    $entry->returns('rank',13);
-    $entry->returnsByReference('project',$project);
-    $entry->returnsByReference('designer',$provider);
+    $entry->returns('rank', \13);
+    $entry->returnsByReference('project', \1project);
+    $entry->returnsByReference('designer', \1provider);
 
   }
 
@@ -123,7 +123,7 @@ class DTWinnerTest extends UnitTestCase
     global $entry, $provider, $notification;
 
     $prize->amount = 1000;
-    $entry->project()->returnsByReference('prize',$prize);
+    $entry->project()->returnsByReference('prize', \1prize);
 
     $notification->winner($entry, $provider);
   }
@@ -133,7 +133,7 @@ class DTWinnerTest extends UnitTestCase
     global $entry, $provider, $notification;
 
     $prize->amount = 800;
-    $entry->project()->returnsByReference('prize',$prize);
+    $entry->project()->returnsByReference('prize', \1prize);
 
     $notification->winner($entry, $provider);
   }
