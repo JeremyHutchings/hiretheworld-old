@@ -529,17 +529,4 @@ class Scripts extends CI_Controller {
     if ( $this->mcapi->errorCode )
       echo $this->mcapi->errorCode . "\n" . $this->mcapi->errorMessage;
   }
-
-  function shortUrls()
-  {
-    $urls = $this->db->get('vt_entries_urls')->result();
-
-    foreach( $urls as $url )
-    {
-      $short_url = shorten( $url->url );
-      $this->db->update('vt_entries_urls',array('short_url'=>$short_url),array('id'=>$url->id)); 
-    }
-  }
 }
-  	
-?>
