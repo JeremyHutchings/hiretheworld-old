@@ -2,7 +2,7 @@
 -- source tables are:
 -- - fr_jobs
 -- - dt_projects
--- - vt_pitches
+-- - vt_contests
 
 
 -- create the projects table
@@ -74,8 +74,8 @@ WHERE p.project_type = 'd';
 -- populate from video contests
 INSERT INTO `projects` (`project_type`, `project_job_id`, `project_status`, `project_name`, `project_date`, `project_amount`, `project_total`, `project_entries`)
 
-SELECT 'v', `id`, `status`, `title`, `submit_date`, 0, 0, 0
-FROM `vt_pitches`;
+SELECT 'v', `id`, 0, `name`, IF(`start_date` < `end_date`, `start_date`, `end_date`), 0, 0, 0
+FROM `vt_contests`;
 
 -- update amount fields
 UPDATE
