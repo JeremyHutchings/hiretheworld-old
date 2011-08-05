@@ -1645,6 +1645,8 @@ class HTW_User extends BaseModel
 			return false;
 		elseif( $payment->is('design contest fee') or $payment->is('idea contest fee') )
 			return $this->id == $source->owner_id;
+    elseif( $payment->is('viral contest fee') )
+      return $this->id == $source->user_id;
 	}
 
 	/**
