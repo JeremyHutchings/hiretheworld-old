@@ -24,10 +24,8 @@ function initProjectType( project_type_id ) {
   $.ajax({
     url: $('#base_url').val() + 'designtourney/ajax/projectTypeInfo/' + project_type_id,
     success: function ( data ){
-        alert(data);
-        alert(data.name);
-        $('.title h2', '#create-brief').text('You are creating a: ' +data.name+ 'Design Contest');
-        }
+        $('.title h2', '#create-brief').text('You are creating a: ' +data.name+ ' Design Contest');
+        }, dataType: "json",
     });
 }
 
