@@ -1772,8 +1772,7 @@ class Project extends BaseModel
       $type = 'design contest';
     }
 
-    // if contest employer paid the winner with an unverified or in-progress payment method,
-    // the payment method should now be considered verified
+    // if contest employer paid the winner with an unverified or in-progress payment method, the payment method should now be considered verified
     $this->load->model('paymentmethod', 'paymentMethod', true);
     if( !$this->owner()->primaryPaymentMethod()->is('active') and ($type == 'design contest' or $type == 'idea contest') )
       $this->db->update( 'payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$this->owner()->primaryPaymentMethod()->id) );
@@ -2213,22 +2212,22 @@ class Project extends BaseModel
     return $this->db->select('users.*')->join('users', 'dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
   }
 
-	public function remainingTime()
-	{
-		if( $date = diff( $this->end_date() ) )
-		{
-			if ( $date->days > 0 and $date->hours > 0 )
-				return $date->days.' days '.$date->hours.' hours';
-			elseif ( $date->days > 0 )
-				return $date->days.' days';
-			elseif ( $date->hours > 0 )
-				return $date->hours.' hours';
-			elseif ( $date->minutes > 0 )
-				return $date->minutes.' minutes';
-			else
-				return 0;
-		}
-	}
+  public function remainingTime()
+  {
+    if( $date = diff( $this->end_date() ) )
+    {
+      if ( $date->days > 0 and $date->hours > 0 )
+        return $date->days.' days '.$date->hours.' hours';
+      elseif ( $date->days > 0 )
+        return $date->days.' days';
+      elseif ( $date->hours > 0 )
+        return $date->hours.' hours';
+      elseif ( $date->minutes > 0 )
+        return $date->minutes.' minutes';
+      else
+        return 0;
+    }
+  }
 
   public function isType($type)
   {
@@ -2300,7 +2299,7 @@ class Project extends BaseModel
   }
 
 public function validateChild()
-	{
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -2410,5 +2409,5 @@ public function validateChild()
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
