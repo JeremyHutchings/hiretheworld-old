@@ -22,8 +22,8 @@ function sendEmail($data)
   $output .= $ci->load->view('emails/email',$data,true);
   $output .= '</div>';
 
-  $file = dirname(realpath(__FILE__)) . "/../notification_model_event_handler_test_artefacts/" . $test_function_name . ".html";
-  echo $file;exit;
+  $path = realpath( dirname(__FILE__) . "/../../notification_model_event_handler_test_artefacts/" ) . "/"; 
+  $file = $path . $test_function_name . ".html";
   $fh   = fopen($file, 'w') or die ("cannae open artefact file to write\n");
   fwrite($fh, $output);
   fclose($fh);
