@@ -66,7 +66,6 @@ $autoload['libraries'] = array('session','history','database','config','carabine
 $autoload['helper'] = array('url','asset','number','string');
 
 
-
 /*
 | -------------------------------------------------------------------
 |  Auto-load Config files
