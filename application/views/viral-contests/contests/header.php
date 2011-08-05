@@ -99,7 +99,7 @@
       </div>
       <div class="span-13">
         <div class="prepend-half append-bottom">
-          <?= $contest->description ?>
+          <?= nl2br($contest->description) ?>
         </div>
         <div class="span-4 prepend-half">Prizes:
           <div class="giant">
