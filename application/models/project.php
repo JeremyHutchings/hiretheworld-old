@@ -2310,8 +2310,7 @@ class Project extends BaseProject
   {
     switch ($this->status)
     {
-      case 4:
-      case 5:
+      case 1:
         return $this->start_date;
       default:
         return $this->end_date();

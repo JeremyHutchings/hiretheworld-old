@@ -41,8 +41,6 @@ abstract class BaseProject extends BaseModel
   protected $_project_entries;
 
   // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_projects_table;
 
   // Subclasses MUST set the following variables to match their
   // own specifications.
@@ -54,16 +52,6 @@ abstract class BaseProject extends BaseModel
   protected $_project_field_status = 'status';
   /** @var string */
   protected $_project_field_name; // must be set by subclass
-
-  /** constructor */
-  function __construct()
-  {
-    parent::__construct();
-
-    // do not set the _table property here because descendant classes
-    // will need to do that
-    $this->_projects_table = 'projects';
-  }
 
   /**
    * Passes the save call up to parent::save().  Intercepts data and

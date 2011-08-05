@@ -253,7 +253,7 @@ class SystemProject extends BaseModel
     }
 
     $name = ($name === true) ? $this->project_object_name($job_id) : $name;
-    return $this->job_factory($job_type, $job_id, $name);
+    return $this->factory($job_type, $job_id, $name);
   }
 
   /**
@@ -277,7 +277,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return object or false
    */
-  static function &job_factory($type, $id, $name = null)
+  static function &factory($type, $id, $name = null)
   {
     if ( ! isset(self::$_PROJECT_MODEL[$type]) )
     {

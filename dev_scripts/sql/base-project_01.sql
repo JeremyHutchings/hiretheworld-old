@@ -49,7 +49,7 @@ WHERE p.project_type = 'f';
 -- if the contest is open, use the start date, otherwise, calculate the end date
 INSERT INTO `projects` (`project_type`, `project_job_id`, `project_status`, `project_name`, `project_date`, `project_amount`, `project_total`, `project_entries`)
 
-SELECT 'd', `id`, `status`, `name`, IF(`status` IN (4,5), `start_date`, DATE_ADD(`start_date`, INTERVAL `length` DAY)), 0, 0, 0
+SELECT 'd', `id`, `status`, `name`, IF(`status` IN (1), `start_date`, DATE_ADD(`start_date`, INTERVAL `length` DAY)), 0, 0, 0
 FROM `dt_projects`;
 
 -- update amount fields
