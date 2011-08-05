@@ -37,7 +37,7 @@ class VTWeeklyBonusesTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In VTWeeklyBonusesTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/weeklyViewBonus</li>';
@@ -62,10 +62,10 @@ class VTWeeklyBonusesTest extends UnitTestCase
     // also mock its return values since notification/event() does stuff with them
     $notification = new NotificationTestVersion();
     $notification->db = new MockDB();
-    $notification->db->returnsByReference('where',new MockDB());
-    $notification->db->where(0)->returnsByReference('get',new MockCI_DB_Result());
-    $notification->db->where(0)->get(0)->returns('row',(object)(array('id'=>1)));
-    $notification->db->where(0)->get(0)->returns('num_rows',1);
+    $notification->db->returnsByReference('where', \1ew MockDB());
+    $notification->db->where(0)->returnsByReference('get', \1ew MockCI_DB_Result());
+    $notification->db->where(0)->get(0)->returns('row', \1object)(array('id'=>1)));
+    $notification->db->where(0)->get(0)->returns('num_rows', \1);
 
     // generate mock objects which are used by both test functions
     $provider  = new MockHTW_User();
@@ -77,8 +77,8 @@ class VTWeeklyBonusesTest extends UnitTestCase
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '47|48|49|';
-    $provider->returns('displayName','consuela_don_de_leon');
-    $provider->returns('owns',false);
+    $provider->returns('displayName', \1consuela_don_de_leon');
+    $provider->returns('owns', \1alse);
 
     // set up mock entry
     $entry->_html = new Readonly_htmlentities($entry, null, true, ENT_QUOTES, 'UTF-8');
@@ -86,8 +86,8 @@ class VTWeeklyBonusesTest extends UnitTestCase
     $entry->contest_id = 777;
     $entry->title = 'Bland Viral Contest Entry Title';
     $entry->identifier = 'identifier';
-    $entry->returnsByReference('contest',$contest);
-    $entry->returnsByReference('user',$provider);
+    $entry->returnsByReference('contest', \1contest);
+    $entry->returnsByReference('user', \1provider);
 
   }
 

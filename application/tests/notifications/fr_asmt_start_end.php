@@ -40,7 +40,7 @@ class FRAssignmentStartEndTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In FRAssignmentStartEndTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/assignmentEnded</li>';
@@ -76,30 +76,30 @@ class FRAssignmentStartEndTest extends UnitTestCase
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '13|14|';
-    $client->returns('displayName','zoltan_hermegemony');
-    $client->returns('owns',true);
+    $client->returns('displayName', \1zoltan_hermegemony');
+    $client->returns('owns', \1rue);
 
     $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
     $provider->id = 2;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '13|14|';
-    $provider->returns('displayName','consuela_don_de_leon');
-    $provider->returns('owns',false);
+    $provider->returns('displayName', \1consuela_don_de_leon');
+    $provider->returns('owns', \1alse);
 
     // set up mock job
     $job->_html = new Readonly_htmlentities($job, null, true, ENT_QUOTES, 'UTF-8');
     $job->id = 123;
     $job->title = 'Bland Job Title';
-    $job->returnsByReference('owner',$client);
+    $job->returnsByReference('owner', \1client);
 
     // set up mock assignment object
     $assignment->_html = new Readonly_htmlentities($assignment, null, true, ENT_QUOTES, 'UTF-8');
     $assignment->id = 777;
     $assignment->provider_title = 'Wee-a-boo';
-    $assignment->returnsByReference('client',$client);
-    $assignment->returnsByReference('provider',$provider);
-    $assignment->returnsByReference('job',$job);
+    $assignment->returnsByReference('client', \1client);
+    $assignment->returnsByReference('provider', \1provider);
+    $assignment->returnsByReference('job', \1job);
   }
 
   /**
@@ -128,12 +128,12 @@ class FRAssignmentStartEndTest extends UnitTestCase
     $reason   = new MockReason();
     $reason->_html = new Readonly_htmlentities($reason, null, true, ENT_QUOTES, 'UTF-8');
     $reason->name = 'Dummy reason';
-    $assignment->returnsByReference('reason',$reason);
+    $assignment->returnsByReference('reason', \1reason);
 
     // the format of the feedback/ratings array is reverse-engineered and may change
     $assignment->returns('feedbackRatings', array(
       (object)array('name'=>'rating metric 1', 'value'=>1),
-      (object)array('name'=>'rating metric 2','value'=>2)));
+      (object)array('name'=>'rating metric 2', \1value'=>2)));
 
     $notification->assignmentEnded($assignment, 'Comments from client for the provider');
   }

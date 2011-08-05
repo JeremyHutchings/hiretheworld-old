@@ -37,7 +37,7 @@ class PrivateMessageTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In PrivateMessageTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/privateMessage</li>';
@@ -59,10 +59,10 @@ class PrivateMessageTest extends UnitTestCase
     // load the test subject class and substitute its db connection with a MockDB
     $notification = new NotificationTestVersion();
     $notification->db = new MockDB();
-    $notification->db->returnsByReference('where',new MockDB());
-    $notification->db->where(0)->returnsByReference('get',new MockResult());
-    $notification->db->where(0)->get(0)->returns('row',(object)(array('id'=>1)));
-    $notification->db->where(0)->get(0)->returns('num_rows',1);
+    $notification->db->returnsByReference('where', \1ew MockDB());
+    $notification->db->where(0)->returnsByReference('get', \1ew MockResult());
+    $notification->db->where(0)->get(0)->returns('row', \1object)(array('id'=>1)));
+    $notification->db->where(0)->get(0)->returns('num_rows', \1);
 
     // generate mock objects which are used by both test functions
     $sender = $receiver = new MockHTW_User();
@@ -74,7 +74,7 @@ class PrivateMessageTest extends UnitTestCase
     $sender->first_name = 'Zoltan';
     $sender->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $sender->notifications = '1|';
-    $sender->returns('displayName','zoltan_hermegemony');
+    $sender->returns('displayName', \1zoltan_hermegemony');
     $sender->user_name = 'zoltan_hermegemony';
 
     $receiver->_html = new Readonly_htmlentities($receiver, null, true, ENT_QUOTES, 'UTF-8');
@@ -82,16 +82,16 @@ class PrivateMessageTest extends UnitTestCase
     $receiver->first_name = 'Consuela';
     $receiver->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $receiver->notifications = '1|';
-    $receiver->returns('displayName','consuela_don_de_leon');
-    $receiver->returns('owns',false);
-    $receiver->returns('newMessages',1000000);
+    $receiver->returns('displayName', \1consuela_don_de_leon');
+    $receiver->returns('owns', \1alse);
+    $receiver->returns('newMessages', \1000000);
 
     // set up mock message
     $message->_html = new Readonly_htmlentities($message, null, true, ENT_QUOTES, 'UTF-8');
     $message->subject = 'Subject of private message.';
     $message->body = 'Body of private message.';
-    $message->returnsByReference('sender',$sender);
-    $message->returnsByReference('receiver',$receiver);
+    $message->returnsByReference('sender', \1sender);
+    $message->returnsByReference('receiver', \1receiver);
   }
 
   /**

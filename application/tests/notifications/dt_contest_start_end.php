@@ -35,7 +35,7 @@ class DTContestStartEndTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In DTContestStartEndTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/contestEnded</li>';
@@ -72,25 +72,25 @@ class DTContestStartEndTest extends UnitTestCase
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '15|53|28|51|';
-    $client->returns('displayName','zoltan_hermegemony');
-    $client->returns('owns',true);
+    $client->returns('displayName', \1zoltan_hermegemony');
+    $client->returns('owns', \1rue);
 
     $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
     $provider->id = 2;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '15|53|28|51|';
-    $provider->returns('displayName','consuela_don_de_leon');
-    $provider->returns('owns',false);
+    $provider->returns('displayName', \1consuela_don_de_leon');
+    $provider->returns('owns', \1alse);
 
     // set up mock project
     $project->_html = new Readonly_htmlentities($project, null, true, ENT_QUOTES, 'UTF-8');
     $project->id = 123;
     $project->name = 'Real Cool Contest';
-    $project->returns('site','designtourney');
-    $project->returnsByReference('owner',$client);
+    $project->returns('site', \1designtourney');
+    $project->returnsByReference('owner', \1client);
     $contestType->type = 'dt_project';
-    $project->returnsByReference('getContestType',$contestType);
+    $project->returnsByReference('getContestType', \1contestType);
   }
 
   /**

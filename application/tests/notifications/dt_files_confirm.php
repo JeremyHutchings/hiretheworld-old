@@ -39,7 +39,7 @@ class DTFilesConfirmTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In DTFilesConfirmTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/filesConfirmDesigner</li>';
@@ -76,39 +76,39 @@ class DTFilesConfirmTest extends UnitTestCase
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '23|24|';
-    $client->returns('displayName','zoltan_hermegemony');
-    $client->returns('owns',true);
+    $client->returns('displayName', \1zoltan_hermegemony');
+    $client->returns('owns', \1rue);
 
     $provider->_html = new Readonly_htmlentities($provider, null, true, ENT_QUOTES, 'UTF-8');
     $provider->id = 8888;
     $provider->first_name = 'Consuela';
     $provider->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $provider->notifications = '23|24|';
-    $provider->returns('displayName','consuela_don_de_leon');
+    $provider->returns('displayName', \1consuela_don_de_leon');
 
     // set up mock project
     $project->_html = new Readonly_htmlentities($project, null, true, ENT_QUOTES, 'UTF-8');
-    $project->returns('site','designtourney');
+    $project->returns('site', \1designtourney');
     $project->id = 777;
     $project->name = 'Real Cool Contest';
-    $project->returnsByReference('owner',$client);
+    $project->returnsByReference('owner', \1client);
     $contestType->type = 'dt_project';
-    $project->returnsByReference('getContestType',$contestType);
+    $project->returnsByReference('getContestType', \1contestType);
 
     // set up mock entry
     $entry->_html = new Readonly_htmlentities($entry, null, true, ENT_QUOTES, 'UTF-8');
     $entry->id = 123;
     $entry->project_id = 777; // should match $project->id
     $entry->title = 'Bland Viral Project Entry Title';
-    $entry->returnsByReference('project',$project);
-    $entry->returnsByReference('designer',$provider);
+    $entry->returnsByReference('project', \1project);
+    $entry->returnsByReference('designer', \1provider);
 
     // set up projectwinner
     $projectwinner->_html = new Readonly_htmlentities($projectwinner, null, true, ENT_QUOTES, 'UTF-8');
     $projectwinner->id = 13579;
     $projectwinner->prize_rank = 2468;
-    $projectwinner->returnsByReference('project',$project);
-    $projectwinner->returnsByReference('entry',$entry);
+    $projectwinner->returnsByReference('project', \1project);
+    $projectwinner->returnsByReference('entry', \1entry);
 
   }
 
@@ -145,7 +145,7 @@ class DTFilesConfirmTest extends UnitTestCase
   function testFilesConfirmDesignerRequiresRating()
   {
     global $projectwinner, $notification;
-    $projectwinner->returns('requiresRating',true);
+    $projectwinner->returns('requiresRating', \1rue);
     $notification->filesConfirmDesigner($projectwinner);
   }
   /**
