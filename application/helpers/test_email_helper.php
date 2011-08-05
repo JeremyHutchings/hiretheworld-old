@@ -10,14 +10,22 @@
  */
 function sendEmail($data)
 {
-  echo '<div style="width: 600px; border: 0.2em solid gray; padding: 1em; margin: 1em; background: #eeeeff;">';
-  echo 'View: <code>'.$data['view'].'</code><br/>';
-  if (array_key_exists('attachment', $data)) echo 'Attachments: <code>'.$data['attachment'].'</code><br/><br/>';
-  echo '<strong>Subject: '.$data['subject'].'</strong><br/>';
-  echo 'To: '.$data['user']->email_address.'<br/><br/>';
+  $trace = debug_backtrace();
+  $test_function_name = $trace[3]['function']; // get the name of the test function who called this
+
+  $output = '<div style="width: 600px; border: 0.2em solid gray; padding: 1em; margin: 1em; background: #eeeeff;">';
+  $output .= 'View: <code>'.$data['view'].'</code><br/>';
+  if (array_key_exists('attachment', $data)) $output += 'Attachments: <code>'.$data['attachment'].'</code><br/><br/>';
+  $output .= '<strong>Subject: '.$data['subject'].'</strong><br/>';
+  $output .= 'To: '.$data['user']->email_address.'<br/><br/>';
   $ci = get_instance();
-  echo $ci->load->view('emails/email',$data,true);
-  echo '</div>';
+  $output .= $ci->load->view('emails/email',$data,true);
+  $output .= '</div>';
+
+  //$file = dirname(realpath(__FILE__)) . "/../notification_model_event_handler_test_artefacts/" . $test_function_name . '.html';
+  $fh   = fopen("out.html", 'w') or die ("cannae open artefact file to write\n");
+  fwrite($fh, $output);
+  fclose($fh);
 }
 
 ?>
