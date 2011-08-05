@@ -37,7 +37,7 @@ class DTCommentsTest extends UnitTestCase
 
     // partially mock the notification model so I can override the emailhelper:
     // I don't want to get 300 emails every time this page is called!
-    Mock::generatePartial('Notification','NotificationTestVersion',array('loadEmailHelper'));
+    Mock::generatePartial('Notification', \1NotificationTestVersion', \1rray('loadEmailHelper'));
     echo '<h2>In DTCommentsTest. Units tested:</h2>';
     echo '<ul>';
     echo '<li>notification/commentForDesigner</li>';
@@ -75,32 +75,32 @@ class DTCommentsTest extends UnitTestCase
     $client->first_name = 'Zoltan';
     $client->email_address = 'zoltan_hermegemony@hiretheworld.com';
     $client->notifications = '26|27|35|36|';
-    $client->returns('displayName','zoltan_hermegemony');
-    $client->returns('owns',true);
+    $client->returns('displayName', \1zoltan_hermegemony');
+    $client->returns('owns', \1rue);
 
     $designer->_html = new Readonly_htmlentities($designer, null, true, ENT_QUOTES, 'UTF-8');
     $designer->id = 2;
     $designer->first_name = 'Consuela';
     $designer->email_address = 'consuela_don_de_leon@hiretheworld.com';
     $designer->notifications = '26|27|35|36|';
-    $designer->returns('displayName','consuela_don_de_leon');
-    $designer->returns('owns',false);
+    $designer->returns('displayName', \1consuela_don_de_leon');
+    $designer->returns('owns', \1alse);
 
     // set up mock project
     $project->_html = new Readonly_htmlentities($project, null, true, ENT_QUOTES, 'UTF-8');
     $project->id = 666;
     $project->name = 'Dummy project name';
-    $project->returns('site','idea_contests');
+    $project->returns('site', \1idea_contests');
     $contestType->type = 'idea_contest';
-    $project->returns('getContestType',$contestType);
-    $project->returnsByReference('owner',$client);
+    $project->returns('getContestType', \1contestType);
+    $project->returnsByReference('owner', \1client);
 
     // set up mock entry object
     $entry->_html = new Readonly_htmlentities($entry, null, true, ENT_QUOTES, 'UTF-8');
     $entry->id = 777;
-    $entry->returns('isWinner',15);
-    $entry->returnsByReference('designer',$designer);
-    $entry->returnsByReference('project',$project);
+    $entry->returns('isWinner', \15);
+    $entry->returnsByReference('designer', \1designer);
+    $entry->returnsByReference('project', \1project);
   }
 
   /**
