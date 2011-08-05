@@ -135,7 +135,7 @@ class TestRegister < Test::Unit::TestCase
 
     illegal_chars.each do |i|
       $driver[:name => 'user_name'].clear
-      $driver[:name => 'user_name'].send_keys 'zoltan!hermegemony'
+      $driver[:name => 'user_name'].send_keys 'zoltan' + i + 'hermegemony'
       $driver[:name => 'password'].click
       error_elem = wait_for_error
       assert_true error_elem.displayed?
@@ -144,7 +144,7 @@ class TestRegister < Test::Unit::TestCase
     # these are proper characters and they should cause a timeout error because the error element will have disappeared
     legal_chars.each do |i|
       $driver[:name => 'user_name'].clear
-      $driver[:name => 'user_name'].send_keys 'zoltan_hermegemony'
+      $driver[:name => 'user_name'].send_keys 'zoltan' + i + 'hermegemony'
       $driver[:name => 'password'].click
       assert_raise(Selenium::WebDriver::Error::TimeOutError) {
         error_elem = wait_for_error
