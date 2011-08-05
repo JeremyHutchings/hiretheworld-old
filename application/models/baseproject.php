@@ -113,9 +113,20 @@ abstract class BaseProject extends BaseModel
    */
   public function synchronize()
   {
-    $this->_project_job_id = $this->{$this->_project_field_job_id};
-    $this->_project_status = $this->{$this->_project_field_status};
-    $this->_project_name = $this->{$this->_project_field_name};
+    if ($this->_project_field_job_id !== '')
+    {
+      $this->_project_job_id = $this->{$this->_project_field_job_id};
+    }
+
+    if ($this->_project_field_status !== '')
+    {
+      $this->_project_status = $this->{$this->_project_field_status};
+    }
+
+    if ($this->_project_field_name !== '')
+    {
+      $this->_project_name = $this->{$this->_project_field_name};
+    }
 
     $this->_project_date = $this->project_get_date();
     $this->_project_amount = $this->project_get_amount();
