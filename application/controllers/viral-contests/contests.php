@@ -23,7 +23,8 @@ class Contests extends CI_Controller
     $data['assets'] = get_assets('contests/index');
     $data['page_title'] = 'Browse Viral Contests';
     $data['page_description'] = '';
-    $data['contests'] = $this->contest->all();
+    $status = $this->contest->status('available');
+    $data['contests'] = $this->contest->get( array('status'=>$status, 'start_date <='=>date('Y-m-d')) );
     $data['contestObj'] = $this->contest;
     $this->load->view('includes/main', $data);
   }
