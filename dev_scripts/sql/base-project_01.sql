@@ -11,7 +11,7 @@ CREATE TABLE `projects` (
   `project_id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'this will (eventually) be the universal id that all jobs are referenced by',
   `project_type` char(1) NOT NULL COMMENT '[f]reelance job, [d]esign or idea contest, or [v]ideo contest',
   `project_job_id` int(11) NOT NULL COMMENT 'the id of the target table',
-  `project_status` tinyint(4) NOT NULL COMMENT 'status of each job (interpretation depends on project_type)',
+  `project_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT 'status of each job (interpretation depends on project_type)',
   `project_name` varchar(75) DEFAULT NULL COMMENT 'name or title',
   `project_date` datetime NOT NULL COMMENT 'date to use for sorting (should be start date for active projects, and end date for completed projects)',
   `project_amount` int(11) NOT NULL DEFAULT '0' COMMENT 'price or maximum prize amount (integer dollars only)',
@@ -23,7 +23,7 @@ CREATE TABLE `projects` (
   KEY `project_amount` (`project_amount`),
   KEY `project_total` (`project_total`),
   KEY `project_entries` (`project_entries`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 COMMENT='parent table of jobs and contests';
+) ENGINE INNODB DEFAULT CHARSET=utf8 COMMENT='parent table of jobs and contests';
 
 
 -- populate from freelance jobs
