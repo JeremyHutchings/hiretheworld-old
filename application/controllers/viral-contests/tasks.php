@@ -175,7 +175,7 @@ class Tasks extends CI_Controller {
 					{
 						$this->most_view->read( $most_view_id );
 						echo 'Most View Pts: '.$this->most_view->title.' with '.$this->most_view->points('view', $start_date, $end_date).' pts.';
-						$bonus = $this->contest->bonusPerWeek() * $week_number * $this->most_view->points('view', $start_date, $end_date);
+						$bonus = $this->contest->bonusForWeek($week_number,true) * $this->most_view->points('view', $start_date, $end_date);
 						$this->most_view->saveBonus($bonus, 'view', $end_date);
 						$this->load->model('notification', 'notification', true);
 						$this->notification->weeklyViewBonus($this->most_view, $bonus, $this->most_view->points('view', $start_date, $end_date));
@@ -186,7 +186,7 @@ class Tasks extends CI_Controller {
 					{
 						$this->most_social->read( $most_social_id );
 						echo 'Most Social Pts: '.$this->most_social->title.' with '.$this->most_social->points('social', $start_date, $end_date).' pts.';
-						$bonus = $this->contest->bonusPerWeek() * $week_number * $this->most_social->points('social', $start_date, $end_date);
+						$bonus = $this->contest->bonusForWeek($week_number,true) * $this->most_social->points('social', $start_date, $end_date);
 						$this->most_social->saveBonus($bonus, 'social', $end_date);
 						$this->load->model('notification', 'notification', true);
 						$this->notification->weeklySocialBonus($this->most_view, $bonus, $this->most_social->points('social', $start_date, $end_date));
@@ -197,7 +197,7 @@ class Tasks extends CI_Controller {
 					{
 						$this->most_feedback->read( $most_feedback_id );
 						echo 'Most Feedback Pts: '.$this->most_feedback->title.' with '.$this->most_feedback->points('feedback', $start_date, $end_date).' pts.';
-						$bonus = $this->contest->bonusPerWeek() * $week_number * $this->most_feedback->points('feedback', $start_date, $end_date);
+						$bonus = $this->contest->bonusForWeek($week_number,true) * $this->most_feedback->points('feedback', $start_date, $end_date);
 						$this->most_feedback->saveBonus($bonus, 'feedback', $end_date);
 						$this->load->model('notification', 'notification', true);
 						$this->notification->weeklyFeedbackBonus($this->most_view, $bonus, $this->most_feedback->points('feedback', $start_date, $end_date));
