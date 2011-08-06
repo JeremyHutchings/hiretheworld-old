@@ -1,11 +1,10 @@
-<?
+<?php
 /**
  * the subcategory model
  *
  * This class manages the table for subcategories.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
  */
 class SubCategory extends BaseModel
 {
@@ -55,29 +54,43 @@ class SubCategory extends BaseModel
     return $this->getRelatedModel('category', 'category_id');
   }
 
+	/**
+	 * works with jobs related to this subcategory
+	 *
+	 * @return {mixed}
+	 */
+	protected function queryJobs($function)
+	{
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);
+    return $CI->job->$function(array(
+      'status'         => 'open',
+      'deleted'        => 0,
+      'private'        => 0,
+      'approved'       => 1,
+      'subcategory_id' => $this->id
+    ));
+	}
+
   /**
    * Returns the number of jobs that are open and has this subcategory.
    *
    * @return integer
    */
-  public function numberOfJobs()
-  {
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    return $CI->job->count( null, 'applicable', null, $this->id );
-  }
+	public function numberOfJobs()
+	{
+    return $this->queryJobs('count');
+	}
 
   /**
    * Returns the jobs that are open and has this subcategory.
    *
    * @return {array: stdClass} (fr_jobs)
    */
-  public function jobs()
-  {
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    return $CI->job->get( null, 'open', null, $this->id );
-  }
+	public function jobs()
+	{
+    return $this->queryJobs('get');
+	}
 
   /**
    * Returns the number of contractors and grouped in this subcategory.

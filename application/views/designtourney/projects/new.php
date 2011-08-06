@@ -5,9 +5,6 @@
         <img src="#" class="right"></img>
         <h1>Start a Design Contest</h1>
       </div>
-    </div>
-    <div class="container">
-      <div id="tabs">
         <ul>
           <li><a href="#project-type">Design Project Type</a></li>
           <li><a href="#create-brief">Design Brief</a></li>

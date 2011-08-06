@@ -248,10 +248,9 @@ dl#fact-list div dd
   top: -26px;
   left: 5px;
 }
-#edit-objective.profile-provider-editable-button
+#view_objective .profile-provider-editable-button
 {
   top: 5px;
-  left: 800px;
 }
 .profile-provider-editable, .profile-provider-uneditable
 {
@@ -303,6 +302,7 @@ dl#fact-list div dd
   position: relative;
   top: -30px;
   left: 0px;
+	float:right;
 }
 
 .profile-provider-button
