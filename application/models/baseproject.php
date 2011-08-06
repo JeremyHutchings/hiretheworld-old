@@ -45,7 +45,7 @@ abstract class BaseProject extends BaseModel
   // Subclasses MUST set the following variables to match their
   // own specifications.
   /** @var string */
-  protected $_project_type; // must be set by subclass
+  protected $_project_type; // must be set by subclass, or provided by project_get_type
   /** @var string */
   protected $_project_field_job_id = 'id';
   /** @var string */
@@ -101,6 +101,13 @@ abstract class BaseProject extends BaseModel
    */
   public function synchronize()
   {
+    // A project's type doesn't change once it is known, so once a
+    // project's type is set, it will not need to be set again.
+    if (is_null($this->_project_type))
+    {
+      $this->_project_type = $this->project_get_type();
+    }
+
     if ($this->_project_field_job_id !== '')
     {
       $this->_project_job_id = $this->{$this->_project_field_job_id};
@@ -120,6 +127,19 @@ abstract class BaseProject extends BaseModel
     $this->_project_amount = $this->project_get_amount();
     $this->_project_total = $this->project_get_total();
     $this->_project_entries = $this->project_get_entries();
+  }
+
+  /**
+   * return job type
+   *
+   * This should be overridden by any subclass that does NOT set the
+   * _project_type member variable.
+   *
+   * @return int
+   */
+  public function project_get_type()
+  {
+    return $this->_project_type;
   }
 
   /**

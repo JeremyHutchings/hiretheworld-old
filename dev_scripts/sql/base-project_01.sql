@@ -14,7 +14,7 @@ CREATE TABLE `projects` (
   `project_job_id` int(11) NOT NULL COMMENT 'the id of the target table',
   `project_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT 'status of each job (interpretation depends on project_type)',
   `project_name` varchar(75) DEFAULT NULL COMMENT 'name or title',
-  `project_date` datetime NOT NULL COMMENT 'date to use for sorting (should be start date for active projects, and end date for completed projects)',
+  `project_date` datetime DEFAULT NULL COMMENT 'date to use for sorting (should be start date for active projects, and end date for completed projects); may be null if no date is available, but then the record should not be visible',
   `project_amount` decimal(9,2) NOT NULL DEFAULT '0.00' COMMENT 'price or maximum prize amount',
   `project_total` decimal(9,2) NOT NULL DEFAULT '0.00' COMMENT 'price or total prize amount',
   `project_entries` int(11) NOT NULL DEFAULT '0' COMMENT 'number of applications for a job, or number of entries in a contest',

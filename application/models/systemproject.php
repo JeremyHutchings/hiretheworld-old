@@ -44,7 +44,11 @@ class SystemProject extends BaseModel
 
   // classes associated with project type codes
   // - mapping found in config[sites] in config.php
-  static $_PROJECT_MODEL = array(2 => 'project', 3 => 'job', 5 => 'vt_contest');
+  //  'designtourney'   => 2,
+  //  'freelance'       => 3,
+  //  'idea_contests'   => 4,
+  //  'viral_contests'  => 5,
+  static $_PROJECT_MODEL = array(2 => 'project', 3 => 'job', 4 => 'project', 5 => 'vt_contest');
 
   /** constructor */
   function __construct()

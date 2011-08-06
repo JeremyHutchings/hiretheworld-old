@@ -146,7 +146,10 @@ class Project extends BaseProject
   {
     parent::__construct();
     $this->_table = 'dt_projects';
-    $this->_project_type = $this->config->item('sites')->designtourney;
+
+    // We don't know what the project type is yet, so we'll figure out
+    // what it is when we save.
+    $this->_project_type = null;
 
     $this->_project_field_name = 'name';
 
@@ -2299,6 +2302,24 @@ class Project extends BaseProject
       }
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_type()
+  {
+    // map contest types to config.site ids
+    switch ($this->getContestType())
+    {
+      case 8:
+        return $this->_project_type = $this->config->item('sites')->idea_contests;
+      default:
+        return $this->_project_type = $this->config->item('sites')->designtourney;
+    }
+
   }
 
   /**
