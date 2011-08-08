@@ -2107,11 +2107,20 @@ class HTW_User extends BaseModel
   // this probably belongs in fr_user
   public function updateJobs()
   {
+    $name = '_update_jobs_'.now();
+    $notification_name = $name.'_notification';
     $ci = &get_instance();
-    $ci->load->model('candidate');
-    $ci->db
-      ->where(array('provider_id'=>$this->id, 'status'=>candidate::$_APP_STATUS['draft']))
-      ->update('fr_candidates', array('status'=>candidate::$_APP_STATUS['applied']));
+    $ci->load->model('candidate', $name, true);
+    $ci->load->model('notification', $notification_name);
+    
+    $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_APP_STATUS['draft']))->result();
+    foreach ( $candidates as $c )
+    {
+      $ci->$name->load($c);
+      $ci->$name->status = candidate::$_APP_STATUS['applied'];
+      $ci->$name->save();
+      $ci->$notification_name->newCandidate($ci->$name);
+    }
   }
   
   /**

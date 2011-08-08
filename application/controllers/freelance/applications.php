@@ -185,7 +185,7 @@ class Applications extends CI_Controller {
           $this->notification->invitationAccepted($this->candidate);
         else
         {
-          if ($this->candidate->hasCompleted('registration'))
+          if ($this->candidate->hasCompleted('contact'))
           {
             $this->notification->newCandidate($this->candidate);
           }
@@ -198,8 +198,11 @@ class Applications extends CI_Controller {
       }
 
       $msg = 'Success! You have submitted your application.'.$msg_addendum;
-
-      $this->session->set_usermsg(2, $msg);
+      
+      if ( $msg_addendum )
+        $this->session->set_usermsg(2, $msg);
+      else
+        $this->session->set_usermsg(3, $msg);
     }
     else
     {
