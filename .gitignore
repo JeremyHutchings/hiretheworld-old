@@ -1,5 +1,6 @@
 *.db
 *.orig
+*_artefacts
 .hg/*
 /.htaccess
 /application/config/config.php

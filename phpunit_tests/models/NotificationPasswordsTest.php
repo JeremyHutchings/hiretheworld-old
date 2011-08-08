@@ -12,12 +12,12 @@ use \Mockery as m;
  * @copyright 2009-2011 HireTheWorld
  * @author Lois Chan-Pedley <lois@hiretheworld.com> 
  */
-class NotificationTest extends CIUnit_TestCase
+class NotificationPasswordsTest extends CIUnit_TestCase
 {
 
   public function __construct()
   {
-    parent::__construct('Notification model');
+    parent::__construct('Notification model, event handlers relating to passwords');
 
     $this->CI->load->helper('encoding');
     $this->CI->load->helper('test_email');
