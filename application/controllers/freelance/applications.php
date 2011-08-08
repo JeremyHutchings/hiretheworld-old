@@ -191,10 +191,10 @@ class Applications extends CI_Controller {
 
       $msg = 'Success! You have submitted your application.'.$msg_addendum;
       
-      if ( $msg_addendum )
-        $this->session->set_usermsg(2, $msg);
-      else
+      if ( $this->candidate->isDraft() )
         $this->session->set_usermsg(3, $msg);
+      else
+        $this->session->set_usermsg(2, $msg);
     }
     else
     {
