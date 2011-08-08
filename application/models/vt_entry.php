@@ -192,9 +192,12 @@ class VT_Entry extends BaseModel
     
     $contents = file_get_contents($file['full_path']);
     $ext = get_mime_by_extension($file['full_path']);
-    if ( $ci->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
+
+    $file_name = strtolower( $file['file_name'] );
+
+    if ( $ci->s3->putObject($file_name, $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
       unlink($file['full_path']);
-    $this->image = strtolower( $file['file_name'] );
+    $this->image = $file_name;
     $this->date = date('Y-m-d H:i:s');
     $this->save();
   }
