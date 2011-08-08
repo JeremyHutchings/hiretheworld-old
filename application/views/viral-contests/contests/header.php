@@ -53,46 +53,48 @@
     </div>
   </div>
   <div class="container">
-    <div class="span-24 prepend-top append-bottom">
-      <table class="timeline" cellspacing=0>
-        <tr class="lengths">
-          <? foreach ( vt_contest::$_PERIODS as $period ): ?>
-            <? $period = (object)$period ?>
-            <? $n = $period->name ?>
-            <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
-              <?= $period->timeline_label ?>
-              <div class="<?= $n ?>-description span-4">
-                <?= $period->label ?><br/>
-                <?= $period->description ?>
-              </div>
-            </td>
-          <? endforeach; ?>
-        </tr>
-        <tr class="contest-progress">
-          <td class="progress-bar" style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*949 ?>px"></td>
-          <? foreach($contest->earlyPrizes() as $prize):?>
-            <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*947 ?>px;">
-              <div class="prize-desription">
-                Early Entry Prize<br/>
-                <?= money($prize->amount, true) ?><br/>
-                <?= $prize->award_date; ?><br/>
-              </div>
-            </td>
-          <? endforeach; ?>
-        </tr>
-        <tr class="start-dates">
-          <? foreach ( vt_contest::$_PERIODS as $period ): ?>
-            <? $period = (object)$period ?>
-            <? $n = $period->name ?>
-            <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
-              <span class="tiny">
-                <?= $contest->date($n, 'M j') ?>
-              </span>
-            </td>
-          <? endforeach; ?>
-        </tr>
-      </table>
-    </div>
+    <? if ( $contest->is('viral') ): ?>
+      <div class="span-24 prepend-top append-bottom">
+        <table class="timeline" cellspacing=0>
+          <tr class="lengths">
+            <? foreach ( vt_contest::$_PERIODS as $period ): ?>
+              <? $period = (object)$period ?>
+              <? $n = $period->name ?>
+              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
+                <?= $period->timeline_label ?>
+                <div class="<?= $n ?>-description span-4">
+                  <?= $period->label ?><br/>
+                  <?= $period->description ?>
+                </div>
+              </td>
+            <? endforeach; ?>
+          </tr>
+          <tr class="contest-progress">
+            <td class="progress-bar" style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*949 ?>px"></td>
+            <? foreach($contest->earlyPrizes() as $prize):?>
+              <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*947 ?>px;">
+                <div class="prize-desription">
+                  Early Entry Prize<br/>
+                  <?= money($prize->amount, true) ?><br/>
+                  <?= $prize->award_date; ?><br/>
+                </div>
+              </td>
+            <? endforeach; ?>
+          </tr>
+          <tr class="start-dates">
+            <? foreach ( vt_contest::$_PERIODS as $period ): ?>
+              <? $period = (object)$period ?>
+              <? $n = $period->name ?>
+              <td class="<?= $n ?>" style="width: <?= $contest->$n/$contest->contestLength()*100 ?>%">
+                <span class="tiny">
+                  <?= $contest->date($n, 'M j') ?>
+                </span>
+              </td>
+            <? endforeach; ?>
+          </tr>
+        </table>
+      </div>
+    <? endif ?>
     <div class="span-24 prepend-top append-bottom">
       <div class="span-5">
         <?= $contest->logo()->exists() ? '<img src="'.$contest->logo()->link().'" class="contest-logo" />' : '&nbsp;' ?>
@@ -141,7 +143,9 @@
           <? if ( $this->auth_user->hasJoined( $contest ) ): ?>
             <? if ( $contest->allowEntries() ): ?>
               <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
-              <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
+              <? if ( $contest->allowPitches() ): ?>
+                <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
+              <? endif ?>
             <? else: ?>
               &nbsp;
             <? endif ?>

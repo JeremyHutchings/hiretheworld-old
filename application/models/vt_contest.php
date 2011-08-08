@@ -192,6 +192,8 @@ class VT_Contest extends BaseProject
 
   public function is($what)
   {
+    if ( $what == 'viral' or $what == 'video' )
+      return $what == $this->contestType();
     if ( $what == 'available' )
       return ( $this->status == array_search($what, self::$_STATUSES) and time_compare(date('Y-m-d'), '>=', $this->start_date));
     else
@@ -1243,6 +1245,11 @@ class VT_Contest extends BaseProject
     return false;
   }
 
+  public function allowPitches()
+  {
+    return $this->enable_pitches;
+  }
+  
   public function adjustment()
   {
     return 0;
