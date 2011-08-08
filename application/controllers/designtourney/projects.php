@@ -1323,7 +1323,9 @@ class Projects extends CI_Controller {
         
       $this->draft->saved = date('Y-m-d H:i:s');
       $this->draft->save();
-
+      
+      $data['draft'] = $this->draft;
+      
       $contest_cookie_name = 'htw_cookie';
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
       $contest_cookie = pre_ci_encode_encrypt_object( $this->draft->id );
@@ -1336,6 +1338,7 @@ class Projects extends CI_Controller {
       $data['project'] = $this->project;
       $this->load->model('category', 'category', true);
       $this->load->model('projectType', 'projectType', true);
+      
       $data['projectTypeObject'] = $this->projectType;
       $data['categoryObject'] = $this->category;
       $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);

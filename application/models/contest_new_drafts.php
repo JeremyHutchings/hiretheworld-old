@@ -18,6 +18,8 @@ class Contest_New_Drafts extends BaseModel
   /** @var string */
   var $organization_name;
   /** @var string */
+  var $organization_description;
+  /** @var string */
   var $length;
   /** @var integer */
   var $code;
@@ -81,5 +83,21 @@ class Contest_New_Drafts extends BaseModel
   public function validateChild()
 	{
     return true;
+  }
+  
+  public function saveAnswer ( $question_id )
+  {
+    $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question_id, 'belongs_to_draft'=> 1 ));
+    $answer = $this->input->post('question_' . $question_id);
+    $values = array('project_id' => $this->id, 'question_id' => $question_id, 'answer' => $answer);
+    $this->db->insert('contest_answers', $values);
+  }
+  
+  public function saveField ( $field, $value )
+  {
+    $this->db->set( $field, $value );
+    $this->db->where( 'id', $this->id );
+    $this->db->update( $this->_table );
+    return $this->db->last_query();
   }
 }

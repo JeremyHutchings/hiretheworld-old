@@ -41,7 +41,7 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);  
   }
   
-  public function sliderQuestions ( $project_type_id ) 
+  public function sliderQuestions( $project_type_id ) 
   {
     $this->load->model( 'project','project',true );
     $this->project->populate( array('project_type_id'=>$project_type_id) );
@@ -68,7 +68,7 @@ class Ajax extends CI_Controller {
     $this->load->view( 'ajax-response', $data );
   }
   
-  public function projectTypeInfo ( $project_type_id )
+  public function projectTypeInfo( $project_type_id )
   {
     $this->load->model( 'project','project',true );
     $this->project->populate( array('project_type_id'=>$project_type_id) );
@@ -77,19 +77,39 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
   
-  public function createBrief ( $project_type_id )
-  {
+  public function createBrief( $project_type_id )
+  { 
     $this->load->model('project');
     $this->load->model('projecttype');
+    $this->load->model('contest_new_drafts','draft',true);
+    $this->draft->read( $this->input->post('draft_id') );
     $this->load->helper( array('encoding', 'form') );
     
     $this->projecttype->read( $project_type_id );
     $this->project->populate( array('project_type_id'=>$project_type_id) );
-
+    
+    $data['mandatoryQuestions'] = $this->project->questions('mandatory');
+    $data['optionalQuestions'] = $this->project->questions('optional');
     $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
     $data['project_type'] = $this->projecttype;
+    $data['draft'] = $this->draft;
     
     $this->load->view('designtourney/projects/create-brief', $data);
+  }
+  
+  public function saveField ( $field, $value )
+  {
+    $this->load->model('contest_new_drafts','draft', true);
+    $this->draft->read( $this->input->post('draft_id') );
+    $data['data'] = json_encode ( $this->draft->saveField ( $field, $value ) );
+    $this->load->view('ajax-response', $data);
+  }
+  
+  public function saveAnswer( $question_id ) 
+  {
+    $this->load->model('contest_new_drafts','draft', true);
+    $data['data'] = json_encode ( $this->draft->saveAnswer ( $question_id ) );
+    $this->load->view('ajax-reponse', $data);
   }
 }	
 ?>

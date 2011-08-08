@@ -1,20 +1,20 @@
   <div class="container">
     <div class="span-23 box">
       <div class="title span-13 append-bottom">
-        <h2> You are creating a: <?= _htmltransform( $project_type->name ) ?> Design Contest </h2>
-        <p>Not what what you want? <a href="#">Go back and choose a different design contest.</a></p>
+        <h2> You are creating a: <?=_htmltransform($project_type->name)?> Design Contest </h2>
+        <p>Not what what you want? <a href="#" id="go-back">Go back and choose a different design contest.</a></p>
       </div>
       <div class="best-logo append-bottom">
-        <h3> Describe the best logo design for your brand. </h3>
+        <h3> Describe the best <?=_htmltransform($project_type->name)?> design for your brand. </h3>
         <p> To get a great logo for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Calrity helps attract the world's best designers. </p>
       </div>
       <div class="organization_name append-bottom span-10 append-13">
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
-        <?= form_textarea( array('id'=>'organization_name','name'=>'organization_name'), '' ); ?>
+        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'draft_field'), $draft->organization_name ); ?>
       </div>
-      <div class="public_description append-bottom span-13 append-10">
-        <?= form_label('Briefly describe what your organization or brand does in one or two sentences:','public_description'); ?>
-        <?= form_input( array('id'=>'public_description','name'=>'public_description') ); ?>
+      <div class="organization_description append-bottom span-13 append-10">
+        <?= form_label('Briefly describe what your organization or brand does in one or two sentences:','organization_description'); ?>
+        <?= form_textarea( array('id'=>'organization_description','name'=>'organization_description', 'class'=>'draft_field'), $draft->organization_description ); ?>
       </div>
       <hr/>
       <div class="logo-style span-23">
@@ -27,7 +27,6 @@
           <?= form_label('I have a specific style in mind','pref'); ?>
           <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', false ); ?>
         </div>
-        
         <div id="all-styles" class="hidden">
         <? foreach( $styles as $style): ?>
           <div class="span-9 box append-bottom">
@@ -47,7 +46,6 @@
           <? endforeach ?>
         </div>
       </div>
-      
       <hr/>
       <div class="values">
         <h3> What values should your <?=$project_type->name ?> communicate </h3>
@@ -60,18 +58,25 @@
             </div>
             <input type="hidden" name="<?='question_'.$slider->id?>" value="50">
         <? endforeach ?>
-        <div id="value-slider" class="prepend-top ui-slider-handle">
-          <? //loaded via ajax on project_type pick ?>
-        </div>
       </div>
       <hr/>
-        
-      <div class="audience span-10 append-13 last append-bottom">
-        <?= form_label('Describe the target audience for this logo', 'audience'); ?>
-        <?= form_textarea( array('name'=>'audience','id'=>'audience') ); ?>
+      <div id="mandatory-questions" class="span-23 last">
+      <? foreach ( $mandatoryQuestions as $mquestion ): ?>
+        <div class="<?= $mquestion->question_name ?> span-10 append-13 last append-bottom">
+          <?= form_label( $mquestion->question_text, $mquestion->question_name ); ?>
+          <?= form_textarea( array('name'=>$mquestion->question_name,'id'=>$mquestion->question_name, 'class'=>'contest_question') ); ?>
+        </div>
+      <? endforeach ?>
       </div>
-      <div class="descriptive span-23 last"><a href="#">Want to be more descriptive?</a></div>
-      <a href=""></a>
+      <div class="show-more span-23 last"><a href="#" id ="show-more">Want to be more descriptive?</a></div>
+      <div id="optional-questions" class="hidden span-23 last">
+      <? foreach ( $optionalQuestions as $oquestion ): ?>
+          <div class="<?= $oquestion->question_name ?> span-10 append-13 last  append-bottom">
+            <?= form_label( $oquestion->question_text, $oquestion->question_name ); ?>
+            <?= form_textarea( array('name'=>$oquestion->question_name,'id'=>$oquestion->question_name, 'class'=>'contest_question') ); ?>
+          </div>
+        <? endforeach ?>
+      </div>
       <div class="upload span-23 last">
         <?= form_label('Upload File(s)') ?>
         <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. <br/> </span>
@@ -83,4 +88,3 @@
       </div>
     </div>
   </div>
-
