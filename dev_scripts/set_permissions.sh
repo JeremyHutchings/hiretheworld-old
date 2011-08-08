@@ -23,6 +23,9 @@ function setPermissions()
   done
 }
 
+# app upload
+setPermissions "application" "tmp"
+
 # blog
 setPermissions "mkt/blog/wp-content/" "uploads"
 
