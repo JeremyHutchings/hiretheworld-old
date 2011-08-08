@@ -2104,6 +2104,16 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
+  // this probably belongs in fr_user
+  public function updateJobs()
+  {
+    $ci = &get_instance();
+    $ci->load->model('candidate');
+    $ci->db
+      ->where(array('provider_id'=>$this->id, 'status'=>candidate::$_APP_STATUS['draft']))
+      ->update('fr_candidates', array('status'=>candidate::$_APP_STATUS['applied']));
+  }
+  
   /**
    * returns a prmo code object. if the user qualifies for a promocode object,
    * then it reads the promocode and returns it. Otherwise, it returns an empty promo code.
