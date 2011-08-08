@@ -34,7 +34,8 @@ $(function() {
         maxlength: 5e3
       },
       tags: {
-        csvMaxLength: 25
+        csvMaxLength: 25,
+        alphanumericTags: 1
       }
     }
   });
