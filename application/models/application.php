@@ -4,8 +4,7 @@
  *
  * A base class for all the product-specific applications and entries
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
  */
 class Application extends BaseModel
 {

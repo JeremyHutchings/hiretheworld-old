@@ -1,5 +1,12 @@
 <?php
-
+/**
+ * the API controller
+ *
+ * Manages site API
+ *
+ * @package HTW
+ * @subpackage API
+ */
 class Api extends CI_Controller
 {
 

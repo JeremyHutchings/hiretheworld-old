@@ -72,7 +72,7 @@ class Candidate extends FR_User
     $ret = true;
     if( $read_parent )
       $ret = parent::read($provider_id);
-    
+
     if (is_null($job_id))
     {
       $query = $this->db->get_where('fr_candidates', array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
@@ -239,6 +239,7 @@ class Candidate extends FR_User
   {
     $this->db->where('provider_id ='.$this->id);
     $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['interviewing']));
+    $this->updateSystemProject();
   }
 
   /**
@@ -256,7 +257,8 @@ class Candidate extends FR_User
     {
       $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['invited'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
     }
-    error_log('asd');
+
+    $this->updateSystemProject();
   }
 
   /**
@@ -267,6 +269,7 @@ class Candidate extends FR_User
     $this->db->where('provider_id ='.$this->provider_id);
     $this->db->where('job_id = '.$this->job_id);
     $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['rejected'], 'activity_date'=>date('Y-m-d H:i:s')));
+    $this->updateSystemProject();
   }
 
   /**
@@ -475,6 +478,8 @@ class Candidate extends FR_User
       $this->db->delete('fr_candidates', array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
       $this->db->insert('fr_candidates', $this->values());
     }
+
+    $this->updateSystemProject();
   }
 
   /**
@@ -484,6 +489,7 @@ class Candidate extends FR_User
   {
     $this->activity_date = date('Y-m-d H:i:s');
     $this->db->update('fr_candidates', array('upfront_payment'=>$this->upfront_payment, 'delivery'=>$this->delivery, 'bid'=>$this->bid, 'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
+    $this->updateSystemProject();
   }
 
   /**
@@ -492,6 +498,7 @@ class Candidate extends FR_User
   public function delete()
   {
     $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['withdrawn'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
+    $this->updateSystemProject();
   }
 
   /**
@@ -578,7 +585,7 @@ class Candidate extends FR_User
 
     return $this->db
       ->select('count(*) cnt')
-      ->where( 'fr_candidates.provider_id = '.$userId )
+      ->where('fr_candidates.provider_id', $userId)
       ->get('fr_candidates')->row()->cnt;
   }
 
@@ -600,7 +607,7 @@ class Candidate extends FR_User
 
     return $this->db
       ->select('count(*) cnt')
-      ->where( 'fr_candidates.job_id = '.$jobId)
+      ->where('fr_candidates.job_id', $jobId)
       ->get('fr_candidates')->row()->cnt;
   }
 
@@ -616,7 +623,7 @@ class Candidate extends FR_User
   {
     $where = $this->filterStatus($status);
     if ($where) $this->db->where($where);
-    
+
     if (is_object($user)) $userId = $user->id;
     else $userId = $user;
 
@@ -720,11 +727,35 @@ class Candidate extends FR_User
   protected function create()
   {
     $this->db->insert('fr_candidates', $this->values());
+    $this->updateSystemProject();
+
     return true;
   }
 
-public function validateChild()
-	{
+  /**
+   * update SystemProject model whenever the candidate model changes
+   *
+   * Because the candidate model is independent of the job model and
+   * does its own updates to the database, we need to hook onto the
+   * places where it does updates to also update the SystemProject model
+   * too.
+   *
+   * Currently called by: apply, create, delete, interview, invite,
+   * reapply, reject.
+   *
+   * @return void
+   */
+  private function updateSystemProject()
+  {
+    $entries = $this->countForJob($this->job_id, 'active');
+
+    $CI = & get_instance();
+    $CI->load->model('SystemProject', 'SystemProject');
+    $CI->SystemProject->update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
+  }
+
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -783,5 +814,5 @@ public function validateChild()
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
