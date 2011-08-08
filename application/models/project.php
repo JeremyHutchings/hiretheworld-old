@@ -7,7 +7,12 @@
  * @package Application
  * @subpackage Models
  */
-class Project extends BaseModel
+
+// project model depends on the BaseProject model
+$CI = & get_instance();
+$CI->load->modelOnly('BaseProject');
+
+class Project extends BaseProject
 {
   // db attributes;
   /** @var integer dt_projects id */
@@ -141,6 +146,12 @@ class Project extends BaseModel
   {
     parent::__construct();
     $this->_table = 'dt_projects';
+
+    // We don't know what the project type is yet, so we'll figure out
+    // what it is when we save.
+    $this->_project_type = null;
+
+    $this->_project_field_name = 'name';
 
     $this->initializeBudgetTypes();
   }
@@ -2298,7 +2309,72 @@ class Project extends BaseModel
     return $this->_custom_vars[$index];
   }
 
-public function validateChild()
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_type()
+  {
+    // map contest types to config.site ids
+    switch ($this->getContestType())
+    {
+      case 8:
+        return $this->_project_type = $this->config->item('sites')->idea_contests;
+      default:
+        return $this->_project_type = $this->config->item('sites')->designtourney;
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    switch ($this->status)
+    {
+      case 1:
+        return $this->start_date;
+      default:
+        return $this->end_date();
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    return $this->prize(1)->amount;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    return $this->combinedPrizeAmounts();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    return $this->numberOfEntries();
+  }
+
+  public function validateChild()
   {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )

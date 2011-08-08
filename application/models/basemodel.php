@@ -84,7 +84,7 @@ class BaseModel extends CI_Model
       return $ci->$name;
     }
   }
-  
+
   /**
    * returns an active record's PK value (id)
    *
@@ -94,7 +94,7 @@ class BaseModel extends CI_Model
   {
     return $this->{$this->_pk};
   }
-  
+
   /**
    * Saves data into the table: updates record in table if it exists, otherwise
    * adds it as a new record.
@@ -125,46 +125,49 @@ class BaseModel extends CI_Model
    * reads row based on id
    *
    * @param $id integer
-   * @return boolean true if object is created, otherwise false
+   * @return object if object is created or is current, otherwise false
    */
   public function read($id)
   {
-    if ( is_array($id) ) return $this->readFirstRow($id);
-
-    if ( $this->{$this->_pk} === $id ) return true;
-
-    $this->clear();
-    if( !empty($id) and is_numeric($id) )
+    if ( $this->{$this->_pk} === $id )
     {
-      $query = $this->db->get_where($this->_table, array($this->_pk => $id));
-      if( $query->num_rows() === 1 )
-      {
-        $this->populate( $query->row_array() );
-        return $this;
-      }
-
+      return $this;
+    }
+    elseif( ( ! empty($id) ) && is_numeric($id) )
+    {
+      return $this->readFirstRow(array($this->_pk => $id));
+    }
+    elseif ( is_array($id) )
+    {
+      return $this->readFirstRow($id);
     }
 
+    $this->clear();
     return false;
   }
 
   /**
    * reads the first row of the 'get' query based on a custom filter
    *
+   * The custom filter $conditions should result in only one row being
+   * matched.  If anything other than one row is matched, return false.
+   *
    * @param {mixed} $conditions : filter
-   * 
-   * @return {boolean} true if object is created, otherwise false
+   *
+   * @return object if object is created, otherwise false
    */
   protected function readFirstRow( $conditions )
   {
     $this->clear();
+
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->get( $this->_table );
-    if( $query->num_rows() > 0 )
+    if( $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
-      return true;
+      return $this;
     }
+
     return false;
   }
 
@@ -192,7 +195,7 @@ class BaseModel extends CI_Model
   protected function prepareFilters( $conditions )
   {
     if ( !isset($conditions) or !is_array($conditions) ) return '';
-    
+
     $key = '';
     $where = array();
     foreach ( $conditions as $field => $condition )
@@ -222,7 +225,7 @@ class BaseModel extends CI_Model
         $key .= '_'.$field.$condition;
       }
     }
-      
+
     return array(
       'filter' => $where,
       'key'    => $key
@@ -230,11 +233,11 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * counts records in model's table 
+   * counts records in model's table
    *
    * @param {array} $conditions : filters
    * @param {string} $field : a table field to count. Set to 'id' by default
-   * 
+   *
    * @return {integer}
    */
   public function count( $conditions = null, $field = null )
@@ -242,18 +245,18 @@ class BaseModel extends CI_Model
     $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
     $index = 'count'.$filter['key'];
-		if ( !isset($this->_custom_vars[$index]) )
-		{
+    if ( !isset($this->_custom_vars[$index]) )
+    {
       foreach ( $filter['filter'] as $name => $value )
       {
         if ( is_array($value) ) $this->db->where_in($name, $value);
         else $this->db->where($name, $value);
       }
-			$this->_custom_vars[$index] = $this->db
+      $this->_custom_vars[$index] = $this->db
         ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
         ->get( $this->_table )->row()->cnt;
-		}
-		return $this->_custom_vars[$index];
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -264,7 +267,7 @@ class BaseModel extends CI_Model
    * @param {array} $conditions : filters
    * @param {array} $order_by ascending order of id's by default
    * @param {string} $return_type 'object' (by default) or 'array'
-   * 
+   *
    * @return {array}: query result object or pure array depending on $return_type
    */
   public function get( $conditions = null, $order_by = null, $return_type = 'object' )
@@ -273,8 +276,8 @@ class BaseModel extends CI_Model
 
     $filter = $this->prepareFilters( $conditions );
     $index = 'list'.$filter['key'];
-		if ( !isset($this->_custom_vars[$index]) )
-		{
+    if ( !isset($this->_custom_vars[$index]) )
+    {
       foreach( $order_by as $key => $value )
       {
         if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
@@ -286,14 +289,14 @@ class BaseModel extends CI_Model
         else $this->db->where($name, $value);
       }
 
-			$query = $this->_custom_vars[$index] = $this->db->get( $this->_table );
+      $query = $this->_custom_vars[$index] = $this->db->get( $this->_table );
 
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
       else
         $this->_custom_vars[$index] = $query->result();
-		}
-		return $this->_custom_vars[$index];
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -314,7 +317,7 @@ class BaseModel extends CI_Model
         else $this->db->order_by($key);
       }
     }
-    
+
     $query = $this->db->get($this->_table);
 
     if( $return_type == 'array' ) return $query->result_array();
