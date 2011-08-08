@@ -201,14 +201,14 @@ class VT_Entry extends BaseModel
 
   public function saveTags( $tags )
   {
-    $index = time();
+    $index = 'tags_'.now();
     $ci = &get_instance();
     $ci->load->model('tag', $index, true);
     foreach( $tags as $tag )
     {
       $ci->$index->clear();
       $tag = ucfirst(trim($tag));
-      if( $tag )
+      if( $tag and ctype_alnum($tag) )
       {
         $ci->$index->readByName($tag);
         if ( !$ci->$index->exists() )
