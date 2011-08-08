@@ -65,8 +65,6 @@ class Admin extends CI_Controller {
       if( is_null($end_date) ) $end_date = date('Y-m-d');
       else $end_date = date('Y-m-d', strtotime($end_date));
 
-      for( $i = date('Y')- 5; $i <= date('Y'); $i++ ) $years[$i] = $i;
-
       $year_count = date('Y', strtotime($end_date)) - date('Y', strtotime($start_date));
       $month_count = $year_count*12 + date('m', strtotime($end_date)) - date('m', strtotime($start_date));
       $week_count = $year_count*52 + date('W', strtotime($end_date)) - date('W', strtotime($start_date));
