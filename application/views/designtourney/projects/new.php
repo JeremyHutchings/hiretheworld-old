@@ -18,7 +18,7 @@
       <? include('application/views/designtourney/projects/project-types.php'); ?>
     </div>
     <div class="tabContent step-2" id="create-brief">
-      <? include('application/views/designtourney/projects/create-brief.php'); ?>
+      <div id="create-brief"></div>
     </div>
     <div class="tabContent step-3" id="contest-details">
       <? include('application/views/designtourney/projects/contest-details.php'); ?>

@@ -30,9 +30,25 @@ function initProjectType( project_type_id ) {
 }
 
 function initBrief() {
-  var pt_id = $('input[name="project_type_id"]').val();
-  initSliders( pt_id );
-  initProjectType( pt_id );
+    var pt_id = $('input[name="project_type_id"]').val();      
+    $.ajax({
+      url: $('#base_url').val() + 'designtourney/ajax/createBrief/' + pt_id,
+      success: function (data){
+        $('#create-brief').html(data);
+        $('.value-slider').each( function(){
+          var id = $(this).attr('id');
+            $(this).slider({
+            min: 0,
+            max: 100,
+            step: 1,
+            value: 50,
+            slide: function(event, ui) {
+              $('input[name="'+id+'"]').val(ui.value);
+            }
+          });
+        });
+      },
+    });
 }
 
 $(function()

@@ -1,21 +1,20 @@
-<div id="create-brief">
-	<div class="container">
+  <div class="container">
     <div class="span-23 box">
       <div class="title span-13 append-bottom">
-        <h2> You are creating a: Logo Design Contest </h2>
+        <h2> You are creating a: <?= _htmltransform( $project_type->name ) ?> Design Contest </h2>
         <p>Not what what you want? <a href="#">Go back and choose a different design contest.</a></p>
       </div>
       <div class="best-logo append-bottom">
         <h3> Describe the best logo design for your brand. </h3>
         <p> To get a great logo for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Calrity helps attract the world's best designers. </p>
       </div>
-      <div class="organization append-bottom span-10 append-13">
-        <?= form_label('What is the name of your organization or brand?','organization'); ?>
-        <?= form_textarea( array('id'=>'organization','name'=>'organization'), '' ); ?>
+      <div class="organization_name append-bottom span-10 append-13">
+        <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
+        <?= form_textarea( array('id'=>'organization_name','name'=>'organization_name'), '' ); ?>
       </div>
-      <div class="describe append-bottom span-13 append-10">
-        <?= form_label('Briefly describe what your organization or brand does in one or two sentences:','describe'); ?>
-        <?= form_input( array('id'=>'describe','name'=>'describe') ); ?>
+      <div class="public_description append-bottom span-13 append-10">
+        <?= form_label('Briefly describe what your organization or brand does in one or two sentences:','public_description'); ?>
+        <?= form_input( array('id'=>'public_description','name'=>'public_description') ); ?>
       </div>
       <hr/>
       <div class="logo-style span-23">
@@ -51,7 +50,16 @@
       
       <hr/>
       <div class="values">
-        <h3> What values should your logo communicate </h3>
+        <h3> What values should your <?=$project_type->name ?> communicate </h3>
+        <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
+            <div class="span-23 last append-bottom">
+              <div class="span-3"><?=$label[0]?></div>
+                <div id="<?='question_'.$slider->id?>" class="span-8 value-slider center">
+              </div>
+              <div class="span-3"><?=$label[1]?></div>
+            </div>
+            <input type="hidden" name="<?='question_'.$slider->id?>" value="50">
+        <? endforeach ?>
         <div id="value-slider" class="prepend-top ui-slider-handle">
           <? //loaded via ajax on project_type pick ?>
         </div>
@@ -75,5 +83,4 @@
       </div>
     </div>
   </div>
-</div>
 

@@ -76,5 +76,20 @@ class Ajax extends CI_Controller {
     $data['data'] = json_encode( $this->projectType->attributes() );
     $this->load->view('ajax-response', $data);
   }
+  
+  public function createBrief ( $project_type_id )
+  {
+    $this->load->model('project');
+    $this->load->model('projecttype');
+    $this->load->helper( array('encoding', 'form') );
+    
+    $this->projecttype->read( $project_type_id );
+    $this->project->populate( array('project_type_id'=>$project_type_id) );
+
+    $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+    $data['project_type'] = $this->projecttype;
+    
+    $this->load->view('designtourney/projects/create-brief', $data);
+  }
 }	
 ?>
