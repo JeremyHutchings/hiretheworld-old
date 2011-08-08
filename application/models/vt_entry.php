@@ -83,7 +83,11 @@ class VT_Entry extends BaseModel
     array(
       'id'=>6,
       'name'=>'failed',
-      'message'=>'This entry failed to upload properly.')
+      'message'=>'This entry failed to upload properly.'),
+    array(
+      'id'=>7,
+      'name'=>'uploading',
+      'message'=>'This video is currently being uploaded.')
     );
   static $_RESPONSE = array(
     array(

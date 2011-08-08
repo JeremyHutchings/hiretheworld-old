@@ -111,7 +111,7 @@ class Entries extends CI_Controller
 			}
 			if( !$upload_errors )
 			{
-				$this->entry->status = $this->entry->statusId('processing');
+				$this->entry->status = $this->entry->statusId('uploading');
 				$this->entry->saveImage($file_data);
 				$data['response'] = true;
 				$data['entry_id'] = $this->entry->id;
@@ -134,6 +134,7 @@ class Entries extends CI_Controller
     $this->entry->read($id);
     $this->entry->identifier = $this->input->get('id');
     $this->entry->date = date('Y-m-d H:i:s');
+    $this->entry->status = $this->entry->statusId('processing');
     $this->entry->save();
     $this->session->set_usermsg(2, 'Success! Your video entry was submitted! It will be available to the employer within the next 15 minutes');
     redirect('viral-contests/contests/my-pitches/'.$this->entry->contest_id);
