@@ -90,11 +90,11 @@
             </div>
             <div class="prepend-1 span-10">
               <?= form_radio( array('name'=>'enable_pitches','id'=>'enable_pitches_1'), 1, true); ?>
-              <span><?= form_label('Yes please, I\'d like to hear ideas from talented videographers.','enable_pitches_1') ?></span>
+              <?= form_label('Yes please, I\'d like to hear ideas from talented videographers.', 'enable_pitches_1') ?>
             </div>
             <div class="span-6 last">
               <?= form_radio( array('name'=>'enable_pitches','id'=>'enable_pitches_0'), 0, false); ?>
-              <span><? form_label('No thanks, I have a script.','enable_pitches_0') ?></span>
+              <?= form_label('No thanks, I have a script.', 'enable_pitches_0') ?>
             </div>
           </div>
         </div>
