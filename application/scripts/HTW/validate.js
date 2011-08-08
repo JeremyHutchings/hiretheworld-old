@@ -28,9 +28,10 @@ jQuery.validator.addMethod("csvMaxLength", function(value, element, params) {
 
 jQuery.validator.addMethod("alphanumericTags", function(value, element, params) {
   var tags = value.split(",");
-  var regex=/^[0-9A-Za-z]+$/;
+  var regex=/^[0-9A-Za-z]*$/;
   for (i = 0; i < tags.length; i++) {
     var words = jQuery.trim(tags[i]).split(' ');
+    console.log(words);
     for (w in words ) {
       if ( ! ( regex.test(jQuery.trim(words[w])) ) ) {
         return false;
