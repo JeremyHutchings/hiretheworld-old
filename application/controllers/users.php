@@ -525,7 +525,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function processContact()
+ function processContact()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -586,6 +586,10 @@ class Users extends CI_Controller {
           $this->vt_user->saveOrganisation($this->organisation);
         }
       }
+
+      if ( $this->auth_user->hasCompleted('contact') ) {
+        $this->auth_user->updateJobs();
+      }
       $this->session->set_usermsg(2,'Your personal information has been saved.');
 
       redirect();
@@ -595,7 +599,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(4,'Please log in to save your personal information.');
       redirect('users/login');
     }
-  }
+  } 
 
   function editPreferences($redirect = 'profile')
   {
