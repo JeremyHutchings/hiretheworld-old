@@ -57,11 +57,11 @@
           <div class="span-7 prepend-1 last">
             <div class="option">
               <?= form_label('Your Budget', 'contest_budget', array('class'=>'medium span-7')); ?>
-              <div class="choice_prizes prepend-quarter span-6" name="<?= $contestObj->numberOfPrizes('choice') ?>">
+              <div class="video_prizes choice_prizes prepend-quarter span-7" name="<?= $contestObj->numberOfPrizes('choice') ?>">
                 <? if ($contestObj->numberOfPrizes('choice')): ?>
                   <? $c=1; $op=''; ?>
                   <? foreach ($contestObj->prizes('choice') as $p): ?>
-                    <?= form_label(ordinal($c).' Prize'.$op, 'choice_prize', array('class'=>'span-3')); ?>
+                    <?= form_label(ordinal($c).' Prize'.$op, 'choice_prize', array('class'=>'span-4')); ?>
                     <div class="span-3 last">
                       <?= form_input(array('name'=>'choice_prize['.$p->id.']', 'class'=>'span-3 last', 'value'=>$p->amount)); ?>
                     </div>

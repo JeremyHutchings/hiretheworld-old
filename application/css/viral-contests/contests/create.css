@@ -233,3 +233,8 @@ label[for="early_prize_date"]
 {
   vertical-align: top;
 }
+#content .video_prizes label
+{
+  width: 110px;
+  padding: 0;
+}
