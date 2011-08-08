@@ -1,0 +1,329 @@
+<?
+/**
+ * the system project model
+ *
+ * This class manages the table for projects.  This is a read-only class
+ * with an empty[*] save function.  Data for the source table is updated
+ * by the BaseProject class only.
+ *
+ * [*] The BaseProject model calls the save_project function which
+ * passes the call up to parent::save.  The same happens with the delete
+ * function with delete_project calling parent::save.
+ *
+ * The factory methods create instances of 'job' classes.  A 'job' is
+ * a class that inherits from the BaseProject class.
+ *
+ * @package Application
+ * @subpackage Models
+ */
+class SystemProject extends BaseModel
+{
+  // db attributes;
+  /** @var integer projects id */
+  var $project_id;
+  /** @var string */
+  var $project_type;
+  /** @var integer */
+  var $project_job_id;
+  /** @var integer */
+  var $project_status;
+  /** @var string */
+  var $project_name;
+  /** @var date */
+  var $project_date;
+  /** @var integer */
+  var $project_amount;
+  /** @var integer */
+  var $project_total;
+  /** @var integer */
+  var $project_entries;
+
+  // Any NON-DB Attribute MUST start with _
+  /** @var string table name */
+  var $_table;
+
+  // classes associated with project type codes
+  // - mapping found in config[sites] in config.php
+  //  'designtourney'   => 2,
+  //  'freelance'       => 3,
+  //  'idea_contests'   => 4,
+  //  'viral_contests'  => 5,
+  static $_PROJECT_MODEL = array(2 => 'project', 3 => 'job', 4 => 'project', 5 => 'vt_contest');
+
+  /** constructor */
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'projects';
+    $this->_pk = 'project_id';
+  }
+
+  /**
+   * alternate version of read loads by project type and job id
+   *
+   * @return boolean
+   */
+  public function read_job($type, $id)
+  {
+    $conditions['project_type'] = $type;
+    $conditions['project_job_id'] = $id;
+
+    return $this->read($conditions);
+  }
+
+  /**
+   * populate from BaseProject object
+   *
+   * $project is a BaseProject object.
+   *
+   * @param object
+   * @return void
+   */
+  public function populate_project($project)
+  {
+    if (is_null($project))
+    {
+      return;
+    }
+
+    $fields = $this->fields();
+    foreach ($fields as $field)
+    {
+      $project_field = '_' . $field;
+      $this->$field = $project->$project_field;
+    }
+
+  }
+
+  /**
+   * disable save
+   *
+   * @return boolean false
+   */
+  public function save()
+  {
+    return false;
+  }
+
+  /**
+   * Alternate save function should only be called by the BaseProject
+   * model.  The exception is for models like candidate which need to
+   * modify project information, but are not job models.
+   *
+   * Pass $project into populate_project first.  populate_project will
+   * ignore a null argument.
+   *
+   * If $project is not null, but $project->_project_id is null, and
+   * $force_update is true, we will retain a copy of the project id
+   * before saving to force an update.
+   *
+   * @param object
+   * @param bool
+   * @return boolean
+   */
+  public function save_project($project = null, $force_update = false)
+  {
+    $current_project_id = false;
+    if ( ! is_null($this->project_id) )
+    {
+      $current_project_id = $this->project_id;
+    }
+
+    $this->populate_project($project);
+
+    if ($force_update && $current_project_id)
+    {
+      $this->project_id = $current_project_id;
+    }
+
+    return parent::save();
+  }
+
+  /**
+   * disable delete
+   *
+   * @return boolean false
+   */
+  public function delete()
+  {
+    return false;
+  }
+
+  /**
+   * Alternate delete function should only be called by the BaseProject
+   * model.
+   *
+   * @return boolean
+   */
+  public function delete_project()
+  {
+    return parent::delete();
+  }
+
+  /**
+   * Special function to update the number of entries for a job.  This
+   * is because the job entry count is often changed outside of a job
+   * model (and inside of an entry mode).
+   *
+   * Returns the save status, or false on read error.
+   *
+   * @return boolean
+   */
+  function update_job_entries($type, $id, $entries)
+  {
+    if ($this->read_job($type, $id))
+    {
+      $this->project_entries = $entries;
+      return parent::save();
+    }
+
+    return false;
+  }
+
+  /**
+   * Currently always validates because this class doesn't store any
+   * original data.  It also can't save.
+   *
+   * @param boolean returns true
+   */
+  function validateChild()
+  {
+    return true;
+  }
+
+  /**
+   * return a name string based on a project id
+   *
+   * This is static so that external code can get a reference.
+   *
+   * @param int
+   * @return string
+   */
+  static function project_object_name($id)
+  {
+    return "project_{$id}";
+  }
+
+  /**
+   * return a name string based on job type and id
+   *
+   * This is static so that external code can get a reference.
+   *
+   * @param string
+   * @param int
+   * @return string
+   */
+  static function job_object_name($type, $id)
+  {
+    return "project_{$type}_{$id}";
+  }
+
+  /**
+   * Create an instance of the 'job' object associated with the project.
+   * If $id is null, use the currently loaded project.
+   *
+   * $id is the project_id field in the projects table.
+   *
+   * $name is passed into directly into job_factory, unless it is true.
+   * See job_factory's documentation.
+   * - if true, call project_object_name
+   *
+   * @param int
+   * @param string
+   * @return object or false
+   */
+  function &project_factory($id = null, $name = null)
+  {
+    if ( ! is_null($id) )
+    {
+      $temp = new SystemProject();
+      if ( ! $temp->read($id) )
+      {
+        $temp = false;
+        return $temp;
+      }
+
+      $job_type = $temp->project_type;
+      $job_id = $temp->project_job_id;
+    }
+    elseif ( ! $this->exists() )
+    {
+      $temp = false;
+      return $temp;
+    }
+    else
+    {
+      $job_type = $this->project_type;
+      $job_id = $this->project_job_id;
+    }
+
+    $name = ($name === true) ? $this->project_object_name($job_id) : $name;
+    return $this->factory($job_type, $job_id, $name);
+  }
+
+  /**
+   * Create an instance of the 'job' object with $type and $id.  This
+   * method is called by the factory method, but can also be accessed
+   * directly.
+   *
+   * $type is the type character as found in the projects table.
+   *
+   * $id is the id of the job as found in a job table.
+   *
+   * $name is passed into load->model to name the instance of the model
+   * being loaded.
+   * - if true, call job_object_name
+   * - if false, use the default instance name, which is the same as the
+   *   model name, and read directly into the instance at $ci->instance.
+   * - if null, use the default instance name, but create a new object
+   *   that is not attached to the $ci instance.
+   *
+   * @param string
+   * @param int
+   * @return object or false
+   */
+  static function &factory($type, $id, $name = null)
+  {
+    if ( ! isset(self::$_PROJECT_MODEL[$type]) )
+    {
+      $temp = false;
+      return $temp;
+    }
+
+    $model_name = self::$_PROJECT_MODEL[$type];
+
+    // get $instance_name from $name
+    $instance_name = $name;
+    if ($name === true)
+    {
+      $instance_name = $this->job_object_name($type, $id);
+    }
+    elseif (($name === false) || (is_null($name)))
+    {
+      $instance_name = $model_name;
+    }
+
+    // Load model here, even if $name is null, because we want to go
+    // through code igniter's loader.
+    $ci = &get_instance();
+    $ci->load->model($model_name, $instance_name, true);
+
+    // $temp will be returned by reference
+    if (is_null($name))
+    {
+      $temp = new $model_name();
+    }
+    else
+    {
+      $temp = &$ci->$instance_name;
+    }
+
+    if ( ! $temp->read($id) )
+    {
+      $temp = false;
+    }
+
+    return $temp;
+  }
+
+}

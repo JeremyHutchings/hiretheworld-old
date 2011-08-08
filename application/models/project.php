@@ -7,7 +7,12 @@
  * @package Application
  * @subpackage Models
  */
-class Project extends BaseModel
+
+// project model depends on the BaseProject model
+$CI = & get_instance();
+$CI->load->modelOnly('BaseProject');
+
+class Project extends BaseProject
 {
   // db attributes;
   /** @var integer dt_projects id */
@@ -142,6 +147,12 @@ class Project extends BaseModel
     parent::__construct();
     $this->_table = 'dt_projects';
 
+    // We don't know what the project type is yet, so we'll figure out
+    // what it is when we save.
+    $this->_project_type = null;
+
+    $this->_project_field_name = 'name';
+
     $this->initializeBudgetTypes();
   }
 
@@ -160,7 +171,7 @@ class Project extends BaseModel
     }
     return false;
   }
-  
+
   /**
    * Returns a list of all projects owhed by a given user and (optional) having a given status
    *
@@ -180,7 +191,7 @@ class Project extends BaseModel
     }
     else
       $this->db->where( 'owner_id = '.$owner);
-      
+
     if( isset( $status ) and ($status != 'all') )
     {
       if (is_numeric($status)) $this->db->where('status = '.$status);
@@ -1049,13 +1060,13 @@ class Project extends BaseModel
   public function averageComments()
   {
     return round($this->db
-    ->select('AVG(`comments_amount`) AS average_comments 
+    ->select('AVG(`comments_amount`) AS average_comments
           FROM (SELECT COUNT(`dt_projects_comments`.`id`) AS comments_amount
-            FROM `dt_projects` 
+            FROM `dt_projects`
               JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
-              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
-              JOIN `dt_projects_comments` ON `dt_projects_comments`.`project_id`=`dt_projects`.`id` 
-                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
+              JOIN `dt_projects_comments` ON `dt_projects_comments`.`project_id`=`dt_projects`.`id`
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_comments);
   }
 
@@ -1067,13 +1078,13 @@ class Project extends BaseModel
   public function averageEntryCount()
   {
     return round($this->db
-    ->select('AVG(`designer_amount`) AS average_designers 
-          FROM (SELECT COUNT(`dt_entries`.`designer_id`) AS designer_amount 
-            FROM `dt_projects` 
+    ->select('AVG(`designer_amount`) AS average_designers
+          FROM (SELECT COUNT(`dt_entries`.`designer_id`) AS designer_amount
+            FROM `dt_projects`
               JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
-              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
-              JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` 
-                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
+              JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1085,13 +1096,13 @@ class Project extends BaseModel
   public function averageDesignerCount()
   {
     return round($this->db
-    ->select('AVG(`designer_amount`) AS average_designers 
-          FROM (SELECT COUNT(DISTINCT `dt_entries`.`designer_id`) AS designer_amount 
-            FROM `dt_projects` 
+    ->select('AVG(`designer_amount`) AS average_designers
+          FROM (SELECT COUNT(DISTINCT `dt_entries`.`designer_id`) AS designer_amount
+            FROM `dt_projects`
               JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
-              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
-              JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id` 
-                WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
+              JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
+                WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1103,13 +1114,13 @@ class Project extends BaseModel
   public function averageAwardAmount()
   {
     return round($this->db
-    ->select('AVG(`award_amount`) AS average_award_amount 
-          FROM (SELECT SUM(`dt_prizes`.`amount`) AS award_amount 
-            FROM `dt_projects` 
+    ->select('AVG(`award_amount`) AS average_award_amount
+          FROM (SELECT SUM(`dt_prizes`.`amount`) AS award_amount
+            FROM `dt_projects`
               JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
-              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id` 
-              JOIN `dt_prizes` ON `dt_prizes`.`project_id`=`dt_projects`.`id` 
-                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .' 
+              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
+              JOIN `dt_prizes` ON `dt_prizes`.`project_id`=`dt_projects`.`id`
+                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_award_amount);
   }
 
@@ -1225,8 +1236,8 @@ class Project extends BaseModel
     $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee();
     if( $include_tax )
       $amount += $this->tax();
-    if( $include_adjustments ) 
-      $amount += $this->adjustment(); 
+    if( $include_adjustments )
+      $amount += $this->adjustment();
     return $amount;
   }
 
@@ -1528,7 +1539,7 @@ class Project extends BaseModel
         $this->$index = $this->getRelatedModel( 'it_user', 'owner_id' );
       }
       $this->_custom_vars[$index] = true;
-      
+
     }
     return $this->$index;
   }
@@ -2027,7 +2038,7 @@ class Project extends BaseModel
     $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
     return $this->db->query($query)->row();
   }
-  
+
   public function getContestTypeImg()
   {
     $CI =& get_instance();
@@ -2195,34 +2206,34 @@ class Project extends BaseModel
     if( $this->projectType()->category()->is('idea_contest') )
       return 'idea_contests';
   }
-  
+
   public function endContest()
   {
     $new_length = diff(date('Y-m-d H:i:s'), $this->start_date)->days;
     $this->db->update('dt_projects', array('status'=>self::$_STATUS['Wrap Up'], 'length'=>$new_length), array('id'=>$this->id));
   }
-  
+
   public function listParticipants()
   {
     return $this->db->select('users.*')->join('users', 'dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
   }
-	
-	public function remainingTime()
-	{
-		if( $date = diff( $this->end_date() ) )
-		{
-			if ( $date->days > 0 and $date->hours > 0 )
-				return $date->days.' days '.$date->hours.' hours';
-			elseif ( $date->days > 0 )
-				return $date->days.' days';
-			elseif ( $date->hours > 0 )
-				return $date->hours.' hours';
-			elseif ( $date->minutes > 0 )
-				return $date->minutes.' minutes';
-			else
-				return 0;
-		}
-	}
+
+  public function remainingTime()
+  {
+    if( $date = diff( $this->end_date() ) )
+    {
+      if ( $date->days > 0 and $date->hours > 0 )
+        return $date->days.' days '.$date->hours.' hours';
+      elseif ( $date->days > 0 )
+        return $date->days.' days';
+      elseif ( $date->hours > 0 )
+        return $date->hours.' hours';
+      elseif ( $date->minutes > 0 )
+        return $date->minutes.' minutes';
+      else
+        return 0;
+    }
+  }
 
   public function isType($type)
   {
@@ -2233,8 +2244,8 @@ class Project extends BaseModel
   }
 
   /**
-   * Checks the database to make sure a valid promo code exists for the given code, and saves it 
-   * to the project table. 
+   * Checks the database to make sure a valid promo code exists for the given code, and saves it
+   * to the project table.
    *
    * @access public
    * @param string $code
@@ -2245,34 +2256,34 @@ class Project extends BaseModel
     if( $code->exists() and !$code->expired() )
     {
       $this->promo_code_id = $code->id;
-      return $this->save(); 
+      return $this->save();
     }
     else
     {
       $ci = &get_instance();
-      $ci->session->set_usrmessag(4, 'The promo code you entered is either invalid or expired'); 
+      $ci->session->set_usrmessag(4, 'The promo code you entered is either invalid or expired');
       return false;
     }
   }
 
   /**
-   * Returns true if this project has a promo code associated with it 
+   * Returns true if this project has a promo code associated with it
    *
    * @access public
-   * @param void 
+   * @param void
    * @return boolean
   */
 
   public function hasPromoCode()
   {
-    return is_numeric( $this->promo_code_id ); 
+    return is_numeric( $this->promo_code_id );
   }
 
   /**
-   * Returns the promo code object associated with this project 
+   * Returns the promo code object associated with this project
    *
    * @access public
-   * @param void 
+   * @param void
    * @return promocode promo_code
   */
 
@@ -2292,9 +2303,74 @@ class Project extends BaseModel
     }
     return $this->_custom_vars[$index];
   }
-	
-public function validateChild()
-	{
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_type()
+  {
+    // map contest types to config.site ids
+    switch ($this->getContestType())
+    {
+      case 8:
+        return $this->_project_type = $this->config->item('sites')->idea_contests;
+      default:
+        return $this->_project_type = $this->config->item('sites')->designtourney;
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    switch ($this->status)
+    {
+      case 1:
+        return $this->start_date;
+      default:
+        return $this->end_date();
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    return $this->prize(1)->amount;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    return $this->combinedPrizeAmounts();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    return $this->numberOfEntries();
+  }
+
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -2404,5 +2480,5 @@ public function validateChild()
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
