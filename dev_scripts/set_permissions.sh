@@ -8,18 +8,26 @@ WD=`pwd`
 # - the operations in this script need to be separated out because they
 #   require elevated permissions (using sudo)
 
+# chown/chmod subdirectories
+# - 1st argument is the target base directory
+# - 2nd argument is a list of subdirectories to chown/chmod
+function setPermissions()
+{
+  TARGET=$1
+  SUBDIR=$2
+
+  for i in $SUBDIR
+  do
+    sudo chown -R www-data $TARGET/$i
+    sudo chmod -R g+w $TARGET/$i
+  done
+}
+
+# app upload
+setPermissions "application" "tmp"
+
 # blog
-cd mkt/blog/wp-content/
-sudo chown -R www-data uploads
-sudo chmod -R g+w uploads
-cd $WD
+setPermissions "mkt/blog/wp-content/" "uploads"
 
 # forum
-cd tether
-sudo chown -R www-data cache
-sudo chown -R www-data conf
-sudo chown -R www-data uploads
-sudo chmod -R g+w cache
-sudo chmod -R g+w conf
-sudo chmod -R g+w uploads
-cd $WD
+setPermissions "tether" "cache conf uploads"

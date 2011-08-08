@@ -359,7 +359,7 @@ class Applications extends CI_Controller {
       }
       else
       {
-        $a = '<a href="'.HTW.'/financials/payments/'.'">';
+        $a = '<a href="' . HTW . '/financials/payments/">';
         $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> and start a '.$a.'payment method verification</a> process before hiring the contractor.');
         redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
       }
@@ -410,7 +410,8 @@ class Applications extends CI_Controller {
     redirect("freelance/applications/view/$job_id/$provider_id");
   }
 
-  public function hireConfirm($job_id) {
+  public function hireConfirm($job_id)
+  {
     $this->job->read($job_id);
     $provider_id = $this->auth_user->id;
     $this->candidate->read($provider_id, $job_id);
