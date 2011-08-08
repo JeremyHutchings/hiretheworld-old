@@ -1311,17 +1311,25 @@ class Projects extends CI_Controller {
 
   function newProject()
   {
-    $this->project->clear();
-    $this->project->status = 1;
-    $this->project->save();
+    if ( !$this->auth_user->loggedIn() ) 
+    {
+      $this->load->helper('encoding');
+      $this->load->model('contest_new_drafts','draft');
+
+      // if the user has a cookie, read the db with that id to populate the draft object
+      if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+        $this->draft->read( $contest_draft->id );
+        
+      $this->draft->saved = date('Y-m-d H:i:s');
+      $this->draft->save();
+
+      $contest_cookie_name = 'htw_cookie';
+      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $contest_cookie = pre_ci_encode_encrypt_object( $this->draft->id );
+      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     
-    print_r ( $this->project );
-    
-    $contest_cookie_name = 'contest-draft';
-    $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-    
-     $this->input->cookie('hello', true);
-     exit;
+      // print_r ( pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) );
+    }  
 #    if( $this->auth_user->loggedIn())
 #    {
       $data['project'] = $this->project;
@@ -1501,7 +1509,7 @@ class Projects extends CI_Controller {
   {
     $directions['active'] = array('start_date'=>'asc', 'end_date'=>'desc', 'number_of_entries'=>'desc', 'category'=>'asc');
     $directions['recent'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    $directions['old'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
+    $directions['old'] = array(''=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
     if( $order_by == 'start_date')
     {
       if( $direction == 'asc' )
