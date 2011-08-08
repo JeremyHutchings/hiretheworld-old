@@ -1,7 +1,7 @@
 <div id="header-yellow">
   <div class="container">
     <h1>Viral Contests</h1>
-    <div id="sub-tabs" class="span-24 last">
+    <div id="sub-tabs" class="span-24">
       <ul>
         <li><a href="<?= site_url('designtourney/projects')?>">Design Contests</a></li>
         <li><a href="<?= site_url('idea-contests/projects')?>">Idea Contests</a></li>

@@ -180,7 +180,7 @@
                 <p class="prepend-1 prepend-top">
                   Are you sure you want to withdraw your video entry? This action cannot be undone.
                 </p>
-                <div class="listFilter span-24 last">
+                <div class="listFilter span-24">
                   <div class="prepend-17 span-3">
                     <a href="#" class="current yes append-bottom">Yes</a>
                   </div>
@@ -275,7 +275,7 @@
                 <p class="prepend-1 prepend-top">
                   Are you sure you want to withdraw your pitch? This action cannot be undone.
                 </p>
-                <div class="listFilter span-24 last">
+                <div class="listFilter span-24">
                   <div class="prepend-17 span-3">
                     <a href="#" class="current yes append-bottom">
                       Yes

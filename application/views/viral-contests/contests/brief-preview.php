@@ -277,7 +277,7 @@
   </div>
   <hr/>
   <h2 id="prizes" class="align-left">Prize Distribution</h2>
-  <div class="span-24 last prepend-top">
+  <div class="span-24 prepend-top">
     <div class="small bold">
       <? if ( $contest->prizeAmount() ): ?>
         The prizes for this contest will be awarded as such:
@@ -320,9 +320,9 @@
         <div class="white span-4 money"><?= money($contest->prizeAmount(), true) ?></div>
       </div>
     <? endif ?>
-    <div class="span-24 last prepend-top">
+    <div class="span-24 prepend-top">
       <? if ( $contest->prizeAmount('choice') ): ?>
-        <div class="portalBlock span-24 last">
+        <div class="portalBlock span-24">
           <div class="portalHeader">Client's Choice</div>
           <div class="portalContent">
             <div class="small span-23">
@@ -369,7 +369,7 @@
         </div>
       <? endif ?>
       <? if ( $contest->prizeAmount('viral') ): ?>
-        <div class="portalBlock span-24 last">
+        <div class="portalBlock span-24">
           <div class="portalHeader">Virality Ranking</div>
           <div class="portalContent">
             <div class="small">
@@ -522,7 +522,7 @@
         </div>
       <? endif ?>
       <? if ( $contest->prizeAmount('sharing') ): ?>
-        <div class="portalBlock span-24 last">
+        <div class="portalBlock span-24">
           <div class="portalHeader">Sharing Ranking</div>
           <div class="portalContent">
             <div class="small">
