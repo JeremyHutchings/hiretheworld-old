@@ -525,7 +525,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function processContact()
+ function processContact()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -599,7 +599,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(4,'Please log in to save your personal information.');
       redirect('users/login');
     }
-  }
+  } 
 
   function editPreferences($redirect = 'profile')
   {
