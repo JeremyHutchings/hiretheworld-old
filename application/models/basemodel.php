@@ -162,7 +162,7 @@ class BaseModel extends CI_Model
 
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->get( $this->_table );
-    if( $query->num_rows() === 1)
+    if( $query and $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
       return $this;
