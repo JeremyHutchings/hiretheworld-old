@@ -139,7 +139,7 @@ class Applications extends CI_Controller {
     $this->auth_user->addType('Provider'); // Automatically activate your freelancer account when you apply to a job
     if( !$this->auth_user->hasCompleted('contact') )
     {
-      $msg_addendum = ' However, before you can be hired, please fill out your contact information so the employer can know who you are.';
+      $msg_addendum = ' However, before you can be hired, please fill out your <a href="'.site_url('users/contactInformation').'">contact information</a> so the employer can know who you are.';
       $this->history->push('users/contactInformation');
     }
 
