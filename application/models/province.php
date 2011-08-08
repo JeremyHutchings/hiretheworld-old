@@ -1,11 +1,10 @@
-<?
+<?php
 /**
  * the province model
  *
  * This class manages the table for provinces.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
  */
 class Province extends BaseModel
 {

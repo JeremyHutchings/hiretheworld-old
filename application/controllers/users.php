@@ -2,7 +2,7 @@
 /**
  * the users controller
  *
- * Manages all the user-related site-wide functions
+ * Manages all user-related requests
  *
  * @package HTW
  * @subpackage users
