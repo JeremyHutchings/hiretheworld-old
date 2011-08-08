@@ -51,7 +51,7 @@ class HTW_Loader extends CI_Loader {
    * @param string  the name of the class
    * @return  void
    */
-  public function modelOnly($model)
+  public function model_only($model)
   {
     if ($model === '')
     {
@@ -61,7 +61,7 @@ class HTW_Loader extends CI_Loader {
     {
       foreach ($model as $babe)
       {
-        $this->modelOnly($babe);
+        $this->model_only($babe);
       }
       return;
     }
