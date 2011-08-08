@@ -1783,11 +1783,6 @@ class Project extends BaseProject
       $type = 'design contest';
     }
 
-    // if contest employer paid the winner with an unverified or in-progress payment method, the payment method should now be considered verified
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    if( !$this->owner()->primaryPaymentMethod()->is('active') and ($type == 'design contest' or $type == 'idea contest') )
-      $this->db->update( 'payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$this->owner()->primaryPaymentMethod()->id) );
-
     $index = '_payment_'.$this->id.'_'.$prize_rank;
     $name = $index.'_model';
     $winner = $this->winners($prize_rank);
@@ -1801,6 +1796,18 @@ class Project extends BaseProject
     $CI->$name->type = payment::$_TYPES[$type];
     $CI->$name->funded = 1;
     $CI->$name->save();
+
+    // if contest employer paid the winner with an unverified or in-progress payment method, the payment method should now be considered verified
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $contestPayment = $this->db->get_where('payments', array('project_id'=>$this->id))->row();
+    $contestPaymentMethod = $this->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
+    $contestPaymentMethod = $this->paymentMethod->load($contestPaymentMethod);
+    if( !$contestPaymentMethod->is('active') )
+      $this->db->update( 'payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$contestPaymentMethod->id) );
+    /*if( !$contestPaymentMethod->isPrimary() )
+      $contestPaymentMethod->markPrimary();*/
+    // SEND NOTIFICATION TO EMPLOYER
+    //$this->load->model('notification','notification',true);
   }
 
   /**

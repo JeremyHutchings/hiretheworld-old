@@ -338,7 +338,8 @@ class Contests extends CI_Controller
         switch( $purpose )
         {
           case 'publish':
-            $this->payment->note = 'Payment to start viral contest "'.$this->contest->name.'"';
+            $this->payment->note = 'Payment to start Viral Contest "'.$this->contest->name.'"';
+            $this->payment->project_id = $this->contest->id;
             if( !$this->contest->is('available') and $this->contest->fullyPaid() )
             {
               $this->contest->start_date = date('Y-m-d H:i:s');

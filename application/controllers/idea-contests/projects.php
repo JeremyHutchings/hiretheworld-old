@@ -695,6 +695,7 @@ class Projects extends CI_Controller
             $this->project->saveFeatures(null, null, $date);
             $this->project->savePrizes(null, $date);
             $this->payment->note = 'Payment to start Idea Contest "'.$this->project->name.'"';
+            $this->payment->project_id = $this->project->id;
 
             $this->notification->published($this->project);
 

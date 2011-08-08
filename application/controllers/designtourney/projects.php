@@ -707,7 +707,8 @@ class Projects extends CI_Controller {
               $this->project->save();
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
-              $this->payment->note = 'Payment to start design contest "'.$this->project->name.'"';
+              $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
+              $this->payment->project_id = $this->project->id;
               $this->notification->published($this->project);
 
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
