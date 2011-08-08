@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the assignment model
  *
@@ -7,8 +7,8 @@
  * regarding the certain job. This model refers to the freelancer model
  * ($provider_id) and the job model ($job_id) classes.
  *
- * @package Application
- * @subpackage Models
+ * @package Freelance
+ * @subpackage assignment
  * @todo verification of documentation
  */
 class Assignment extends BaseModel
