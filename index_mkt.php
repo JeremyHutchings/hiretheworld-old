@@ -15,6 +15,23 @@
   // to make sure that they are not trying to access a path at a higher
   // level than the path we are currently on.
 
+  // Get $request_uri (also used later) and correct it if necessary
+  // - correct backslashes into forward slashes
+  // - collapse duplicated slashes
+  $raw_request_uri = $_SERVER['REQUEST_URI'];
+  $request_uri = $raw_request_uri;
+  $request_uri = preg_replace('/\\\/', '/', $request_uri);
+  $request_uri = preg_replace('/\/+/', '/', $request_uri);
+
+  // Redirect to a proper url if we get a malformed url.
+  if ($raw_request_uri != $request_uri)
+  {
+    header("Location: $request_uri", true, 301);
+    exit();
+  }
+
+  // Define marketing locations:
+  //
   // Marketing home (static) page: this is the page we serve if a
   // request comes in for the domain root.  Remember to include leading
   // forward slash!
@@ -50,9 +67,6 @@
     {
       // decrypt get value and make it available in the global $campaign
       // object, and send the campaign cookie back to the browser
-      global $application_folder;
-      require_once('pre_ci.php');
-
       $data = trim($_GET[$campaign_get_trigger]);
       if ($data != '')
       {
@@ -61,11 +75,7 @@
         $cookie = pre_ci_encode_encrypt_object($campaign);
         setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
       }
-    }
-    elseif (isset($_COOKIE[$campaign_cookie_name]))
-    {
-      global $application_folder;
-      require_once('pre_ci.php');
+
     }
 
   }
@@ -79,12 +89,6 @@
    */
   function index_mkt_handle_root($mkt_root)
   {
-    // pre_ci.php is a cut-down library that allows us to interface with
-    // the code igniter objects that we need to bootstrap with.  It is
-    // included here to keep it out of the global scope.
-    global $application_folder;
-    require_once('pre_ci.php');
-
     $config = (object)pre_ci_load_config();
     $dbconfig = (object)pre_ci_load_dbconfig();
 
@@ -112,9 +116,6 @@
    */
   function index_mkt_dynamic_route_exists($request_uri)
   {
-    global $application_folder;
-    require_once('pre_ci.php');
-
     $dbconfig = (object)pre_ci_load_dbconfig();
 
     $request_uri = ltrim($request_uri, '/');
@@ -328,27 +329,20 @@
   // main entry point                                   //
   ////////////////////////////////////////////////////////
 
-  // see if the request uri matches an application path
-  // - correct backslashes into forward slashes
-  // - collapse duplicated slashes
-  $raw_request_uri = $_SERVER['REQUEST_URI'];
-  $request_uri = $raw_request_uri;
-  $request_uri = preg_replace('/\\\/', '/', $request_uri);
-  $request_uri = preg_replace('/\/+/', '/', $request_uri);
+  // pre_ci.php needs to be available to at least some parts of the main
+  // application, and to all code paths going into marketing.  Load it
+  // here unconditionally because it is cheaper than doing checks
+  // against the database to see when it is needed.
+  require_once('pre_ci.php');
 
-  // redirect to a proper url if we get a malformed url
-  if ($raw_request_uri != $request_uri)
-  {
-    header("Location: $request_uri", true, 301);
-    exit();
-  }
-
-  // handle campaign cookies for both the marketing and application
-  // pages
+  // Handle campaign cookies for both the marketing and application
+  // pages.
   index_mkt_handle_campaign();
 
-  // decide if we want to go to the marketing or application pages based
-  // on the top level directory of the request
+  // Recall that $request_uri was set at the top of this file.
+
+  // Decide if we want to go to the marketing or application pages based
+  // on the top level directory of the request.
   $request_array = preg_split('/[\/\?]/', $request_uri);
   $request_dir = isset($request_array[1]) ? $request_array[1] : '';
   $request_dir = strtolower($request_dir);
@@ -392,11 +386,6 @@
     require_once BASEPATH . 'core/CodeIgniter' . EXT;
     exit();
   }
-
-  // pre_ci.php needs to be available to at least some parts of the main
-  // application.  Load it here unconditionally because it is cheaper
-  // than doing checks against the database
-  require_once('pre_ci.php');
 
   // Fall through to the application because we should NOT divert to
   // marketing.  This is the end of the current file.
