@@ -798,7 +798,8 @@ class Projects extends CI_Controller {
     }
   }
 
-  function refundComplete($id) {
+  function refundComplete($id)
+  {
     # change the refunded flag to true and change the projects status to Completed
     $this->project->read($id);
     $this->checkType();
@@ -810,7 +811,7 @@ class Projects extends CI_Controller {
     )
     {
       $this->project->refundComplete();
-      $this->session->show_usermsg( 2 , 'The projects refund process has been completed.');
+      $this->session->show_usermsg( 2, 'The projects refund process has been completed.');
     }
 
     if( $this->auth_user->isAdministrator() ) {
@@ -917,7 +918,7 @@ class Projects extends CI_Controller {
     $this->load->model('category', 'category', true);
     if( is_numeric($project_type_id) )
       $this->projectType->read($project_type_id);
-    $data['projects'] = $this->project->paidProjects( $page_number, $project_type_id , $status, category::$_TYPES['dt_project'] );
+    $data['projects'] = $this->project->paidProjects( $page_number, $project_type_id, $status, category::$_TYPES['dt_project'] );
     $data['category_type'] = category::$_TYPES['dt_project'];
     $data['view'] = 'projects/list';
     $data['page'] = 'list';

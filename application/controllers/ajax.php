@@ -1,4 +1,11 @@
 <?
+/**
+ * the AJAX controller
+ *
+ * Manages ajax requests (?)
+ *
+ * @package HTW
+ */
 class Ajax extends CI_Controller {
 
 	function __construct()

@@ -13,7 +13,7 @@ class Home extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->helper( array('form','date') );
+    $this->load->helper( array('form', 'date') );
   }
 
   function index($user=null)
@@ -24,42 +24,42 @@ class Home extends CI_Controller {
     {
       $this->session->unset_userdata('action', null);
 
-      $this->load->model('fr_user','fr_user',true);
-      $this->load->model('dt_user','dt_user',true);
+      $this->load->model('fr_user', 'fr_user', true);
+      $this->load->model('dt_user', 'dt_user', true);
       $this->fr_user->read($this->auth_user->id);
       $this->dt_user->read($this->auth_user->id);
-      $this->load->model('notification','notification',true);
-      $this->load->model('assignment','assignment',true);
-      $this->load->model('project','project',true);
+      $this->load->model('notification', 'notification', true);
+      $this->load->model('assignment', 'assignment', true);
+      $this->load->model('project', 'project', true);
 
       if( $this->auth_user->isClient() )
       {
-        $this->load->model('job','job',true);
+        $this->load->model('job', 'job', true);
         $data['jobs'] = $this->fr_user->recentJobs('all', true, true);
         $data['jobObject'] = $this->job;
       }
       else
       {
-        $this->load->model('candidate','candidate',true);
+        $this->load->model('candidate', 'candidate', true);
         $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
         $data['applicationObject'] = $this->candidate;
       }
 
-      $data['now'] = date('Y-m-d H:i:s',now());
+      $data['now'] = date('Y-m-d H:i:s', now());
       $data['assignments'] = $this->fr_user->recentActiveAssignments();
       $data['contests'] = $this->dt_user->recentProjects();
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
       $data['contestObject'] = $this->project;
-      $data['notifications'] = $this->notification->forUser( $this->auth_user,5 );
+      $data['notifications'] = $this->notification->forUser( $this->auth_user, 5 );
       $data['notificationObject'] = $this->notification;
       $data['assignmentObject'] = $this->assignment;
       $data['view'] = 'users/home';
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -75,7 +75,7 @@ class Home extends CI_Controller {
         $data['assets'] = get_assets('home/index');
         $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
         $data['page_description'] = '';
-        $this->load->view('includes/main',$data);
+        $this->load->view('includes/main', $data);
       }
 
     }
@@ -87,7 +87,7 @@ class Home extends CI_Controller {
     $data['assets'] = get_assets('home/careers');
     $data['page_title'] ='Career Opportunities at Hiretheworld.com';
     $data['page_description'] = '';
-    $this->load->view('includes/main',$data);
+    $this->load->view('includes/main', $data);
   }
 
   function contactUs()
@@ -96,7 +96,7 @@ class Home extends CI_Controller {
     $data['assets'] = get_assets('home/contactUs');
     $data['page_title'] ='Contact Us';
     $data['page_description'] = 'Contact us through our community or our helpdesk';
-    $this->load->view('includes/main',$data);
+    $this->load->view('includes/main', $data);
   }
 
   function contactUsSubmit()
@@ -112,15 +112,15 @@ class Home extends CI_Controller {
     //url-ify the data for the POST
     $fields_string = '';
     foreach($fields as $key=>$value) { $fields_string .= $key.'='.$value.'&'; }
-    rtrim($fields_string,'&');
+    rtrim($fields_string, '&');
 
     //open connection
     $ch = curl_init();
 
-    curl_setopt($ch,CURLOPT_URL,$url);
-    curl_setopt($ch,CURLOPT_POST,count($fields));
-    curl_setopt($ch,CURLOPT_POSTFIELDS,$fields_string);
-    curl_setopt($ch,CURLOPT_RETURNTRANSFER,1);
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_POST, count($fields));
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $fields_string);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 
     //execute post
     $result = curl_exec($ch);
@@ -129,12 +129,12 @@ class Home extends CI_Controller {
     $status = json_decode($result);
     if (isset($status->error))
     {
-      $this->session->set_usermsg(4,'Sorry, something went wrong and your question has not been submitted. Please try again.');
+      $this->session->set_usermsg(4, 'Sorry, something went wrong and your question has not been submitted. Please try again.');
       redirect('contact-us');
     }
     else
     {
-      $this->session->set_usermsg(2,'Thank you, your question has been submitted and we will get back to you shortly.');
+      $this->session->set_usermsg(2, 'Thank you, your question has been submitted and we will get back to you shortly.');
       redirect('contact-us');
     }
   }
