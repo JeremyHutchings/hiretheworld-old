@@ -64,6 +64,8 @@ class Contests extends CI_Controller
       if ( $type == 'video')
       {
         $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
+        $this->load->model('vt_must_have', 'must_have', true);
+        $data['must_haves'] = $this->must_have->get( array('default'=>1) );
         $data['page_title'] = 'Start a New Video Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_video';
@@ -114,6 +116,8 @@ class Contests extends CI_Controller
   
   function add()
   {
+    echo '<pre>';
+    var_dump($_POST);exit;
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '102400';
     $config['encrypt_name'] = true;
