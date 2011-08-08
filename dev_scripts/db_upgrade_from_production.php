@@ -2,6 +2,7 @@
 <?
   /**
    * Run all the files in the sql subdirectory
+   * - a backup file is created in the ~/db.dumps directory
    * - files are run in alphabetical order
    * - file names must NOT contain a '.' UNLESS
    *   - it comes just before the sql extension OR
@@ -64,11 +65,21 @@
   $sql_dir = 'sql';
   $done_dir = 'sql/done';
 
+  // backup directory
+  $backup_dir = '~/db.dumps';
+
   // application directory
   $app_dir = '../application';
 
   // mysql binary
   $MYSQL = 'mysql';
+  $MYSQLDUMP = 'mysqldump';
+
+  // mkdir binary
+  $MKDIR = 'mkdir';
+
+  // bzip2 binary
+  $BZIP = 'bzip2';
 
   // extra setup
   define('BASEPATH', 'dummy');
@@ -99,6 +110,13 @@
   $db_password = ($db_password == '') ? '' : '-p' . $db_password;
 
   $db_cmd = "$MYSQL $db_hostname $db_username $db_password $db_database";
+
+  // backup database before running .sql scripts
+  $backup_name = "$backup_dir/" . date('Ymd_Hi') . "_$db_database.sql.bz2";
+  $dbdump_cmd = "$MYSQLDUMP $db_hostname $db_username $db_password --create-options $db_database | $BZIP > $backup_name";
+
+  echo "backing up database $db_database into $backup_name\n";
+  system("$MKDIR -p $backup_dir; $dbdump_cmd");
 
   // glob all the .sql files in the sql subdirectory
   $files = scandir($sql_dir);
