@@ -393,6 +393,11 @@
     exit();
   }
 
+  // pre_ci.php needs to be available to at least some parts of the main
+  // application.  Load it here unconditionally because it is cheaper
+  // than doing checks against the database
+  require_once('pre_ci.php');
+
   // Fall through to the application because we should NOT divert to
   // marketing.  This is the end of the current file.
 ?>
