@@ -116,8 +116,6 @@ class Contests extends CI_Controller
   
   function add()
   {
-    echo '<pre>';
-    var_dump($_POST);exit;
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '102400';
     $config['encrypt_name'] = true;
@@ -176,7 +174,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(2, 'Saved');
-      redirect('viral-contests/contests/create/viral');
+      redirect('viral-contests/contests/create/'.$this->contest->contestType());
     }
   }
 
