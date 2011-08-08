@@ -21,6 +21,8 @@ class PromoCode extends BaseModel
   var $expiry;
   /** @var decimal */
   var $percentage;
+  /** @var float */
+  var $credit;
   /** @var string */
   var $domain;
 
@@ -67,7 +69,40 @@ class PromoCode extends BaseModel
   {
     return $this->description;
   }
-
+  
+  /**
+   * returns the credit, if it is set.
+   *
+   * @return {mixed} : number | null
+   */
+  public function credit()
+  {
+    return $this->credit;
+  }
+  
+  /**
+   * checks the users_promo_codes table for this user and promo code. Returns true if this user has already used this promo code.
+   * @param object $user
+   * @return boolean
+   */
+  public function usedBy($user)
+  {
+    if ( $this->db->select('count(*) as num')->from('users_promo_codes')->where(array('user_id'=>$user->id, 'promo_code_id'=>$this->id))->get()->row()->num >= 1 ) 
+      return true;
+    else 
+      return false;
+  }
+  
+  /**
+   * returns the percentage, if it is set.
+   *
+   * @return {mixed} : number | null
+   */
+  public function percentage()
+  {
+    return $this->percentage;
+  }
+  
   public function msgDoesntExist()
   {
     return 'This promo code doesn\'t exist';

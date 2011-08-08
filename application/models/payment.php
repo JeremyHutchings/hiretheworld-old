@@ -44,7 +44,8 @@ class Payment extends BaseModel
     'idea contest'            => 8,
     'idea contest fee'        => 9,
     'viral contest'           => 10,
-    'viral contest fee'       => 11
+    'viral contest fee'       => 11,
+    'promo code credit'       => 12
   );
   /** @var static array */
   static $_SUBTYPES = array(
@@ -65,7 +66,7 @@ class Payment extends BaseModel
   /**
    * Returns payment information that matches $source->id and $type.
    *
-   * @param object $source : (assignment | withdrawal | paymentmethod | projectwinner | project) object
+   * @param object $source : ( assignment | withdrawal | paymentmethod | projectwinner | project | promocode )
    * @param integer $type : Using type to search for the result
    *
    * @return stdClass (payments)
@@ -78,7 +79,7 @@ class Payment extends BaseModel
   /**
    * Returns the source object of this payment.
    *
-   * @return object (assignment | withdrawal | paymentmethod | projectwinner | project)
+   * @return object ( assignment | withdrawal | paymentmethod | projectwinner | project | promocode )
    */
   public function source()
   {
@@ -101,6 +102,8 @@ class Payment extends BaseModel
         $CI->load->model('project', $name, true);
       elseif( $this->type == self::$_TYPES['viral contest fee'] )
         $CI->load->model('vt_contest', $name, true);
+      elseif( $this->type == self::$_TYPES['promo code credit'] )
+        $CI->load->model('promocode', $name, true);
 
       $CI->$name->read($this->source_id);
       $this->_custom_vars[$index] = $CI->$name;
@@ -148,6 +151,8 @@ class Payment extends BaseModel
       elseif( $this->type == self::$_TYPES['design contest'] or $this->type == self::$_TYPES['idea contest'] )
         return round($this->amount, 2);
       elseif( $this->type == self::$_TYPES['payment method'] )
+        return round($this->amount, 2);
+      elseif( $this->type == self::$_TYPES['promo code credit'] )
         return round($this->amount, 2);
     }
   }

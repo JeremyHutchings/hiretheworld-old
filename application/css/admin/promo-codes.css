@@ -49,3 +49,9 @@
 {
   height: 170px; 
 }
+
+#promo div.credit a, div.percentage a
+{
+  padding-left: 5px;
+  line-height: 30px;
+}

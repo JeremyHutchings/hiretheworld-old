@@ -1,6 +1,7 @@
 <div id="promo" class="span-24 prepend-top last">
   <table>
     <tr>
+      <th>Id</th>
       <th>Code</th>
       <th>Discount</th>
       <th>Expires</th>
@@ -8,8 +9,9 @@
       <th>Actions</th>
     <? foreach( $promo_codes as $code): $code = $codeObject->load($code) ?>
       <tr>
+        <td><?= $code->id ?></td>
         <td><?= $code->code ?></td>
-        <td><?= $code->percentage ?>%</td>
+        <td><? if ($code->percentage) echo $code->percentage.'%'; elseif ($code->credit) echo money($code->credit); ?></td>
         <td><?= format($code->expiry) ?></td>
         <td><?= $code->domain ?></td>
         <td>
@@ -32,8 +34,23 @@
     <?= form_label('Expiration Date','expiry') ?>
     <?= form_input('expiry','','class="dateISO date required"') ?>
     <br />
-    <?= form_label('Discount Percentage','percentage') ?>
-    <?= form_input('percentage','','class="required digits" min="1" max="100"') ?>
+    
+    <div class="select_discount"><a href="#" class="show_percentage">Use Percentage Discount</a>
+      &nbsp;&nbsp; or &nbsp;&nbsp; <a href="#" class="show_credit">Use Fixed Credit Discount</a><br /></div>
+    
+    
+    <div class="hidden percentage">
+      <?= form_label('Discount Percentage','percentage') ?>
+      <?= form_input('percentage','','class="digits" min="1" max="100" id="percentage_input" value=""') ?>
+      <a href="#" class="show_credit">Use Fixed Credit Discount Instead</a>
+    </div>
+    
+    <div class="hidden credit">
+      <?= form_label('Fixed Credits Given','credit') ?>
+      <?= form_input('credit','','class="digits" min="1" id="credit_input" value=""') ?>
+      <a href="#" class="show_percentage">Use Percentage Discount Instead</a>
+    </div>
+
     <br />
     <?= form_label('Email Domain','domain') ?>
     <?= form_input('domain','','class="help"') ?>
