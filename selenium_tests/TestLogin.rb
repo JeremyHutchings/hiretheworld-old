@@ -5,6 +5,7 @@ require "selenium-webdriver"
 # require all the helper files, but...
 Dir[File.dirname(__FILE__) + '/helpers/*.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
+include SetupTeardownHelper
 include MainButtonHelper
 include FormFillHelper
 
@@ -13,10 +14,7 @@ class TestLogin < Test::Unit::TestCase
   # setup is run before every test
   def setup
     `php #{File.dirname(__FILE__)}/../dev_scripts/db_clean_local.php`
-    $site = 'http://localhost' if $site.nil?
-    $browser = :firefox if $driver.nil?
-    $driver = Selenium::WebDriver.for $browser
-    $driver.get $site
+    make_browser
     $wait = Selenium::WebDriver::Wait.new(:timeout => 5)
   end
 

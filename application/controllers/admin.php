@@ -4,7 +4,7 @@
  *
  * Manages administrative functionality and reports
  *
- * @package HTW
+ * @package HTW-Admin
  * @subpackage admin_portal
  * @todo clean up
  */
@@ -48,7 +48,6 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
       $this->load->helper('form');
       $this->load->library('reports');
 
@@ -65,8 +64,6 @@ class Admin extends CI_Controller {
 
       if( is_null($end_date) ) $end_date = date('Y-m-d');
       else $end_date = date('Y-m-d', strtotime($end_date));
-
-      for( $i = date('Y')- 5; $i <= date('Y'); $i++ ) $years[$i] = $i;
 
       $year_count = date('Y', strtotime($end_date)) - date('Y', strtotime($start_date));
       $month_count = $year_count*12 + date('m', strtotime($end_date)) - date('m', strtotime($start_date));
@@ -96,7 +93,7 @@ class Admin extends CI_Controller {
       foreach( $historyData as $cur )
       {
         $gchart_xname[] = $cur->period_name;
-        $gchart_total_new[] = $cur->new_users;
+        $gchart_total_new[] = $cur->new_users; // New users PER DAY
         $gchart_total[] = $cur->total_users;
       }
 
@@ -494,6 +491,38 @@ class Admin extends CI_Controller {
     }
   }
 
+  /**
+   * marketing
+   *
+   * marketing summary report
+   */
+  function marketing()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->history->push('admin/campaigns');
+
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      $data['assets'] = get_assets('admin/campaigns');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/campaigns';
+      $data['page'] = 'campaigns';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Campaigns';
+
+      $data['campaigns'] = $this->reports->summaryCampaigns($all);
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // marketing
+
   function revenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
@@ -889,6 +918,9 @@ class Admin extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  /**
+   * adds expense category
+   */
   function addCategory($name, $type)
   {
     $this->load->model('category', 'category', true);
@@ -907,7 +939,8 @@ class Admin extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function refunds() {
+  function refunds()
+  {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
@@ -1616,7 +1649,7 @@ class Admin extends CI_Controller {
     }
   }
 
-function exportContactsToExcel($start_date = null, $end_date = null)
+  function exportContactsToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
