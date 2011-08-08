@@ -289,7 +289,7 @@ class BaseModel extends CI_Model
         else $this->db->where($name, $value);
       }
 
-      $query = $this->_custom_vars[$index] = $this->db->get( $this->_table );
+      $query = $this->_custom_vars[$index] = $this->db->select( $this->_table.'.*' )->get( $this->_table );
 
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
