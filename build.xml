@@ -2,7 +2,7 @@
 
 <project name="htw-master-build" default="ant-build" basedir=".">
   <property name="source" value="application"/>
-  <property name="ignore" value="ant-build,cache,config,core,crons,errors,files,helpers,hooks,images,language,libraries,logs,phpunit_tests,scripts,selenium_tests,tmp,views"/>
+  <property name="ignore" value="cache,config,core,crons,errors,files,helpers,hooks,images,language,libraries,logs,phpunit_tests,scripts,selenium_tests,third_party,tmp,views"/>
 
   <target name="clean"
     description="Clean up and create artifact directories">
