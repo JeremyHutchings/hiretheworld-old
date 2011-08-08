@@ -93,9 +93,17 @@ class Ajax extends CI_Controller {
     $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
     $data['project_type'] = $this->projecttype;
     $data['draft'] = $this->draft;
+    $data['styles'] = $this->getStyles();
     
     $this->load->view('designtourney/projects/create-brief', $data);
   }
+  
+  private function getStyles()
+  {
+    $this->load->model('style', 'style', true);
+    return $this->style->all();
+  }
+
   
   public function saveField ( $field, $value )
   {
