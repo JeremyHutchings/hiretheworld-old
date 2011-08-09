@@ -525,7 +525,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function processContact()
+ function processContact()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -586,6 +586,10 @@ class Users extends CI_Controller {
           $this->vt_user->saveOrganisation($this->organisation);
         }
       }
+
+      if ( $this->auth_user->hasCompleted('contact') ) {
+        $this->auth_user->updateJobs();
+      }
       $this->session->set_usermsg(2,'Your personal information has been saved.');
 
       redirect();
@@ -595,7 +599,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(4,'Please log in to save your personal information.');
       redirect('users/login');
     }
-  }
+  } 
 
   function editPreferences($redirect = 'profile')
   {
@@ -874,7 +878,7 @@ class Users extends CI_Controller {
       $this->employment->populate($this->input);
       $error = false;
       $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
-      if ( !$error and $this->employment->end_date != "(null)" ) // Not null; there is end date
+      if ( !$error and !isNull($this->employment->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
         if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', date("Y-m-d")))
         {
@@ -968,7 +972,7 @@ class Users extends CI_Controller {
       $this->education->populate($this->input);
       $error = false;
       $error = time_compare($this->education->start_date, '>', date("Y-m-d")); // start_date can't happen after today
-      if ( $this->education->end_date != "(null)" ) // Not null; there is end date
+      if ( !isNull($this->education->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date
         if (time_compare($this->education->start_date, '>', $this->education->end_date) or time_compare($this->education->end_date, '>', date("Y-m-d")))
         {
