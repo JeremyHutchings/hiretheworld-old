@@ -504,7 +504,7 @@ class VT_Entry extends BaseModel
       if( isset($end_date) )
         $this->db->where( array('date <'=>$end_date) );
       if( isset($client_bonus) )
-        $this->db->where( array('country_id'=>$client_bonus->source) );
+        $this->db->where( array('country_id'=>$client_bonus->country_id) );
       $this->$index = $this->db->select('SUM(views) as total_views', false)->where( array('entry_id'=>$this->id) )->get('vt_entries_views')->row()->total_views;
       if ( !is_numeric($this->$index) )
         $this->$index = 0;
@@ -538,7 +538,7 @@ class VT_Entry extends BaseModel
         $this->db->where( array('source'=>$source_type->id) );
       }
       if( isset($client_bonus) )
-        $this->db->where( array('country_id'=>$client_bonus->source) );
+        $this->db->where( array('country_id'=>$client_bonus->country_id) );
       $this->$index = $this->db->select('SUM(views) as total_views',false)->where( array('entry_id'=>$this->id) )->get('vt_entries_referrers')->row()->total_views;
       if( !is_numeric( $this->$index ) )
         $this->$index = 0;

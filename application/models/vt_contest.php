@@ -860,7 +860,7 @@ class VT_Contest extends BaseProject
     $index = '_client_bonuses_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->where( array('contest_id'=>$this->id) )->get('vt_client_bonuses')->result();
+      $this->$index = $this->db->where( array('contest_id'=>$this->id) )->get('vt_contests_geo_bonuses')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
