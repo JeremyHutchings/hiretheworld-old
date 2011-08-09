@@ -280,21 +280,17 @@ class Admin extends CI_Controller {
    *
    * Displays a list of all valid promo codes
    */
-  function promoCodes($all = false)
+  function promoCodes()
   {
     if( $this->auth_user->isAdministrator() )
     {
-      if( $all )
-        $this->history->push('admin/promoCodes/all');
-      else
-        $this->history->push('admin/promoCodes');
-
+      $this->history->push('admin/promoCodes');
       $this->load->model('promocode', 'promoCode', true);
+      
       $now = date('Y-m-d H:i:s');
-      if( $all )
-        $data['promo_codes'] = $this->promoCode->all();
-      else
-        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
+      $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
+      $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
+      
       $data['codeObject'] = $this->promoCode;
       $data['assets'] = get_assets('admin/promoCodes');
       $data['view'] = 'admin/wrapper';
@@ -302,7 +298,6 @@ class Admin extends CI_Controller {
       $data['page'] = 'promoCodes';
       $data['page_description'] = '';
       $data['page_title'] = 'Promo Codes';
-      $data['all'] = $all;
 
       $this->load->view('includes/main', $data);
     }
@@ -365,9 +360,9 @@ class Admin extends CI_Controller {
       if( $this->$objectType->save() )
       {
         if ( $this->input->post('id') )
-          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.'" was successfully saved!');
+          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' was successfully saved!');
         else
-          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.'" is now active!');
+          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' is now active!');
       }
       redirect();
     }

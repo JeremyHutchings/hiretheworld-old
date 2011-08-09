@@ -616,8 +616,7 @@ class HTW_User extends BaseModel
    */
   public function usePromoCode($promoCode)
   {
-    $result = false;
-    if( $promoCode->exists() and !$promoCode->expired() and !$promoCode->usedBy($this) and isset($promoCode->credit) )
+    if( $promoCode->exists() and !$promoCode->expired() and !$promoCode->usedBy($this) and $promoCode->type == promocode::$_TYPES['credit'] )
     {
       $ci = &get_instance();
       
@@ -627,14 +626,13 @@ class HTW_User extends BaseModel
       $ci->payment->source_id = $promoCode->id;
       $ci->payment->date = date('Y-m-d H:i:s');
       $ci->payment->type = payment::$_TYPES['promo code credit'];
-      $ci->payment->amount = $promoCode->credit;
+      $ci->payment->amount = $promoCode->amount;
       $ci->payment->note = 'Promo code credit for code '.$promoCode->code;
       $ci->payment->site = config_item('sites')->hiretheworld;
       $ci->payment->funded = 1;
-      $ci->payment->save();
-      return true;
+      return $ci->payment->save();
     }
-    return $result;
+    return false;
   }
     
   /**
@@ -686,6 +684,7 @@ class HTW_User extends BaseModel
   
   /*
    * Returns the amount of credits that are withdrawable.
+   * @return float
    */
   public function withdrawable()
   {
@@ -693,8 +692,6 @@ class HTW_User extends BaseModel
       $debits = $this->promoCredits() + $this->totalDebits($this->registration_date, $end_date);
       if ( $debits >= 0 ) return $this->totalCredits($this->registration_date, $end_date, true, true, false);
       else return $this->totalCredits($this->registration_date, $end_date, true, true, false) + $debits;
-      
-      // return ( $this->totalCredits($this->registration_date, $end_date, true, true, false) + $this->totalDebits($this->registration_date, $end_date) );
   }
 
   /**

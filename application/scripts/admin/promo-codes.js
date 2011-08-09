@@ -33,25 +33,34 @@ $(function()
     $(this).closest('form').submit(); 
   });
   
-  $('a.show_percentage').click(function(ev)
+  $('a.toggle_expired').click(function(ev)
   {
     ev.preventDefault();
-    $('#credit_input').attr('value','');
-    $('div.percentage').addClass('required');
-    $('div.percentage').removeClass('hidden');
-    $('div.credit').addClass('hidden');
-    $('div.credit').removeClass('required');
-    $('div.select_discount').addClass('hidden');
+    if ( $(this).html() == 'Show Expired Promo Codes' )
+    {
+      $(this).html( 'Hide Expired Promo Codes' );
+      $('table#expired_codes').removeAttr('class','hidden');
+    }
+    else if ( $(this).html() == 'Hide Expired Promo Codes' )
+    {
+      $(this).html( 'Show Expired Promo Codes' );
+      $('table#expired_codes').attr('class','hidden');
+    }
   });
   
-  $('a.show_credit').click(function(ev)
+  $('select#promo_type').change(function()
   {
-    ev.preventDefault();
-    $('#percentage_input').attr('value','');
-    $('div.credit').addClass('required');
-    $('div.credit').removeClass('hidden');
-    $('div.percentage').addClass('hidden');
-    $('div.percentage').removeClass('required');
-    $('div.select_discount').addClass('hidden');
-  });
+    if ( $('select$promo_type option:selected').val() == 1 ) // percentage
+    {
+      $('label#amount_label').html( 'Discount Percentage' );
+      $('input#amount_input').attr('max','100');
+      $('input#amount_input').val('');
+    }
+    if ( $('select$promo_type option:selected').val() == 2 ) // credit
+    {
+      $('label#amount_label').html( 'Fixed Credit Amount' );
+      $('input#amount_input').removeAttr('max');
+      $('input#amount_input').val('');
+    }
+  }); 
 });
