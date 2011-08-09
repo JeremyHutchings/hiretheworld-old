@@ -7,7 +7,7 @@
   <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->_html->identifier ?></strong>
 </p>
 <p>
-<? if( $paymentMethod->primary == 1 ): ?>
+<? if( $paymentMethod->primary ): ?>
   As this payment method is your primary one, you may now hire a Contractor for a specific job you have in mind!
 <? else: ?>
   As this payment method is not your primary one, please note that you need a verified primary method to hire a Contractor for a specific job you have in mind.
