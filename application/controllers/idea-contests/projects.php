@@ -1224,14 +1224,15 @@ class Projects extends CI_Controller
       }
       elseif( $client_rating )
       {
-        $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
-
         $contestPaymentMethod = $this->project->contestPayMethod();
         if( !$contestPaymentMethod->is('active') )
         {
+          $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
           $this->load->model('notification', 'notification', true);
           $this->notification->paymentMethodAutoVerified($contestPaymentMethod);
         }
+        else
+          $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
 
         $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
       }
