@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <project name="htw-master-build" default="ant-build" basedir=".">
+
  <property name="source" value="application"/>
  <property name="ignore" value="application/cache,application/config,application/core,application/crons,application/errors,application/files,application/helpers,application/hooks,application/images,application/language,application/libraries,application/logs,application/phpunit_tests,application/scripts,application/selenium_tests,application/tmp,application/views"/>
 
@@ -87,6 +88,7 @@
   <exec executable="phploc">
    <arg value="--exclude" />
    <arg value="${ignore}" />
+   <arg value="--log-csv" />
    <arg value="${basedir}/ant-build/logs/phploc.csv" />
    <arg path="${source}" />
   </exec>
@@ -132,6 +134,8 @@
  </target>
 
  <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
-<!--target name="ant-build" depends="clean,parallelTasks,phpcb"/>-->
+ <!--
+    <target name="ant-build" depends="clean,parallelTasks,phpcb"/>
+      -->
 </project>
 

@@ -29,7 +29,7 @@ $app_dir = "$script_path/$app_dir";
 // get database login credentials
 require_once("$app_dir/config/database.php");
 
-$db_creds = $db['local_test'];
+$db_creds = $db['local'];
 $db_database = $db_creds['database'];
 $db_hostname = $db_creds['hostname'];
 $db_username = $db_creds['username'];
