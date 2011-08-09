@@ -50,7 +50,7 @@
       <div class="values">
         <h3> What values should your <?=$project_type->name ?> communicate </h3>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
-            <div class="span-23 last append-bottom">
+            <div class="span-23 last prepend-top">
               <div class="span-3"><?=$label[0]?></div>
                 <div id="<?='question_'.$slider->id?>" class="span-8 value-slider center">
               </div>

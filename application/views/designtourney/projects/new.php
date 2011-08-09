@@ -5,14 +5,19 @@
         <img src="#" class="right"></img>
         <h1>Start a Design Contest</h1>
       </div>
-        <ul id="tabs">
-          <li><a href="#project-type" id="tab1">Design Project Type</a></li>
-          <li><a href="#create-brief" id="tab2">Design Brief</a></li>
-          <li><a href="#contest-details" id="tab3">Design Contest Details</a></li>
-        <ul>
+      <div class="span-24">
+        <div class="span-21">
+          <ul id="tabs">
+            <li><a href="#project-type" id="tab1">Design Project Type</a></li>
+            <li><a href="#create-brief" id="tab2">Design Brief</a></li>
+            <li><a href="#contest-details" id="tab3">Design Contest Details</a></li>
+          <ul>
+        </div>
+        <div class="span-3 last">
+          <a href="#start-contest" class="action disabled right">Start Your Contest</a>
+        </div>
       </div>
-      <a href="#start-contest" class="action disabled right">Start Your Contest</a>
-  
+    </div>
     <div class="tabContent step-1" id="project-type">
       <? include('application/views/designtourney/projects/project-types.php'); ?>
     </div>
