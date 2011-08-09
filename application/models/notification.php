@@ -445,7 +445,7 @@ class Notification extends BaseModel
       'email' => 'emails/contest-complete-early',
       'user'  => 'p',
       'default' => true
-    ), 
+    ),
     '54' => array(
       'label' => 'Applied Job Posting Deleted',
       'code'  => 'f',
@@ -460,6 +460,14 @@ class Notification extends BaseModel
       'email' => 'emails/newsletter',
       'user'  => 'c',
       'default' => false
+    ),
+    '56' => array(
+      'label' => 'Payment Method Auto-Verified',
+      'code'  => 'f',
+      'email' => 'emails/payment-method-auto',
+      'link'  => 'financials/payments',
+      'user'  => 'c',
+      'default' => true
     )
   );
   /** @var static array */
@@ -502,12 +510,12 @@ class Notification extends BaseModel
     }
     return $ret;
   }
-  
+
   /**
   *
   *
   */
-  
+
   function defaultFor($groupCode = null, $user = null)
   {
     return $this->allInGroup($groupCode, $user, true);
@@ -643,7 +651,7 @@ class Notification extends BaseModel
   /**
    * Loads the email helper library. Is needed so unit tests can intercept the
    * sendEmail function so that emails aren't sent during tests.
-   * 
+   *
    * @access protected
    * @return void
    */
@@ -735,7 +743,7 @@ class Notification extends BaseModel
         $CI->load->model('projectWinner', 'projectWinner', true);
         $CI->projectWinner->read($this->source_id);
         $project = $CI->projectWinner->project();
-        return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id ); 
+        return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id );
       break;
       // source_id here is a project ID
       case '25':
@@ -902,6 +910,16 @@ class Notification extends BaseModel
     $this->event('6', 'hiretheworld', $data);
   }
 
+  function paymentMethodAutoVerified($paymentMethod)
+  {
+    $data['user'] = $paymentMethod->owner();
+    $data['paymentMethod'] = $paymentMethod;
+    $data['source_id'] = $paymentMethod->id;
+    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been auto-verified';
+    $data['subject'] = 'Payment Method Auto-Verified';
+    $this->event('56', 'hiretheworld', $data);
+  }
+
   function paymentMethodPrimary($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
@@ -917,7 +935,7 @@ class Notification extends BaseModel
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
-    $data['body'] = 'You added a '.$withdrawalMethod->name().' withdrawal method to your account.';
+    $data['body'] = 'You added a '.$withdrawalMethod->name().' withdrawal method to your account';
     $data['subject'] = 'Withdrawal Method Added';
     $this->event('10', 'hiretheworld', $data);
   }
@@ -1406,7 +1424,7 @@ class Notification extends BaseModel
     $data['body'] = 'Please set up your payment method.';
     $this->event('4', 'hiretheworld' , $data);
   }
-  
+
   function savedContestDraft($project)
   {
     $data['user'] = $project->owner();
@@ -1416,7 +1434,7 @@ class Notification extends BaseModel
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
     $this->event('51', $project->site(), $data );
   }
-  
+
   function adminDelete($job, $user, $toOwner = true)
   {
     $data['user'] = $user;
@@ -1433,7 +1451,7 @@ class Notification extends BaseModel
       $this->event('54', 'hiretheworld', $data);
     }
   }
-  
+
   function contestEndedEarly($project, $user)
   {
     $data['user'] = $user;

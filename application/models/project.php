@@ -1767,6 +1767,19 @@ class Project extends BaseProject
   }
 
   /**
+   * returns the payment method used to pay for the contest
+   *
+   * @return object payment method
+   */
+  public function contestPayMethod()
+  {
+    $contestPayment = $this->db->get_where('payments', array('project_id'=>$this->id))->row();
+    $contestPaymentMethod = $this->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    return $this->paymentMethod->load($contestPaymentMethod);
+  }
+
+  /**
    * The project pays the winners their prize money and saves the database.
    *
    * @param integer $prize_rank
@@ -1798,16 +1811,10 @@ class Project extends BaseProject
     $CI->$name->save();
 
     // if contest employer paid the winner with an unverified or in-progress payment method, the payment method should now be considered verified
+    $contestPaymentMethod = $this->contestPayMethod();
     $this->load->model('paymentmethod', 'paymentMethod', true);
-    $contestPayment = $this->db->get_where('payments', array('project_id'=>$this->id))->row();
-    $contestPaymentMethod = $this->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
-    $contestPaymentMethod = $this->paymentMethod->load($contestPaymentMethod);
     if( !$contestPaymentMethod->is('active') )
       $this->db->update( 'payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$contestPaymentMethod->id) );
-    /*if( !$contestPaymentMethod->isPrimary() )
-      $contestPaymentMethod->markPrimary();*/
-    // SEND NOTIFICATION TO EMPLOYER
-    //$this->load->model('notification','notification',true);
   }
 
   /**

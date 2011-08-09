@@ -2109,7 +2109,7 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $ci->load->model('candidate', $name, true);
     $ci->load->model('notification', $notification_name);
-    
+
     $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_APP_STATUS['draft']))->result();
     foreach ( $candidates as $c )
     {

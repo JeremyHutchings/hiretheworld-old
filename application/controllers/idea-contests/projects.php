@@ -635,7 +635,7 @@ class Projects extends CI_Controller
             $paymentMethodExists = true;
             $paymentMethodAdded = true;
             $this->load->model('notification', 'notification', true);
-            // send out a notification about the new payment method that was added 
+            // send out a notification about the new payment method that was added
             $this->notification->newPaymentMethod($this->paymentMethod, 'idea_contests');
           }
         }
@@ -1152,7 +1152,8 @@ class Projects extends CI_Controller
       $this->session->set_usermsg(0, 'You need to log in to pick winners!');
       redirect('users/login');
     }
-    else {
+    else
+    {
       $this->project->read($this->entry->project_id);
       $this->entry->setWinner($this->input->post('prize_rank'), 'idea_contests', 'idea contest');
       $this->entry->rating = 5;
@@ -1170,10 +1171,11 @@ class Projects extends CI_Controller
       redirect('idea-contests/entries/rate/'.$this->project->id.'/');
     }
   }
-  
+
   function saveRating( $projectWinner = null)
   {
-    if ( is_null( $projectWinner) ) {
+    if( is_null( $projectWinner) )
+    {
       $this->load->model('projectwinner', 'projectWinner', true);
       $this->projectWinner->read( $this->input->post('project_winner_id') );
     }
@@ -1220,17 +1222,22 @@ class Projects extends CI_Controller
         //$this->load->model('notification', 'notification', true);
         //$this->notification->filesConfirmOwner($this->projectWinner);
       }
-      elseif( $client_rating ) {
-
+      elseif( $client_rating )
+      {
         $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
+
+        $contestPaymentMethod = $this->project->contestPayMethod();
+        if( !$contestPaymentMethod->is('active') )
+        {
+          $this->load->model('notification', 'notification', true);
+          $this->notification->paymentMethodAutoVerified($contestPaymentMethod);
+        }
+
         $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
       }
-
-
       if ($this->project->winnersSelected()) {
         foreach( $this->project->winners() as $winner )
         {
-
           $this->projectWinner->load($winner);
           if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner, 'user', 'idea_contests') and $this->projectWinner->entry()->designer()->rated($this->projectWinner, 'user', 'idea_contests') or !$this->projectWinner->requiresRating() ) )
           {
@@ -1239,14 +1246,12 @@ class Projects extends CI_Controller
           }
           else
           {
-
             if( !$this->projectWinner->paid() )
               $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
             $this->project->status = project::$_STATUS['Complete'];
           }
         }
       }
-
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
       redirect('idea-contests/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);

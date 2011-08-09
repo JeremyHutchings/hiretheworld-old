@@ -47,7 +47,7 @@
         <? if( $contest->amountPaid() > 0 and !$contest->fullyPaid() ): ?>
           <div class="span-24 prepend-top">
             <?= form_radio('payment_amount','full',true,'class="payment-type" id="payment_amount_1" alt="'.$contest->cost()->remaining.'"') ?>
-            <?= form_label('Pay the remaining amount ( '.money( $contest->cost()->remaining ).' )','payment_amount_1') ?> 
+            <?= form_label('Pay the remaining amount ( '.money( $contest->cost()->remaining ).' )','payment_amount_1') ?>
           </div>
         <? else : ?>
           <div class="span-24 prepend-top">
@@ -55,7 +55,7 @@
             <?= form_label('Pay the full amount ( '.money( $contest->cost()->total ).' )','payment_amount_1') ?>
             <br />
             <?= form_radio('payment_amount','deposit',false,'class="payment-type" id="payment_amount_2" alt="500"') ?>
-            <?= form_label('Pay a deposit ( '.money(500).' )','payment_amount_2') ?> 
+            <?= form_label('Pay a deposit ( '.money(500).' )','payment_amount_2') ?>
           </div>
         <? endif ?>
         <div class="span-24 prepend-top">
@@ -75,15 +75,17 @@
         </div>
         <div id="payment-box" class="span-24 hidden">
           <form id="payment-form" method="post" action="#">
+            <? $count = 1 ?>
             <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
               <div class="span-24 last">
                 <div class="span-2">
-                  <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id','value'=>$paymentMethod->id,'checked'=>$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class'=>'required')) ?>
+                  <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class'=>'required')) ?>
                 </div>
                 <div class="span-22 last">
-                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id') ?>
+                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
                 </div>
               </div>
+            <? $count++ ?>
             <? endforeach ?>
             <div class="span-24 last">
               <div class="span-2">
