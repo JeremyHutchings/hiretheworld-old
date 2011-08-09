@@ -124,7 +124,7 @@ class SystemProject extends BaseModel
   public function save_project($project = null, $force_update = false)
   {
     $current_project_id = false;
-    if ( ! is_null($this->project_id) )
+    if ($force_update && (!is_null($this->project_id)))
     {
       $current_project_id = $this->project_id;
     }
