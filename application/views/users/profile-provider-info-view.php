@@ -81,7 +81,7 @@
       <a href="#" class="profile-provider-editable-button" id="edit-objective">
         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
       </a>
-        <div class="span-21">
+      <div class="span-21">
         <span class="header-sm span-20" id="objective_text">
           <? if ( strlen($user->_html->description) > 0 ): ?>
             <?= $user->_html->description ?>
