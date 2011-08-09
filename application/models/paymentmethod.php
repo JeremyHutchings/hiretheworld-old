@@ -292,16 +292,6 @@ class PaymentMethod extends BaseModel
   } // isVerified
 
   /**
-   * returns true if the payment method is the primary payment method
-   *
-   * @return boolean
-   */
-  public function isPrimary()
-  {
-    return ( $this->primary == 1 );
-  }
-
-  /**
    * markPrimary
    *
    * Marks this payment method as the user's primary payment method. @todo
