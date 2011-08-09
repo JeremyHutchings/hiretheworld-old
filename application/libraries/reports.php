@@ -11,7 +11,7 @@ class reportPeriod {
   public $type;
   public $keyFormat;
   public $SQLkeyFormat;
-  public $SQLnameFormat;
+  public $NameFormat;
   protected $startDate;
   protected $endDate;
   protected $firstDate;
@@ -33,19 +33,19 @@ class reportPeriod {
     {
       $this->keyFormat = 'Y-m';
       $this->SQLkeyFormat = '%Y-%m';
-      $this->NameFormat = '%M %Y';
+      $this->NameFormat = 'M Y';
     }
     elseif( $this->type == 'week' ) // Weekly report
     {
       $this->keyFormat = 'Y-W';
       $this->SQLkeyFormat = '%x-%v';
-      $this->SQLnameFormat = 'Week %v of %x';
+      $this->NameFormat = 'm/d/y';
     }
     elseif( $this->type == 'day' ) // Daily report
     {
       $this->keyFormat = 'Y-m-d';
       $this->SQLkeyFormat = '%Y-%m-%d';
-      $this->SQLnameFormat = '%m/%d/%y';
+      $this->NameFormat = 'm/d/y';
     }
   }
   
@@ -60,8 +60,10 @@ class reportPeriod {
     elseif( $this->type == 'week' )
     {
       $day = date('w', strtotime($date));
+      if ( $day == 0 ) $day = 7; // Sunday
+      $day--;
       $this->firstDate = strtotime( date( 'Y-m-d', strtotime($date) ).' -'.$day.' days' );
-      $this->lastDate = strtotime( date( 'Y-m-d', strtotime($date) ).' +'.(7-$day).' days' );
+      $this->lastDate = strtotime( date( 'Y-m-d', strtotime($date) ).' +'.(6-$day).' days' );
     }
     elseif( $this->type == 'day' )
     {
@@ -76,20 +78,23 @@ class reportPeriod {
   public function next()
   {
     if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate ) return false;
-    $this->firstDate = strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
-    $this->lastDate = strtotime( date( 'Y-m-d', $this->lastDate ).' +1 '.$this->type );
-    if ( $this->lastDate > $this->endDate ) $this->lastDate = $this->endDate;
+    $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
     return true;
   }
   
   public function countDays()
   {
-    return ($this->lastDate - $this->firstDate)/(60*60*24);
+    return round(1 + ($this->lastDate - $this->firstDate)/(60*60*24),0);
   }
   
   public function key()
   {
     return date( $this->keyFormat, $this->firstDate );
+  }
+  
+  public function name()
+  {
+    return date( $this->NameFormat, $this->lastDate );
   }
   
   public function firstDate()
@@ -184,8 +189,7 @@ class Reports {
     // Execute query
     $ci = &get_instance();    
     $query = "
-      select date_format(registration_date, '".$period->SQLnameFormat."') period_name,
-             date_format(registration_date, '".$period->SQLkeyFormat."') array_key,
+      select date_format(registration_date, '".$period->SQLkeyFormat."') array_key,
              count(id) cnt
         from users
        where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
@@ -195,27 +199,34 @@ class Reports {
     // Process query results
     $prevUsers = $startUsers;
     $period->set($start_date);
-    foreach( $result as $cur )
+    if ( count($result) > 0 )
     {
-      do
+      foreach( $result as $cur )
       {
-        echo $period->firstDate();
-        echo ' --- ';
-        echo $period->lastDate();
-        echo '<br/>';
-        $key = $period->key();
-        $aRes[$key] = (object)array(
-          'period_name' => $cur->period_name,
-          'new_users'   => round($cur->cnt/$period->countDays(),1),
-          'total_users' => $prevUsers + $cur->cnt
-        );
-        $next = $period->next();
+        do
+        {
+          $key = $period->key();
+          $aRes[$key] = (object)array(
+            'period_name' => $period->name(),
+            'new_users'   => round($cur->cnt/$period->countDays(),1),
+            'total_users' => $prevUsers + $cur->cnt
+          );
+          $period->next();
+        }
+        while ( $key != $cur->array_key );
+  
+        $prevUsers += $cur->cnt;
       }
-      while ( $next and $key != $cur->array_key );
-
-      $prevUsers += $cur->cnt;
-    }    
-    
+    }
+    else
+    {
+      $key = $period->key();
+      $aRes[$key] = (object)array(
+        'period_name' => $period->name(),
+        'new_users'   => 0,
+        'total_users' => $prevUsers
+      );
+    }
     return $aRes;
   } // countUsersHistory
   
