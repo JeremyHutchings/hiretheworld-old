@@ -70,7 +70,7 @@ abstract class BaseProject extends BaseModel
     {
       // create SystemProject object
       $ci = &get_instance();
-      $ci->load->model('SystemProject');
+      $tempSystemProject = $ci->load->model_temp('SystemProject', true);
 
       // pull data from descendant class' data
       $this->synchronize();
@@ -80,12 +80,12 @@ abstract class BaseProject extends BaseModel
       // project_id field to update against.
       if ($exists)
       {
-        $ci->SystemProject->read_job($this->_project_type, $this->_project_job_id);
+        $tempSystemProject->read_job($this->_project_type, $this->_project_job_id);
       }
 
       // Pull data from $this into the SystemProject object before
       // saving.
-      $ci->SystemProject->save_project($this, true);
+      $tempSystemProject->save_project($this, true);
     }
 
   }
