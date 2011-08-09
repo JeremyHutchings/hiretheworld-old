@@ -85,9 +85,10 @@ abstract class BaseProject extends BaseModel
 
       // Pull data from $this into the SystemProject object before
       // saving.
-      $tempSystemProject->save_project($this, true);
+      return $tempSystemProject->save_project($this, true);
     }
 
+    return false;
   }
 
   /**
