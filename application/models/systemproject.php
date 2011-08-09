@@ -140,6 +140,45 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * performs a read-modify-save cycle
+   *
+   * Read from the table's primary key to load from the database, update
+   * only the keys given in the update list, and then save.  Does not
+   * change the value associated with a key if the key does not exist
+   * in the update list.
+   *
+   * The update list may NOT modify the primary key.
+   *
+   * returns the result of the save
+   *
+   * @param read conditions
+   * @param mixed (array|object) update list
+   * @return boolean
+   */
+  protected function read_modify_save_project($conditions, $update_list)
+  {
+    if ($this->read($conditions))
+    {
+      if (is_array($update_list) || is_object($update_list))
+      {
+        foreach ($update_list as $key => $value)
+        {
+          if ($key !== $this->_pk)
+          {
+            $this->$key = $value;
+          }
+
+        }
+
+        return $this->save_project();
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
    * disable delete
    *
    * @return boolean false
@@ -169,15 +208,13 @@ class SystemProject extends BaseModel
    *
    * @return boolean
    */
-  function update_job_entries($type, $id, $entries)
+  static function update_job_entries($type, $id, $entries)
   {
-    if ($this->read_job($type, $id))
-    {
-      $this->project_entries = $entries;
-      return parent::save();
-    }
-
-    return false;
+    $temp = new self;
+    return $temp->read_modify_save_project(
+      array('project_type' => $type, 'project_job_id' => $id),
+      array('project_entries' => $entries)
+    );
   }
 
   /**
