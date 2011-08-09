@@ -23,6 +23,8 @@ class SystemProject extends BaseModel
   var $project_id;
   /** @var integer */
   var $project_deleted;
+  /** @var date */
+  var $project_modified;
   /** @var string */
   var $project_type;
   /** @var integer */

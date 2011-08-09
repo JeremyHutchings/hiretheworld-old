@@ -27,6 +27,8 @@ abstract class BaseProject extends BaseModel
   protected $_project_id;
   /** @var integer */
   protected $_project_deleted;
+  /** @var date */
+  protected $_project_modified;
   /** @var integer */
   protected $_project_job_id;
   /** @var integer */
@@ -79,6 +81,9 @@ abstract class BaseProject extends BaseModel
 
       // pull data from descendant class' data
       $this->synchronize();
+
+      // force the project modification time to now
+      $this->_project_modified = gmdate("Y-m-d H:i:s");
 
       // If the job already exists, the save sub-function for the
       // SystemProject will be update.  Update needs to have an existing

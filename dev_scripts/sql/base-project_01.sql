@@ -10,6 +10,7 @@ DROP TABLE IF EXISTS `projects`;
 CREATE TABLE `projects` (
   `project_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'this will (eventually) be the universal id that all jobs are referenced by',
   `project_deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'deleted flag',
+  `project_modified` datetime DEFAULT NULL COMMENT 'last modification time',
   `project_type` tinyint(4) NOT NULL COMMENT 'corresponds to config[sites]: 3:freelance job, 2:design or idea contest, or 5:video contest',
   `project_job_id` int(11) NOT NULL COMMENT 'the id of the target table',
   `project_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT 'status of each job (interpretation depends on project_type)',
