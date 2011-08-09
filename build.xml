@@ -88,6 +88,7 @@
   <exec executable="phploc">
    <arg value="--exclude" />
    <arg value="${ignore}" />
+   <arg value="--log-csv" />
    <arg value="${basedir}/ant-build/logs/phploc.csv" />
    <arg path="${source}" />
   </exec>
@@ -132,7 +133,9 @@
   </exec>
  </target>
 
+ <!--
  <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
- <!--<target name="ant-build" depends="clean,parallelTasks,phpcb"/>-->
+      -->
+<target name="ant-build" depends="clean,parallelTasks,phpcb"/>
 </project>
 
