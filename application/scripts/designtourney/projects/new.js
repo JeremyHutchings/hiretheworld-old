@@ -1,45 +1,59 @@
+function initBrief() {
+    var pt_id = $('input[name="project_type_id"]').val();      
+    $.ajax({
+      type: 'POST',
+      data: 'draft_id='+$('input[name="draft_id"]').val(),
+      url: $('#base_url').val() + 'designtourney/ajax/createBrief/' + pt_id,
+      success: function (data){
+        $('#create-brief').html(data);
+        $('.value-slider').each( function(){
+          var id = $(this).attr('id');
+            $(this).slider({
+            min: 0,
+            max: 100,
+            step: 1,
+            value: 50,
+            slide: function(event, ui) {
+              $('input[name="'+id+'"]').val(ui.value);
+            }
+          });
+        });
+      },
+    });
+}
+
 $(function()
 {
-  $('a.help').tooltip().dynamic();
-  $('a.help').live('click',function(ev)
-  {
-    ev.preventDefault(); 
-  });
-  $('#budget-box').dialog(
-  {
-    autoOpen: false,
-    height: 750,
-    width:900,
-    modal: true,
-    draggable: true,
-    hide: 'slide',
-    title: 'Select Your Feature Set'
-  });
-  $('div.box').click(function(ev)
-  {
+  $('.design-item').live('click', function(ev){
     ev.preventDefault();
-    var project_type_id = $('input[name="project_type_id"]',this).val();
+    $('input[name="project_type_id"]').val( $(this).attr('id') );
+     initBrief();
+     showTab('create-brief');
+  });
 
-    // Now that we've chosen a project_type, initialize the project model and generate the budget-box
-    var base_url = $('#base_url').val();
-    var budget_box_url = base_url+'designtourney/projects/getBudgetBox/'+project_type_id+'/';
-    var create_url = base_url+'designtourney/projects/create/'+project_type_id+'/';
+  $('input#pref').live('click', function(ev) {
+    $('#all-styles').removeClass('hidden');
+  });
 
-    $('div#budget-box').load(budget_box_url, function() {
-      $('div.link-Budget a', 'div#budget-box').attr('href',create_url+$('#Budget-type-id').val()+'/');
-      $('div.link-Standard a', 'div#budget-box').attr('href',create_url+$('#Standard-type-id').val()+'/');
-      $('div.link-Pro a', 'div#budget-box').attr('href',create_url+$('#Pro-type-id').val()+'/');
-      $('a.multiplier-4', 'div#budget-box').addClass('action');
+  $('input#no-pref').live ('click', function(ev) {
+    $('#all-styles').addClass('hidden');
+  });
 
-      $.getJSON(base_url+'designtourney/ajax/minAward/'+project_type_id+'/', function(data)
-      {
-        $('div.multiplier-1','div#budget-box').html('<em>$'+data.minimum_price+'</em>');
-        $('div.multiplier-4','div#budget-box').html('<em>$'+data.minimum_price * 4+'</em>');
-      });
-    });
-
-    $('div#budget-box').dialog('open'); 
+  $('a#show-more').live('click', function(ev) {
+    ev.preventDefault();
+    $('#optional-questions').toggle();
   });
   
+  $('#go-back').live('click', function(ev) {
+    ev.preventDefault();
+    showTab('project-type');
+    });
+  $('.draft_field', '#create-brief').live('change', function(ev) {
+    $.ajax({
+      type: 'POST',
+      data: 'draft_id='+$('input[name="draft_id"]').val(),
+      url: $('#base_url').val() + 'designtourney/ajax/saveField/' + $(this).attr('name') + '/' + $(this).val(),
+    });
+  });
 });
 

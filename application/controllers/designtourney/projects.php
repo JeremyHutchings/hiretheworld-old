@@ -54,11 +54,11 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(4, 'You have chosen an invalid contest type.');
       redirect('home');
     }
-    elseif( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
-      redirect('users/login');  // checked message and aware of problems
-    }
+#    elseif( !$this->auth_user->loggedIn() )
+#    {
+#      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
+#      redirect('users/login');  // checked message and aware of problems
+#    }
     else
     {
       if( is_numeric($project_id) )
@@ -75,8 +75,8 @@ class Projects extends CI_Controller {
       $data['budgetType'] = $this->project->budgetType();
       $data['project'] = $this->project;
 
-      $data['mandatory_questions'] = $this->project->getMandatoryQuestions();
-      $data['optional_questions'] = $this->project->getOptionalQuestions();
+      $data['mandatory_questions'] = $this->project->questions( 'mandatory' );
+      $data['optional_questions'] = $this->project->questions( 'optional' );
       $data['view'] = 'projects/default-form';
       $data['styles'] = $this->getStyles();
       $data['page'] = 'create';
@@ -1312,25 +1312,48 @@ class Projects extends CI_Controller {
 
   function newProject()
   {
-    if( $this->auth_user->loggedIn())
+    if ( !$this->auth_user->loggedIn() ) 
     {
+      $this->load->helper('encoding');
+      $this->load->model('contest_new_drafts','draft');
+
+      // if the user has a cookie, read the db with that id to populate the draft object
+      if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+        $this->draft->read( $contest_draft->id );
+        
+      $this->draft->saved = date('Y-m-d H:i:s');
+      $this->draft->save();
+      $data['draft'] = $this->draft;
+      
+      $contest_cookie_name = 'htw_cookie';
+      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $contest_cookie = pre_ci_encode_encrypt_object( $this->draft->id );
+      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+    }  else {
+      $this->session->set_usermsg(9, "Log out first to test this page -- it's in progress!");
+      redirect();
+      exit;
+    }
+
       $data['project'] = $this->project;
       $this->load->model('category', 'category', true);
       $this->load->model('projectType', 'projectType', true);
+      
       $data['projectTypeObject'] = $this->projectType;
       $data['categoryObject'] = $this->category;
       $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
       $data['view'] = 'projects/new';
+      $data['styles'] = $this->getStyles();
       $data['assets'] = get_assets('projects/newProject');
       $data['page_title'] = 'Start a New Contest';
       $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
       $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
-      redirect('users/login'); // checked message and aware of problems
-    }
+#    }
+#    else
+#    {
+#      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
+#      redirect('users/login'); // checked message and aware of problems
+#    }
   }
 
   /*function pdf($project_id)
@@ -1490,7 +1513,7 @@ class Projects extends CI_Controller {
   {
     $directions['active'] = array('start_date'=>'asc', 'end_date'=>'desc', 'number_of_entries'=>'desc', 'category'=>'asc');
     $directions['recent'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    $directions['old'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
+    $directions['old'] = array(''=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
     if( $order_by == 'start_date')
     {
       if( $direction == 'asc' )

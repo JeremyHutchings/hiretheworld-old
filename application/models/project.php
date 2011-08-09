@@ -89,29 +89,12 @@ class Project extends BaseProject
   static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5);
   /** @var static array */
   static $_FEATURES = array();
-/*  static $_FEATURES = array(
-    array('name'=>'Legal contract', 'code'=>'lc', 'id'=>1, 'can_edit'=>false, 'default'=>true, 'price'=>35, 'description'=>'We provide all the paperwork so you don\'t have to worry about it.'),
-    array('name'=>'Group testing', 'code'=>'gt', 'id'=>2, 'can_edit'=>true, 'default'=>true, 'price'=>5, 'description'=>'Share with your co-workers, customers, friends, and family to vote on their favourite entries.'),
-    array('name'=>'Search Engine exclusion', 'code'=>'see', 'id'=>3, 'can_edit'=>true, 'default'=>true, 'price'=>29, 'description'=>'Protect your entries by excluding it from public search engines such as Google and Bing'),
-    array('name'=>'Non-Disclosure agreement', 'code'=>'nda', 'id'=>4, 'can_edit'=>true, 'default'=>true, 'price'=>29, 'description'=>'Every freelancer has to digitally agree to a Non-Disclosure Agreement before viewing your project details. This protects your company\'s confidential information.'),
-    array('name'=>'Promotion to top designers', 'code'=>'ptd', 'id'=>5, 'can_edit'=>true, 'default'=>true, 'price'=>15, 'description'=>'Have your contest described in our private newsletters that we send to our top freelancers.'),
-    array('name'=>'Privacy setting', 'code'=>'ps', 'id'=>6, 'can_edit'=>true, 'default'=>false, 'price'=>15, 'description'=>'The option of allowing your contest entries to be seen by other contestants or protected to you and your group'),
-    array('name'=>'Twitter promotion', 'code'=>'tp', 'id'=>7, 'can_edit'=>true, 'default'=>true, 'price'=>45, 'description'=>'Have your contest promoted to over 5000 followers in the design community, including many top tier freelancers.')
-  );*/
   /** @var static array */
   static $_BUDGET_TYPES = array();
-  //static $_BUDGET_TYPES = array(
-  //  array('id'=>1, 'name'=>'Budget', 'fee'=>35, 'features'=>array(1), 'min_length'=>3, 'max_length'=>14, 'prize_multiplier'=>1),
-  //  array('id'=>2, 'name'=>'Standard', 'fee'=>79, 'features'=>array(1, 2, 3, 4), 'min_length'=>3, 'max_length'=>14, 'prize_multiplier'=>1),
-  //  array('id'=>3, 'name'=>'Pro', 'fee'=>139, 'features'=>array(1, 2, 3, 4, 5, 6, 7), 'min_length'=>3, 'max_length'=>30, 'prize_multiplier'=>4)
-  //);
   /** @var static array */
   static $_FEATURE_TYPES = array();
-  //static $_FEATURE_TYPES = array(
-  //  array( 'name'=>'free', 'id'=>1 ),
-  //  array( 'name'=>'paid', 'id'=>2 )
-  //);
   /** @var static array */
+  static $_QUESTION_TYPES = array('text'=>1,'slider'=>2); 
   static $_TAXES = array(
     array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
     array('state'=>'BC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
@@ -523,7 +506,7 @@ class Project extends BaseProject
    */
   public function saveAnswers()
   {
-    $questions = $this->getAllQuestions();
+    $questions = $this->questions();
     foreach ($questions as $question)
     {
       $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id));
@@ -1966,38 +1949,14 @@ class Project extends BaseProject
   }
 
   /**
-   * Queries database for all optional questions only, with a given project_type_id
-   *
-   * @param void
-   * @return array of objects or empty on failure
-   */
-  public function getOptionalQuestions()
-  {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('mandatory'=>0) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
-  }
-
-  /**
-   * Queries database for all mandatory questions only, with a given project_type_id
-   *
-   * @param void
-   * @return array of objects or empty on failure
-   */
-  public function getMandatoryQuestions()
-  {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('mandatory'=>1) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
-  }
-
-  /**
    * Queries database for all questions with the display_side set to $side
    *
    * @param tinyint(1) $side
    * @return array of objects or empty on failure
    */
-  public function getBriefQuestions($side)
+  public function briefQuestions( $side )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
+    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id,'type'=>self::$_QUESTION_TYPES['text']) )->order_by('display_order')->get();
     return $result->result();
   }
 
@@ -2007,10 +1966,22 @@ class Project extends BaseProject
    * @param void
    * @return array of objects or empty on failure
    */
-  public function getAllQuestions()
+  public function questions( $where = null, $type = 'text' )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
+    if ( $where )
+      switch ( $where )
+      {
+        case 'mandatory':
+          $this->db->where( array('mandatory'=>1) );
+          break;
+        case 'optional':
+          $this->db->where( array('mandatory'=>0) );
+          break;
+        default:
+          break;
+      }
+    return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id,'type'=>self::$_QUESTION_TYPES[$type]) )->order_by('display_order')->get()->result();  
+    
   }
 
   /**
