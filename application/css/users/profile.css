@@ -338,11 +338,20 @@ dl#fact-list div dd
   top: -40px;
 }
 
-#availability_edit_box, #hourly_rate_edit_box, #english_proficiency_edit_box
+#availability_edit_box, #hourly_rate_edit_box
 {
   position: relative;
   display: none;
   width: 100px;
+  left: 0px;
+  top: -10px;
+}
+
+#english_proficiency_edit_box
+{
+  position: relative;
+  display: none;
+  width: 200px;
   left: 0px;
   top: -10px;
 }
