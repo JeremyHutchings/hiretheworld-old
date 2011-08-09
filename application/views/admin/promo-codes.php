@@ -1,4 +1,11 @@
 <div id="promo" class="span-24 prepend-top last">
+
+    <? if( $all == "false" ): ?>
+      <a href="<?= HTW.'admin/promoCodes/true' ?>">Show Expired Promo Codes</a>
+    <? else: ?>
+      <a href="<?= HTW.'admin/promoCodes/false' ?>">Hide Expired Promo Codes</a>
+    <? endif ?>
+
   <table>
     <tr>
       <th>Id</th>
@@ -12,19 +19,20 @@
         <td><?= $code->id ?></td>
         <td><?= $code->code ?></td>
         <td><? if ($code->percentage) echo $code->percentage.'%'; elseif ($code->credit) echo money($code->credit); ?></td>
-        <td><?= format($code->expiry) ?></td>
+        <td><?= format($code->expiry) ?><? if ($code->expired()): ?>&nbsp;<span class="red">[expired]</span><? endif ?></td>
         <td><?= $code->domain ?></td>
         <td>
-        <? if( !$code->expired() ): ?>
-          <a href="<?= site_url('admin/delete/promocode/'.$code->id) ?>">Expire</a>
-        <? endif ?>
+          <a href="<?= HTW.'admin/edit/promoCodes/promocode/'.$code->id ?>">Edit</a>&nbsp;&nbsp;&nbsp;
+          <? if( !$code->expired() ): ?>
+            <a href="<?= HTW.'admin/delete/promocode/'.$code->id ?>">Expire</a>
+          <? endif ?>
         </td>
       </tr>
     <? endforeach ?>
   </table>
   <hr />
   <h3>Add a new Promo Code</h3>
-  <form id="promo-form" method="post" action="<?= site_url('admin/addPromo') ?>">
+  <form id="promo-form" method="post" action="<?= HTW.'admin/addPromo' ?>">
     <?= form_label('Code','code') ?>
     <?= form_input('code','','class="required" maxlength=10') ?> 
     <br />

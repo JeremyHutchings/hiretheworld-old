@@ -302,6 +302,7 @@ class Admin extends CI_Controller {
       $data['page'] = 'promoCodes';
       $data['page_description'] = '';
       $data['page_title'] = 'Promo Codes';
+      $data['all'] = $all;
 
       $this->load->view('includes/main', $data);
     }
