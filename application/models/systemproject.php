@@ -21,6 +21,8 @@ class SystemProject extends BaseModel
   // db attributes;
   /** @var integer projects id */
   var $project_id;
+  /** @var integer */
+  var $project_deleted;
   /** @var string */
   var $project_type;
   /** @var integer */
