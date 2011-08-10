@@ -10,7 +10,7 @@
 
 // job model depends on the BaseProject model
 $CI = & get_instance();
-$CI->load->modelOnly('BaseProject');
+$CI->load->model_only('BaseProject');
 
 class Job extends BaseProject
 {
@@ -101,6 +101,7 @@ class Job extends BaseProject
     $this->_table = 'fr_jobs';
     $this->_project_type = $this->config->item('sites')->freelance;
 
+    $this->_project_field_deleted = 'deleted';
     $this->_project_field_name = 'title';
   }
 
@@ -486,8 +487,7 @@ class Job extends BaseProject
   public function delete()
   {
     $this->deleted = 1;
-    $this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>1));
-    return true;
+    return $this->save();
   }
 
   /**
@@ -495,9 +495,8 @@ class Job extends BaseProject
    */
   public function restore()
   {
-    $this->deleted = 1;
-    $this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>0));
-    return true;
+    $this->deleted = 0;
+    return $this->save();
   }
 
   /**
@@ -1200,3 +1199,4 @@ class Job extends BaseProject
     return $valid;
   }
 }
+?>
