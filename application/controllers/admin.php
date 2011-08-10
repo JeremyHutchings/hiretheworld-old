@@ -146,7 +146,7 @@ class Admin extends CI_Controller {
       $this->load->model('htw_user', 'user', true);
       
       $data['assets'] = get_assets('admin/users-list');
-      $data['page'] = 'campaigns';
+      $data['page'] = 'listUsers';
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/users-list';
       $data['page_description'] = '';
@@ -168,9 +168,13 @@ class Admin extends CI_Controller {
       }
       $data['users'] = $this->user->get($filter);
 
-      $this->load->model($filterType, $filterType, true);
-      $this->$filterType->read($filterValue);
-      $filterText = $filterType.' - '.$this->$filterType->description();
+      $filterText = '';
+      if ( isset($filterType) )
+      {
+        $this->load->model($filterType, $filterType, true);
+        $this->$filterType->read($filterValue);
+        $filterText = $filterType.' - '.$this->$filterType->description();
+      }
 
       $data['page_title'] = 'Users: '.$filterText;
 
@@ -236,7 +240,7 @@ class Admin extends CI_Controller {
 
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/jobs';
+      $data['view_page'] = 'admin/jobs-filter';
       $data['view_tab'] = 'admin/jobs-list';
       $data['page'] = 'jobs';
       $data['page_description'] = '';
