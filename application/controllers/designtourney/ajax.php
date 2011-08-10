@@ -82,9 +82,19 @@ class Ajax extends CI_Controller {
     $this->load->model('project');
     $this->load->model('projecttype');
     $this->load->model('contest_new_drafts','draft',true);
-    $this->draft->read( $this->input->post('draft_id') );
-    $this->load->helper( array('encoding', 'form') );
     
+    if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+    {
+      $this->draft->read( $contest_draft->id );
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'Please enable cookies');
+      redirect();
+      exit;
+    }
+        
+    $this->load->helper( array('encoding', 'form') );
     $this->projecttype->read( $project_type_id );
     $this->project->populate( array('project_type_id'=>$project_type_id) );
     
@@ -103,21 +113,28 @@ class Ajax extends CI_Controller {
     $this->load->model('style', 'style', true);
     return $this->style->all();
   }
-
   
   public function saveField ( $field, $value )
   {
     $this->load->model('contest_new_drafts','draft', true);
-    $this->draft->read( $this->input->post('draft_id') );
     $data['data'] = json_encode ( $this->draft->saveField ( $field, $value ) );
     $this->load->view('ajax-response', $data);
   }
   
-  public function saveAnswer( $question_id ) 
+  public function saveBrief ()
   {
-    $this->load->model('contest_new_drafts','draft', true);
-    $data['data'] = json_encode ( $this->draft->saveAnswer ( $question_id ) );
-    $this->load->view('ajax-reponse', $data);
+    
+    $this->load->model('contest_new_drafts','draft',true);
+    
+    if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+      $this->draft->read( $contest_draft->id );
+      
+    $this->draft->saveAnswers();
+    $this->draft->saveFields();
+    
+    // $data['data'] = json_encode (  );
+    
+    // $this->load->view('ajax-response', $data);   
   }
 }	
 ?>

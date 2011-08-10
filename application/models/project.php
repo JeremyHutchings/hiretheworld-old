@@ -509,9 +509,9 @@ class Project extends BaseProject
     $questions = $this->questions();
     foreach ($questions as $question)
     {
-      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id));
+      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id, 'belongs_to_draft'=>0));
       $answer = $this->input->post('question_' . $question->id);
-      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
+      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer, 'belongs_to_draft'=>0);
       $this->db->insert('contest_answers', $values);
     }
   }

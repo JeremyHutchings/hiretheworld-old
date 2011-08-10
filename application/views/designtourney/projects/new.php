@@ -1,5 +1,5 @@
   <div id="header-yellow"></div>
-  <div id="content" class="start-a-contest">
+  <div class="start-a-contest">
     <div class="container">
       <div class="span-23 start-a-design append-bottom">
         <img src="#" class="right"></img>
@@ -30,7 +30,4 @@
     <div class="step-4" id="start-contest">
       <? include('application/views/designtourney/projects/start-contest.php'); ?>
     </div>
-        
-    <?= form_hidden('project_type_id',''); ?>
-    <?= form_hidden('draft_id', $draft->id ); ?>
   </div>

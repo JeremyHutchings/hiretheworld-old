@@ -16,5 +16,8 @@
         <span class="contest-name"></span>
       	<a href="#" class="edit-contest-name">Edit?</a>
       </div>
+      
+      
+      </form>
     
     </div>

@@ -1,4 +1,4 @@
-  <div class="container">
+<div class="container">
     <div class="span-23 box">
       <div class="title span-13 append-bottom">
         <h2> You are creating a: <?=_htmltransform($project_type->name)?> Design Contest </h2>
@@ -8,6 +8,8 @@
         <h3> Describe the best <?=_htmltransform($project_type->name)?> design for your brand. </h3>
         <p> To get a great logo for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Calrity helps attract the world's best designers. </p>
       </div>
+      <form id="create-brief" action="<?= HTW.'designtourney/ajax/saveBrief' ?>" method="post" enctype="multipart/form-data">
+      <?= form_hidden('project_type_id',''); ?>
       <div class="organization_name append-bottom span-10 append-13">
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
         <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'draft_field'), $draft->organization_name ); ?>
@@ -62,18 +64,18 @@
       <hr/>
       <div id="mandatory-questions" class="span-23 last">
       <? foreach ( $mandatoryQuestions as $mquestion ): ?>
-        <div class="<?= $mquestion->question_name ?> span-10 append-13 last append-bottom">
-          <?= form_label( $mquestion->question_text, $mquestion->question_name ); ?>
-          <?= form_textarea( array('name'=>$mquestion->question_name,'id'=>$mquestion->question_name, 'class'=>'contest_question') ); ?>
+        <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
+          <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
+          <?= form_textarea( array('name'=>$mquestion->id,'id'=>$mquestion->id, 'class'=>'contest_question') ); ?>
         </div>
       <? endforeach ?>
       </div>
       <div class="show-more span-23 last"><a href="#" id ="show-more">Want to be more descriptive?</a></div>
       <div id="optional-questions" class="hidden span-23 last">
       <? foreach ( $optionalQuestions as $oquestion ): ?>
-          <div class="<?= $oquestion->question_name ?> span-10 append-13 last  append-bottom">
-            <?= form_label( $oquestion->question_text, $oquestion->question_name ); ?>
-            <?= form_textarea( array('name'=>$oquestion->question_name,'id'=>$oquestion->question_name, 'class'=>'contest_question') ); ?>
+          <div class="<?= $oquestion->id ?> span-10 append-13 last  append-bottom">
+            <?= form_label( $oquestion->question_text, $oquestion->id ); ?>
+            <?= form_textarea( array('name'=>$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question') ); ?>
           </div>
         <? endforeach ?>
       </div>

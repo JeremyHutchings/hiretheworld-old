@@ -85,19 +85,45 @@ class Contest_New_Drafts extends BaseModel
     return true;
   }
   
-  public function saveAnswer ( $question_id )
+  public function saveAnswers()
   {
-    $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question_id, 'belongs_to_draft'=> 1 ));
-    $answer = $this->input->post('question_' . $question_id);
-    $values = array('project_id' => $this->id, 'question_id' => $question_id, 'answer' => $answer);
-    $this->db->insert('contest_answers', $values);
+    $questions = $this->questions( null, null);
+    foreach ($questions as $question)
+    { 
+      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id, 'belongs_to_draft'=>1) );
+      $answer = $this->input->post('question_' . $question->id);
+      error_log(json_encode($answer));
+      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer, 'belongs_to_draft'=>1);     
+      error_log(json_encode($values));
+      $this->db->insert('contest_answers', $values);
+    }
   }
   
-  public function saveField ( $field, $value )
+  public function questions( $where = null, $type = 'text' )
   {
-    $this->db->set( $field, $value );
-    $this->db->where( 'id', $this->id );
-    $this->db->update( $this->_table );
-    return $this->db->last_query();
+    if ( $where )
+      switch ( $where )
+      {
+        case 'mandatory':
+          $this->db->where( array('mandatory'=>1) );
+          break;
+        case 'optional':
+          $this->db->where( array('mandatory'=>0) );
+          break;
+        default:
+          break;
+      }
+  
+  if ($type)
+    $this->db->where('type', self::$_QUESTION_TYPES[$type]);
+      
+  $project_type_id = $this->input->post('project_type_id');
+  return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$project_type_id) )->order_by('display_order')->get()->result();
+  }
+  
+  public function saveFields()
+  {
+    $this->populate ( $this->input );
+    $this->save();
   }
 }
