@@ -80,7 +80,7 @@ $(function() {
     });
     var options = '';
     if ( $('input[type="checkbox"]', $(this).closest(".section")).length ) {
-      $('input[type="checkbox"]', $(this).closest(".section")).each(function(index, val){
+      $('input[type="checkbox"]:checked', $(this).closest(".section")).each(function(index, val){
         options += $(this).attr('name') + ',';
       });
       options = options.slice(0,-1);
@@ -129,12 +129,17 @@ $(function() {
   $('select[name="sources"]').change(function(ev) {
     $(".datepicker:first", $(this).closest(".section")).change();
   });
+  $('input[type="checkbox"]').click(function(ev){
+    $(".datepicker:first", '.viewership-pts-section').change();
+  });
   $(".datepicker").change(function(ev) {
     var chart_area = $("div.chart-area", $(this).closest(".section")), color = $(this).css("background-color");
     var options = '';
     if ( $('input[type="checkbox"]', $(this).closest(".section")).length ) {
       $('input[type="checkbox"]', $(this).closest(".section")).each(function(index, val){
-        options += $(this).val() + ',';
+        if ( $(this).is(':checked') ) {
+          options += $(this).attr('name') + ',';
+        }
       });
       options = options.slice(0,-1);
     }
