@@ -1,7 +1,7 @@
 <?php
 // project model depends on the BaseProject model
 $CI = & get_instance();
-$CI->load->modelOnly('BaseProject');
+$CI->load->model_only('BaseProject');
 
 class VT_Contest extends BaseProject
 {
