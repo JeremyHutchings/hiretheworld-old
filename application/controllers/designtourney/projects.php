@@ -495,6 +495,7 @@ class Projects extends CI_Controller {
         {
           $addOns['amount'] = $amount;
           $data['amount'] = $amount;
+          $data['balance_credit'] = $balance_credit;
           $data['tax'] = $tax;
           $data['newPrize'] = $newPrize;
           $data['addOns'] = json_encode($addOns);
@@ -676,10 +677,13 @@ class Projects extends CI_Controller {
           $this->load->library('paypal_lib');
           if( $this->paypal_lib->validate_ipn() )
           {
-            if( $purpose == 'publish' )
-              $amount = $this->paypal_lib->ipn_data['custom'];
-            else
-              $amount = $this->paypal_lib->ipn_data['mc_gross'];
+            $amount = $this->paypal_lib->ipn_data['custom'];
+            $amount = json_decode( $amount );
+            $amount = $amount['amount'];
+            
+            $amount_paid = $this->paypal_lib->ipn_data['mc_gross'];
+            $balance_credit = $amount - $amount_paid;
+            
             $this->auth_user->read($this->project->owner()->id);
             
             $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
@@ -1577,7 +1581,7 @@ class Projects extends CI_Controller {
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');
-      $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'], 2));
+      $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'] - $data['balance_credit'], 2));
     }
     $this->paypal_lib->add_field('noshipping', '1');
     $this->paypal_lib->add_field('nonote', '1');

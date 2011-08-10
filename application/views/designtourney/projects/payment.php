@@ -15,20 +15,6 @@
             <h3>Payment Details</h3>
           </div>
           <div class="span-9 align-right last">
-            <? if ( $project->amount() <= $balance_credit ): ?>
-              <form id="publish-form" method="post" action="<?= HTW.'designtourney/projects/pay/'.$project->id ?>">
-                <?= form_hidden('email',$this->auth_user->email_address) ?>
-                <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
-                <? if( isset($addOns) ): ?>
-                  <?= form_hidden('amount',$amount + $tax) ?>
-                  <?= form_hidden('addOns',$addOns) ?>
-                <? else: ?>
-                  <?= form_hidden('amount',$project->amount()) ?>
-                <? endif ?>
-              </form>
-              
-              <a href="#" class="action large" id="publish-contest">Publish Contest</a>
-            <? endif ?>
             <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action large">
               Edit Contest
             </a>
@@ -87,7 +73,8 @@
               </tr>
               <tr>
                 <th>Total</th>
-                <td><? if( $project->amount() - $balance_credit > 0 ) echo money($project->amount() - $balance_credit); else echo money(0); ?></td>
+                <td><?= money($project->amount() - $balance_credit) ?>
+                </td>
               </tr>
               <tr>
                 <td>
@@ -118,14 +105,22 @@
               <img src="<?= site_url('application/images/paypal.png') ?>" alt="PayPal" />
             </div>
           </div>
+            <? elseif ( $project->amount() <= $balance_credit ): ?>
+              <form id="publish-form" method="post" action="<?= HTW.'designtourney/projects/pay/'.$project->id ?>">
+                <?= form_hidden('email',$this->auth_user->email_address) ?>
+                <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
+                <?= form_hidden('amount',$project->amount()) ?>
+              </form>
+              
+              <a href="#" class="action large" id="publish-contest">Publish Contest</a>          
         <? endif ?>
       <? else: ?>
         <div class="span-24 prepend-top">
           <div class="span-24">
-            <div class="span-10">
+            <div class="span-15">
               <h3>Payment Details</h3>
             </div>
-            <div class="span-14 align-right last">
+            <div class="span-9 align-right last">
               <a href="<?= HTW.'designtourney/projects/add-ons/'.$project->id ?>" class="action large">
                 Edit Add-Ons
               </a>
@@ -146,7 +141,7 @@
               <? if( !in_array($feature_id, $budgetType['features']) ): ?>
                 <? $feature = $project->feature($feature_id); ?>
                 <div class="span-7">
-                  <?= form_label($feature['name']) ?>
+                  <strong><?= $feature['name'] ?></strong>
                 </div>
                 <div class="span-17 last">
                   <?= money($feature['price']) ?>
@@ -165,58 +160,68 @@
           <div class="span-24 prepend-top">
             <hr />
           </div>
+          <div class="span-24">
+            <div class="span-7">
+              <?= form_label('Subtotal') ?>
+            </div>
+            <div class="span-17 last">
+              <?= money($amount) ?>
+            </div>
+          </div>
           <? if( $tax > 0 ): ?>
-            <div class="span-24">
-              <div class="span-7">
-                <?= form_label('Subtotal') ?>
-              </div>
-              <div class="span-17 last">
-                <?= money($amount) ?>
-              </div>
+          <div class="span-24">
+            <div class="span-7">
+              <?= form_label('Tax') ?>
             </div>
-            <div class="span-24">
-              <div class="span-7">
-                <?= form_label('Tax') ?>
-              </div>
-              <div class="span-17 last">
-                <?= money($tax) ?>
-              </div>
+            <div class="span-17 last">
+              <?= money($tax) ?>
             </div>
-            <div class="span-24">
-              <div class="span-7">
-                <?= form_label('Total') ?>
-              </div>
-              <div class="span-17 last">
-                <?= money($amount + $tax - $balance_credit) ?>
-              </div>
-            </div>
-          <? else: ?>
-            <div class="span-24">
-              <div class="span-7">
-                <?= form_label('Total') ?>
-              </div>
-              <div class="span-17 last">
-                <?= money($amount - $balance_credit) ?>
-              </div>
-            </div>
+          </div>
           <? endif ?>
-        </div>
-
-        <div class="span-24 prepend-top">
-          <a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
-          <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
-          <?= $paypal_form ?>
-        </div>
-        <div class="span-24">
-          <div class="span-5 prepend-1" title="Pay using Visa or Master">
-            <img src="<?= site_url('application/images/visa.png') ?>" alt="Visa" />
-            <img src="<?= site_url('application/images/master.png') ?>" alt="Master" />
+          <div class="span-24">
+            <div class="span-7">
+              <strong>Existing Credits</strong>
+            </div>
+            <div class="span-17 last">
+              <?= money($balance_credit) ?>
+            </div>
           </div>
-          <div class="span-5 append-13 last" title="Pay using American Express or checkout through PayPal">
-            <img src="<?= site_url('application/images/amex.png') ?>" alt="AMEX" />
-            <img src="<?= site_url('application/images/paypal.png') ?>" alt="PayPal" />
+          <div class="span-24">
+            <div class="span-7">
+              <?= form_label('Total') ?>
+            </div>
+            <div class="span-17 last">
+              <?= money($amount + $tax - $balance_credit) ?>
+            </div>
           </div>
         </div>
+        <? if ( ( $amount + $tax ) > $balance_credit ): ?>
+          <div class="span-24 prepend-top">
+            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
+            <?= $paypal_form ?>
+          </div>
+          <div class="span-24">
+            <div class="span-5 prepend-1" title="Pay using Visa or Master">
+              <img src="<?= site_url('application/images/visa.png') ?>" alt="Visa" />
+              <img src="<?= site_url('application/images/master.png') ?>" alt="Master" />
+            </div>
+            <div class="span-5 append-13 last" title="Pay using American Express or checkout through PayPal">
+              <img src="<?= site_url('application/images/amex.png') ?>" alt="AMEX" />
+              <img src="<?= site_url('application/images/paypal.png') ?>" alt="PayPal" />
+            </div>
+          </div>
+        <? elseif ( ( $amount + $tax ) <= $balance_credit ): ?>
+          <div class="span-24 prepend-top">
+            <form id="publish-form" method="post" action="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>">
+              <?= form_hidden('email',$this->auth_user->email_address) ?>
+              <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
+              <?= form_hidden('amount',$amount + $tax) ?>
+              <?= form_hidden('addOns',$addOns) ?>
+            </form>
+            <a href="#" class="action large" id="publish-contest">Purchase Add-Ons</a>
+          </div>
+        <? endif ?>
       <? endif ?>
       <div id="payment-box" class="span-24 hidden">
         <form id="payment-form" method="post" action="#">
