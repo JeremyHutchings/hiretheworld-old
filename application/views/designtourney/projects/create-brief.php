@@ -34,16 +34,16 @@
         <? foreach( $styles as $style): ?>
           <div class="span-9 box append-bottom">
             <div class="span-1 left">
-              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id[]', 'value'=>$style->id, 'checked'=>$draft->hasStyle( $style->id ))); ?>
+              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$draft->hasStyle( $style->id ))); ?>
             </div>
             <div class="span-8 last">
-              <label for="style_id[]"><?=_htmltransform($style->name)?></label>
+              <label for="style_id_<?=$style->id?>"><?=_htmltransform($style->name)?></label>
             </div>
             <div class="prepend-1 span-8 last">
               <?= $style->description ?>
             </div>
             <div class="span-9 last">
-              <img src="<?= HTW .'application/images/projects/'. $style->image_name ?>"/>
+              <label for="style_id_<?=$style->id?>"><img src="<?= HTW .'application/images/projects/'. $style->image_name ?>"/></label>
             </div>
           </div>
           <? endforeach ?>
