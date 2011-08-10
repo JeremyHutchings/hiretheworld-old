@@ -462,9 +462,10 @@ class Notification extends BaseModel
       'default' => false
     ),
     '56' => array(
-      'label' => 'Payment Method Auto-Verified',
+      'label' => 'Payment Method Now Primary Verified',
       'code'  => 'f',
       'email' => 'emails/payment-method-auto',
+      'email_forced' => true,
       'link'  => 'financials/payments',
       'user'  => 'c',
       'default' => true
@@ -910,13 +911,17 @@ class Notification extends BaseModel
     $this->event('6', 'hiretheworld', $data);
   }
 
-  function paymentMethodAutoVerified($paymentMethod)
+  function paymentMethodAuto($paymentMethod, $wasPrimary)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
-    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been auto-verified';
-    $data['subject'] = 'Payment Method Auto-Verified';
+    if( $wasPrimary )
+      $data['wasPrimary'] = true;
+    else
+      $data['wasPrimary'] = false;
+    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been marked primary verified';
+    $data['subject'] = 'Payment Method Now Primary Verified';
     $this->event('56', 'hiretheworld', $data);
   }
 

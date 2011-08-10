@@ -1237,15 +1237,21 @@ class Projects extends CI_Controller {
       }
       elseif( $client_rating )
       {
+        $this->project->payWinner($this->projectWinner->prize_rank);
+
         $contestPaymentMethod = $this->project->contestPayMethod();
-        if( !$contestPaymentMethod->is('active') )
+        if( !$contestPaymentMethod->isPrimary() )
         {
-          $this->project->payWinner($this->projectWinner->prize_rank);
+          $contestPaymentMethod->markPrimaryVerified();
           $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodAutoVerified($contestPaymentMethod);
+          $this->notification->paymentMethodAuto($contestPaymentMethod, false);
         }
-        else
-          $this->project->payWinner($this->projectWinner->prize_rank);
+        elseif( $contestPaymentMethod->isPrimary() and !$contestPaymentMethod->is('active') )
+        {
+          $contestPaymentMethod->markPrimaryVerified();
+          $this->load->model('notification', 'notification', true);
+          $this->notification->paymentMethodAuto($contestPaymentMethod, true);
+        }
 
         if (!$this->project->is('see') and !$this->project->is('nda'))
         {

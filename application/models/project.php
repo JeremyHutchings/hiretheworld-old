@@ -1781,6 +1781,7 @@ class Project extends BaseProject
 
   /**
    * The project pays the winners their prize money and saves the database.
+   * The payment method the Employer used to pay for the contest is also marked as primary verified if necessary.
    *
    * @param integer $prize_rank
    */
@@ -1809,12 +1810,6 @@ class Project extends BaseProject
     $CI->$name->type = payment::$_TYPES[$type];
     $CI->$name->funded = 1;
     $CI->$name->save();
-
-    // if contest employer paid the winner with an unverified or in-progress payment method, the payment method should now be considered verified
-    $contestPaymentMethod = $this->contestPayMethod();
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    if( !$contestPaymentMethod->is('active') )
-      $this->db->update( 'payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$contestPaymentMethod->id) );
   }
 
   /**

@@ -292,6 +292,16 @@ class PaymentMethod extends BaseModel
   } // isVerified
 
   /**
+   * returns true if the payment method is the primary payment method
+   *
+   * @return boolean
+   */
+  public function isPrimary()
+  {
+    return ( $this->primary );
+  }
+
+  /**
    * markPrimary
    *
    * Marks this payment method as the user's primary payment method. @todo
@@ -302,6 +312,20 @@ class PaymentMethod extends BaseModel
     $this->primary = 1;
     $this->save();
   } // markPrimary
+
+  /**
+   * marks the payment method as primary verified
+   */
+  public function markPrimaryVerified()
+  {
+    if( !$this->isPrimary() )
+    {
+      $this->markPrimary();
+      $this->db->update('payment_methods', array('date'=>date('Y-m-d H:i:s')), array('user_id'=>$this->user_id, 'deleted'=>0));
+    }
+    if( !$this->is('active') )  // method is unverified or in-progress
+      $this->db->update('payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$this->id));
+  }
 
   /**
    * chargeProfile
