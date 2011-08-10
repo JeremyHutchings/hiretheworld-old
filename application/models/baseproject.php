@@ -26,6 +26,10 @@ abstract class BaseProject extends BaseModel
   /** @var integer projects id */
   protected $_project_id;
   /** @var integer */
+  protected $_project_deleted;
+  /** @var date */
+  protected $_project_modified;
+  /** @var integer */
   protected $_project_job_id;
   /** @var integer */
   protected $_project_status;
@@ -42,14 +46,17 @@ abstract class BaseProject extends BaseModel
 
   // Any NON-DB Attribute MUST start with _
 
-  // Subclasses MUST set the following variables to match their
-  // own specifications.
+  // Subclasses MUST set the following variables to match their own
+  // specifications.  Leaving a variable null will likely result in an
+  // error in the synchronize method.
   /** @var string */
   protected $_project_type; // must be set by subclass, or provided by project_get_type
   /** @var string */
   protected $_project_field_job_id = 'id';
   /** @var string */
   protected $_project_field_status = 'status';
+  /** @var string */
+  protected $_project_field_deleted = ''; // optionally set by subclass
   /** @var string */
   protected $_project_field_name; // must be set by subclass
 
@@ -70,24 +77,28 @@ abstract class BaseProject extends BaseModel
     {
       // create SystemProject object
       $ci = &get_instance();
-      $ci->load->model('SystemProject');
+      $tempSystemProject = $ci->load->model_temp('SystemProject', true);
 
       // pull data from descendant class' data
       $this->synchronize();
+
+      // force the project modification time to now
+      $this->_project_modified = gmdate("Y-m-d H:i:s");
 
       // If the job already exists, the save sub-function for the
       // SystemProject will be update.  Update needs to have an existing
       // project_id field to update against.
       if ($exists)
       {
-        $ci->SystemProject->read_job($this->_project_type, $this->_project_job_id);
+        $tempSystemProject->read_job($this->_project_type, $this->_project_job_id);
       }
 
       // Pull data from $this into the SystemProject object before
       // saving.
-      $ci->SystemProject->save_project($this, true);
+      return $tempSystemProject->save_project($this, true);
     }
 
+    return false;
   }
 
   /**
@@ -118,6 +129,11 @@ abstract class BaseProject extends BaseModel
       $this->_project_status = $this->{$this->_project_field_status};
     }
 
+    if ($this->_project_field_deleted !== '')
+    {
+      $this->_project_deleted = $this->{$this->_project_field_deleted};
+    }
+
     if ($this->_project_field_name !== '')
     {
       $this->_project_name = $this->{$this->_project_field_name};
@@ -139,7 +155,19 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_type()
   {
+    // _project_type must always be set, or throw (and don't catch) an
+    // error
     return $this->_project_type;
+  }
+
+  /**
+   * return deleted flag
+   *
+   * @return int
+   */
+  public function project_get_deleted()
+  {
+    return ($this->_project_field_deleted !== '') ? $this->{$this->_project_field_deleted} : 0;
   }
 
   /**
@@ -149,7 +177,7 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_job_id()
   {
-    return $this->{$this->_project_field_job_id};
+    return ($this->_project_field_job_id !== '') ? $this->{$this->_project_field_job_id} : 0;
   }
 
   /**
@@ -159,7 +187,7 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_status()
   {
-    return $this->{$this->_project_field_status};
+    return ($this->_project_field_status !== '') ? $this->{$this->_project_field_status} : 0;
   }
 
   /**
@@ -169,7 +197,7 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_name()
   {
-    return $this->{$this->_project_field_name};
+    return ($this->_project_field_name !== '') ? $this->{$this->_project_field_name} : '';
   }
 
   /**

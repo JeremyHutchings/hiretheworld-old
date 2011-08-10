@@ -10,7 +10,7 @@
 
 // project model depends on the BaseProject model
 $CI = & get_instance();
-$CI->load->modelOnly('BaseProject');
+$CI->load->model_only('BaseProject');
 
 class Project extends BaseProject
 {
@@ -2131,7 +2131,8 @@ class Project extends BaseProject
   /** Updates the status of the project to 'Complete' */
   public function complete()
   {
-    $this->db->update('dt_projects', array('status'=>self::$_STATUS['Complete']), array('id'=>$this->id));
+    $this->status = self::$_STATUS['Complete'];
+    $this->save();
   }
 
   public function filesRequired()
@@ -2161,22 +2162,8 @@ class Project extends BaseProject
    */
   public function refund()
   {
-    $this->db->update('dt_projects', array('status'=>self::$_STATUS['Refund']), array('id'=>$this->id));
-
-#    $index = '_payment_'.$this->id;
-# $name = $index.'_model';
-#    $prize = $this->prize($winner->entry()->rank())->amount - $this->tourneyCharge($winner->entry()->rank());
-
-#    $CI = &get_instance();
-#    $CI->load->model('payment', $name, true);
-#    $CI->$name->amount = $prize;
-#    $CI->$name->source_id = $this->id;
-#    $CI->$name->site = payment::$_SITES['designtourney'];
-#    $CI->$name->date = date('Y-m-d H:i:s');
-#    $CI->$name->type = payment::$_TYPES['refund'];
-#    $CI->$name->funded = 1;
-#    $CI->$name->save();
-    return 0;
+    $this->status = self::$_STATUS['Refund'];
+    $this->save();
   }
 
   /**
@@ -2210,7 +2197,10 @@ class Project extends BaseProject
   public function endContest()
   {
     $new_length = diff(date('Y-m-d H:i:s'), $this->start_date)->days;
-    $this->db->update('dt_projects', array('status'=>self::$_STATUS['Wrap Up'], 'length'=>$new_length), array('id'=>$this->id));
+
+    $this->status = self::$_STATUS['Wrap Up'];
+    $this->length = $new_length;
+    $this->save();
   }
 
   public function listParticipants()
