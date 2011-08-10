@@ -10,7 +10,7 @@
 
 // job model depends on the BaseProject model
 $CI = & get_instance();
-$CI->load->modelOnly('BaseProject');
+$CI->load->model_only('BaseProject');
 
 class Job extends BaseProject
 {
@@ -72,14 +72,7 @@ class Job extends BaseProject
   /** @var static array */
   static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
   /** @var static array */
-  static $_STATUS = array(
-    'open'            => 1,
-    'closed'          => 2,
-    'draft'           => 3,
-    'filled'          => 4,
-    'awaitingCompany' => 5,
-    'awaitingEmail'   => 6
-  );
+  static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
 
   // All the select filters applicable to this model
   /** @var static array */
@@ -108,6 +101,7 @@ class Job extends BaseProject
     $this->_table = 'fr_jobs';
     $this->_project_type = $this->config->item('sites')->freelance;
 
+    $this->_project_field_deleted = 'deleted';
     $this->_project_field_name = 'title';
   }
 
@@ -430,7 +424,6 @@ class Job extends BaseProject
       else if ($this->isFilled()) return 'Filled';
       else if ($this->isInterviewing()) return 'Interviewing';
       else if ($this->isOpen()) return 'Open';
-      else if ($this->isAwaitingEmail() or $this->isAwaitingConfirmation()) return 'Awaiting email confirmation';
     }
     else
     {
@@ -490,8 +483,7 @@ class Job extends BaseProject
   public function delete()
   {
     $this->deleted = 1;
-    $this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>1));
-    return true;
+    return $this->save();
   }
 
   /**
@@ -499,9 +491,8 @@ class Job extends BaseProject
    */
   public function restore()
   {
-    $this->deleted = 1;
-    $this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>0));
-    return true;
+    $this->deleted = 0;
+    return $this->save();
   }
 
   /**
@@ -1204,3 +1195,4 @@ class Job extends BaseProject
     return $valid;
   }
 }
+?>
