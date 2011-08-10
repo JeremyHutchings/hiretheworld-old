@@ -598,7 +598,8 @@ class VT_Entry extends BaseModel
         $source_only = true;
         $sources = array( $source );
       }
-      $total_combo_views = 0;
+      $total_combo_views_by_bonus = array();
+      $total_combo_views_by_source= array();
       foreach( $client_bonus as $client_bonus )
       {
         if( !$source_only )
@@ -612,15 +613,28 @@ class VT_Entry extends BaseModel
           $combo_views = $this->referrals($start_date, $end_date, $source_type, $client_bonus);
           if( !$client_bonus_only )
           {
-            $source_views = $this->referrals($start_date, $end_date, $source_type);
-            $points += ( $source_views - $combo_views ) * $source_type->view_multiplier * self::pointType('view')->multiplier;
-            $total_source_views += $source_views;
+            $source_views[$source_type->source] = $this->referrals($start_date, $end_date, $source_type);
           }
+          if( !array_key_exists($client_bonus->country_id, $total_combo_views_by_bonus) )
+            $total_combo_views_by_bonus[$client_bonus->country_id] = 0;
+          if( !array_key_exists($source_type->source, $total_combo_views_by_source) )
+            $total_combo_views_by_source[$source_type->source] = 0;
           $points += $combo_views * $source_type->view_multiplier * self::pointType('view')->multiplier * $client_bonus->multiplier;
-          $total_combo_views += $combo_views;
+          $total_combo_views_by_bonus[$client_bonus->country_id] += $combo_views;
+          $total_combo_views_by_source[$source_type->source] += $combo_views;
         }
         if( !$source_only )
-          $points += ( $bonus_views - $total_combo_views ) * $client_bonus->multiplier * self::pointType('view')->multiplier;
+          $points += ( $bonus_views -$total_combo_views_by_bonus[$client_bonus->country_id] ) * $client_bonus->multiplier * self::pointType('view')->multiplier;
+      }
+      if( !$client_bonus_only )
+      {
+        $total_combo_views = 0;
+        foreach( $source_views as $source => $source_view )
+        {
+          $points += ( $source_view - $total_combo_views_by_source[$source] ) * $source_type->view_multiplier * self::pointType('view')->multiplier; 
+          $total_source_views += $source_view;
+          $total_combo_views += $total_combo_views_by_source[$source];
+        }
       }
       if( !$client_bonus_only and !$source_only )
       {
