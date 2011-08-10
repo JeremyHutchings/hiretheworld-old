@@ -553,78 +553,65 @@ class VT_Entry extends BaseModel
     return $this->viewPoints($start_date, $end_date, $source, $client_bonus);
   }
   
-  public function viewPoints($start_date, $end_date, $source = 'total', $client_bonus = null)
+  public function viewPoints($start_date, $end_date, $source = 'total', $countries = null)
   {
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
     $ci = &get_instance();
-    if ( !is_string($source) )
-      $source_name = $source->source;
-    else
-      $source_name = $source;
-    if( isset($client_bonus) )
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date   = date('Y-m-d', strtotime($end_date));
+
+    $source_name = is_string($source) ? $source : $source->source;
+
+    $client_bonus_only = false;
+    $client_bonus_id   = '';
+
+    if ( isset($countries) )
     {
       $client_bonus_only = true;
-      $client_bonus_id = '';
-      foreach( $client_bonus as $cl )
-        $client_bonus_id .= $cl->id.'_';
+      foreach ( $countries as $cb ) $client_bonus_id .= $cb->id;
     }
-    else
-    {
-      $client_bonus_only = false;
-      $client_bonus_id = null;
-    }
+
     $index = '_view_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name.'_'.$client_bonus_id;      
+
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
       $name = $index.'_model';
       $ci->load->model('vt_contest', $name, true);
-      $ci->$name->read( $this->contest_id );
-      if( !isset($client_bonus) )
-        $client_bonus = $ci->$name->clientBonuses();
-      $points = 0;
-      $total_bonus_views= 0;
-      $total_source_views = 0;
-      if( !$client_bonus_only )
-        $total_views = $this->numberOfViews($start_date, $end_date);
-      if( $source == 'total' )
+      $ci->$name->read($this->contest_id);
+      $points = $total_bonus_views = $total_source_views = $total_combo_views = 0;
+      
+      $countries = isset($countries) ? $countries : $ci->$name->clientBonuses();
+      $sources = $source == 'total' ? self::children('view') : array($source);
+
+      // loop thru the countries
+      foreach ( $countries as $country )
       {
-        $source_only = false;
-        $sources = self::children('view');
-      }
-      else
-      {
-        $source_only = true;
-        $sources = array( $source );
-      }
-      $total_combo_views = 0;
-      foreach( $client_bonus as $client_bonus )
-      {
-        if( !$source_only )
+        if( $source == 'total' )
         {
-          $bonus_views = $this->numberOfViews($start_date, $end_date, $client_bonus);
+          // get all the views for that country
+          $bonus_views = $this->numberOfViews($start_date, $end_date, $country);
           $total_bonus_views += $bonus_views;
         }
-        
-        foreach( $sources as $source_type )
+
+        // loop thru the sources: facebook.com, hiretheworld.com
+        foreach ( $sources as $source_type )
         {
-          $combo_views = $this->referrals($start_date, $end_date, $source_type, $client_bonus);
+          $combo_views = $this->referrals($start_date, $end_date, $source_type, $country);
           if( !$client_bonus_only )
           {
             $source_views = $this->referrals($start_date, $end_date, $source_type);
             $points += ( $source_views - $combo_views ) * $source_type->view_multiplier * self::pointType('view')->multiplier;
             $total_source_views += $source_views;
           }
-          $points += $combo_views * $source_type->view_multiplier * self::pointType('view')->multiplier * $client_bonus->multiplier;
+          $points += $combo_views * $source_type->view_multiplier * self::pointType('view')->multiplier * $country->multiplier;
           $total_combo_views += $combo_views;
         }
-        if( !$source_only )
-          $points += ( $bonus_views - $total_combo_views ) * $client_bonus->multiplier * self::pointType('view')->multiplier;
+        if( $source == 'total' )
+          $points += ( $bonus_views - $total_combo_views ) * $country->multiplier * self::pointType('view')->multiplier;
       }
-      if( !$client_bonus_only and !$source_only )
+      if( !$client_bonus_only and $source == 'total' )
       {
-        $points += ( $total_views - $total_bonus_views - $total_source_views + $total_combo_views ) * self::pointType('view')->multiplier;
+        $points += ( $this->numberOfViews($start_date, $end_date) - $total_bonus_views - $total_source_views + $total_combo_views ) * self::pointType('view')->multiplier;
         $weekly_bonus_points = $this->db->select('SUM(`points`) as points', false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['view']) )->get('vt_entries_bonuses')->row()->points;
         if( is_numeric($weekly_bonus_points) )
           $points += $weekly_bonus_points;
