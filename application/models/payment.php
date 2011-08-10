@@ -28,6 +28,8 @@ class Payment extends BaseModel
   var $subtype;
   /** @var string */
   var $note;
+  /* @var integer */
+  var $project_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
