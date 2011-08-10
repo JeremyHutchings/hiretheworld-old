@@ -34,12 +34,14 @@
           <? if ( $category->category ): ?>
           <td class="first"><strong><?= $category->category ?></strong></td>
           <td>
-            <a href="<?= site_url('admin/listUsers/category/'.$category->category_id) ?>">
+            <? $filter = array('category_id='.$category->category_id) ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->total_users ?>
             </a>
           </td>
           <td>
-            <a href="<?= site_url('admin/listUsers/category/'.$category->category_id.'/'.$start_date.'/'.$end_date) ?>">
+            <? $filter = array('category_id='.$category->category_id,'date_from='.$start_date,'date_to='.$end_date) ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->new_users ?>
             </a>
           </td>

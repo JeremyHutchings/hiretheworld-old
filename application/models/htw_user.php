@@ -126,8 +126,8 @@ class HTW_User extends BaseModel
     }
     elseif ( isset($conditions['category_id']) )
     {
-      $this->db->join('subcategories', 'subcategories.id = users_subcategories.subcategory_id');
       $this->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
+      $this->db->join('subcategories', 'subcategories.id = users_subcategories.subcategory_id');
       $conditions['subcategories.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
