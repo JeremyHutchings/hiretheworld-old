@@ -19,28 +19,6 @@ class Entries extends CI_Controller
     redirect('viral-contests/contests');
 	}
 
-  function david()
-  {
-    $this->entry->read(15);
-    $source = 'total';
-    $time = date("Y-m-d", strtotime('August 6, 2011'));
-    $start_date = $this->entry->date;
-    $stats = array();
-    while( $time < date("Y-m-d", strtotime('August 9, 2011')) )
-    {
-      $formatted_date = date('M j, Y', strtotime($time));
-      $values['points'] = $this->entry->points('view', $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source);
-      $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), null, $source);
-      $values['max_rank'] = $this->entry->contest()->numberOfVideos('approved');
-      $stats[$formatted_date] = $values;
-      $time = date("Y-m-d", strtotime($time.'+1 day'));
-    }
-    echo '<pre>';
-    var_dump($stats);exit;
-    $data['data'] = json_encode($stats);
-    $this->load->view('ajax-response', $data);
-  }
-  
   function analytics()
   {
     $this->entry->read($this->input->get('id'));
