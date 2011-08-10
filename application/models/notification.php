@@ -920,8 +920,8 @@ class Notification extends BaseModel
       $data['wasPrimary'] = true;
     else
       $data['wasPrimary'] = false;
-    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been marked primary verified';
-    $data['subject'] = 'Payment Method Now Primary Verified';
+    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary and marked as verified';
+    $data['subject'] = 'Payment Method now Primary and Verified';
     $this->event('56', 'hiretheworld', $data);
   }
 

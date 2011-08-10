@@ -308,8 +308,9 @@ class PaymentMethod extends BaseModel
    */
   public function markPrimary()
   {
-    $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
+    $this->db->update('payment_methods', array('primary'=>0, 'date'=>date('Y-m-d H:i:s')), array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0));
     $this->primary = 1;
+    $this->date = date('Y-m-d H:i:s');
     $this->save();
   } // markPrimary
 
@@ -321,10 +322,11 @@ class PaymentMethod extends BaseModel
     if( !$this->isPrimary() )
     {
       $this->markPrimary();
-      $this->db->update('payment_methods', array('date'=>date('Y-m-d H:i:s')), array('user_id'=>$this->user_id, 'deleted'=>0));
     }
     if( !$this->is('active') )  // method is unverified or in-progress
+    {
       $this->db->update('payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$this->id));
+    }
   }
 
   /**

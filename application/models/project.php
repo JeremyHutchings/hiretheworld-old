@@ -1781,7 +1781,6 @@ class Project extends BaseProject
 
   /**
    * The project pays the winners their prize money and saves the database.
-   * The payment method the Employer used to pay for the contest is also marked as primary verified if necessary.
    *
    * @param integer $prize_rank
    */
