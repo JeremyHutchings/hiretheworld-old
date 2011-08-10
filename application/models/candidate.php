@@ -750,8 +750,8 @@ class Candidate extends FR_User
     $entries = $this->countForJob($this->job_id, 'active');
 
     $CI = & get_instance();
-    $CI->load->model('SystemProject', 'SystemProject');
-    $CI->SystemProject->update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
+    $CI->load->model_only('SystemProject');
+    SystemProject::update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
   }
 
   public function validateChild()

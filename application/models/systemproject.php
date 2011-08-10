@@ -21,6 +21,10 @@ class SystemProject extends BaseModel
   // db attributes;
   /** @var integer projects id */
   var $project_id;
+  /** @var integer */
+  var $project_deleted;
+  /** @var date */
+  var $project_modified;
   /** @var string */
   var $project_type;
   /** @var integer */
@@ -124,19 +128,58 @@ class SystemProject extends BaseModel
   public function save_project($project = null, $force_update = false)
   {
     $current_project_id = false;
-    if ( ! is_null($this->project_id) )
+    if ($force_update && (!is_null($this->{$this->_pk})))
     {
-      $current_project_id = $this->project_id;
+      $current_project_id = $this->{$this->_pk};
     }
 
     $this->populate_project($project);
 
     if ($force_update && $current_project_id)
     {
-      $this->project_id = $current_project_id;
+      $this->{$this->_pk} = $current_project_id;
     }
 
     return parent::save();
+  }
+
+  /**
+   * performs a read-modify-save cycle
+   *
+   * Read from the table's primary key to load from the database, update
+   * only the keys given in the update list, and then save.  Does not
+   * change the value associated with a key if the key does not exist
+   * in the update list.
+   *
+   * The update list may NOT modify the primary key.
+   *
+   * returns the result of the save
+   *
+   * @param read conditions
+   * @param mixed (array|object) update list
+   * @return boolean
+   */
+  protected function read_modify_save_project($conditions, $update_list)
+  {
+    if ($this->read($conditions))
+    {
+      if (is_array($update_list) || is_object($update_list))
+      {
+        foreach ($update_list as $key => $value)
+        {
+          if ($key !== $this->_pk)
+          {
+            $this->$key = $value;
+          }
+
+        }
+
+        return $this->save_project();
+      }
+
+    }
+
+    return false;
   }
 
   /**
@@ -167,17 +210,18 @@ class SystemProject extends BaseModel
    *
    * Returns the save status, or false on read error.
    *
+   * @param integer type as defined in config
+   * @param integer id - the job model's id (not the project model's id)
+   * @param integer entries - update value
    * @return boolean
    */
-  function update_job_entries($type, $id, $entries)
+  static function update_job_entries($type, $id, $entries)
   {
-    if ($this->read_job($type, $id))
-    {
-      $this->project_entries = $entries;
-      return parent::save();
-    }
-
-    return false;
+    $temp = new self;
+    return $temp->read_modify_save_project(
+      array('project_type' => $type, 'project_job_id' => $id),
+      array('project_entries' => $entries)
+    );
   }
 
   /**
