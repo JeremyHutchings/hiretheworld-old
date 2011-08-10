@@ -78,12 +78,20 @@ $(function() {
       $(".datepickers", $(this).closest(".section")).fadeToggle("slow");
       $(".specific-stats", $(this).closest(".section")).fadeToggle("slow");
     });
+    var options = '';
+    if ( $('input[type="checkbox"]', $(this).closest(".section")).length ) {
+      $('input[type="checkbox"]', $(this).closest(".section")).each(function(index, val){
+        options += $(this).attr('name') + ',';
+      });
+      options = options.slice(0,-1);
+    }
     $.getJSON($('input[name="analytics-url"]').val(), {
       type: $('input[name="point-type"]', $(this).closest(".section")).val(),
       source: $('select[name="sources"]', $(this).closest(".section")).val(),
       id: $('input[name="entry_id"]', $(this).closest(".analytics")).val(),
       start: $("input.datepicker:first", $(this).closest(".analytics")).val(),
-      end: $("input.datepicker:last", $(this).closest(".analytics")).val()
+      end: $("input.datepicker:last", $(this).closest(".analytics")).val(),
+      view_options: options
     }, function(data) {
       drawChart(data, chart_area, rgb2hex(color));
     });
@@ -123,12 +131,20 @@ $(function() {
   });
   $(".datepicker").change(function(ev) {
     var chart_area = $("div.chart-area", $(this).closest(".section")), color = $(this).css("background-color");
+    var options = '';
+    if ( $('input[type="checkbox"]', $(this).closest(".section")).length ) {
+      $('input[type="checkbox"]', $(this).closest(".section")).each(function(index, val){
+        options += $(this).val() + ',';
+      });
+      options = options.slice(0,-1);
+    }
     $.getJSON($('input[name="analytics-url"]').val(), {
       type: $('input[name="point-type"]', $(this).closest(".section")).val(),
       source: $('select[name="sources"]', $(this).closest(".section")).val(),
       id: $('input[name="entry_id"]', $(this).closest(".analytics")).val(),
       start: $("input.datepicker:first", $(this).closest(".section")).val(),
-      end: $("input.datepicker:last", $(this).closest(".section")).val()
+      end: $("input.datepicker:last", $(this).closest(".section")).val(),
+      view_options: options
     }, function(data) {
       drawChart(data, chart_area, rgb2hex(color));
     });
