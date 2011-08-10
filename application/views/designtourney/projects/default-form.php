@@ -42,7 +42,7 @@
                     <label for="style_id_<?=$style->id?>"><?=_htmltransform($style->name)?></label>
                   </div>
                   <div class="span-22 last">
-                    <? eval("?>".$style->description."<?"); ?>
+                    <label style="font-weight: normal;" for="style_id_<?=$style->id?>"><? eval("?>".$style->description."<?"); ?></label>
                   </div>
                 </div>
               </div>
