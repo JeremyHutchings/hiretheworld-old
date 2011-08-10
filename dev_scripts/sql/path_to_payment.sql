@@ -132,3 +132,11 @@ UPDATE dt_projects_styles SET belongs_to_draft = 0;
 ALTER TABLE `htw`.`contest_answers` DROP KEY `idx_project_id_question_id`, ADD UNIQUE `idx_project_id_question_id` (`project_id`, `question_id`, `belongs_to_draft`);
 ALTER TABLE `htw`.`dt_projects_styles` DROP KEY `project_style`, ADD INDEX `project_style` (`project_id`, `style_id`, `belongs_to_draft`);
 ALTER TABLE `htw`.`dt_projects_styles` CHANGE `belongs_to_draft` `belongs_to_draft` TINYINT(1) NOT NULL,    DROP PRIMARY KEY,     ADD PRIMARY KEY(`project_id`, `style_id`, `belongs_to_draft`);
+
+/* add new features available */
+
+
+INSERT INTO contest_features_available (`code`,`name`,`description`,`price`) VALUES
+('sm','Stealth Mode','Want to keep your contest out of the public eye? Stealth mode requires every designer to sign a Non Disclosure Agreement prior to seeing your contest details.  Your contest is also excluded from search engines such as Google and Bing', 69),
+('see2','Search Engine Exclusion','Keep your entries out of public search engines suchs as Google and Bing.',39),
+('bm','Blind Mode','During the course of the contest individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest.',149);

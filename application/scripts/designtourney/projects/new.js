@@ -3,15 +3,7 @@ function initBrief( project_type_id ) {
     url: $('#base_url').val() + 'designtourney/ajax/createBrief/' + project_type_id,
     success: function (data){
       $('#create-brief').html(data);
-      $('input, textarea').change(function(ev){
-        $('form#create-brief').ajaxSubmit({
-          success: function(data) {
-            console.log(data);
-          }, dataType: 'json'
-        }); 
-      });
-     
-     $('input[name="project_type_id"]').val( project_type_id );
+      $('input[name="project_type_id"]').val( project_type_id );
       $('.value-slider').each( function(){
         var id = $(this).attr('id');
           $(this).slider({
@@ -55,7 +47,39 @@ $(function()
     ev.preventDefault();
     showTab('project-type');
     });
+    
+  $("a.clear-file").live("click", function(ev) {
+    ev.preventDefault();
+    $(this).prev('input[type="file"]').wrap('<span id="temp-form">');
+    $("input", "#temp-form").val("");
+    $("#temp-form").replaceWith($("#temp-form").contents());
+  });
+      var file_count = 2;
+  $(".file_adder").live("click", function(ev) {
+
+    ev.preventDefault();
+    $(".files").append('<input type="file" name="file_' + file_count + '"/><a href="#" class="clear-file">(-) Clear</a><br/>');
+    file_count++;
+  });
   
+  $('input, textarea').live('change', function(ev){
+        $('form#create-brief').ajaxSubmit({
+          success: function(data) {
+            console.log(data);
+          }, dataType: 'json'
+        }); 
+      });
+      
+  $('a#from-create-brief.confirm').live('click', function(ev){
+    ev.preventDefault();
+    $('form#create-brief').validate();
+    if($('form#create-brief').valid())
+      showTab('contest-details');
+  });
   
+  $('a.save').live('click', function(ev){
+      ev.preventDefault();
+      alert('Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!');
+  });
 });
 

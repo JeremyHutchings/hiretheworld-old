@@ -12,11 +12,11 @@
       <?= form_hidden('project_type_id',''); ?>
       <div class="organization_name append-bottom span-10 append-13">
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
-        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'draft_field'), $draft->organization_name ); ?>
+        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required draft_field'), $draft->organization_name ); ?>
       </div>
       <div class="organization_description append-bottom span-13 append-10">
         <?= form_label('Briefly describe what your organization or brand does in one or two sentences:','organization_description'); ?>
-        <?= form_textarea( array('id'=>'organization_description','name'=>'organization_description', 'class'=>'draft_field'), $draft->organization_description ); ?>
+        <?= form_textarea( array('id'=>'organization_description','name'=>'organization_description', 'class'=>'required draft_field'), $draft->organization_description ); ?>
       </div>
       <hr/>
       <div class="logo-style span-23">
@@ -68,7 +68,7 @@
       <? foreach ( $mandatoryQuestions as $mquestion ): ?>
         <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
           <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
-          <?= form_textarea( array('name'=>'question_'.$mquestion->id,'id'=>$mquestion->id, 'class'=>'contest_question','value'=>$draft->getAnswer( $mquestion->id)) ); ?>
+          <?= form_textarea( array('name'=>'question_'.$mquestion->id,'id'=>$mquestion->id, 'class'=>'required contest_question','value'=>$draft->getAnswer( $mquestion->id)) ); ?>
         </div>
       <? endforeach ?>
       </div>
@@ -81,14 +81,15 @@
           </div>
         <? endforeach ?>
       </div>
-      <div class="upload span-23 last">
+      <div class="files span-23 last">
         <?= form_label('Upload File(s)') ?>
         <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. <br/> </span>
         <?= form_upload('file_1','','class="help"') ?>
+        <a href="#" class="file_adder">(+) Add more files</a>
       </div>
       <div class="span-24 align-left prepend-top">
         <a href="#" class="action large save cancel">Save for later</a>
-        <a href="#" class="action large confirm last">Continue to next step</a>
+        <a href="#" id="from-create-brief" class="action large confirm last">Continue to next step</a>
       </div>
     </div>
   </div>

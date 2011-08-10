@@ -123,18 +123,37 @@ class Ajax extends CI_Controller {
   
   public function saveBrief ()
   {
-    
     $this->load->model('contest_new_draft','draft',true);
+    // $this->load->model('file');
+    // $this->load->library('upload', $config);
     
     if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
       $this->draft->read( $contest_draft->id );
-      
+    
     $this->draft->saveAnswers();
     $this->draft->saveFields();
     $this->draft->saveStyles( $this->input->post('style_id') );
+    $this->draft->saveFeatures();
     
-    $data['data'] = json_encode ( $this->input->post('style_id') );
+    // $config['upload_path'] = './application/tmp/';
+    // $config['max_size'] = '5120';
+    // $config['encrypt_name'] = true;
+    // $config['allowed_types'] = '*';
+
+    // foreach($_FILES as $key=>$val)
+    // {
+      // if( !$this->upload->do_upload($key) )
+        // $errors = $this->upload->display_errors();
+      // else
+      // {
+        // $this->file->clear();
+        // $this->file->type = $this->file->type('vcbf')->id;
+        // $this->file->project_id = $this->contest->id;
+        // $this->file->save( $this->upload->data(), false );
+      // }
+    // }
     
+    // $data['data'] = json_encode ( $this->input->post('style_id') );
     $this->load->view('ajax-response', $data);   
   }
 }	
