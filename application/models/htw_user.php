@@ -690,8 +690,8 @@ class HTW_User extends BaseModel
   {
       $end_date = date('Y-m-d H:i:s');
       $debits = $this->promoCredits() + $this->totalDebits($this->registration_date, $end_date);
-      if ( $debits >= 0 ) return $this->totalCredits($this->registration_date, $end_date, true, true, false);
-      else return $this->totalCredits($this->registration_date, $end_date, true, true, false) + $debits;
+      if ( $debits >= 0 ) return round( $this->totalCredits($this->registration_date, $end_date, true, true, false), 2 );
+      else return round( ($this->totalCredits($this->registration_date, $end_date, true, true, false) + $debits), 2 );
   }
 
   /**

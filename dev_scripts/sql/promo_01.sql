@@ -8,7 +8,7 @@ CREATE TABLE  `htw`.`users_promo_codes` (
 ALTER TABLE  `htw`.`users_promo_codes` ADD UNIQUE (
 `user_id` ,
 `promo_code_id`
-)
+);
 
 
 ALTER TABLE  `promo_codes` ADD  `amount` FLOAT NULL AFTER  `percentage`;
