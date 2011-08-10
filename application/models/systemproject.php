@@ -128,16 +128,16 @@ class SystemProject extends BaseModel
   public function save_project($project = null, $force_update = false)
   {
     $current_project_id = false;
-    if ($force_update && (!is_null($this->project_id)))
+    if ($force_update && (!is_null($this->{$this->_pk})))
     {
-      $current_project_id = $this->project_id;
+      $current_project_id = $this->{$this->_pk};
     }
 
     $this->populate_project($project);
 
     if ($force_update && $current_project_id)
     {
-      $this->project_id = $current_project_id;
+      $this->{$this->_pk} = $current_project_id;
     }
 
     return parent::save();
@@ -210,6 +210,9 @@ class SystemProject extends BaseModel
    *
    * Returns the save status, or false on read error.
    *
+   * @param integer type as defined in config
+   * @param integer id - the job model's id (not the project model's id)
+   * @param integer entries - update value
    * @return boolean
    */
   static function update_job_entries($type, $id, $entries)
