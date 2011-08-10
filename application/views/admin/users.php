@@ -18,14 +18,16 @@
       </tbody>
     </table>
   </div>
-  <h2>Expert Categories Breakdown</h2>(the numbers indicate how many people have chosen each category as their area of expertise)
+  <h2>Expert Categories Breakdown</h2>(the numbers indicate how many contractors have chosen each category as their area of expertise)
   <div class="users-subcategories">
     <table class="span-24">
       <thead>
         <tr>
           <th class="first span-8">Category</th>
           <th class="span-4">Total</th>
+          <th class="span-4">Active</th>
           <th class="span-4">New</th>
+          <th class="span-4">New Active</th>
         </tr>
       </thead>
       <? foreach( $categories as $category ): ?>
@@ -40,9 +42,21 @@
             </a>
           </td>
           <td>
+            <? $filter = array('category_id='.$category->category_id,'activity=contractor') ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+              <?= $category->active_users ?>
+            </a>
+          </td>
+          <td>
             <? $filter = array('category_id='.$category->category_id,'date_from='.$start_date,'date_to='.$end_date) ?>
             <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->new_users ?>
+            </a>
+          </td>
+          <td>
+            <? $filter = array('category_id='.$category->category_id,'activity=contractor','date_from='.$start_date,'date_to='.$end_date) ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+              <?= $category->new_active_users ?>
             </a>
           </td>
           <? endif ?>
@@ -52,7 +66,9 @@
       <tfoot>
         <td class="first"><strong>TOTAL</strong></td>
         <td><strong><?= $category->total_users ?></strong></td>
+        <td><strong><?= $category->active_users ?></strong></td>
         <td><strong><?= $category->new_users ?></strong></td>
+        <td><strong><?= $category->new_active_users ?></strong></td>
       </tfoot>
     </table>
   </div>
