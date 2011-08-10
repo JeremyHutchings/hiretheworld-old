@@ -126,4 +126,17 @@ class Contest_New_Drafts extends BaseModel
     $this->populate ( $this->input );
     $this->save();
   }
+  
+  public function saveStyles( $style_ids )
+  { 
+
+    if( $style_ids )
+    { 
+      $this->db->where( array('project_id'=>$this->id, 'belongs_to_draft'=>1) )->delete('dt_projects_styles');
+      foreach( $style_ids as $style_id )
+      {
+        $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id, 'belongs_to_draft'=>1) );
+      }
+    }
+  }
 }

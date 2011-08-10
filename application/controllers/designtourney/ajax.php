@@ -131,10 +131,11 @@ class Ajax extends CI_Controller {
       
     $this->draft->saveAnswers();
     $this->draft->saveFields();
+    $this->draft->saveStyles( $this->input->post('style_id') );
     
-    // $data['data'] = json_encode (  );
+    $data['data'] = json_encode ( $this->input->post('style_id') );
     
-    // $this->load->view('ajax-response', $data);   
+    $this->load->view('ajax-response', $data);   
   }
 }	
 ?>
