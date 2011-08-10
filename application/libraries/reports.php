@@ -293,7 +293,7 @@ class Reports {
       left outer join (select d.owner_id, p.id, sum(p.amount) budget
                          from dt_projects d, dt_prizes p
                         where d.status in (2,3,4) and d.id=p.project_id
-                        group by d.owner_id, p.id) contests 
+                        group by d.owner_id, d.id) contests 
                    on uc.user_id=contests.owner_id
       left outer join (select j.owner_id, j.id, sum(j.budget) budget
                          from fr_jobs j 

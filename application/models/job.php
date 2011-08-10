@@ -139,15 +139,11 @@ class Job extends BaseProject
   }
 
   /**
-   * Prepares an array of filters for get/count functions
+   * prepares an array of filters for get/count functions
+   * 
+   * @param {array} $conditions : filters
    *
-   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-   * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
-   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
-   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
-   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
-   *
-   * @return {array} : a list of jobs satisfying giving filters
+   * @return {array} : a prepared list of filters
    */
   protected function parseConditions($conditions = null)
   {
@@ -182,11 +178,12 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns a list of all jobs filtered by given parameters
+   * returns a list of all jobs filtered by given parameters
    *
    * @param {array} $conditions : filters
-   * @param {array} $order_by ascending order of id's by default
-   * @param {string} $return_type 'object' (by default) or 'array'
+   * @param {array} $order_by : descending order of publish dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
@@ -204,7 +201,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns the number of jobs owhed by a given user and filtered by given parameters
+   * returns the number of jobs filtered by given parameters
    *
    * @param {array} $conditions : filters
    *
@@ -215,7 +212,6 @@ class Job extends BaseProject
     $conditions = $this->parseConditions(  $conditions );
     return parent::count( $conditions );
   }
-
 
   /**
    * Returns the owner of the job.

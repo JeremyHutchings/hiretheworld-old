@@ -132,29 +132,41 @@ class Admin extends CI_Controller {
    *
    * generates a list of registered users filtered by specific criteria
    *
+   * @param {string} $userType
    * @param {string} $filterType
    * @param {integer} $filterValue
    * @param {date} $start_date
    * @param {date} $end_date
    */
-  function listUsers($filterType = 'category', $filterValue = null, $start_date = null, $end_date = null)
+  function listUsers()
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->library('reports');
       $this->load->model('htw_user', 'user', true);
-
+      
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'campaigns';
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/users-list';
       $data['page_description'] = '';
       $data['userObject'] = $this->user;
-
-      if ( $filterType == 'category' )
-        $data['users'] = $this->reports->listUsersCategories($filterValue, $start_date, $end_date);
-      elseif ( $filterType == 'campaign' )
-        $data['users'] = $this->reports->listUsersCampaigns($filterValue, $start_date, $end_date);
+      
+      $filter = $this->input->get();
+      if ( isset($filter['start_date']) ) $startDate = $filter['start_date']; else $startDate = null;
+      if ( isset($filter['end_date']) ) $endDate = $filter['end_date']; else $endDate = null;
+      
+      if ( isset($filter['category_id']) )
+      {
+        $filterType = 'category';
+        $filterValue = $filter['category_id'];
+      }
+      elseif ( isset($filter['campaign_id']) )
+      {
+        $filterType = 'campaign';
+        $filterValue = $filter['campaign_id'];
+      }
+      $data['users'] = $this->user->get($filter);
 
       $this->load->model($filterType, $filterType, true);
       $this->$filterType->read($filterValue);

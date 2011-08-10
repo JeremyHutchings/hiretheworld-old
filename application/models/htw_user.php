@@ -94,42 +94,8 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
-  // All the select filters applicable to this model
-  /** @var array */
-  static $_FILTERS = array(
-    array(
-      'name' => 'rate',
-      "type" => "checkbox",
-      "label" => "Hourly Rate",
-      "all" => "Any Rate",
-      "options" => array(
-        "1" => array(
-          "id" => 1,
-          "name" => " $1 - $20 / Hour",
-          "value" => "(`users`.`hourly_rate` between 1 and 20)"
-        ),
-        "2" => array(
-          "id" => 2,
-          "name" => "$21 - $40 / Hour",
-          "value" => "(`users`.`hourly_rate` between 21 and 40)"
-        ),
-        "3" => array(
-          "id" => 3,
-          "name" => "$41 - $60 / Hour",
-          "value" => "(`users`.`hourly_rate` between 41 and 60)"
-        ),
-        "4" => array(
-          "id" => 4,
-          "name" => "More than $60 / Hour",
-          "value" => "(`users`.`hourly_rate`>60)"
-        )
-      ),
-      'multiple'=> 'true'
-    )
-  );
-
   /**
-   * HTW_User
+   * constructor
    *
    * @access public
    * @return void
@@ -140,6 +106,110 @@ class HTW_User extends BaseModel
     $this->_table = 'users';
   }
 
+  /**
+   * prepares an array of filters for get/count functions
+   * 
+   * @param {array} $conditions : filters
+   *
+   * @return {array}
+   */
+  protected function parseConditions($conditions = null)
+  {
+    if ( !is_array($conditions) ) $conditions = array();
+
+    // Expert category & subcategory
+    if ( isset($conditions['subcategory_id']) )
+    {
+      $this->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
+      $conditions['users_subcategories.subcategory_id'] = $conditions['subcategory_id'];
+      unset($conditions['subcategory_id']);
+    }
+    elseif ( isset($conditions['category_id']) )
+    {
+      $this->db->join('subcategories', 'subcategories.id = users_subcategories.subcategory_id');
+      $this->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
+      $conditions['subcategories.category_id'] = $conditions['category_id'];
+      unset($conditions['category_id']);
+    }
+
+    // Campaign
+    if ( isset($conditions['campaign_id']) )
+    {
+      $this->db->join('users_campaigns', 'users.id = users_campaigns.user_id');
+      $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
+      unset($conditions['campaign_id']);
+    }
+    
+    // Type of the user activity on the site: 'employer', 'contractor', 'all'
+    if ( isset($conditions['activity']) )
+    {
+      if ( $conditions['activity'] == 'all' )
+        $conditions['(select count(*) from client_activity where client_activity.owner_id=users.id)+(select count(*) from provider_activity where provider_activity.provider_id=users.id) >'] = 0;
+      elseif ( $conditions['activity'] == 'employer' )
+        $conditions['(select count(*) from client_activity where client_activity.owner_id=users.id) >'] = 0;
+      elseif ( $conditions['activity'] == 'contractor' )
+        $conditions['(select count(*) from provider_activity where provider_activity.provider_id=users.id) >'] = 0;
+      unset( $conditions['activity'] );
+    }
+    
+    // Registration date
+    if ( isset($conditions['date_from']) )
+    {
+      $conditions['date(users.registration_date) >= '] = date('Y-m-d',strtotime($conditions['date_from']));
+      unset($conditions['date_from']);
+    }
+    if ( isset($conditions['date_to']) )
+    {
+      $conditions['date(users.registration_date) <= '] = date('Y-m-d',strtotime($conditions['date_to']));
+      unset($conditions['date_to']);
+    }
+    //if ( isset($conditions['search']) )
+    //{
+    //  $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
+    //  $keyword = $conditions['search'];
+    //  $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
+    //  unset($conditions['search']);
+    //}
+
+    return $conditions;
+  }
+
+  /**
+   * returns a list of all users filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by ascending order of names by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
+   *
+   * @return {array} : a list of jobs satisfying giving filters
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
+    $conditions = $this->parseConditions($conditions);
+    $this->db->group_by($this->_table.'.id');
+    if ( is_null($order_by) ) $order_by = array( 'first_name' => 'ASC', 'last_name' => 'ASC' );
+    if ( !is_null($limit) )
+    {
+      if ( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+    return parent::get( $conditions, $order_by );
+  }
+
+  /**
+   * returns the number of users filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {array} : a list of jobs satisfying giving filters
+   */
+  public function count( $conditions = null )
+  {
+    $conditions = $this->parseConditions(  $conditions );
+    return parent::count( $conditions );
+  }
+  
   /**
    * call parent::populate
    *

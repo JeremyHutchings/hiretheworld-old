@@ -28,13 +28,24 @@
         </a></strong></td>
         <td>
           <? if ($campaign->total_users != 0): ?>
-          <a href="<?= site_url('admin/listUsers/campaign/'.$campaign->campaign_id) ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity=all') ?>
+          <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
             <?= $campaign->total_users ?>
           </a>
           <? endif ?>
         </td>
-        <td><?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?></td>
-        <td><?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?></td>
+        <td>
+          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity=contractor') ?>
+          <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?>
+          </a>
+        </td>
+        <td>
+          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity=employer') ?>
+          <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?>
+          </a>
+        </td>
         <td><?= ($campaign->contests_cnt == 0)?'':$campaign->contests_cnt ?></td>
         <td><?= ($campaign->contests_budget == 0)?'':$campaign->contests_budget ?></td>
         <td><?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?></td>
