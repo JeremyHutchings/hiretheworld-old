@@ -132,10 +132,9 @@ class Contest_New_Draft extends BaseModel
     if( $style_ids )
     { 
       $this->db->where( array('project_id'=>$this->id, 'belongs_to_draft'=>1) )->delete('dt_projects_styles');
-      foreach( $style_ids as $style_id )
-      {
-        $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id, 'belongs_to_draft'=>1) );
-      }
+      if ( $this->input->post('pref') == 1 ) 
+        foreach( $style_ids as $style_id )
+          $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id, 'belongs_to_draft'=>1) );
     }
   }
   
@@ -145,5 +144,19 @@ class Contest_New_Draft extends BaseModel
       $this->db->where('style_id',$style);
       
     return $this->db->where( array('project_id'=>$this->id,'belongs_to_draft'=>1))->get('dt_projects_styles')->num_rows > 0;
+  }
+  
+  public function getAnswer( $question_id )
+  {
+    $result = $this->db->select('answer')->where( array('project_id'=>$this->id,'question_id'=>$question_id,'belongs_to_draft'=>1))->get('contest_answers');
+    
+    if ($result->num_rows() > 0)
+    {
+      return $result->row()->answer;
+    }
+    else
+    {
+      return null;
+    }
   }
 }

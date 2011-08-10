@@ -18,9 +18,12 @@ function initBrief( project_type_id ) {
           min: 0,
           max: 100,
           step: 1,
-          value: 50,
+          value: $('input[name="'+id+'"]').val(),
           slide: function(event, ui) {
             $('input[name="'+id+'"]').val(ui.value);
+          },
+          stop: function(event, ui) {
+            $('form#create-brief').ajaxSubmit();
           }
         });
       });

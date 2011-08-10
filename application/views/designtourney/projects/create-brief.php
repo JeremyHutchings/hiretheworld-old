@@ -29,7 +29,7 @@
           <?= form_label('I have a specific style in mind','pref'); ?>
           <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $draft->hasStyle() ); ?>
         </div>
-        <div id="all-styles" class="<? $draft->hasStyle()? '' : 'hidden' ?>">
+        <div id="all-styles" class="<?= $draft->hasStyle()? '' : 'hidden' ?>">
        
         <? foreach( $styles as $style): ?>
           <div class="span-9 box append-bottom">
@@ -59,7 +59,8 @@
               </div>
               <div class="span-3"><?=$label[1]?></div>
             </div>
-            <input type="hidden" name="<?='question_'.$slider->id?>" value="50">
+            <? $slider_val = $draft->getAnswer($slider->id); if ($slider_val == ''): $slider_val = 50; endif; ?>
+            <input type="hidden" name="<?='question_'.$slider->id?>" value="<?=$slider_val?>">
         <? endforeach ?>
       </div>
       <hr/>
@@ -67,7 +68,7 @@
       <? foreach ( $mandatoryQuestions as $mquestion ): ?>
         <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
           <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
-          <?= form_textarea( array('name'=>$mquestion->id,'id'=>$mquestion->id, 'class'=>'contest_question') ); ?>
+          <?= form_textarea( array('name'=>'question_'.$mquestion->id,'id'=>$mquestion->id, 'class'=>'contest_question','value'=>$draft->getAnswer( $mquestion->id)) ); ?>
         </div>
       <? endforeach ?>
       </div>
@@ -76,7 +77,7 @@
       <? foreach ( $optionalQuestions as $oquestion ): ?>
           <div class="<?= $oquestion->id ?> span-10 append-13 last  append-bottom">
             <?= form_label( $oquestion->question_text, $oquestion->id ); ?>
-            <?= form_textarea( array('name'=>$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question') ); ?>
+            <?= form_textarea( array('name'=>'question_'.$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question') ); ?>
           </div>
         <? endforeach ?>
       </div>
