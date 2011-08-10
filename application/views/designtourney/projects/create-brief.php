@@ -23,17 +23,18 @@
         <span class="span-23 append-bottom"><h3> What style of logo would you like?</h3></span>
         <div class="span-11">
           <?= form_label('I have no preference','no-pref'); ?>
-          <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', true ); ?>
+          <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$draft->hasStyle() ); ?>
         </div>  
         <div class="span-11">
           <?= form_label('I have a specific style in mind','pref'); ?>
-          <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', false ); ?>
+          <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $draft->hasStyle() ); ?>
         </div>
-        <div id="all-styles" class="hidden">
+        <div id="all-styles" class="<? $draft->hasStyle()? '' : 'hidden' ?>">
+       
         <? foreach( $styles as $style): ?>
           <div class="span-9 box append-bottom">
             <div class="span-1 left">
-              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id[]', 'value'=>$style->id, 'checked'=>false)); ?>
+              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id[]', 'value'=>$style->id, 'checked'=>$draft->hasStyle( $style->id ))); ?>
             </div>
             <div class="span-8 last">
               <label for="style_id[]"><?=_htmltransform($style->name)?></label>

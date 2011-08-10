@@ -81,7 +81,7 @@ class Ajax extends CI_Controller {
   { 
     $this->load->model('project');
     $this->load->model('projecttype');
-    $this->load->model('contest_new_drafts','draft',true);
+    $this->load->model('contest_new_draft','draft',true);
     
     if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
     {
@@ -116,7 +116,7 @@ class Ajax extends CI_Controller {
   
   public function saveField ( $field, $value )
   {
-    $this->load->model('contest_new_drafts','draft', true);
+    $this->load->model('contest_new_draft','draft', true);
     $data['data'] = json_encode ( $this->draft->saveField ( $field, $value ) );
     $this->load->view('ajax-response', $data);
   }
@@ -124,7 +124,7 @@ class Ajax extends CI_Controller {
   public function saveBrief ()
   {
     
-    $this->load->model('contest_new_drafts','draft',true);
+    $this->load->model('contest_new_draft','draft',true);
     
     if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
       $this->draft->read( $contest_draft->id );

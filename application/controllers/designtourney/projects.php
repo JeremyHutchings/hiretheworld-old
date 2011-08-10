@@ -1315,7 +1315,7 @@ class Projects extends CI_Controller {
     if ( !$this->auth_user->loggedIn() ) 
     {
       $this->load->helper('encoding');
-      $this->load->model('contest_new_drafts','draft');
+      $this->load->model('contest_new_draft','draft');
 
       // if the user has a cookie, read the db with that id to populate the draft object
       if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
