@@ -46,11 +46,9 @@
           <? endif ?>
           <div class="span-11 numbers last">
             <div class="span-5">
-              <? if ( $contest->contestType() == 'viral' ): ?>
-                <div class="medium">
-                  Viral Rank: <?= $entry->viralRank() ?>
-                </div>
-              <? endif ?>
+              <div class="medium">
+                Viral Rank: <?= $entry->viralRank() ?>
+              </div>
               <div class="prepend-top">
                 Client Rating: <img class="" src="/application/images/stars/stars-<?= $entry->rating ?>.png" />
               </div>
@@ -75,7 +73,7 @@
             <div class="small bold">Tags:</div>
             <div><?= commaDelimit( $entry->tags(), 'name' ) ?></div>
           </div>
-          <? if ( $contest->contestType() == 'viral' and $entry->is('approved') and time_compare( date('Y-m-d H:i:s'), '>', strtotime( $entry->date.' +1 day' ) ) ): ?>
+          <? if ( $entry->is('approved') and time_compare( date('Y-m-d H:i:s'), '>', strtotime( $entry->date.' +1 day' ) ) ): ?>
             <div class="span-23 last analytics append-bottom">
               <?= form_hidden('entry_id',$entry->id) ?>
               <div class="total-pts-section section">
