@@ -394,4 +394,20 @@ class SystemProject extends BaseModel
     return $temp;
   }
 
+  /**
+  * Saves a new record into the projects_payment_methods table. 
+  * The table is used to keep track of the payment method that's used
+  * to pay for a project ( contest or freelance job )
+  *
+  * @access public
+  * @param paymentMethod $paymentMethod 
+  * @return void
+  */
+
+  public function savePaymentMethod( $paymentMethod )
+  {
+    if( $this->db->where('project_id', $this->id)->where('payment_method_id', $paymentMethod->id)->get('projects_payments')->num_rows() == 0 )
+      $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->id, 'payment_method_id'=>$paymentMethod->id ) );
+  }
+
 }
