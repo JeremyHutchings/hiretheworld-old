@@ -63,6 +63,11 @@ class Contests extends CI_Controller
       $data['assets'] = get_assets('contests/create');
       if ( $type == 'video')
       {
+        // disable video contests for now
+        $this->session->set_usermsg(4, 'Invalid Contest Type');
+        redirect('viral-contests/contests/new');
+        exit;
+
         $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
         $this->load->model('vt_must_have', 'must_have', true);
         $data['must_haves'] = $this->must_have->get( array('default'=>1) );
