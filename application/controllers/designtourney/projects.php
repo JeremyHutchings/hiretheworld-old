@@ -498,7 +498,7 @@ class Projects extends CI_Controller {
           $data['balance_credit'] = $balance_credit;
           $data['tax'] = $tax;
           $data['newPrize'] = $newPrize;
-          $data['addOns'] = json_encode($addOns);
+          $data['custom'] = json_encode($addOns);
           $data['paypal_form'] = $this->setupPayPal('features', $data);
         }
         else
@@ -523,7 +523,9 @@ class Projects extends CI_Controller {
             $this->session->set_usermsg(2, 'Your account qualified for a promo code. You saved '.$this->auth_user->promoCode()->percentage().'% off the listing fee!');
         }
         $amount = $this->project->amount();
+        $custom['amount'] = $amount;
         $data['amount'] = $amount - $balance_credit;
+        $data['custom'] = json_encode( $custom );
         $data['paypal_form'] = $this->setupPayPal('initial',$data);
       }
 
@@ -1589,7 +1591,6 @@ class Projects extends CI_Controller {
     if( $type == 'initial' )
     {
       $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
-      $this->paypal_lib->add_field('custom', number_format($this->project->amount(), 2)); // <-- Verify return
 
       $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
@@ -1598,12 +1599,12 @@ class Projects extends CI_Controller {
     elseif( $type == 'features')
     {
       $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
-      $this->paypal_lib->add_field('custom', $data['addOns']); // <-- Verify return
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');
       $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'] - $data['balance_credit'], 2));
     }
+    $this->paypal_lib->add_field('custom', $data['custom']); // <-- Verify return
     $this->paypal_lib->add_field('noshipping', '1');
     $this->paypal_lib->add_field('nonote', '1');
 
