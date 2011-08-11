@@ -186,7 +186,6 @@ class VT_Contest extends BaseProject
     $this->_table = 'vt_contests';
     $this->_project_type = $this->config->item('sites')->viral_contests;
 
-    $this->_project_field_status = '';
     $this->_project_field_name = 'name';
   }
 
@@ -840,6 +839,14 @@ class VT_Contest extends BaseProject
     return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
   }
 
+  public function obtainablePrizes()
+  {
+    $early_entry_prizes = $this->db->get_where('vt_prizes', array('type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => date('Y-m-d')))->result();
+    $prizes = array_merge($early_entry_prizes, $this->prizes('choice'), $this->prizes('viral'), $this->prizes('sharing'));
+
+    return $prizes;
+  }
+
   public function numberOfPrizes( $type = null )
   {
     if (is_string($type))
@@ -1341,7 +1348,15 @@ class VT_Contest extends BaseProject
    */
   public function project_get_date()
   {
-    return ($this->start_date < $this->end_date) ? $this->start_date : $this->end_date;
+    switch ($this->status)
+    {
+      case 1:
+      case 2:
+        return $this->start_date;
+      default:
+        return $this->date('end', 'Y-m-d');
+    }
+
   }
 
   /**
@@ -1351,8 +1366,10 @@ class VT_Contest extends BaseProject
    */
   public function project_get_amount()
   {
-    $prizes = $this->prizes();
-    sort($prizes);
+    $this->load->helper('array');
+
+    $prizes = extract_subelements_from_array($this->vt_contest->obtainablePrizes(), 'amount');
+    rsort($prizes);
 
     return isset($prizes[0]) ? $prizes[0] : 0;
   }
@@ -1374,7 +1391,7 @@ class VT_Contest extends BaseProject
    */
   public function project_get_entries()
   {
-    return $this->count();
+    return $this->numberOfVideos('approved');
   }
 
   public function validateChild()

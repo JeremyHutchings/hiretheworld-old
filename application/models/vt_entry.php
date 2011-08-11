@@ -16,9 +16,9 @@ class VT_Entry extends BaseModel
   var $rating;
   var $social_cap;
   var $date;
-  
+
   var $_table;
-  
+
   static $_FILES_BUCKET = 'vt-entries-thumbnails';
   static $_POINT_TYPES =
     array(
@@ -116,11 +116,28 @@ class VT_Entry extends BaseModel
     array('id'=>9, 'source'=>'email', 'action'=>'saveClickThru', 'parents'=>array(), 'view_multiplier'=>0, 'hasURL'=>false),
     array('id'=>10, 'source'=>'votes', 'action'=>null, 'parents'=>array('feedback'), 'view_multiplier'=>0, 'hasURL'=>false)
   );
-  
+
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->_table = 'vt_entries';
+  }
+
+  /**
+   * intercept an entry save to update the related project
+   */
+  public function save()
+  {
+    if (parent::save())
+    {
+      // directly update SystemProject model
+      $entries = $this->contest()->project_get_entries();
+
+      $CI = & get_instance();
+      $CI->load->model_only('SystemProject');
+      SystemProject::update_job_entries($CI->config->item('sites')->viral_contests, $this->contest_id, $entries);
+    }
+
   }
 
   public function date($format='F j, Y h:i:sa')
@@ -161,7 +178,7 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  
+
   public function saveImage($file)
   {
     $ci = &get_instance();
@@ -176,7 +193,7 @@ class VT_Entry extends BaseModel
     $ci->image_lib->initialize($config);
     $ci->image_lib->resize();
     $ci->image_lib->clear();
-    
+
     unset($config);
     $config['quality'] = 100;
     $config['source_image'] = './application/files/vt_entry.png';
@@ -188,7 +205,7 @@ class VT_Entry extends BaseModel
     $ci->image_lib->clear();
     $ci->image_lib->initialize($config);
     $ci->image_lib->image_overlay();
-    
+
     $contents = file_get_contents($file['full_path']);
     $ext = get_mime_by_extension($file['full_path']);
 
@@ -219,7 +236,7 @@ class VT_Entry extends BaseModel
           $ci->$index->type = tag::$_TYPES['video'];
           $ci->$index->save();
         }
-        $this->db->insert('vt_entries_tags', array('tag_id'=>$ci->$index->id, 'entry_id'=>$this->id)); 
+        $this->db->insert('vt_entries_tags', array('tag_id'=>$ci->$index->id, 'entry_id'=>$this->id));
       }
     }
   }
@@ -228,7 +245,7 @@ class VT_Entry extends BaseModel
   {
     $index = '_user_'.$this->user_id;
     if( !isset($this->_custom_vars[$index]) )
-    {  
+    {
       $ci = &get_instance();
       $ci->load->model('vt_user', $index, true);
       $ci->$index->read( $this->user_id );
@@ -256,16 +273,16 @@ class VT_Entry extends BaseModel
       }
     endforeach;
   }
-  
+
   public function numberOfComments()
   {
     return count($this->db->where(array('entry_id'=>$this->id))->get('vt_entries_comments')->result());
   }
-  
+
   public function numberOfVotes()
   {
     return count($this->db->where(array('entry_id'=>$this->id))->get('vt_entries_votes')->result());
-  }  
+  }
   public function tags()
   {
     $index = '_tags_'.$this->id;
@@ -302,17 +319,17 @@ class VT_Entry extends BaseModel
 
   public function hasRank()
   {
-    return $this->viralRank() > 0; 
+    return $this->viralRank() > 0;
   }
-  
+
   public function savePublicVote($rating, $user, $ip)
   {
     $this->db->insert('vt_entries_votes', array('entry_id'=>$this->id, 'rating'=>$rating, 'user_id'=>$user->id, 'ip'=>$ip, 'voter_type'=>$user->voterType()));
   }
-  
+
   public function publicVote($user, $ip)
   {
-    $index = '_public_votes_'.$this->id.'_'.$user->id.'_'.$ip;    
+    $index = '_public_votes_'.$this->id.'_'.$user->id.'_'.$ip;
     if( !isset($this->_custom_vars[$index]) )
     {
       if ( $user->exists() )
@@ -335,7 +352,7 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  
+
   public function votes($start_date, $end_date)
   {
     $start_date = date('Y-m-d', strtotime($start_date));
@@ -343,7 +360,7 @@ class VT_Entry extends BaseModel
     $index = '_votes_'.$start_date.'_'.$end_date.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->where( array('entry_id'=>$this->id, 'date <'=>$end_date, 'date >='=>$start_date) )->get('vt_entries_votes')->result();    
+      $this->$index = $this->db->where( array('entry_id'=>$this->id, 'date <'=>$end_date, 'date >='=>$start_date) )->get('vt_entries_votes')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -402,12 +419,12 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  
+
   public function saveBonus($bonus, $type, $date)
   {
     $this->db->insert('vt_entries_bonuses', array('entry_id'=>$this->id, 'points'=>$bonus, 'type'=>self::$_BONUS_TYPE[$type], 'date'=>$date));
   }
-  
+
   public function bonus($type)
   {
     $bonuses = $this->db->get_where('vt_entries_bonuses', array('entry_id'=>$this->id, 'type'=>self::$_BONUS_TYPE[$type]))->result();
@@ -417,12 +434,12 @@ class VT_Entry extends BaseModel
     }
     return $points;
   }
-  
+
   public function saveClientRating($rating)
   {
     $this->db->update('vt_entries', array('rating'=>$rating), array('id'=>$this->id));
   }
-    
+
   public function contest()
   {
     $index = '_entry_contest_'.$this->contest_id;
@@ -436,12 +453,12 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  
+
   public function readByIdentifier($identifier)
   {
     $this->load( $this->db->where( array('identifier'=>$identifier) )->get($this->_table)->row() );
   }
-  
+
   public function numberOfRecordsPreceding()
   {
     return $this->db->select('count(id) as records')->where( array('contest_id'=>$this->contest_id, 'status'=>$this->entry->statusId('approved'), 'id >='=>$this->id) )->order_by('date', 'desc')->get('vt_entries')->row()->records;
@@ -466,9 +483,9 @@ class VT_Entry extends BaseModel
 
   /**
    * Saves the views from youtube into the database.
-   * 
+   *
    * @param array $data : An array of arrays that contains youtube stats
-   * 
+   *
    */
   public function saveViews($data)
   {
@@ -484,9 +501,9 @@ class VT_Entry extends BaseModel
       }
     }
   }
-  
+
   public function numberOfViews($start_date = null, $end_date = null, $client_bonus = null)
-  {  
+  {
     $client_bonus_id = null;
     if( isset($start_date) )
       $start_date = date('Y-m-d', strtotime($start_date));
@@ -510,7 +527,7 @@ class VT_Entry extends BaseModel
     }
     return intval($this->$index);
   }
-  
+
   public function referrals($start_date = null, $end_date = null, $source_type = null, $client_bonus = null)
   {
     $source_type_id = null;
@@ -544,13 +561,13 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  
+
   public function clientBonusPoints($start_date, $end_date, $source = 'total')
   {
     $client_bonus = $this->contest()->clientBonuses();
     return $this->viewPoints($start_date, $end_date, $source, $client_bonus);
   }
-  
+
   public function viewPoints($start_date, $end_date, $source = 'total', $countries = null)
   {
     $start_date = date('Y-m-d', strtotime($start_date));
@@ -565,7 +582,7 @@ class VT_Entry extends BaseModel
       foreach( $countries as $country )
         $client_bonus_id .= $country->id.'_';
     }
-    $index = '_view_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name.'_'.$client_bonus_id;      
+    $index = '_view_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name.'_'.$client_bonus_id;
     if ( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
@@ -609,7 +626,7 @@ class VT_Entry extends BaseModel
         $total_combo_views = 0;
         foreach( $source_views as $source=>$source_view )
         {
-          $points += ( $source_view - $total_combo_views_by_source[$source] ) * $source_type->view_multiplier * self::pointType('view')->multiplier; 
+          $points += ( $source_view - $total_combo_views_by_source[$source] ) * $source_type->view_multiplier * self::pointType('view')->multiplier;
           $total_source_views += $source_view;
           $total_combo_views += $total_combo_views_by_source[$source];
         }
@@ -660,11 +677,11 @@ class VT_Entry extends BaseModel
     foreach( $this->shareUrls() as $url )
     {
       if( $type == $url->type )
-        return $url; 
+        return $url;
     }
     return false;
   }
-  
+
   public function socialPoints($start_date, $end_date, $source='total')
   {
     if (is_string($source))
@@ -734,12 +751,12 @@ class VT_Entry extends BaseModel
       $this->db->insert('vt_entry_url_shares', array('url_id'=>$url->id, 'count'=>1, 'type'=>$type->id, 'date'=>$today));
     return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier, true);
   }
-  
+
    /**
    * Saves the referring sites from youtube into the database.
-   * 
+   *
    * @param array $data : An array of arrays that contains youtube stats
-   * 
+   *
    */
   public function saveReferrers($data)
   {
@@ -760,9 +777,9 @@ class VT_Entry extends BaseModel
 
   /**
    * Saves the referring sites from youtube into the database.
-   * 
+   *
    * @param array $data : An array of arrays that contains youtube stats
-   * 
+   *
    */
   public function saveViewTypes($data)
   {
@@ -781,9 +798,9 @@ class VT_Entry extends BaseModel
 
   /**
    * Saves the referring sites from youtube into the database.
-   * 
+   *
    * @param array $data : An array of arrays that contains youtube stats
-   * 
+   *
    */
   public function saveDemographics($data, $date)
   {
@@ -802,7 +819,7 @@ class VT_Entry extends BaseModel
   {
     $this->db->insert( 'vt_entries_ranks', array('entry_id'=>$this->id, 'rank'=>$rank, 'date'=>$date, 'type'=>$type->id, 'source'=>$source->id) );
   }
-  
+
   public function is($status)
   {
     foreach( self::$_STATUS as $type )
@@ -813,7 +830,7 @@ class VT_Entry extends BaseModel
     }
     return null;
   }
-  
+
   public function status()
   {
     $index = '_status_'.$this->status;
@@ -829,7 +846,7 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  
+
   public function response()
   {
     $index = '_response_'.$this->status;
@@ -845,14 +862,14 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  
+
   public function viewsByType($type, $start_date, $end_date)
   {
     $index = '_views_by_type_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $this->$index = 
+      $this->$index =
         $this->db
           ->select('SUM(views) as total',false)
           ->where( array(
@@ -866,7 +883,7 @@ class VT_Entry extends BaseModel
     }
     return $this->$index;
   }
-  
+
   public static function sourceType($source)
   {
     if (is_numeric($source))
@@ -892,7 +909,7 @@ class VT_Entry extends BaseModel
       return $other_type;
     }
   }
-  
+
   private static function referralType($code)
   {
     $referral_types = array(
@@ -915,7 +932,7 @@ class VT_Entry extends BaseModel
     {
       $type = (object) $type;
       if( $type->code == $code )
-        return $type; 
+        return $type;
     }
     return null;
   }
@@ -933,7 +950,7 @@ class VT_Entry extends BaseModel
     {
       $type = (object) $type;
       if( $type->code == $code )
-        return $type; 
+        return $type;
     }
     return null;
   }
@@ -947,7 +964,7 @@ class VT_Entry extends BaseModel
         return $type;
     }
   }
-  
+
   public static function children($type)
   {
     $return = array();
@@ -963,7 +980,7 @@ class VT_Entry extends BaseModel
   }
 
 
-  
+
   public function validateChild()
   {
     $valid = true;
