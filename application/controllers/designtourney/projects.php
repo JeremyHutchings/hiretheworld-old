@@ -708,7 +708,6 @@ class Projects extends CI_Controller {
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
-              $this->payment->project_id = $this->project->id;
               $this->notification->published($this->project);
 
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
@@ -736,10 +735,18 @@ class Projects extends CI_Controller {
               }
             }
             $this->project->save();
+
             $this->session->set_usermsg(2, 'Thank you. Your payment has been received and the changes have been applied to your contest.');
           break;
         }
         $this->payment->save();
+
+        // Read the systemProject based on the child id and the project type
+        // In order to understand this bit, you need to know how the project
+        // hierarchy works ( or talk to Samson, because he's awesome ).
+        $this->load->model('systemproject','systemProject');
+        $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id )->savePaymentMethod( $this->paymentMethod );
+
         $this->notification->paymentReceived($this->payment);
 
         if( $this->project->is('tp') and ENVIRONMENT == 'production' )

@@ -406,8 +406,8 @@ class SystemProject extends BaseModel
 
   public function savePaymentMethod( $paymentMethod )
   {
-    if( $this->db->where('project_id', $this->id)->where('payment_method_id', $paymentMethod->id)->get('projects_payments')->num_rows() == 0 )
-      $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->id, 'payment_method_id'=>$paymentMethod->id ) );
+    if( $this->db->where('project_id', $this->{$this->_pk})->where('payment_method_id', $paymentMethod->id)->get('projects_payment_methods')->num_rows() == 0 )
+      $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->{$this->_pk}, 'payment_method_id'=>$paymentMethod->id ) );
   }
 
 }
