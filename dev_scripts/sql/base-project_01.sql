@@ -46,7 +46,25 @@ INNER JOIN
 (SELECT `job_id` AS project_job_id, COUNT(`provider_id`) AS `project_entries` FROM `fr_candidates` WHERE status NOT IN (3, 4, 6, 9) GROUP BY `project_job_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
 SET p.`project_entries` = t.`project_entries`
-WHERE p.project_type = 3;
+WHERE p.`project_type` = 3;
+
+-- update global status
+UPDATE `projects` SET `project_global_status` = 0 WHERE `project_type` = 3;
+UPDATE `projects` SET `project_global_status` = 3 WHERE `project_type` = 3 AND `project_status` = 1;
+UPDATE `projects` SET `project_global_status` = 4 WHERE `project_type` = 3 AND `project_status` = 2;
+UPDATE `projects` SET `project_global_status` = 1 WHERE `project_type` = 3 AND `project_status` = 3;
+UPDATE `projects` SET `project_global_status` = 3 WHERE `project_type` = 3 AND `project_status` = 4;
+UPDATE `projects` SET `project_global_status` = 1 WHERE `project_type` = 3 AND `project_status` = 5;
+UPDATE `projects` SET `project_global_status` = 3 WHERE `project_type` = 3 AND `project_status` = 6;
+
+UPDATE
+`projects` AS p
+INNER JOIN
+`fr_jobs` AS j
+ON p.`project_job_id` = j.`id`
+SET
+p.`project_global_status` = 1
+WHERE j.`approved` = 0 AND p.`project_type` = 3;
 
 
 -- populate from design and idea contests
@@ -63,7 +81,7 @@ INNER JOIN
 (SELECT `project_id` AS `project_job_id`, MAX(amount) AS `project_amount`, SUM(amount) AS `project_total` FROM dt_prizes GROUP BY `project_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
 SET p.`project_amount` = t.`project_amount`, p.`project_total` = t.`project_total`
-WHERE p.project_type = 2;
+WHERE p.`project_type` = 2;
 
 -- update the entries field
 UPDATE
@@ -72,7 +90,15 @@ INNER JOIN
 (SELECT `project_id` AS `project_job_id`, COUNT(`designer_id`) AS `project_entries` FROM `dt_entries` GROUP BY `project_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
 SET p.`project_entries` = t.`project_entries`
-WHERE p.project_type = 2;
+WHERE p.`project_type` = 2;
+
+-- update global status
+UPDATE `projects` SET `project_global_status` = 0 WHERE `project_type` = 2;
+UPDATE `projects` SET `project_global_status` = 1 WHERE `project_type` = 2 AND `project_status` = 1;
+UPDATE `projects` SET `project_global_status` = 3 WHERE `project_type` = 2 AND `project_status` = 2;
+UPDATE `projects` SET `project_global_status` = 4 WHERE `project_type` = 2 AND `project_status` = 3;
+UPDATE `projects` SET `project_global_status` = 5 WHERE `project_type` = 2 AND `project_status` = 4;
+UPDATE `projects` SET `project_global_status` = 0 WHERE `project_type` = 2 AND `project_status` = 5;
 
 
 -- populate from video contests
@@ -88,7 +114,7 @@ INNER JOIN
 (SELECT `contest_id` AS `project_job_id`, MAX(amount) AS `project_amount`, SUM(amount) AS `project_total` FROM vt_prizes GROUP BY `contest_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
 SET p.`project_amount` = t.`project_amount`, p.`project_total` = t.`project_total`
-WHERE p.project_type = 5;
+WHERE p.`project_type` = 5;
 
 -- update the entries field
 UPDATE
@@ -97,5 +123,17 @@ INNER JOIN
 (SELECT `contest_id` AS `project_job_id`, COUNT(`id`) AS `project_entries` FROM `vt_entries` GROUP BY `contest_id`) AS t
 ON p.`project_job_id` = t.`project_job_id`
 SET p.`project_entries` = t.`project_entries`
-WHERE p.project_type = 5;
+WHERE p.`project_type` = 5;
 
+-- update global status
+UPDATE `projects` SET `project_global_status` = 0 WHERE `project_type` = 5;
+UPDATE `projects` SET `project_global_status` = 1 WHERE `project_type` = 5 AND `project_status` = 1;
+UPDATE `projects` SET `project_global_status` = 2 WHERE `project_type` = 5 AND `project_status` = 2;
+UPDATE `projects` SET `project_global_status` = 3 WHERE `project_type` = 5 AND `project_status` = 3;
+UPDATE `projects` SET `project_global_status` = 5 WHERE `project_type` = 5 AND `project_status` = 4;
+
+
+-- update visibility based on global status
+UPDATE `projects` SET `project_visible` = 1;
+UPDATE `projects` SET `project_visible` = 0 WHERE `project_global_status` IN (0, 1);
+UPDATE `projects` SET `project_visible` = 0 WHERE `project_deleted` = 1;
