@@ -2299,6 +2299,28 @@ class Project extends BaseProject
    *
    * @return int
    */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    switch ((int)$this->status)
+    {
+      case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['Open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['final'];
+      case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
   public function project_get_type()
   {
     // map contest types to config.site ids
