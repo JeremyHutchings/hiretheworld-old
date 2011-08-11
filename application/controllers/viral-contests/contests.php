@@ -911,13 +911,11 @@ class Contests extends CI_Controller
       $this->load->model('vt_user', 'user', true);
       $this->load->model('vt_entry', 'entry', true);
       $this->load->model('pitch', 'pitch', true);
-      $this->load->model('country');
       $data['contest'] = $this->contest;
       $data['pitches'] = $this->auth_user->pitches($this->contest);
       $data['pitchObject'] = $this->pitch;
       $data['entries'] = $this->auth_user->videos($this->contest);
       $data['entryObject'] = $this->entry;
-      $data['countryObj'] = $this->country;
       $data['view_sources'] = prepare_for_dropdown( vt_entry::children('view'), 'source', 'id', 'Total', 'total');
       $data['social_sources'] = prepare_for_dropdown( vt_entry::children('social'), 'source', 'id', 'Total', 'total');
       $data['feedback_sources'] = prepare_for_dropdown( vt_entry::children('feedback'), 'source', 'id', 'Total', 'total');

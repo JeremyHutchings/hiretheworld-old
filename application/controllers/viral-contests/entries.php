@@ -25,22 +25,11 @@ class Entries extends CI_Controller
     $time = date("Y-m-d", strtotime($this->input->get('start')));
     $start_date = $this->entry->date;
     $stats = array();
-    if ( $this->input->get('view_options') )
-    {
-      $options = explode(',', $this->input->get('view_options'));
-      foreach ( $options as $option )
-      {
-        if ( is_numeric($option) )
-          $countries[] = $option;
-        else
-          $sources[] = $option;
-      }
-    }
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
       $source = 'total';
     else
       $source = vt_entry::sourceType($this->input->get('source'));
-    while ( $time < date( "Y-m-d", strtotime( $this->input->get('end') ) ) )
+    while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
     {
       $formatted_date = date('M j, Y', strtotime($time));
       $values['points'] = $this->entry->points($this->input->get('type'), $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source);

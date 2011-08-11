@@ -105,15 +105,7 @@
                   <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
                 </div>
                 <div class="span-22 last specific-stats hidden">
-                  <? foreach ( $entry->children('view') as $source ): ?>
-                    <? $source = (object)$source ?>
-                    <?= form_checkbox($source->source, 'source['.$source->id.']', true, 'id=source['.$source->id.']') ?>
-                    <?= form_label($source->source, 'source['.$source->id.']') ?>
-                  <? endforeach ?>
-                  <? foreach ( $contest->clientBonuses() as $country ): ?>
-                    <?= form_checkbox($country->country_id, 'country['.$country->country_id.']', true, 'id=country['.$country->country_id.']') ?>
-                    <?= form_label($countryObj->read($country->country_id)->name, 'country['.$country->country_id.']') ?>
-                  <? endforeach ?>
+                  <?= form_dropdown('sources',$view_sources) ?>
                 </div>
                 <div class="span-23 last chart-area append-bottom hidden"></div>
               </div>
@@ -148,6 +140,21 @@
                 </div>
                 <div class="span-22 last specific-stats hidden">
                   <?= form_dropdown('sources',$feedback_sources) ?>
+                </div>
+                <div class="span-23 last chart-area append-bottom hidden"></div>
+              </div>
+              <div class="bonus-pts-section section">
+                <?= form_hidden('point-type', 'client_bonus') ?>
+                <div class="analytics-title span-14">
+                  Geographic View Bonus Points: <?= $entry->points('client_bonus',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
+                  <a class="action analytics-toggler viewership-pts" href="#">
+                    Toggle Analytics
+                  </a>
+                </div>
+                <div class="span-9 last align-right datepickers hidden">
+                  <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($entry->date)) ?>"/>
+                  to
+                  <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
                 </div>
                 <div class="span-23 last chart-area append-bottom hidden"></div>
               </div>
