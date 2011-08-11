@@ -67,9 +67,9 @@ class Entry extends BaseModel
       // directly update SystemProject model
       $CI = & get_instance();
 
-      $CI->load->model('Project', 'Project');
-      $CI->Project->read($this->project_id);
-      $entries = $CI->Project->project_get_entries();
+      $project = $CI->load->model_temp('Project', true);
+      $project->read($this->project_id);
+      $entries = $project->project_get_entries();
 
       $CI->load->model_only('SystemProject');
       SystemProject::update_job_entries($CI->config->item('sites')->designtourney, $this->project_id, $entries);
