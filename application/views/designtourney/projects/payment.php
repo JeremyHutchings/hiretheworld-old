@@ -223,7 +223,7 @@
               <?= form_hidden('email',$this->auth_user->email_address) ?>
               <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
               <?= form_hidden('amount',$amount + $tax) ?>
-              <?= form_hidden('addOns',$addOns) ?>
+              <?= form_hidden('addOns',$custom) ?>
             </form>
             <a href="#" class="action large" id="publish-contest">Purchase Add-Ons</a>
           </div>
@@ -349,9 +349,9 @@
           </div>
           <?= form_hidden('email',$this->auth_user->email_address) ?>
           <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
-          <? if( isset($addOns) ): ?>
+          <? if( isset($custom) ): ?>
             <?= form_hidden('amount',$amount + $tax) ?>
-            <?= form_hidden('addOns',$addOns) ?>
+            <?= form_hidden('addOns',$custom) ?>
           <? else: ?>
             <?= form_hidden('amount',$project->amount()) ?>
           <? endif ?>
