@@ -30,11 +30,10 @@
           <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $project->styles() ); ?>
         </div>
         <div id="all-styles" class="<?= $project->styles()? '' : 'hidden' ?>">
-       
         <? foreach( $styles as $style): ?>
           <div class="span-9 box append-bottom">
             <div class="span-1 left">
-              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$project->hasStyle( $style->id ))); ?>
+              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$project->hasStyle( $style ))); ?>
             </div>
             <div class="span-8 last">
               <label for="style_id_<?=$style->id?>"><?=_htmltransform($style->name)?></label>
@@ -84,6 +83,11 @@
       <div class="files span-13 append-10 last">
         <?= form_label('Upload File(s)') ?>
         <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. <br/> </span>
+        <? foreach($project->files() as $file): $file = $fileObj->load($file) ?>
+                <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
+                <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
+                <br/>
+        <? endforeach ?>
         <?= form_upload('file_1','','class="help"') ?>
         <a href="#" class="file_adder">(+) Add more files</a>
       </div>

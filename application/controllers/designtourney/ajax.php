@@ -79,8 +79,10 @@ class Ajax extends CI_Controller {
   
   public function createBrief( $project_type_id )
   { 
+    $this->load->helper( array('encoding', 'form') );
     $this->load->model('project');
     $this->load->model('projecttype');
+    $this->load->model('file');
     
     if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
     {
@@ -98,14 +100,12 @@ class Ajax extends CI_Controller {
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
       $contest_cookie = pre_ci_encode_encrypt_object( $this->project->id );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
-    }
-    
-    $data['project'] = $this->project;
-        
-    $this->load->helper( array('encoding', 'form') );
+    }    
     $this->projecttype->read( $project_type_id );
     $this->project->populate( array('project_type_id'=>$project_type_id) );
     
+    $data['fileObj'] = $this->file;
+    $data['project'] = $this->project;
     $data['mandatoryQuestions'] = $this->project->questions('mandatory');
     $data['optionalQuestions'] = $this->project->questions('optional');
     $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
@@ -121,47 +121,43 @@ class Ajax extends CI_Controller {
     $this->load->model('style', 'style', true);
     return $this->style->all();
   }
-  
-  public function saveField ( $field, $value )
-  {
-    $this->load->model('contest_new_project','project', true);
-    $data['data'] = json_encode ( $this->project->saveField ( $field, $value ) );
-    $this->load->view('ajax-response', $data);
-  }
-  
+    
   public function saveBrief ()
   {
-    $this->load->model('contest_new_project','project',true);
-    $this->load->model('file');
+    $config['upload_path'] = './application/tmp/';
+    $config['max_size'] = '51200';
+    $config['encrypt_name'] = true;
+    $config['allowed_types'] = '*';
     $this->load->library('upload', $config);
+    $this->load->model('project');
+    $this->load->model('file');
     
     if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
       $this->project->read( $contest_project->id );
-    
+      
+    $this->project->populate( $this->input );
+    $this->project->save();
     $this->project->saveAnswers();
-    $this->project->saveFields();
     $this->project->saveStyles( $this->input->post('style_id') );
-    $this->project->saveFeatures();
+    // $this->project->saveFeatures();
     
-    $config['upload_path'] = './application/tmp/';
-    $config['max_size'] = '5120';
-    $config['encrypt_name'] = true;
-    $config['allowed_types'] = '*';
-
     foreach($_FILES as $key=>$val)
-    {
+    { 
+      
       if( !$this->upload->do_upload($key) )
+      {
         $errors = $this->upload->display_errors();
+      }
       else
       {
         $this->file->clear();
-        $this->file->type = $this->file->type('vcbf')->id;
-        $this->file->project_id = $this->contest->id;
+        $this->file->type = $this->file->type('dcbf')->id;
+        $this->file->project_id = $this->project->id;
         $this->file->save( $this->upload->data(), false );
       }
     }
-    
-    $data['data'] = json_encode ( $errors );
+
+    $data['data'] = json_encode ( $this->project );
     $this->load->view('ajax-response', $data);   
   }
 }	

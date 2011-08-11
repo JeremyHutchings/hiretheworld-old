@@ -508,7 +508,7 @@ class Project extends BaseProject
    */
   public function saveAnswers()
   {
-    $questions = $this->questions();
+    $questions = $this->questions( null, null );
     foreach ($questions as $question)
     {
       $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
@@ -520,14 +520,10 @@ class Project extends BaseProject
 
   public function saveStyles($style_ids)
   {
-    if( $style_ids )
-    {
       $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
-      foreach( $style_ids as $style_id )
-      {
-        $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
-      }
-    }
+      if ( $this->input->post ('pref') == 1)
+        foreach( $style_ids as $style_id )
+          $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
   }
 
   /**
@@ -677,7 +673,15 @@ class Project extends BaseProject
     }
     return true;
   }
+  
+  /** Get project contest brief files **/
 
+  public function files()
+  {
+    $ci = & get_instance();
+    $ci->load->model('file');
+    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+  }
   /**
    * Get projects (including end date, sort and active fields) that matches $conditions. @todo unsure if fields are kept
    *
@@ -1959,7 +1963,11 @@ class Project extends BaseProject
         default:
           break;
       }
-    return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id,'type'=>self::$_QUESTION_TYPES[$type]) )->order_by('display_order')->get()->result();  
+  
+    if ($type)
+      $this->db->where('type', self::$_QUESTION_TYPES[$type]);
+      
+    return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get()->result();  
     
   }
 
