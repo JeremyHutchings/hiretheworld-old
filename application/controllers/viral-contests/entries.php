@@ -25,44 +25,25 @@ class Entries extends CI_Controller
     $time = date("Y-m-d", strtotime($this->input->get('start')));
     $start_date = $this->entry->date;
     $stats = array();
+    if ( $this->input->get('view_options') )
+    {
+      $options = explode(',', $this->input->get('view_options'));
+      foreach ( $options as $option )
+      {
+        if ( is_numeric($option) )
+          $countries[] = $option;
+        else
+          $sources[] = $option;
+      }
+    }
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
       $source = 'total';
     else
       $source = vt_entry::sourceType($this->input->get('source'));
-    if ( $this->input->get('view_options') )
-    {
-      $options = explode(',', $this->input->get('view_options'));
-      $all = $this->entry->contest()->clientBonuses();
-      foreach ( $options as $option )
-      {
-        if ( is_numeric($option) )
-        {
-          foreach ($all as $c)
-          {
-            if ($c->country_id == $option)
-              $countries[] = $c;
-          }
-        }
-        else
-          $sources[] = $option;
-      }
-      if ( isset($sources) )
-      {
-        if ( sizeof($sources) > 1 )
-          $source = 'total';
-        else
-          $source = vt_entry::sourceType($sources[0])->source;
-      }
-      else
-        $source = 'none';
-    }
     while ( $time < date( "Y-m-d", strtotime( $this->input->get('end') ) ) )
     {
       $formatted_date = date('M j, Y', strtotime($time));
-      if ( isset($countries) )
-        $values['points'] = $this->entry->points($this->input->get('type'), $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source, $countries);
-      else
-        $values['points'] = $this->entry->points($this->input->get('type'), $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source);
+      $values['points'] = $this->entry->points($this->input->get('type'), $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source);
       $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), null, $source);
       $values['max_rank'] = $this->entry->contest()->numberOfVideos('approved');
       $stats[$formatted_date] = $values;

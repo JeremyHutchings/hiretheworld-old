@@ -128,11 +128,9 @@ class VT_Entry extends BaseModel
     return date($format, strtotime($this->date));
   }
 
-  public function points($type, $start_date, $end_date, $source='total', $countries = false)
+  public function points($type, $start_date, $end_date, $source='total')
   {
-    if ( $source == 'none' )
-      echo 'none';
-    elseif ( $source != 'total' )
+    if( $source != 'total' )
       $source_id = $source->id;
     else
       $source_id = $source;
@@ -147,10 +145,7 @@ class VT_Entry extends BaseModel
           $this->$index += $this->points('feedback', $start_date, $end_date, $source);
         break;
         case 'view':
-          if ( $countries )
-            $this->$index = $this->viewPoints($start_date, $end_date, $source, $countries);
-          else
-            $this->$index = $this->viewPoints($start_date, $end_date, $source);
+          $this->$index = $this->viewPoints($start_date, $end_date, $source);
         break;
         case 'social':
           $this->$index = $this->socialPoints($start_date, $end_date, $source);
