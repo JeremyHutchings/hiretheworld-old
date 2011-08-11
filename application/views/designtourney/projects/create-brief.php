@@ -12,29 +12,29 @@
       <?= form_hidden('project_type_id',''); ?>
       <div class="organization_name append-bottom span-10 append-13">
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
-        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required draft_field'), $draft->organization_name ); ?>
+        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field'), $project->organization_name ); ?>
       </div>
       <div class="organization_description append-bottom span-13 append-10">
         <?= form_label('Briefly describe what your organization or brand does in one or two sentences:','organization_description'); ?>
-        <?= form_textarea( array('id'=>'organization_description','name'=>'organization_description', 'class'=>'required draft_field'), $draft->organization_description ); ?>
+        <?= form_textarea( array('id'=>'organization_description','name'=>'organization_description', 'class'=>'required project_field'), $project->organization_description ); ?>
       </div>
       <hr/>
       <div class="logo-style span-23">
         <span class="span-23 append-bottom"><h3> What style of logo would you like?</h3></span>
         <div class="span-11">
           <?= form_label('I have no preference','no-pref'); ?>
-          <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$draft->hasStyle() ); ?>
+          <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->styles() ); ?>
         </div>  
         <div class="span-11">
           <?= form_label('I have a specific style in mind','pref'); ?>
-          <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $draft->hasStyle() ); ?>
+          <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $project->styles() ); ?>
         </div>
-        <div id="all-styles" class="<?= $draft->hasStyle()? '' : 'hidden' ?>">
+        <div id="all-styles" class="<?= $project->styles()? '' : 'hidden' ?>">
        
         <? foreach( $styles as $style): ?>
           <div class="span-9 box append-bottom">
             <div class="span-1 left">
-              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$draft->hasStyle( $style->id ))); ?>
+              <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$project->hasStyle( $style->id ))); ?>
             </div>
             <div class="span-8 last">
               <label for="style_id_<?=$style->id?>"><?=_htmltransform($style->name)?></label>
@@ -59,7 +59,7 @@
               </div>
               <div class="span-3"><?=$label[1]?></div>
             </div>
-            <? $slider_val = $draft->getAnswer($slider->id); if ($slider_val == ''): $slider_val = 50; endif; ?>
+            <? $slider_val = $project->getAnswer($slider->id); if ($slider_val == ''): $slider_val = 50; endif; ?>
             <input type="hidden" name="<?='question_'.$slider->id?>" value="<?=$slider_val?>">
         <? endforeach ?>
       </div>
@@ -68,7 +68,7 @@
       <? foreach ( $mandatoryQuestions as $mquestion ): ?>
         <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
           <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
-          <?= form_textarea( array('name'=>'question_'.$mquestion->id,'id'=>$mquestion->id, 'class'=>'required contest_question','value'=>$draft->getAnswer( $mquestion->id)) ); ?>
+          <?= form_textarea( array('name'=>'question_'.$mquestion->id,'id'=>$mquestion->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $mquestion->id)) ); ?>
         </div>
       <? endforeach ?>
       </div>
@@ -77,11 +77,11 @@
       <? foreach ( $optionalQuestions as $oquestion ): ?>
           <div class="<?= $oquestion->id ?> span-10 append-13 last  append-bottom">
             <?= form_label( $oquestion->question_text, $oquestion->id ); ?>
-            <?= form_textarea( array('name'=>'question_'.$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question') ); ?>
+            <?= form_textarea( array('name'=>'question_'.$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question', 'value'=>$project->getAnswer( $oquestion->id)) ); ?>
           </div>
         <? endforeach ?>
       </div>
-      <div class="files span-23 last">
+      <div class="files span-13 append-10 last">
         <?= form_label('Upload File(s)') ?>
         <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. <br/> </span>
         <?= form_upload('file_1','','class="help"') ?>

@@ -14,7 +14,7 @@
           <ul>
         </div>
         <div class="span-3 last">
-          <a href="#start-contest" class="action disabled right">Start Your Contest</a>
+          <a href="#start-contest" id="tab4" class="action disabled right">Start Your Contest</a>
         </div>
       </div>
     </div>

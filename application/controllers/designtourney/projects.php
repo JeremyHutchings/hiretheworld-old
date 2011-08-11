@@ -1315,7 +1315,6 @@ class Projects extends CI_Controller {
     if ( !$this->auth_user->loggedIn() ) 
     {
       $this->load->helper('encoding');
-      $this->load->model('contest_new_draft','draft');
       $this->load->model('country');
 
       $data['project'] = $this->project;

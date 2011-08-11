@@ -28,6 +28,8 @@ class Project extends BaseProject
   /** @var string */
   var $tagline;
   /** @var string */
+  var $organization_name;
+  /** @var string */
   var $organization_description;
   /** @var string */
   var $audience_description;
@@ -555,29 +557,6 @@ class Project extends BaseProject
 
         $this->db->insert('dt_projects_file_formats', array('project_id'=>$this->id, 'file_format_id'=>$format_id));
       }
-    }
-  }
-
-  /**
-   * Saves the file $file as a file of this project. @todo unsure
-   *
-   * @param {array} $file : Array that holds at least the 'file_name' and 'full_path' of a file
-   */
-  public function saveFiles($file)
-  {
-    $CI = & get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    if( $this->file() )
-    {
-      $CI->s3->deleteObject($this->file()->file, 'dt-projects-files');
-      $this->db->delete('dt_projects_files', array('project_id'=>$this->id));
-    }
-    $contents = file_get_contents($file['full_path']);
-    $this->db->insert( 'dt_projects_files', array('project_id'=>$this->id, 'file'=>$file['file_name']) );
-    if( $CI->s3->putObject($file['file_name'], $contents, 'dt-projects-files', 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
-    {
-      unlink($file['full_path']);
     }
   }
 

@@ -81,27 +81,26 @@ class Ajax extends CI_Controller {
   { 
     $this->load->model('project');
     $this->load->model('projecttype');
-    $this->load->model('contest_new_draft','draft',true);
     
-    if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+    if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
     {
-      $this->draft->read( $contest_draft->id );
+      $this->project->read( $contest_project->id );
     } 
     else 
     {
-      $this->draft->saved = date('Y-m-d H:i:s');
-      $this->draft->project_type_id = $project_type_id;
-      $this->draft->budget_type_id = 0;
-      $this->draft->status = 1;
-      $this->draft->save();
+      $this->project->saved = date('Y-m-d H:i:s');
+      $this->project->project_type_id = $project_type_id;
+      $this->project->budget_type_id = 0;
+      $this->project->status = 1;
+      $this->project->save();
       
       $contest_cookie_name = 'htw_cookie';
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-      $contest_cookie = pre_ci_encode_encrypt_object( $this->draft->id );
+      $contest_cookie = pre_ci_encode_encrypt_object( $this->project->id );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
     
-    $data['draft'] = $this->draft;
+    $data['project'] = $this->project;
         
     $this->load->helper( array('encoding', 'form') );
     $this->projecttype->read( $project_type_id );
@@ -111,7 +110,7 @@ class Ajax extends CI_Controller {
     $data['optionalQuestions'] = $this->project->questions('optional');
     $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
     $data['project_type'] = $this->projecttype;
-    $data['draft'] = $this->draft;
+    $data['project'] = $this->project;
     $data['styles'] = $this->getStyles();
     
     $this->load->view('designtourney/projects/create-brief', $data);
@@ -125,44 +124,44 @@ class Ajax extends CI_Controller {
   
   public function saveField ( $field, $value )
   {
-    $this->load->model('contest_new_draft','draft', true);
-    $data['data'] = json_encode ( $this->draft->saveField ( $field, $value ) );
+    $this->load->model('contest_new_project','project', true);
+    $data['data'] = json_encode ( $this->project->saveField ( $field, $value ) );
     $this->load->view('ajax-response', $data);
   }
   
   public function saveBrief ()
   {
-    $this->load->model('contest_new_draft','draft',true);
-    // $this->load->model('file');
-    // $this->load->library('upload', $config);
+    $this->load->model('contest_new_project','project',true);
+    $this->load->model('file');
+    $this->load->library('upload', $config);
     
-    if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
-      $this->draft->read( $contest_draft->id );
+    if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+      $this->project->read( $contest_project->id );
     
-    $this->draft->saveAnswers();
-    $this->draft->saveFields();
-    $this->draft->saveStyles( $this->input->post('style_id') );
-    $this->draft->saveFeatures();
+    $this->project->saveAnswers();
+    $this->project->saveFields();
+    $this->project->saveStyles( $this->input->post('style_id') );
+    $this->project->saveFeatures();
     
-    // $config['upload_path'] = './application/tmp/';
-    // $config['max_size'] = '5120';
-    // $config['encrypt_name'] = true;
-    // $config['allowed_types'] = '*';
+    $config['upload_path'] = './application/tmp/';
+    $config['max_size'] = '5120';
+    $config['encrypt_name'] = true;
+    $config['allowed_types'] = '*';
 
-    // foreach($_FILES as $key=>$val)
-    // {
-      // if( !$this->upload->do_upload($key) )
-        // $errors = $this->upload->display_errors();
-      // else
-      // {
-        // $this->file->clear();
-        // $this->file->type = $this->file->type('vcbf')->id;
-        // $this->file->project_id = $this->contest->id;
-        // $this->file->save( $this->upload->data(), false );
-      // }
-    // }
+    foreach($_FILES as $key=>$val)
+    {
+      if( !$this->upload->do_upload($key) )
+        $errors = $this->upload->display_errors();
+      else
+      {
+        $this->file->clear();
+        $this->file->type = $this->file->type('vcbf')->id;
+        $this->file->project_id = $this->contest->id;
+        $this->file->save( $this->upload->data(), false );
+      }
+    }
     
-    // $data['data'] = json_encode ( $this->input->post('style_id') );
+    $data['data'] = json_encode ( $errors );
     $this->load->view('ajax-response', $data);   
   }
 }	
