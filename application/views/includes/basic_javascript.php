@@ -7,15 +7,18 @@
       {
         foreach( $assets['external_scripts'] as $script )
           $this->carabiner->js( $script,true );
+
         foreach( $scripts as $script )
           $this->carabiner->js( site_url('application/scripts/'.$script,true) );
+
         $this->carabiner->display('js');
-        }
-        else
-        {
+      }
+      else
+      {
         foreach( $assets['external_scripts'] as $script )
           echo '<script type="text/javascript" src="'.$script.'"></script>';
+
         foreach( $scripts as $script )
           echo '<script type="text/javascript" src="'.site_url('application/scripts/'.$script.'?vers='.$this->config->item('version'),true).'"></script>';
-        }
+      }
     ?>

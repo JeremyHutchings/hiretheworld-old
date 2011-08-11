@@ -28,6 +28,8 @@ class Payment extends BaseModel
   var $subtype;
   /** @var string */
   var $note;
+  /* @var integer */
+  var $project_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -156,7 +158,7 @@ class Payment extends BaseModel
    * Returns the sum of all payments of type payment method for a specific source.
    *
    * @param mixed $source : The source of payment. Could be an assignment, design, idea or viral contest.
-   * @param string $type: The key for the type of the payment 
+   * @param string $type: The key for the type of the payment
    *
    * @return float
    */
@@ -303,7 +305,7 @@ class Payment extends BaseModel
         }
       }
     }
-    // If we just created a credit card payment transaction through the freelance nightly task, then loop through all the 
+    // If we just created a credit card payment transaction through the freelance nightly task, then loop through all the
     // payer's debits, and fund as many of them as you can. This should bring the user's balance back up to zero.
     elseif( $this->is(self::$_TYPES['payment method']) and $this->funded and $this->site == config_item('sites')->freelance )
     {
@@ -329,7 +331,7 @@ class Payment extends BaseModel
       }
     }
   }
-  
+
   public function validateChild()
   {
     $valid = true;
@@ -401,6 +403,11 @@ class Payment extends BaseModel
     if( !$this->_ov->is_natural_not_required( $this->subtype ) )
     {
       $this->session->set_validationmsg('Invalid subtype');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->project_id ) )
+    {
+      $this->session->set_validationmsg('Invalid contest');
       $valid = false;
     }
     return $valid;

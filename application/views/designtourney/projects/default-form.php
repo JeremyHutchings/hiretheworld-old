@@ -35,14 +35,14 @@
             <? foreach( $styles as $style): ?>
               <div class="span-23 prepend-1 last append-bottom">
                 <div class="span-1">
-                  <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id[]', 'value'=>$style->id, 'checked'=>$project->hasStyle($style))); ?>
+                  <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$project->hasStyle($style))); ?>
                 </div>
                 <div class="span-22 last">
                   <div class="span-22 last">
-                    <label for="style_id[]"><?=_htmltransform($style->name)?></label>
+                    <label for="style_id_<?=$style->id?>"><?=_htmltransform($style->name)?></label>
                   </div>
                   <div class="span-22 last">
-                    <? eval("?>".$style->description."<?"); ?>
+                    <label style="font-weight: normal;" for="style_id_<?=$style->id?>"><? eval("?>".$style->description."<?"); ?></label>
                   </div>
                 </div>
               </div>
