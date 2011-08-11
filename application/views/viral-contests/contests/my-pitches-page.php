@@ -144,7 +144,7 @@
                 <div class="span-23 last chart-area append-bottom hidden"></div>
               </div>
               <div class="bonus-pts-section section">
-                <?= form_hidden('point-type', 'client_bonus') ?>
+                <?= form_hidden('point-type','client_bonus') ?>
                 <div class="analytics-title span-14">
                   Geographic View Bonus Points: <?= $entry->points('client_bonus',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
                   <a class="action analytics-toggler viewership-pts" href="#">

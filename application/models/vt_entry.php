@@ -547,36 +547,8 @@ class VT_Entry extends BaseModel
   
   public function clientBonusPoints($start_date, $end_date, $source = 'total')
   {
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
-    $source_name = is_string($source) ? $source : $source->source;
-    $sources = $source == 'total' ? self::children('view') : array($source);
-    $countries = $this->contest()->clientBonuses();
-    $index = '_geo_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name;
-    if ( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      $this->$index = 0;
-      if ( $source_name == 'total' )
-      {
-        foreach ( $countries as $country )
-        {
-          $this->$index += $this->db->select('SUM(`views`) as num', false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'country_id'=>$country->country_id) )->get('vt_entries_referrers')->row()->num * self::pointType('view')->multiplier * $country->multiplier;
-        }
-      }
-      else
-      {
-        foreach ( $countries as $country )
-        {
-          foreach ( $sources as $source_type )
-          {
-            $this->$index += $this->db->select('SUM(`views`) as num', false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'country_id'=>$country->country_id, 'source'=>$source_type->id) )->get('vt_entries_referrers')->row()->num * self::pointType('view')->multiplier * $country->multiplier;
-          }
-        }
-      }
-    }
-    return $this->$index;
-    // return $this->viewPoints($start_date, $end_date, $source, $countries);
+    $client_bonus = $this->contest()->clientBonuses();
+    return $this->viewPoints($start_date, $end_date, $source, $client_bonus);
   }
   
   public function viewPoints($start_date, $end_date, $source = 'total', $countries = null)
