@@ -445,7 +445,7 @@ class Notification extends BaseModel
       'email' => 'emails/contest-complete-early',
       'user'  => 'p',
       'default' => true
-    ), 
+    ),
     '54' => array(
       'label' => 'Applied Job Posting Deleted',
       'code'  => 'f',
@@ -462,6 +462,15 @@ class Notification extends BaseModel
       'default' => false
     ),
     '56' => array(
+      'label' => 'Payment Method Now Primary Verified',
+      'code'  => 'f',
+      'email' => 'emails/payment-method-auto',
+      'email_forced' => true,
+      'link'  => 'financials/payments',
+      'user'  => 'c',
+      'default' => true
+    ),
+    '57' => array(
       'label' => 'Entry Upload Failed',
       'code'  => 'v',
       'email' => 'emails/vt-entry-upload-failed',
@@ -510,12 +519,12 @@ class Notification extends BaseModel
     }
     return $ret;
   }
-  
+
   /**
   *
   *
   */
-  
+
   function defaultFor($groupCode = null, $user = null)
   {
     return $this->allInGroup($groupCode, $user, true);
@@ -651,7 +660,7 @@ class Notification extends BaseModel
   /**
    * Loads the email helper library. Is needed so unit tests can intercept the
    * sendEmail function so that emails aren't sent during tests.
-   * 
+   *
    * @access protected
    * @return void
    */
@@ -743,7 +752,7 @@ class Notification extends BaseModel
         $CI->load->model('projectWinner', 'projectWinner', true);
         $CI->projectWinner->read($this->source_id);
         $project = $CI->projectWinner->project();
-        return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id ); 
+        return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id );
       break;
       // source_id here is a project ID
       case '25':
@@ -802,7 +811,7 @@ class Notification extends BaseModel
       case '47':
       case '48':
       case '49':
-      case '56':
+      case '57':
         return site_url('viral-contests/contests/my-pitches/'.$this->source_id);
       break;
       case '51':
@@ -911,6 +920,20 @@ class Notification extends BaseModel
     $this->event('6', 'hiretheworld', $data);
   }
 
+  function paymentMethodAuto($paymentMethod, $wasPrimary)
+  {
+    $data['user'] = $paymentMethod->owner();
+    $data['paymentMethod'] = $paymentMethod;
+    $data['source_id'] = $paymentMethod->id;
+    if( $wasPrimary )
+      $data['wasPrimary'] = true;
+    else
+      $data['wasPrimary'] = false;
+    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary and marked as verified';
+    $data['subject'] = 'Payment Method now Primary and Verified';
+    $this->event('56', 'hiretheworld', $data);
+  }
+
   function paymentMethodPrimary($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
@@ -926,7 +949,7 @@ class Notification extends BaseModel
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
-    $data['body'] = 'You added a '.$withdrawalMethod->name().' withdrawal method to your account.';
+    $data['body'] = 'You added a '.$withdrawalMethod->name().' withdrawal method to your account';
     $data['subject'] = 'Withdrawal Method Added';
     $this->event('10', 'hiretheworld', $data);
   }
@@ -1314,7 +1337,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
     $data['body'] = 'Your recent video entry failed to upload';
-    $this->event('56', 'viral_contests' , $data, true);
+    $this->event('57', 'viral_contests' , $data, true);
   }
 
   function pitchReplied($pitch)
@@ -1414,7 +1437,7 @@ class Notification extends BaseModel
     $data['body'] = 'Please set up your payment method.';
     $this->event('4', 'hiretheworld' , $data);
   }
-  
+
   function savedContestDraft($project)
   {
     $data['user'] = $project->owner();
@@ -1424,7 +1447,7 @@ class Notification extends BaseModel
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
     $this->event('51', $project->site(), $data );
   }
-  
+
   function adminDelete($job, $user, $toOwner = true)
   {
     $data['user'] = $user;
@@ -1441,7 +1464,7 @@ class Notification extends BaseModel
       $this->event('54', 'hiretheworld', $data);
     }
   }
-  
+
   function contestEndedEarly($project, $user)
   {
     $data['user'] = $user;
