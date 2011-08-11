@@ -117,22 +117,6 @@ ALTER TABLE contest_new_drafts ADD COLUMN organization_description MEDIUMTEXT AF
 
 UPDATE contest_questions SET TYPE = 1 WHERE TYPE IS NULL;
 
-/* Add flags to the shared dt_project_styles and contest_answers tables for distinguishing dt_project and contest_new_drafts ids */
-
-
-ALTER TABLE contest_answers ADD COLUMN belongs_to_draft TINYINT(1);
-UPDATE contest_answers SET belongs_to_draft = 0;
-
-ALTER TABLE dt_projects_styles ADD COLUMN belongs_to_draft TINYINT(1);
-UPDATE dt_projects_styles SET belongs_to_draft = 0;
-
-/* Updates the index of contest_answers and dt_projects_styles (styles PK as well) to include belongs_to_draft */
-
-
-ALTER TABLE `htw`.`contest_answers` DROP KEY `idx_project_id_question_id`, ADD UNIQUE `idx_project_id_question_id` (`project_id`, `question_id`, `belongs_to_draft`);
-ALTER TABLE `htw`.`dt_projects_styles` DROP KEY `project_style`, ADD INDEX `project_style` (`project_id`, `style_id`, `belongs_to_draft`);
-ALTER TABLE `htw`.`dt_projects_styles` CHANGE `belongs_to_draft` `belongs_to_draft` TINYINT(1) NOT NULL,    DROP PRIMARY KEY,     ADD PRIMARY KEY(`project_id`, `style_id`, `belongs_to_draft`);
-
 /* add new features available */
 
 
