@@ -110,10 +110,11 @@ class HTW_User extends BaseModel
    * prepares an array of filters for get/count functions
    * 
    * @param {array} $conditions : filters
+   * @param {boolean} $withStats :  if set to true - the stats tabble (user_activity) will be joined to the get query
    *
    * @return {array}
    */
-  protected function parseConditions($conditions = null)
+  protected function parseConditions($conditions = null, $withStats = false)
   {
     if ( !is_array($conditions) ) $conditions = array();
 
@@ -141,26 +142,37 @@ class HTW_User extends BaseModel
     }
     
     // Type of the user activity on the site: 'employer', 'contractor'
+    // Joining different views for different stats to avoid unnecessary database usage
     if ( isset($conditions['employer']) )
     {
       if ( isset($conditions['contractor']) )
-        $conditions['(select count(*) from client_activity where client_activity.owner_id=users.id)+(select count(*) from provider_activity where provider_activity.provider_id=users.id) >'] = 0;
-      elseif ( $conditions['activity'] == 'employer' )
-        $conditions['(select count(*) from client_activity where client_activity.owner_id=users.id) >'] = 0;
-      elseif ( $conditions['activity'] == 'contractor' )
-        $conditions['(select count(*) from provider_activity where provider_activity.provider_id=users.id) >'] = 0;
-      unset( $conditions['activity'] );
+      {
+        $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id');
+        unset( $conditions['contractor'] );
+      }
+      else
+        $this->db->select('client_activity.*')->join('client_activity', 'client_activity.user_id=users.id');
+      unset( $conditions['employer'] );
+    }  
+    elseif ( isset($conditions['contractor']) )
+    {
+      $this->db->select('provider_activity.*')->join('provider_activity', 'provider_activity.user_id=users.id');
+      unset( $conditions['contractor'] );
     }
-    
+    elseif ( $withStats )
+      $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left');
+      
     // Registration date
     if ( isset($conditions['date_from']) )
     {
-      $conditions['date(users.registration_date) >= '] = date('Y-m-d',strtotime($conditions['date_from']));
+      if ( !empty($conditions['date_from']) )
+        $conditions['date(users.registration_date) >= '] = date('Y-m-d',strtotime($conditions['date_from']));
       unset($conditions['date_from']);
     }
     if ( isset($conditions['date_to']) )
     {
-      $conditions['date(users.registration_date) <= '] = date('Y-m-d',strtotime($conditions['date_to']));
+      if ( !empty($conditions['date_to']) )
+        $conditions['date(users.registration_date) <= '] = date('Y-m-d',strtotime($conditions['date_to']));
       unset($conditions['date_to']);
     }
     //if ( isset($conditions['search']) )
@@ -181,12 +193,13 @@ class HTW_User extends BaseModel
    * @param {array} $order_by ascending order of names by default
    * @param {integer} $limit :  limiting the result set (optional)
    * @param {integer} $start :  starting row for the result set (optional)
+   * @param {boolean} $withStats :  if set to true - the stats tabble (user_activity) will be joined to the get query
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
-  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $withStats = false )
   {
-    $conditions = $this->parseConditions($conditions);
+    $conditions = $this->parseConditions($conditions, $withStats);
     $this->db->group_by($this->_table.'.id');
     if ( is_null($order_by) ) $order_by = array( 'first_name' => 'ASC', 'last_name' => 'ASC' );
     if ( !is_null($limit) )

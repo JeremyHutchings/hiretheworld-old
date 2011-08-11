@@ -145,7 +145,7 @@ class Admin extends CI_Controller {
       $this->load->library('reports');
       $this->load->model('htw_user', 'user', true);
       
-      if ( $this->input->post() === false )
+      if ( !$this->input->post() )
         $filter = $this->input->get();
       else
         $filter = $this->input->post();
@@ -161,8 +161,43 @@ class Admin extends CI_Controller {
         $filterType = 'campaign';
         $filterValue = $filter['campaign_id'];
       }
-      $data['users'] = $this->user->get($filter, null, 20);
-
+      
+      // Sorting order
+      $sortBy = array('user_name' => 'ASC');
+      if ( isset($filter['sort_by']) )
+      {
+        if ( !empty($filter['sort_by']) ) $sortBy = array($filter['sort_by'] => 'DESC');
+        unset( $filter['sort_by'] );
+      }
+      
+      // Pagination
+      if( isset($filter['page_number']) )
+      {
+        $pageNumber = $filter['page_number'];
+        unset( $filter['page_number'] );
+      }
+      else
+        $pageNumber = 1;
+        
+      $data['page_number'] = $pageNumber;
+      $data['total_pages'] = $this->user->count($filter)/20;
+      if ( round($data['total_pages'] ) < $data['total_pages'] )
+        $data['total_pages'] = round($data['total_pages'])+1;
+      else
+        $data['total_pages'] = round($data['total_pages']);
+      $data['total_links'] = 10;
+      
+      if ( $pageNumber == $data['total_pages'] and $data['total_pages'] > $data['total_links'] )
+        $data['first_page'] = $pageNumber - $data['total_links'] + 1;
+      elseif ( $pageNumber >= $data['total_links'] )
+        $data['first_page'] = $pageNumber - $data['total_links'] + 2;
+      else
+        $data['first_page'] = 1;
+      
+      // Get the list
+      $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
+      
+      // Prepare the filter text
       $filterText = '';
       if ( isset($filterType) )
       {

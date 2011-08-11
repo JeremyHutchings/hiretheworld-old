@@ -42,7 +42,7 @@
             </a>
           </td>
           <td>
-            <? $filter = array('category_id='.$category->category_id,'activity=contractor') ?>
+            <? $filter = array('category_id='.$category->category_id,'contractor=on') ?>
             <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->active_users ?>
             </a>
@@ -54,7 +54,7 @@
             </a>
           </td>
           <td>
-            <? $filter = array('category_id='.$category->category_id,'activity=contractor','date_from='.$start_date,'date_to='.$end_date) ?>
+            <? $filter = array('category_id='.$category->category_id,'contractor=on','date_from='.$start_date,'date_to='.$end_date) ?>
             <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->new_active_users ?>
             </a>
