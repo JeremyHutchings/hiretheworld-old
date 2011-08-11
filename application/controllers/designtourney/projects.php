@@ -112,7 +112,7 @@ class Projects extends CI_Controller {
       $this->project->read( $this->input->post('id') );
     $this->project->initializeProject($this->input->post('project_type_id'), $this->input->post('budget_type_id'));
     $this->project->project_type_id = $this->input->post('project_type_id');
-    
+
     $this->load->model('budget_types');
     $budgetType = $this->budget_types->get($this->input->post('budget_type_id'));
     $projectMinPrice = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
@@ -187,7 +187,7 @@ class Projects extends CI_Controller {
           $this->history->push('designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
           $this->load->model('notification', 'notification', true);
           $this->notification->savedContestDraft($this->project);
-          
+
           if( ENVIRONMENT == 'production' )
           {
             $this->load->helper('email');
@@ -670,6 +670,11 @@ class Projects extends CI_Controller {
             if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount - $balance_credit ) ) // when charging the card, subtract from existing credits first
             {
               $paymentReceived = true;
+              $paymentMethodExists = true;
+              $paymentMethodAdded = true;
+              $this->load->model('notification', 'notification', true);
+              // send out a notification about the new payment method that was added
+              $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
             }
           }
         break;
@@ -734,7 +739,8 @@ class Projects extends CI_Controller {
               $this->project->save();
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
-              $this->payment->note = 'Payment to start design contest "'.$this->project->name.'"';
+              $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
+              $this->payment->project_id = $this->project->id;
               $this->notification->published($this->project);
 
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
@@ -1223,9 +1229,9 @@ class Projects extends CI_Controller {
   function saveRating()
   {
     $this->load->model('projectwinner', 'projectWinner', true);
-    $this->projectWinner->read( $this->input->post('project_winner_id') );    
+    $this->projectWinner->read( $this->input->post('project_winner_id') );
     $this->project = $this->projectWinner->project();
-    
+
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating', 'rating', true);
@@ -1267,6 +1273,21 @@ class Projects extends CI_Controller {
       elseif( $client_rating )
       {
         $this->project->payWinner($this->projectWinner->prize_rank);
+
+        $contestPaymentMethod = $this->project->contestPayMethod();
+        if( !$contestPaymentMethod->isPrimary() )
+        {
+          $contestPaymentMethod->markPrimaryVerified();
+          $this->load->model('notification', 'notification', true);
+          $this->notification->paymentMethodAuto($contestPaymentMethod, false);
+        }
+        elseif( $contestPaymentMethod->isPrimary() and !$contestPaymentMethod->is('active') )
+        {
+          $contestPaymentMethod->markPrimaryVerified();
+          $this->load->model('notification', 'notification', true);
+          $this->notification->paymentMethodAuto($contestPaymentMethod, true);
+        }
+
         if (!$this->project->is('see') and !$this->project->is('nda'))
         {
           foreach( $this->project->winners() as $winner )
@@ -1283,7 +1304,7 @@ class Projects extends CI_Controller {
         $this->projectWinner->load($winner);
         if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner) or !$this->projectWinner->requiresRating() ) )
         {
-          $this->project->status  = project::$_STATUS['Wrap Up'];
+          $this->project->status = project::$_STATUS['Wrap Up'];
           break;
         }
         else
