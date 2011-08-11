@@ -121,7 +121,30 @@ class Ajax extends CI_Controller {
     $this->load->model('style', 'style', true);
     return $this->style->all();
   }
-    
+  
+  public function removeFile ( $file_id )
+  {
+    if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+    {
+      $this->load->model('project');
+      $this->project->read( $contest_project->id );
+      
+      // only allow ajax removal of file
+      if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
+      {
+        $this->load->model('file');
+        $this->file->read( $file_id );
+        if ( $this->file->belongsTo( $this->project ) )
+        {
+          $this->file->delete();
+          $data['response'] = true;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response', $data);
+        }
+      }
+    }
+  }  
+     
   public function saveBrief ()
   {
     $config['upload_path'] = './application/tmp/';

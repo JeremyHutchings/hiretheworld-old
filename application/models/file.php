@@ -125,4 +125,9 @@ class File extends BaseModel
         array_push($files, $file);
     return $files;
   }
+  
+  public function belongsTo( $contest )
+  {
+    return $this->db->where( 'project_id', $contest->id )->get('files')->num_rows() > 0;
+  }
 }

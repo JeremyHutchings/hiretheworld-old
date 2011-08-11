@@ -54,9 +54,9 @@ $(function()
     $("input", "#temp-form").val("");
     $("#temp-form").replaceWith($("#temp-form").contents());
   });
-      var file_count = 2;
+ 
+  var file_count = 2;
   $(".file_adder").live("click", function(ev) {
-
     ev.preventDefault();
     $(".files").append('<input type="file" name="file_' + file_count + '"/><a href="#" class="clear-file">(-) Clear</a><br/>');
     file_count++;
@@ -81,5 +81,17 @@ $(function()
       ev.preventDefault();
       alert('Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!');
   });
+  
+  $(".file-remover").live("click", function(ev) {
+    ev.preventDefault();
+    var link = $(this), url = $("#base_url").val() + "designtourney/ajax/removeFile/" + $(this).attr("name") + "/";
+    $.getJSON(url, function(data) {
+      if (data.response === true) {
+        link.next("br").remove();
+        $('a[name="' + link.attr("name") + '"]', ".files").remove();
+      }
+    })
+  });
+   
 });
 
