@@ -206,36 +206,36 @@ class VT_Contest extends BaseProject
     $before_dl = !$this->is('available');
     if ( $before_dl )
       $result = false;
-      
+
     // in the download period
     $after_dl = time_compare(date('Y-m-d'), '>=', $this->date('dl', 'Y-m-d'));
     $before_ul = time_compare(date('Y-m-d'), '<', $this->date('ul', 'Y-m-d'));
     if ( $after_dl and $before_ul )
       $result = 1;
-      
+
     // in the upload period
     $after_ul = time_compare(date('Y-m-d'), '>=', $this->date('ul', 'Y-m-d'));
     $before_tracking = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
     if ( $after_ul and $before_tracking )
       $result = 2;
-      
+
     // in the tracking period
     $after_tracking = time_compare(date('Y-m-d'), '>=', $this->date('tracking', 'Y-m-d'));
     $before_prize = time_compare(date('Y-m-d'), '<', $this->date('prize', 'Y-m-d'));
     if ( $after_tracking and $before_prize )
       $result = 3;
-      
+
     // in the prize distribution period
     $after_prize = time_compare(date('Y-m-d'), '>=', $this->date('prize', 'Y-m-d'));
     $before_end = time_compare(date('Y-m-d'), '<', $this->date('end', 'Y-m-d'));
     if ( $after_prize and $before_end )
       $result = 4;
-      
+
     // contest ended ( no period )
     $after_end = time_compare(date('Y-m-d'), '>=', $this->date('end', 'Y-m-d'));
     if ( $after_end )
       $result = false;
-    
+
     // return a period object
     return $this->periodObj($result);
   }
@@ -249,7 +249,7 @@ class VT_Contest extends BaseProject
     }
     return false;
   }
-  
+
   public function owner()
   {
     $index = '_owner_of_contest_'.$this->id;
@@ -491,7 +491,7 @@ class VT_Contest extends BaseProject
     $today_is_after_tracking_period = time_compare(date('Y-m-d'), '>=', $this->date('tracking', 'Y-m-d'));
     return !$today_is_after_tracking_period;
   }
-  
+
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
     $this->db->delete('vt_contests_must_haves',array('contest_id'=>$this->id));
@@ -1106,7 +1106,7 @@ class VT_Contest extends BaseProject
           $this->$index +=
             $ci->$name->viewsByType('EMBEDDED', $start_date, $end_date);
         }
-        
+
         $this->$index -= $this->views('hiretheworld', $start_date, $end_date);
       }
       $this->_custom_vars[$index] = true;
@@ -1249,7 +1249,7 @@ class VT_Contest extends BaseProject
   {
     return $this->enable_pitches;
   }
-  
+
   public function adjustment()
   {
     return 0;
@@ -1326,7 +1326,7 @@ class VT_Contest extends BaseProject
     switch ((int)$this->status)
     {
       case 1 : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case 2 : return SystemProject::$_GLOBAL_STATUS['stage'];
+      case 2 : return SystemProject::$_GLOBAL_STATUS['draft'];
       case 3 : return SystemProject::$_GLOBAL_STATUS['open'];
       case 4 : return SystemProject::$_GLOBAL_STATUS['archive'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
