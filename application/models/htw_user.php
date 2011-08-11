@@ -140,10 +140,10 @@ class HTW_User extends BaseModel
       unset($conditions['campaign_id']);
     }
     
-    // Type of the user activity on the site: 'employer', 'contractor', 'all'
-    if ( isset($conditions['activity']) )
+    // Type of the user activity on the site: 'employer', 'contractor'
+    if ( isset($conditions['employer']) )
     {
-      if ( $conditions['activity'] == 'all' )
+      if ( isset($conditions['contractor']) )
         $conditions['(select count(*) from client_activity where client_activity.owner_id=users.id)+(select count(*) from provider_activity where provider_activity.provider_id=users.id) >'] = 0;
       elseif ( $conditions['activity'] == 'employer' )
         $conditions['(select count(*) from client_activity where client_activity.owner_id=users.id) >'] = 0;

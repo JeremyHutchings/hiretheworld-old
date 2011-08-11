@@ -1,5 +1,5 @@
 <div id="report" class="span-24 prepend-top last">
-  <div id="filter_options" class="span-24">
+  <div id="filter" class="span-24">
     <div id="checkbox">
       <form id="filter-form" method="post" action="<?= HTW.'admin/jobs/' ?>">
         <input type="hidden" name="ajax" id="ajax" value="true">
@@ -28,6 +28,6 @@
   </div>
   
   <div id="jobs_list" class="container">
-  <? $this->load->view($view_tab) ?>
+  <? $this->load->view('admin/jobs-list') ?>
   </div>
 </div>

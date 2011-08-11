@@ -138,24 +138,19 @@ class Admin extends CI_Controller {
    * @param {date} $start_date
    * @param {date} $end_date
    */
-  function listUsers()
+  function listUsers($ajax = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->library('reports');
       $this->load->model('htw_user', 'user', true);
       
-      $data['assets'] = get_assets('admin/users-list');
-      $data['page'] = 'listUsers';
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/users-list';
-      $data['page_description'] = '';
-      $data['userObject'] = $this->user;
-      
-      $filter = $this->input->get();
-      if ( isset($filter['start_date']) ) $startDate = $filter['start_date']; else $startDate = null;
-      if ( isset($filter['end_date']) ) $endDate = $filter['end_date']; else $endDate = null;
-      
+      if ( $this->input->post() === false )
+        $filter = $this->input->get();
+      else
+        $filter = $this->input->post();
+
+      $data['filter'] = $filter;
       if ( isset($filter['category_id']) )
       {
         $filterType = 'category';
@@ -166,7 +161,7 @@ class Admin extends CI_Controller {
         $filterType = 'campaign';
         $filterValue = $filter['campaign_id'];
       }
-      $data['users'] = $this->user->get($filter);
+      $data['users'] = $this->user->get($filter, null, 20);
 
       $filterText = '';
       if ( isset($filterType) )
@@ -177,8 +172,18 @@ class Admin extends CI_Controller {
       }
 
       $data['page_title'] = 'Users: '.$filterText;
-
-      $this->load->view('includes/main', $data);
+      $data['page_description'] = '';
+      $data['userObject'] = $this->user;
+      $data['assets'] = get_assets('admin/users-list');
+      $data['page'] = 'listUsers';
+      if ( $ajax === false )
+      {
+        $data['view'] = 'admin/wrapper';
+        $data['view_page'] = 'admin/users-filter';
+        $this->load->view('includes/main', $data);
+      }
+      else
+        $this->load->view('admin/users-list', $data);
     }
     else
     {
@@ -241,7 +246,6 @@ class Admin extends CI_Controller {
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/jobs-filter';
-      $data['view_tab'] = 'admin/jobs-list';
       $data['page'] = 'jobs';
       $data['page_description'] = '';
       $data['page_title'] = 'Jobs';

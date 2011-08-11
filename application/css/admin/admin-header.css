@@ -6,3 +6,26 @@
 {
   padding: 8px 10px 16px 10px; 
 }
+#filter
+{
+  background: #edd9a6;
+  margin-bottom: 20px;
+  padding: 2px 0px 2px 0px;
+}
+
+#filters
+{
+  margin-left: 5px;
+  height: 25px;
+  vertical-align: middle;
+}
+
+#datebox
+{
+  height: 25px;
+}
+
+#filter input.dateISO
+{
+  width: 80px;
+}

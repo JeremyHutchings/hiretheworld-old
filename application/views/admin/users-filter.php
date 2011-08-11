@@ -1,31 +1,26 @@
-<div id="report" class="span-24 prepend-top">
-  <table class="span-24">
-    <thead>
-    <tr>
-      <th class="first span-5">Username</th>
-      <th class="span-4">First Name</th>
-      <th class="span-4">Last Name</th>
-      <th class="span-4">Email</th>
-      <th class="span-4">Registration Date</th>
-      <th class="span-4">Last Activity</th>
-    </tr>
-    </thead>
-    <tbody>
-    <? foreach( $users as $cur ): $userObject->read($cur->id); ?>
-    <tr>
-      <td class="first">
-        <a href="<?= site_url('users/profile/'.$cur->user_name) ?>"><?= $cur->user_name ?></a>
-      </td>
-      <td><?= $cur->first_name ?></td>
-      <td><?= $cur->last_name ?></td>
-      <td><?= $cur->email_address ?></td>
-      <td><?= date('M d, y H:i', strtotime($cur->registration_date)) ?></td>
-      <td><?= date('M d, y H:i', strtotime($cur->last_active)) ?></td>
-    </tr>
-    <tr>
-      <td colspan=6>Subcategories:&nbsp;<?= commaDelimit($userObject->subcategories(),'name') ?></td>
-    </tr>
-    <? endforeach ?>
-    </tbody>
-  </table>
+<div id="report" class="span-24 prepend-top last">
+  <div id="filter" class="span-24">
+    <form id="filter-form" method="post" action="<?= HTW.'admin/listUsers/ajax' ?>">
+      <label for="date_from">Registration Date from</label>
+      <input name="date_from" id="date_from" class="dateISO" value="<?= (isset($filter['date_from']))?$filter['date_from']:''; ?>">
+      <label for="date_to">to</label>
+      <input name="date_to" id="date_to" class="dateISO" value="<?= (isset($filter['date_to']))?$filter['date_to']:''; ?>">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+<!--      <label for="date_from">Activity Dates from</label>
+      <input name="date_from" id="date_from" class="dateISO" value="<?= (isset($filter['date_from']))?$filter['date_from']:''; ?>">
+      <label for="date_to">fo</label>
+      <input name="date_to" id="date_to" class="dateISO" value="<?= (isset($filter['date_to']))?$filter['date_to']:''; ?>">
+-->
+      <input type="button" name="update" id="update" value="Update"><br/>
+
+      <input type="checkbox" name="employer" id="employer" <?= (isset($filter['activity']) and $filter['activity'] == 'employer')?'checked=true':''; ?> >
+      <label for="employer">Active Employers</label>
+      <input type="checkbox" name="contractor" id="contractor" <?= (isset($filter['activity']) and $filter['activity'] == 'contractor')?'checked=true':''; ?> >
+      <label for="contractor">Active Contractors</label>
+    </form>
+  </div>
+  
+  <div id="result-list" class="container">
+  <? $this->load->view('admin/users-list') ?>
+  </div>
 </div>
