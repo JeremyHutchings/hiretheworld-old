@@ -1,11 +1,11 @@
 ﻿ALTER TABLE  `campaigns` ADD  `promo_code_id` INT NULL;
               
-CREATE TABLE  `htw`.`users_promo_codes` (
+CREATE TABLE  `users_promo_codes` (
 `user_id` INT NOT NULL ,
 `promo_code_id` INT NOT NULL
-) ENGINE = INNODB;
+);
 
-ALTER TABLE  `htw`.`users_promo_codes` ADD UNIQUE (
+ALTER TABLE  `users_promo_codes` ADD UNIQUE (
 `user_id` ,
 `promo_code_id`
 );
