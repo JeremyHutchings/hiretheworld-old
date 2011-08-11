@@ -2322,7 +2322,7 @@ class Project extends BaseProject
       case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['Open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['final'];
+      case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
       case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }

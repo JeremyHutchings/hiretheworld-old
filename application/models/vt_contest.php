@@ -1306,7 +1306,7 @@ class VT_Contest extends BaseProject
       case 1 : return SystemProject::$_GLOBAL_STATUS['draft'];
       case 2 : return SystemProject::$_GLOBAL_STATUS['stage'];
       case 3 : return SystemProject::$_GLOBAL_STATUS['open'];
-      case 4 : return SystemProject::$_GLOBAL_STATUS['final'];
+      case 4 : return SystemProject::$_GLOBAL_STATUS['archive'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 

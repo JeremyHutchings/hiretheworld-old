@@ -70,12 +70,12 @@ class SystemProject extends BaseModel
   static $_GLOBAL_STATUS =
     array
     (
-      'unset' => 0,  // undefined / unset - should not be visible
-      'draft' => 1,  // draft - should not be visible
-      'stage' => 2,  // ready to start - not accepting entries
-      'open'  => 3,  // started - accepting entries
-      'close' => 4,  // finished - not accepting entries
-      'final' => 5,  // lifecycle completed - should be frozen
+      'unset'   => 0,  // undefined / unset - should not be visible
+      'draft'   => 1,  // draft - should not be visible
+      'stage'   => 2,  // ready to start - not accepting entries
+      'open'    => 3,  // started - accepting entries
+      'close'   => 4,  // finished - not accepting entries
+      'archive' => 5,  // lifecycle completed - should be frozen
     );
 
   /** constructor */
