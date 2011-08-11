@@ -509,9 +509,9 @@ class Project extends BaseProject
     $questions = $this->questions();
     foreach ($questions as $question)
     {
-      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id, 'belongs_to_draft'=>0));
+      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
       $answer = $this->input->post('question_' . $question->id);
-      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer, 'belongs_to_draft'=>0);
+      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
       $this->db->insert('contest_answers', $values);
     }
   }
@@ -520,10 +520,10 @@ class Project extends BaseProject
   {
     if( $style_ids )
     {
-      $this->db->where( array('project_id'=>$this->id,'belongs_to_draft'=>0) )->delete('dt_projects_styles');
+      $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
       foreach( $style_ids as $style_id )
       {
-        $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id, 'belongs_to_draft'=>0) );
+        $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
       }
     }
   }

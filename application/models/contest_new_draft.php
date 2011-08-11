@@ -1,6 +1,9 @@
 <?
+// contest_new_draft model depends on the BaseProject model
+$CI = & get_instance();
+$CI->load->model_only('BaseProject');
 
-class Contest_New_Draft extends BaseModel
+class Contest_New_Draft extends BaseProject
 {
   // db attributes;
   /** @var integer dt_projects id */
@@ -77,7 +80,13 @@ class Contest_New_Draft extends BaseModel
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'contest_new_drafts';
+    $this->_table = 'dt_projects';
+    
+    // We don't know what the project type is yet, so we'll figure out
+    // what it is when we save.
+    $this->_project_type = null;
+
+    $this->_project_field_name = 'name';
   }
   
   public function validateChild()
@@ -90,10 +99,10 @@ class Contest_New_Draft extends BaseModel
     $questions = $this->questions( null, null);
     foreach ($questions as $question)
     { 
-      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id, 'belongs_to_draft'=>1) );
+      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
       $answer = $this->input->post('question_' . $question->id);
       error_log(json_encode($answer));
-      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer, 'belongs_to_draft'=>1);     
+      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);     
       error_log(json_encode($values));
       $this->db->insert('contest_answers', $values);
     }
@@ -131,10 +140,10 @@ class Contest_New_Draft extends BaseModel
   { 
     if( $style_ids )
     { 
-      $this->db->where( array('project_id'=>$this->id, 'belongs_to_draft'=>1) )->delete('dt_projects_styles');
+      $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
       if ( $this->input->post('pref') == 1 ) 
         foreach( $style_ids as $style_id )
-          $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id, 'belongs_to_draft'=>1) );
+          $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
     }
   }
   
@@ -143,12 +152,12 @@ class Contest_New_Draft extends BaseModel
     if ( $style )
       $this->db->where('style_id',$style);
       
-    return $this->db->where( array('project_id'=>$this->id,'belongs_to_draft'=>1))->get('dt_projects_styles')->num_rows > 0;
+    return $this->db->where( array('project_id'=>$this->id) )->get('dt_projects_styles')->num_rows > 0;
   }
   
   public function getAnswer( $question_id )
   {
-    $result = $this->db->select('answer')->where( array('project_id'=>$this->id,'question_id'=>$question_id,'belongs_to_draft'=>1))->get('contest_answers');
+    $result = $this->db->select('answer')->where( array('project_id'=>$this->id,'question_id'=>$question_id) )->get('contest_answers');
     
     if ($result->num_rows() > 0)
     {
@@ -158,5 +167,54 @@ class Contest_New_Draft extends BaseModel
     {
       return null;
     }
+  }
+  
+  // filling in baseproject abstract functions
+  public function project_get_date() 
+  { 
+    return date('Y-m-d H:i:s');
+  }
+
+  public function project_get_amount()
+  { 
+    return 0;
+  }
+  
+  public function project_get_total()
+  {
+    return 0;
+  }
+  
+  public function project_get_entries()
+  {
+    return 0;
+  }
+  
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_type()
+  {
+    // map contest types to config.site ids
+    switch ($this->getContestType())
+    {
+      case 8:
+        return $this->_project_type = $this->config->item('sites')->idea_contests;
+      default:
+        return $this->_project_type = $this->config->item('sites')->designtourney;
+    }
+
+  }
+  
+  public function getContestType()
+  {
+    $query = 'SELECT `type` FROM categories c
+        INNER JOIN dt_project_types pt ON pt.category_id = c.id
+        INNER JOIN dt_projects p ON p.project_type_id = pt.id
+          WHERE p.id = ' . $this->id ;
+
+    return $this->db->query($query)->row()->type;
   }
 }

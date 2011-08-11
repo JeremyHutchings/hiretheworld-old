@@ -1317,24 +1317,6 @@ class Projects extends CI_Controller {
       $this->load->helper('encoding');
       $this->load->model('contest_new_draft','draft');
 
-      // if the user has a cookie, read the db with that id to populate the draft object
-      if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
-        $this->draft->read( $contest_draft->id );
-        
-      $this->draft->saved = date('Y-m-d H:i:s');
-      $this->draft->save();
-      $data['draft'] = $this->draft;
-      
-      $contest_cookie_name = 'htw_cookie';
-      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-      $contest_cookie = pre_ci_encode_encrypt_object( $this->draft->id );
-      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
-    }  else {
-      $this->session->set_usermsg(9, "Log out first to test this page -- it's in progress!");
-      redirect();
-      exit;
-    }
-
       $data['project'] = $this->project;
       $this->load->model('category', 'category', true);
       $this->load->model('projectType', 'projectType', true);
@@ -1348,12 +1330,13 @@ class Projects extends CI_Controller {
       $data['page_title'] = 'Start a New Contest';
       $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
       $this->load->view('includes/main', $data);
-#    }
-#    else
-#    {
-#      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
-#      redirect('users/login'); // checked message and aware of problems
-#    }
+    }
+    else
+    {
+      $this->session->set_usermsg(9,'Building logged out version first');
+      redirect();
+      exit;
+    }
   }
 
   /*function pdf($project_id)

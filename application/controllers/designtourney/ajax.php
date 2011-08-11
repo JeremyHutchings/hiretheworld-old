@@ -86,13 +86,22 @@ class Ajax extends CI_Controller {
     if( $this->input->cookie('htw_cookie') and $contest_draft = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
     {
       $this->draft->read( $contest_draft->id );
-    }
-    else
+    } 
+    else 
     {
-      $this->session->set_usermsg(9,'Please enable cookies');
-      redirect();
-      exit;
+      $this->draft->saved = date('Y-m-d H:i:s');
+      $this->draft->project_type_id = $project_type_id;
+      $this->draft->budget_type_id = 0;
+      $this->draft->status = 1;
+      $this->draft->save();
+      
+      $contest_cookie_name = 'htw_cookie';
+      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $contest_cookie = pre_ci_encode_encrypt_object( $this->draft->id );
+      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
+    
+    $data['draft'] = $this->draft;
         
     $this->load->helper( array('encoding', 'form') );
     $this->projecttype->read( $project_type_id );
