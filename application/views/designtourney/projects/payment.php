@@ -57,20 +57,24 @@
                 <th class="span-7">Subtotal</th>
                 <td><?= money($project->amount( false, false )) ?></td>
               </tr>
-              <tr>
-                <th class="span-7">Existing Credits</th>
-                <td><?= money($balance_credit) ?></td>
-              </tr>
               <? if ($project->hasPromoCode()): ?>
                 <tr>
                   <th>Promotional discount</th>
                   <td><?= money($project->adjustment()) ?></td>
                 </tr>
               <? endif ?>
+              <? if (round($project->tax(),2) > 0): ?>
               <tr>
                 <th>Tax</th>
                 <td><?= money($project->tax()) ?></td>
               </tr>
+              <? endif ?>
+              <? if (round($balance_credit,2) > 0): ?>
+                <tr>
+                  <th class="span-7">Existing Credits</th>
+                  <td><?= money($balance_credit) ?></td>
+                </tr>
+              <? endif ?>
               <tr>
                 <th>Total</th>
                 <td><?= money($project->amount() - $balance_credit) ?>
@@ -178,14 +182,16 @@
             </div>
           </div>
           <? endif ?>
-          <div class="span-24">
-            <div class="span-7">
-              <strong>Existing Credits</strong>
+          <? if( round($balance_credit,2) > 0 ): ?>
+            <div class="span-24">
+              <div class="span-7">
+                <strong>Existing Credits</strong>
+              </div>
+              <div class="span-17 last">
+                <?= money($balance_credit) ?>
+              </div>
             </div>
-            <div class="span-17 last">
-              <?= money($balance_credit) ?>
-            </div>
-          </div>
+          <? endif ?>
           <div class="span-24">
             <div class="span-7">
               <?= form_label('Total') ?>
