@@ -1315,6 +1315,28 @@ class VT_Contest extends BaseProject
   /**
    * See superclass documentation.
    *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    // using definition from: $_STATUSES = array(1=>'draft', 2=>'paid', 3=>'available', 4=>'finished');
+    switch ((int)$this->status)
+    {
+      case 1 : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case 2 : return SystemProject::$_GLOBAL_STATUS['stage'];
+      case 3 : return SystemProject::$_GLOBAL_STATUS['open'];
+      case 4 : return SystemProject::$_GLOBAL_STATUS['archive'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
    * @return date
    */
   public function project_get_date()
