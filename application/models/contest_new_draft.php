@@ -101,9 +101,7 @@ class Contest_New_Draft extends BaseProject
     { 
       $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
       $answer = $this->input->post('question_' . $question->id);
-      error_log(json_encode($answer));
       $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);     
-      error_log(json_encode($values));
       $this->db->insert('contest_answers', $values);
     }
   }

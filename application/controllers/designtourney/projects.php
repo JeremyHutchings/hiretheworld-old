@@ -1316,10 +1316,20 @@ class Projects extends CI_Controller {
     {
       $this->load->helper('encoding');
       $this->load->model('contest_new_draft','draft');
+      $this->load->model('country');
 
       $data['project'] = $this->project;
       $this->load->model('category', 'category', true);
       $this->load->model('projectType', 'projectType', true);
+      
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+      $data['years'] = array();
+      for( $i = 0; $i <= 10; $i++ )
+      {
+        $year = date('y') + $i;
+        $data['years'][$year] = date('Y') + $i;
+      }
       
       $data['projectTypeObject'] = $this->projectType;
       $data['categoryObject'] = $this->category;
