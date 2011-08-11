@@ -72,11 +72,9 @@ input[name='search']
 /* adding margin-top to invite button (i.e. not using align-right in custom.css)
    because button is too close to a long objective  */
 
-.invite-button a.action, a.action-right
+a.invitation
 {
-  position: relative;
-  top: 5px;
-  left: 600px;
+  margin-top: 10px; 
 }
 
 /* mini success feedback box when employer has invited freelancer to a job */

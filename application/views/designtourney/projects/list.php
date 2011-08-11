@@ -8,23 +8,30 @@
     <div class="span-24 text-right last append-bottom">
       <? if( $status == 'open' ): ?>
         <? if( $projectTypeObject->exists() ): ?>
-          <div class="span-24 last space-bottom">
+          <div class="span-14 last space-bottom">
             <a href="<?= str_replace('open','list',current_url()) ?>" class="font-white">Show Open and Closed "<?= $projectTypeObject->_html->name ?>" Design Contests</a>
           </div>
         <? endif ?>
-        <div class="span-24 last">
+        <div class="span-14 last">
           <a href="<?= HTW.'designtourney/projects' ?>" class="font-white">Show All Open and Closed Design Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
-          <div class="span-24 space-bottom last">
+          <div class="span-14 space-bottom last">
             <a href="<?= str_replace('list','open',current_url()) ?>" class="font-white">Show Open "<?= $projectTypeObject->_html->name ?>" Design Contests Only</a>
           </div>
         <? endif ?>
-        <div class="span-24 last">
+        <div class="span-14 last">
           <a href="<?= HTW.'designtourney/projects/open' ?>" class="font-white">Show All Open Design Contests</a>
         </div>
       <? endif ?>
+      <div class="span-10 last">
+        <? if( !$this->auth_user->loggedIn() ): ?>
+            <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action large right">Register and Start Your Contest Now!</a>
+        <? else: ?>
+          <a href="<?= site_url('designtourney/projects/new') ?>" class="action large right">Start Your Contest Now!</a>
+        <? endif ?>
+      </div>
     </div>
     <div class="span-24 last append-bottom">
       <a href="#" id="filter_link" class="font-white">Filter by Contest Type</a>
