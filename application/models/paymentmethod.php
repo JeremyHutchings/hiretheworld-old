@@ -72,7 +72,7 @@ class PaymentMethod extends BaseModel
    **********************************************/
   /**
    * @static getTypeByCode
-   * 
+   *
    * Returns the card type by matching with $code.
    *
    * @param string $code
@@ -95,7 +95,7 @@ class PaymentMethod extends BaseModel
 
   /**
    * @static extractIdentifier
-   * 
+   *
    * Extracts the identifier from the card number.
    *
    * @param string $number
@@ -107,122 +107,122 @@ class PaymentMethod extends BaseModel
     return substr($number, -4, 4);
   } // extractIdentifier
 
-	/**
-	 * converts status alias to status id
-	 *
-	 * @param {mixed} $status : a status to check
-	 */
-	protected static function statusFilter( $status )
-	{
-		if( isset( $status ) and ($status != 'all') )
-		{
+  /**
+   * converts status alias to status id
+   *
+   * @param {mixed} $status : a status to check
+   */
+  protected static function statusFilter( $status )
+  {
+    if( isset( $status ) and ($status != 'all') )
+    {
       if ( is_array($status) )
       {
         foreach ( $status as $n => $cur ) $status[$n] = self::statusFilter($cur);
         return $status;
       }
-			elseif ( !is_numeric($status) ) $status = self::$_STATUSES[$status];
-      
+      elseif ( !is_numeric($status) ) $status = self::$_STATUSES[$status];
+
       // IMPORTANT: following 'if' statement is NOT a mistake and NOT an 'elseif'
       // It is supposed to check again if the status finally becomes a number
-			if ( is_numeric($status) ) return $status;
-		}
-		return null;
-	}
+      if ( is_numeric($status) ) return $status;
+    }
+    return null;
+  }
 
   /**********************************************
    * METHODS
    **********************************************/
-	/**
+  /**
    * get
    *
-	 * Returns a list of all payment methods matching giving criteria
-	 *
-	 * @param {mixed} $owner : payment methods owner object (user) or id
-	 * @param {mixed} $status : payment method status (could be a numeric ID or a string status alias)
-	 * @param {string} $include : 'live'|'deleted'|'all' - filter the list by a soft-delete flag
-	 *
-	 * @return {array} 
-	 */
-	public function get($owner = null, $status = null, $include = 'live', $includeExternal = false)
-	{
+   * Returns a list of all payment methods matching giving criteria
+   *
+   * @param {mixed} $owner : payment methods owner object (user) or id
+   * @param {mixed} $status : payment method status (could be a numeric ID or a string status alias)
+   * @param {string} $include : 'live'|'deleted'|'all' - filter the list by a soft-delete flag
+   *
+   * @return {array}
+   */
+  public function get($owner = null, $status = null, $include = 'live', $includeExternal = false)
+  {
     $conditions = array();
     if ( !is_null($owner) ) $conditions['user_id'] = $owner;
     if ( !is_null($status) ) $conditions['status'] = self::statusFilter($status);
 
-		if ( $include == 'deleted' ) $conditions['deleted'] = 1;
-		elseif ( $include == 'live' ) $conditions['deleted'] = 0;
+    if ( $include == 'deleted' ) $conditions['deleted'] = 1;
+    elseif ( $include == 'live' ) $conditions['deleted'] = 0;
 
-		if ( !$includeExternal ) $conditions['external'] = 0;
-    
-		return parent::get($conditions, array('primary'=>'desc','id'=>'asc'));
-	} // get
-  
-	/**
+    if ( !$includeExternal ) $conditions['external'] = 0;
+
+    return parent::get($conditions, array('primary'=>'desc','id'=>'asc'));
+  } // get
+
+  /**
    * readPrimary
    *
-	 * Loads a primary payment method for a given user into the current model and returns true.
-	 * If the user has no primary method, clears the model and returns false
-	 *
-	 * @param {mixed} $owner : payment methods owner object (user) or id
-	 *
-	 * @return {boolean}
-	 */
-	public function readPrimary($owner)
-	{
+   * Loads a primary payment method for a given user into the current model and returns true.
+   * If the user has no primary method, clears the model and returns false
+   *
+   * @param {mixed} $owner : payment methods owner object (user) or id
+   *
+   * @return {boolean}
+   */
+  public function readPrimary($owner)
+  {
     if ( is_object($owner) ) $owner_id = $owner->id;
     else $owner_id = $owner;
- 
-		$ret = $this->read(array(
+
+    $ret = $this->read(array(
       'user_id = ' => $owner_id,
       'deleted = ' => 0,
       'primary = ' => 1
     ));
-    
+
     return $ret;
-	} // readPrimary
-  
-	/**
+  } // readPrimary
+
+  /**
    * makeExternal
    *
-	 * Loads an external payment method for a given user into the current model.
-	 * If the user has no external payment method, a new one will be created
-	 *
-	 * @param {mixed} $owner : payment methods' owner object (user) or id
-	 * @param {string} $type : payment methods' type alias
-	 *
-	 * @return {boolean}
-	 */
-	public function makeExternal($owner, $type = 'unknown')
-	{
+   * Loads an external payment method for a given user into the current model.
+   * If the user has no external payment method, a new one will be created
+   *
+   * @param {mixed} $owner : payment methods' owner object (user) or id
+   * @param {string} $type : payment methods' type alias
+   *
+   * @return {boolean}
+   */
+  public function makeExternal($owner, $type = 'unknown')
+  {
     if ( is_object($owner) ) $owner_id = $owner->id;
     else $owner_id = $owner;
-    
+
     if ($type == 'paypal') $type = 9;
     elseif ($type == 'unknown') $type = 10;
- 
-		$ret = $this->read(array(
+
+    $ret = $this->read(array(
       'user_id = '  => $owner_id,
       'deleted = '  => 0,
       'external = ' => 1,
       'type = '     => $type
     ));
-    
+
     if ( !$ret )
     {
-			$this->type = $type;
-			$this->user_id = $owner_id;
-			$this->date = date('Y-m-d H:i:s');
-			$this->status = self::$_STATUSES['active'];
-			$this->verification_amount = -1;
-			$this->primary = 0;
-			$this->deleted = 0;
-			$this->external = 1;
-			$this->save();
+      $this->type = $type;
+      $this->user_id = $owner_id;
+      $this->date = date('Y-m-d H:i:s');
+      $this->status = self::$_STATUSES['active'];
+      $this->verification_amount = -1;
+      $this->primary = 0;
+      $this->deleted = 0;
+      $this->external = 1;
+      $this->save();
     }
-    
+
     return $this;
-	} // makeExternal
+  } // makeExternal
 
   /**
    * owner
@@ -266,7 +266,7 @@ class PaymentMethod extends BaseModel
 
   /**
    * is
-   * 
+   *
    * Returns 'true' if the payment method's status matches $status.
    *
    * @param integer $status
@@ -281,7 +281,7 @@ class PaymentMethod extends BaseModel
 
   /**
    * isVerified
-   * 
+   *
    * Returns 'true' if the payment method is not unverified and not deleted
    *
    * @return boolean
@@ -292,17 +292,43 @@ class PaymentMethod extends BaseModel
   } // isVerified
 
   /**
+   * returns true if the payment method is the primary payment method
+   *
+   * @return boolean
+   */
+  public function isPrimary()
+  {
+    return ( $this->primary );
+  }
+
+  /**
    * markPrimary
-   * 
+   *
    * Marks this payment method as the user's primary payment method. @todo
    */
   public function markPrimary()
   {
-    $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
+    $this->db->update('payment_methods', array('primary'=>0, 'date'=>date('Y-m-d H:i:s')), array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0));
     $this->primary = 1;
+    $this->date = date('Y-m-d H:i:s');
     $this->save();
   } // markPrimary
-  
+
+  /**
+   * marks the payment method as primary verified
+   */
+  public function markPrimaryVerified()
+  {
+    if( !$this->isPrimary() )
+    {
+      $this->markPrimary();
+    }
+    if( !$this->is('active') )  // method is unverified or in-progress
+    {
+      $this->db->update('payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$this->id));
+    }
+  }
+
   /**
    * chargeProfile
    *
@@ -326,10 +352,10 @@ class PaymentMethod extends BaseModel
     else
       return false;
   } // chargeProfile
-  
+
   /**
    * delete
-   * 
+   *
    * Soft-deletes this payment method - a synonym for 'close()'.
    *
    * @return {boolean}
@@ -350,7 +376,7 @@ class PaymentMethod extends BaseModel
   {
     if ( is_object($owner) ) $owner_id = $owner->id;
     else $owner_id = $owner;
-    
+
     $CI = &get_instance();
     $CI->load->library('beanstream');
     $CI->beanstream->populate($params);
@@ -368,12 +394,12 @@ class PaymentMethod extends BaseModel
         $this->date = date( 'Y-m-d H:i:s' );
       if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0 ) )->get($this->_table)->num_rows() == 0 )
         $this->primary = 1;
-      else  
+      else
         $this->primary = 0;
       $this->status = 1;
       $this->verification_amount = -1;
-			$this->deleted = 0;
-			$this->external = 0;
+      $this->deleted = 0;
+      $this->external = 0;
       $this->save();
       return true;
     }
@@ -399,14 +425,14 @@ class PaymentMethod extends BaseModel
     {
       $this->deleted = 1;
       $this->save();
-      
+
       // If we've just deleted a primary method, another one should become primary
       if ( $this->primary )
       {
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
         $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status'=>self::$_STATUSES['active']));
       }
-      
+
       return true;
     }
     else
@@ -460,7 +486,7 @@ class PaymentMethod extends BaseModel
     }
     return false;
   } // verify
-  
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

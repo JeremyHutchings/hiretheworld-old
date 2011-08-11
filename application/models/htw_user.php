@@ -340,96 +340,96 @@ class HTW_User extends BaseModel
     return strtolower( $this->address()->country()->code ) == 'ca';
   }
 
-	/**
-	 * Returns all the live user's payment methods in an array.
-	 *
-	 * @param {string} $status : If set, only payment methods with $status will be returned
-	 *
-	 * @return {array:stdClass}
-	 */
-	public function paymentMethods($status = null)
-	{
+  /**
+   * Returns all the live user's payment methods in an array.
+   *
+   * @param {string} $status : If set, only payment methods with $status will be returned
+   *
+   * @return {array:stdClass}
+   */
+  public function paymentMethods($status = null)
+  {
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
     return $CI->paymentMethod->get( $this->id, $status );
-	}
+  }
 
-	/**
-	 * Returns the user's primary payment method if there is one.
-	 * Otherwise returns an empty 'PaymentMethod' object
-	 *
-	 * @return {object:PaymentMethod}
-	 */
-	public function primaryPaymentMethod()
-	{
+  /**
+   * Returns the user's primary payment method if there is one.
+   * Otherwise returns an empty 'PaymentMethod' object
+   *
+   * @return {object:PaymentMethod}
+   */
+  public function primaryPaymentMethod()
+  {
     $index = 'primaryPaymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
     $CI->$index->readPrimary( $this->id );
     return $CI->$index;
-	}
+  }
 
-	/**
-	 * Returns 'true' if the user has a primary, verified payment method.
-	 *
-	 * @return boolean
-	 */
-	public function hasVerifiedPaymentMethod()
-	{
-		$index = '_has_verified_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
+  /**
+   * Returns 'true' if the user has a primary, verified payment method.
+   *
+   * @return boolean
+   */
+  public function hasVerifiedPaymentMethod()
+  {
+    $index = '_has_verified_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
       $method = $this->primaryPaymentMethod();
       $this->_custom_vars[$index] = $method->isVerified();
-		}
-		return $this->_custom_vars[$index];
-	}
+    }
+    return $this->_custom_vars[$index];
+  }
 
-	/**
-	 * Returns the user's payment method object with type 'paypal'.
-	 * The payment method's results cannot have 'disabled' status.
-	 *
-	 * @return PaymentMethod Object
-	 */
-	public function paypalPaymentMethod()
-	{
-		$index = '_payPal_paymentMethod_'.$this->id;
+  /**
+   * Returns the user's payment method object with type 'paypal'.
+   * The payment method's results cannot have 'disabled' status.
+   *
+   * @return PaymentMethod Object
+   */
+  public function paypalPaymentMethod()
+  {
+    $index = '_payPal_paymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
     $CI->$index->makeExternal( $this->id, 'paypal' );
     return $CI->$index;
-	}
+  }
 
-	/**
-	 * Returns the user's payment method object with type 'unknown'.
-	 * The payment method's results cannot have 'disabled' status.
-	 *
-	 * @return PaymentMethod Object
-	 */
-	public function unknownPaymentMethod()
-	{
-		$index = '_payPal_paymentMethod_'.$this->id;
+  /**
+   * Returns the user's payment method object with type 'unknown'.
+   * The payment method's results cannot have 'disabled' status.
+   *
+   * @return PaymentMethod Object
+   */
+  public function unknownPaymentMethod()
+  {
+    $index = '_payPal_paymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
     $CI->$index->makeExternal( $this->id );
     return $CI->$index;
-	}
+  }
 
-	/**
-	 * Adds a payment method $params. @todo
-	 *
-	 * @param mixed $params : Can be string or array
-	 *
-	 * @return boolean
-	 */
-	public function addPaymentMethod($params)
-	{
-		$index = '_paymentMethod_'.$this->id;
-		$CI = &get_instance();
-		$CI->load->model('paymentmethod', $index, true);
+  /**
+   * Adds a payment method $params. @todo
+   *
+   * @param mixed $params : Can be string or array
+   *
+   * @return boolean
+   */
+  public function addPaymentMethod($params)
+  {
+    $index = '_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
     if ( $CI->$index->add($this->id, $params) === false ) return false;
     else return $CI->$index;
-	}
+  }
 
   /**
    * Return the undeleted withdrawal methods of this user.
@@ -971,39 +971,39 @@ class HTW_User extends BaseModel
         $this->_custom_vars[$index] = true;
       }
       return $this->$index;
-		}
-	}
+    }
+  }
 
-	public function hasRelationship($role = 'provider')
-	{
-		$relationship = $this->relationship($role);
+  public function hasRelationship($role = 'provider')
+  {
+    $relationship = $this->relationship($role);
 
-		if( ( count($relationship['previously_contracted']) + count($relationship['currently_contracted']) + count($relationship['invited']) ) > 0 )
-		{
-			return true;
-		}
-		return false;
-	}
+    if( ( count($relationship['previously_contracted']) + count($relationship['currently_contracted']) + count($relationship['invited']) ) > 0 )
+    {
+      return true;
+    }
+    return false;
+  }
 
-	/**
-	 * Searches for contractors, filtered by $condition.
-	 *
-	 * @param string $condition
-	 * @param integer $page : Pagination purposes
-	 *
-	 * @return array : stdClass (users JOIN fr_users)
-	 */
-	public function contractors($condition, $subcategory, $page = null)
-	{
-		$index = '_contractors_'.$condition.'_'.$page;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-			if( is_numeric($page) )
-				$this->db->limit( 20, ($page - 1) * 20);
-			$this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
-			if( !isNull($condition) )
-				$this->db->where($condition, '', false);
-			$this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
+  /**
+   * Searches for contractors, filtered by $condition.
+   *
+   * @param string $condition
+   * @param integer $page : Pagination purposes
+   *
+   * @return array : stdClass (users JOIN fr_users)
+   */
+  public function contractors($condition, $subcategory, $page = null)
+  {
+    $index = '_contractors_'.$condition.'_'.$page;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( is_numeric($page) )
+        $this->db->limit( 20, ($page - 1) * 20);
+      $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
+      if( !isNull($condition) )
+        $this->db->where($condition, '', false);
+      $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
       if ($subcategory)
       {
         $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(',',$subcategory).')),1,0) sorting', false);
@@ -1011,16 +1011,16 @@ class HTW_User extends BaseModel
       }
       else
         $this->db->select('users.*, users_badges.badge_id');
-			$this->db->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
-				->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
-				->join('categories', 'categories.id=subcategories.category_id', 'left')
-				->join('users_skills', 'users_skills.user_id=users.id', 'left')
-				->join('skills', 'skills.id=users_skills.skill_id', 'left')
-				->join('users_badges', 'users_badges.user_id=users.id', 'left')
-				->join('users_types', 'users_types.user_id=users.id')
-				->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
-				->group_by('users.id');
-			$this->$index = $this->db
+      $this->db->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
+        ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
+        ->join('categories', 'categories.id=subcategories.category_id', 'left')
+        ->join('users_skills', 'users_skills.user_id=users.id', 'left')
+        ->join('skills', 'skills.id=users_skills.skill_id', 'left')
+        ->join('users_badges', 'users_badges.user_id=users.id', 'left')
+        ->join('users_types', 'users_types.user_id=users.id')
+        ->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
+        ->group_by('users.id');
+      $this->$index = $this->db
         ->order_by('users_badges.badge_id', 'desc')
         ->order_by('users.rating_weight_provider', 'desc')
         ->get('users')->result();
@@ -1402,461 +1402,459 @@ class HTW_User extends BaseModel
         and !empty($this->hourly_rate)
         and !empty($this->description)
         and !empty($this->english_lvl) );
-	}
+  }
 
-	/**
-	 * Updates the user's search acceptance flag in the 'users' table:
-	 * 1 means can be searched; 0 means cannot be sesarched
-	 *
-	 * search_accept is for the purpose of filtering out, in search, freelancers who don't meet
-	 * the search acceptance criteria as defined in Feature #1073
-	 */
-	public function searchAcceptance()
-	{
-		if( ($this->minProfileCompleteness()) and ($this->preferencesCompleteness()) )
-			$this->db->update( 'users', array('search_accept'=>1), array('id'=>$this->id) );
-		else
-			$this->db->update( 'users', array('search_accept'=>0), array('id'=>$this->id) );
-	}
+  /**
+   * Updates the user's search acceptance flag in the 'users' table:
+   * 1 means can be searched; 0 means cannot be sesarched
+   *
+   * search_accept is for the purpose of filtering out, in search, freelancers who don't meet
+   * the search acceptance criteria as defined in Feature #1073
+   */
+  public function searchAcceptance()
+  {
+    if( ($this->minProfileCompleteness()) and ($this->preferencesCompleteness()) )
+      $this->db->update( 'users', array('search_accept'=>1), array('id'=>$this->id) );
+    else
+      $this->db->update( 'users', array('search_accept'=>0), array('id'=>$this->id) );
+  }
 
-	/**
-	 * returns list of skills of user; can be optionally filtered by category
-	 *
-	 * @todo implement multiton properly with separate instances for defined categories
-	 *
-	 * @param mixed $category
-	 * @access public
-	 * @return array
-	 */
-	public function skills($category=null)
-	{
-		if( isset($category) and $category->exists() )
-			$this->db->where('skills.category_id = '.$category->id);
-		elseif( isset($category) )
-			$this->db->where('skills.category_id IS null');
-		$this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
-		$this->_custom_vars['_skills'] = true;
-		return $this->_skills;
-	}
+  /**
+   * returns list of skills of user; can be optionally filtered by category
+   *
+   * @todo implement multiton properly with separate instances for defined categories
+   *
+   * @param mixed $category
+   * @access public
+   * @return array
+   */
+  public function skills($category=null)
+  {
+    if( isset($category) and $category->exists() )
+      $this->db->where('skills.category_id = '.$category->id);
+    elseif( isset($category) )
+      $this->db->where('skills.category_id IS null');
+    $this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
+    $this->_custom_vars['_skills'] = true;
+    return $this->_skills;
+  }
 
-	/**
-	 * Returns all the employment records the user is employed at.
-	 *
-	 * @return array : stdClass (fr_users_employments)
-	 */
-	public function employments()
-	{
-		if( !isset($this->_custom_vars['_employments']) )
-		{
-			$this->_employments = $this->db->where('user_id = '.$this->id)->get('fr_users_employments')->result();
-			$this->_custom_vars['_employments'] = true;
-		}
-		return $this->_employments;
-	}
+  /**
+   * Returns all the employment records the user is employed at.
+   *
+   * @return array : stdClass (fr_users_employments)
+   */
+  public function employments()
+  {
+    if( !isset($this->_custom_vars['_employments']) )
+    {
+      $this->_employments = $this->db->where('user_id = '.$this->id)->get('fr_users_employments')->result();
+      $this->_custom_vars['_employments'] = true;
+    }
+    return $this->_employments;
+  }
 
-	/**
-	 * Returns all the education records of the user.
-	 *
-	 * @return array : stdClass (fr_users_education)
-	 */
-	public function education()
-	{
-		if( !isset($this->_custom_vars['_education']) )
-		{
-			$this->_education = $this->db->where('user_id = '.$this->id)->get('fr_users_education')->result();
-			$this->_custom_vars['_education'] = true;
-		}
-		return $this->_education;
-	}
+  /**
+   * Returns all the education records of the user.
+   *
+   * @return array : stdClass (fr_users_education)
+   */
+  public function education()
+  {
+    if( !isset($this->_custom_vars['_education']) )
+    {
+      $this->_education = $this->db->where('user_id = '.$this->id)->get('fr_users_education')->result();
+      $this->_custom_vars['_education'] = true;
+    }
+    return $this->_education;
+  }
 
-	/**
-	 * Returns all the portfolio records of the user.
-	 *
-	 * @return array : stdClass (portfolio)
-	 */
-	public function portfolio()
-	{
-		if( !isset($this->_custom_vars['_portfolio']) )
-		{
-			$this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio')->result();
-			$this->_custom_vars['_portfolio'] = true;
-		}
-		return $this->_portfolio;
-	}
+  /**
+   * Returns all the portfolio records of the user.
+   *
+   * @return array : stdClass (portfolio)
+   */
+  public function portfolio()
+  {
+    if( !isset($this->_custom_vars['_portfolio']) )
+    {
+      $this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio')->result();
+      $this->_custom_vars['_portfolio'] = true;
+    }
+    return $this->_portfolio;
+  }
 
-	/**
-	 * Deletes $skill from the list of skills the user has.
-	 *
-	 * @param skill object $skill
-	 */
-	public function deleteSkill($skill)
-	{
-		$this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill->id);
-	}
+  /**
+   * Deletes $skill from the list of skills the user has.
+   *
+   * @param skill object $skill
+   */
+  public function deleteSkill($skill)
+  {
+    $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill->id);
+  }
 
-	/**
-	 * Returns the categories this user belongs in.
-	 * The result will be through joining on 'subcategories' if $type is 'subcategories'.
-	 * Otherwise result will be through joining on 'skills'.
-	 *
-	 * @param string $type : Default 'subcategory'.
-	 *
-	 * @return array : stdClass (categories)
-	 */
-	public function categories($type='subcategory')
-	{
-		if( !isset($this->_custom_vars['_categories']) or !isset($this->_custom_vars['_categories_type']) or $this->_custom_vars['_categories_type'] != $type )
-		{
-			if( $type == 'subcategory' )
-				$this->_categories = $this->db->select('categories.*')->join('subcategories', 'subcategories.category_id=categories.id')->join('users_subcategories', 'users_subcategories.subcategory_id = subcategories.id')->where('users_subcategories.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
-			else
-				$this->_categories = $this->db->select('categories.*')->join('skills', 'skills.category_id=categories.id')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
-			$this->_custom_vars['_categories'] = true;
-			$this->_custom_vars['_categories_type'] = $type;
-		}
-		return $this->_categories;
-	}
+  /**
+   * Returns the categories this user belongs in.
+   * The result will be through joining on 'subcategories' if $type is 'subcategories'.
+   * Otherwise result will be through joining on 'skills'.
+   *
+   * @param string $type : Default 'subcategory'.
+   *
+   * @return array : stdClass (categories)
+   */
+  public function categories($type='subcategory')
+  {
+    if( !isset($this->_custom_vars['_categories']) or !isset($this->_custom_vars['_categories_type']) or $this->_custom_vars['_categories_type'] != $type )
+    {
+      if( $type == 'subcategory' )
+        $this->_categories = $this->db->select('categories.*')->join('subcategories', 'subcategories.category_id=categories.id')->join('users_subcategories', 'users_subcategories.subcategory_id = subcategories.id')->where('users_subcategories.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
+      else
+        $this->_categories = $this->db->select('categories.*')->join('skills', 'skills.category_id=categories.id')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
+      $this->_custom_vars['_categories'] = true;
+      $this->_custom_vars['_categories_type'] = $type;
+    }
+    return $this->_categories;
+  }
 
-	/**
-	 * Returns 'true' if the user has $object. Currently, $object has to be a subcategory object.
-	 * Returns 'false' if $object is not a subcategory object.
-	 *
-	 * @param object $object : The code currently supports the case where $object's class is 'subcategory'
-	 *
-	 * @return boolean
-	 */
-	public function has($object)
-	{
-		switch( strtolower(get_class($object)) )
-		{
-		case 'subcategory':
-			return $this->db->where('subcategory_id = '.$object->id.' AND user_id = '.$this->id)->get('users_subcategories')->num_rows() == 1;
-			break;
-		default:
-			return false;
-			break;
-		}
+  /**
+   * Returns 'true' if the user has $object. Currently, $object has to be a subcategory object.
+   * Returns 'false' if $object is not a subcategory object.
+   *
+   * @param object $object : The code currently supports the case where $object's class is 'subcategory'
+   *
+   * @return boolean
+   */
+  public function has($object)
+  {
+    switch( strtolower(get_class($object)) )
+    {
+    case 'subcategory':
+      return $this->db->where('subcategory_id = '.$object->id.' AND user_id = '.$this->id)->get('users_subcategories')->num_rows() == 1;
+      break;
+    default:
+      return false;
+      break;
+    }
 
-	}
+  }
 
-	/**
-	 * Returns the number of new (unread and undeleted) messages the user has received.
-	 *
-	 * @return integer
-	 */
-	public function newMessages()
-	{
-		$query = '
-			SELECT count(id) as number
-			FROM messages
-			WHERE `receiver_id` = ?
-			AND `read` = ?
-			AND `receiver_deleted` = ?';
+  /**
+   * Returns the number of new (unread and undeleted) messages the user has received.
+   *
+   * @return integer
+   */
+  public function newMessages()
+  {
+    $query = '
+      SELECT count(id) as number
+      FROM messages
+      WHERE `receiver_id` = ?
+      AND `read` = ?
+      AND `receiver_deleted` = ?';
 
-		$result = $this->db->query( $query, array($this->id, '0', '0') );
-		return $result->row()->number;
-	}
+    $result = $this->db->query( $query, array($this->id, '0', '0') );
+    return $result->row()->number;
+  }
 
-	/**
-	 * Returns the number of new (unread and undeleted) notifications the user has received.
-	 *
-	 * @return integer
-	 */
-	public function newNotifications()
-	{
-		$query = '
-			SELECT count(id) as number
-			FROM notifications
-			WHERE `user_id` = ?
-			AND `read` = ?
-			AND `deleted` = ?';
+  /**
+   * Returns the number of new (unread and undeleted) notifications the user has received.
+   *
+   * @return integer
+   */
+  public function newNotifications()
+  {
+    $query = '
+      SELECT count(id) as number
+      FROM notifications
+      WHERE `user_id` = ?
+      AND `read` = ?
+      AND `deleted` = ?';
 
-		$result = $this->db->query( $query, array($this->id, '0', '0') );
-		return $result->row()->number;
-	}
+    $result = $this->db->query( $query, array($this->id, '0', '0') );
+    return $result->row()->number;
+  }
 
-	/**
-	 * Return 'true' if the user sent $message (sender_id matches the user).
-	 *
-	 * @param message object $message
-	 *
-	 * @return boolean
-	 */
-	public function sent($message)
-	{
-		return $message->sender_id == $this->id;
-	}
+  /**
+   * Return 'true' if the user sent $message (sender_id matches the user).
+   *
+   * @param message object $message
+   *
+   * @return boolean
+   */
+  public function sent($message)
+  {
+    return $message->sender_id == $this->id;
+  }
 
-	/**
-	 * Return 'true' if the user received message, if the object is a message (receiver_id matches the user)
-	 *
-	 * @param object message $message
-	 *
-	 * @return boolean
-	 */
-	public function received($message)
-	{
-		return $message->receiver_id == $this->id;
-	}
+  /**
+   * Return 'true' if the user received message, if the object is a message (receiver_id matches the user)
+   *
+   * @param object message $message
+   *
+   * @return boolean
+   */
+  public function received($message)
+  {
+    return $message->receiver_id == $this->id;
+  }
 
-	/**
-	 * Return 'true' if the user should get credited for the transaction
-	 *
-	 * @param payment object $payment
-	 *
-	 * @return boolean
-	 */
-	public function getsCreditedFor($payment)
-	{
-		$source = $payment->source();
-		if( $payment->is('assignment') or $payment->is('freelance final payment') )
-			return $this->id == $source->provider_id;
-		elseif( $payment->is('refund') )
-			return $this->id == $source->job()->owner_id;
-		elseif( $payment->is('payment method') )
-			return true;
-		elseif( $payment->is('withdrawal') )
-			return false;
-		elseif( $payment->is('design contest') or $payment->is('idea contest') )
-			return $this->id == $source->entry()->designer_id;
-		elseif( $payment->is('design contest fee') or $payment->is('idea contest fee'))
-			return false;
-	}
+  /**
+   * Return 'true' if the user should get credited for the transaction
+   *
+   * @param payment object $payment
+   *
+   * @return boolean
+   */
+  public function getsCreditedFor($payment)
+  {
+    $source = $payment->source();
+    if( $payment->is('assignment') or $payment->is('freelance final payment') )
+      return $this->id == $source->provider_id;
+    elseif( $payment->is('refund') )
+      return $this->id == $source->job()->owner_id;
+    elseif( $payment->is('payment method') )
+      return true;
+    elseif( $payment->is('withdrawal') )
+      return false;
+    elseif( $payment->is('design contest') or $payment->is('idea contest') )
+      return $this->id == $source->entry()->designer_id;
+    elseif( $payment->is('design contest fee') or $payment->is('idea contest fee'))
+      return false;
+  }
 
-	/**
-	 * Return 'true' if the user should get debited for the transaction
-	 *
-	 * @param payment object $payment
-	 *
-	 * @return boolean
-	 */
-	public function getsDebitedFor($payment)
-	{
-		$source = $payment->source();
-		if( $payment->is('assignment') or $payment->is('freelance final payment') )
-			return $this->id == $source->job()->owner_id;
-		elseif( $payment->is('refund') )
-			return $this->id == $source->provider_id;
-		elseif( $payment->is('payment method') )
-			return false;
-		elseif( $payment->is('withdrawal') )
-			return true;
-		elseif( $payment->is('design contest') or $payment->is('idea contest') )
-			return false;
-		elseif( $payment->is('design contest fee') or $payment->is('idea contest fee') )
-			return $this->id == $source->owner_id;
-    elseif( $payment->is('viral contest fee') )
-      return $this->id == $source->user_id;
-	}
+  /**
+   * Return 'true' if the user should get debited for the transaction
+   *
+   * @param payment object $payment
+   *
+   * @return boolean
+   */
+  public function getsDebitedFor($payment)
+  {
+    $source = $payment->source();
+    if( $payment->is('assignment') or $payment->is('freelance final payment') )
+      return $this->id == $source->job()->owner_id;
+    elseif( $payment->is('refund') )
+      return $this->id == $source->provider_id;
+    elseif( $payment->is('payment method') )
+      return false;
+    elseif( $payment->is('withdrawal') )
+      return true;
+    elseif( $payment->is('design contest') or $payment->is('idea contest') )
+      return false;
+    elseif( $payment->is('design contest fee') or $payment->is('idea contest fee') )
+      return $this->id == $source->owner_id;
+  }
 
-	/**
-	 * Returns the user's user_name, trimmed to five characters with "..." appended.
-	 *
-	 * @return string $user_name
-	 */
-	public function trimmedUsername()
-	{
-		$user_name = explode(' ', $this->user_name);
-		$user_name = $user_name[0];
-		if(strlen($user_name) > 6 )
-		{
-			$user_name = substr($user_name, 0, 5);
-			$user_name .= '...';
-		}
-		return $user_name;
-	}
+  /**
+   * Returns the user's user_name, trimmed to five characters with "..." appended.
+   *
+   * @return string $user_name
+   */
+  public function trimmedUsername()
+  {
+    $user_name = explode(' ', $this->user_name);
+    $user_name = $user_name[0];
+    if(strlen($user_name) > 6 )
+    {
+      $user_name = substr($user_name, 0, 5);
+      $user_name .= '...';
+    }
+    return $user_name;
+  }
 
-	/**
-	 * Return 'true' if the user is a provider.
-	 *
-	 * @return boolean
-	 */
-	public function isProvider()
-	{
-		return ( $this->user_type_id == self::$_USER_TYPES['Provider'] ) or ( $this->user_type_id== self::$_USER_TYPES['Moderator']) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
-	}
+  /**
+   * Return 'true' if the user is a provider.
+   *
+   * @return boolean
+   */
+  public function isProvider()
+  {
+    return ( $this->user_type_id == self::$_USER_TYPES['Provider'] ) or ( $this->user_type_id== self::$_USER_TYPES['Moderator']) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
+  }
 
-	/**
-	 * Return 'true' if the user is a client.
-	 *
-	 * @return boolean
-	 */
-	public function isClient()
-	{
-		return ( $this->user_type_id== self::$_USER_TYPES['Client'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
-	}
+  /**
+   * Return 'true' if the user is a client.
+   *
+   * @return boolean
+   */
+  public function isClient()
+  {
+    return ( $this->user_type_id== self::$_USER_TYPES['Client'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
+  }
 
-	/**
-	 * Return 'true' if the user is an administrator.
-	 *
-	 * @return boolean
-	 */
-	public function isAdministrator()
-	{
-		return ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
-	}
+  /**
+   * Return 'true' if the user is an administrator.
+   *
+   * @return boolean
+   */
+  public function isAdministrator()
+  {
+    return ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
+  }
 
-	/**
-	 * Return 'true' if the user is a moderator.
-	 *
-	 * @return boolean
-	 */
-	public function isModerator()
-	{
-		return ( $this->user_type_id== self::$_USER_TYPES['Moderator'] or $this->user_type_id== self::$_USER_TYPES['Administrator']);
-	}
+  /**
+   * Return 'true' if the user is a moderator.
+   *
+   * @return boolean
+   */
+  public function isModerator()
+  {
+    return ( $this->user_type_id== self::$_USER_TYPES['Moderator'] or $this->user_type_id== self::$_USER_TYPES['Administrator']);
+  }
 
-	/**
-	 * Returns 'true' if the user exists in the database. @todo any CodeIgniter properties?
-	 *
-	 * @return boolean
-	 */
-	public function loggedIn()
-	{
-		return $this->exists();
-	}
+  /**
+   * Returns 'true' if the user exists in the database. @todo any CodeIgniter properties?
+   *
+   * @return boolean
+   */
+  public function loggedIn()
+  {
+    return $this->exists();
+  }
 
-	/**
-	 * Returns 'true' if the user has the role activated for them
-	 *
-	 * @param type integer|string
-	 *
-	 * @return boolean
-	 */
-	public function hasRole($type)
-	{
-		if( !is_numeric($type) )
-			$type = self::$_USER_TYPES[ucfirst($type)];
-		$index = '_has_role_'.$this->id.'_'.$type;
-		if( !isset( $this->_custom_vars[$index] ) )
-		{
-			$this->$index = $this->db->where( array('type'=>$type, 'user_id'=>$this->id) )->get('users_types')->num_rows();
-			$this->_custom_vars[$index] = true;
-		}
-		return $this->$index;
-	}
+  /**
+   * Returns 'true' if the user has the role activated for them
+   *
+   * @param type integer|string
+   *
+   * @return boolean
+   */
+  public function hasRole($type)
+  {
+    if( !is_numeric($type) )
+      $type = self::$_USER_TYPES[ucfirst($type)];
+    $index = '_has_role_'.$this->id.'_'.$type;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->$index = $this->db->where( array('type'=>$type, 'user_id'=>$this->id) )->get('users_types')->num_rows();
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
 
-	/**
-	 * Returns 'true' if this user owns $object. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
-	 * If $object is 'Comment', return 'true' if the user is a moderator.
-	 * If $object is any of the other listed classes, return 'true' if user is an administrator.
-	 * If $object is 'Payment', its type has to be 'assignment' or 'design contest fee' or it will return 'false'.
-	 * Otherwise, return 'false'.
-	 *
-	 * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'
-	 *
-	 * @return boolean
-	 */
-	public function owns($object)
-	{
-		if( !$this->loggedIn() )
-			return false;
+  /**
+   * Returns 'true' if this user owns $object. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
+   * If $object is 'Comment', return 'true' if the user is a moderator.
+   * If $object is any of the other listed classes, return 'true' if user is an administrator.
+   * If $object is 'Payment', its type has to be 'assignment' or 'design contest fee' or it will return 'false'.
+   * Otherwise, return 'false'.
+   *
+   * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'
+   *
+   * @return boolean
+   */
+  public function owns($object)
+  {
+    if( !$this->loggedIn() )
+      return false;
 
-		switch ( get_class($object) )
-		{
-		case 'Job':
-			return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
-			break;
-		case 'PaymentMethod':
-			return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-			break;
-		case 'Project':
-			return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
-			break;
-		case 'Entry':
-			return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
-			break;
-		case 'Comment':
-			return ( $this->id == $object->user_id ) or ( $this->isModerator() );
-			break;
-		case 'Payment':
-			$ci = &get_instance();
-			$ci->load->model('payment', 'payment', true);
-			if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
-				return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
-			elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
-				return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
-			else
-				return false;
-			break;
-		case 'Candidate':
-			return ( $object->provider_id == $this->id );
-			break;
-		case 'VT_Contest':
-			return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-			break;
-		case 'Address':
-			return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
-			break;
-		default:
-			return false;
-			break;
-		}
-	}
+    switch ( get_class($object) )
+    {
+    case 'Job':
+      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      break;
+    case 'PaymentMethod':
+      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Project':
+      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Entry':
+      return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Comment':
+      return ( $this->id == $object->user_id ) or ( $this->isModerator() );
+      break;
+    case 'Payment':
+      $ci = &get_instance();
+      $ci->load->model('payment', 'payment', true);
+      if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
+        return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+      elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
+        return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+      else
+        return false;
+      break;
+    case 'Candidate':
+      return ( $object->provider_id == $this->id );
+      break;
+    case 'VT_Contest':
+      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Address':
+      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      break;
+    default:
+      return false;
+      break;
+    }
+  }
 
-	/**
-	 * Returns 'true' if the user has completed the section $section.
-	 * Currently $section can be 'registration', 'company', 'contact', or 'interests'.
-	 *
-	 * @param string $section
-	 *
-	 * @return boolean
-	 */
-	public function hasCompleted($section)
-	{
-		switch($section)
-		{
-		case 'registration':
-			if( $this->isAdministrator() )
-				return true;
-			elseif( $this->isClient() )
-				return $this->confirmed and $this->hasCompleted('company');
-			elseif( $this->isProvider() )
-			{
-				/*if( $this->isInterestedIn('freelance') )
-					return $this->confirmed and $this->hasCompleted('contact') and $this->hasCompleted('interests');
-				else*/
-					return $this->confirmed and $this->hasCompleted('contact');
-			}
-			break;
-		case 'email':
-			return $this->confirmed;
-			break;
-		case 'company':
-			return $this->address()->exists();
-			break;
-		case 'contact':
-			// uncommented if statement below since non-freelancers can fill out their preferences too
-			//if ($this->isInterestedIn('freelance'))
-			return ($this->address()->exists()
-				and $this->db->where('id = '.$this->id)->where('first_name is not null')->get('users')->num_rows() > 0);
-			break;
-		case 'interests':
-			return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
-			break;
-		}
-	}
+  /**
+   * Returns 'true' if the user has completed the section $section.
+   * Currently $section can be 'registration', 'company', 'contact', or 'interests'.
+   *
+   * @param string $section
+   *
+   * @return boolean
+   */
+  public function hasCompleted($section)
+  {
+    switch($section)
+    {
+    case 'registration':
+      if( $this->isAdministrator() )
+        return true;
+      elseif( $this->isClient() )
+        return $this->confirmed and $this->hasCompleted('company');
+      elseif( $this->isProvider() )
+      {
+        /*if( $this->isInterestedIn('freelance') )
+          return $this->confirmed and $this->hasCompleted('contact') and $this->hasCompleted('interests');
+        else*/
+          return $this->confirmed and $this->hasCompleted('contact');
+      }
+      break;
+    case 'email':
+      return $this->confirmed;
+      break;
+    case 'company':
+      return $this->address()->exists();
+      break;
+    case 'contact':
+      // uncommented if statement below since non-freelancers can fill out their preferences too
+      //if ($this->isInterestedIn('freelance'))
+      return ($this->address()->exists()
+        and $this->db->where('id = '.$this->id)->where('first_name is not null')->get('users')->num_rows() > 0);
+      break;
+    case 'interests':
+      return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
+      break;
+    }
+  }
 
-	/**
-	 * Creates an avatar for the user using the file with the filename $original.
-	 *
-	 * @param string $original : The filename of the image
-	 */
-	public function createAvatar($original)
-	{
-		$CI = &get_instance();
-		$CI->load->library('s3');
-		$CI->load->library('image_lib');
-		$CI->load->helper('file');
-    
-		$folder_path = pathinfo($original);
-		$avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
-   
+  /**
+   * Creates an avatar for the user using the file with the filename $original.
+   *
+   * @param string $original : The filename of the image
+   */
+  public function createAvatar($original)
+  {
+    $CI = &get_instance();
+    $CI->load->library('s3');
+    $CI->load->library('image_lib');
+    $CI->load->helper('file');
 
-		$config['image_library'] = 'gd2';
-		$config['quality'] = 85;
-		$config['source_image'] = $original;
-		$config['maintain_ratio'] = true;
+    $folder_path = pathinfo($original);
+    $avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
+
+
+    $config['image_library'] = 'gd2';
+    $config['quality'] = 85;
+    $config['source_image'] = $original;
+    $config['maintain_ratio'] = true;
     $config['width'] = 80;
     $config['height'] = 80;
 
@@ -1886,19 +1884,19 @@ class HTW_User extends BaseModel
     }
   }
 
-	/**
-	 * @todo
-	 *
-	 * @param boolean $allow_nulls
-	 *
-	 * @return array $values
-	 */
-	public function values($allow_nulls = false)
-	{
-		$values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
-		unset($values['notifications']);
-		return $values;
-	}
+  /**
+   * @todo
+   *
+   * @param boolean $allow_nulls
+   *
+   * @return array $values
+   */
+  public function values($allow_nulls = false)
+  {
+    $values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
+    unset($values['notifications']);
+    return $values;
+  }
 
   public function values_candidate($allow_nulls = false)
   {
@@ -2111,7 +2109,7 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $ci->load->model('candidate', $name, true);
     $ci->load->model('notification', $notification_name);
-    
+
     $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_APP_STATUS['draft']))->result();
     foreach ( $candidates as $c )
     {
