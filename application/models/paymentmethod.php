@@ -269,7 +269,7 @@ class PaymentMethod extends BaseModel
    *
    * Returns 'true' if the payment method's status matches $status.
    *
-   * @param integer $status
+   * @param mixed $status
    *
    * @return boolean
    */
@@ -302,32 +302,28 @@ class PaymentMethod extends BaseModel
   }
 
   /**
-   * markPrimary
+   * markVerified 
    *
-   * Marks this payment method as the user's primary payment method. @todo
+   * Marks this payment method as a verified payment method 
    */
-  public function markPrimary()
+  public function markVerified()
   {
-    $this->db->update('payment_methods', array('primary'=>0, 'date'=>date('Y-m-d H:i:s')), array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0));
-    $this->primary = 1;
+    $this->status = self::$_STATUSES['verified'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
-  } // markPrimary
+  } 
 
   /**
-   * marks the payment method as primary (if user doesn't already have a primary verified method) and verified
-   * (for auto-verification when a contest has completed)
+   * markPrimaryVerified
+   *
+   * marks the payment method as primary and verified 
    */
   public function markPrimaryVerified()
   {
-    if( !$this->isPrimary() and !$this->owner()->hasVerifiedPaymentMethod() )
-    {
-      $this->markPrimary();
-    }
-    if( !$this->is('active') )  // method is unverified or in-progress
-    {
-      $this->db->update('payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$this->id));
-    }
+    $this->primary = 1;
+    $this->status = self::$_STATUSES['verified'];
+    $this->date = date('Y-m-d H:i:s');
+    $this->save();
   }
 
   /**
@@ -466,6 +462,26 @@ class PaymentMethod extends BaseModel
     }
     return false;
   } // startVerification
+
+  /**
+   * type 
+   *
+   * returns a stdObject of the type of the current object 
+   *
+   * @param voide
+   *
+   * @return stdObject $type 
+   */
+
+  public function type()
+  {
+    foreach( self::$_TYPES as $id => $type )
+    {
+      if( $this->type == $id )
+        return (object) $type;
+    }
+    return false;
+  }
 
   /**
    * verify
