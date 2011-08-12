@@ -142,32 +142,6 @@ class HTW_User extends BaseModel
       unset($conditions['campaign_id']);
     }
     
-    // Range filters
-    if ( isset($conditions['min']) )
-    {
-      foreach( $conditions['min'] as $key => $value )
-      {
-        if( $value != '' )
-        {
-          if( $key == 'last_record' ) $withStats = true;
-          $conditions[$key.' >= '] = $value;
-        }
-      }
-      unset( $conditions['min'] );
-    }
-    if ( isset($conditions['max']) )
-    {
-      foreach( $conditions['max'] as $key => $value ) 
-      {
-        if( $value != '' )
-        {
-          if( $key == 'last_record' ) $withStats = true;
-          $conditions[$key.' <= '] = $value;
-        }
-      }
-      unset( $conditions['max'] );
-    }
-    
     // Activity filters
     if( isset($conditions['activity']) )
     {
@@ -177,8 +151,10 @@ class HTW_User extends BaseModel
     }
     
     // Joining user activity statistics (view) if needed
-    if ( $withStats )
+    if( isset($conditions['last_record']) ) $withStats = true;
+    if( $withStats )
       $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left');
+    
     //if ( isset($conditions['search']) )
     //{
     //  $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');

@@ -4,15 +4,15 @@
       <input type="hidden" name="sort_by" id="sort_by" value="<?= $sort_by ?>"/>
       <input type="hidden" name="page_number" id="page_number" value="1"/>
       
-      <label for="min[last_record]">Last Activity from</label>
-      <input name="min[last_record]" class="dateISO" value="<?= (isset($filter['min']['last_record']))?$filter['min']['last_record']:''; ?>">
-      <label for="max[last_record]">to</label>
-      <input name="max[last_record]" class="dateISO" value="<?= (isset($filter['max']['last_record']))?$filter['max']['last_record']:''; ?>">
+      <label for="last_record[min]">Last Activity from</label>
+      <input name="last_record[min]" class="dateISO" value="<?= (isset($filter['last_record']['min']))?$filter['last_record']['min']:''; ?>">
+      <label for="last_record[max]">to</label>
+      <input name="last_record[max]" class="dateISO" value="<?= (isset($filter['last_record']['max']))?$filter['last_record']['max']:''; ?>">
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <label for="min[registration_date]">Registration Date from</label>
-      <input name="min[registration_date]" class="dateISO" value="<?= (isset($filter['min']['registration_date']))?$filter['min']['registration_date']:''; ?>">
-      <label for="max[registration_date]">to</label>
-      <input name="max[registration_date]" class="dateISO" value="<?= (isset($filter['max']['registration_date']))?$filter['max']['registration_date']:''; ?>">
+      <label for="registration_date[min]">Registration Date from</label>
+      <input name="registration_date[min]" class="dateISO" value="<?= (isset($filter['registration_date']['min']))?$filter['registration_date']['min']:''; ?>">
+      <label for="registration_date[max]">to</label>
+      <input name="registration_date[max]" class="dateISO" value="<?= (isset($filter['registration_date']['max']))?$filter['registration_date']['max']:''; ?>">
 
       <br/>
       <strong>Employers:&nbsp</strong>
@@ -27,8 +27,8 @@
       <input type="checkbox" name="activity[applications]" <?= ( isset($filter['activity']['applications']) )?'checked=true':''; ?> >
       <label for="contractor">Applied for Jobs</label>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <label for="min[profile_completeness]">Min. Profile Completeness:</label>
-      <input class="number" name="min[profile_completeness]" value="<?= (isset($filter['min']['profile_completeness']))?$filter['min']['profile_completeness']:'0'; ?>">      
+      <label for="profile_completeness[min]">Min. Profile Completeness:</label>
+      <input class="number" name="profile_completeness[min]" value="<?= (isset($filter['profile_completeness']['min']))?$filter['profile_completeness']['min']:'0'; ?>">
       
       <input type="button" name="update" id="update" value="Update"><br/>
     </form>
