@@ -144,6 +144,8 @@ class Admin extends CI_Controller {
     {
       $this->load->library('reports');
       $this->load->model('htw_user', 'user', true);
+      $this->load->model('campaign', 'campaign', true);
+      $this->load->model('category', 'category', true);
       
       if ( !$this->input->post() )
         $filter = $this->input->get();
@@ -151,16 +153,6 @@ class Admin extends CI_Controller {
         $filter = $this->input->post();
 
       $data['filter'] = $filter;
-      if ( isset($filter['category_id']) )
-      {
-        $filterType = 'category';
-        $filterValue = $filter['category_id'];
-      }
-      elseif ( isset($filter['campaign_id']) )
-      {
-        $filterType = 'campaign';
-        $filterValue = $filter['campaign_id'];
-      }
       
       // Sorting order
       $sortBy = array('user_name' => 'ASC');
@@ -203,14 +195,22 @@ class Admin extends CI_Controller {
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
       
       // Prepare the filter text
-      $filterText = '';
-      if ( isset($filterType) )
+      $filterText = ''; $div = '';
+      if ( isset($filter['category_id']) )
       {
-        $this->load->model($filterType, $filterType, true);
-        $this->$filterType->read($filterValue);
-        $filterText = $filterType.' - '.$this->$filterType->description();
+        $this->category->read($filter['category_id']);
+        $filterText = 'category - '.$this->category->description();
+        $div = ', ';
+      }
+      if ( isset($filter['campaign_id']) )
+      {
+        $this->campaign->read($filter['campaign_id']);
+        $filterText = $div.'campaign - '.$this->campaign->description();
       }
 
+      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1),'description','id');
+      $data['categories'] = prepare_for_dropdown($this->category->all(1),'name','id');
+      
       $data['page_title'] = 'Users: '.$filterText;
       $data['page_description'] = '';
       $data['userObject'] = $this->user;

@@ -15,6 +15,12 @@
       <input name="registration_date[max]" class="dateISO" value="<?= (isset($filter['registration_date']['max']))?$filter['registration_date']['max']:''; ?>">
 
       <br/>
+      <label for="category_id">Category:</label>
+      <?= form_dropdown('category_id', $categories, $filter['category_id']) ?>
+      <label for="campaign_id">Campaign:</label>
+      <?= form_dropdown('campaign_id', $campaigns, $filter['campaign_id']) ?>
+
+      <br/>
       <strong>Employers:&nbsp</strong>
       <input type="checkbox" name="activity[contests]" <?= ( isset($filter['activity']['contests']) )?'checked=true':''; ?> >
       <label for="employer">Started Contests</label>
