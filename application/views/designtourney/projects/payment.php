@@ -349,7 +349,7 @@
           </div>
           <?= form_hidden('email',$this->auth_user->email_address) ?>
           <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
-          <? if( isset($custom) ): ?>
+          <? if( $addOns_exist ): ?>
             <?= form_hidden('amount',$amount + $tax) ?>
             <?= form_hidden('addOns',$custom) ?>
           <? else: ?>
