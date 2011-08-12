@@ -216,7 +216,7 @@ class Projects extends CI_Controller
     {
       // shouldn't get to here
       $this->session->set_usermsg(4, 'You have supplied an invalid prize amount or contest length.');
-      redirect('designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+      redirect('idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
     }
   }
 
