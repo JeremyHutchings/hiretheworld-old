@@ -1,22 +1,4 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-  
-  function to_array($object)
-  {
-    $return = arra();
-    foreach( $object as $key=>$value )
-      $return[$key] = $value;
-    return $return; 
-  }
-
-  function get_array_key($array,$value)
-  {
-    foreach( $array as $key=>$val )
-    {
-      if( $value == $val )
-        return $key;
-    } 
-    return false;
-  }
 
   function search_array($needle, $haystack)
   {
@@ -26,50 +8,38 @@
       $term = $value;
       if($needle===$term) return $key;
       else if(is_array($value) && search_array($needle, $value)!==false) return $key;
-  
-    
     }
-      
-  } 
+
+  }
 
   function get_array_keys( $needle, $array, &$keys = array() )
-  { 
+  {
     foreach($array AS $key=>$value)
-    { 
+    {
       if($value === $needle)
       {
         $keys[] = $key;
         return $key;
-      } 
+      }
       if( is_array($value) )
-      { 
-        if( ($result = get_array_keys($needle,$value,$keys) ) !== false ) 
+      {
+        if( ($result = get_array_keys($needle,$value,$keys) ) !== false )
         {
           $keys[] = $key;
           return array_reverse($keys);
         }
-      } 
-    } 
-    return false; 
+      }
+    }
+    return false;
   }
 
- function get_array_value($haystack,$keys)
- {
-    foreach( $keys as $key )
-      $haystack = $haystack[$key]; 
-    return $haystack;
- }
-
-  function toList($array)
+  // this looks stupid, but it actually works
+  // - it is named badly, but does a walk through the result of xml parsing
+  function get_array_value($haystack,$keys)
   {
-    $comma = '';
-    $list = '';
-    foreach($array as $cell)
-    {
-      $list .=$comma.$cell;
-      $comma = ',';
-    }
-    return $list;
+    foreach( $keys as $key )
+      $haystack = $haystack[$key];
+    return $haystack;
   }
 
   function explode_query_array($query_string)
@@ -95,5 +65,44 @@
     }
     return $return;
   }
-  
+
+  /**
+   * extract subelement from array
+   *
+   * If we have an array of objects (or of arrays) ($data), build an
+   * array of just the specified object member variable ($subelement).
+   *
+   * e.g. the following $data, with $subelement = 'id'
+   *
+   * Array
+   *   [0] => stdClass Object
+   *     (
+   *         [id] => 10
+   *     )
+   *   [1] => stdClass Object
+   *     (
+   *         [id] => 8
+   *     )
+   *
+   * returns: array(0 => 10, 1 => 8)
+   *
+   * @param array $data
+   * @param mixed $subelement
+   * @return array
+   */
+  function extract_subelements_from_array($data, $subelement)
+  {
+    $ret = array();
+    foreach ($data as $key => $val)
+    {
+      $val = (object)$val;
+      if (property_exists($val, $subelement))
+      {
+        $ret[$key] = $val->$subelement;
+      }
+
+    }
+
+    return $ret;
+  }
 ?>

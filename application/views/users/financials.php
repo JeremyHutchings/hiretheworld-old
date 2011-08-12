@@ -55,20 +55,20 @@
         <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
         <table class="statement">
           <tr>
-            <th><?= form_label('Previous Balance') ?></th>
+            <th>Previous Balance</th>
             <td><?= money($this->auth_user->balance($start_date)) ?></td>
           </tr>
           <tr>
-            <th><?= form_label('Credits') ?></th>
+            <th>Credits</th>
             <td><?= money($this->auth_user->totalCredits($start_date,$end_date)) ?></td>
           </tr>
           <tr>
-            <th><?= form_label('Debits') ?></th>
+            <th>Debits</th>
             <td><?= money($this->auth_user->totalDebits($start_date,$end_date)) ?></td>
           </tr>
           <tr>
-            <th><?= form_label('Balance') ?></th>
-            <td><?= money($this->auth_user->balance($end_date)) ?></td>
+            <th>Balance</th>
+            <td><?= money($this->auth_user->balance($end_date, null)) ?></td>
           </tr>
         </table>
       </div>

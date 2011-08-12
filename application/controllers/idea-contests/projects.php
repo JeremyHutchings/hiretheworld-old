@@ -5,7 +5,7 @@ class Projects extends CI_Controller
   {
     parent::__construct();
     $this->config->setSite('idea_contests');
-    $this->load->helper( array('form', 'date', 's3_auth', 'number', 'string') );
+    $this->load->helper( array('form', 's3_auth', 'number', 'string') );
     $this->load->library('form_validation');
     $this->load->model('project', 'project', true);
     $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -1235,9 +1235,18 @@ class Projects extends CI_Controller
         $contestPaymentMethod = $this->project->contestPayMethod();
         if( !$contestPaymentMethod->isPrimary() )
         {
-          $contestPaymentMethod->markPrimaryVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodAuto($contestPaymentMethod, false);
+          if( $contestPaymentMethod->owner()->hasVerifiedPaymentMethod() and !$contestPaymentMethod->is('active') )
+          {
+            $contestPaymentMethod->markPrimaryVerified();
+            $this->load->model('notification', 'notification', true);
+            $this->notification->paymentMethodVerified($contestPaymentMethod, true);
+          }
+          elseif( !$contestPaymentMethod->owner()->hasVerifiedPaymentMethod() )
+          {
+            $contestPaymentMethod->markPrimaryVerified();
+            $this->load->model('notification', 'notification', true);
+            $this->notification->paymentMethodAuto($contestPaymentMethod, false);
+          }
         }
         elseif( $contestPaymentMethod->isPrimary() and !$contestPaymentMethod->is('active') )
         {

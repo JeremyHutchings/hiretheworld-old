@@ -1314,7 +1314,7 @@ class Project extends BaseProject
   public function adjustment()
   {
     if( $this->hasPromoCode() )
-      return - $this->adminFee() * $this->promoCode()->percentage / 100;
+      return - $this->adminFee() * $this->promoCode()->percentage() / 100;
     else
       return 0;
   }
@@ -2243,7 +2243,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() )
+    if( $code->exists() and !$code->expired() and $code->type == $code::$_TYPES['percentage'] )
     {
       $this->promo_code_id = $code->id;
       return $this->save();
@@ -2251,7 +2251,7 @@ class Project extends BaseProject
     else
     {
       $ci = &get_instance();
-      $ci->session->set_usrmessag(4, 'The promo code you entered is either invalid or expired');
+      $ci->session->set_usermsg(4, 'The promo code you entered is either invalid or expired');
       return false;
     }
   }

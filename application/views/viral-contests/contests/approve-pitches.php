@@ -10,7 +10,7 @@
       <a href="#" class="action large last col">Collapse All</a>
 		</div>
 	</div>
-	<div class="span-24 small">
+	<div class="span-24 small append-bottom">
     Please note that pitches are confidential between the contractor and yourself and cannot be shared publicly.
   </div>
 	<div class="span-24">

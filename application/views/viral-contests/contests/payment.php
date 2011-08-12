@@ -77,7 +77,7 @@
           <form id="payment-form" method="post" action="#">
             <? $count = 1 ?>
             <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
-              <div class="span-24 last">
+              <div class="span-24">
                 <div class="span-2">
                   <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class'=>'required')) ?>
                 </div>
@@ -87,7 +87,7 @@
               </div>
             <? $count++ ?>
             <? endforeach ?>
-            <div class="span-24 last">
+            <div class="span-24">
               <div class="span-2">
                 <?= form_radio(array('name'=>'payment_method_id','id'=>'add','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0)) ?>
               </div>

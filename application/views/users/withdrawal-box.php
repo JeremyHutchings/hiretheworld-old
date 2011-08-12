@@ -1,8 +1,8 @@
-<? if( $this->auth_user->balance(NULL,1) > 0 ): ?>
+<? if( $this->auth_user->withdrawable() > 0 ): ?>
   <div class="span-3 prepend-19 last">
     <a href="#" class="action" id="withdraw-link">Withdraw</a>
   </div>
-  <?= form_hidden('total_balance',$this->auth_user->balance(NULL,1)) ?>
+  <?= form_hidden('total_balance',$this->auth_user->withdrawable()) ?>
 <? endif ?>
 <div id="withdrawal-box" class="sectionEdit span-24 portalBlock hide">
   <div id="addNewDiv" class="portalHeaderEdit span-24">
@@ -38,8 +38,11 @@
         <div class="span-8 align-right header-lg">
           <?= form_label('Amount','sub_amount') ?>
         </div>
-        <div class="span-7 last">
-          <?= form_input('sub_amount',$this->auth_user->balance(NULL,true),'class="required number"') ?>
+        <div class="span-14 last">
+          <? $display = $this->auth_user->withdrawable(); ?>
+          <? if ( $display < 0 ) $display = 0; ?>
+          <?= form_input('sub_amount', $display, 'class="required number"') ?>
+          Note: You cannot withdraw promotional credits
         </div>
       </div>
       <div class="span-24 append-bottom">

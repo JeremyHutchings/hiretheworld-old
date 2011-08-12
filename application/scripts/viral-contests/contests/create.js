@@ -77,7 +77,7 @@ function addit_prize(count) {
 }
 
 $(function() {
-  var file_count = 2, choice_prize_count = $(".choice_prizes").attr("name") ? parseInt($(".choice_prizes").attr("name")) + 1 : 3, viral_prize_count = $(".viral_prizes").attr("name") ? parseInt($(".viral_prizes").attr("name")) + 1 : 3, sharing_prize_count = $(".sharing_prizes").attr("name") ? parseInt($(".sharing_prizes").attr("name")) + 1 : 3;
+  var file_count = 2, choice_prize_count = $(".choice_prizes").attr("name") === 0 ? parseInt($(".choice_prizes").attr("name")) + 1 : 3, viral_prize_count = $(".viral_prizes").attr("name") === 0  ? parseInt($(".viral_prizes").attr("name")) + 1 : 3, sharing_prize_count = $(".sharing_prizes").attr("name") === 0  ? parseInt($(".sharing_prizes").attr("name")) + 1 : 3;
   $("textarea[maxlength]").each(function() {
     var left = parseInt($(this).attr("maxlength")) - $(this).val().length, text = "";
     $(".chars_left", 'label[for="' + $(this).attr("name") + '"]').text("(" + left + " characters left)");
@@ -168,7 +168,7 @@ $(function() {
   });
   $(".bonus_adder").live("click", function(ev) {
     ev.preventDefault();
-    $(".geo_bonuses").append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">' + $('select[name="country[]"]').html() + '</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2" min="1.5"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
+    $(".geo_bonuses").append('<div><label for="point_multiplier" class="span-2">Views in</label><select name="country[]" class="span-4 last">' + $('select[name="country[]"]').html() + '</select></div><div class="prepend-2"><input type="text" name="point_multiplier[]" value="" class="span-2"><label for="point_multiplier" class="span-2 last">x Points</label></div>');
   });
   $(".file-remover").live("click", function(ev) {
     ev.preventDefault();

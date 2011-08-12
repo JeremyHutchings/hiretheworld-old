@@ -16,7 +16,11 @@
         <ul>
           <li class="design"><a href="<?= HTW.'designtourney/projects/new/' ?>">Design Contests</a></li>
           <li class="current idea"><a href="<?= HTW.'idea-contests/projects/new/' ?>">Idea Contests</a></li>
-          <li class="video"><a href="#">Video Contests</a></li>
+          <? if ( false ): ?>
+            <li class="video"><a href="<?= HTW.'viral-contests/contests/new/' ?>">Video Contests</a></li>
+          <? else: ?>
+            <li class="video"><a href="#">Video Contests</a></li>
+          <? endif ?>
           <li class="sound"><a href="#">Sound Contests</a></li>
         </ul>
       </div>
