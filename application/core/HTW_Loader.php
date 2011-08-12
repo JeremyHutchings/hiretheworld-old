@@ -4,12 +4,12 @@
  *
  * An open source application development framework for PHP 4.3.2 or newer
  *
- * @package		CodeIgniter
- * @author		ExpressionEngine Dev Team
- * @copyright	Copyright (c) 2008 - 2009, EllisLab, Inc.
- * @license		http://codeigniter.com/user_guide/license.html
- * @link		http://codeigniter.com
- * @since		Version 1.0
+ * @package   CodeIgniter
+ * @author    ExpressionEngine Dev Team
+ * @copyright Copyright (c) 2008 - 2009, EllisLab, Inc.
+ * @license   http://codeigniter.com/user_guide/license.html
+ * @link    http://codeigniter.com
+ * @since   Version 1.0
  * @filesource
  */
 
@@ -20,26 +20,157 @@
  *
  * Loads views and files
  *
- * @package		CodeIgniter
- * @subpackage	Libraries
- * @author		ExpressionEngine Dev Team
- * @category	Loader
- * @link		http://codeigniter.com/user_guide/libraries/loader.html
+ * @package   CodeIgniter
+ * @subpackage  Libraries
+ * @author    ExpressionEngine Dev Team
+ * @category  Loader
+ * @link    http://codeigniter.com/user_guide/libraries/loader.html
  */
 class HTW_Loader extends CI_Loader {
-	
-	function view($view, $vars = array(), $return = FALSE)
-	{
+
+  function view($view, $vars = array(), $return = false)
+  {
     $CI = &get_instance();
     $folder = $CI->config->getSiteFolder();
     if ($folder != '')
     {
-  		if ( file_exists(APPPATH.'views/'.$folder.'/'.$view.EXT) )
+      if ( file_exists(APPPATH.'views/'.$folder.'/'.$view.EXT) )
         $view = $folder.'/'.$view;
     }
-		return $this->_ci_load(array('_ci_view' => $view, '_ci_vars' => $this->_ci_object_to_array($vars), '_ci_return' => $return));
-	}
-		
+    return $this->_ci_load(array('_ci_view' => $view, '_ci_vars' => $this->_ci_object_to_array($vars), '_ci_return' => $return));
+  }
+
+  // --------------------------------------------------------------------
+
+  /**
+   * Load model only - do NOT instantiate it
+   *
+   * This function lets users load models only WITHOUT instantiation.
+   * Use the same path logic as the CI model() function.
+   *
+   * @param string  the name of the class
+   * @return  void
+   */
+  public function model_only($model)
+  {
+    if ($model === '')
+    {
+      return;
+    }
+    elseif (is_array($model))
+    {
+      foreach ($model as $babe)
+      {
+        $this->model_only($babe);
+      }
+      return;
+    }
+
+    $path = '';
+
+    // Is the model in a sub-folder? If so, parse out the filename and path.
+    if (($last_slash = strrpos($model, '/')) !== false)
+    {
+      // The path is in front of the last slash
+      $path = substr($model, 0, $last_slash + 1);
+
+      // And the model name behind it
+      $model = substr($model, $last_slash + 1);
+    }
+
+    $CI =& get_instance();
+
+    $model = strtolower($model);
+
+    foreach ($this->_ci_model_paths as $mod_path)
+    {
+      if ( ! file_exists($mod_path.'models/'.$path.$model.'.php'))
+      {
+        continue;
+      }
+
+      if ( ! class_exists('CI_Model'))
+      {
+        load_class('Model', 'core');
+      }
+
+      require_once($mod_path.'models/'.$path.$model.'.php');
+
+      return;
+    }
+
+    // couldn't find the model
+    show_error('Unable to locate the model you have specified: '.$model);
+  }
+
+  // --------------------------------------------------------------------
+
+  /**
+   * Load temporary model
+   *
+   * This function calls parent::model to load and instantiate a
+   * temporary model.  A temporary model is intended to be used
+   * immediately after it is requested: no state is assumed, so no
+   * external functions should be called that also modify the state of
+   * the model.  The exception is for detached models (see explanation
+   * below).
+   *
+   * A temporary model is exactly the same as the default model except
+   * that it follows a different naming convention.  The name of the
+   * temporary model is tmp_$name.  An object of that name is cached as
+   * a member variable inside the global $CI object.
+   *
+   * The exception is for detached models.  These are created when the
+   * $detached parameter is true.  A detached model is a self-contained
+   * object that is NOT attached to the global $CI object.
+   *
+   * A $model object is returned.  This may be a reference to the cached
+   * temporary object, or a newly created object.
+   *
+   * For most cases, unless the object also does a database read,
+   * creating a new object does not incur too much of a performance
+   * cost.
+   * - for 100000 calls using the htw_user model:
+   *   0.5 seconds for detached = false
+   *   2.2 seconds for detached = true
+   * - compare with roughly 1 second for 1000 calls to create and read,
+   *   regardless of the value of detached
+   *
+   * @param string  the name of the class
+   * @param mixed  attached of detached mode
+   * @param bool  database connection
+   * @return object
+   */
+  public function model_temp($model, $detached = false, $db_conn = false)
+  {
+    $name = "temp_$model";
+
+    // Slightly optimizing to not even try to create the global instance
+    // of the temp object if it already exist, but always create one
+    // instance of the temp object so that we know the model has been
+    // loaded.
+    $CI =& get_instance();
+    if ( ! property_exists($CI, $name) )
+    {
+      $this->model($model, $name, $db_conn);
+    }
+
+    if ($detached === true)
+    {
+      // return a newly created temp object that is independent of the
+      // global temp object
+      return new $model;
+    }
+    else
+    {
+      // return a pointer to the global temp object
+      // - modifying the member variables of the returned object will
+      //   also modify the member variables of the global temp object
+      return $CI->$name;
+    }
+
+  }
+
 }
 
 /* End of file Loader.php */

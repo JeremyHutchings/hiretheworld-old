@@ -31,10 +31,10 @@
           <? endif ?>
         </div>
         <? // POSTING OWNER ONLY ?>
-        
+
         <? if ($job->isClosed() and !$this->auth_user->owns($job)): ?>
           <div class="span-6 last prepend-top header-lg">This job is closed</div>
-        
+
         <? elseif ($this->auth_user->owns($job)): ?>
           <? // JOB WAS FILLED ?>
           <? if ($job->isFilled()): ?>
@@ -53,7 +53,7 @@
           <? endif ?>
         </div>
       </div>
-        
+
         <? // CANDIDATES WERE MOVED HERE ONLY IF POSTING OWNER ?>
         <div class="span-24 listFilter prepend-top append-bottom" name="applicants">
         <a name="applicants" style="padding:0;">
@@ -85,9 +85,7 @@
           <div class="span-3">
             <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
               Archived
-              <?
-                $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')';
-              ?>
+              <? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
             </a>
           </div>
         </div>
@@ -139,7 +137,7 @@
             </div>
           <? endforeach ?>
         </div>
-          
+
         <? // EVERYONE ELSE ?>
         <? else: ?>
           <? // USER WAS INVITED FOR THIS JOB ?>
@@ -187,7 +185,7 @@
         <div class="span-6 last">
           <strong>
           <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
-            <span class="green">Verified Payment method</span>
+            <span class="green">Verified payment method</span>
           <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
             <span class="blue">Payment method verification in progress</span>
           <? else: ?>
@@ -232,52 +230,45 @@
           <? if (!$candidate->isPending($job) and !$candidate->isHired($job)): ?>
           <form id="bid-change" name="bid-change" action="<?= HTW.'freelance/applications/changeBidSubmit/'.$job->id ?>" method="post" enctype="multipart/form-data">
             <div class="span-23 note">
-  
-              <div id="bid-change-left" class="span-6">
+              <div id="bid-change-left" class="span-7">
                 <p>Employer's Budget:</p>
-                <div class="span-6 last append-bottom">
+                <div class="span-7 last append-bottom">
                   <div class="span-4 align-right header-lg">
                     Proposed Bid:
                   </div>
-                  <div style="float:left">
-                    <strong>$ &nbsp;</strong>
-                  </div>
-                  <div class="span-5 append-3 header-lg last">
-                    <?= format_number($job->proposedBid(),2) ?>
+                  <div class="span-3 header-lg last">
+                    <?= money($job->proposedBid()) ?>
                   </div>
                 </div>
-  
-                <div class="span-6 last">
+
+                <div class="span-7 last">
                   <div class="span-4 align-right">
-                    <?= form_label('+ HiretheWorld fee (' . $job->feeRate() * 100 . '%)') ?>
+                    <?= form_label('+ HiretheWorld fee (' . $job->feeRate() * 100 . '%)') ?>:
                   </div>
-                  <div class="span-3">
+                  <div class="span-3 last">
                     <?= money($job->proposedFee()) ?>
                   </div>
                 </div>
-                <div class="span-14 last">
-                  <div class="span-5 prepend-1">
-                    <hr />
-                  </div>
-                </div>
-  
-                <div class="span-6 last append-bottom">
+
+                <div class="span-7 last"><hr /></div>
+
+                <div class="span-7 last append-bottom">
                   <div class="span-4 align-right">
-                    <?= form_label('Charged to employer') ?>
+                    <?= form_label('Charged to employer') ?>:
                   </div>
-                  <div class="span-3">
+                  <div class="span-3 last">
                     <?= money($job->budget) ?>
                   </div>
                 </div>
               </div>
-  
+
               <div id="bid-change-right" class="span-14">
                 <?= form_hidden('job_id',$job->id) ?>
                 <?= form_hidden('provider_id',$candidate->id) ?>
                 <?= form_hidden('upfront_payment','','class="forget"') ?>
                 <?= form_hidden('htw-fee-percent',$assignment->feeRate()) ?>
                 <p>If the employer and you have proposed new terms, please change it here:</p>
-  
+
                 <div class="span-14 last append-bottom">
                   <div class="span-4 align-right header-lg">
                     <?= form_label('Your Bid','bid') ?>
@@ -289,7 +280,7 @@
                     <?= form_input('bid',$candidate->bid('number',$this->auth_user),'class="span-3 required number"') ?>
                   </div>
                 </div>
-  
+
                 <div class="span-14 last">
                   <div class="span-4 align-right">
                     <?= form_label('+ HiretheWorld fee (' . $job->feeRate() * 100 . '%)') ?>
@@ -303,7 +294,7 @@
                     <hr />
                   </div>
                 </div>
-  
+
                 <div class="span-14 last append-bottom">
                   <div class="span-4 align-right">
                     <?= form_label('Charged to employer') ?>
@@ -312,7 +303,7 @@
                     <?= money(0) ?>
                   </div>
                 </div>
-  
+
                 <div class="span-14 last append-bottom prepend-top">
                   <div class="span-4 align-right header-lg">
                     <?= form_label('Upfront Payment','upfront_payment') ?>
@@ -328,7 +319,7 @@
                     <?= money(0) ?>
                   </div>
                 </div>
-  
+
                 <div class="span-14 last append-bottom">
                   <div class="span-4 align-right header-sm">
                     <?= form_label('Estimated Delivery','delivery') ?>
@@ -337,12 +328,12 @@
                     <?= form_dropdown('delivery',$deliveries,$candidate->delivery,'class="span-7 last required"') ?>
                   </div>
                 </div>
-  
+
                 <div class="span-10 prepend-4 last append-bottom">
                   <a class="btn-submit action large" href="#">Update My Bid</a>
                 </div>
               </div>
-  
+
             </div>
           </form>
         <? endif ?>

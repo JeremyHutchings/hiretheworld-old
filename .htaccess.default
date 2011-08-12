@@ -78,6 +78,9 @@ RewriteRule ^(.*)$ ./index.php/$1/ [L,QSA]
 RedirectMatch 404 /\\.[^/]+?(/|$)
 RedirectMatch 404 \.sh$
 RedirectMatch 404 /dev_scripts(/|$)
+RedirectMatch 404 /selenium_tests(/|$)
+RedirectMatch 404 /ant-build(/|$)
+RedirectMatch 404 /build.xml$
 
 # use custom 404
 # - This is a hack!  /error_404 doesn't exist, so it will get handled by

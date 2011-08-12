@@ -6,7 +6,6 @@ class Admin extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('designtourney');
-		$this->load->helper(array('date'));
 	}
 	
 	function index()

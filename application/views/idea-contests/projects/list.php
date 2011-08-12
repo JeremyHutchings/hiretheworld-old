@@ -55,7 +55,9 @@
       <ul>
       	<li><a href="<?= site_url('designtourney/projects')?>">Design Contests</a></li>
         <li class="current"><a href="#">Idea Contests</a></li>
-        <li><a href="<?= site_url('viral-contests/contests') ?>">Viral Contests</a></li>
+        <? if ( false ): ?>
+          <li><a href="<?= site_url('viral-contests/contests') ?>">Viral Contests</a></li>
+        <? endif ?>
       </ul>
     </div>
   </div>

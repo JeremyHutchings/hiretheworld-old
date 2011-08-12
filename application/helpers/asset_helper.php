@@ -348,7 +348,7 @@ function get_assets($path)
             'viral-contests/contests/header.css',
             'viral-contests/contests/entries.css',
             'HTW/rating.css',
-            'HTW/plot.css'
+            'HTW/plot.css',
           );
         $assets['external_scripts']=
           array(
@@ -670,13 +670,6 @@ function get_assets($path)
       $assets['scripts'] = array('users/interests.js','jquery/tooltip.js');
       $assets['category'] = 'settings';
       break;
-    case 'users/affiliate':
-      $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
-    break;
-    case 'users/balance':
-      $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
-      $assets['scripts'] = array('users/balance.js');
-    break;
     case 'users/forgot':
       $assets['style_sheets'] = array();
       $assets['scripts'] = array('users/forgot.js');
@@ -753,13 +746,6 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/tooltip.js','jquery/form.js','jquery/modal.js','users/payment-methods.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
-      break;
-    case 'users/affiliate':
-      $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
-      break;
-    case 'users/balance':
-      $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
-      $assets['scripts'] = array('users/balance.js');
       break;
 
   /************************************************************************

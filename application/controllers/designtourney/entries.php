@@ -2,16 +2,16 @@
 if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 class Entries extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();	
+  function __construct()
+  {
+    parent::__construct();  
     $this->config->setSite('designtourney');
-		$this->load->helper(array('form', 'date', 's3_auth'));
-		$this->load->library(array('upload'));
-		$this->load->model('entry', 'entry', true);
-	}
+    $this->load->helper(array('form', 'date', 's3_auth'));
+    $this->load->library(array('upload'));
+    $this->load->model('entry', 'entry', true);
+  }
   
-	function add($project_id)
+  function add($project_id)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -64,13 +64,13 @@ class Entries extends CI_Controller {
     }
     else
     {
-			$this->session->set_usermsg(9, 'Please log in to submit an entry.');
-			redirect('users/login');  
+      $this->session->set_usermsg(9, 'Please log in to submit an entry.');
+      redirect('users/login');  
     }
-	}
+  }
 
-	function process()
-	{
+  function process()
+  {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->helper(array('path', 'file'));
@@ -150,21 +150,21 @@ class Entries extends CI_Controller {
       redirect();
     }
     else
-		{
-			$this->session->set_usermsg(9, 'Please log in to submit an entry.');
-			redirect('users/login');  
-		}
+    {
+      $this->session->set_usermsg(9, 'Please log in to submit an entry.');
+      redirect('users/login');  
+    }
   }
 
-	function view($id)
-	{
+  function view($id)
+  {
     $this->load->model('paymentmethod', 'paymentMethod', true);
-		$this->entry->read($id);
-		if( !$this->auth_user->canView($this->entry) )
-		{
-			$this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
-			redirect('users/login'); // checked message and aware of problems
-		}
+    $this->entry->read($id);
+    if( !$this->auth_user->canView($this->entry) )
+    {
+      $this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
+      redirect('users/login'); // checked message and aware of problems
+    }
     else
     {
       $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -200,91 +200,91 @@ class Entries extends CI_Controller {
       $data['page_title'] = $this->entry->project()->name.' &raquo; Design Entry #'.$this->entry->number;
       $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->user_name.' for &quot;'.$this->entry->project()->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->name.' - '.$this->entry->project()->projectType()->name.'.';
       $this->load->view('includes/main', $data);
-	  }
-	}
+    }
+  }
 
-	public function saveRating()
-	{
-		$this->history->exclude();
-		$this->session->keep_flashdata('message');
-		$this->load->model('project', 'project', true);
-		$this->entry->read( $this->input->post('id') );
-		$this->project->read( $this->entry->project_id );
-		if( !$this->auth_user->owns($this->project) )
-		{
-			$this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
-			$data['data'] = 'users/login'; // checked message and aware of problems
-			$this->load->view('ajax-response', $data);
-		}
-		else
-		{
-			$this->entry->populate( $this->input );
-			$this->entry->save();
-			$this->project->last_rated = date('Y-m-j H:i:s');
-			$this->project->save();
+  public function saveRating()
+  {
+    $this->history->exclude();
+    $this->session->keep_flashdata('message');
+    $this->load->model('project', 'project', true);
+    $this->entry->read( $this->input->post('id') );
+    $this->project->read( $this->entry->project_id );
+    if( !$this->auth_user->owns($this->project) )
+    {
+      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
+      $data['data'] = 'users/login'; // checked message and aware of problems
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->entry->populate( $this->input );
+      $this->entry->save();
+      $this->project->last_rated = date('Y-m-j H:i:s');
+      $this->project->save();
       $data['data'] = true;
       $this->load->view('ajax-response', $data);
-		}
-	}
+    }
+  }
 
-	public function processMove($entry_id, $dragged_to_id, $new_position)
-	{
-		$this->load->model('entry', 'entry', true);
-		$this->load->model('project', 'project', true);
-		$this->entry->read($entry_id);
-		$this->project->read($this->entry->project_id);
-		$initial_rating = $this->entry->rating;
-		$this->entry->reposition('removing');
-		$this->entry->rating = substr($dragged_to_id, 4);
-		$this->entry->position = $new_position;
-		$this->entry->save();
-		$this->entry->reposition();
+  public function processMove($entry_id, $dragged_to_id, $new_position)
+  {
+    $this->load->model('entry', 'entry', true);
+    $this->load->model('project', 'project', true);
+    $this->entry->read($entry_id);
+    $this->project->read($this->entry->project_id);
+    $initial_rating = $this->entry->rating;
+    $this->entry->reposition('removing');
+    $this->entry->rating = substr($dragged_to_id, 4);
+    $this->entry->position = $new_position;
+    $this->entry->save();
+    $this->entry->reposition();
 
-		if($initial_rating != '-1' && $this->entry->rating == '-1')
-		{
-			$this->load->model('entry', 'entryObject', true);
-			$entry = $this->entryObject->load($this->entry);
-			$this->entry->watermark('not-interested');
-			$bucket = $this->project->thumbsBucket();
-			$container = $this->config->item('container_bucket');
-			$data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
-		}
-		elseif($initial_rating == '-1' && $this->entry->rating != '-1')
-		{
+    if($initial_rating != '-1' && $this->entry->rating == '-1')
+    {
+      $this->load->model('entry', 'entryObject', true);
+      $entry = $this->entryObject->load($this->entry);
+      $this->entry->watermark('not-interested');
+      $bucket = $this->project->thumbsBucket();
+      $container = $this->config->item('container_bucket');
+      $data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
+    }
+    elseif($initial_rating == '-1' && $this->entry->rating != '-1')
+    {
 
-			$this->load->model('entry', 'entryObject', true);
-			$entry = $this->entryObject->load($this->entry);
-			$this->load->library('s3');
-			$container = $this->config->item('container_bucket');
-			$bucket = $this->project->bucket();
-			$image = $this->s3->getObject($entry->name(), $bucket);
-			file_put_contents('./application/tmp/'.$entry->name(), $image);
-			$image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
-			$entry->createThumb($image);
-			unlink($image);
-			$data['data'] = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
-		}
-		else
-		{
-			$data['data'] = true;
-		}
+      $this->load->model('entry', 'entryObject', true);
+      $entry = $this->entryObject->load($this->entry);
+      $this->load->library('s3');
+      $container = $this->config->item('container_bucket');
+      $bucket = $this->project->bucket();
+      $image = $this->s3->getObject($entry->name(), $bucket);
+      file_put_contents('./application/tmp/'.$entry->name(), $image);
+      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
+      $entry->createThumb($image);
+      unlink($image);
+      $data['data'] = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
+    }
+    else
+    {
+      $data['data'] = true;
+    }
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
-		$this->load->view('ajax-response', $data);
-	}
-	public function winner()
-	{
-		$this->load->helper('file');
-		$this->history->exclude();
-		$this->load->model('project', 'project', true);
-		$this->entry->read( $this->input->post('id') );
-		if( !$this->auth_user->owns($this->entry->project()) )
-		{
-			$this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
+    $this->load->view('ajax-response', $data);
+  }
+  public function winner()
+  {
+    $this->load->helper('file');
+    $this->history->exclude();
+    $this->load->model('project', 'project', true);
+    $this->entry->read( $this->input->post('id') );
+    if( !$this->auth_user->owns($this->entry->project()) )
+    {
+      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
-		}
-		else
-		{
+    }
+    else
+    {
       $this->project->read( $this->entry->project_id );
       if( !$this->project->status('Wrap Up') )
       {
@@ -301,10 +301,10 @@ class Entries extends CI_Controller {
       $html = $this->load->view('contracts/transfer-of-rights', $data, true);
       $this->load->helper('pdf');
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
-			$original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
-			$this->load->library('s3');
-			if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
-				unlink($original);
+      $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
+      $this->load->library('s3');
+      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
+        unlink($original);
 
       $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());
@@ -313,75 +313,75 @@ class Entries extends CI_Controller {
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
       else
         redirect('designtourney/entries/rate/'.$this->project->id);
-		}
-	}
+    }
+  }
   
-	public function voteUp()
-	{
-		$this->entry->read( $this->input->post('id') );
-		$this->entry->registerVote( $this->input->post('name'), 1 );
-	}
+  public function voteUp()
+  {
+    $this->entry->read( $this->input->post('id') );
+    $this->entry->registerVote( $this->input->post('name'), 1 );
+  }
 
   public function delete($id)
-	{
-		$this->entry->read( $id );
-		if( !$this->auth_user->owns($this->entry) )
-		{
-			$this->session->set_usermsg(9, 'Please log in as this entry\'s provider before deleting it.');
-			redirect('users/login'); // checked message and aware of problems
-		}
-		else
-		{
-			$this->entry->deleted = 1;
-			$this->entry->save();
+  {
+    $this->entry->read( $id );
+    if( !$this->auth_user->owns($this->entry) )
+    {
+      $this->session->set_usermsg(9, 'Please log in as this entry\'s provider before deleting it.');
+      redirect('users/login'); // checked message and aware of problems
+    }
+    else
+    {
+      $this->entry->deleted = 1;
+      $this->entry->save();
 
-			$this->session->set_usermsg(2, 'You have successfully withdrawn your entry.');
-			redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
-		}
-	}
+      $this->session->set_usermsg(2, 'You have successfully withdrawn your entry.');
+      redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
+    }
+  }
 
-	public function generatePDF()
-	{
-		$this->load->model('project', 'project', true);
-		$this->project->read( $this->input->post('project_id') );
+  public function generatePDF()
+  {
+    $this->load->model('project', 'project', true);
+    $this->project->read( $this->input->post('project_id') );
 
-		$config['upload_path'] = './application/firmlogos/';
-		$config['allowed_types'] = 'gif|jpg|png';
-		$config['max_size'] = '4096';
-		$config['encrypt_name'] = true;
+    $config['upload_path'] = './application/firmlogos/';
+    $config['allowed_types'] = 'gif|jpg|png';
+    $config['max_size'] = '4096';
+    $config['encrypt_name'] = true;
 
-		$this->upload->initialize($config) ;
-		if ( $this->upload->do_upload('upload'))
-		{
-			$file_data = $this->upload->data();
-			unset($config);
-			$this->load->library('image_lib');
-			$config['image_library'] = 'GD2';
-			$config['quality'] = 85;
-			$config['source_image'] = $file_data['full_path'];
-			$config['maintain_ratio'] = true;
-			$config['width'] = 350;
-			$config['height'] = 350;
-			$this->image_lib->clear();
-			$this->image_lib->initialize($config);
-			$this->image_lib->resize();
-			$data['logo'] = $file_data['file_name'];
-			$this->auth_user->saveLogo($file_data);
+    $this->upload->initialize($config) ;
+    if ( $this->upload->do_upload('upload'))
+    {
+      $file_data = $this->upload->data();
+      unset($config);
+      $this->load->library('image_lib');
+      $config['image_library'] = 'GD2';
+      $config['quality'] = 85;
+      $config['source_image'] = $file_data['full_path'];
+      $config['maintain_ratio'] = true;
+      $config['width'] = 350;
+      $config['height'] = 350;
+      $this->image_lib->clear();
+      $this->image_lib->initialize($config);
+      $this->image_lib->resize();
+      $data['logo'] = $file_data['file_name'];
+      $this->auth_user->saveLogo($file_data);
 
-		}
-		elseif( $logo = $this->input->post('image') )
-			$data['logo'] = $logo;
-		$five = $this->input->post('5_star');
-		$four = $this->input->post('4_star');
-		$three = $this->input->post('3_star');
-		$two = $this->input->post('2_star');
-		$one = $this->input->post('1_star');
-		$unrated = $this->input->post('unrated');
-		$data['entries'] = $this->project->pdfEntries($five, $four, $three, $two, $one, $unrated);
-		$data['object'] = $this->entry;
-		$html = $this->load->view('entries/pdf-data', $data, true);
-		$this->load->helper('pdf');
-		pdf_create($html, 'entries-'.$this->project->id, true);
-	}
+    }
+    elseif( $logo = $this->input->post('image') )
+      $data['logo'] = $logo;
+    $five = $this->input->post('5_star');
+    $four = $this->input->post('4_star');
+    $three = $this->input->post('3_star');
+    $two = $this->input->post('2_star');
+    $one = $this->input->post('1_star');
+    $unrated = $this->input->post('unrated');
+    $data['entries'] = $this->project->pdfEntries($five, $four, $three, $two, $one, $unrated);
+    $data['object'] = $this->entry;
+    $html = $this->load->view('entries/pdf-data', $data, true);
+    $this->load->helper('pdf');
+    pdf_create($html, 'entries-'.$this->project->id, true);
+  }
 }
 ?>

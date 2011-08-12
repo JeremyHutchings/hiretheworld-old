@@ -243,10 +243,8 @@
 	
 	function time_compare($t1, $op, $t2)
 	{
-		if (is_int($t1))
-			$t1 = date('Y-m-d',$t1);
-		if (is_int($t2))
-			$t2 = date('Y-m-d',$t2);
+		if (is_int($t1)) $t1 = date('Y-m-d',$t1);
+		if (is_int($t2)) $t2 = date('Y-m-d',$t2);
 		$t1 = new Datetime($t1);
 		$t2 = new Datetime($t2);
 		switch($op)

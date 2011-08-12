@@ -1,1 +1,0 @@
-UPDATE users SET forum_flag=1;

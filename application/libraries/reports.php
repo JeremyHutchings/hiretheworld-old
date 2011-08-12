@@ -2,11 +2,112 @@
 /**
  * the reports library
  *
- * This class manages complex queries and data structures for reports
+ * This library manages complex queries and data structures for reports
  *
- * @package application
- * @subpackage libraries
+ * @package reports
+ * @subpackage admin_portal
  */
+class reportPeriod {
+  public $type;
+  public $keyFormat;
+  public $SQLkeyFormat;
+  public $NameFormat;
+  protected $startDate;
+  protected $endDate;
+  protected $firstDate;
+  protected $lastDate;
+  
+  function __construct( $type, $startDate = null, $endDate = null )
+  {
+    $this->setType($type);
+    if ( is_null($startDate) ) $this->startDate = strtotime('now');
+    else $this->startDate = strtotime($startDate);
+    if ( is_null($endDate) ) $this->endDate = strtotime('now');
+    else $this->endDate = strtotime($endDate);
+  }
+  
+  public function setType( $type )
+  {
+    $this->type = $type;
+    if( $this->type == 'month' )  // Monthly report
+    {
+      $this->keyFormat = 'Y-m';
+      $this->SQLkeyFormat = '%Y-%m';
+      $this->NameFormat = 'M Y';
+    }
+    elseif( $this->type == 'week' ) // Weekly report
+    {
+      $this->keyFormat = 'Y-W';
+      $this->SQLkeyFormat = '%x-%v';
+      $this->NameFormat = 'm/d/y';
+    }
+    elseif( $this->type == 'day' ) // Daily report
+    {
+      $this->keyFormat = 'Y-m-d';
+      $this->SQLkeyFormat = '%Y-%m-%d';
+      $this->NameFormat = 'm/d/y';
+    }
+  }
+  
+  public function set( $date )
+  {
+    //return date('Y-m-d',strtotime($start_date.' -1 '.$period))
+    if ( $this->type == 'month' )
+    {
+      $this->firstDate = strtotime( date( 'Y-m', strtotime($date) ) );
+      $this->lastDate = strtotime( date( 'Y-m-d', $this->firstDate ).' +1 month -1 day' );
+    }
+    elseif( $this->type == 'week' )
+    {
+      $day = date('w', strtotime($date));
+      if ( $day == 0 ) $day = 7; // Sunday
+      $day--;
+      $this->firstDate = strtotime( date( 'Y-m-d', strtotime($date) ).' -'.$day.' days' );
+      $this->lastDate = strtotime( date( 'Y-m-d', strtotime($date) ).' +'.(6-$day).' days' );
+    }
+    elseif( $this->type == 'day' )
+    {
+      $this->firstDate = strtotime($date);
+      $this->lastDate = strtotime($date);
+    }
+    
+    if ( $this->firstDate < $this->startDate ) $this->firstDate = $this->startDate;
+    if ( $this->lastDate > $this->endDate ) $this->lastDate = $this->endDate;
+  }
+  
+  public function next()
+  {
+    if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate ) return false;
+    $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
+    return true;
+  }
+  
+  public function countDays()
+  {
+    return round(1 + ($this->lastDate - $this->firstDate)/(60*60*24),0);
+  }
+  
+  public function key()
+  {
+    return date( $this->keyFormat, $this->firstDate );
+  }
+  
+  public function name()
+  {
+    return date( $this->NameFormat, $this->lastDate );
+  }
+  
+  public function firstDate()
+  {
+    return date( 'Y-m-d', $this->firstDate );
+  }
+  
+  public function lastDate()
+  {
+    return date( 'Y-m-d', $this->lastDate );
+  }
+}
+
 class Reports {
   /**********************************************
    * SUPPORT
@@ -79,67 +180,53 @@ class Reports {
     // Calculate number of users as of the start date
     $startUsers = $this->countUsers(null, date('Y-m-d', strtotime($start_date.' -1 day')))->total_users;
 
-    // Generate a query based on a given period.
-    if( $period == 'month' )  // Monthly report
-    {
-      $keyFormat = 'Y-m';
-      $query = "
-        select date_format(registration_date, '%M %Y') period_name,
-               date_format(registration_date, '%Y-%m') array_key,
-               count(id) cnt
-          from users
-         where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
-         group by date_format(registration_date, '%Y-%m') asc";
-    }
-    elseif( $period == 'week' ) // Weekly report
-    {
-      $keyFormat = 'Y-W';
-      $query = "
-        select date_format(registration_date, 'Week %v of %x') period_name,
-               date_format(registration_date, '%x-%v') array_key,
-               count(id) cnt
-          from users
-         where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
-         group by date_format(registration_date, '%x-%v') asc";
-    }
-    elseif( $period == 'day' ) // Daily report
-    {
-      $keyFormat = 'Y-m-d';
-      $query = "
-        select date_format(registration_date, '%m/%d/%y') period_name,
-               date_format(registration_date, '%Y-%m-%d') array_key,
-               count(id) cnt
-          from users
-         where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
-         group by date_format(registration_date, '%d') asc";
-    }
+    // Generate a proper retort period object.
+    $period = new reportPeriod( $period, $start_date, $end_date );
 
     // Create resulting array
     $aRes = array();
     
     // Execute query
     $ci = &get_instance();    
+    $query = "
+      select date_format(registration_date, '".$period->SQLkeyFormat."') array_key,
+             count(id) cnt
+        from users
+       where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
+       group by date_format(registration_date, '".$period->SQLkeyFormat."') asc";
     $result = $ci->db->query($query)->result();
-    $prevUsers = $startUsers;
-    $curDate = date('Y-m-d',strtotime($start_date.' -1 '.$period));
-    foreach( $result as $cur )
-    {
-      $key = $cur->array_key;
-      
-      do
-      {
-        $aRes[$key] = (object)array(
-          'period_name' => $cur->period_name,
-          'new_users'   => $cur->cnt,
-          'total_users' => $prevUsers + $cur->cnt
-        );
-        $curDate = date('Y-m-d',strtotime($curDate.' +1 '.$period));
-      }
-      while ( $key != date($keyFormat, strtotime($curDate)) );
-
-      $prevUsers += $cur->cnt;
-    }    
     
+    // Process query results
+    $prevUsers = $startUsers;
+    $period->set($start_date);
+    if ( count($result) > 0 )
+    {
+      foreach( $result as $cur )
+      {
+        do
+        {
+          $key = $period->key();
+          $aRes[$key] = (object)array(
+            'period_name' => $period->name(),
+            'new_users'   => round($cur->cnt/$period->countDays(),1),
+            'total_users' => $prevUsers + $cur->cnt
+          );
+          $period->next();
+        }
+        while ( $key != $cur->array_key );
+  
+        $prevUsers += $cur->cnt;
+      }
+    }
+    else
+    {
+      $key = $period->key();
+      $aRes[$key] = (object)array(
+        'period_name' => $period->name(),
+        'new_users'   => 0,
+        'total_users' => $prevUsers
+      );
+    }
     return $aRes;
   } // countUsersHistory
   

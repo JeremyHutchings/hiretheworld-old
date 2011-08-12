@@ -14,7 +14,7 @@ $(function()
         dataType: 'json',
         success: function(data)
         {
-          if( data.status === true )
+          if( data.response === true )
           {
             $.modal.close();
             $(form).clearForm();

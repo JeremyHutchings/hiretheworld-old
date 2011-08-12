@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project name="htw-master-build" default="ant-build" basedir=".">
+
+ <property name="source" value="application"/>
+ <property name="ignore" value="application/cache,application/config,application/core,application/crons,application/errors,application/files,application/helpers,application/hooks,application/images,application/language,application/libraries,application/logs,application/phpunit_tests,application/scripts,application/selenium_tests,application/tmp,application/views"/>
+
+ <target name="clean"
+         description="Clean up and create artifact directories">
+  <delete dir="${basedir}/ant-build/api"/>
+  <delete dir="${basedir}/ant-build/code-browser"/>
+  <delete dir="${basedir}/ant-build/coverage"/>
+  <delete dir="${basedir}/ant-build/logs"/>
+  <delete dir="${basedir}/ant-build/pdepend"/>
+
+  <mkdir dir="${basedir}/ant-build/api"/>
+  <mkdir dir="${basedir}/ant-build/code-browser"/>
+  <mkdir dir="${basedir}/ant-build/coverage"/>
+  <mkdir dir="${basedir}/ant-build/logs"/>
+  <mkdir dir="${basedir}/ant-build/pdepend"/>
+ </target>
+
+ <target name="phpunit"
+         description="Run unit tests using PHPUnit and generates junit.xml and clover.xml">
+  <exec executable="phpunit" failonerror="true"/>
+  <arg value="--log-junit ${basedir}/ant-build/junit.xml" />
+  <arg value="--coverage-clover ${basedir}/ant-build/clover.xml" />
+ </target>
+
+ <target name="parallelTasks"
+         description="Run the pdepend, phpmd, phpcpd, phpcs, phpdoc and phploc tasks in parallel using a maximum of 3 threads.">
+  <parallel threadCount="3">
+   <sequential>
+    <antcall target="pdepend"/>
+    <antcall target="phpmd"/>
+   </sequential>
+   <antcall target="phpcpd-controllers"/>
+   <antcall target="phpcpd-models"/>
+   <antcall target="phpcs"/>
+   <antcall target="phpdoc"/>
+   <antcall target="phploc"/>
+  </parallel>
+ </target>
+
+ <target name="pdepend"
+         description="Generate jdepend.xml and software metrics charts using PHP_Depend">
+  <exec executable="pdepend">
+   <arg value="--jdepend-xml=${basedir}/ant-build/logs/jdepend.xml" />
+   <arg value="--jdepend-chart=${basedir}/ant-build/pdepend/dependencies.svg" />
+   <arg value="--overview-pyramid=${basedir}/ant-build/pdepend/overview-pyramid.svg" />
+   <arg value="--ignore=${ignore}" />
+   <arg path="${source}" />
+  </exec>
+ </target>
+
+ <target name="phpmd"
+         description="Generate pmd.xml using PHPMD">
+  <exec executable="phpmd">
+   <arg path="${source}/controllers,${source}/models" />
+   <arg value="xml" />
+   <!-- arg value="${basedir}/ant-build/phpmd.xml" /-->
+   <arg value="codesize,unusedcode" />
+   <arg value="--reportfile" />
+   <arg value="${basedir}/ant-build/logs/pmd.xml" />
+  </exec>
+ </target>
+
+ <target name="phpcpd-controllers"
+         description="Generate pmd-cpd-controllers.xml using PHPCPD">
+  <exec executable="phpcpd">
+   <arg value="--log-pmd" />
+   <arg value="${basedir}/ant-build/logs/pmd-cpd-controllers.xml" />
+   <arg path="${source}/controllers" />
+  </exec>
+ </target>
+
+ <target name="phpcpd-models"
+         description="Generate pmd-cpd-models.xml using PHPCPD">
+  <exec executable="phpcpd">
+   <arg value="--log-pmd" />
+   <arg value="${basedir}/ant-build/logs/pmd-cpd-models.xml" />
+   <arg path="${source}/models" />
+  </exec>
+ </target>
+
+ <target name="phploc"
+         description="Generate phploc.csv">
+  <exec executable="phploc">
+   <arg value="--exclude" />
+   <arg value="${ignore}" />
+   <arg value="--log-csv" />
+   <arg value="${basedir}/ant-build/logs/phploc.csv" />
+   <arg path="${source}" />
+  </exec>
+ </target>
+
+ <target name="phpcs"
+         description="Generate checkstyle.xml using PHP_CodeSniffer">
+  <exec executable="phpcs" output="/dev/null">
+   <arg value="--report=checkstyle" />
+   <arg value="--severity=3" />
+   <arg value="--report-file=${basedir}/ant-build/logs/checkstyle.xml" />
+   <arg value="--standard=${basedir}/ant-build/phpcs.xml" />
+   <arg value="--extensions=php" />
+   <arg value="--ignore=${ignore}" />
+   <arg path="${source}" />
+  </exec>
+ </target>
+
+ <target name="phpdoc"
+         description="Generate API documentation using docblox">
+  <exec executable="docblox">
+   <arg value="run" />
+   <arg value="--directory" />
+   <arg value="${source}/controllers,${source}/models" />
+   <arg value="--title" />
+   <arg value="HTW" />
+   <arg value="--force" />
+   <arg value="--target" />
+   <arg path="${basedir}/ant-build/api" />
+  </exec>
+ </target>
+
+ <target name="phpcb"
+         description="Aggregate tool output with PHP_CodeBrowser">
+  <exec executable="phpcb">
+   <arg value="--log" />
+   <arg path="${basedir}/ant-build/logs" />
+   <arg value="--source" />
+   <arg path="${source}" />
+   <arg value="--output" />
+   <arg path="${basedir}/ant-build/code-browser" />
+  </exec>
+ </target>
+
+ <!--
+ <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
+      -->
+<target name="ant-build" depends="clean,parallelTasks,phpcb"/>
+</project>
+

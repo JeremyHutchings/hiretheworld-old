@@ -4,7 +4,7 @@
  *
  * Manages administrative functionality and reports
  *
- * @package HTW
+ * @package HTW-Admin
  * @subpackage admin_portal
  * @todo clean up
  */
@@ -23,7 +23,6 @@ class Admin extends CI_Controller {
       $this->session->set_userdata('auth_user_id', $this->session->userdata('admin_id'));
       $this->session->unset_userdata('admin_id');
     }
-    $this->load->helper('date');
   }
 
   /**
@@ -48,7 +47,6 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
       $this->load->helper('form');
       $this->load->library('reports');
 
@@ -65,8 +63,6 @@ class Admin extends CI_Controller {
 
       if( is_null($end_date) ) $end_date = date('Y-m-d');
       else $end_date = date('Y-m-d', strtotime($end_date));
-
-      for( $i = date('Y')- 5; $i <= date('Y'); $i++ ) $years[$i] = $i;
 
       $year_count = date('Y', strtotime($end_date)) - date('Y', strtotime($start_date));
       $month_count = $year_count*12 + date('m', strtotime($end_date)) - date('m', strtotime($start_date));
@@ -96,7 +92,7 @@ class Admin extends CI_Controller {
       foreach( $historyData as $cur )
       {
         $gchart_xname[] = $cur->period_name;
-        $gchart_total_new[] = $cur->new_users;
+        $gchart_total_new[] = $cur->new_users; // New users PER DAY
         $gchart_total[] = $cur->total_users;
       }
 
@@ -208,13 +204,18 @@ class Admin extends CI_Controller {
         if ($deleted == 0 and $live == 0) $live = 1; // show live jobs if both are checked off
       }
 
-      if ($draft) $filter[] = 'draft';
-      if ($open) $filter[] = 'open';
-      if ($filled) $filter[] = 'filled';
-      if ($closed) $filter[] = 'closed';
+      if ($draft) $status[] = 'draft';
+      if ($open) $status[] = 'open';
+      if ($filled) $status[] = 'filled';
+      if ($closed) $status[] = 'closed';
       
-      if ($all or count($filter)<1) $filter = 'all';
-      $job_list = $this->job->get(null, $filter, null, null, true, $deleted, $live, $from, $to);
+      if ($all or count($status)<1) $status = 'all';
+      
+      $filter = array( 'status' => $status, 'date_from' => $from, 'date_to' => $to );
+      if ( $deleted and !$live ) $filter['deleted'] = 1;
+      elseif ( !$deleted and $live ) $filter['deleted'] = 0;
+      
+      $job_list = $this->job->get($filter);
 
       $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
       $data['jobs'] = $job_list;
@@ -278,21 +279,17 @@ class Admin extends CI_Controller {
    *
    * Displays a list of all valid promo codes
    */
-  function promoCodes($all = false)
+  function promoCodes()
   {
     if( $this->auth_user->isAdministrator() )
     {
-      if( $all )
-        $this->history->push('admin/promoCodes/all');
-      else
-        $this->history->push('admin/promoCodes');
-
+      $this->history->push('admin/promoCodes');
       $this->load->model('promocode', 'promoCode', true);
+      
       $now = date('Y-m-d H:i:s');
-      if( $all )
-        $data['promo_codes'] = $this->promoCode->all();
-      else
-        $data['promo_codes'] = $this->promoCode->get( array('expiry >'=>$now) );
+      $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
+      $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
+      
       $data['codeObject'] = $this->promoCode;
       $data['assets'] = get_assets('admin/promoCodes');
       $data['view'] = 'admin/wrapper';
@@ -362,9 +359,9 @@ class Admin extends CI_Controller {
       if( $this->$objectType->save() )
       {
         if ( $this->input->post('id') )
-          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.'" was successfully saved!');
+          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' was successfully saved!');
         else
-          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.'" is now active!');
+          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' is now active!');
       }
       redirect();
     }
@@ -488,6 +485,38 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+  /**
+   * marketing
+   *
+   * marketing summary report
+   */
+  function marketing()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->history->push('admin/campaigns');
+
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      $data['assets'] = get_assets('admin/campaigns');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/campaigns';
+      $data['page'] = 'campaigns';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Campaigns';
+
+      $data['campaigns'] = $this->reports->summaryCampaigns($all);
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // marketing
 
   function revenue($start_date = null, $end_date = null)
   {
@@ -884,6 +913,9 @@ class Admin extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  /**
+   * adds expense category
+   */
   function addCategory($name, $type)
   {
     $this->load->model('category', 'category', true);
@@ -902,7 +934,8 @@ class Admin extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function refunds() {
+  function refunds()
+  {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
@@ -1611,7 +1644,7 @@ class Admin extends CI_Controller {
     }
   }
 
-function exportContactsToExcel($start_date = null, $end_date = null)
+  function exportContactsToExcel($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {

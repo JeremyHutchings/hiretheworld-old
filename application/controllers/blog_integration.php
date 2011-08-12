@@ -4,13 +4,13 @@ class Blog_Integration extends CI_Controller {
   function __construct()
   {
     parent::__construct();
-    $this->load->helper( array('form', 'date') );
+    $this->load->helper( array('form') );
   }
 
   /**
    * get the common $data array used for the rest of the get* functions
    */
-  private function getData($user = null)
+  private function getData()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -74,9 +74,9 @@ class Blog_Integration extends CI_Controller {
    * Gets all integration segments in returns the segments in a JSON
    * object.  This saves a few calls to the web server.
    */
-  function getIntegrationData($user = null)
+  function getIntegrationData()
   {
-    $data = $this->getData($user);
+    $data = $this->getData();
 
     $json->header = $this->load->view('includes/top', $data, true);
     $json->footer = $this->load->view('includes/bottom', $data, true);
@@ -86,30 +86,30 @@ class Blog_Integration extends CI_Controller {
     echo json_encode($json);
   }
 
-  function getHeader($user = null)
+  function getHeader()
   {
-    $data = $this->getData($user);
+    $data = $this->getData();
     $output = $this->load->view('includes/top', $data, true);
     echo $output;
   }
 
-  function getFooter($user = null)
+  function getFooter()
   {
-    $data = $this->getData($user);
+    $data = $this->getData();
     $output = $this->load->view('includes/bottom', $data, true);
     echo $output;
   }
 
-  function getCSS($user = null)
+  function getCSS()
   {
-    $data = $this->getData($user);
+    $data = $this->getData();
     $output = $this->load->view('includes/css', $data, true);
     echo $output;
   }
 
-  function getJavascript($user = null)
+  function getJavascript()
   {
-    $data = $this->getData($user);
+    $data = $this->getData();
     $output = $this->load->view('includes/basic_javascript', $data, true);
     echo $output;
   }

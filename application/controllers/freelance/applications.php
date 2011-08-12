@@ -1,11 +1,19 @@
-<?
+<?php
+/**
+ * the job application controller
+ *
+ * Manages job applications
+ *
+ * @package Freelance
+ * @subpackage applications
+ */
 class Applications extends CI_Controller {
 
   function __construct()
   {
     parent::__construct();
     $this->config->setSite('freelance');
-    $this->load->helper( array('form', 'date', 's3_auth') );
+    $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('candidate', 'candidate', true);
@@ -139,7 +147,7 @@ class Applications extends CI_Controller {
     $this->auth_user->addType('Provider'); // Automatically activate your freelancer account when you apply to a job
     if( !$this->auth_user->hasCompleted('contact') )
     {
-      $msg_addendum = ' However, before you can be hired, please fill out your contact information so the employer can know who you are.';
+      $msg_addendum = ' However, before you can be hired, please fill out your <a href="'.site_url('users/contactInformation').'">contact information</a> so the employer can know who you are.';
       $this->history->push('users/contactInformation');
     }
 
@@ -177,7 +185,7 @@ class Applications extends CI_Controller {
           $this->notification->invitationAccepted($this->candidate);
         else
         {
-          if ($this->candidate->hasCompleted('registration'))
+          if ($this->candidate->hasCompleted('contact'))
           {
             $this->notification->newCandidate($this->candidate);
           }
@@ -190,8 +198,11 @@ class Applications extends CI_Controller {
       }
 
       $msg = 'Success! You have submitted your application.'.$msg_addendum;
-
-      $this->session->set_usermsg(2, $msg);
+      
+      if ( $this->candidate->isDraft() )
+        $this->session->set_usermsg(3, $msg);
+      else
+        $this->session->set_usermsg(2, $msg);
     }
     else
     {
@@ -351,7 +362,7 @@ class Applications extends CI_Controller {
       }
       else
       {
-        $a = '<a href="'.HTW.'/financials/payments/'.'">';
+        $a = '<a href="' . HTW . '/financials/payments/">';
         $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> and start a '.$a.'payment method verification</a> process before hiring the contractor.');
         redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
       }
@@ -402,7 +413,8 @@ class Applications extends CI_Controller {
     redirect("freelance/applications/view/$job_id/$provider_id");
   }
 
-  public function hireConfirm($job_id) {
+  public function hireConfirm($job_id)
+  {
     $this->job->read($job_id);
     $provider_id = $this->auth_user->id;
     $this->candidate->read($provider_id, $job_id);

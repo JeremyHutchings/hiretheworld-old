@@ -16,6 +16,8 @@ class WithdrawalMethod extends BaseModel
   var $user_id;
   /** @var integer */
   var $type;
+  /** @var string */
+  var $address;
   /** @var datetime */
   var $date;
   /** @var integer */
@@ -43,14 +45,14 @@ class WithdrawalMethod extends BaseModel
       'name'=>'Payoneer', 'fee'=>10, 'type'=>2,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered email address:', 'validation' => 'email'),
-        array('field' => 'credential2', 'label' => 'Last 4 digits of your Payoneer Card:')
+        array('field' => 'credential2', 'label' => 'Last 4 digits of your Payoneer Card:', 'validation' => 'digits', 'attributes'=>array('maxlength' => 4))
       )
     ),
     3 => array(
       'name'=>'Western Union', 'fee'=>10, 'type'=>3,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Full Name:'),
-        array('field' => 'credential2', 'label' => 'Registered Country:')
+        array('field' => 'credential2', 'label' => 'Registered Country:', 'field_type'=>'dropdown', 'options'=>'countries')
       )
     )
   );
@@ -89,10 +91,21 @@ class WithdrawalMethod extends BaseModel
     else
     {
       $format = & self::$_TYPES[$this->type]['credentials'];
-      $ret = ''; $br = '';
+      $ret = ''; 
+      $br = '';
       foreach ($format as $cur)
       {
-        $ret .= $br.$this->{$cur['field']};
+        if( array_key_exists('options',$cur) and $cur['options'] == 'countries' )
+        {
+          $ci = & get_instance();
+          $country = '_country_'.$this->id.'_model';
+          $ci->load->model('country',$country);
+          $ci->$country->read( $this->{$cur['field']} );
+          $cred = $ci->$country->name;
+        }
+        else
+          $cred = $this->{$cur['field']};
+        $ret .= $br.$cred;
         $br = ', ';
       }
       return $ret;
@@ -137,24 +150,24 @@ class WithdrawalMethod extends BaseModel
       $this->session->set_validationmsg('Invalid ID');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero( $this->user_id) )
+    if( !$this->_ov->required( $this->user_id ) )
     {
       $this->session->set_validationmsg('User ID is required');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero( $this->type) )
+    else if( !$this->_ov->is_natural_no_zero( $this->user_id) )
+    {
+      $this->session->set_validationmsg('User ID is required');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->type ) )
     {
       $this->session->set_validationmsg('Type is required');
       $valid = false;
     }
-    if( !$this->_ov->required( $this->address ) )
+    else if( !$this->_ov->is_natural_no_zero( $this->type) )
     {
-      $this->session->set_validationmsg('Address is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->address, 1500 ) )
-    {
-      $this->session->set_validationmsg('Address cannot exceed max length of 1500');
+      $this->session->set_validationmsg('Invalid type');
       $valid = false;
     }
     if( !$this->_ov->required( $this->date ) )
@@ -162,14 +175,19 @@ class WithdrawalMethod extends BaseModel
       $this->session->set_validationmsg('Date is required');
       $valid = false;
     }
-    if( !$this->_ov->valid_datetime( $this->date) )
+    else if( !$this->_ov->valid_datetime( $this->date) )
     {
       $this->session->set_validationmsg('Invalid date');
       $valid = false;
     }
-    if( !$this->_ov->is_natural( $this->deleted) )
+    if( !$this->_ov->required( $this->deleted) )
     {
       $this->session->set_validationmsg('Deleted status bit is required');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural( $this->deleted) )
+    {
+      $this->session->set_validationmsg('Invalid deleted status bit');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->credential1, 250) )
@@ -177,15 +195,48 @@ class WithdrawalMethod extends BaseModel
       $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
       $valid = false;
     }
+
+    // if we're adding a paypal or a payoneer withdrawal method
+    // then the first credential must be a valid email
+    elseif( $this->type == 1 or $this->type == 2 )
+    {
+      if( !$this->_ov->valid_email( $this->credential1 ) )
+      {
+        $this->session->set_validationmsg('Invalid email address');
+        $valid = false;
+      }
+    }
     if( !$this->_ov->max_length( $this->credential2, 250) )
     {
       $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
       $valid = false;
     }
+
+    // if we're adding a payoneer method, then make sure the second
+    // credential is 4 digits only
+    elseif( $this->type == 2 )
+    {
+      if( !$this->_ov->is_natural( $this->credential2 ) or !$this->_ov->max_length( $this->credential2, 4 ) )
+      {
+        $this->session->set_validationmsg('Payoneer card identifier can only be 4 digits of greater or equal to zero');
+        $valid = false;
+      }
+    } 
     if( !$this->_ov->max_length( $this->credential3, 250) )
     {
       $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
       $valid = false;
+    }
+
+    // if we're adding a western union method, then make sure the
+    // second credential is a number > 0
+    elseif( $this->type == 3 )
+    {
+      if( !$this->_ov->is_natural_no_zero( $this->credential2 ) )
+      {
+        $this->session->set_validationmsg('Invalid country');
+        $valid = false;
+      } 
     }
     return $valid;
 	}
