@@ -1368,7 +1368,7 @@ class VT_Contest extends BaseProject
   {
     $this->load->helper('array');
 
-    $prizes = extract_subelements_from_array($this->vt_contest->obtainablePrizes(), 'amount');
+    $prizes = extract_subelements_from_array($this->obtainablePrizes(), 'amount');
     rsort($prizes);
 
     return isset($prizes[0]) ? $prizes[0] : 0;
