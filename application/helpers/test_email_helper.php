@@ -1,10 +1,10 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
 /**
- * Mimics the sendEmail() function in HTW_email_helper, but displays the 
+ * Mimics the sendEmail() function in HTW_email_helper, but displays the
  * contents of the email on screen rather than actually send the email.
- * 
- * @param mixed $data 
+ *
+ * @param mixed $data
  * @access public
  * @return void
  */
@@ -22,8 +22,10 @@ function sendEmail($data)
   $output .= $ci->load->view('emails/email',$data,true);
   $output .= '</div>';
 
-  $path = realpath( dirname(__FILE__) . "/../../notification_model_event_handler_test_artefacts/" ) . "/"; 
-  $file = $path . $test_function_name . ".html";
+  $path = dirname(__FILE__) . "/../../notification_model_event_handler_test_artefacts/";
+  if(!is_dir($path))
+    mkdir($path);
+  $file = realpath($path) . "/" . $test_function_name . ".html";
   $fh   = fopen($file, 'w') or die ("cannae open artefact file to write\n");
   fwrite($fh, $output);
   fclose($fh);
