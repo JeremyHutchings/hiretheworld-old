@@ -479,17 +479,17 @@ class HTW_User extends BaseModel
    *
    * @param date $end_date : Specify the end date of the balance; if null, end_date is set to current date. Default null.
    * @param integer $funded : Filters the search to whether the payments are funded. Default null.
-   *
+   * @param boolean $include_promo_credits : Filters out promo code credits
    * @return integer|float
    */
-  public function balance($end_date = null, $funded = null)
+  public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded;
+    $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_null($end_date) )
         $end_date = date('Y-m-d H:i:s');
-      $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded) + $this->totalDebits($this->registration_date, $end_date);
+      $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -610,6 +610,32 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Uses the promo code if it exists, has not expired, and has not already been used. These would be cash credit promo codes. Percentage ones would be ignored.
+   * @param object $promoCode : promocode object
+   * @return boolean
+   */
+  public function usePromoCode($promoCode)
+  {
+    if( $promoCode->exists() and !$promoCode->expired() and !$promoCode->usedBy($this) and $promoCode->type == promocode::$_TYPES['credit'] )
+    {
+      $ci = &get_instance();
+      
+      $this->db->insert('users_promo_codes', array( 'user_id'=>$this->id, 'promo_code_id'=>$promoCode->id ));
+      
+      $ci->load->model('payment');      
+      $ci->payment->source_id = $promoCode->id;
+      $ci->payment->date = date('Y-m-d H:i:s');
+      $ci->payment->type = payment::$_TYPES['promo code credit'];
+      $ci->payment->amount = $promoCode->amount;
+      $ci->payment->note = 'Promo code credit for code '.$promoCode->code;
+      $ci->payment->site = config_item('sites')->hiretheworld;
+      $ci->payment->funded = 1;
+      return $ci->payment->save();
+    }
+    return false;
+  }
+    
+  /**
    * Returns the credits the user has over a period of time.
    *
    * @param date $start_date : The start date of the credit records, used to set retrieval range.
@@ -619,11 +645,11 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (payments)
    */
-  public function credits($start_date, $end_date, $limit = null, $funded = null)
+  public function credits($start_date, $end_date, $limit = null, $funded = null, $include_promo_credits = true)
   {
     $start_date .=' 00:00:00';
     $end_date .=' 23:59:59';
-    $index = '_credits_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$limit.'_'.$funded;
+    $index = '_credits_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$limit.'_'.$funded.'_'.$include_promo_credits;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( isset($funded) )
@@ -631,7 +657,12 @@ class HTW_User extends BaseModel
       else
         $funded_string = '';
       // CLIENT PART
+      if ($include_promo_credits)
+      {
+        $promo_codes1 = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
+      }
       $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
+      
       // PROVIDER PART
       $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' ) '.$funded_string.' )';
 
@@ -640,7 +671,9 @@ class HTW_User extends BaseModel
       $assignments2 = $assignments2.' UNION '.$dt_projects;
       $payment_methods = '( SELECT payments.* FROM payments JOIN payment_methods ON payment_methods.id = payments.source_id WHERE payment_methods.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['payment method'].' ) '.$funded_string.' )';
 
-      $query = $assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
+      if ($include_promo_credits) $query = $promo_codes1.' UNION '.$assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
+      else $query = $assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
+      
       if( isset($limit) )
         $query .=' LIMIT '.$limit;
       $this->_custom_vars[$index] = true;
@@ -648,7 +681,69 @@ class HTW_User extends BaseModel
     }
     return $this->$index;
   }
+  
+  /*
+   * Returns the amount of credits that are withdrawable.
+   * @return float
+   */
+  public function withdrawable()
+  {
+      $end_date = date('Y-m-d H:i:s');
+      
+      // The equation for calculating how much you can withdraw:
+      // credits = ( earned_credits + withdrawal_debits )
+      // debits = ( promo_credits + spent_debits )
+      // withdrawable = credits + debits
+      //   where: if credits < 0; credits = 0
+      //          if debits < 0; debits = 0
+      //          if withdrawable < 0; withdrawable = 0
+      //
+      // * withdrawable_debits, spent_debits, debits are negative numbers
+      
+      $earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
+      $promo_credits = $this->promoCredits();
+      
+      $spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
+      $withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
+      
+      $max_withdrawable = $earned_credits + $withdrawal_debits;
+      if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
+      
+      $remaining_promo_credits = $promo_credits + $spent_debits;
+      if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
 
+      // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
+      // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
+      $withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
+      if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
+      
+      return $withdrawable_balance;
+  }
+
+  /**
+   * Returns the total number of promotional credits. Used to calculate withdrawable amounts.
+   * @return float
+   */
+  public function promoCredits()
+  {
+    $total = 0;
+    $CI = & get_instance();
+    $CI->load->model('payment');
+    
+    $query = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
+    
+    $promo_credits = $this->db->query($query)->result();
+ 
+    foreach( $promo_credits as $credit )
+    {
+      $CI->payment->load($credit);
+      $total += $CI->payment->amount($this);
+      $CI->payment->clear();
+    }
+
+    return round($total, 2);
+  }
+  
   /**
    * Returns the total number of credits over a period of time.
    *
@@ -659,14 +754,14 @@ class HTW_User extends BaseModel
    *
    * @return integer|float
    */
-  public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true)
+  public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true, $include_promo_credits = true)
   {
-    $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
+    $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_promo_credits;
     $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
     $CI->load->model('payment', $name, true);
-    foreach( $this->credits($start_date, $end_date, null, $funded) as $credit )
+    foreach( $this->credits($start_date, $end_date, null, $funded, $include_promo_credits) as $credit )
     {
       $CI->$name->load($credit);
       if( $include_cc or !$CI->$name->is('payment method') )
@@ -674,7 +769,7 @@ class HTW_User extends BaseModel
     }
     return round($total, 2);
   }
-
+  
   /**
    * Returns the total number of debits over a period of time.
    *
@@ -684,14 +779,14 @@ class HTW_User extends BaseModel
    *
    * @return integer|float
    */
-  public function totalDebits($start_date, $end_date, $funded = null)
+  public function totalDebits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
-    $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded;
+    $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
     $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
     $CI->load->model('payment', $name, true);
-    foreach( $this->debits($start_date, $end_date, $funded) as $debit )
+    foreach( $this->debits($start_date, $end_date, $funded, $include_withdrawal) as $debit )
     {
       $CI->$name->load($debit);
       $total += $CI->$name->amount($this);
@@ -710,7 +805,7 @@ class HTW_User extends BaseModel
     $index = '_total_spent_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = - $this->totalDebits($this->registration_date, date('Y-m-d H:i:s'), null);
+      $this->$index = - $this->totalDebits($this->registration_date, date('Y-m-d H:i:s'), null, false);
     }
     return $this->$index;
   }
@@ -726,7 +821,7 @@ class HTW_User extends BaseModel
     $index = '_total_earned_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->totalCredits($this->registration_date, date('Y-m-d H:i:s'), null, false);
+      $this->$index = $this->totalCredits($this->registration_date, date('Y-m-d H:i:s'), null, false, false);
     }
     return $this->$index;
   }
@@ -740,11 +835,11 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (payments)
    */
-  public function debits($start_date, $end_date, $funded = null)
+  public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
     $start_date .=' 00:00:00';
     $end_date .=' 23:59:59';
-    $index = '_debits_'.'_'.$start_date.'_'.$end_date.'_'.$funded;
+    $index = '_debits_'.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( isset($funded) )
@@ -761,16 +856,21 @@ class HTW_User extends BaseModel
       $assignments1 = $assignments1.' UNION '.$dt_projects_fees.' UNION '.$vt_contests_fees;
       // PROVIDER PART
       $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
-
-      $withdrawals = '( SELECT payments.* FROM payments JOIN withdrawals ON payments.source_id = withdrawals.id WHERE withdrawals.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['withdrawal'].' '.$funded_string.' )';
-
-      $query = $assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' ORDER BY date ASC';
+      
+      if ($include_withdrawal)
+      {
+        $withdrawals = '( SELECT payments.* FROM payments JOIN withdrawals ON payments.source_id = withdrawals.id WHERE withdrawals.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['withdrawal'].' '.$funded_string.' )';
+      }
+      
+      if ($include_withdrawal) $query = $assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' ORDER BY date ASC';
+      else $query = $assignments1.' UNION '.$assignments2.' ORDER BY date ASC';
+      
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->query($query)->result();
     }
+    
     return $this->$index;
   }
-
   /**
    * @todo
    *
@@ -794,7 +894,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns the oldest credit entry for this user. @todo is this correct, verify
+   * Returns the most recent credit entry for this user.
    *
    * @return Payment Object
    */
@@ -905,6 +1005,7 @@ class HTW_User extends BaseModel
       $CI->load->model('payment', $name, true);
 
       // Client part
+      $promo_codes1 = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
       $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['refund'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].' ) )';
       $dt_projects1 = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) )';
       $vt_contests1 = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) )';
@@ -916,7 +1017,7 @@ class HTW_User extends BaseModel
       $withdrawals = '( SELECT payments.* FROM payments JOIN withdrawals ON payments.source_id = withdrawals.id WHERE withdrawals.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['withdrawal'].' )';
       $payment_methods = '( SELECT payments.* FROM payments JOIN payment_methods ON payment_methods.id = payments.source_id WHERE payment_methods.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['payment method'].' ) )';
 
-      $query = $assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' UNION '.$payment_methods.' UNION '.$dt_projects1.' UNION '.$dt_projects2.' UNION '.$vt_contests1.' ORDER BY date DESC';
+      $query = $promo_codes1.' UNION '.$assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' UNION '.$payment_methods.' UNION '.$dt_projects1.' UNION '.$dt_projects2.' UNION '.$vt_contests1.' ORDER BY date DESC';
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->query($query)->result();
     }

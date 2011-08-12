@@ -25,6 +25,8 @@ class Campaign extends BaseModel
   var $email_attachment;
   /** @var datetime */
   var $expiry;
+  /** @var integer */
+  var $promo_code_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -48,6 +50,23 @@ class Campaign extends BaseModel
   public function readByCode($code)
   {
     $this->load( $this->db->where( array('code'=>$code) )->get('campaigns')->row() );
+  }
+  
+  /**
+   * gets the promocode object using the campaign's promo_code field
+   */
+  public function promoCode()
+  {
+		$index = '_promo_code_'.$this->promo_code_id.'_'.$this->id;
+		if( !isset($this->_custom_vars[$index]) )
+		{
+      $ci = & get_instance();
+      $ci->load->model('promocode', 'promocode', true);
+      $ci->promocode->read($this->promo_code_id);
+      $this->_custom_vars[$index] = true;
+      $this->$index = $ci->promocode;
+		}
+		return $this->$index;
   }
 
   /**

@@ -227,10 +227,10 @@ class Users extends CI_Controller {
 
       // If a campaign cookie is found then make sure it's not expired. If the campaign is
       // still valid then associate the user with the campaign, and send out any related
-      // emails if they exits.
+      // emails if they exist.
       if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
       {
-        $this->load->model('campaign', 'campaign',true);
+        $this->load->model('campaign', 'campaign', true);
         $this->campaign->readByCode($campaign->code);
         if( $this->campaign->exists() and !$this->campaign->expired() )
         {
@@ -252,6 +252,12 @@ class Users extends CI_Controller {
             if( isset( $this->campaign->email_attachment ) )
               unlink('./application/tmp/'.$attachment_name);
           }
+          
+          $promoCode = $this->campaign->promoCode(); // promo code
+          if( isset($promoCode) and $this->user->usePromoCode($promoCode) )
+          {
+            $this->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
+          }
         }
 
         //unset the cookie, because they've already been saved into the database now
@@ -260,7 +266,6 @@ class Users extends CI_Controller {
       }
       redirect();
     }
-
   }
 
   function changePassword()
@@ -1731,7 +1736,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( $this->auth_user->balance(null,true) >= $this->input->post('amount') )
+      if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
       {
         $this->load->model('withdrawal','withdrawal',true);
         $this->load->model('payment','payment',true);
