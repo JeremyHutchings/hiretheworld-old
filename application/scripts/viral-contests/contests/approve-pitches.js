@@ -29,7 +29,7 @@ $(function() {
         dataType: "json",
         success: function(data) {
           $.modal.close();
-          if (data.status === true) {
+          if (data.response === true) {
             reply_form.closest(".pitch_frame").hide("slow");
             $(".pitch-queue").html(parseInt($(".pitch-queue").html(), 10) - 1);
           } else {

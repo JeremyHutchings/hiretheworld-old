@@ -22,4 +22,19 @@ $(function()
     ev.preventDefault();
     $(this).closest('form').submit(); 
   });
+  $('select#promo_type').change(function()
+  {
+    if ( $('select$promo_type option:selected').val() == 1 ) // percentage
+    {
+      $('label#amount_label').html( 'Discount Percentage' );
+      $('input#amount_input').attr('max','100');
+      $('input#amount_input').val('');
+    }
+    if ( $('select$promo_type option:selected').val() == 2 ) // credit
+    {
+      $('label#amount_label').html( 'Fixed Credit Amount' );
+      $('input#amount_input').removeAttr('max');
+      $('input#amount_input').val('');
+    }
+  });
 });

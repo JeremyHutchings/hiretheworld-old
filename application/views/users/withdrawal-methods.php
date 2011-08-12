@@ -19,7 +19,7 @@
         </div>
         <div class="span-24">
           <form id="withdrawal-form" method="post" action="<?= site_url('users/saveWithdrawalMethods') ?>">
-            <div class="span-24 last append-bottom prepend-top">
+            <div class="span-24 append-bottom prepend-top">
               <div class="span-9 align-right header-lg">
               <?= form_label('Type:','type') ?>
               </div>
@@ -27,7 +27,7 @@
               <?= form_dropdown('type',$withdrawal_methods,'','class="required"') ?>
               </div>
             </div>
-            <div id="credentials" class="span-24 last append-bottom credentials"></div>
+            <div id="credentials" class="span-24 append-bottom credentials"></div>
           </form>
         </div>
       </div>

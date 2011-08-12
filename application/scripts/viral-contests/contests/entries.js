@@ -53,7 +53,7 @@ function nowPlaying() {
       $(".comments-div").append("No comments yet.");
     } else {
       for (i = 0; i < comments.length; i = i + 1) {
-        var profile = '<a href="https://www.hiretheworld.com/profile/' + comments[i].commenter + '/">' + comments[i].commenter + "</a>", date = '<span class="smalldate">' + comments[i].formatted_date + "</span>", comment = $('<div class="comment-body span-12 last prepend-top">' + comments[i].body.replace(/\n/g, "<br />") + "<br />" + profile + " " + date + "</div>");
+        var profile = '<a href="' + $('#base_url').val() + 'profile/' + comments[i].commenter + '/">' + comments[i].commenter + "</a>", date = '<span class="smalldate">' + comments[i].formatted_date + "</span>", comment = $('<div class="comment-body span-12 last prepend-top">' + comments[i].body.replace(/\n/g, "<br />") + "<br />" + profile + " " + date + "</div>");
         $(".comments-div").append(comment);
       }
     }
@@ -75,20 +75,21 @@ $(function() {
       contest_id: $('#contest-id').val()
     }, function(data) {
       if ( data.response === false ) {
-        window.location = $('input[name="entries-home"]').val()
+        window.location = $('input[name="entries-home"]').val();
       }
     }, 'json');
   }
-  function loadEntryList(url, page) {
+  function loadEntryList(url, page) { 
     if (page !== active_page) {
+      var ajax_loader = $('img','#ajax-loader').clone();
+      ajax_loader.addClass('ajax_loader');
+      $('.portalContent','#entry-list').html( ajax_loader );
       $.get(url, function(data) {
         $("#entry-list").html(data);
         active_page = page;
         if (click_video) {
           $('.portalContent img[alt="' + url_identifier + '"]').closest("div.preview").click();
           click_video = false;
-        } else {
-          nowPlaying();
         }
       });
     } else {
@@ -157,9 +158,10 @@ $(function() {
     ev.preventDefault();
     var image = $("img", this);
     var identifier = image.attr("alt");
+    var enable_chart = image.nextAll('input[name="enable-charts"]').val();
     window.location.hash = identifier;
     $(".video-player iframe").attr("src", "https://www.youtube.com/embed/" + identifier + "?wmode=transparent").attr("now-playing", identifier);
-    if (image.nextAll('input[name="enable-charts"]').val()) {
+    if ( enable_chart ) {
       $(".video-title").html(image.attr("title") + '<a class="action analytics-toggler" href="#">Toggle Analytics</a>');
     } else {
       $(".video-title").html(image.attr("title"));
@@ -189,7 +191,7 @@ $(function() {
           $("#client-rating-form").ajaxSubmit({
             dataType: "json",
             success: function(data) {
-              if (data.status === true) {
+              if (data.response === true) {
                 image.nextAll('input[name="rating"]').attr("value", data.vote);
                 $(".float-left").css("font-weight", "normal").css("color", "black");
               }
@@ -209,23 +211,27 @@ $(function() {
     $('input[name="entry_id"]', "#public-voting-form").val(entry_id);
     $('input[name="entry_id"]', "#client-rating-form").val(entry_id);
     var public_vote = image.nextAll('input[name="public_vote"]').val();
-    if (public_vote !== "") {
+    $(".rate-it", "#public-voting-form").html('<input name="public_vote" value="1" type="radio" class="star" /><input name="public_vote" value="2" type="radio" class="star" /><input name="public_vote" value="3" type="radio" class="star" /><input name="public_vote" value="4" type="radio" class="star" /><input name="public_vote" value="5" type="radio" class="star" />');
+    if (public_vote !== "") 
+    {
       $(".rate-blurp", "#public-voting-form").html("Thanks for voting!");
-      $(".rate-it", "#public-voting-form").html('<span class="star-rating-control star-rating-readonly">');
-      for (var count = 0; count < public_vote; count++) {
-        $(".rate-it", "#public-voting-form").append('<div class="star-rating rater-0 star star-rating-applied star-rating-live star-rating-on star-rating-readonly"><a title="' + count + '">' + count + "</a></div>");
-      }
-      $(".rate-it", "#public-voting-form").append("</span>");
-    } else {
+      $('input[type="radio"][value="' + public_vote+ '"]', "#public-voting-form").attr("checked", "checked");
+      $('input.star','#public-voting-form').rating(
+      {
+        required: true,
+        readOnly: true
+      });
+    } 
+    else 
+    {
       $(".rate-blurp", "#public-voting-form").html("Rate this video!");
-      $(".rate-it", "#public-voting-form").html('<input name="public_vote" value="1" type="radio" class="star" /><input name="public_vote" value="2" type="radio" class="star" /><input name="public_vote" value="3" type="radio" class="star" /><input name="public_vote" value="4" type="radio" class="star" /><input name="public_vote" value="5" type="radio" class="star" />');
       $("input.star", "#public-voting-form").rating({
         required: true,
         callback: function() {
           $("#public-voting-form").ajaxSubmit({
             dataType: "json",
             success: function(data) {
-              if (data.status === true) {
+              if (data.response === true) {
                 $('input[name="public_vote"]', "form#public-voting-form").rating("disable");
                 image.nextAll('input[name="public_vote"]').val(data.vote);
                 $(".rate-blurp").html("Thanks for voting!");
@@ -240,9 +246,10 @@ $(function() {
     adjustHoverInfo(this);
     $(".share-bubble").hide();
     var chart_area = $("div.chart-area");
-    $(".datepicker:first").val(image.nextAll('input[name="date"]').val());
+    var video_date = new Date(date);
+    $(".datepicker:first").val(date);
     $(".datepicker").each(function(index, element) {
-      $(element).datepicker("option", "minDate", new Date(image.nextAll('input[name="date"]').val()));
+      $(element).datepicker("option", "minDate", video_date);
     });
     $(".analytics-toggler").unbind();
     if (chart_area.is(":visible")) {
@@ -252,14 +259,25 @@ $(function() {
         $(".datepickers").fadeToggle("slow");
         $(".how-it-works").fadeToggle("slow");
       });
-      $.getJSON($('input[name="analytics-url"]').val(), {
-        type: "total",
-        id: image.nextAll('input[name="entry_id"]').val(),
-        start: $("input.datepicker:first").val(),
-        end: $("input.datepicker:last").val()
-      }, function(data) {
-        drawChart(data, chart_area);
-      });
+      if( enable_chart )
+      {
+        $.getJSON($('input[name="analytics-url"]').val(), {
+          type: "total",
+          id: image.nextAll('input[name="entry_id"]').val(),
+          start: $("input.datepicker:first").val(),
+          end: $("input.datepicker:last").val()
+        }, 
+        function(data) 
+        {
+          drawChart(data, chart_area);
+        });
+      }
+      else
+      {
+        chart_area.slideToggle("slow");
+        $(".datepickers").fadeToggle("slow");
+        $(".how-it-works").fadeToggle("slow");
+      }
     } else {
       $(".analytics-toggler").one("click", function(ev) {
         ev.preventDefault();
