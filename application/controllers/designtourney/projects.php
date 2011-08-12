@@ -674,11 +674,6 @@ class Projects extends CI_Controller {
             if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount - $balance_credit ) ) // when charging the card, subtract from existing credits first
             {
               $paymentReceived = true;
-              $paymentMethodExists = true;
-              $paymentMethodAdded = true;
-              $this->load->model('notification', 'notification', true);
-              // send out a notification about the new payment method that was added
-              $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
             }
           }
         break;
@@ -775,13 +770,17 @@ class Projects extends CI_Controller {
             $this->session->set_usermsg(2, 'Thank you. Your payment has been received and the changes have been applied to your contest.');
           break;
         }
-        $this->payment->save();
 
-        // Read the systemProject based on the child id and the project type
-        // In order to understand this bit, you need to know how the project
-        // hierarchy works ( or talk to Samson, because he's awesome ).
-        $this->load->model('systemproject','systemProject');
-        $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id )->savePaymentMethod( $this->paymentMethod );
+
+        // If there is a paymentMethod that the user paid with
+        if( $this->paymentMethod->exists() )
+        {
+          // Read the systemProject based on the child id and the project type
+          // In order to understand this bit, you need to know how the project
+          // hierarchy works ( or talk to Samson, because he's awesome ).
+          $this->load->model('systemproject','systemProject');
+          $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id )->savePaymentMethod( $this->paymentMethod );
+        }
 
         if ( ($amount - $balance_credit) > 0)
         {
@@ -1246,7 +1245,7 @@ class Projects extends CI_Controller {
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating', 'rating', true);
-      if( $provider_rating = $this->input->post('provider_rating') )
+      /*if( $provider_rating = $this->input->post('provider_rating') )
         $this->rating->rateProvider( $this->projectWinner->id, $this->projectWinner->entry()->designer_id, 2, $provider_rating );
       elseif( $client_rating = $this->input->post('client_rating') )
         $this->rating->rateClient( $this->projectWinner->id, $this->projectWinner->project()->owner_id, 2, $client_rating );
@@ -1312,7 +1311,7 @@ class Projects extends CI_Controller {
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
-
+*/
       // Now that the project is saved, let's make sure it's
       // a complete project before we try to auto-verify 
       // the payment method that was used to start it.
@@ -1321,7 +1320,7 @@ class Projects extends CI_Controller {
         // get the paymentMethod that was used to start this project.
         $this->load->model('systemproject','systemProject');
         $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id );
-        $paymentMethod = $this->systemProject->paymentMethod( 'initial' ); 
+        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false ); 
         
         // Now if the payment method is unverified and the user does not have
         // another verified primary payment methods, then let's mark this one

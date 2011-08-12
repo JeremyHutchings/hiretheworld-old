@@ -95,7 +95,6 @@ class SystemProject extends BaseModel
   {
     $conditions['project_type'] = $type;
     $conditions['project_job_id'] = $id;
-
     return $this->read($conditions);
   }
 
@@ -418,7 +417,7 @@ class SystemProject extends BaseModel
   * @return paymentmethod $paymentMethod 
   */
 
-  public function paymentMethod( $type )
+  public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
     $ci->load->model_temp('paymentmethod');
@@ -429,8 +428,19 @@ class SystemProject extends BaseModel
       // then we need to look up the oldest credit card that was associated
       // with this project.
       case 'initial': 
-        $result = $this->db->where('project_id',$this->id)->limi(1)->order_by('id','asc')->row();
-        $ci->temp_paymentmethod->read( $result->payment_method_id );
+        if( !$include_external )
+          $this->db->where('payment_methods.external',0);
+
+        $result = 
+          $this->db
+          ->select('payment_methods.*')
+          ->join('payment_methods','payment_methods.id = projects_payment_methods.payment_method_id')
+          ->where('projects_payment_methods.project_id',$this->{$this->_pk})
+          ->limit(1)
+          ->order_by('id','asc')
+          ->get('projects_payment_methods')
+          ->row();
+        $ci->temp_paymentmethod->load( $result );
       break;
     }
     return $ci->temp_paymentmethod;

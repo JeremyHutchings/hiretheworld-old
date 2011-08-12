@@ -31,9 +31,9 @@ class PaymentMethod extends BaseModel
   /** @var integer */
   var $tried;
   /** @var integer */
-  public $deleted;
+  var $deleted;
   /** @var integer */
-  public $external;
+  var $external;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -308,7 +308,7 @@ class PaymentMethod extends BaseModel
    */
   public function markVerified()
   {
-    $this->status = self::$_STATUSES['verified'];
+    $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
   } 
@@ -321,7 +321,7 @@ class PaymentMethod extends BaseModel
   public function markPrimaryVerified()
   {
     $this->primary = 1;
-    $this->status = self::$_STATUSES['verified'];
+    $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
   }

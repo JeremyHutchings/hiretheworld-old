@@ -613,7 +613,8 @@ class Projects extends CI_Controller
       {
       case 'credit card':
         // recalculate amount from data (and don't trust the browser)
-        $amount = $this->project->amount();
+        //$amount = $this->project->amount();
+        $amount = $this->input->post('amount');
 
         $this->load->library('beanstream');
         if( is_numeric($this->input->post('payment_method_id')) )
@@ -1261,7 +1262,7 @@ class Projects extends CI_Controller
         // get the paymentMethod that was used to start this project.
         $this->load->model('systemproject','systemProject');
         $this->systemProject->read_job( config_item('sites')->idea_contests, $this->project->id );
-        $paymentMethod = $this->systemProject->paymentMethod( 'initial' ); 
+        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false ); 
         
         // Now if the payment method is unverified and the user does not have
         // another verified primary payment methods, then let's mark this one
