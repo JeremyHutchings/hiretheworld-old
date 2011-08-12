@@ -28,27 +28,32 @@
         </a></strong></td>
         <td>
           <? if ($campaign->total_users != 0): ?>
-          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity[contests]=on', 'activity[jobs]=on', 'activity[entries]=on', 'activity[applications]=on') ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'activity[contests]=on', 'activity[jobs]=on', 'activity[entries]=on', 'activity[applications]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
             <?= $campaign->total_users ?>
           </a>
           <? endif ?>
         </td>
         <td>
-          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity[entries]=on', 'activity[applications]=on') ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'activity[entries]=on', 'activity[applications]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
             <?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?>
           </a>
         </td>
         <td>
-          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity[contests]=on', 'activity[jobs]=on') ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'activity[contests]=on', 'activity[jobs]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
             <?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?>
           </a>
         </td>
         <td><?= ($campaign->contests_cnt == 0)?'':$campaign->contests_cnt ?></td>
         <td><?= ($campaign->contests_budget == 0)?'':$campaign->contests_budget ?></td>
-        <td><?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?></td>
+        <td>
+          <? $filter = array('campaign_id='.$campaign->campaign_id) ?>
+          <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?>
+          </a>
+        </td>
         <td><?= ($campaign->jobs_budget == 0)?'':$campaign->jobs_budget ?></td>
         <td>
           <a href="<?= site_url('admin/edit/campaigns/campaign/'.$campaign->campaign_id) ?>">[Edit]</a>&nbsp;

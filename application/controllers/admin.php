@@ -277,6 +277,9 @@ class Admin extends CI_Controller {
       if ( $deleted and !$live ) $filter['deleted'] = 1;
       elseif ( !$deleted and $live ) $filter['deleted'] = 0;
       
+      $campaign = $this->input->get('campaign_id');
+      if( !empty($campaign) ) $filter['campaign_id'] = $campaign;
+      
       $job_list = $this->job->get($filter);
 
       $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
