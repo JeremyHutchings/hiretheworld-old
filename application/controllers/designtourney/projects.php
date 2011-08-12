@@ -1282,6 +1282,7 @@ class Projects extends CI_Controller {
       elseif( $client_rating )
       {
         $this->project->payWinner($this->projectWinner->prize_rank);
+        $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
 
         if (!$this->project->is('see') and !$this->project->is('nda'))
         {
@@ -1313,7 +1314,6 @@ class Projects extends CI_Controller {
       // Now that the project is saved, let's make sure it's
       // a complete project before we try to auto-verify 
       // the payment method that was used to start it.
-
       if( $this->project->status('Complete') )
       {
         // get the paymentMethod that was used to start this project.

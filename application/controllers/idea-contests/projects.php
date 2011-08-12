@@ -732,7 +732,7 @@ class Projects extends CI_Controller
         // In order to understand this bit, you need to know how the project
         // hierarchy works ( or talk to Samson, because he's awesome ).
         $this->load->model('systemproject','systemProject');
-        $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id )->savePaymentMethod( $this->paymentMethod );
+        $this->systemProject->read_job( config_item('sites')->idea_contests, $this->project->id )->savePaymentMethod( $this->paymentMethod );
 
         $this->notification->paymentReceived($this->payment);
 
@@ -1231,30 +1231,6 @@ class Projects extends CI_Controller
       elseif( $client_rating )
       {
         $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
-
-        $contestPaymentMethod = $this->project->contestPayMethod();
-        if( !$contestPaymentMethod->isPrimary() )
-        {
-          if( $contestPaymentMethod->owner()->hasVerifiedPaymentMethod() and !$contestPaymentMethod->is('active') )
-          {
-            $contestPaymentMethod->markPrimaryVerified();
-            $this->load->model('notification', 'notification', true);
-            $this->notification->paymentMethodVerified($contestPaymentMethod, true);
-          }
-          elseif( !$contestPaymentMethod->owner()->hasVerifiedPaymentMethod() )
-          {
-            $contestPaymentMethod->markPrimaryVerified();
-            $this->load->model('notification', 'notification', true);
-            $this->notification->paymentMethodAuto($contestPaymentMethod, false);
-          }
-        }
-        elseif( $contestPaymentMethod->isPrimary() and !$contestPaymentMethod->is('active') )
-        {
-          $contestPaymentMethod->markPrimaryVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodAuto($contestPaymentMethod, true);
-        }
-
         $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
       }
       if ($this->project->winnersSelected()) {
@@ -1276,6 +1252,38 @@ class Projects extends CI_Controller
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
+
+      // Now that the project is saved, let's make sure it's
+      // a complete project before we try to auto-verify 
+      // the payment method that was used to start it.
+      if( $this->project->status('Complete') )
+      {
+        // get the paymentMethod that was used to start this project.
+        $this->load->model('systemproject','systemProject');
+        $this->systemProject->read_job( config_item('sites')->idea_contests, $this->project->id );
+        $paymentMethod = $this->systemProject->paymentMethod( 'initial' ); 
+        
+        // Now if the payment method is unverified and the user does not have
+        // another verified primary payment methods, then let's mark this one
+        // as a primary verified payment method and notify them. 
+        if( $paymentMethod->is('unverified') and !$paymentMethod->owner()->hasVerifiedPaymentMethod() )
+        {
+          $paymentMethod->markPrimaryVerified();
+          $this->load->model('notification', 'notification', true);
+          $this->notification->paymentMethodAuto($paymentMethod);
+        }
+
+        // If the user does have another verified primary payment method,
+        // then let's just mark this as verified ( but not primary ), and let
+        // them know that this card's also verified.
+        elseif( $paymentMethod->owner()->hasVerifiedPaymentMethod() )
+        {
+          $paymentMethod->markVerified();
+          $this->load->model('notification', 'notification', true);
+          $this->notification->paymentMethodVerified($paymentMethod, true);
+        }
+      }
+
       redirect('idea-contests/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
     }
     else
