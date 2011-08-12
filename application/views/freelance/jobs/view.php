@@ -221,7 +221,7 @@
           <div class="span-4 header-lg"><strong>Your Bid:</strong></div>
           <div class="span-4 header-xlg append-bottom"><?= $candidate->bid('short',$this->auth_user) ?></div>
           <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
-          <div class="span-4 big-text header-xlg"><? if ($candidate->upfrontPayment($this->auth_user) != 0): ?><?= money($candidate->upfrontPayment($this->auth_user)) ?>&nbsp;(<?= $candidate->upfrontPayment($this->auth_user)/$candidate->bid*100 ?>%)<? endif ?></div>
+          <div class="span-4 big-text header-xlg"><? if ($candidate->upfrontPayment($this->auth_user) != 0): ?><?= money($candidate->upfrontPayment($this->auth_user)) ?>&nbsp;(<?= round($candidate->upfrontPayment($this->auth_user)/$candidate->bid*100, 2) ?>%)<? endif ?></div>
         </div>
       </div>
       <? if ($candidate->hasApplied($job) or $candidate->isInterviewing($job)): ?>
