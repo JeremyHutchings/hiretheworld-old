@@ -1279,9 +1279,18 @@ class Projects extends CI_Controller {
         $contestPaymentMethod = $this->project->contestPayMethod();
         if( !$contestPaymentMethod->isPrimary() )
         {
-          $contestPaymentMethod->markPrimaryVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodAuto($contestPaymentMethod, false);
+          if( $contestPaymentMethod->owner()->hasVerifiedPaymentMethod() and !$contestPaymentMethod->is('active') )
+          {
+            $contestPaymentMethod->markPrimaryVerified();
+            $this->load->model('notification', 'notification', true);
+            $this->notification->paymentMethodVerified($contestPaymentMethod, true);
+          }
+          elseif( !$contestPaymentMethod->owner()->hasVerifiedPaymentMethod() )
+          {
+            $contestPaymentMethod->markPrimaryVerified();
+            $this->load->model('notification', 'notification', true);
+            $this->notification->paymentMethodAuto($contestPaymentMethod, false);
+          }
         }
         elseif( $contestPaymentMethod->isPrimary() and !$contestPaymentMethod->is('active') )
         {
