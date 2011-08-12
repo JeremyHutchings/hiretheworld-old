@@ -48,6 +48,7 @@ class HTW_User extends BaseModel
   var $company_name;
   /** @var integer */
   var $search_accept;
+  var $profile_completeness;
   var $rating_client;
   var $rating_provider;
   var $newsletters;
@@ -141,40 +142,43 @@ class HTW_User extends BaseModel
       unset($conditions['campaign_id']);
     }
     
-    // Type of the user activity on the site: 'employer', 'contractor'
-    // Joining different views for different stats to avoid unnecessary database usage
-    if ( isset($conditions['employer']) )
+    // Range filters
+    if ( isset($conditions['min']) )
     {
-      if ( isset($conditions['contractor']) )
+      foreach( $conditions['min'] as $key => $value )
       {
-        $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id');
-        unset( $conditions['contractor'] );
+        if( $value != '' )
+        {
+          if( $key == 'last_record' ) $withStats = true;
+          $conditions[$key.' >= '] = $value;
+        }
       }
-      else
-        $this->db->select('client_activity.*')->join('client_activity', 'client_activity.user_id=users.id');
-      unset( $conditions['employer'] );
-    }  
-    elseif ( isset($conditions['contractor']) )
-    {
-      $this->db->select('provider_activity.*')->join('provider_activity', 'provider_activity.user_id=users.id');
-      unset( $conditions['contractor'] );
+      unset( $conditions['min'] );
     }
-    elseif ( $withStats )
+    if ( isset($conditions['max']) )
+    {
+      foreach( $conditions['max'] as $key => $value ) 
+      {
+        if( $value != '' )
+        {
+          if( $key == 'last_record' ) $withStats = true;
+          $conditions[$key.' <= '] = $value;
+        }
+      }
+      unset( $conditions['max'] );
+    }
+    
+    // Activity filters
+    if( isset($conditions['activity']) )
+    {
+      $withStats = true;
+      foreach( $conditions['activity'] as $key => $value ) $conditions[$key.' >'] = 0;
+      unset( $conditions['activity'] );
+    }
+    
+    // Joining user activity statistics (view) if needed
+    if ( $withStats )
       $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left');
-      
-    // Registration date
-    if ( isset($conditions['date_from']) )
-    {
-      if ( !empty($conditions['date_from']) )
-        $conditions['date(users.registration_date) >= '] = date('Y-m-d',strtotime($conditions['date_from']));
-      unset($conditions['date_from']);
-    }
-    if ( isset($conditions['date_to']) )
-    {
-      if ( !empty($conditions['date_to']) )
-        $conditions['date(users.registration_date) <= '] = date('Y-m-d',strtotime($conditions['date_to']));
-      unset($conditions['date_to']);
-    }
     //if ( isset($conditions['search']) )
     //{
     //  $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
@@ -1397,12 +1401,6 @@ class HTW_User extends BaseModel
     $skillsCnt = count($this->skills());
     $employmentCnt = count($this->employments());
     $educationCnt = count($this->education());
-    $availability = $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>null) )->num_rows();
-    $title = $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>null) )->num_rows();
-    $role = $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>null) )->num_rows();
-    $about = $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>null) )->num_rows();
-    $hourlyRate = $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>null) )->num_rows();
-    $english = $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>null) )->num_rows();
     $portfolioCnt = count($this->portfolio());
 
     $rate = .2; // start at 20% once they have verified emails etc
@@ -1410,12 +1408,12 @@ class HTW_User extends BaseModel
     $rate += ($skillsCnt > 2)?0.15:$skillsCnt*0.05;
     $rate += ($employmentCnt > 1)?0.1:$employmentCnt*0.05;
     $rate += ($educationCnt > 0)?0.05:0;
-    $rate += ($availability == 0)?0.05:0;
-    $rate += ($title == 0)?0.05:0;
-    $rate += ($role == 0)?0.05:0;
-    $rate += ($about == 0)?0.05:0;
-    $rate += ($hourlyRate == 0)?0.05:0;
-    $rate += ($english == 0)?0.05:0;
+    $rate += (!empty($this->availability))?0.05:0;
+    $rate += (!empty($this->title))?0.05:0;
+    $rate += (!empty($this->role_id))?0.05:0;
+    $rate += (!empty($this->description))?0.05:0;
+    $rate += (!empty($this->hourly_rate))?0.05:0;
+    $rate += (!empty($this->english_lvl))?0.05:0;
     $rate += ($portfolioCnt > 2)?0.15:$portfolioCnt*0.05;
 
     return $rate;
@@ -1442,17 +1440,17 @@ class HTW_User extends BaseModel
     case 'education':
       return ( count($this->education()) > 0 );
     case 'availability':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'availability'=>null) )->num_rows() == 0 );
+      return !empty($this->availability);
     case 'title':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'title'=>null) )->num_rows() == 0 );
+      return !empty($this->title);
     case 'role':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'role_id'=>null) )->num_rows() == 0 );
+      return !empty($this->role_id);
     case 'about':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'description'=>null) )->num_rows() == 0 );
+      return !empty($this->description);
     case 'hourlyRate':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'hourly_rate'=>null) )->num_rows() == 0 );
+      return !empty($this->hourly_rate);
     case 'english':
-      return ( $this->db->get_where( 'users', array('id'=>$this->id, 'english_lvl'=>null) )->num_rows() == 0 );
+      return !empty($this->english_lvl);
     case 'portfolio':
       return ( count($this->portfolio()) > 2 );
     default:
@@ -1497,9 +1495,13 @@ class HTW_User extends BaseModel
 	public function searchAcceptance()
 	{
 		if( ($this->minProfileCompleteness()) and ($this->preferencesCompleteness()) )
-			$this->db->update( 'users', array('search_accept'=>1), array('id'=>$this->id) );
+			$accepted = 1;
 		else
-			$this->db->update( 'users', array('search_accept'=>0), array('id'=>$this->id) );
+			$accepted = 0;
+
+    $profile = $this->profileCompleteness() * 100; // Also saving profile completeness index for the search/sort 
+
+    $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
 	}
 
 	/**

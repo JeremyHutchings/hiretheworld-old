@@ -1,4 +1,5 @@
 <div class="span-24 last pagination">
+<? $cur_page = 0; ?>
 <? if( $page_number > 1 and $total_pages > $total_links ): ?>
   <span><a href="#" class="pagination" data="<?= 1 ?>">&lt;&lt;</a></span>
   <span><a href="#" class="pagination" data="<?= $page_number-1 ?>">&lt;</a></span>

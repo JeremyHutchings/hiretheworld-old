@@ -108,7 +108,7 @@ class reportPeriod {
   }
 }
 
-class Reports {
+class reports {
   /**********************************************
    * SUPPORT
    **********************************************/
@@ -190,9 +190,9 @@ class Reports {
     $ci = &get_instance();    
     $query = "
       select date_format(registration_date, '".$period->SQLkeyFormat."') array_key,
-             count(id) cnt, count(a.provider_id) active_users
+             count(id) cnt, count(a.user_id) active_users
         from users
-        left outer join (select provider_id from provider_activity group by provider_id) a on a.provider_id=users.id
+        left outer join provider_activity a on a.user_id=users.id
        where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
        group by date_format(registration_date, '".$period->SQLkeyFormat."') asc";
     $result = $ci->db->query($query)->result();
@@ -252,8 +252,8 @@ class Reports {
     $query = "
        select c.name category, c.id category_id, count(u.id) total_users,
               sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users,
-              count(a.provider_id) active_users,
-              sum(if((date(u.registration_date) >= '$start_date' and a.provider_id is not null), 1, 0)) as new_active_users
+              count(a.user_id) active_users,
+              sum(if((date(u.registration_date) >= '$start_date' and a.user_id is not null), 1, 0)) as new_active_users
          from users u
          join 
          (select us.user_id, s.category_id
@@ -261,8 +261,7 @@ class Reports {
            where s.id = us.subcategory_id 
            group by us.user_id, s.category_id) z on u.id=z.user_id
          join categories c on z.category_id=c.id and c.type=1
-         left outer join
-         (select provider_id from provider_activity group by provider_id) a on a.provider_id=u.id
+         left outer join provider_activity a on a.user_id=u.id
        where date(u.registration_date) <= '$end_date'
        group by c.name asc with rollup";
      

@@ -164,9 +164,14 @@ class Admin extends CI_Controller {
       
       // Sorting order
       $sortBy = array('user_name' => 'ASC');
+      $data['sort_by'] = 'user_name';
       if ( isset($filter['sort_by']) )
       {
-        if ( !empty($filter['sort_by']) ) $sortBy = array($filter['sort_by'] => 'DESC');
+        if ( !empty($filter['sort_by']) and $filter['sort_by'] != 'user_name' )
+        {
+          $sortBy = array($filter['sort_by'] => 'DESC');
+          $data['sort_by'] = $filter['sort_by'];
+        }
         unset( $filter['sort_by'] );
       }
       
@@ -181,11 +186,11 @@ class Admin extends CI_Controller {
         
       $data['page_number'] = $pageNumber;
       $data['total_pages'] = $this->user->count($filter)/20;
+      $data['total_links'] = 10;
       if ( round($data['total_pages'] ) < $data['total_pages'] )
         $data['total_pages'] = round($data['total_pages'])+1;
       else
         $data['total_pages'] = round($data['total_pages']);
-      $data['total_links'] = 10;
       
       if ( $pageNumber == $data['total_pages'] and $data['total_pages'] > $data['total_links'] )
         $data['first_page'] = $pageNumber - $data['total_links'] + 1;

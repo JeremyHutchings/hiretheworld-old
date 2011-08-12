@@ -29,3 +29,8 @@
 {
   width: 80px;
 }
+
+#filter input.number
+{
+  width: 50px;
+}
