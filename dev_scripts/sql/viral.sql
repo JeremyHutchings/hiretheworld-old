@@ -101,7 +101,7 @@ CREATE TABLE `vt_contests` (
 /*Table structure for table `vt_contests_criterias` */
 
 DROP TABLE IF EXISTS `vt_contests_criterias`;
-*/
+
 CREATE TABLE `vt_contests_criterias` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `contest_id` int(11) NOT NULL,
