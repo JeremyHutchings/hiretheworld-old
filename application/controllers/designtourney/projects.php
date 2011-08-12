@@ -436,6 +436,7 @@ class Projects extends CI_Controller {
     }
     else
     {
+      $addOns_exist = $addons;
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
       
@@ -537,6 +538,7 @@ class Projects extends CI_Controller {
         $data['years'][$year] = date('Y') + $i;
       }
       
+      $data['addOns_exist'] = $addOns_exist; 
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
