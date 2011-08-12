@@ -78,8 +78,6 @@ class PromoCode extends BaseModel
    */
   public function expired()
   {
-    $ci = & get_instance();
-    $ci->load->helper('date');
     return time_compare( $this->expiry, '<', date('Y-m-d') ); 
   }
   

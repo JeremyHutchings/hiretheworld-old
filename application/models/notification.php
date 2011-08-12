@@ -159,7 +159,7 @@ class Notification extends BaseModel
       'label' => 'Assignment Ended',
       'code'  => 'c',
       'email' => 'emails/assignment-end',
-      'user'  => 'p|c',
+      'user'  => 'p',
       'default' => true
     ),
     '15' => array(
@@ -469,7 +469,15 @@ class Notification extends BaseModel
       'link'  => 'financials/payments',
       'user'  => 'c',
       'default' => true
+    ),
+    '57' => array(
+      'label' => 'Entry Upload Failed',
+      'code'  => 'v',
+      'email' => 'emails/vt-entry-upload-failed',
+      'user'  => 'p',
+      'default' => true
     )
+
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
@@ -803,6 +811,7 @@ class Notification extends BaseModel
       case '47':
       case '48':
       case '49':
+      case '57':
         return site_url('viral-contests/contests/my-pitches/'.$this->source_id);
       break;
       case '51':
@@ -1304,7 +1313,6 @@ class Notification extends BaseModel
   function pitchSubmitted($pitch)
   {
     $data['user'] = $pitch->contest()->owner();
-    $data['view'] = 'emails/vt-pitch-new';
     $data['subject'] = 'A New Pitch Has been Submitted to Your Viral Contest';
     $data['source_id'] = $pitch->contest_id;
     $data['pitch'] = $pitch;
@@ -1317,7 +1325,6 @@ class Notification extends BaseModel
   function entrySubmitted($entry)
   {
     $data['user'] = $entry->contest()->owner();
-    $data['view'] = 'emails/vt-entry-new';
     $data['subject'] = 'There\'s a New Video Ready for You to Approve!';
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
@@ -1327,10 +1334,19 @@ class Notification extends BaseModel
     $this->event('43', 'viral_contests' , $data, true);
   }
 
+  function entryFailed($entry)
+  {
+    $data['user'] = $entry->user();
+    $data['subject'] = 'Your recent video entry failed to upload';
+    $data['source_id'] = $entry->contest_id;
+    $data['entry'] = $entry;
+    $data['body'] = 'Your recent video entry failed to upload';
+    $this->event('57', 'viral_contests' , $data, true);
+  }
+
   function pitchReplied($pitch)
   {
     $data['user'] = $pitch->user();
-    $data['view'] = 'emails/vt-pitch-replied';
     $data['subject'] = 'You have received new feedback for your pitch: '.$pitch->title;
     $data['source_id'] = $pitch->contest_id;
     $data['pitch'] = $pitch;
@@ -1341,7 +1357,6 @@ class Notification extends BaseModel
   function entryApproved($entry)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-entry-approved';
     $data['subject'] = 'Congratulations, your video '.$entry->title.' has been approved!';
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
@@ -1352,7 +1367,6 @@ class Notification extends BaseModel
   function entryDeclined($entry)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-entry-declined';
     $data['subject'] = 'Status of Your Video Entry';
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
@@ -1363,7 +1377,6 @@ class Notification extends BaseModel
   function weeklyViewBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-weekly-bonus';
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly View Bonus!';
     $data['source_id'] = $entry->contest_id;
     $data['bonus'] = $bonus;
@@ -1377,7 +1390,6 @@ class Notification extends BaseModel
   function weeklySocialBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-weekly-bonus';
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly Social Bonus!';
     $data['source_id'] = $entry->contest_id;
     $data['bonus'] = $bonus;
@@ -1391,7 +1403,6 @@ class Notification extends BaseModel
   function weeklyFeedbackBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-weekly-bonus';
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly Feedback Bonus!';
     $data['source_id'] = $entry->contest_id;
     $data['bonus'] = $bonus;
@@ -1405,7 +1416,6 @@ class Notification extends BaseModel
   function paymentReceived($payment)
   {
     $data['user'] = $payment->source()->owner();
-    $data['view'] = 'emails/payment-received';
     $data['subject'] = 'Payment Received. Thank you!';
     $data['balance'] = $payment->amount;
     $data['paymentMethod'] = $payment->source();
@@ -1416,7 +1426,6 @@ class Notification extends BaseModel
   function paymentFailed($paymentMethod, $balance)
   {
     $data['user'] = $paymentMethod->owner();
-    $data['view'] = 'emails/payment-failed';
     $data['subject'] = 'Payment Failed.';
     $data['balance'] = $balance;
     $data['paymentMethod'] = $paymentMethod;
@@ -1427,7 +1436,6 @@ class Notification extends BaseModel
   function paymentMethodMissing($user)
   {
     $data['user'] = $user;
-    $data['view'] = 'emails/no-payment-method';
     $data['subject'] = 'Payment method missing.';
     $data['balance'] = $user->balance(null, 1);
     $data['body'] = 'Please set up your payment method.';

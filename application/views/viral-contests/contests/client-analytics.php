@@ -7,13 +7,13 @@
     <h2 class="align-left">Contest Statistics</h2>
   </div>
   <? if ( $contest->has('videos', 'approved') > 0 ): ?>
-    <div class="span-24 last align-right contest-datepickers">
+    <div class="span-24 align-right contest-datepickers">
       <?= form_input( array('class'=>'datepicker', 'name'=>'total_points_start', 'value'=>$contest->date('ul')) ) ?>
       to
       <?= form_input( array('class'=>'datepicker', 'name'=>'total_points_end', 'value'=>date('F j, Y')) ) ?>
     </div>
     <div class="span-24 chart-area" id="contest-chart"></div>
-    <div class="span-24 last align-right views-datepickers">
+    <div class="span-24 align-right views-datepickers">
       <?= form_input( array('class'=>'datepicker', 'name'=>'total_points_start', 'value'=>$contest->date('ul')) ) ?>
       to
       <?= form_input( array('class'=>'datepicker', 'name'=>'total_points_end', 'value'=>date('F j, Y')) ) ?>
@@ -23,7 +23,7 @@
       <h2 class="align-left">Virality Rank Statistics</h2>
     </div>
     <div class="span-24 append-bottom">
-      <div class="span-24 last rank-stats append-bottom">
+      <div class="span-24 rank-stats append-bottom">
         <div class="span-2 last table-titles">
           <table class="span-2 last">
             <tr>
