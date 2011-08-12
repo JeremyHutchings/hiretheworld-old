@@ -95,6 +95,7 @@ class SystemProject extends BaseModel
   {
     $conditions['project_type'] = $type;
     $conditions['project_job_id'] = $id;
+
     return $this->read($conditions);
   }
 
@@ -420,7 +421,7 @@ class SystemProject extends BaseModel
   public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
-    $ci->load->model_temp('paymentmethod');
+    $temp_paymentmethod = $ci->load->model_temp('paymentmethod');
     
     switch( $type )
     {
@@ -440,10 +441,10 @@ class SystemProject extends BaseModel
           ->order_by('id','asc')
           ->get('projects_payment_methods')
           ->row();
-        $ci->temp_paymentmethod->load( $result );
+        $temp_paymentmethod->load( $result );
       break;
     }
-    return $ci->temp_paymentmethod;
+    return $temp_paymentmethod;
   }
 
 }

@@ -468,19 +468,13 @@ class PaymentMethod extends BaseModel
    *
    * returns a stdObject of the type of the current object 
    *
-   * @param voide
-   *
    * @return stdObject $type 
    */
 
   public function type()
   {
-    foreach( self::$_TYPES as $id => $type )
-    {
-      if( $this->type == $id )
-        return (object) $type;
-    }
-    return false;
+    if( is_numeric ( $this->id ) )
+      return (object) self::$_TYPES[ $this->id ];
   }
 
   /**
