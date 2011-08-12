@@ -28,20 +28,20 @@
         </a></strong></td>
         <td>
           <? if ($campaign->total_users != 0): ?>
-          <? $filter = array('campaign_id='.$campaign->campaign_id,'employer=on','contractor=on') ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity[contests]=on', 'activity[jobs]=on', 'activity[entries]=on', 'activity[applications]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
             <?= $campaign->total_users ?>
           </a>
           <? endif ?>
         </td>
         <td>
-          <? $filter = array('campaign_id='.$campaign->campaign_id,'contractor=on') ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity[entries]=on', 'activity[applications]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
             <?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?>
           </a>
         </td>
         <td>
-          <? $filter = array('campaign_id='.$campaign->campaign_id,'employer=on') ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id,'activity[contests]=on', 'activity[jobs]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
             <?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?>
           </a>
@@ -58,6 +58,7 @@
       </tr>
     <? endforeach ?>
     </tbody>
+    <? if( isset($campaign) ): ?>
     <tfoot>
       <tr>
         <td class="first"><strong>TOTAL</strong></td>
@@ -71,5 +72,6 @@
         <td></td>
       </tr>
     </tfoot>
+    <? endif ?>
   </table>
 </div>

@@ -42,19 +42,19 @@
             </a>
           </td>
           <td>
-            <? $filter = array('category_id='.$category->category_id,'contractor=on') ?>
+            <? $filter = array('category_id='.$category->category_id, 'activity[contests]=on', 'activity[jobs]=on') ?>
             <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->active_users ?>
             </a>
           </td>
           <td>
-            <? $filter = array('category_id='.$category->category_id,'registration_date[min]='.$start_date,'registration_date[max]='.$end_date) ?>
+            <? $filter = array('category_id='.$category->category_id, 'registration_date[min]='.$start_date, 'registration_date[max]='.$end_date) ?>
             <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->new_users ?>
             </a>
           </td>
           <td>
-            <? $filter = array('category_id='.$category->category_id,'contractor=on','registration_date[min]='.$start_date,'registration_date[max]='.$end_date) ?>
+            <? $filter = array('category_id='.$category->category_id, 'activity[contests]=on', 'activity[jobs]=on', 'registration_date[min]='.$start_date, 'registration_date[max]='.$end_date) ?>
             <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->new_active_users ?>
             </a>
