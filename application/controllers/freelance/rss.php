@@ -6,7 +6,7 @@ class Rss extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('freelance');
-		$this->load->helper(array('date', 'xml'));
+		$this->load->helper(array('xml'));
 	}
 	
 	function index()

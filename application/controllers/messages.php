@@ -13,7 +13,7 @@ class Messages extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
-		$this->load->helper( array('form', 'date', 's3_auth') );
+		$this->load->helper( array('form','s3_auth') );
 		$this->load->library('form_validation');
 		$this->load->model('message', 'message', true);
 	}
@@ -128,7 +128,7 @@ class Messages extends CI_Controller {
     		$this->message->save();
         $this->notification->privateMessage($this->message);
       }
-      $data['status'] = true;
+      $data['response'] = true;
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data); 
     }

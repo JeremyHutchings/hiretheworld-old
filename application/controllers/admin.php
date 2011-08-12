@@ -23,7 +23,6 @@ class Admin extends CI_Controller {
       $this->session->set_userdata('auth_user_id', $this->session->userdata('admin_id'));
       $this->session->unset_userdata('admin_id');
     }
-    $this->load->helper('date');
   }
 
   /**

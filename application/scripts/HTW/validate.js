@@ -26,9 +26,25 @@ jQuery.validator.addMethod("csvMaxLength", function(value, element, params) {
   return "The max length is " + params + " between commas.";
 });
 
+jQuery.validator.addMethod("alphanumericTags", function(value, element, params) {
+  var tags = value.split(",");
+  var regex=/^[0-9A-Za-z]*$/;
+  for (i = 0; i < tags.length; i++) {
+    var words = jQuery.trim(tags[i]).split(' ');
+    for (w in words ) {
+      if ( ! ( regex.test(jQuery.trim(words[w])) ) ) {
+        return false;
+      }
+    }
+  }
+  return true;
+}, function(params) {
+  return "Tags need to be alphanumeric.";
+});
+
 jQuery.validator.addMethod("accept", function(value, element, param) {
   return value.match(new RegExp("." + param + "$"));
 }, function(params) {
   if( params == '[a-zA-Z]+')
-    return "Please enter letters only."; 
+    return "Please enter letters only.";
 });

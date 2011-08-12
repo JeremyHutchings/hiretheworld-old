@@ -1,1 +1,1 @@
-<p>Cron completed for <?= $user_count ?> users</p>
+<p>Cron completed for <?= $processed_objects?> objects</p>

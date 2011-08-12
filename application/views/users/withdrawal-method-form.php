@@ -1,5 +1,5 @@
 <? foreach( $type['credentials'] as $field ): ?>
-<div class="span-24 last append-bottom">
+<div class="span-24 append-bottom">
   <div class="span-9 align-right header-lg">
   <?= form_label($field['label'],$field['field']) ?>
   </div>
