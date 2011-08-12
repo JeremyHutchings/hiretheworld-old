@@ -23,6 +23,10 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ ./index.php/$1/ [L,QSA]
 
+# Fixes for Webmaster Tools - Crawl errors
+RewriteRule freelance/profile/(.*) /profile/$1 [R=301,L]
+RewriteRule designtourney/profile/(.*) /profile/$1 [R=301,L]
+
 # Add Expires header to all images, css and js
 <IfModule mod_expires.c>
   <FilesMatch "\.(gif|jpg|jpeg|png|swf|css|js|html?|xml|txt|ico)$">
