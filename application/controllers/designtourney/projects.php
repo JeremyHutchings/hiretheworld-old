@@ -1328,7 +1328,7 @@ class Projects extends CI_Controller {
         {
           $paymentMethod->markPrimaryVerified();
           $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodAuto($paymentMethod, true);
+          $this->notification->paymentMethodAuto($paymentMethod);
         }
 
         // If the user does have another verified primary payment method,
