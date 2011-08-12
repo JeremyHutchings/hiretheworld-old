@@ -9,7 +9,9 @@
         <p> To get a great logo for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Calrity helps attract the world's best designers. </p>
       </div>
       <form id="create-brief" action="<?= HTW.'designtourney/ajax/saveBrief' ?>" method="post" enctype="multipart/form-data">
-      <?= form_hidden('project_type_id',''); ?>
+      <?= form_hidden('project_type_id', $project_type->id ); ?>
+      <?= form_hidden('project_type_name', $project_type->name ); ?>
+      <?= form_hidden('project_generated_name', $project->name); ?>
       <div class="organization_name append-bottom span-10 append-13">
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
         <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field'), $project->organization_name ); ?>

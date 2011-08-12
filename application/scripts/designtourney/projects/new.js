@@ -4,6 +4,9 @@ function initBrief( project_type_id ) {
     success: function (data){
       $('#create-brief').html(data);
       $('input[name="project_type_id"]').val( project_type_id );
+      var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
+      $('span.contest-name').html( new_project_name );
+      
       $('.value-slider').each( function(){
         var id = $(this).attr('id');
           $(this).slider({
@@ -91,6 +94,11 @@ $(function()
         $('a[name="' + link.attr("name") + '"]', ".files").remove();
       }
     })
+  });
+  
+  $('a.edit-contest-name').live('click', function(ev){
+    ev.preventDefault();
+    $('span.contest-name').replaceWith('<input type="text" name="name" value"' +new_project_name+ '" id="name" class="required project_field">');
   });
    
 });

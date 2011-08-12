@@ -16,8 +16,6 @@
         <span class="contest-name"></span>
       	<a href="#" class="edit-contest-name">Edit?</a>
       </div>
-      
-      
           <div class="span-24 last">
             <div class="span-2">
               <?= form_radio(array('name'=>'payment_method_id','id'=>'add','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0)) ?>
