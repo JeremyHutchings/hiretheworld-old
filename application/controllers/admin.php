@@ -153,19 +153,23 @@ class Admin extends CI_Controller {
         $filter = $this->input->post();
 
       $data['filter'] = $filter;
+      if ( isset($filter['campaign_id']) and $filter['campaign_id'] == 0 ) unset($filter['campaign_id']);
+      if ( isset($filter['category_id']) and $filter['category_id'] == 0 ) unset($filter['category_id']);
       
       // Sorting order
-      $sortBy = array('user_name' => 'ASC');
       $data['sort_by'] = 'user_name';
-      if ( isset($filter['sort_by']) )
+      $data['sort_order'] = 'ASC';
+      if( isset($filter['sort_by']) )
       {
-        if ( !empty($filter['sort_by']) and $filter['sort_by'] != 'user_name' )
-        {
-          $sortBy = array($filter['sort_by'] => 'DESC');
-          $data['sort_by'] = $filter['sort_by'];
-        }
+        if( !empty($filter['sort_by']) ) $data['sort_by'] = $filter['sort_by'];
         unset( $filter['sort_by'] );
       }
+      if( isset($filter['sort_order']) )
+      {
+        if( !empty($filter['sort_order']) ) $data['sort_order'] = $filter['sort_order'];
+        unset( $filter['sort_order'] );
+      }
+      $sortBy = array($data['sort_by'] => $data['sort_order']);
       
       // Pagination
       if( isset($filter['page_number']) )
@@ -193,7 +197,7 @@ class Admin extends CI_Controller {
       
       // Get the list
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
-      
+
       // Prepare the filter text
       $filterText = ''; $div = '';
       if ( isset($filter['category_id']) )
@@ -216,6 +220,7 @@ class Admin extends CI_Controller {
       $data['userObject'] = $this->user;
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listUsers';
+      
       if ( $ajax === false )
       {
         $data['view'] = 'admin/wrapper';

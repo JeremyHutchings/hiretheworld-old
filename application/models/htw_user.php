@@ -146,7 +146,13 @@ class HTW_User extends BaseModel
     if( isset($conditions['activity']) )
     {
       $withStats = true;
-      foreach( $conditions['activity'] as $key => $value ) $conditions[$key.' >'] = 0;
+      $fullKey = ''; $div = '';
+      foreach( $conditions['activity'] as $key => $value )
+      {
+        $fullKey = $fullKey.$div.$key;
+        $div = ' + ';
+      }
+      $conditions['('.$fullKey.') > '] = 0;
       unset( $conditions['activity'] );
     }
     

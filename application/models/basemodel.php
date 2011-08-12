@@ -198,39 +198,42 @@ class BaseModel extends CI_Model
 
     $key = '';
     $where = array();
-    foreach ( $conditions as $field => $condition )
+    foreach( $conditions as $field => $condition )
     {
-      if ( is_object($condition) )
+      if( is_object($condition) )
       {
         $where[$field] = $condition->getPK();
         $key .= '_'.$field.$where[$field];
       }
-      elseif ( is_array($condition) )
+      elseif( is_array($condition) )
       {
         $key .= '_'.$field;
-        foreach ( $condition as $key => $cur )
+        foreach( $condition as $key => $cur )
         {
-          if ( is_object($cur) ) $val = $cur->getPK();
+          if( is_object($cur) ) $val = $cur->getPK();
           else $val = $cur;
           
-          if ( $key == 'min' and $val != '' )
+          if( isset($val) and $val != '' )
           {
-            $where[$field.' >= '] = $val;
-            $key .= ':min'.$val;
-          }
-          elseif ( $key == 'max' and $val != '' )
-          {
-            $where[$field.' <= '] = $val;
-            $key .= ':max'.$val;
-          }
-          elseif ( isset($val) )
-          {
-            $where[$field][] = $val;
-            $key .= ':'.$val;
+            if( $key == 'min' )
+            {
+              $where[$field.' >= '] = $val;
+              $key .= ':min'.$val;
+            }
+            elseif( $key == 'max' )
+            {
+              $where[$field.' <= '] = $val;
+              $key .= ':max'.$val;
+            }
+            else
+            {
+              $where[$field][] = $val;
+              $key .= ':'.$val;
+            }
           }
         }
       }
-      elseif ( !is_null($condition) )
+      elseif( !is_null($condition) and $condition !== '' )
       {
         $where[$field] = $condition;
         $key .= '_'.$field.$condition;

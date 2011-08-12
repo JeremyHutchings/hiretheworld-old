@@ -2,17 +2,18 @@
   <div id="filter" class="span-24">
     <form id="filter-form" method="get" action="<?= HTW.'admin/listUsers' ?>">
       <input type="hidden" name="sort_by" id="sort_by" value="<?= $sort_by ?>"/>
+      <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
       <input type="hidden" name="page_number" id="page_number" value="1"/>
       
-      <label for="last_record[min]">Last Activity from</label>
-      <input name="last_record[min]" class="dateISO" value="<?= (isset($filter['last_record']['min']))?$filter['last_record']['min']:''; ?>">
-      <label for="last_record[max]">to</label>
-      <input name="last_record[max]" class="dateISO" value="<?= (isset($filter['last_record']['max']))?$filter['last_record']['max']:''; ?>">
-      &nbsp;&nbsp;|&nbsp;&nbsp;
       <label for="registration_date[min]">Registration Date from</label>
       <input name="registration_date[min]" class="dateISO" value="<?= (isset($filter['registration_date']['min']))?$filter['registration_date']['min']:''; ?>">
       <label for="registration_date[max]">to</label>
       <input name="registration_date[max]" class="dateISO" value="<?= (isset($filter['registration_date']['max']))?$filter['registration_date']['max']:''; ?>">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <label for="last_record[min]">Last Activity from</label>
+      <input name="last_record[min]" class="dateISO" value="<?= (isset($filter['last_record']['min']))?$filter['last_record']['min']:''; ?>">
+      <label for="last_record[max]">to</label>
+      <input name="last_record[max]" class="dateISO" value="<?= (isset($filter['last_record']['max']))?$filter['last_record']['max']:''; ?>">
 
       <br/>
       <label for="campaign_id">Campaign:</label>

@@ -7,6 +7,10 @@ $(function()
   var sort = function(ev){
     ev.preventDefault();
     $('#sort_by').val(ev.target.id);
+    var direction = $('#sort_order').val();
+    if (direction == 'ASC') direction = 'DESC';
+    else direction = 'ASC';
+    $('#sort_order').val(direction);
     submit();
   }
   
