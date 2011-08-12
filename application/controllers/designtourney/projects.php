@@ -1245,7 +1245,7 @@ class Projects extends CI_Controller {
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating', 'rating', true);
-      /*if( $provider_rating = $this->input->post('provider_rating') )
+      if( $provider_rating = $this->input->post('provider_rating') )
         $this->rating->rateProvider( $this->projectWinner->id, $this->projectWinner->entry()->designer_id, 2, $provider_rating );
       elseif( $client_rating = $this->input->post('client_rating') )
         $this->rating->rateClient( $this->projectWinner->id, $this->projectWinner->project()->owner_id, 2, $client_rating );
@@ -1311,7 +1311,7 @@ class Projects extends CI_Controller {
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
-*/
+
       // Now that the project is saved, let's make sure it's
       // a complete project before we try to auto-verify 
       // the payment method that was used to start it.
