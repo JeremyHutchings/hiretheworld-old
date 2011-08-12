@@ -315,11 +315,12 @@ class PaymentMethod extends BaseModel
   } // markPrimary
 
   /**
-   * marks the payment method as primary verified
+   * marks the payment method as primary (if user doesn't already have a primary verified method) and verified
+   * (for auto-verification when a contest has completed)
    */
   public function markPrimaryVerified()
   {
-    if( !$this->isPrimary() )
+    if( !$this->isPrimary() and !$this->owner()->hasVerifiedPaymentMethod() )
     {
       $this->markPrimary();
     }
