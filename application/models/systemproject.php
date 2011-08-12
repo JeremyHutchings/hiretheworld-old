@@ -410,4 +410,30 @@ class SystemProject extends BaseModel
       $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->{$this->_pk}, 'payment_method_id'=>$paymentMethod->id ) );
   }
 
+  /**
+  * Retrieves a specific paymentMethod associated with this project. 
+  *
+  * @access public
+  * @param string $type 
+  * @return paymentmethod $paymentMethod 
+  */
+
+  public function paymentMethod( $type )
+  {
+    $ci = & get_instance();
+    $ci->load->model_temp('paymentmethod');
+    
+    switch( $type )
+    {
+      // if we want the paymentMethod that was used to start a project,
+      // then we need to look up the oldest credit card that was associated
+      // with this project.
+      case 'initial': 
+        $result = $this->db->where('project_id',$this->id)->limi(1)->order_by('id','asc')->row();
+        $ci->temp_paymentmethod->read( $result->payment_method_id );
+      break;
+    }
+    return $ci->temp_paymentmethod;
+  }
+
 }
