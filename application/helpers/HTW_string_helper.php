@@ -93,6 +93,8 @@
         return 'Credit transfer to '.$financial->source()->provider()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->provider_title.'</a>';
       elseif( $financial->is('design contest fee') or $financial->is('idea contest fee') )
         return 'Creative Contest fee for <a href="' . site_url(contest_uri( $financial->source() ) . 'project/'.url_title($financial->source()->name).'/brief/'.$financial->source()->id.'/') .'" title="view design contest">'. $financial->source()->name .'</a>';
+      elseif( $financial->is('viral contest fee') )
+        return 'Viral Contest fee for <a href="' . site_url('viral-contests/brief/'.url_title($financial->source()->name).'/'.$financial->source()->id.'/') .'" title="view viral contest">'. $financial->source()->name .'</a>';
       elseif( $financial->is('withdrawal') )
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )
@@ -108,6 +110,8 @@
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )
         return 'Credit card payment';
+      elseif( $financial->is('promo code credit') )
+        return 'Promotional credits';
     }
   }
 ?>

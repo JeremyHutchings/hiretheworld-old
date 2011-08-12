@@ -240,9 +240,22 @@ function get_assets($path)
             'HTW/portal.css'
           );
         break;
+      case 'contests/index':
+        $assets['scripts']=
+          array(
+            'viral-contests/contests/index.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'viral-contests/contests/index.css',
+            'HTW/custom.css',
+            'HTW/portal.css'
+          );
+        break;
       case 'contests/create':
         $assets['scripts']=
           array(
+            'jquery/modal.js',
             'jquery/datepicker.js',
             'jquery/slider.js',
             'viral-contests/contests/create.js',
@@ -250,6 +263,7 @@ function get_assets($path)
           );
         $assets['style_sheets']=
           array(
+            'HTW/modal.css',
             'HTW/ui.css',
             'HTW/tooltip.css',
             'viral-contests/contests/create.css',
@@ -265,6 +279,29 @@ function get_assets($path)
           array(
             'HTW/portal.css',
             'viral-contests/contests/brief-preview.css'
+          );
+        break;
+      case 'contests/payment':
+        $assets['scripts']=
+          array(
+            'jquery/form.js',
+            'jquery/jqdialog.js',
+            'jquery/modal.js',
+            'jquery/sharethis.js',
+            'viral-contests/contests/header.js',
+            'viral-contests/contests/payment.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/portal.css',
+            'HTW/jqdialog.css',
+            'HTW/modal.css',
+            'viral-contests/contests/header.css',
+            'viral-contests/contests/payment.css'
+          );
+        $assets['external_scripts']=
+          array(
+            'https://ws.sharethis.com/button/buttons.js'
           );
         break;
       case 'contests/brief':
@@ -311,7 +348,7 @@ function get_assets($path)
             'viral-contests/contests/header.css',
             'viral-contests/contests/entries.css',
             'HTW/rating.css',
-            'HTW/plot.css'
+            'HTW/plot.css',
           );
         $assets['external_scripts']=
           array(
@@ -380,7 +417,6 @@ function get_assets($path)
         $assets['scripts']=
           array(
             'jquery/tooltip.js',
-            'jquery/validate.js',
             'jquery/jqdialog.js',
             'jquery/modal.js',
             'jquery/sharethis.js',
@@ -405,7 +441,6 @@ function get_assets($path)
           array(
             'jquery/fileUpload.js',
             'jquery/tooltip.js',
-            'jquery/validate.js',
             'jquery/jqdialog.js',
             'jquery/modal.js',
             'jquery/sharethis.js',
@@ -548,8 +583,8 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js','jquery/datepicker.js','admin/revenue.js');
       break;
     case 'admin/jobs':
-      $assets['style_sheets'] = array('admin/report.css','admin/admin-header.css');
-      $assets['scripts'] = array('admin/jobs.js');
+      $assets['style_sheets'] = array('admin/report.css','admin/admin-header.css','admin/jobs.css');
+      $assets['scripts'] = array('jquery/modal.js','jquery/form.js','jquery/datepicker.js','admin/jobs.js');
       break;
     case 'admin/promoCodes':
       $assets['style_sheets'] = array('HTW/tooltip.css','admin/promo-codes.css','admin/admin-header.css');
@@ -635,13 +670,6 @@ function get_assets($path)
       $assets['scripts'] = array('users/interests.js','jquery/tooltip.js');
       $assets['category'] = 'settings';
       break;
-    case 'users/affiliate':
-      $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
-    break;
-    case 'users/balance':
-      $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
-      $assets['scripts'] = array('users/balance.js');
-    break;
     case 'users/forgot':
       $assets['style_sheets'] = array();
       $assets['scripts'] = array('users/forgot.js');
@@ -664,6 +692,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/modal.css','HTW/portal.css','HTW/tooltip.css');
       $assets['scripts'] = array('jquery/modal.js','jquery/tooltip.js','users/password.js');
       $assets['category'] = 'settings';
+      break;
+    case 'users/mine':
+        $assets['style_sheets'] = array('HTW/portal.css');
+        $assets['category'] = 'mine';
       break;
     case 'users/profile':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/portal.css','HTW/tooltip.css','users/profile.css','users/relationship.css','users/profile-approval.css');
@@ -714,13 +746,6 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/tooltip.js','jquery/form.js','jquery/modal.js','users/payment-methods.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
-      break;
-    case 'users/affiliate':
-      $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
-      break;
-    case 'users/balance':
-      $assets['style_sheets'] = array('projects/common.css','messages/messages.css');
-      $assets['scripts'] = array('users/balance.js');
       break;
 
   /************************************************************************

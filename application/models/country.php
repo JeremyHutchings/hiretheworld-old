@@ -1,11 +1,10 @@
-<?
+<?php
 /**
  * the country model
  *
  * This class manages the table of countries.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
  * @todo verification of documentation
  */
 class Country extends BaseModel

@@ -6,10 +6,10 @@ class Redirect extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
-		$this->load->helper( array('form','date') );
+		$this->load->helper( array('form') );
 	}
 
-  function toPage($name,$campaign_code = NULL)
+  function toPage($name,$campaign_code = null)
   {
     if( $name == 'bassano' )
       redirect('viral-contests/'.$name.'/'.$campaign_code);

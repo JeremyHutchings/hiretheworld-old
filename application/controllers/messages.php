@@ -1,13 +1,21 @@
-<?
+<?php
+/**
+ * the messages controller
+ *
+ * Manages internal messaging pages
+ *
+ * @package HTW
+ * @subpackage messages
+ */
 class Messages extends CI_Controller {
 
 	function __construct()
 	{
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
-		$this->load->helper( array('form','date','s3_auth') );
+		$this->load->helper( array('form','s3_auth') );
 		$this->load->library('form_validation');
-		$this->load->model('message','message',true);
+		$this->load->model('message', 'message', true);
 	}
 	
   function index()
@@ -38,7 +46,7 @@ class Messages extends CI_Controller {
 		$data['page_title'] = "Messages &raquo; $pageName";		
 		$data['page_description'] = '';
 		$data['assets']     = get_assets('messages/index');
-		$this->load->view('includes/main',$data);      
+		$this->load->view('includes/main', $data);      
 	}
   
 	public function inbox()
@@ -66,7 +74,7 @@ class Messages extends CI_Controller {
 		$data['page_title'] = 'Messages (see all)';		
 		$data['page_description'] = '';
 		$data['assets']     = get_assets('messages/top-unread');
-		$this->load->view('messages/top-list',$data);
+		$this->load->view('messages/top-list', $data);
 	}
     
 	public function send()
@@ -78,16 +86,16 @@ class Messages extends CI_Controller {
       $receiver_ids = $this->input->post('receiver_ids');
 		if( ! $this->auth_user->loggedIn() )
 		{
-			$this->session->set_usermsg(9,'Please log in before sending a message.');
+			$this->session->set_usermsg(9, 'Please log in before sending a message.');
 			redirect('users/login');
 		}
 		if( trim($_FILES['attachment']['name']) !='' )
     {
       $config['upload_path'] = './application/tmp/';
 		  $config['max_size']	= '5120';
-      $config['encrypt_name'] = TRUE;
+      $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
-      $this->load->library('upload',$config);
+      $this->load->library('upload', $config);
       if( !$this->upload->do_upload('attachment') )
         $errors = $this->upload->display_errors();
       else
@@ -99,7 +107,7 @@ class Messages extends CI_Controller {
     }
     if( !$errors )
     {
-      $this->load->model('notification','notification',true);
+      $this->load->model('notification', 'notification', true);
       foreach( $receiver_ids as $receiver_id)
       {
         $this->message->retain('file');
@@ -111,7 +119,7 @@ class Messages extends CI_Controller {
     		$this->message->read = 0;
         if( $this->input->post('interview') or $this->input->post('invite') )
         {
-          $this->load->model('job','job',true);
+          $this->load->model('job', 'job', true);
           $this->job->read($this->input->post('job_id'));
           $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->job->id).'">View job posting here</a>';
         }
@@ -120,14 +128,14 @@ class Messages extends CI_Controller {
     		$this->message->save();
         $this->notification->privateMessage($this->message);
       }
-      $data['status'] = true;
+      $data['response'] = true;
       $data['data'] = json_encode($data);
-      $this->load->view('ajax-response',$data); 
+      $this->load->view('ajax-response', $data); 
     }
     else
     {
       $data['data'] = false;
-      $this->load->view('ajax-response',$data);
+      $this->load->view('ajax-response', $data);
     }
 	}
   
@@ -135,7 +143,7 @@ class Messages extends CI_Controller {
 	{
 		if( ! $this->auth_user->loggedIn() )
 		{
-			$this->session->set_usermsg(9,'Please log in before deleting your messages.');
+			$this->session->set_usermsg(9, 'Please log in before deleting your messages.');
 			redirect('users/login');
 		}
     $this->message->read($id);
@@ -159,20 +167,20 @@ class Messages extends CI_Controller {
       }
     }
 
-		$this->session->set_usermsg(2,'Your message(s) have been deleted.');
+		$this->session->set_usermsg(2, 'Your message(s) have been deleted.');
 		redirect('messages');
 	}
 	
-	public function view($id, $errors = NULL)
+	public function view($id, $errors = null)
 	{
 		$this->message->read( $id );
 		if( !( $this->auth_user->sent($this->message) or $this->auth_user->received($this->message) ) )
 		{
-			$this->session->set_usermsg(4,'Sorry, you have to be logged in as the sender or receiver of this message to read it.');
+			$this->session->set_usermsg(4, 'Sorry, you have to be logged in as the sender or receiver of this message to read it.');
 			redirect('users/login');
 		}
 		
-		$subject = trim( str_ireplace('RE:','',$this->message->subject) );
+		$subject = trim( str_ireplace('RE:', '', $this->message->subject) );
 		$subject = 'RE: '.$subject;
     $data['subject'] = $subject;
 		$data['user'] = $this->auth_user;
@@ -197,7 +205,7 @@ class Messages extends CI_Controller {
     $data['assets'] = get_assets('messages/view');
 		$data['page_title'] ='Messages &raquo; '.$this->message->subject;
 		$data['page_description'] = '';
-		$this->load->view('includes/main',$data);
+		$this->load->view('includes/main', $data);
   }  
 }
 ?>

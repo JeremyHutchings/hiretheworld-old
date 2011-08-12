@@ -63,8 +63,7 @@ $autoload['libraries'] = array('session','history','database','config','carabine
 |	$autoload['helper'] = array('url', 'file');
 */
 
-$autoload['helper'] = array('url','asset','number','string');
-
+$autoload['helper'] = array('url','asset','number','string', 'date');
 
 
 /*

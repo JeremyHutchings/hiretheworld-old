@@ -1,11 +1,19 @@
-<?
+<?php
+/**
+ * the notification controller
+ *
+ * Manages user's subscription for system notifications
+ *
+ * @package HTW
+ * @subpackage notifications
+ */
 class Notifications extends CI_Controller {
 
   function __construct()
   {
 		parent::__construct();	
     $this->config->setSite('hiretheworld');
-    $this->load->helper( array('form','date','s3_auth') );
+    $this->load->helper( array('form','s3_auth') );
     $this->load->library('form_validation');
     $this->load->model('notification','notification',true);
   }
@@ -69,6 +77,7 @@ class Notifications extends CI_Controller {
 
   function read($id)
   {
+    $this->checkLogged('Please log in to view your notifications.');
     $this->load->model('notification','notification',true);
     $this->notification->read($id);
     $this->notification->read = 1;
@@ -118,7 +127,6 @@ class Notifications extends CI_Controller {
       $data['notifications'][$cur['code']]['content'][$code] = $cur;
     }
 
- 
     $data['page']       = 'settings';
     $data['view']       = 'notifications/list';
     $data['view_tab']   = 'notifications/settings';

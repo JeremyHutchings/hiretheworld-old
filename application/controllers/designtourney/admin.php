@@ -6,7 +6,6 @@ class Admin extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('designtourney');
-		$this->load->helper(array('date'));
 	}
 	
 	function index()
@@ -26,12 +25,12 @@ class Admin extends CI_Controller {
 		}
 	}	
 	
-	function archived($excel = NULL, $clients = false)
+	function archived($excel = null, $clients = false)
 	{
 		if( $this->auth_user->isAdministrator() )
 		{
 			$this->load->model('project', 'project', true);
-			$conditions = array('start_date !='=>'NULL');
+			$conditions = array('start_date !='=>'null');
 			if( !( !$this->input->post('year') or !$this->input->post('month') or $this->input->post('all') ))
 			{
 				$start_date_start = firstDayOfMonth($this->input->post('month'), $this->input->post('year'));
@@ -74,7 +73,7 @@ class Admin extends CI_Controller {
 		}
 	}
 	
-	function unpaid($excel = NULL)
+	function unpaid($excel = null)
 	{
 		if( $this->auth_user->isAdministrator() )
 		{
@@ -234,7 +233,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
 		{
 			$this->load->model('survey', 'survey', true);
-			$conditions = array('date !='=>'NULL');
+			$conditions = array('date !='=>'null');
 			if( !( !$this->input->post('year') or !$this->input->post('month') or $this->input->post('all') ))
 			{
 				$date_start = firstDayOfMonth($this->input->post('month'), $this->input->post('year'));

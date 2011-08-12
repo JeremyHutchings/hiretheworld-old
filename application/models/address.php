@@ -1,11 +1,11 @@
-<?
+<?php
 /**
  * the address model
  *
  * This class manages the table of addresses.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage users
  * @todo verification of documentation
  */
 class Address extends BaseModel
@@ -92,7 +92,7 @@ class Address extends BaseModel
   {
     if( is_null($this->phone_number) )
     {
-      return NULL;
+      return null;
     }
     else
     {

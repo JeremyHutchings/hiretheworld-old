@@ -35,3 +35,15 @@
   display:block;
   color: #064eb9;
 }
+
+#edit select#promo_type
+{
+  float: left;
+  height: 28px;
+  margin: 2px 9px 0px 0px;
+}
+
+#edit input#amount_input
+{
+  width: 200px;
+}

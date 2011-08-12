@@ -28,6 +28,8 @@ class Payment extends BaseModel
   var $subtype;
   /** @var string */
   var $note;
+  /* @var integer */
+  var $project_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -43,6 +45,9 @@ class Payment extends BaseModel
     'freelance final payment' => 7,
     'idea contest'            => 8,
     'idea contest fee'        => 9,
+    'viral contest'           => 10,
+    'viral contest fee'       => 11,
+    'promo code credit'       => 12
   );
   /** @var static array */
   static $_SUBTYPES = array(
@@ -63,7 +68,7 @@ class Payment extends BaseModel
   /**
    * Returns payment information that matches $source->id and $type.
    *
-   * @param object $source : (assignment | withdrawal | paymentmethod | projectwinner | project) object
+   * @param object $source : ( assignment | withdrawal | paymentmethod | projectwinner | project | promocode )
    * @param integer $type : Using type to search for the result
    *
    * @return stdClass (payments)
@@ -76,7 +81,7 @@ class Payment extends BaseModel
   /**
    * Returns the source object of this payment.
    *
-   * @return object (assignment | withdrawal | paymentmethod | projectwinner | project)
+   * @return object ( assignment | withdrawal | paymentmethod | projectwinner | project | promocode )
    */
   public function source()
   {
@@ -97,6 +102,10 @@ class Payment extends BaseModel
         $CI->load->model('projectwinner', $name, true);
       elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
         $CI->load->model('project', $name, true);
+      elseif( $this->type == self::$_TYPES['viral contest fee'] )
+        $CI->load->model('vt_contest', $name, true);
+      elseif( $this->type == self::$_TYPES['promo code credit'] )
+        $CI->load->model('promocode', $name, true);
 
       $CI->$name->read($this->source_id);
       $this->_custom_vars[$index] = $CI->$name;
@@ -134,7 +143,7 @@ class Payment extends BaseModel
         return - round(( $this->amount + $this->source()->tax( $this ) ), 2);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
         return - round($this->amount, 2);
-      elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
+      elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] or $this->type == self::$_TYPES['viral contest fee'] )
         return - round( $this->amount , 2);
     }
     else
@@ -145,7 +154,29 @@ class Payment extends BaseModel
         return round($this->amount, 2);
       elseif( $this->type == self::$_TYPES['payment method'] )
         return round($this->amount, 2);
+      elseif( $this->type == self::$_TYPES['promo code credit'] )
+        return round($this->amount, 2);
     }
+  }
+
+  /**
+   * Returns the sum of all payments of type payment method for a specific source.
+   *
+   * @param mixed $source : The source of payment. Could be an assignment, design, idea or viral contest.
+   * @param string $type: The key for the type of the payment
+   *
+   * @return float
+   */
+  public static function totalPaidFor($source, $type)
+  {
+    $ci = &get_instance();
+    return $ci->db
+    ->select_sum('amount')
+    ->where('source_id', $source->id)
+    ->where('type', self::$_TYPES[$type])
+    ->get('payments')
+    ->row()
+    ->amount;
   }
 
   /** Gets the caption to put on the invoice payment type
@@ -200,7 +231,7 @@ class Payment extends BaseModel
     if( $this->is(self::$_TYPES['assignment']) )
     {
       // if we're transfering credits, and we have enough cash in our acccount, then just mark this transaction as funded
-      if( $this->source()->job()->owner()->balance( NULL, 1 ) >= abs( $this->amount($this->source()->job()->owner()) ) )
+      if( $this->source()->job()->owner()->balance( null, 1 ) >= abs( $this->amount($this->source()->job()->owner()) ) )
         $this->funded = 1;
       else
         $this->funded = 0;
@@ -209,7 +240,7 @@ class Payment extends BaseModel
     elseif( $this->is(self::$_TYPES['refund']) )
     {
       // if there is money in the account or there is outstanding credits for this assignment, the transaction is funded
-      if( $this->source()->provider()->balance( NULL, 1) >= abs( $this->amount($this->source()->provider()) ) or $this->source()->outstandingCredits() >= abs( $this->amount( $this->source()->provider()) ) )
+      if( $this->source()->provider()->balance( null, 1) >= abs( $this->amount($this->source()->provider()) ) or $this->source()->outstandingCredits() >= abs( $this->amount( $this->source()->provider()) ) )
         $this->funded = 1;
       else
         $this->funded = 0;
@@ -279,7 +310,7 @@ class Payment extends BaseModel
         }
       }
     }
-    // If we just created a credit card payment transaction through the freelance nightly task, then loop through all the 
+    // If we just created a credit card payment transaction through the freelance nightly task, then loop through all the
     // payer's debits, and fund as many of them as you can. This should bring the user's balance back up to zero.
     elseif( $this->is(self::$_TYPES['payment method']) and $this->funded and $this->site == config_item('sites')->freelance )
     {
@@ -305,7 +336,7 @@ class Payment extends BaseModel
       }
     }
   }
-  
+
   public function validateChild()
   {
     $valid = true;
@@ -377,6 +408,11 @@ class Payment extends BaseModel
     if( !$this->_ov->is_natural_not_required( $this->subtype ) )
     {
       $this->session->set_validationmsg('Invalid subtype');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->project_id ) )
+    {
+      $this->session->set_validationmsg('Invalid contest');
       $valid = false;
     }
     return $valid;

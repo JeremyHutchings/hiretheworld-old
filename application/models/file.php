@@ -1,0 +1,122 @@
+<?
+class File extends BaseModel
+{
+  // db attributes;
+  var $id;
+  var $project_id;
+  var $name;
+  var $hashed_name;
+  var $type;
+  var $date;
+  var $deleted;
+
+  // Any NON-DB Attribute MUST start with _
+  static $_TYPES = array(
+    array(
+      'id'=>1,
+      'purpose'=>'vt_contest_brief_files',
+      'code'=>'vcbf',
+      'bucket'=>'vt-contests-files'  
+    ),
+    array(
+      'id'=>2,
+      'purpose'=>'vt_contest_brief_logo',
+      'code'=>'vcbl',
+      'bucket'=>'vt-contests-logos'  
+    ),
+    array(
+      'id'=>3,
+      'purpose'=>'htw_static_files',
+      'code'=>'static',
+      'bucket'=>'static'  
+    )
+  );
+  
+  static $_HTW_FILES = array(
+    array(
+      'id'=>1,
+      'contest_type'=>2,
+      'name'=>'certified-freelancer.jpg',
+      'type'=>3
+    )
+  );
+
+  var $_table;
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'files';
+  }
+
+  /**
+	 * call parent::populate
+	 *
+	 * @param object|array $input
+	 */
+
+  public function link()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('s3_auth');
+    if ( $this->hashed_name )
+      return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
+    return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->name);
+  }
+  
+  /**
+	 * Returns a type object based on the given type parameter.
+	 *
+	 * @param string|int $type : string to search by code, int to search by id 
+	 */
+  public function type($param = null)
+  {
+    if( is_null($param) )
+      $param = $this->type;
+    foreach( self::$_TYPES as $type)
+    {
+      $type = (object) $type;
+      if ( $param== $type->id or $param == $type->code or $param == $type->purpose ) 
+        return $type;
+    }
+    return false; 
+  }
+
+  public function save( $file_data = null, $authenticated = true )
+  {
+    if( isset($file_data) )
+    {
+      $this->name = $file_data['orig_name'];
+      $this->hashed_name = $file_data['file_name'];
+      $ci = & get_instance();
+      $ci->load->library('s3');
+      $ci->load->helper('file');
+      $permission = $authenticated ? 'authenticated-read' : 'public-read';
+      $contents = file_get_contents($file_data['full_path']);
+      $file_type = get_mime_by_extension($file_data['full_path']);
+      if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket , $permission, $file_type, null, true))
+        unlink($file_data['full_path']);
+    }
+    $this->date = date('Y-m-d H:i:s');
+    return parent::save();
+  }
+
+  public function delete()
+  {
+    $this->deleted = 1;
+    $this->save(); 
+  }
+	public function validateChild()
+	{
+    $valid = true;
+    return $valid;
+	}
+  
+  public function htw_files( $contest_type )
+  {
+    $files = array();
+    foreach (self::$_HTW_FILES as $file)
+      if ($file['contest_type'] == $contest_type)
+        array_push($files, $file);
+    return $files;
+  }
+}

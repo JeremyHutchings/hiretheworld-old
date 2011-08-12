@@ -15,6 +15,13 @@
 {
   border: 1px solid lightgrey;
   background: url('/application/images/button-silver-bg.png');
+  min-width: 70px;
+}
+.resume-notice
+{
+  border: 1px solid #F2E841;
+  background-color: #FEFF88;
+  padding-top: 8px;
 }
 .progress > td
 {
@@ -29,8 +36,6 @@
   border-right: 1px solid lightgrey;
   background: transparent;
 }
-
-
 #content .section
 {
   border: 1px solid #362e2d;
@@ -82,10 +87,24 @@
   vertical-align: middle;
   margin: 0;
 }
+#content .tiny
+{
+  font: 10px/10px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  margin: 0;
+}
+#content .early-prize-group
+{
+  float: left;
+}
 input[name="start_date"]
 {
   margin-top: 12px !important;
   text-align: center;
+}
+label[for="early_prize_date"]
+{
+  margin-top: 4px !important;
 }
 .period-label
 {
@@ -101,6 +120,10 @@ input[name="start_date"]
   vertical-align: middle;
   padding-left: 10px;
 }
+#content .contest-logo
+{
+  width: 100%;
+}
 #content .option label
 {
   text-align: left;
@@ -110,7 +133,22 @@ input[name="start_date"]
 {
   border: 1px solid lightgrey;
   min-height: 330px;
-	padding-left: 10px;
+  padding-left: 10px;
+}
+#content .prizes-option
+{
+  width: 858px;
+  float: left;
+}
+#content .viral-prizes-option
+{
+  width: 578px;
+  float: left;
+}
+#content .sharing-options
+{
+  width: 258px;
+  float: left;
 }
 #content .fit
 {
@@ -118,38 +156,34 @@ input[name="start_date"]
 }
 #content .option > div
 {
-	vertical-align: top;
-	padding-bottom: 10px;
+  vertical-align: top;
+  padding-bottom: 10px;
 }
 #content .option > div > img
 {
-	padding-right: 10px;
+  padding-right: 10px;
 }
 #content .digital
 {
-	font: 100px/90px 'DSDigitalBold';
-	text-align: center;
+  font: 100px/90px 'DSDigitalBold';
+  text-align: center;
 }
 #content input[type="radio"]
 {
-	float: left;
-	margin-right: 15px;
+  float: left;
+  margin-right: 15px;
 }
 .center
 {
-	text-align: center;
+  text-align: center;
 }
 .digital
 {
-	margin-bottom: 5px;
+  margin-bottom: 5px;
 }
 .prizes > div
 {
   vertical-align: middle;
-}
-.more_awards
-{
-  line-height: 50px;
 }
 .chars_left, .input_description
 {
@@ -186,4 +220,21 @@ input[name="start_date"]
 .period-description
 {
   height: 70px;
+}
+#content .prizes-body label
+{
+  padding: 3px 0 0 0;
+}
+#content label.error
+{
+  padding: 0;
+}
+.align-top *
+{
+  vertical-align: top;
+}
+#content .video_prizes label
+{
+  width: 110px;
+  padding: 0;
 }

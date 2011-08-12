@@ -1,11 +1,19 @@
-<?
+<?php
+/**
+ * the assignments controller
+ *
+ * Manages freelance assignments (contracts)
+ *
+ * @package Freelance
+ * @subpackage assignments
+ */
 class Assignments extends CI_Controller {
 
   function __construct()
   {
     parent::__construct();
     $this->config->setSite('freelance');
-    $this->load->helper( array('form', 'date', 's3_auth') );
+    $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
@@ -107,7 +115,8 @@ class Assignments extends CI_Controller {
     }
   }
 
-  public function ending($id) {
+  public function ending($id)
+  {
     if ( $this->auth_user->loggedIn() ) // check for logged in
     {
       $this->load->model('assignment', 'assignment', true);
@@ -166,7 +175,7 @@ class Assignments extends CI_Controller {
         $this->load->model('notification', 'notification', true);
         $this->load->model('payment', 'payment', true);
         $this->load->model('rating', 'rating', true);
-        
+
         if( $this->input->post('amount') > 0 )
         {
           $this->payment->source_id = $this->assignment->id;
@@ -182,7 +191,7 @@ class Assignments extends CI_Controller {
         $this->assignment->reason_id = $this->input->post('reason_id');
         $this->assignment->end_date = date('Y-m-d H:i:s');
         $this->assignment->save();
-        
+
         if ( trim($this->input->post('comments_for_provider')) )
         {
           $this->comment->body = $this->input->post('comments_for_provider');
@@ -190,7 +199,7 @@ class Assignments extends CI_Controller {
           $this->comment->user_id = $this->assignment->job()->owner_id;
           $this->comment->toProvider($this->assignment->id, config_item('sites')->freelance);
         }
-        
+
         $this->notification->assignmentEnded($this->assignment, $this->input->post('comments_for_provider'));
 
         if ( trim($this->input->post('comments_for_site')) )
@@ -201,8 +210,8 @@ class Assignments extends CI_Controller {
           $this->comment->user_id = $this->assignment->job()->owner_id;
           $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
         }
-        
-        
+
+
         if ($this->input->post('amount') > 0)
           $this->session->set_usermsg(2, 'You have successfully made a payment and ended the assignment "'.$this->assignment->provider_title.'".');
         else
@@ -243,7 +252,7 @@ class Assignments extends CI_Controller {
     }
   }
 
-  public function feedback($id) 
+  public function feedback($id)
   {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
@@ -288,7 +297,8 @@ class Assignments extends CI_Controller {
     }
   }
 
-  public function feedbackSubmit($id) {
+  public function feedbackSubmit($id)
+  {
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
@@ -300,7 +310,7 @@ class Assignments extends CI_Controller {
       if( !$this->auth_user->rated($this->assignment) )
       {
         $this->load->model('rating', 'rating', true);
-        
+
         $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
         $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
         $this->assignment->save();
@@ -314,15 +324,15 @@ class Assignments extends CI_Controller {
         $this->payment->save();
 
         $this->notification->creditReceived($this->payment);
-        
-        if ( trim($this->input->post('comments_for_client')) ) 
+
+        if ( trim($this->input->post('comments_for_client')) )
         {
           $this->comment->body = $this->input->post('comments_for_client');
           $this->comment->date = date('Y-m-d H:i:s');
           $this->comment->user_id = $this->assignment->provider_id;
           $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
         }
-  
+
         if ( trim($this->input->post('site_comments')) )
         {
           $this->comment->clear();

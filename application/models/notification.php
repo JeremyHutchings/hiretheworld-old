@@ -159,7 +159,7 @@ class Notification extends BaseModel
       'label' => 'Assignment Ended',
       'code'  => 'c',
       'email' => 'emails/assignment-end',
-      'user'  => 'p|c',
+      'user'  => 'p',
       'default' => true
     ),
     '15' => array(
@@ -445,7 +445,7 @@ class Notification extends BaseModel
       'email' => 'emails/contest-complete-early',
       'user'  => 'p',
       'default' => true
-    ), 
+    ),
     '54' => array(
       'label' => 'Applied Job Posting Deleted',
       'code'  => 'f',
@@ -460,10 +460,27 @@ class Notification extends BaseModel
       'email' => 'emails/newsletter',
       'user'  => 'c',
       'default' => false
+    ),
+    '56' => array(
+      'label' => 'Payment Method Now Primary Verified',
+      'code'  => 'f',
+      'email' => 'emails/payment-method-auto',
+      'email_forced' => true,
+      'link'  => 'financials/payments',
+      'user'  => 'c',
+      'default' => true
+    ),
+    '57' => array(
+      'label' => 'Entry Upload Failed',
+      'code'  => 'v',
+      'email' => 'emails/vt-entry-upload-failed',
+      'user'  => 'p',
+      'default' => true
     )
+
   );
   /** @var static array */
-  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'video_contests'=>5);
+  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
 
   /** notifications constructor */
   function __construct()
@@ -502,12 +519,12 @@ class Notification extends BaseModel
     }
     return $ret;
   }
-  
+
   /**
   *
   *
   */
-  
+
   function defaultFor($groupCode = null, $user = null)
   {
     return $this->allInGroup($groupCode, $user, true);
@@ -521,7 +538,7 @@ class Notification extends BaseModel
    *
    * @return array : stdClass (notification)
    */
-  function forUser($user, $limit=NULL)
+  function forUser($user, $limit=null)
   {
     if( isset($limit) )
       $this->db->limit($limit);
@@ -543,7 +560,7 @@ class Notification extends BaseModel
    *
    * @return array : stdClass (notification)
    */
-  function inbox($user, $limit=NULL)
+  function inbox($user, $limit=null)
   {
     return $this->forUser($user, $limit);
   }
@@ -556,7 +573,7 @@ class Notification extends BaseModel
    *
    * @return array : stdClass (notification)
    */
-  function trash($user, $limit=NULL)
+  function trash($user, $limit=null)
   {
     if( isset($limit) )
       $this->db->limit($limit);
@@ -619,7 +636,7 @@ class Notification extends BaseModel
     $this->type = $type;
     $this->read = 0;
     $this->deleted = 0;
-    $this->site = self::$_SITES[$site];
+    $this->site = config_item('sites')->$site;
     $this->date = date('Y-m-d H:i:s');
     if (array_key_exists('source_id', $data)) $this->source_id = $data['source_id'];
     $this->user_id = $data['user']->id;
@@ -643,7 +660,7 @@ class Notification extends BaseModel
   /**
    * Loads the email helper library. Is needed so unit tests can intercept the
    * sendEmail function so that emails aren't sent during tests.
-   * 
+   *
    * @access protected
    * @return void
    */
@@ -735,7 +752,7 @@ class Notification extends BaseModel
         $CI->load->model('projectWinner', 'projectWinner', true);
         $CI->projectWinner->read($this->source_id);
         $project = $CI->projectWinner->project();
-        return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id ); 
+        return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id );
       break;
       // source_id here is a project ID
       case '25':
@@ -794,6 +811,7 @@ class Notification extends BaseModel
       case '47':
       case '48':
       case '49':
+      case '57':
         return site_url('viral-contests/contests/my-pitches/'.$this->source_id);
       break;
       case '51':
@@ -892,14 +910,32 @@ class Notification extends BaseModel
     $this->event('22', 'hiretheworld', $data);
   }
 
-  function paymentMethodVerified($paymentMethod)
+  function paymentMethodVerified($paymentMethod, $auto=false)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
+    if( $auto )
+      $data['auto'] = true;
+    else
+      $data['auto'] = false;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been verified';
     $data['subject'] = 'Payment Method Verified';
     $this->event('6', 'hiretheworld', $data);
+  }
+
+  function paymentMethodAuto($paymentMethod, $wasPrimary)
+  {
+    $data['user'] = $paymentMethod->owner();
+    $data['paymentMethod'] = $paymentMethod;
+    $data['source_id'] = $paymentMethod->id;
+    if( $wasPrimary )
+      $data['wasPrimary'] = true;
+    else
+      $data['wasPrimary'] = false;
+    $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary and verified';
+    $data['subject'] = 'Payment Method now Primary and Verified';
+    $this->event('56', 'hiretheworld', $data);
   }
 
   function paymentMethodPrimary($paymentMethod)
@@ -917,7 +953,7 @@ class Notification extends BaseModel
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
-    $data['body'] = 'You added a '.$withdrawalMethod->name().' withdrawal method to your account.';
+    $data['body'] = 'You added a '.$withdrawalMethod->name().' withdrawal method to your account';
     $data['subject'] = 'Withdrawal Method Added';
     $this->event('10', 'hiretheworld', $data);
   }
@@ -1163,8 +1199,8 @@ class Notification extends BaseModel
     $budget = $entry->project()->budgetType();
     $data['minimum_prize'] = $entry->project()->projectType()->minimum_price * $budget['prize_multiplier'];
     $data['source_id'] = $entry->project()->id;
-    $data['body'] = 'You Won the "' . $this->entry->project()->name .'" Contest';
-    $data['subject'] = 'You Won the "' . $this->entry->project()->name .'" Contest';
+    $data['body'] = 'You Won the "' . $entry->project()->name .'" Contest';
+    $data['subject'] = 'You Won the "' . $entry->project()->name .'" Contest';
     $this->event('29', $entry->project()->site(), $data);
   }
 
@@ -1207,8 +1243,8 @@ class Notification extends BaseModel
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
-    $data['body'] = 'Comment on your entry for "' .$this->entry->project()->name. '" Contest';
-    $data['subject'] = 'Comment on your entry for "' .$this->entry->project()->name. '" Contest';
+    $data['body'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
+    $data['subject'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
     $this->event('35', $entry->project()->site() , $data);
   }
 
@@ -1219,8 +1255,8 @@ class Notification extends BaseModel
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
-    $data['body'] = 'Entry comment for your "' .$this->entry->project()->name. '" Contest';
-    $data['subject'] = 'Entry comment for your "' .$this->entry->project()->name. '" Contest';
+    $data['body'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
+    $data['subject'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
     $this->event('36', $entry->project()->site(), $data);
   }
 
@@ -1277,66 +1313,70 @@ class Notification extends BaseModel
   function pitchSubmitted($pitch)
   {
     $data['user'] = $pitch->contest()->owner();
-    $data['view'] = 'emails/vt-pitch-new';
     $data['subject'] = 'A New Pitch Has been Submitted to Your Viral Contest';
     $data['source_id'] = $pitch->contest_id;
     $data['pitch'] = $pitch;
     $data['body'] = 'A new pitch has been submitted to your viral contest';
     if( $pitch->contest()->numberOfPitches('queued') > 1 )
       $data['body'] = $pitch->contest()->numberOfPitches('queued').' new pitches have been submitted to your viral contest';
-    $this->event('42', 'video_contests' , $data, true);
+    $this->event('42', 'viral_contests' , $data, true);
   }
 
   function entrySubmitted($entry)
   {
     $data['user'] = $entry->contest()->owner();
-    $data['view'] = 'emails/vt-entry-new';
     $data['subject'] = 'There\'s a New Video Ready for You to Approve!';
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
     $data['body'] = 'There\'s a new video ready for you to approve!';
     if( $entry->contest()->numberOfVideos('queued') > 1 )
       $data['body'] = $entry->contest()->numberOfVideos('queued').' new videos ready for you to approve!';
-    $this->event('43', 'video_contests' , $data, true);
+    $this->event('43', 'viral_contests' , $data, true);
+  }
+
+  function entryFailed($entry)
+  {
+    $data['user'] = $entry->user();
+    $data['subject'] = 'Your recent video entry failed to upload';
+    $data['source_id'] = $entry->contest_id;
+    $data['entry'] = $entry;
+    $data['body'] = 'Your recent video entry failed to upload';
+    $this->event('57', 'viral_contests' , $data, true);
   }
 
   function pitchReplied($pitch)
   {
     $data['user'] = $pitch->user();
-    $data['view'] = 'emails/vt-pitch-replied';
     $data['subject'] = 'You have received new feedback for your pitch: '.$pitch->title;
     $data['source_id'] = $pitch->contest_id;
     $data['pitch'] = $pitch;
     $data['body'] = 'You have received new feedback for your pitch';
-    $this->event('44', 'video_contests' , $data, true);
+    $this->event('44', 'viral_contests' , $data, true);
   }
 
   function entryApproved($entry)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-entry-approved';
     $data['subject'] = 'Congratulations, your video '.$entry->title.' has been approved!';
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
     $data['body'] = 'Congratulations, your video has been approved!';
-    $this->event('45', 'video_contests' , $data, true);
+    $this->event('45', 'viral_contests' , $data, true);
   }
 
   function entryDeclined($entry)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-entry-declined';
     $data['subject'] = 'Status of Your Video Entry';
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
     $data['body'] = 'The status of your pending video entry has been updated';
-    $this->event('46', 'video_contests' , $data, true);
+    $this->event('46', 'viral_contests' , $data, true);
   }
 
   function weeklyViewBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-weekly-bonus';
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly View Bonus!';
     $data['source_id'] = $entry->contest_id;
     $data['bonus'] = $bonus;
@@ -1344,13 +1384,12 @@ class Notification extends BaseModel
     $data['points'] = $points;
     $data['entry'] = $entry;
     $data['body'] = 'Congratulations! You\'ve won the Weekly View Bonus and received '.$bonus.' extra points';
-    $this->event('47', 'video_contests' , $data, true);
+    $this->event('47', 'viral_contests' , $data, true);
   }
 
   function weeklySocialBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-weekly-bonus';
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly Social Bonus!';
     $data['source_id'] = $entry->contest_id;
     $data['bonus'] = $bonus;
@@ -1358,13 +1397,12 @@ class Notification extends BaseModel
     $data['points'] = $points;
     $data['entry'] = $entry;
     $data['body'] = 'Congratulations! You\'ve won the Weekly Social Bonus and received '.$bonus.' extra points';
-    $this->event('48', 'video_contests' , $data, true);
+    $this->event('48', 'viral_contests' , $data, true);
   }
 
   function weeklyFeedbackBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
-    $data['view'] = 'emails/vt-weekly-bonus';
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly Feedback Bonus!';
     $data['source_id'] = $entry->contest_id;
     $data['bonus'] = $bonus;
@@ -1372,13 +1410,12 @@ class Notification extends BaseModel
     $data['points'] = $points;
     $data['entry'] = $entry;
     $data['body'] = 'Congratulations! You\'ve won the Weekly Feedback Bonus and received '.$bonus.' extra points';
-    $this->event('49', 'video_contests' , $data, true);
+    $this->event('49', 'viral_contests' , $data, true);
   }
 
   function paymentReceived($payment)
   {
     $data['user'] = $payment->source()->owner();
-    $data['view'] = 'emails/payment-received';
     $data['subject'] = 'Payment Received. Thank you!';
     $data['balance'] = $payment->amount;
     $data['paymentMethod'] = $payment->source();
@@ -1389,7 +1426,6 @@ class Notification extends BaseModel
   function paymentFailed($paymentMethod, $balance)
   {
     $data['user'] = $paymentMethod->owner();
-    $data['view'] = 'emails/payment-failed';
     $data['subject'] = 'Payment Failed.';
     $data['balance'] = $balance;
     $data['paymentMethod'] = $paymentMethod;
@@ -1400,13 +1436,12 @@ class Notification extends BaseModel
   function paymentMethodMissing($user)
   {
     $data['user'] = $user;
-    $data['view'] = 'emails/no-payment-method';
     $data['subject'] = 'Payment method missing.';
-    $data['balance'] = $user->balance(NULL, 1);
+    $data['balance'] = $user->balance(null, 1);
     $data['body'] = 'Please set up your payment method.';
     $this->event('4', 'hiretheworld' , $data);
   }
-  
+
   function savedContestDraft($project)
   {
     $data['user'] = $project->owner();
@@ -1416,7 +1451,7 @@ class Notification extends BaseModel
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
     $this->event('51', $project->site(), $data );
   }
-  
+
   function adminDelete($job, $user, $toOwner = true)
   {
     $data['user'] = $user;
@@ -1433,7 +1468,7 @@ class Notification extends BaseModel
       $this->event('54', 'hiretheworld', $data);
     }
   }
-  
+
   function contestEndedEarly($project, $user)
   {
     $data['user'] = $user;

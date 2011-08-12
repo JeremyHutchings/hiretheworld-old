@@ -1,45 +1,4 @@
-<div class="span-24 last prepend-top append-bottom">
-  <div class="span-24">
-    <div class="span-2">
-      <?= form_label('Start Date:','start_date') ?>
-    </div>
-    <div class="span-3 append-1">
-      <?= form_input('start_date',date('Y-m-d',strtotime($start_date)),'class="span-3 date"') ?>
-    </div>
-    <div class="span-2">
-      <?= form_label('End Date:','end_date') ?>
-    </div>
-    <div class="span-3">
-      <?= form_input('end_date',date('Y-m-d',strtotime($end_date)),'class="span-3 date"') ?>
-    </div>
-    <div class="span-2">
-      <a href="#" class="action" id="submit-date">Go</a>
-    </div>
-  </div>
-</div>
-<div class="span-24">
-  <div class="span-3">
-    <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(1,'day')).'/'.date('Y-m-d')) ?>">Last 1 Day</a>
-  </div>
-  <div class="span-3">
-    <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(1,'week')).'/'.date('Y-m-d')) ?>">Last Week</a>
-  </div>
-  <div class="span-3">
-    <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(1,'month')).'/'.date('Y-m-d')) ?>">Last Month</a>
-  </div>
-  <div class="span-3">
-    <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(2,'months')).'/'.date('Y-m-d')) ?>">Last 2 Months</a>
-  </div>
-  <div class="span-3">
-    <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(3,'months')).'/'.date('Y-m-d')) ?>">Last 3 Months</a>
-  </div>
-  <div class="span-3">
-    <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(6,'months')).'/'.date('Y-m-d')) ?>">Last 6 Months</a>
-  </div>
-  <div class="span-3">
-    <a href="<?= site_url('admin/users/'.date('Y-m-d',subtract_date(12,'months')).'/'.date('Y-m-d')) ?>">Last Year</a>
-  </div>
-</div>
+<? $this->load->view('admin/date-filter') ?>
 <div id="report" class="container">
   <div class="span-24 prepend-top last">
     <table class="span-24">
@@ -170,9 +129,9 @@
         data1.setValue(<?=$i?>, 1,<?=$gchart_total_new[$i]?>);
         data3.setValue(<?=$i?>, 1,<?=$gchart_total[$i]?>);
     <? endfor ?>
-    <? foreach ($data as $d):?>
-      var <?="chart".$d?> = new google.visualization.LineChart(document.getElementById(<?="'chart_div".$d."'"?>));
-      <?="chart".$d?>.draw(<?="data".$d?>, {width: 400, height: 200, title: <?="'Number of Users by ".$interval."'"?>});
-      <? endforeach ?>
-      }
+    var chart1 = new google.visualization.LineChart(document.getElementById("chart_div1"));
+    chart1.draw(data1, {width: 400, height: 200, title: <?="'Average New Users per Day by ".$interval."'"?>});
+    var chart3 = new google.visualization.LineChart(document.getElementById("chart_div3"));
+    chart3.draw(data3, {width: 400, height: 200, title: <?="'Total Number of Users by ".$interval."'"?>});
+  }
 --></script>

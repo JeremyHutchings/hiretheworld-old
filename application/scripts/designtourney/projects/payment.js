@@ -147,6 +147,11 @@ $(function()
       $('div#new-card').show();
     else
       $('div#new-card').hide();
+  });
+  $('a#publish-contest').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#publish-form').submit(); 
   })
   $('a#submit-payment').click(function(ev)
   {

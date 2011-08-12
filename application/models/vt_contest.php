@@ -1,5 +1,9 @@
-<?
-class VT_Contest extends BaseModel
+<?php
+// project model depends on the BaseProject model
+$CI = & get_instance();
+$CI->load->model_only('BaseProject');
+
+class VT_Contest extends BaseProject
 {
   var $id;
   var $user_id;
@@ -26,108 +30,100 @@ class VT_Contest extends BaseModel
   var $ul_period;
   var $tracking_period;
   var $prize_period;
-  var $logo;
+  var $logo_id;
+  var $end_date;
+  var $status;
 
   var $_table;
-  static $_LOGOS_BUCKET = 'vt-contests-logos';
-  static $_FILES_BUCKET = 'vt-contests-files';
+
+  static $_LISTING_FEE_MULTIPLIER = 0.2;
+  static $_STATUSES = array(1=>'draft', 2=>'paid', 3=>'available', 4=>'finished');
+  static $_CONTEST_TYPES = array('video'=>1, 'viral'=>2);
+  static $_PRIZE_TYPES = array('choice'=>1, 'early'=>2, 'viral'=>3, 'sharing'=>4);
+  static $_CAMPAIGN_SUBJECTS = array(1=>'Product', 2=>'Service', 3=>'Public cause or issue', 4=>'Other');
+  static $_SEXUAL_CONTENT = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
+  static $_LANGUAGE = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
+  static $_TONE_AND_MANNER = array(1=>'Family-oriented', 2=>'Edgy', 3=>'Funny', 4=>'Informative', 5=>'Professional', 6=>'Silly', 7=>'No Preference - Be Creative!');
+  /** @var static array */
+  static $_TAXES = array(
+    array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'BC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'MB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NL', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NS', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NU', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'ON', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'PE', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'QC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'SK', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'YT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'AB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'BC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.12),
+    array('state'=>'MB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'NB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'NL', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'NS', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15),
+    array('state'=>'NT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'NU', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'ON', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
+  );
+  static $_CRITERIAS =
+    array(
+      1=>'Delivers key messages',
+      2=>'Meets creative brief',
+      3=>'Maintains brand standards',
+      4=>'Targets right audience',
+      5=>'Overall appeal',
+      6=>'Popularity/virality',
+      7=>'Likelihood for people to take a desired action'
+    );
   static $_PERIODS =
     array(
       array(
         'id'=>1,
         'name'=>'dl_period',
         'label'=>'Download Period',
+        'timeline_label'=>'Download',
         'description'=>'Videographers download the director\'s package.'
       ),
       array(
         'id'=>2,
         'name'=>'ul_period',
         'label'=>'Upload Period',
+        'timeline_label'=>'Upload',
         'description'=>'Videographers upload their videos and tracking begins.'
       ),
       array(
         'id'=>3,
         'name'=>'tracking_period',
         'label'=>'Tracking Period',
+        'timeline_label'=>'Tracking',
         'description'=>'Contest is closed for new entries and data is collected for running videos.'
       ),
       array(
         'id'=>4,
         'name'=>'prize_period',
         'label'=>'Prize Distribution Period',
+        'timeline_label'=>'Prize Distribution',
         'description'=>'Campaign is finished and prizes are distributed to the winners.'
       )
     );
   static $_FEATURES =
     array(
-      array(
-        'id'=>1,
-        'name'=>'enable_pitches',
-        'cost'=>50,
-        'video'=>1,
-        'viral'=>1
-      )
+      array('id'=>1, 'name'=>'enable_pitches', 'label'=>'Pitches', 'cost'=>50, 'contest_type'=>'video')
     );
-
-  static $_CONTEST_TYPES =
-    array(
-      'video'=>1,
-      'viral'=>2
-    );
-  static $_CAMPAIGN_SUBJECTS =
-    array(
-      1=>'Product',
-      2=>'Service',
-      3=>'Public cause or issue',
-      4=>'Other'
-    );
-  static $_SEXUAL_CONTENT =
-    array(
-      1=>'No Preference',
-      2=>'G',
-      3=>'PG-13',
-      4=>'Edgy, but not R-rated'
-    );
-  static $_LANGUAGE =
-    array(
-      1=>'No Preference',
-      2=>'G',
-      3=>'PG-13',
-      4=>'Edgy, but not R-rated'
-    );
-  static $_TONE_AND_MANNER =
-    array(
-      1=>'Family-oriented',
-      2=>'Edgy',
-      3=>'Funny',
-      4=>'Informative',
-      5=>'Professional',
-      6=>'Silly',
-      7=>'No Preference - Be Creative!'
-    );
-
   static $_VIDEO_TYPES =
     array(
-      array(
-        'id'=>1,
-        'label'=>'No Preference',
-        'img'=>null
-      ),
-      array(
-        'id'=>2,
-        'label'=>'Filmed',
-        'img'=>'application/images/video-type-fil.png'
-      ),
-      array(
-        'id'=>3,
-        'label'=>'Animated',
-        'img'=>'application/images/video-type-ani.png'
-      ),
-      array(
-        'id'=>4,
-        'label'=>'Motion Typography',
-        'img'=>'application/images/video-type-typ.png'
-      )
+      array('id'=>1, 'label'=>'No Preference', 'img'=>null),
+      array('id'=>2, 'label'=>'Filmed', 'img'=>'application/images/video-type-fil.png'),
+      array('id'=>3, 'label'=>'Animated', 'img'=>'application/images/video-type-ani.png'),
+      array('id'=>4, 'label'=>'Motion Typography', 'img'=>'application/images/video-type-typ.png')
     );
   static $_COMPANY_INFO_TEXTAREAS =
     array(
@@ -188,149 +184,364 @@ class VT_Contest extends BaseModel
   {
     parent::__construct();
     $this->_table = 'vt_contests';
-  }
-  
-  public function member($member, $return_as_obj = true)
-  {
-    if ($return_as_obj)
-      return (object)self::$$member;
-    else
-      return self::$$member;
+    $this->_project_type = $this->config->item('sites')->viral_contests;
+
+    $this->_project_field_name = 'name';
   }
 
-  public function mustHaves()
+  public function is($what)
   {
-    return $this->db->where('default', '1')->get('vt_must_haves')->result(); 
-  }
-  
-  public function fileFormats( $contest_type, $format = true)
-  {
-    $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result(); 
-    if( $format )
-    {
-      $return = '';
-      $comma = '';
-      foreach( $file_formats as $file_format )
-      {
-        $return .= $comma.$file_format->name;
-        $comma = ', ';
-      }
-      return $return;
-    }
+    if ( $what == 'viral' or $what == 'video' )
+      return $what == $this->contestType();
+    if ( $what == 'available' )
+      return ( $this->status == array_search($what, self::$_STATUSES) and time_compare(date('Y-m-d'), '>=', $this->start_date));
     else
-      return $file_formats;
+      return $this->status == array_search($what, self::$_STATUSES);
   }
 
-  public function feature($feature_name)
+  public function currentPeriod()
   {
-    foreach( $this->member('_FEATURES') as $feature )
+    // before the download period ( hasn't started )
+    $before_dl = !$this->is('available');
+    if ( $before_dl )
+      $result = false;
+
+    // in the download period
+    $after_dl = time_compare(date('Y-m-d'), '>=', $this->date('dl', 'Y-m-d'));
+    $before_ul = time_compare(date('Y-m-d'), '<', $this->date('ul', 'Y-m-d'));
+    if ( $after_dl and $before_ul )
+      $result = 1;
+
+    // in the upload period
+    $after_ul = time_compare(date('Y-m-d'), '>=', $this->date('ul', 'Y-m-d'));
+    $before_tracking = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    if ( $after_ul and $before_tracking )
+      $result = 2;
+
+    // in the tracking period
+    $after_tracking = time_compare(date('Y-m-d'), '>=', $this->date('tracking', 'Y-m-d'));
+    $before_prize = time_compare(date('Y-m-d'), '<', $this->date('prize', 'Y-m-d'));
+    if ( $after_tracking and $before_prize )
+      $result = 3;
+
+    // in the prize distribution period
+    $after_prize = time_compare(date('Y-m-d'), '>=', $this->date('prize', 'Y-m-d'));
+    $before_end = time_compare(date('Y-m-d'), '<', $this->date('end', 'Y-m-d'));
+    if ( $after_prize and $before_end )
+      $result = 4;
+
+    // contest ended ( no period )
+    $after_end = time_compare(date('Y-m-d'), '>=', $this->date('end', 'Y-m-d'));
+    if ( $after_end )
+      $result = false;
+
+    // return a period object
+    return $this->periodObj($result);
+  }
+
+  public function periodObj($param)
+  {
+    foreach( self::$_PERIODS as $p )
     {
-      $feature = (object)$feature;
-      if ( $feature->name == $feature_name )
-        return $feature;
+      if ( in_array($param, $p) )
+        return (object)$p;
     }
     return false;
-  }
-  
-  public function periodStart($period, $format='M j')
-  {
-    $index = '_period_start_'.$period.'_'.$format.'_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      switch($period)
-      {
-        case 'prep_period':
-          $this->$index = date($format, strtotime($this->start_date));
-        break;
-        case 'upload_period':
-          $this->$index = date($format, strtotime($this->start_date.' + '.$this->prep_period.' days'));
-        break;
-        case 'tracking_period':
-          $this->$index = date($format, strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period).' days'));
-        break;
-        case 'prize_period':
-          $this->$index = date($format, strtotime($this->start_date.' + '.($this->prep_period + $this->upload_period + $this->tracking_period).' days'));
-        break;
-      }
-    }
-    return $this->$index;
   }
 
   public function owner()
   {
-    $index = '_owner_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
+    $index = '_owner_of_contest_'.$this->id;
+    if ( !isset( $this->_custom_vars[$index] ) )
     {
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_user', $name, true);
-      $ci->$name->read($this->user_id);
+      $ci->$name->read( $this->user_id );
       $this->$index = $ci->$name;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
 
-  public function period($period)
+  public function contestType()
   {
-    $ci = &get_instance();
-    $ci->load->helper('date');
-    $today = date('Y-m-d H:i:s');
-    $index = '_current_period_'.$this->id.'_'.$period;
-    if( !isset($this->_custom_vars[$index]) )
+    $index = '_contest_type_'.$this->id;
+    if ( !isset( $this->_custom_vars[$index] ) )
     {
+      $this->$index = array_search($this->contest_type, self::$_CONTEST_TYPES);
       $this->_custom_vars[$index] = true;
-      if( $today < $this->periodStart($period, 'Y-m-d H:i:s')):
-        $this->$index = $this->$period.' Days';
-      else:
-        $time_left = diff($this->periodEnd($period), $today);
-        $this->$index = ceil( ($time_left->days * 24 + $time_left->hours) / 24 ).' Days Left';
-        if ($this->$index == 0)
-          $this->$index = 'Period Ended';
-      endif;
     }
     return $this->$index;
   }
 
-  public function prizes($total_width=950, $unit='px')
+  public function campaignSubject()
   {
-    $index = '_prize_'.$this->id;
+    $index = '_campaign_subject_'.$this->id;
+    if ( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->$index = self::$_CAMPAIGN_SUBJECTS[$this->campaign_subject];
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function numberOfPitches($status=null)
+  {
+    if ($status)
+    {
+      if ( !is_numeric($status) )
+      {
+        $ci = &get_instance();
+        $ci->load->model('pitch');
+        $status = $ci->pitch->statusId($status);
+      }
+      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id, 'status'=>$status))->num_rows;
+    }
+    else
+      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows;
+  }
+
+  public function status( $code )
+  {
+    foreach( self::$_STATUSES as $key=>$value )
+    {
+      if( $value == $code )
+        return $key;
+    }
+    return false;
+  }
+
+  public function date($type, $format='F j, Y')
+  {
+    if ( $type == 'start' or $type == 'start_date' )
+      return date($format, strtotime($this->start_date));
+    if ( $type == 'dl' or $type == 'dl_period' )
+      return $this->date('start', $format);
+    if ( $type == 'ul' or $type == 'ul_period' )
+      return date($format, strtotime($this->date('dl', $format).' + '.$this->dl_period.' days'));
+    if ( $type == 'tracking' or $type == 'tracking_period' )
+      return date($format, strtotime($this->date('ul', $format).' + '.$this->ul_period.' days'));
+    if ( $type == 'prize' or $type == 'prize_period' )
+      return date($format, strtotime($this->date('tracking', $format).' + '.$this->tracking_period.' days'));
+    if ( $type == 'end' or $type == 'end_date' )
+      return date($format, strtotime($this->end_date));
+  }
+
+  public function numberOfBonusWeeks()
+  {
+    return round( ( $this->ul_period + $this->tracking_period ) / 7, 0 );
+  }
+
+  public function logo()
+  {
+    $index = '_logo_'.$this->id;
+    if ( !isset( $this->_custom_vars[$index] ) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('file', $name, true);
+      $ci->$name->read( $this->logo_id );
+      if ( $ci->$name->deleted )
+      {
+        $this->logo_id = '(null)';
+        $this->save();
+        $ci->$name->clear();
+      }
+      $this->$index = $ci->$name;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  public function directorsPackage()
+  {
+    $index = '_file_'.$this->id;
+    if ( !isset( $this->_custom_vars[$index] ) )
+    {
+      $name = $index.'_model';
+      $CI =& get_instance();
+      $CI->load->model('file', $name, true);
+      $CI->load->helper('s3_auth');
+      $this->$index = get_link( $CI->config->item('container_bucket').'/'.$CI->$name->type('vcbf')->bucket, "vcdp-".$this->id.".zip");
+    }
+    return $this->$index;
+  }
+
+  public function videoLength()
+  {
+    $obj = array();
+    $obj['minutes'] = floor( $this->video_length / 60 );
+    $obj['seconds'] = $this->video_length % 60;
+    return (object)$obj;
+  }
+
+  public function contestLength()
+  {
+    if ( isset( $this->contest_length ) )
+      return $this->contest_length;
+    else
+    {
+      $len = 0;
+      foreach(self::$_PERIODS as $period)
+      {
+        $n = $period['name'];
+        $len += $this->$n;
+      }
+      return $len;
+    }
+  }
+
+  public function prizeAmount($type = null)
+  {
+    if (!$type)
+      return $this->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id))->get('vt_prizes')->row()->total;
+    else
+      return $this->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id, 'type'=>self::$_PRIZE_TYPES[$type]))->get('vt_prizes')->row()->total;
+  }
+
+  public function count($of = 'entries')
+  {
+    switch ($of)
+    {
+      case 'entries':
+        $table = 'vt_entries';
+        break;
+      case 'pitches':
+        $table = 'vt_pitches';
+        break;
+      case 'prizes':
+        $table = 'vt_prizes';
+        break;
+      case 'participants':
+        $table = 'vt_contests_participants';
+        break;
+    }
+    return $this->db->select('COUNT(`id`) as count')->get_where($table, array('contest_id'=>$this->id))->row()->count;
+  }
+
+  public function timeLeft()
+  {
+    return diff( $this->date('end', 'Y-m-d H:i:s'), date('Y-m-d H:i:s') );
+  }
+
+  public function videoType()
+  {
+    foreach ( self::$_VIDEO_TYPES as $v )
+    {
+      $v = (object)$v;
+      if ( $v->id == $this->video_type )
+        return $v->label;
+    }
+  }
+
+  public function listingFee()
+  {
+    return $this->prizeAmount() * self::$_LISTING_FEE_MULTIPLIER;
+  }
+
+  public function mustHaves( $type = 'all' )
+  {
+    if( $type == 'all' )
+      return $this->db->select('vt_must_haves.*')->join('vt_must_haves', 'vt_must_haves.id=vt_contests_must_haves.must_have_id')->get_where('vt_contests_must_haves', array('contest_id'=>$this->id))->result();
+    elseif( $type == 'custom' )
+    {
+      $ci = &get_instance();
+      $name = '_must_have_'.$type.'_'.$this->id.'_model';
+      $ci->load->model('vt_must_have', $name, true);
+      $must_have = $this->db->select('vt_must_haves.*')->join('vt_must_haves', 'vt_must_haves.id=vt_contests_must_haves.must_have_id')->get_where('vt_contests_must_haves', array('contest_id'=>$this->id, 'vt_must_haves.default'=>0))->row();
+      $ci->$name->load( $must_have );
+      return $ci->$name;
+    }
+  }
+
+  public function fileFormats($contest_type = '2', $format = true)
+  {
+    if( $this->exists() )
+      $file_formats =
+        $this->db
+          ->select('vt_file_formats.*')
+          ->join('vt_contests_file_formats', 'vt_contests_file_formats.file_format_id=vt_file_formats.id')
+          ->where('vt_contests_file_formats.contest_id', $this->id)
+          ->get('vt_file_formats')
+          ->result();
+    else
+      $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result();
+    if ( $format )
+    {
+      $formats = array();
+      foreach( $file_formats as $file_format )
+        $formats[] = $file_format->name;
+      return implode($formats, ', ');
+    }
+    else
+      return $file_formats;
+  }
+
+  public function allowEntries()
+  {
+    $today_is_after_ul_period = time_compare(date('Y-m-d'), '>=', $this->date('ul', 'Y-m-d'));
+    $today_is_before_tracking_period = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    return $today_is_after_ul_period and $today_is_before_tracking_period;
+  }
+
+  public function allowJoin()
+  {
+    $today_is_after_tracking_period = time_compare(date('Y-m-d'), '>=', $this->date('tracking', 'Y-m-d'));
+    return !$today_is_after_tracking_period;
+  }
+
+  public function saveMustHaves($must_haves, $other_must_have = false)
+  {
+    $this->db->delete('vt_contests_must_haves',array('contest_id'=>$this->id));
+    if ( $must_haves )
+    {
+      foreach( $must_haves as $must_have )
+      {
+        $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));
+      }
+      if( $other_must_have )
+      {
+        $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
+        $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$this->db->insert_id()));
+      }
+    }
+  }
+
+  public function saveFileFormats($file_formats)
+  {
+    $this->db->delete('vt_contests_file_formats',array('contest_id'=>$this->id));
+    foreach( $file_formats as $file_format )
+    {
+      $file_format = trim($file_format);
+      $result = $this->db->where('name', $file_format)->get('vt_file_formats');
+      if ( $result->num_rows() == 1 )
+        $id = $result->row()->id;
+      else
+      {
+        $this->db->insert('vt_file_formats', array('name'=>$file_format, 'default'=>0));
+        $id = $this->db->insert_id();
+      }
+      $this->db->insert('vt_contests_file_formats', array('contest_id'=>$this->id, 'file_format_id'=>$id));
+    }
+  }
+
+  public function earlyPrizes()
+  {
+    $index = '_prizes_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $result = $this->db->where( array('contest_id'=>$this->id) )->get('vt_prizes')->result();
-      $this->$index = array();
-      foreach($result as $prize)
+      $prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>self::$_PRIZE_TYPES['early']))->result();
+      $this->$index=array();
+      foreach($prizes as $prize)
       {
-        $prize->width = (diff($prize->date, $this->start_date)->days)*($total_width/$this->duration('day')).$unit;
-        $prize->date = date('F j, Y', strtotime($prize->date));
-        $prize->name = $this->prizeName($prize->type)->name;
+        $prize->days = diff($prize->award_date, $this->start_date)->days;
+        $prize->award_date = date('F j, Y',strtotime($prize->award_date));
+        $prize->type = array_search($prize->type, self::$_PRIZE_TYPES);
         array_push($this->$index, $prize);
       }
       $this->$index = (object)$this->$index;
-    }
-    return $this->$index;
-  }
-
-  private static function prizeName($id)
-  {
-    foreach( self::$_PRIZES as $prize )
-    {
-      $prize = (object) $prize;
-      if( $prize->id == $id )
-        return $prize;
-    }
-    return NULL;
-  }
-
-  public function periodWidth($period, $total_width=950, $unit='px')
-  {
-    $index = '_period_width_'.$period.'_'.$total_width.'_'.$unit.'_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      $this->$index = ($this->$period)*($total_width/$this->duration('day')).$unit;
     }
     return $this->$index;
   }
@@ -341,71 +552,34 @@ class VT_Contest extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $this->load->helper('date');
       switch($period)
       {
-        case 'prep_period':
-          $this->$index = date('Y-m-d H:i:s', strtotime($this->start_date.'+'.$this->prep_period.' days'));
+        case 'dl_period':
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->start_date.'+'.$this->dl_period.' days'));
         break;
-        case 'upload_period':
-          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('prep_period').'+'.$this->upload_period.' days'));
+        case 'ul_period':
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('dl_period').'+'.$this->ul_period.' days'));
         break;
         case 'tracking_period':
-          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('upload_period').'+'.$this->tracking_period.' days'));
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('ul_period').'+'.$this->tracking_period.' days'));
         break;
         case 'prize_period':
-          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
+          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
         break;
       }
     }
     return $this->$index;
   }
 
-  public function progressBar($total_width=950, $unit='px')
-  {
-    $index = '_progress_bar_'.$total_width.'_'.$unit.'_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      $progress = ($this->contestProgress())*($total_width/$this->duration('day'));
-      $remaining = $total_width - $progress;
-      $this->$index = (object)array('progress'=>$progress.$unit, 'remaining'=>$remaining.$unit);
-    }
-    return $this->$index;
-  }
-
   public function contestProgress()
   {
-    $index = '_period_progress_'.$this->id;
+    $index = '_contest_progress_'.$this->id.'_'.$this->start_date;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = &get_instance();
       $today = date('Y-m-d H:i:s');
-      $ci->load->helper('date');
       $this->_custom_vars[$index] = true;
-      $this->$index = diff($today, $this->start_date)->days;
+      $this->$index = diff($today, $this->start_date);
     }
-    return $this->$index;
-  }
-
-  public function logo()
-  {
-    $ci = &get_instance();
-    $ci->load->helper('s3_auth');
-    $container = $this->config->item('container_bucket');
-    $bucket = self::$_LOGOS_BUCKET;
-    return get_link($container, $bucket.'/'.$this->logo);
-  }
-
-  public function prizeAmount()
-  {
-    $index = '_prize_amount_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->select_sum('amount')->where( array('contest_id'=>$this->id) )->get('vt_prizes')->row()->amount;
-    }
-
     return $this->$index;
   }
 
@@ -418,7 +592,7 @@ class VT_Contest extends BaseModel
     }
     else
     {
-      $start_date = $this->periodStart($periods[0]);
+      $start_date = $this->date($periods[0]);
       $end_date = $this->periodEnd($periods[1]);
     }
     switch ($unit)
@@ -443,12 +617,25 @@ class VT_Contest extends BaseModel
 
   public function bonusPerWeek()
   {
-    return ( 100/round(($this->upload_period+$this->tracking_period)/7, 0) )/100;
+    return 100 / $this->numberOfBonusWeeks();
+  }
+
+  public function bonusForWeek($week_number, $decimal_form = false)
+  {
+    if ( $decimal_form )
+      return round( $this->bonusPerWeek() * $week_number, 2 ) / 100;
+    else
+      return round( $this->bonusPerWeek() * $week_number, 2 );
   }
 
   public function bonusCalculated($date)
   {
-    return $this->db->join('vt_entries', 'vt_entries.id=vt_entries_bonuses.entry_id')->where( array('vt_entries.contest_id'=>$this->id, 'vt_entries_bonuses.date'=>$date) )->get('vt_entries_bonuses')->num_rows() >= 1;
+    return
+      $this->db
+        ->join('vt_entries', 'vt_entries.id=vt_entries_bonuses.entry_id')
+        ->where( array('vt_entries.contest_id'=>$this->id, 'vt_entries_bonuses.date'=>$date) )
+        ->get('vt_entries_bonuses')
+        ->num_rows >= 1;
   }
 
   public function pitches()
@@ -462,11 +649,6 @@ class VT_Contest extends BaseModel
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
-  }
-
-  public function numberOfPitches()
-  {
-    return count( $this->pitches() );
   }
 
   public function videos($status = 'queued', $start = null, $count = null)
@@ -503,6 +685,11 @@ class VT_Contest extends BaseModel
     return intval($this->$index);
   }
 
+  public function statusId($status)
+  {
+    return array_search($status, self::$_STATUSES);
+  }
+
   public function numberOfParticipants( $start_date = null, $end_date = null )
   {
     $index = '_number_of_participants_'.$this->id.'_'.$start_date.'_'.$end_date;
@@ -519,47 +706,152 @@ class VT_Contest extends BaseModel
         ->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId('approved')) )
         ->group_by('user_id')
         ->get('vt_entries')
-        ->num_rows();
+        ->num_rows;
     }
     return intval($this->$index);
   }
 
   public function saveTones($tones)
   {
-    foreach( $tones as $tone )
-      $this->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone));  
-  }
-
-  public function saveMustHaves($must_haves, $other_must_have = false)
-  {
-    foreach( $must_haves as $must_have )
-      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));  
-    if( $other_must_have )
+    if ( $tones )
     {
-      $this->db->insert( 'vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
-      $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$this->db->insert_id()));
-    }
-  }
-
-  public function saveFileFormats($file_formats)
-  {
-    foreach( $file_formats as $file_format )
-    {
-      $result = $this->db->where('name', $file_format)->get('vt_file_formats');
-      if( $result->num_rows() == 1 )
-        $id = $result->row()->id;
-      else
+      foreach(self::$_TONE_AND_MANNER as $tone_id=>$tone)
       {
-        $this->db->insert('vt_file_formats', array('name'=>trim($file_format), 'default'=>0));
-        $id = $this->db->insert_id();
+        if ( in_array($tone_id, $tones) )
+        {
+          if ( ! $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
+            $this->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+        }
+        else
+        {
+          if ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
+            $this->db->delete('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+        }
       }
-      $this->db->insert('vt_contests_file_formats', array('contest_id'=>$this->id, 'file_format_id'=>$id));  
     }
   }
 
-  public function savePrizes( $prizes )
+  public function tones()
   {
-     
+    $index = '_tones_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $tones = array();
+      foreach ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
+        $tones[] = $tone->tone_id;
+      $this->_custom_vars[$index] = $tones;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  public function saveCriterias($crits)
+  {
+    foreach( $crits as $key=>$crit )
+    {
+      if( is_numeric($crit) )
+      {
+        if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key))->num_rows())
+          $this->db->update('vt_contests_criterias', array('value'=>$crit), array('contest_id'=>$this->id, 'criteria_id'=>$key));
+        else
+          $this->db->insert('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key, 'value'=>$crit));
+      }
+    }
+  }
+
+  public function criteria($id)
+  {
+    $criteria->value = '';
+    if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->num_rows())
+      $criteria = $this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->row();
+    return $criteria;
+  }
+
+  public function criterias()
+  {
+    return $this->db->order_by('value', 'desc')->get_where('vt_contests_criterias', array('contest_id'=>$this->id))->result();
+  }
+
+  public function savePrizes( $prizes, $type, $dates=array() )
+  {
+    if( !empty($dates) )
+    {
+      asort($dates);
+      $temp_array = array();
+      foreach( $dates as $id => $value )
+        $temp_array[$id] = $prizes[$id];
+      $prizes = $temp_array;
+    }
+    else
+      arsort( $prizes );
+    $this->db->delete( 'vt_prizes',array('contest_id'=>$this->id,'type'=>$type) );
+    foreach( $prizes as $id=>$prize_amount )
+    {
+      if ($prize_amount)
+      {
+        if ( !isset($dates[$id]) )
+          $dates[$id] = null;
+        $this->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type, 'award_date'=>$dates[$id]));
+      }
+    }
+  }
+
+  public function saveGeoBonuses($countries, $mults)
+  {
+    $this->db->delete( 'vt_contests_geo_bonuses', array('contest_id'=>$this->id) );
+    foreach( $countries as $id=>$country_id )
+    {
+      if ($country_id)
+        $this->db->insert('vt_contests_geo_bonuses', array('contest_id'=>$this->id, 'country_id'=>$country_id, 'multiplier'=>$mults[$id]));
+    }
+  }
+
+  public function geoBonuses()
+  {
+    $ci = &get_instance();
+    $ci->load->model('country');
+    $result = $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
+    foreach ($result as $b)
+    {
+      $b->country = $ci->country->read($b->country_id)->name;
+    }
+    return $result;
+  }
+
+  public function numberOfGeoBonuses()
+  {
+    return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->num_rows();
+  }
+
+  public function sexualContent()
+  {
+    return self::$_SEXUAL_CONTENT[$this->sexual_content];
+  }
+
+  public function language()
+  {
+    return self::$_LANGUAGE[$this->language];
+  }
+
+  public function prizes( $type = null )
+  {
+    if (is_string($type))
+      $this->db->where('type', self::$_PRIZE_TYPES[$type]);
+    return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
+  }
+
+  public function obtainablePrizes()
+  {
+    $early_entry_prizes = $this->db->get_where('vt_prizes', array('type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => date('Y-m-d')))->result();
+    $prizes = array_merge($early_entry_prizes, $this->prizes('choice'), $this->prizes('viral'), $this->prizes('sharing'));
+
+    return $prizes;
+  }
+
+  public function numberOfPrizes( $type = null )
+  {
+    if (is_string($type))
+      $this->db->where('type', self::$_PRIZE_TYPES[$type]);
+    return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->num_rows();
   }
 
   public function saveSharingPoints($user)
@@ -575,7 +867,7 @@ class VT_Contest extends BaseModel
     $index = '_client_bonuses_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->where( array('contest_id'=>$this->id) )->get('vt_client_bonuses')->result();
+      $this->$index = $this->db->where( array('contest_id'=>$this->id) )->get('vt_contests_geo_bonuses')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -674,7 +966,7 @@ class VT_Contest extends BaseModel
     $index = '_top_social_points'.$this->id.'_'.$source;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+      $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
@@ -723,10 +1015,10 @@ class VT_Contest extends BaseModel
       $name = $index.'_model';
       $ci = & get_instance();
       $ci->load->model('vt_entry', $name, true);
-      $start_date = strtotime( $this->periodStart('upload_period', 'Y-m-d H:i:s') );
+      $start_date = strtotime( $this->date('ul_period', 'Y-m-d H:i:s') );
       $date = date('Y-m-d H:i:s', strtotime('+ '.$week_number.' weeks', $start_date));
       $query = '
-        SELECT vt_entries.*, SUM(vt_entries_bonuses.points) as points
+        SELECT vt_entries.*,SUM(vt_entries_bonuses.points) as points
         FROM vt_entries
         JOIN vt_entries_bonuses ON vt_entries_bonuses.entry_id = vt_entries.id
         WHERE vt_entries.contest_id = '.$this->id.'
@@ -818,60 +1110,290 @@ class VT_Contest extends BaseModel
         foreach( $entries as $entry )
         {
           $ci->$name->load( $entry );
-          $this->$index =
-            $ci->$name->viewsByType('EMBEDDED', $start_date, $end_date)
-            - $this->views('hiretheworld', $start_date, $end_date);
+          $this->$index +=
+            $ci->$name->viewsByType('EMBEDDED', $start_date, $end_date);
         }
+
+        $this->$index -= $this->views('hiretheworld', $start_date, $end_date);
       }
       $this->_custom_vars[$index] = true;
     }
     return intval($this->$index);
   }
 
-	public function saveLogo( $file )
-	{
-    $ci = &get_instance();
-    $ci->load->library('s3');
-    $ci->load->helper('file');
-    $contents = file_get_contents( $file['full_path'] );
-    if (
-      $ci->s3->putObject( 
-        $file['file_name'],
-        $contents,
-        self::$_LOGOS_BUCKET,
-        'public-read',
-        get_mime_by_extension( $file['full_path'] ),
-        null,
-        true )
-    ) {
-      unlink($file['full_path']);
+  public function features()
+  {
+    $return = array();
+    foreach ( self::$_FEATURES as $feature )
+    {
+      $feature = (object)$feature;
+      if ( $feature->contest_type == $this->contestType() )
+        $return[] = $feature;
     }
-    $this->logo = strtolower( $file['file_name'] );
-    $this->save();
+    return $return;
   }
 
-  public function saveFile( $file )
-	{
+  public function files()
+  {
+    $ci = & get_instance();
+    $ci->load->model('file');
+    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
+  }
+
+  public function feature($feature_name)
+  {
+    foreach ( self::$_FEATURES as $feature )
+    {
+      $feature = (object)$feature;
+      if ( $feature->name == $feature_name )
+        return $feature;
+    }
+    return false;
+  }
+
+  public function has($type, $property = null)
+  {
+    switch($type)
+    {
+      case 'videos':
+        return ( $this->numberOfVideos($property) > 0 );
+        break;
+      case 'entries':
+        return ( $this->numberOfVideos($property) > 0 );
+        break;
+      case 'must_have':
+        return $this->exists() and $this->db->where('must_have_id', $property->id)->where('contest_id', $this->id)->get('vt_contests_must_haves')->num_rows() == 1;
+      break;
+      case 'tone':
+        return in_array($property, $this->tones());
+      break;
+      case 'video_type':
+        return $this->video_type == $property->id;
+      break;
+      case 'min_res':
+        return is_numeric( $this->min_res );
+      break;
+    }
+  }
+
+  public function tax($item = null)
+  {
+    $contest_tax = 0;
+    $feature_tax = 0;
+    $extension_tax = 0;
+    if( $this->owner()->address()->country()->code == 'CA' )
+    {
+      if( is_null($item) )
+      {
+        $contest_tax = $this->listingFee() * $this->taxRate();
+      }
+      else
+      {
+        switch($item)
+        {
+          case 'extension_tax':
+            $extension_tax = self::$_EXTENSION_FEE * $this->taxRate();
+            break;
+        }
+      }
+    }
+    return $contest_tax + $feature_tax + $extension_tax;
+  }
+
+  /**
+   * Returns the tax rate for this project.
+   *
+   * @return float;
+   */
+  public function taxRate()
+  {
+    if( $this->is('available') )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    if( $this->owner()->address($date)->country()->code == 'CA' )
+    {
+      foreach( self::$_TAXES as $tax )
+      {
+        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->owner()->address($date)->state )
+        {
+          return $tax['rate'];
+          break;
+        }
+      }
+    }
+    else
+      return 0;
+  }
+
+  public function cost()
+  {
+    $return['subtotal'] = $this->prizeAmount() + $this->listingFee();
+    $return['total'] = $return['subtotal'] + $this->tax();
+    $return['remaining'] = $return['total'] - $this->amountPaid();
+    return (object)$return;
+  }
+
+  /**
+   * Checks to see if a contest has been fully paid for ( including taxes )
+   *
+   * @return boolean;
+   */
+  public function fullyPaid()
+  {
     $ci = &get_instance();
-    $ci->load->library('s3');
-    $ci->load->helper('file');
-    $contents = file_get_contents( $file['full_path'] );
-    if (
-      $ci->s3->putObject( 
-        $file['file_name'],
-        $contents,
-        self::$_FILES_BUCKET,
-        'public-read',
-        get_mime_by_extension( $file['full_path'] ),
-        null,
-        true )
-    ) {
-      unlink($file['full_path']);
+    $ci->load->model('payment');
+    $amount_paid = $this->amountPaid();
+    return !empty( $amount_paid ) and  money( $amount_paid ) == money( $this->cost()->total );
+  }
+
+  public function hasPromoCode()
+  {
+    return false;
+  }
+
+  public function allowPitches()
+  {
+    return $this->enable_pitches;
+  }
+
+  public function adjustment()
+  {
+    return 0;
+  }
+
+  /**
+   * Saves the contest data, and the prize date, if date is passed.
+   *
+   * @param string $date: optional date parameter. If passed, we'll set the prize dates to the date.
+   *
+   * @return boolean;
+   */
+  public function save( $date = null )
+  {
+    if( parent::save() and $date )
+    {
+      $this->db->update( 'vt_prizes', array('date'=>$date), array('vt_prizes.contest_id'=>$this->id, 'date IS NULL'=>null) );
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Returns the total amount paid for this contest
+   *
+   * @return float;
+   */
+  public function amountPaid()
+  {
+    $amount_paid = 0;
+    $ci = &get_instance();
+    $ci->load->model('payment');
+    $amount_paid = payment::totalPaidFor($this, 'viral contest fee');
+    return $amount_paid;
+  }
+
+  public function getContestType()
+  {
+    switch ( $this->contest_type )
+    {
+      case self::$_CONTEST_TYPES['viral']:
+        return category::$_TYPES['viral_contest'];
+      case self::$_CONTEST_TYPES['video']:
+        return category::$_TYPES['video_contest'];
+    }
+  }
+
+  function setOwner( $user )
+  {
+    $this->db->where('user_id', $user->id);
+  }
+
+  function setWatcher( $user )
+  {
+    return null;
+  }
+
+  public function validIdentifier($identifier, $id)
+  {
+    return $this->db->get_where('vt_entries', array('contest_id'=>$id, 'identifier'=>$identifier))->num_rows;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    // using definition from: $_STATUSES = array(1=>'draft', 2=>'paid', 3=>'available', 4=>'finished');
+    switch ((int)$this->status)
+    {
+      case 1 : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case 2 : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case 3 : return SystemProject::$_GLOBAL_STATUS['open'];
+      case 4 : return SystemProject::$_GLOBAL_STATUS['archive'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
-    $this->db->insert('vt_contests_files', array('contest_id'=>$this->id, 'file'=>$file['file_name']));
   }
-  
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    switch ($this->status)
+    {
+      case 1:
+      case 2:
+        return $this->start_date;
+      default:
+        return $this->date('end', 'Y-m-d');
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    $this->load->helper('array');
+
+    $prizes = extract_subelements_from_array($this->vt_contest->obtainablePrizes(), 'amount');
+    rsort($prizes);
+
+    return isset($prizes[0]) ? $prizes[0] : 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    return $this->prizeAmount();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    return $this->numberOfVideos('approved');
+  }
+
   public function validateChild()
   {
     $valid = true;
@@ -925,12 +1447,12 @@ class VT_Contest extends BaseModel
       $this->session->set_validationmsg('Invalid end date');
       $valid = false;
     }
-    if( !$this->_ov->is_natural( $this->prep_period ) )
+    if( !$this->_ov->is_natural( $this->dl_period ) )
     {
       $this->session->set_validationmsg('Invalid preparation period');
       $valid = false;
     }
-    if( !$this->_ov->is_natural( $this->upload_period ) )
+    if( !$this->_ov->is_natural( $this->ul_period ) )
     {
       $this->session->set_validationmsg('Invalid upload period');
       $valid = false;

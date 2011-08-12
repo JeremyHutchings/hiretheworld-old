@@ -1,34 +1,26 @@
 <? $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="approve-pitches">
   <? $this->load->view('contests/admin-header') ?>
-	<div class="span-24 prepend-top last">
-		<div class="span-5 prepend-top">
-			<h1>
-				Queued Pitches
-			</h1>
+	<div class="span-24 prepend-top">
+		<div class="span-5">
+			<h2 class="align-left">Queued Pitches</h2>
 		</div>
-		<div class="span-19 last">
-			<a href="#" class="action large right col">
-			Collapse All
-				</a>
-			<a href="#" class="action large right exp">
-				Expand All
-			</a>
+		<div class="span-19 align-right last">
+      <a href="#" class="action large last exp">Expand All</a>
+      <a href="#" class="action large last col">Collapse All</a>
 		</div>
 	</div>
-	<div class="span-24">
-		<p class="blurp">
-			Please note that pitches are confidential between the contractor and yourself and cannot be shared publicly.
-		</p>
+	<div class="span-24 small append-bottom">
+    Please note that pitches are confidential between the contractor and yourself and cannot be shared publicly.
   </div>
-	<div class="span-24 meat">
+	<div class="span-24">
     <? if ($contest->numberOfPitches() == 0): ?>
       <span>There are currently no pitches in your queue.</span>
     <? else: $count = 1 ?>
       <? foreach($pitches as $pitch): $pitch = $pitchObject->load($pitch) ?>
         <div class="span-8 portalBlock pitch_frame">
           <div class="prepend-1 portalHeader">
-            <?= $count; ?>.&nbsp;<?= $pitch->_html->title; ?>
+            <?= $count ?>.&nbsp;<?= $pitch->_html->title; ?>
           </div>
           <? $count++; ?>
           <div class="portalContent">
@@ -79,8 +71,8 @@
               <form method="post" action="<?= HTW.'viral-contests/contests/processReply' ?>" method="post" class="reply-msg">
                 <div class="prepend-1">
                   <? foreach( pitch::$_RESPONSE as $reply ): $reply = (object)$reply ?>
-                    <?= form_radio('response_id', $reply->id,false,"class=\"span-1 radio{$reply->id}\"") ?>
-                    <?= form_label($reply->_html->body,'response_id',array('class'=>"span-22 last")) ?>
+                    <?= form_radio( array('name'=>'response_id','id'=>'response_id'.$reply->id), $reply->id,false,"class=\"span-1 radio{$reply->id}\"") ?>
+                    <?= form_label($reply->body,'response_id'.$reply->id,array('class'=>"span-22 last")) ?>
                   <? endforeach ?>
                   <?= form_textarea(array('name'=>'reason', 'placeholder'=>'Please briefly explain why.', 'class'=>'required')) ?>
                   <?= form_hidden('id', $pitch->id) ?>
@@ -95,10 +87,10 @@
           <a href="#" class="expand-link">expand </a>
         </div>
       <? endforeach; ?>
-    <? endif; ?>
+    <? endif ?>
   </div>
-  <div class="span-24 prepend-top last">
-		<a href="#" class="action large col right">Collapse All</a>
-    <a href="#" class="action large exp right">Expand All</a>
+  <div class="span-24 prepend-top append-bottom align-right">
+    <a href="#" class="action large exp last">Expand All</a>
+    <a href="#" class="action large col last">Collapse All</a>
   </div>
 </div>
