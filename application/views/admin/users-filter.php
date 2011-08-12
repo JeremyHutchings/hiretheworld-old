@@ -15,19 +15,16 @@
       <input name="registration_date[max]" class="dateISO" value="<?= (isset($filter['registration_date']['max']))?$filter['registration_date']['max']:''; ?>">
 
       <br/>
-      <label for="category_id">Category:</label>
-      <?= form_dropdown('category_id', $categories, $filter['category_id']) ?>
       <label for="campaign_id">Campaign:</label>
-      <?= form_dropdown('campaign_id', $campaigns, $filter['campaign_id']) ?>
-
-      <br/>
-      <strong>Employers:&nbsp</strong>
+      <?= form_dropdown('campaign_id', $campaigns, (isset($filter['campaign_id']))?$filter['campaign_id']:0) ?>
       <input type="checkbox" name="activity[contests]" <?= ( isset($filter['activity']['contests']) )?'checked=true':''; ?> >
       <label for="employer">Started Contests</label>
       <input type="checkbox" name="activity[jobs]" <?= ( isset($filter['activity']['jobs']) )?'checked=true':''; ?> >
       <label for="employer">Posted Jobs</label>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
-      <strong>Contractors:&nbsp</strong>
+
+      <br/>
+      <label for="category_id">Category:</label>
+      <?= form_dropdown('category_id', $categories, (isset($filter['category_id']))?$filter['category_id']:0) ?>
       <input type="checkbox" name="activity[entries]" <?= ( isset($filter['activity']['entries']) )?'checked=true':''; ?> >
       <label for="contractor">Submitted Entries</label>
       <input type="checkbox" name="activity[applications]" <?= ( isset($filter['activity']['applications']) )?'checked=true':''; ?> >
