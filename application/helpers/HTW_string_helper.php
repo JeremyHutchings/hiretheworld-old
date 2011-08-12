@@ -109,7 +109,7 @@
       elseif( $financial->is('withdrawal') )
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )
-        return 'Credit card payment';
+        return (!empty($financial->note))?$financial->note:'Credit card payment';
     }
   }
 ?>
