@@ -1061,6 +1061,34 @@ class Job extends BaseProject
   /**
    * See superclass documentation.
    *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    if (!$this->approved)
+    {
+      return SystemProject::$_GLOBAL_STATUS['draft'];
+    }
+
+    switch ((int)$this->status)
+    {
+      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['filled'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['awaitingCompany'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['awaitingEmail'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
    * @return date
    */
   public function project_get_date()

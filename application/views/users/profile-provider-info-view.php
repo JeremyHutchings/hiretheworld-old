@@ -97,7 +97,7 @@
       <a href="#" class="profile-provider-button" id="cancel-objective">Cancel</a>
       <a href="#" class="profile-provider-button left" id="save-objective">Save</a>
     </div>
-    <dl id="fact-list" class="span-24 last">
+    <dl id="fact-list" class="span-24">
       <div id="view_primary_role" class="profile-provider-<?=$editable?>">
         <div id="primary_role_content" class="profile-provider-editable-content">
           <dt>Primary Role:</dt>

@@ -538,5 +538,3 @@ class Scripts extends CI_Controller {
       echo $this->mcapi->errorCode . "\n" . $this->mcapi->errorMessage;
   }
 }
-  	
-?>

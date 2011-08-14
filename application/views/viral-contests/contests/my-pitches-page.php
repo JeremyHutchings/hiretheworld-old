@@ -35,9 +35,15 @@
           </div>
         </div>
         <div class="portalContent span-24">
-          <div class="span-12 append-bottom">
-            <iframe width="470" height="297" src="//www.youtube.com/embed/<?= $entry->identifier ?>"></iframe>
-          </div>
+          <? if( $entry->is('failed') or $entry->is('processing') ): ?>
+            <div class="span-12 append-bottom">
+              <img src="<?= $entry->thumbnail() ?>" class="preview" />
+            </div>
+          <? else: ?>
+            <div class="span-12 append-bottom">
+              <iframe width="470" height="297" src="//www.youtube.com/embed/<?= $entry->identifier ?>"></iframe>
+            </div>
+          <? endif ?>
           <div class="span-11 numbers last">
             <div class="span-5">
               <div class="medium">
@@ -98,9 +104,6 @@
                   to
                   <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
                 </div>
-                <div class="span-22 last specific-stats hidden">
-                  <?= form_dropdown('sources',$view_sources) ?>
-                </div>
                 <div class="span-23 last chart-area append-bottom hidden"></div>
               </div>
               <div class="social-pts-section section">
@@ -137,21 +140,6 @@
                 </div>
                 <div class="span-23 last chart-area append-bottom hidden"></div>
               </div>
-              <div class="bonus-pts-section section">
-                <?= form_hidden('point-type','client_bonus') ?>
-                <div class="analytics-title span-14">
-                  Client Bonus Points: <?= $entry->points('client_bonus',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
-                  <a class="action analytics-toggler viewership-pts" href="#">
-                    Toggle Analytics
-                  </a>
-                </div>
-                <div class="span-9 last align-right datepickers hidden">
-                  <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($entry->date)) ?>"/>
-                  to
-                  <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
-                </div>
-                <div class="span-23 last chart-area append-bottom hidden"></div>
-              </div>
             </div>
           <? endif ?>
           <? if (!$entry->is('withdrawn') and !$entry->is('approved')): ?>
@@ -174,7 +162,7 @@
                 <p class="prepend-1 prepend-top">
                   Are you sure you want to withdraw your video entry? This action cannot be undone.
                 </p>
-                <div class="listFilter span-24 last">
+                <div class="listFilter span-24">
                   <div class="prepend-17 span-3">
                     <a href="#" class="current yes append-bottom">Yes</a>
                   </div>
@@ -269,7 +257,7 @@
                 <p class="prepend-1 prepend-top">
                   Are you sure you want to withdraw your pitch? This action cannot be undone.
                 </p>
-                <div class="listFilter span-24 last">
+                <div class="listFilter span-24">
                   <div class="prepend-17 span-3">
                     <a href="#" class="current yes append-bottom">
                       Yes

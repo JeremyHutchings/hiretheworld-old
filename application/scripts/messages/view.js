@@ -10,7 +10,7 @@ $(function()
         dataType: 'json',
         success: function(data)
         {
-          if( data.status == true )
+          if( data.response == true )
           {
             $(form).clearForm();
             $.modal.close();

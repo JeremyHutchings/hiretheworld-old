@@ -15,7 +15,7 @@
 <? else: ?>
   <div class="portalHeader span-23 prepend-1">Portfolio Items</div>
 <? endif ?>
-  <div class="span-24 last portalContent" id="portfolioGrid">
+  <div class="span-24 portalContent" id="portfolioGrid">
   <? foreach ($portfolio as $cur): ?>
       <div class="portfolioBox">
 

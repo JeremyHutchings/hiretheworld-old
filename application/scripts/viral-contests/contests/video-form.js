@@ -34,7 +34,8 @@ $(function() {
         maxlength: 5e3
       },
       tags: {
-        csvMaxLength: 25
+        csvMaxLength: 25,
+        alphanumericTags: 1
       }
     }
   });
@@ -56,7 +57,7 @@ $(function() {
           getYoutubeCreds();
         },
         error: function(data, status, e) {
-          alert(e);
+          alert("Your video did not upload correctly.");
         }
       });
     }
