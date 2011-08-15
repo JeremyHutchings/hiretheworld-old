@@ -374,6 +374,13 @@ class Contests extends CI_Controller
           break;
         }
         $this->payment->save();
+
+        // Read the systemProject based on the child id and the project type
+        // In order to understand this bit, you need to know how the project
+        // hierarchy works ( or talk to Samson, because he's awesome ).
+        $this->load->model('systemproject','systemProject');
+        $this->systemProject->read_job( config_item('sites')->viral_contests, $this->contest->id )->savePaymentMethod( $this->paymentMethod );
+
         $this->notification->paymentReceived($this->payment);
 
         if( ENVIRONMENT == 'production' )
