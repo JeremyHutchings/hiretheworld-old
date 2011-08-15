@@ -1,4 +1,10 @@
 <?
+/**
+ * Validate 
+ * 
+ * @uses CI_Controller
+ * @package Freelance
+ */
 class Validate extends CI_Controller {
 
 	function __construct()
