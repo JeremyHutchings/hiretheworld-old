@@ -539,6 +539,7 @@ class Projects extends CI_Controller
         $data['years'][$year] = date('Y') + $i;
       }
       
+      $data['addOns_exist'] = $addOns_exist; 
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
