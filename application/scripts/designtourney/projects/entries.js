@@ -52,7 +52,7 @@ $(document).ready(function(){
   url += '?'+token;
 
   $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-  $.get(url+'&rating='+is_rating,function(data)
+  $.get(url+'&rating='+is_rating+'&order='+$('select[name="ordering"]').val(),function(data)
   {
     $.modal.close();
     $('div#entries').append(data);

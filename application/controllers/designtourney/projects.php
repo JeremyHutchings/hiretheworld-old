@@ -1474,6 +1474,7 @@ class Projects extends CI_Controller {
 
   function entries_ajax($project_id, $filter='all', $page_number=1, $designer_id=null)
   {
+    $order = $this->input->get('order');
     $data['canViewRatings'] = false;
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
