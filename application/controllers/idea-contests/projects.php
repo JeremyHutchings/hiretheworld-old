@@ -469,17 +469,20 @@ class Projects extends CI_Controller
         {
           foreach( $data['features'] as $feature_id )
           {
-            if( in_array($feature_id, $budgetType['features']) )
-              $this->project->free_features .= $feature_id.'|';
-            else
+            $feature = $this->project->feature($feature_id);
+            if( !in_array($feature_id, $budgetType['features']) )
             {
-              $feature = $this->project->feature($feature_id);
               $amount += $feature['price'];
               $tax += $this->project->taxRate() * $feature['price'];
               $addOns['features'][] = $feature_id;
             }
+            else
+            {
+              $free_features[] = $feature_id;
+            }
           }
           $this->project->save();
+          $this->project->saveFeatures(null, $free_features);
         }
         if( $data['extend'] )
         {
