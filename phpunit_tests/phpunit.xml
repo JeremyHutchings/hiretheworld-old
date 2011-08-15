@@ -3,7 +3,7 @@
 <phpunit 
   colors="true" 
   stopOnFailure="false" 
-  bootstrap="application/third_party/CIUnit/bootstrap_phpunit.php">
+  bootstrap="../application/third_party/CIUnit/bootstrap_phpunit.php">
   <php>
     <const name="CIUnit_Version" value="0.17"/>
     <const name="ENVIRONMENT" value="local_test"/>
@@ -16,20 +16,20 @@
   </listeners>
   <testsuites>
     <testsuite name="ControllerTests">
-      <directory>phpunit_tests/controllers</directory>
+      <directory>controllers</directory>
     </testsuite>
     <testsuite name="HelperTests">
-      <directory suffix=".php">phpunit_tests/helpers</directory>
+      <directory suffix=".php">helpers</directory>
     </testsuite>
     <testsuite name="ModelTests">
-      <directory suffix=".php">phpunit_tests/models</directory>
+      <directory suffix=".php">models</directory>
     </testsuite>
   </testsuites>
   <logging>
-    <log type="coverage-html" target="ant-build/coverage" title="Name of Project"
+    <log type="coverage-html" target="../ant-build/coverage" title="Name of Project"
       charset="UTF-8" yui="true" highlight="true"
       lowUpperBound="35" highLowerBound="70"/>
-    <log type="coverage-clover" target="ant-build/logs/clover.xml"/>
-    <log type="junit" target="ant-build/logs/junit.xml" logIncompleteSkipped="false"/>
+    <log type="coverage-clover" target="../ant-build/logs/clover.xml"/>
+    <log type="junit" target="../ant-build/logs/junit.xml" logIncompleteSkipped="false"/>
   </logging>
 </phpunit>

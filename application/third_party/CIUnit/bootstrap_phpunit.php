@@ -27,7 +27,7 @@
  * is that the tests folder is in the same directory path as system.  If
  * it is not, update the paths appropriately.
  */
-    $system_path = "system";
+    $system_path = "../system";
 
 /*
  *---------------------------------------------------------------
@@ -46,7 +46,7 @@
  * is that the tests folder is in the same directory as the application
  * folder.  If it is not, update the path accordingly.
  */
-    $application_folder = "application";
+    $application_folder = "../application";
 
 /**
  * --------------------------------------------------------------
@@ -60,7 +60,7 @@
  * NO TRAILING SLASH!
  *
  */
-    $ciunit_folder = "application/third_party/CIUnit";
+    $ciunit_folder = "../application/third_party/CIUnit";
  
 /**
  * --------------------------------------------------------------
