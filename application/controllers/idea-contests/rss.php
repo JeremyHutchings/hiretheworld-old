@@ -1,5 +1,11 @@
 <?
 
+/**
+ * Rss 
+ * 
+ * @uses CI_Controller
+ * @package Idea-Contests
+ */
 class Rss extends CI_Controller {
 
 	function __construct()
