@@ -1,11 +1,17 @@
 <?
+/**
+ * Tasks 
+ * 
+ * @uses CI_Controller
+ * @package Freelance
+ */
 class Tasks extends CI_Controller {
 
 	function __construct()
 	{
 		parent::__construct();
     $this->config->setSite('freelance');
-		$this->load->helper( array('date', 'email') );	
+		$this->load->helper( array('email') );	
 	}
 
   function processTransactions($verification = null)
@@ -20,7 +26,7 @@ class Tasks extends CI_Controller {
     $this->load->model('payment', 'payment', true);
     $payments = $this->payment->get( array('funded'=>0) );
     $processed_users = array();
-    $user_count = 0;
+    $processed_objects = 0;
     foreach( $payments as $payment )
     {
       $this->payment->load( $payment );
@@ -51,7 +57,7 @@ class Tasks extends CI_Controller {
               $data['payment'] = $this->payment;
               sendEmail($data);
               
-              $user_count++;
+              $processed_objects++;
               break;
             }
             else
@@ -62,7 +68,7 @@ class Tasks extends CI_Controller {
         }
       }
     }
-    $data['user_count'] = $user_count;
+    $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;

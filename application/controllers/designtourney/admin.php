@@ -1,12 +1,16 @@
 <?
-
+/**
+ * Admin 
+ * 
+ * @uses CI_Controller
+ * @package Designtourney
+ */
 class Admin extends CI_Controller {
 
 	function __construct()
 	{
 		parent::__construct();	
     $this->config->setSite('designtourney');
-		$this->load->helper(array('date'));
 	}
 	
 	function index()

@@ -1,11 +1,16 @@
 <?
+/**
+ * Nightly
+ * 
+ * @uses CI_Controller
+ * @package Idea-Contests
+ */
 class Nightly extends CI_Controller {
 
 	function __construct()
 	{
 		parent::__construct();
-    $this->config->setSite('idea_contests');
-		$this->load->helper('date');	
+    $this->config->setSite('idea_contests');	
 		$this->load->helper('email');	
 	}
 

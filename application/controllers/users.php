@@ -227,10 +227,10 @@ class Users extends CI_Controller {
 
       // If a campaign cookie is found then make sure it's not expired. If the campaign is
       // still valid then associate the user with the campaign, and send out any related
-      // emails if they exits.
+      // emails if they exist.
       if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
       {
-        $this->load->model('campaign', 'campaign',true);
+        $this->load->model('campaign', 'campaign', true);
         $this->campaign->readByCode($campaign->code);
         if( $this->campaign->exists() and !$this->campaign->expired() )
         {
@@ -252,6 +252,12 @@ class Users extends CI_Controller {
             if( isset( $this->campaign->email_attachment ) )
               unlink('./application/tmp/'.$attachment_name);
           }
+          
+          $promoCode = $this->campaign->promoCode(); // promo code
+          if( isset($promoCode) and $this->user->usePromoCode($promoCode) )
+          {
+            $this->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
+          }
         }
 
         //unset the cookie, because they've already been saved into the database now
@@ -260,7 +266,6 @@ class Users extends CI_Controller {
       }
       redirect();
     }
-
   }
 
   function changePassword()
@@ -599,7 +604,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(4,'Please log in to save your personal information.');
       redirect('users/login');
     }
-  } 
+  }
 
   function editPreferences($redirect = 'profile')
   {
@@ -1232,7 +1237,7 @@ class Users extends CI_Controller {
       }
       if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('applicable', true)>0 )
       {
-        $openJobs = $this->auth_user->jobs('applicable', true); 
+        $openJobs = $this->auth_user->jobs('applicable', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
@@ -1325,7 +1330,6 @@ class Users extends CI_Controller {
         $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
         $data['filter_parameters']['subcategories'] = $id;
         $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
-        //$conditions[] = '`subcategories`.`id` IN( '.toList($id).' )';
         $subcategories = $id;
         $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
         break;
@@ -1367,9 +1371,9 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('applicable', true) > 0 )
+    if( $this->auth_user->numberOfJobs('applicable', true, true) > 0 )
     {
-      $openJobs = $this->auth_user->jobs('applicable', true); 
+      $openJobs = $this->auth_user->jobs('applicable', true, true); 
       $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
@@ -1485,7 +1489,7 @@ class Users extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   function paymentMethods()
   {
     if( $this->auth_user->loggedIn() )
@@ -1689,7 +1693,7 @@ class Users extends CI_Controller {
       if( $typeId == 3 )
       {
         $this->load->model('country');
-        $data['countries'] = $this->getCountries(); 
+        $data['countries'] = $this->getCountries();
       }
       $this->load->view('users/withdrawal-method-form',$data);
     }
@@ -1708,10 +1712,10 @@ class Users extends CI_Controller {
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
       $this->withdrawalMethod->date = date('Y-m-d H:i:s');
-      
+
       //we set deleted to default 0 so that we pass validation
       $this->withdrawalMethod->deleted = 0;
-      
+
       if( $this->withdrawalMethod->save() )
       {
         $this->load->model('notification','notification',true);
@@ -1732,7 +1736,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( $this->auth_user->balance(null,true) >= $this->input->post('amount') )
+      if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
       {
         $this->load->model('withdrawal','withdrawal',true);
         $this->load->model('payment','payment',true);
@@ -1840,7 +1844,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function myContests() 
+  function myContests()
   {
   if( !$this->auth_user->loggedIn() )
     {

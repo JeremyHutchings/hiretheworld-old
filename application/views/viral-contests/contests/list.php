@@ -1,7 +1,7 @@
 <div id="header-yellow">
   <div class="container">
     <h1>Viral Contests</h1>
-    <div id="sub-tabs" class="span-24 last">
+    <div id="sub-tabs" class="span-24">
       <ul>
         <li><a href="<?= site_url('designtourney/projects')?>">Design Contests</a></li>
         <li><a href="<?= site_url('idea-contests/projects')?>">Idea Contests</a></li>
@@ -26,7 +26,7 @@
         <td class="span-3"><?= ucfirst($contestObj->contestType()) ?></td>
         <td class="span-3"><?= $contestObj->timeLeft()->days ?> days <?= $contestObj->timeLeft()->hours ?> hours</td>
         <td class="span-3"><a href="<?= site_url('viral-contests/contests/brief/'.$contestObj->id.'#prizes', true) ?>"><?= money($contestObj->prizeAmount()) ?></a></td>
-        <td class="span-3 last"><a href="<?= site_url('viral-contests/contests/entries/'.$contestObj->id) ?>"><?= $contestObj->count('entries') ?></a></td>
+        <td class="span-3 last"><a href="<?= site_url('viral-contests/contests/entries/'.$contestObj->id) ?>"><?= $contestObj->numberOfVideos('approved') ?></a></td>
       </tr>
     <? endforeach ?>
   </table>

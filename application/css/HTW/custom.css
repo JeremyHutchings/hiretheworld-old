@@ -1160,7 +1160,7 @@ div#sub-tabs {
 }
 a.action:hover, a.action-right:hover
 {
-  color: #ffffff !important;
+  color: #ffffff;
   cursor: pointer;
   text-decoration: underline;
 }
@@ -1168,7 +1168,7 @@ a.action, a.action-right
 {
   background: #0978BE url('/application/images/header-CTA.png') repeat-x;
   text-decoration: none;
-  color: #ffffff !important;
+  color: #ffffff;
   padding: 4px 24px;
   display: inline-block;
   text-align: center;

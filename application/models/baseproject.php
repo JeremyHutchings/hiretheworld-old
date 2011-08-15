@@ -26,7 +26,11 @@ abstract class BaseProject extends BaseModel
   /** @var integer projects id */
   protected $_project_id;
   /** @var integer */
+  protected $_project_visible;
+  /** @var integer */
   protected $_project_deleted;
+  /** @var integer */
+  protected $_project_global_status;
   /** @var date */
   protected $_project_modified;
   /** @var integer */
@@ -119,6 +123,16 @@ abstract class BaseProject extends BaseModel
       $this->_project_type = $this->project_get_type();
     }
 
+    if ($this->_project_field_deleted !== '')
+    {
+      $this->_project_deleted = $this->{$this->_project_field_deleted};
+    }
+
+    // $this->_project_global_status must be set before
+    // self::project_get_visible is called.  See function notes.
+    $this->_project_global_status = $this->project_get_global_status();
+    $this->_project_visible = $this->project_get_visible();
+
     if ($this->_project_field_job_id !== '')
     {
       $this->_project_job_id = $this->{$this->_project_field_job_id};
@@ -127,11 +141,6 @@ abstract class BaseProject extends BaseModel
     if ($this->_project_field_status !== '')
     {
       $this->_project_status = $this->{$this->_project_field_status};
-    }
-
-    if ($this->_project_field_deleted !== '')
-    {
-      $this->_project_deleted = $this->{$this->_project_field_deleted};
     }
 
     if ($this->_project_field_name !== '')
@@ -161,14 +170,55 @@ abstract class BaseProject extends BaseModel
   }
 
   /**
+   * return calculated visibility value
+   *
+   * Visibility may be redefined by subclass, but if it is not, use the
+   * standard visibility definition of SystemProject.
+   *
+   * This function should be called only after the following fields are
+   * populated: _project_deleted, _project_global_status.  This
+   * restriction is specific to this implementation only, and may not
+   * apply to an implementation by a subclass.
+   *
+   * @return int (0|1)
+   */
+  public function project_get_visible()
+  {
+    if ($this->_project_deleted)
+    {
+      return 0;
+    }
+
+    // follow the defintion in SystemProject::$_GLOBAL_STATUS
+    switch ($this->_project_global_status)
+    {
+      case 0:
+      case 1:
+        return 0;
+      default:
+        return 1;
+    }
+
+  }
+
+  /**
    * return deleted flag
    *
-   * @return int
+   * @return int (0|1)
    */
   public function project_get_deleted()
   {
     return ($this->_project_field_deleted !== '') ? $this->{$this->_project_field_deleted} : 0;
   }
+
+  /**
+   * return calculated global status
+   *
+   * See list of global statuses in SystemProject::_GLOBAL_STATUS.
+   *
+   * @return int
+   */
+  abstract public function project_get_global_status();
 
   /**
    * return job id

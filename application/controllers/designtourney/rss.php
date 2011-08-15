@@ -1,4 +1,10 @@
 <?
+/**
+ * Rss 
+ * 
+ * @uses CI_Controller
+ * @package Designtourney
+ */
 
 class Rss extends CI_Controller {
 
@@ -6,7 +12,7 @@ class Rss extends CI_Controller {
 	{
 		parent::__construct();	
     $this->config->setSite('designtourney');
-		$this->load->helper(array('date', 'xml'));
+		$this->load->helper(array( 'xml' ));
   }
 	
 	function index()

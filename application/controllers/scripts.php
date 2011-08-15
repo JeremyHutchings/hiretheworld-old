@@ -545,5 +545,3 @@ class Scripts extends CI_Controller {
       $this->db->insert('files', array('project_id'=>$old_row->project_id,'name'=>$old_row->file,'hashed_name'=>$old_row->file,'type'=>4,'date'=>date('Y-m-d H:i:s'),'deleted'=>0) );
   }
 }
-  	
-?>

@@ -1,12 +1,18 @@
 <? if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
+/**
+ * Entries 
+ * 
+ * @uses CI_Controller
+ * @package Idea-Contests
+ */
 class Entries extends CI_Controller {
 
   function __construct()
   {
     parent::__construct();
     $this->config->setSite('idea_contests');
-    $this->load->helper(array('form', 'date', 's3_auth'));
+    $this->load->helper(array('form', 's3_auth'));
     $this->load->library(array('upload'));
     $this->load->model('entry', 'entry', true);
   }
@@ -166,12 +172,12 @@ class Entries extends CI_Controller {
       $this->entry->save();
 			$this->project->last_rated = date('Y-m-j H:i:s');
 			$this->project->save();
-      $data['status'] = true;
+      $data['response'] = true;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
-      $data['status'] = false;
+      $data['response'] = false;
       $data['redirect'] = site_url('users/login');
     }
     $data['data'] = json_encode($data);

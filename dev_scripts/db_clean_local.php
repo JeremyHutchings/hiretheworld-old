@@ -1,9 +1,9 @@
 #!/usr/bin/php
 <?php
 
-// script to clean the database for unit testing.  Truncates tables which are 
-// modified by app functionality but leaves "fixture" tables such as 
-// categories untouched.  $tables array is currently updated manually because 
+// script to clean the database for unit testing.  Truncates tables which are
+// modified by app functionality but leaves "fixture" tables such as
+// categories untouched.  $tables array is currently updated manually because
 // there isn't a pattern to determine which tables are fixtures or not.
 
 // restrict access to cli invocation only
@@ -29,7 +29,7 @@ $app_dir = "$script_path/$app_dir";
 // get database login credentials
 require_once("$app_dir/config/database.php");
 
-$db_creds = $db['local'];
+$db_creds = $db['local_test'];
 $db_database = $db_creds['database'];
 $db_hostname = $db_creds['hostname'];
 $db_username = $db_creds['username'];

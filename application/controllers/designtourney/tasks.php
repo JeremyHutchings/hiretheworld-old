@@ -1,11 +1,16 @@
 <?
+/**
+ * Tasks 
+ * 
+ * @uses CI_Controller
+ * @package Designtourney
+ */
 class Tasks extends CI_Controller {
 
 	function __construct()
 	{
 		parent::__construct();	
-    $this->config->setSite('designtourney');
-		$this->load->helper('date');	
+    $this->config->setSite('designtourney');	
 		$this->load->helper('email');	
 	}
 
@@ -19,7 +24,7 @@ class Tasks extends CI_Controller {
     $start_time = date( 'Y-m-d H:i:s', strtotime('-1 hour') );
     $end_time = date( 'Y-m-d H:i:s');
     $projects = $this->project->get( array('status'=>project::$_STATUS['Open']) );
-    $user_count = 0;
+    $processed_objects = 0;
     foreach( $projects as $project )
     {
       $this->project->clear();
@@ -30,10 +35,10 @@ class Tasks extends CI_Controller {
         $this->project->save();
         $this->load->model('notification', 'notification', true);
         $this->notification->contestEnded($this->project);
-        $user_count++;
+        $processed_objects++;
       }
     }
-    $data['user_count'] = $user_count;
+    $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
@@ -60,7 +65,7 @@ class Tasks extends CI_Controller {
       ->order_by('users.id', 'asc')
       ->get('users')
       ->result();
-    $user_count = 0;
+    $processed_objects = 0;
 		foreach($users as $user)
 		{
       $this->user->clear();
@@ -73,10 +78,10 @@ class Tasks extends CI_Controller {
       if( count($data['projects']) > 0 )
       {
         sendEmail($data, false);
-        $user_count++;
+        $processed_objects++;
       }
 		}
-    $data['user_count'] = $user_count;
+    $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
@@ -96,7 +101,7 @@ class Tasks extends CI_Controller {
     $twenty_four_hours_ago = date('Y-m-d H:i:s', strtotime('-24 hours'));
     $projects = $this->project->get( array('start_date IS null'=>null, 'status'=>project::$_STATUS['Draft'], 'saved >='=>$twenty_four_hours_ago, 'saved <'=>$twelve_hours_ago) );
 
-    $user_count = 0;
+    $processed_objects = 0;
 
     foreach( $projects as $project )
     {
@@ -106,9 +111,9 @@ class Tasks extends CI_Controller {
       $data['view'] = 'emails/draft-reminder';
       $data['subject'] = 'Your contest is almost ready!';
       sendEmail($data, false);
-      $user_count++;
+      $processed_objects++;
     }
-    $data['user_count'] = $user_count;
+    $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;

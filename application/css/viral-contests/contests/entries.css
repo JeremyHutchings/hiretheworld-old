@@ -199,3 +199,8 @@
   height: 25px;
   font-size: 20px;
 }
+
+#entries .portalContent .ajax_loader
+{
+  margin-left: 100px;
+}

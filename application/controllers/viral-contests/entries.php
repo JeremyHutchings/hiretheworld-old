@@ -1,6 +1,12 @@
 <?php
-class Entries extends CI_Controller {
-
+/**
+ * Entries 
+ * 
+ * @uses CI_Controller
+ * @package Viral-Contests
+ */
+class Entries extends CI_Controller
+{
   function __construct()
   {
     parent::__construct();
@@ -8,8 +14,9 @@ class Entries extends CI_Controller {
     $this->load->model('vt_entry', 'entry', true);
 	}
 	
-	function index($user=null)
+	function index()
 	{
+    redirect('viral-contests/contests');
 	}
 
   function analytics()
@@ -78,7 +85,7 @@ class Entries extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   function setThumbnail($id)
   {
 		$this->load->model('vt_contest', 'contest', true);
@@ -104,15 +111,14 @@ class Entries extends CI_Controller {
 			}
 			if( !$upload_errors )
 			{
-				$this->entry->status = $this->entry->statusId('queued');
+				$this->entry->status = $this->entry->statusId('uploading');
 				$this->entry->saveImage($file_data);
-				$data['status'] = true;
+				$data['response'] = true;
 				$data['entry_id'] = $this->entry->id;
 			}
 			else
-				$data['status'] = false;
+				$data['response'] = false;
 
-			$data['status'] = true;
 			$data['data'] = json_encode($data);
 			$this->load->view('ajax-response', $data);
 		}
@@ -128,13 +134,12 @@ class Entries extends CI_Controller {
     $this->entry->read($id);
     $this->entry->identifier = $this->input->get('id');
     $this->entry->date = date('Y-m-d H:i:s');
+    $this->entry->status = $this->entry->statusId('processing');
     $this->entry->save();
-    $this->load->model('notification', 'notification', true);
-    $this->notification->entrySubmitted($this->entry);
-    $this->session->set_usermsg(2, 'Success! Your video entry was submitted!');
+    $this->session->set_usermsg(2, 'Success! Your video entry was submitted! It will be available to the employer within the next 15 minutes');
     redirect('viral-contests/contests/my-pitches/'.$this->entry->contest_id);
   }
-
+  
   function approve()
   {
     $this->entry->read( $this->input->post('id') );
@@ -164,7 +169,7 @@ class Entries extends CI_Controller {
         $this->entry->rating = $this->input->post('client_rating');
         $this->entry->status = $this->entry->statusId('approved');
         $this->entry->save();
-        $data['status'] = true;
+        $data['response'] = true;
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
         $this->load->model('notification', 'notification', true);
@@ -172,7 +177,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-        $data['status'] = false;
+        $data['response'] = false;
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
@@ -192,7 +197,7 @@ class Entries extends CI_Controller {
       $this->entry->populate( $this->input );
       $this->entry->status = $this->entry->statusId('rejected');
       $this->entry->save();
-      $data['status'] = true;
+      $data['response'] = true;
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data);
       $this->load->model('notification', 'notification', true);
@@ -240,7 +245,7 @@ class Entries extends CI_Controller {
       $rating = $this->input->post('client_rating');
 
       $this->entry->saveClientRating($rating, $this->contest);
-      $data['status'] = true;
+      $data['response'] = true;
       $data['vote'] = $this->input->post('client_rating');
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data);
@@ -258,7 +263,7 @@ class Entries extends CI_Controller {
     $rating = $this->input->post('public_vote');
     $ip = $this->session->userdata('ip_address');
     $this->entry->savePublicVote($rating, $this->auth_user, $ip);
-    $data['status'] = true;
+    $data['response'] = true;
     $data['vote'] = $this->input->post('public_vote');
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
