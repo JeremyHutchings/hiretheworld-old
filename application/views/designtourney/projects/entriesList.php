@@ -1,3 +1,7 @@
+<? if ( $rating != 'yes' ): ?>
+<?= form_label('Sort by:', 'ordering') ?>
+<?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'rank'=>'Ranking', 'feedback'=>'Feedback'), $order) ?>
+<? endif ?>
 <div class="span-24 entries-list">
   <? if ( isset( $designer ) ): ?>
     <input type="hidden" name="designer_id" value="<?= $designer->id ?>" />

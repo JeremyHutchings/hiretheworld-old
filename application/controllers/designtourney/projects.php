@@ -356,6 +356,7 @@ class Projects extends CI_Controller {
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
         $data['filter'] = $filter;
+        $data['order'] = $this->input->get('order');
         $data['rating'] = $rating;
         if( $rating )
           $data['page'] = 'rating';

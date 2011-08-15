@@ -126,8 +126,6 @@
 	</div>
 <? else: ?>
 <? if( count($entries) > 0): ?>
-<?= form_label('Sort by:', 'ordering') ?>
-<?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'rank'=>'Ranking', 'feedback'=>'Feedback')) ?>
 <ul class="entry prepend-1 append-1 last">
   <? foreach($entries as $entry): ?>
   <? $entry = $entryObject->load($entry); ?>
