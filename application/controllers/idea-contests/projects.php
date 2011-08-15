@@ -635,7 +635,7 @@ class Projects extends CI_Controller
       {
         case 'credit card':
           // recalculate amount from data (and don't trust the browser)
-          $amount = $this->project->amount();
+          $amount = $this->input->post('amount');
           $balance_credit = $this->auth_user->balance(null, null, true);
           if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
           if ( $amount <= $balance_credit ) 
@@ -705,10 +705,10 @@ class Projects extends CI_Controller
       {
         $this->load->model('payment', 'payment', true);
         $this->load->model('notification', 'notification', true);
-
+        
         $this->payment->source_id = $this->project->id;
         $this->payment->site = config_item('sites')->idea_contests;
-        $this->payment->amount += $amount;
+        $this->payment->amount = $amount;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['idea contest fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for idea contest "'.$this->project->name.'"';
