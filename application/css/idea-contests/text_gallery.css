@@ -277,7 +277,7 @@ div.star-rating-hover a, .rate-it div.star-rating-hover a
 }
 
 li.country-div {
-	width: 21px;
+	width: 16px;
 	float: right;
 }
 
@@ -319,7 +319,7 @@ li.entry-user
 }
 
 li.country-div img {
-	margin-top: 2px;
+	margin-top: 4px;
 }
 
 input.span-9, textarea.span-9 {
@@ -332,8 +332,8 @@ form {
 
 li.country-div img
 {
-	width: 21px;
-	height: 13px;
+	width: 16px;
+	height: 11px;
 	display:inline-block;
 	cursor: default;
 }
