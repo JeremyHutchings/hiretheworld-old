@@ -268,6 +268,7 @@ class PaymentMethod extends BaseModel
    * is
    *
    * Returns 'true' if the payment method's status matches $status.
+   * If the payment method does not exist it has no status
    *
    * @param mixed $status
    *
@@ -276,7 +277,7 @@ class PaymentMethod extends BaseModel
   public function is( $status )
   {
     $status = self::statusFilter($status);
-    return ($status == $this->status);
+    return ($status === $this->status);
   } // is
 
   /**
@@ -288,7 +289,7 @@ class PaymentMethod extends BaseModel
    */
   public function isVerified()
   {
-    return ( !$this->deleted and !$this->is('unverified') );
+    return ( $this->exists() and !$this->deleted and !$this->is('unverified') );
   } // isVerified
 
   /**
