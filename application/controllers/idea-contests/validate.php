@@ -1,4 +1,10 @@
 <?
+/**
+ * Validate 
+ * 
+ * @uses CI_Controller
+ * @package Idea-Contests
+ */
 class Validate extends CI_Controller {
 
 	function __construct()
