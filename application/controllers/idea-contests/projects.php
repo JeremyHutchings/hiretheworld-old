@@ -346,6 +346,7 @@ class Projects extends CI_Controller
         }
         $this->load->model('country', 'country', true);
         $data['paymentMethodObject'] = $this->paymentMethod;
+        $data['budgetType'] = $this->project->budgetType();
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments();

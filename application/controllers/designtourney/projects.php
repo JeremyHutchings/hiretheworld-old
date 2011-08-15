@@ -325,7 +325,7 @@ class Projects extends CI_Controller {
         $config['per_page'] = 1;
         $config['uri_segment'] = 7;
         $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
-        $config['base_url'] = site_url('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
+        $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
@@ -345,6 +345,7 @@ class Projects extends CI_Controller {
         }
         $this->load->model('country', 'country', true);
         $data['paymentMethodObject'] = $this->paymentMethod;
+        $data['budgetType'] = $this->project->budgetType();
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments();
