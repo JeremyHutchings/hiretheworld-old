@@ -719,7 +719,7 @@ class Projects extends CI_Controller
 
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->idea_contests;
-        $this->payment->amount = $amount;
+        $this->payment->amount = $amount - $balance_credit; // when paying it off, we pay what our existing credits can't pay off
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
