@@ -27,7 +27,7 @@
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>
         <div class="span-10 last">
-          <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action large right">Register and Start Your Contest Now!</a>
+          <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action right">Register and Start Your Contest Now!</a>
         </div>
       <? endif ?>
     </div>
