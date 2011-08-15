@@ -113,3 +113,7 @@ RewriteRule designtourney/projects/entries/(.*) /designtourney/entries/view/$1 [
 RewriteRule designtourney/portfolio/(.*) /profile/$1 [R=301,L]
 # 11. no more registration dashboard, go home for dashboard
 RewriteRule users/registration-dashboard / [R=301,L]
+
+# Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
+# 1. index.html in profile urls is a baddie
+RewriteRule profile/(.*)/index.html /profile/$1 [R=301,L]
