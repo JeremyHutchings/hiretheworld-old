@@ -1,4 +1,10 @@
 <?php
+/**
+ * Entries 
+ * 
+ * @uses CI_Controller
+ * @package Viral-Contests
+ */
 class Entries extends CI_Controller
 {
   function __construct()

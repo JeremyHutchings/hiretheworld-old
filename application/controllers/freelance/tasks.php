@@ -1,4 +1,10 @@
 <?
+/**
+ * Tasks 
+ * 
+ * @uses CI_Controller
+ * @package Freelance
+ */
 class Tasks extends CI_Controller {
 
 	function __construct()
