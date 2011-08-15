@@ -5,7 +5,7 @@
     <? else : ?>
       <h1><?= ucfirst($status) ?> Design Contests</h1>
     <? endif ?>
-    <div class="span-24 text-right last append-bottom">
+    <div class="span-24 text-right last">
       <? if( $status == 'open' ): ?>
         <? if( $projectTypeObject->exists() ): ?>
           <div class="span-14 last space-bottom">

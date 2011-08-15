@@ -2,7 +2,7 @@
   <div id="header-yellow">
     <div class="container">
       <div class="span-15">
-        <h1 class="span-15 no-float">
+        <h1>
           <?= $job->_html->title ?><br/>
           <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
         </h1>
