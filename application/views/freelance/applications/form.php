@@ -15,7 +15,7 @@
       </div>
       <div class="span-24 last">
         <div class="span-4 align-right">
-         <?= form_label('+ HiretheWorld fee (15%)') ?>
+         <?= form_label('- HiretheWorld fee (15%)') ?>
         </div>
         <div class="span-3" id="htw-fee"><?= money(0) ?></div>
       </div>

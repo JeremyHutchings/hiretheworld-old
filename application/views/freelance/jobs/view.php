@@ -226,7 +226,7 @@
       <? if ($candidate->hasApplied($job) or $candidate->isInterviewing($job)): ?>
         <? $this->load->view('freelance/jobs/interview-thread') ?>
         <? // UPDATE BID IF NOT PENDING OR HIRED ?>
-          <? if (!$candidate->isPending($job) and !$candidate->isHired($job)): ?>
+          <? if (!$candidate->isPending() and !$candidate->isHired($job)): ?>
           <div class="span-24 header-lg">If the employer and you have proposed new terms, please change it here:</div>
           <form id="bid-change" name="bid-change" action="<?= HTW.'freelance/applications/changeBidSubmit/'.$job->id ?>" method="post" enctype="multipart/form-data">
             <div class="span-23 note">

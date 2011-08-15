@@ -31,7 +31,7 @@
     </div>
     <? // RIGHT SECTION ?>
     <div id="profileRight" class="span-16 box last prepend-1">
-      <? if ( ! $candidate->isInvited($job) or $candidate->isWithdrawn($job) ): ?>
+      <? if ( ! $candidate->isInvited($job) or $candidate->isWithdrawn() ): ?>
         <div class="span-16 last header-lg">Cover Letter:</div>
         <div class="span-16 last header-sm"><?= nl2br($candidate->_html->cover_letter) ?></div>
         <? if( !isNull($candidate->file) ): ?>
@@ -56,10 +56,10 @@
       <? else: ?>
         <p>This candidate has not yet accepted your invitation.</p>
       <? endif ?>
-      <? if ( !$candidate->isWithdrawn($job) ): ?>
+      <? if ( !$candidate->isWithdrawn() ): ?>
         <? if ( $page == 'candidate' and ! $candidate->isInvited($job) ): ?>
         <div class="span-16 last prepend-top right" id="actions">
-          <? if( !$candidate->isHired($job) and !$candidate->isPending($job) ): ?>
+          <? if( !$candidate->isHired($job) and !$candidate->isPending() ): ?>
             <div class="span-3 prepend-6">
               <a href="#" title="Interview Candidate" class="interview action">Interview</a>
             </div>

@@ -101,6 +101,7 @@ class Assignments extends CI_Controller {
         $data['assignment'] = $this->assignment;
         $data['job'] = $this->job;
         $data['candidate'] = $this->candidate;
+        $data['application'] = $this->assignment->application();
         $data['comments'] = $this->comment->application( $this->candidate );
         $data['commentObject'] = $this->comment;
 
@@ -138,7 +139,8 @@ class Assignments extends CI_Controller {
         $data['page_description'] = '';
 
         $data['assignment'] = $this->assignment;
-        $data['paid'] = round($this->assignment->terms($this->auth_user, 'number') - $this->assignment->paidToDate($this->auth_user), 2);
+        $data['application'] = $this->assignment->application();
+        $data['paid'] = round($data['application']->bid - $this->assignment->paidToDate(), 2);
         $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
         $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
 

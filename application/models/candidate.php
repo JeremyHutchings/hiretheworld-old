@@ -163,7 +163,7 @@ class Candidate extends FR_User
    *
    * @return boolean
    */
-  public function isPending($job = null)
+  public function isPending()
   {
     return $this->status == self::$_APP_STATUS['pending'];
   }

@@ -65,7 +65,7 @@
             <?= form_label('Charged to you') ?> 
           </div>
           <div class="span-11 last">
-            <?= money($candidate->upfront_payment * (1 + $feeRate * $taxRate)) ?>
+            <?= money($candidate->upfront_payment * ( 1 + $feeRate * $taxRate )) ?>
           </div>
         </div>
       <? endif ?>
@@ -94,7 +94,7 @@
             <?= form_label('Charged to you') ?> 
           </div>
           <div class="span-11 last">
-            <?= money($candidate->bid * $feeRate * $taxRate + $candidate->bid) ?>
+            <?= money($candidate->bid * ( 1 + $feeRate * $taxRate )) ?>
           </div>
         </div>
       <? endif ?>
