@@ -1856,6 +1856,7 @@ class Users extends CI_Controller {
     $this->load->model('vt_contest','contest',true);
     $this->load->model('dt_user','dt_user',true);
     $this->load->model('vt_user','vt_user',true);
+    $this->dt_user->read( $this->auth_user->id );
     $this->vt_user->read( $this->auth_user->id );
     if( $this->auth_user->isClient() )
     {

@@ -145,7 +145,7 @@
               <? if( !in_array($feature_id, $budgetType['features']) ): ?>
                 <? $feature = $project->feature($feature_id); ?>
                 <div class="span-7">
-                  <?= form_label($feature['name']) ?>
+                  <strong><?= $feature['name'] ?></strong>
                 </div>
                 <div class="span-17 last">
                   <?= money($feature['price']) ?>
