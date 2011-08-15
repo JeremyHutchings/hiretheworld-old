@@ -98,15 +98,11 @@ RewriteRule profile/(.*)/resume /profile/$1 [R=301,L]
 RewriteRule forum/(.*) / [R=301,L]
 # 4. dt forum and dt forums doesn't exist
 RewriteRule designtourney/forum(.*) / [R=301,L]
-# 5. bassano doesn't exists
+# 5. bassano doesn't exist
 RewriteRule bassano / [R=301,L]
 RewriteRule Bassano / [R=301,L]
-# 6. whatever yoast-ga is, it doesn't exist anymore
-RewriteRule yoast-ga / [R=301,L]
 # 7. browsing for contractors in on contactors/browse, not freelance/contractors/browse
 RewriteRule freelance/contractors/browse-by-category/(.*) /contractors/browse-by-category/$1 [R=301,L]
-# 8. viraltourney doesn't exist
-RewriteRule viraltourney / [R=301,L]
 # 9. new entries view link
 RewriteRule designtourney/projects/entries/(.*) /designtourney/entries/view/$1 [R=301,L]
 # 10. dt portfolio doesn't exist
