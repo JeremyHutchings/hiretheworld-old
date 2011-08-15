@@ -439,6 +439,7 @@ class Projects extends CI_Controller
     }
     else
     {
+      $addOns_exist = $addons;
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
       
@@ -1586,7 +1587,7 @@ class Projects extends CI_Controller
 
       $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
-      $this->paypal_lib->add_field('amount', number_format($this->project->amount(), 2));
+      $this->paypal_lib->add_field('amount', number_format($data['amount'], 2));
     }
     elseif( $type == 'features')
     {
@@ -1594,7 +1595,7 @@ class Projects extends CI_Controller
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');
-      $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'], 2));
+      $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'] - $data['balance_credit'], 2));
     }
     $this->paypal_lib->add_field('custom', $data['custom']); // <-- Verify return
     $this->paypal_lib->add_field('noshipping', '1');
