@@ -22,7 +22,7 @@ function sendEmail($data)
   $output .= $ci->load->view('emails/email',$data,true);
   $output .= '</div>';
 
-  $path = dirname(__FILE__) . "/../../notification_model_event_handler_test_artefacts/";
+  $path = dirname(__FILE__) . "/../../phpunit_tests/artefacts/notification_model_event_handlers/";
   if(!is_dir($path))
     mkdir($path);
   $file = realpath($path) . "/" . $test_function_name . ".html";
