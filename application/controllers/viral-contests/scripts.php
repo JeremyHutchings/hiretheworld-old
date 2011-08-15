@@ -1,4 +1,10 @@
 <?php
+/**
+ * Scripts 
+ * 
+ * @uses CI_Controller
+ * @package Viral-Contests
+ */
 class Scripts extends CI_Controller
 {
 	function __construct()

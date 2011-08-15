@@ -1,4 +1,10 @@
 <?
+/**
+ * Tasks 
+ * 
+ * @uses CI_Controller
+ * @package Viral-Contests
+ */
 class Tasks extends CI_Controller {
 
 	function __construct()

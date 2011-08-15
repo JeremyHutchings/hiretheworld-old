@@ -1,5 +1,11 @@
 <? if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
+/**
+ * Entries 
+ * 
+ * @uses CI_Controller
+ * @package Idea-Contests
+ */
 class Entries extends CI_Controller {
 
   function __construct()

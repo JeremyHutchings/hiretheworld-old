@@ -1,5 +1,10 @@
 <?
-
+/**
+ * Projects 
+ * 
+ * @uses CI_Controller
+ * @package Designtourney
+ */
 class Projects extends CI_Controller {
 
   function __construct()
