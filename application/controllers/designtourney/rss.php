@@ -1,4 +1,10 @@
 <?
+/**
+ * Rss 
+ * 
+ * @uses CI_Controller
+ * @package Designtourney
+ */
 
 class Rss extends CI_Controller {
 
