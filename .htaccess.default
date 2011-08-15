@@ -24,8 +24,13 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ ./index.php/$1/ [L,QSA]
 
 # Fixes for Webmaster Tools - Crawl errors
+# 1. freelance and dt profiles no longer exist, 301 to profile
 RewriteRule freelance/profile/(.*) /profile/$1 [R=301,L]
 RewriteRule designtourney/profile/(.*) /profile/$1 [R=301,L]
+# 2. resume part of user profile no longer exist, 301 to profile
+RewriteRule profile/(.*)/resume /profile/$1 [R=301,L]
+# 3. forum doesn't exist anymore, currently tether
+RewriteRule /forum /tether [R=301,L]
 
 # Add Expires header to all images, css and js
 <IfModule mod_expires.c>
