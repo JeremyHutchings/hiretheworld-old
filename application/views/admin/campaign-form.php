@@ -19,6 +19,9 @@
     <br />
     <?= form_label('Email Attachement','email_attachment') ?>
     <?= form_input('email_attachment',$campaign->email_attachment,'maxlength="50"') ?>
+    <br />
+    <?= form_label('Include Promo Code ID','promo_code_id') ?>
+    <?= form_input('promo_code_id',$campaign->promo_code_id) ?>
     <br /><br />
     <a href="#" class="action">Save</a>
   </form>

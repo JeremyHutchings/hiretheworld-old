@@ -10,7 +10,7 @@
 
 // job model depends on the BaseProject model
 $CI = & get_instance();
-$CI->load->modelOnly('BaseProject');
+$CI->load->model_only('BaseProject');
 
 class Job extends BaseProject
 {
@@ -101,6 +101,7 @@ class Job extends BaseProject
     $this->_table = 'fr_jobs';
     $this->_project_type = $this->config->item('sites')->freelance;
 
+    $this->_project_field_deleted = 'deleted';
     $this->_project_field_name = 'title';
   }
 
@@ -486,8 +487,7 @@ class Job extends BaseProject
   public function delete()
   {
     $this->deleted = 1;
-    $this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>1));
-    return true;
+    return $this->save();
   }
 
   /**
@@ -495,9 +495,8 @@ class Job extends BaseProject
    */
   public function restore()
   {
-    $this->deleted = 1;
-    $this->db->where('id ='.$this->id)->update($this->_table, array('deleted'=>0));
-    return true;
+    $this->deleted = 0;
+    return $this->save();
   }
 
   /**
@@ -1060,6 +1059,34 @@ class Job extends BaseProject
   /**
    * See superclass documentation.
    *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    if (!$this->approved)
+    {
+      return SystemProject::$_GLOBAL_STATUS['draft'];
+    }
+
+    switch ((int)$this->status)
+    {
+      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['filled'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['awaitingCompany'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['awaitingEmail'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
    * @return date
    */
   public function project_get_date()
@@ -1200,3 +1227,4 @@ class Job extends BaseProject
     return $valid;
   }
 }
+?>
