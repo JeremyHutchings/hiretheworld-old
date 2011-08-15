@@ -32,4 +32,11 @@
     <log type="coverage-clover" target="../ant-build/logs/clover.xml"/>
     <log type="junit" target="../ant-build/logs/junit.xml" logIncompleteSkipped="false"/>
   </logging>
+  <filter>
+    <whitelist>
+      <directory>../application/controllers</directory>
+      <directory>../application/helpers</directory>
+      <directory>../application/models</directory>
+    </whitelist>
+  </filter>
 </phpunit>
