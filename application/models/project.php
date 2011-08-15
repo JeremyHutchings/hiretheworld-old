@@ -887,7 +887,7 @@ class Project extends BaseProject
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null)
+  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = null)
   {
     if( !isset($user) )
     {

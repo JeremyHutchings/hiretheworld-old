@@ -18,6 +18,7 @@ $(document).ready(function(){
 	var url = $('#base_url').val()+'/application/scripts/jquery/validate.js';
   var is_rating;
   var base_url = $('#base_url').val();
+  
 	$.getScript(url+='?'+token);
   if( rating )
 	{
@@ -29,6 +30,11 @@ $(document).ready(function(){
     url = base_url+'designtourney/projects/entries_ajax/'+project_id+'/'+filter+'/'+page+'/';
 		is_rating = 'no';
 	}
+  
+  $('select[name="ordering"]').live('change', function(ev){
+    var order = $('select[name="ordering"]').val();
+    console.log(order);
+  });
   
   $('a[href="#"]','div.bd').live('click',function(ev)
   {

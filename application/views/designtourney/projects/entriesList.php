@@ -1,8 +1,8 @@
-<div class="span-24 entries-list last">
-  <? if( isset( $designer ) ): ?>
+<div class="span-24 entries-list">
+  <? if ( isset( $designer ) ): ?>
     <input type="hidden" name="designer_id" value="<?= $designer->id ?>" />
   <? endif ?>
-  <? if( $this->auth_user->owns($project) and $project->ended() and !$project->winnersSelected() ): ?>
+  <? if ( $this->auth_user->owns($project) and $project->ended() and !$project->winnersSelected() ): ?>
     <?
       $end_date = strtotime($project->end_date().' + 7 days');
       $end_date = date('Y-m-d H:i:s',$end_date);
@@ -14,12 +14,12 @@
     <div class="important prepend-top append-bottom span-24">
       <h1>Pick a Winner</h1>
       <p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning contractor(s) asking them to upload the files you requested in your brief.</p>
-      <? if( $date ): ?>
+      <? if ( $date ): ?>
         <div class="deadline span-24">
           <p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winning designs.</p>  
-        </div>  
+        </div>
       <? endif ?>
     </div>
   <? endif ?>
 </div>
-<div id="entries" class="span-24"> </div>
+<div id="entries" class="span-24"></div>

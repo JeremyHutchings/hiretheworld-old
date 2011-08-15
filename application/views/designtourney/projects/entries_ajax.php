@@ -1,41 +1,39 @@
-<? if( isset($project) and $this->auth_user->owns($project) and !$project->status('Complete') ):?>
-	<?= form_hidden('enable-rating','1') ?>
+<?= form_label('Sort by:', 'ordering') ?>
+<?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'rank'=>'Ranking', 'feedback'=>'Feedback')) ?>
+<?= ( isset($project) and $this->auth_user->owns($project) and !$project->status('Complete') ) ? form_hidden('enable-rating', '1') : '' ?>
+<? if ( isset($prizes) ): ?>
+  <div id="winner_selection" class="winner_selector">
+  <p>Please select an award to assign to this entry.</p>
+  <?= form_open('designtourney/entries/winner', array('name'=>'winner', 'id'=>'winner-form')) ?>
+  <?= form_dropdown('prize_rank', $prizes, false, 'class="required"') ?>
+  <?= form_hidden('id') ?>
+  <?= form_close('</div>') ?>
 <? endif ?>
-<? if( isset($prizes) ): ?>
-	<div id="winner_selection" class="winner_selector">
-		<p>Please select an award to assign to this entry.</p>
-		<?= form_open('designtourney/entries/winner',array('name'=>'winner','id'=>'winner-form')).form_dropdown('prize_rank',$prizes,false,'class="required"').form_hidden('id').form_close() ?>
-	</div>
-<? endif ?>
-<? if( $rating == 'yes' ): ?>
-	<? if( $project->numberOfEntries() > 0 ): ?>
-		<? for( $i=5; $i>=1; $i-- ): ?>
-      <div class="<? if($i==5) { echo 'first-bucket '; } ?>bucket-shape">
-        <!-- BUCKET HEADER -->
-        <div class="bucket-inside-corner left-header-image "></div>
+<? if ( $rating == 'yes' ): ?>
+	<? if ( $project->numberOfEntries() > 0 ): ?>
+		<? for ( $i = 5; $i >= 1; $i-- ): ?>
+      <div class="<?= $i == 5 ? 'first-bucket' : '' ?> bucket-shape">
+        <div class="bucket-inside-corner left-header-image"></div>
         <div class="bucket-inside background-header">
-          <div class="stars<?=$i?>-big"></div>
+          <div class="stars<?= $i ?>-big"></div>
           <div class="icon-restore restore" id="restore<?= $i ?>"></div>
         </div>
         <div class="bucket-inside-corner right-header-image"></div>
-        <!-- / BUCKET HEADER -->
-        <!-- BUCKET ITEMS BOX -->
         <div class="bucket-box containsoverflow">
           <ul class="list" id="list<?= $i ?>">
-            <? foreach( $project->entries(NULL,1,array('dt_entries.rating'=>$i,'dt_entries.deleted'=>0),NULL) as $entry ): ?>
-							<?
-                $entry = $entryObject->load($entry);
-                $bucket = $entry->project()->thumbsBucket();
-                $container = $this->config->item('container_bucket');
-                $rel = get_link($container,$bucket.'/'.$entry->name());
-								$rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name());
-              ?>
-              <li id="li-<?= $entry->id ?>" class="entries-block-rating<?= ($entry->isWinner())?' winner':''?>">
-                <div class="hd" style="height: 1px"> </div>
-                <?php /** For Entry Block Body **/ ?>
-                <div class="bd font-dark"> <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
-                  <div class="tooltip"> <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
-                    <div class="text-left font-white word-wrap"><?= $entry->description.'<br /><hr />'.$entry->disclaimer ?></div>
+            <? foreach ( $project->entries(null, 1, array('dt_entries.rating'=>$i, 'dt_entries.deleted'=>0), null) as $entry ): ?>
+							<? $entry = $entryObject->load($entry) ?>
+              <? $bucket = $entry->project()->thumbsBucket() ?>
+              <? $container = $this->config->item('container_bucket') ?>
+              <? $rel = get_link($container, $bucket.'/'.$entry->name()) ?>
+              <? $rel_small = get_link($container, $entry->project()->thumbsBucket('small').'/'.$entry->name()) ?>
+              <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
+                <div class="hd" style="height: 1px"></div>
+                <div class="bd font-dark"><img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
+                  <div class="tooltip"><img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
+                    <div class="text-left font-white word-wrap">
+                      <?= $entry->description.'<br /><hr />'.$entry->disclaimer ?>
+                    </div>
                   </div>
                 </div>
                 <div class="ft">
@@ -154,9 +152,7 @@
                 $href = HTW.'designtourney/entries/view/'.$entry->id;
               }
             ?>
-            <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>"> #
-            <?= $entry->number?>
-            </a>
+            <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>"> #<?= $entry->number?></a>
           </li>
           <li class="name-title-div"> <span class="no-link">by:&nbsp;</span> </li>
           <li class="name-div"> <a href="<?= HTW.'freelancer-profile/'.$entry->designer()->_html->user_name.'/' ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile">
