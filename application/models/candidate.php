@@ -356,6 +356,7 @@ class Candidate extends FR_User
    */
   public function paidToContractor()
   {
+	// @todo don't load model objects here. 
     $name = '_candidate_'.$this->id.'_assignment';
     $CI = &get_instance();
     $CI->load->model('assignment', $name, true);
@@ -369,6 +370,7 @@ class Candidate extends FR_User
    */
   public function totalCharged()
   {
+	// @todo don't load model objects here. 
     $name = '_candidate_'.$this->id.'_assignment';
     $CI = &get_instance();
     $CI->load->model('assignment', $name, true);

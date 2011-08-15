@@ -61,6 +61,10 @@ class Job extends BaseProject
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  static $_TYPES = array(
+    'f' => 'Fixed Budget',
+    'h' => 'Hourly'
+  );
   /** @var static string */
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
