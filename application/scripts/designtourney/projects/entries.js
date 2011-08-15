@@ -32,8 +32,12 @@ $(document).ready(function(){
 	}
   
   $('select[name="ordering"]').live('change', function(ev){
-    var order = $('select[name="ordering"]').val();
-    console.log(order);
+    window.location.href = window.location.origin + window.location.pathname + '?order=' + $('select[name="ordering"]').val();
+  });
+
+  $('.pagination a').live('click', function(ev){
+    ev.preventDefault();
+    window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
   });
   
   $('a[href="#"]','div.bd').live('click',function(ev)

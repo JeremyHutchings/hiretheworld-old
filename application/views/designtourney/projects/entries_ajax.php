@@ -1,5 +1,3 @@
-<?= form_label('Sort by:', 'ordering') ?>
-<?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'rank'=>'Ranking', 'feedback'=>'Feedback')) ?>
 <?= ( isset($project) and $this->auth_user->owns($project) and !$project->status('Complete') ) ? form_hidden('enable-rating', '1') : '' ?>
 <? if ( isset($prizes) ): ?>
   <div id="winner_selection" class="winner_selector">
@@ -128,6 +126,8 @@
 	</div>
 <? else: ?>
 <? if( count($entries) > 0): ?>
+<?= form_label('Sort by:', 'ordering') ?>
+<?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'rank'=>'Ranking', 'feedback'=>'Feedback')) ?>
 <ul class="entry prepend-1 append-1 last">
   <? foreach($entries as $entry): ?>
   <? $entry = $entryObject->load($entry); ?>
