@@ -19,8 +19,10 @@ class PromoCode extends BaseModel
   var $description;
   /** @var datetime */
   var $expiry;
-  /** @var decimal */
-  var $percentage;
+  /** @var float */
+  var $amount;
+  /** @var integer */
+  var $type;
   /** @var string */
   var $domain;
 
@@ -28,6 +30,12 @@ class PromoCode extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  
+  /** @var static array */
+  static $_TYPES = array(
+    'percentage'              => 1,
+    'credit'                  => 2
+  );
   
   /**
    * calls parent constructor to construct a table named campaigns
@@ -67,7 +75,42 @@ class PromoCode extends BaseModel
   {
     return $this->description;
   }
-
+  
+  /**
+   * returns the credit, if it is set.
+   *
+   * @return {mixed} : number | null
+   */
+  public function credit()
+  {
+    if ( $this->type == self::$_TYPES['credit'] ) return $this->amount;
+    else return 0;
+  }
+  
+  /**
+   * checks the users_promo_codes table for this user and promo code. Returns true if this user has already used this promo code.
+   * @param object $user
+   * @return boolean
+   */
+  public function usedBy($user)
+  {
+    if ( $this->db->select('count(*) as num')->from('users_promo_codes')->where(array('user_id'=>$user->id, 'promo_code_id'=>$this->id))->get()->row()->num >= 1 ) 
+      return true;
+    else 
+      return false;
+  }
+  
+  /**
+   * returns the percentage, if it is set.
+   *
+   * @return {mixed} : number | null
+   */
+  public function percentage()
+  {
+    if ( $this->type == self::$_TYPES['percentage'] ) return $this->amount;
+    else return 0;
+  }
+  
   public function msgDoesntExist()
   {
     return 'This promo code doesn\'t exist';
@@ -147,14 +190,19 @@ class PromoCode extends BaseModel
       $this->session->set_validationmsg('Invalid Expiration date');
       $valid = false;
     }
-    if( !$this->_ov->required( $this->percentage) )
+    if( !$this->_ov->required( $this->amount) )
     {
-      $this->session->set_validationmsg('Percentage is required');
+      $this->session->set_validationmsg('Amount is required');
       $valid = false;
     }
-    elseif( !$this->_ov->is_natural_no_zero( $this->percentage ) )
+    elseif( !$this->_ov->is_natural_no_zero( $this->amount ) )
     {
-      $this->session->set_validationmsg('Invalid percentage');
+      $this->session->set_validationmsg('Invalid amount');
+      $valid = false;
+    }
+    elseif( $this->type == self::$_TYPES['percentage'] and $this->amount > 100 )
+    {
+      $this->session->set_validationmsg('Invalid percentage amount');
       $valid = false;
     }
     return $valid;

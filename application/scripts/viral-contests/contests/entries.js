@@ -90,8 +90,6 @@ $(function() {
         if (click_video) {
           $('.portalContent img[alt="' + url_identifier + '"]').closest("div.preview").click();
           click_video = false;
-        } else {
-          nowPlaying();
         }
       });
     } else {

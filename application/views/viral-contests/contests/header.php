@@ -70,7 +70,8 @@
             <? endforeach; ?>
           </tr>
           <tr class="contest-progress">
-            <td class="progress-bar" style="width: <?= $contest->contestProgress()->days/$contest->contestLength()*949 ?>px"></td>
+            <? $width = $contest->contestProgress()->days/$contest->contestLength() > 1 ? 1 : $contest->contestProgress()->days/$contest->contestLength() ?>
+            <td class="progress-bar" style="width: <?= $width*949 ?>px"></td>
             <? foreach($contest->earlyPrizes() as $prize):?>
               <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*947 ?>px;">
                 <div class="prize-desription">

@@ -25,7 +25,7 @@ CREATE TABLE `files` (
   `date` datetime NOT NULL,
   `deleted` tinyint(4) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `tags` */
 
@@ -36,7 +36,7 @@ CREATE TABLE `tags` (
   `name` varchar(25) NOT NULL,
   `type` smallint(6) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=36 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `video_specs` */
 
@@ -47,7 +47,7 @@ CREATE TABLE `video_specs` (
   `category_id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=24 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_client_bonuses` */
 
@@ -60,7 +60,7 @@ CREATE TABLE `vt_client_bonuses` (
   `source` int(11) NOT NULL,
   `multiplier` smallint(6) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_contests` */
 
@@ -96,7 +96,7 @@ CREATE TABLE `vt_contests` (
   `end_date` date DEFAULT NULL,
   `status` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
+);
 
 /*Table structure for table `vt_contests_criterias` */
 
@@ -108,7 +108,7 @@ CREATE TABLE `vt_contests_criterias` (
   `criteria_id` int(11) NOT NULL,
   `value` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_contests_file_formats` */
 
@@ -119,7 +119,7 @@ CREATE TABLE `vt_contests_file_formats` (
   `contest_id` int(11) NOT NULL,
   `file_format_id` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_contests_geo_bonuses` */
 
@@ -131,7 +131,7 @@ CREATE TABLE `vt_contests_geo_bonuses` (
   `country_id` int(11) DEFAULT NULL,
   `multiplier` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_contests_must_haves` */
 
@@ -142,7 +142,7 @@ CREATE TABLE `vt_contests_must_haves` (
   `contest_id` int(11) NOT NULL,
   `must_have_id` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_contests_participants` */
 
@@ -154,7 +154,7 @@ CREATE TABLE `vt_contests_participants` (
   `user_id` int(11) NOT NULL,
   `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=18 DEFAULT CHARSET=utf8;
+);
 
 /*Table structure for table `vt_contests_shares` */
 
@@ -168,7 +168,7 @@ CREATE TABLE `vt_contests_shares` (
   `user_agent` varchar(120) NOT NULL,
   `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=23 DEFAULT CHARSET=utf8;
+);
 
 /*Table structure for table `vt_contests_tones` */
 
@@ -179,7 +179,7 @@ CREATE TABLE `vt_contests_tones` (
   `contest_id` int(11) NOT NULL,
   `tone_id` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries` */
 
@@ -202,7 +202,7 @@ CREATE TABLE `vt_entries` (
   `social_cap` int(11) NOT NULL DEFAULT '0',
   `date` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=15 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_bonuses` */
 
@@ -215,7 +215,7 @@ CREATE TABLE `vt_entries_bonuses` (
   `date` date NOT NULL,
   `type` smallint(6) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_comments` */
 
@@ -226,7 +226,7 @@ CREATE TABLE `vt_entries_comments` (
   `comment_id` int(11) NOT NULL,
   `entry_id` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=20 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_demographics` */
 
@@ -240,7 +240,7 @@ CREATE TABLE `vt_entries_demographics` (
   `percentage` float NOT NULL,
   `date` date NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_ranks` */
 
@@ -254,7 +254,7 @@ CREATE TABLE `vt_entries_ranks` (
   `type` smallint(6) NOT NULL,
   `source` smallint(6) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=901 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_referrers` */
 
@@ -269,7 +269,7 @@ CREATE TABLE `vt_entries_referrers` (
   `views` int(11) NOT NULL,
   `date` date NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=287 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_tags` */
 
@@ -280,7 +280,7 @@ CREATE TABLE `vt_entries_tags` (
   `entry_id` int(11) NOT NULL,
   `tag_id` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=42 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_urls` */
 
@@ -293,7 +293,7 @@ CREATE TABLE `vt_entries_urls` (
   `short_url` varchar(100) NOT NULL,
   `type` smallint(6) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=34 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_view_types` */
 
@@ -307,7 +307,7 @@ CREATE TABLE `vt_entries_view_types` (
   `views` int(11) NOT NULL,
   `date` date NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=253 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_views` */
 
@@ -322,7 +322,7 @@ CREATE TABLE `vt_entries_views` (
   `comments` smallint(6) NOT NULL,
   `date` date NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=73 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entries_votes` */
 
@@ -337,7 +337,7 @@ CREATE TABLE `vt_entries_votes` (
   `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `voter_type` smallint(6) DEFAULT NULL,
   UNIQUE KEY `id` (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=20 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_entry_url_shares` */
 
@@ -350,7 +350,7 @@ CREATE TABLE `vt_entry_url_shares` (
   `type` smallint(6) NOT NULL,
   `date` date NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=35 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_file_formats` */
 
@@ -362,7 +362,7 @@ CREATE TABLE `vt_file_formats` (
   `default` tinyint(1) NOT NULL DEFAULT '0',
   `contest_type` smallint(6) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_genres` */
 
@@ -371,7 +371,7 @@ DROP TABLE IF EXISTS `vt_genres`;
 CREATE TABLE `vt_genres` (
   `id` int(11) DEFAULT NULL,
   `name` varchar(420) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_must_haves` */
 
@@ -382,7 +382,7 @@ CREATE TABLE `vt_must_haves` (
   `name` varchar(100) NOT NULL,
   `default` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_pitches` */
 
@@ -401,7 +401,7 @@ CREATE TABLE `vt_pitches` (
   `response_id` smallint(6) DEFAULT NULL,
   `reason` text,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_pitches_specs` */
 
@@ -412,7 +412,7 @@ CREATE TABLE `vt_pitches_specs` (
   `pitch_id` int(11) NOT NULL,
   `spec_id` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=37 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_prizes` */
 
@@ -426,7 +426,7 @@ CREATE TABLE `vt_prizes` (
   `award_date` date DEFAULT NULL,
   `date` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=8 DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_ratings` */
 
@@ -436,7 +436,7 @@ CREATE TABLE `vt_ratings` (
   `id` int(11) NOT NULL DEFAULT '0',
   `rating` varchar(420) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+);
 
 /*Table structure for table `vt_users` */
 
@@ -445,7 +445,63 @@ DROP TABLE IF EXISTS `vt_users`;
 CREATE TABLE `vt_users` (
   `user_id` int(11) NOT NULL,
   `organisation_id` int(11) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+);
+
+INSERT INTO `video_specs` (`id`, `category_id`, `name`) VALUES
+(1, 33, 'Male'),
+(2, 33, 'Female'),
+(3, 33, 'Group'),
+(4, 33, 'Couple'),
+(5, 33, 'Family'),
+(6, 33, 'Animal'),
+(7, 33, 'Product / Brand'),
+(8, 34, 'Indoor'),
+(9, 34, 'Outdoor'),
+(10, 35, 'Classical'),
+(11, 35, 'Modern'),
+(12, 35, 'Natural Sound'),
+(13, 35, 'Custom'),
+(14, 35, 'None'),
+(15, 36, 'Shooting'),
+(16, 36, 'Animation'),
+(17, 36, 'Black/White'),
+(18, 36, 'Stop-motion'),
+(19, 37, 'Funny'),
+(20, 37, 'Serious'),
+(21, 37, 'Edgy'),
+(22, 37, 'Action'),
+(23, 37, 'Suspense');
+
+INSERT INTO `vt_ratings` (`id`, `rating`) VALUES
+(1, 'G'),
+(2, 'PG-13'),
+(3, 'Edgy');
+
+INSERT INTO `vt_genres` (`id`, `name`) VALUES
+(1, 'Action & Adventure'),
+(2, 'Animation'),
+(3, 'Comedy'),
+(4, 'Documentary'),
+(5, 'Drama'),
+(6, 'Foreign'),
+(7, 'Education and How-To'),
+(8, 'Horror'),
+(9, 'Music'),
+(10, 'Mystery & Suspense'),
+(11, 'News'),
+(12, 'People & Blogs'),
+(13, 'Romance'),
+(14, 'Sci-Fi & Fantasy'),
+(15, 'Sports');
+
+INSERT INTO `vt_must_haves` (`id`, `name`, `default`) VALUES
+(1, 'Your Logo', 1),
+(2, 'Closing Animation', 1),
+(3, 'Graphic', 1),
+(4, 'Slogan', 1),
+(5, 'Copy', 1),
+(6, 'Follow our script', 1),
+(7, 'Be Cool', 0);
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

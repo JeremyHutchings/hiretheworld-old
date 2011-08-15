@@ -57,7 +57,7 @@ $(function() {
           getYoutubeCreds();
         },
         error: function(data, status, e) {
-          alert(e);
+          alert("Your video did not upload correctly.");
         }
       });
     }

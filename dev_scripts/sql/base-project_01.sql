@@ -102,10 +102,10 @@ UPDATE `projects` SET `project_global_status` = 0 WHERE `project_type` = 2 AND `
 
 
 -- populate from video contests
-INSERT INTO `projects` (`project_type`, `project_job_id`, `project_status`, `project_name`, `project_date`, `project_amount`, `project_total`, `project_entries`)
+-- INSERT INTO `projects` (`project_type`, `project_job_id`, `project_status`, `project_name`, `project_date`, `project_amount`, `project_total`, `project_entries`)
 
-SELECT 5, `id`, 0, `name`, IF(`start_date` < `end_date`, `start_date`, `end_date`), 0, 0, 0
-FROM `vt_contests`;
+-- SELECT 5, `id`, 0, `name`, IF(`start_date` < `end_date`, `start_date`, `end_date`), 0, 0, 0
+-- FROM `vt_contests`;
 
 -- update amount fields
 UPDATE

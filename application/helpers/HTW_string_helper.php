@@ -110,6 +110,8 @@
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )
         return 'Credit card payment';
+      elseif( $financial->is('promo code credit') )
+        return 'Promotional credits';
     }
   }
 ?>

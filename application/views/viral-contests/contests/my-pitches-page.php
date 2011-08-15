@@ -104,9 +104,6 @@
                   to
                   <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
                 </div>
-                <div class="span-22 last specific-stats hidden">
-                  <?= form_dropdown('sources',$view_sources) ?>
-                </div>
                 <div class="span-23 last chart-area append-bottom hidden"></div>
               </div>
               <div class="social-pts-section section">
@@ -140,21 +137,6 @@
                 </div>
                 <div class="span-22 last specific-stats hidden">
                   <?= form_dropdown('sources',$feedback_sources) ?>
-                </div>
-                <div class="span-23 last chart-area append-bottom hidden"></div>
-              </div>
-              <div class="bonus-pts-section section">
-                <?= form_hidden('point-type','client_bonus') ?>
-                <div class="analytics-title span-14">
-                  Geographic View Bonus Points: <?= $entry->points('client_bonus',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
-                  <a class="action analytics-toggler viewership-pts" href="#">
-                    Toggle Analytics
-                  </a>
-                </div>
-                <div class="span-9 last align-right datepickers hidden">
-                  <input type="text" class="datepicker" name="total_points_start" value="<?= date('F j, Y', strtotime($entry->date)) ?>"/>
-                  to
-                  <input type="text" class="datepicker" name="total_points_end" value="<?= date('F j, Y') ?>"/>
                 </div>
                 <div class="span-23 last chart-area append-bottom hidden"></div>
               </div>
