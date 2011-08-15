@@ -1,6 +1,7 @@
 <div id="promo" class="span-24 prepend-top last">
   <table>
     <tr>
+      <th>Id</th>
       <th>Code</th>
       <th>Discount</th>
       <th>Expires</th>
@@ -8,32 +9,64 @@
       <th>Actions</th>
     <? foreach( $promo_codes as $code): $code = $codeObject->load($code) ?>
       <tr>
+        <td><?= $code->id ?></td>
         <td><?= $code->code ?></td>
-        <td><?= $code->percentage ?>%</td>
+        <td><? if ( $code->type == $code::$_TYPES['percentage'] ) echo $code->amount.'%';
+               elseif ( $code->type == $code::$_TYPES['credit'] ) echo money($code->amount); ?>
+        </td>
         <td><?= format($code->expiry) ?></td>
         <td><?= $code->domain ?></td>
         <td>
-        <? if( !$code->expired() ): ?>
-          <a href="<?= site_url('admin/delete/promocode/'.$code->id) ?>">Expire</a>
-        <? endif ?>
+          <a href="<?= HTW.'admin/edit/promoCodes/promocode/'.$code->id ?>">Edit</a>&nbsp;&nbsp;&nbsp;
+          <? if( !$code->expired() ): ?>
+            <a href="<?= HTW.'admin/delete/promocode/'.$code->id ?>">Expire</a>
+          <? endif ?>
         </td>
       </tr>
     <? endforeach ?>
   </table>
+  <br />
+    <a href="#" class="toggle_expired">Show Expired Promo Codes</a>
+    <table id="expired_codes" class="hidden">
+      <tr>
+        <th>Id</th>
+        <th>Code</th>
+        <th>Discount</th>
+        <th>Date Expired</th>
+        <th>Domain</th>
+        <th>Actions</th>
+      <? foreach( $expired_codes as $code): $code = $codeObject->load($code) ?>
+        <tr>
+          <td><?= $code->id ?></td>
+          <td><?= $code->code ?></td>
+          <td><? if ( $code->type == $code::$_TYPES['percentage'] ) echo $code->amount.'%';
+                 elseif ( $code->type == $code::$_TYPES['credit'] ) echo money($code->amount); ?>
+          </td>
+          <td><?= format($code->expiry) ?></td>
+          <td><?= $code->domain ?></td>
+          <td><a href="<?= HTW.'admin/edit/promoCodes/promocode/'.$code->id ?>">Edit</a></td>
+        </tr>
+      <? endforeach ?>
+    </table>
   <hr />
   <h3>Add a new Promo Code</h3>
-  <form id="promo-form" method="post" action="<?= site_url('admin/addPromo') ?>">
-    <?= form_label('Code','code') ?>
-    <?= form_input('code','','class="required" maxlength=10') ?> 
+  <form id="promo-form" method="post" action="<?= HTW.'admin/addPromo' ?>">  
+    <?= form_label('Code', 'code') ?>
+    <?= form_input('code', '', 'class="required" maxlength=10') ?> 
     <br />
-    <?= form_label('Description','description') ?>
-    <?= form_textarea('description','','class="required" maxlength=250') ?> 
+    <?= form_label('Description', 'description') ?>
+    <?= form_textarea('description', '', 'class="required" maxlength=250') ?> 
     <br />
-    <?= form_label('Expiration Date','expiry') ?>
-    <?= form_input('expiry','','class="dateISO date required"') ?>
+    <?= form_label('Expiration Date', 'expiry') ?>
+    <?= form_input('expiry', '', 'class="dateISO date required"') ?>
     <br />
-    <?= form_label('Discount Percentage','percentage') ?>
-    <?= form_input('percentage','','class="required digits" min="1" max="100"') ?>
+
+    <div>
+      <?= form_label('Discount Percentage', 'amount', array('id'=>'amount_label')) ?>
+      <?= form_dropdown('type', array( 1 => 'percentage', 2 => 'credit' ), promocode::$_TYPES['percentage'], 'id="promo_type"') ?>
+      <?= form_input('amount', '', 'class="digits" min="1" max="100" id="amount_input" value=""') ?>   
+    </div>
+
     <br />
     <?= form_label('Email Domain','domain') ?>
     <?= form_input('domain','','class="help"') ?>

@@ -1,0 +1,62 @@
+"""Outputs the winning image thumbnails required for the contests of the sample contest list
+
+Intended to be run locally, on an up to date database
+to generate the HTML content, which is then inculded
+in the actual page; not to be run on the live server.
+This is for auto-generating static content, not dynamic.
+
+"""
+
+import sys, MySQLdb, boto, os
+
+image_path = '/home/duncan/htw-app/mkt/images/how-it-works/contests/samples/'
+
+# get calling paramters
+if len(sys.argv) != 2: 
+    print 'Usage: %s <contest_id,contest_id,contest_id,...>' % sys.argv[0]
+    sys.exit(1)
+
+contest_ids = sys.argv[1]
+
+conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw_p2p")
+cursor = conn.cursor ()
+
+# Get winners for contest id list passed in
+winners_sql = """select 
+    w.project_id,
+    w.entry_id
+    from dt_projects_winners as w
+    where w.project_id in (%s)
+    and prize_rank = 1;""" % contest_ids
+
+cursor.execute (winners_sql)
+r_winners = cursor.fetchall ()
+
+# loop through each contest winner, download the winning image, resize it and output it
+for r_winner in r_winners:
+    c_id = r_winner[0]
+    c_winner_id = r_winner[1]
+
+#    w_url = 'https://s3.amazonaws.com/htw/dt-identity/' + str(c_winner_id) + '.png?AWSAccessKeyId=AKIAJEQUNA5JPPDTAGTA&Expires=1313099596&Signature=R31hIMLPOSgyTrJXBdVkcFx%2FrOQ%3D'
+
+    s3 = boto.connect_s3()
+    filetype = 'png'
+    key = s3.get_bucket('htw').get_key('dt-identity/%d.%s' % (c_winner_id, filetype))
+    if not key:
+        filetype = 'jpg'
+        key = s3.get_bucket('htw').get_key('dt-identity/%d.%s' % (c_winner_id, filetype))
+
+    if key:
+        key.get_contents_to_filename('%s%s.%s' % (image_path, c_id, filetype))
+        if filetype == 'jpg':
+            os.system('convert %s%s.jpg %s%s.png' % (image_path, c_id, image_path, c_id))
+
+        os.system('convert -resize 60 %s%s.png %scontest_%s_thumb.png' % (image_path, c_id, image_path, c_id))
+    else:
+        print 'Missing image %d.png|.jpg for contests %d' % (c_winner_id, c_id)
+
+#    print '%s%s.png' % (image_path, c_winner_id)
+#    print w_url
+
+cursor.close ()
+conn.close ()

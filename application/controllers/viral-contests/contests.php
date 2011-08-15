@@ -1,4 +1,4 @@
-<?
+<?php
 class Contests extends CI_Controller
 {
   function __construct()
@@ -7,12 +7,32 @@ class Contests extends CI_Controller
     $this->config->setSite('viral_contests');
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_prize', 'prize', true);
-		$this->load->helper('form');
-	}
-	
-	function index($user=null)
-	{
-	}
+    $this->load->model('country', 'country', true);
+    $this->load->helper(array('form'));
+  }
+  
+  function index()
+  {
+    $data['view'] = 'contests/list';
+    $data['assets'] = get_assets('contests/index');
+    $data['page_title'] = 'Browse Viral Contests';
+    $data['page_description'] = '';
+    $status = $this->contest->status('available');
+    $data['contests'] = $this->contest->get( array('status'=>$status, 'start_date <='=>date('Y-m-d')) );
+    $data['contestObj'] = $this->contest;
+    $this->load->view('includes/main', $data);
+  }
+
+  function validateIdentifier()
+  {
+    if ( $this->contest->validIdentifier($this->input->post('identifier'), $this->input->post('contest_id')) )
+      $data['response'] = true;
+    else
+      $data['response'] = false;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+  
   function newContest()
   {
     if ( $this->auth_user->loggedIn() )
@@ -37,7 +57,14 @@ class Contests extends CI_Controller
       $data['assets'] = get_assets('contests/create');
       if ( $type == 'video')
       {
+        // disable video contests for now
+        $this->session->set_usermsg(4, 'Invalid Contest Type');
+        redirect('viral-contests/contests/new');
+        exit;
+
         $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
+        $this->load->model('vt_must_have', 'must_have', true);
+        $data['must_haves'] = $this->must_have->get( array('default'=>1) );
         $data['page_title'] = 'Start a New Video Contest';
         $data['page_description'] = '';
         $data['view'] = 'contests/create_video';
@@ -79,13 +106,13 @@ class Contests extends CI_Controller
       $this->session->set_usermsg(9, 'Please fill out your company information.');
       redirect('users/contactInformation');
     }
-    else 
+    else
     {
       $this->session->set_usermsg(9, 'Please log in before starting a contest.');
       redirect('users/login');
     }
   }
-  
+
   function add()
   {
     $config['upload_path'] = './application/tmp/';
@@ -95,6 +122,7 @@ class Contests extends CI_Controller
     $this->load->library('upload', $config);
     $this->load->model('file');
     $this->contest->user_id = $this->auth_user->id;
+    $this->contest->enable_pitches = 1;
     $this->contest->populate($this->input);
     $days=
       $this->input->post('dl_period')+
@@ -146,7 +174,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(2, 'Saved');
-      redirect('viral-contests/contests/create/viral');
+      redirect('viral-contests/contests/create/'.$this->contest->contestType());
     }
   }
 
@@ -206,7 +234,7 @@ class Contests extends CI_Controller
       redirect('users/login');
     }
   }
-  
+
   function payment($id)
   {
     $this->contest->read( $id );
@@ -278,7 +306,7 @@ class Contests extends CI_Controller
               $paymentMethodExists = true;
               $paymentMethodAdded = true;
               $this->load->model('notification', 'notification', true);
-              // send out a notification about the new payment method that was added 
+              // send out a notification about the new payment method that was added
               $this->notification->newPaymentMethod($this->paymentMethod, 'viral_contests');
             }
           }
@@ -292,23 +320,17 @@ class Contests extends CI_Controller
           if( $this->paypal_lib->validate_ipn() )
           {
             $amount = $this->paypal_lib->ipn_data['mc_gross'];
-            $this->auth_user->read($this->contest->owner()->id);
-            if( !$this->auth_user->paypalPaymentMethod()->exists() )
-              $this->paymentMethod = $this->auth_user->addPaymentMethod('paypal');
-            else
-              $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+            $this->auth_user->read($this->project->owner()->id);
+            $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
             $paymentReceived = true;
           }
         break;
         case 'manual':
           if( $this->auth_user->isAdministrator() )
           {
-            $this->auth_user->read($this->contest->owner()->id);
-            if( !$this->auth_user->unknownPaymentMethod()->exists() )
-              $this->paymentMethod = $this->auth_user->addPaymentMethod('unknown');
-            else
-              $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
-            $amount = $this->contest->amount();
+            $this->auth_user->read($this->project->owner()->id);
+            $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
+            $amount = $this->project->amount();
             $paymentReceived = true;
           }
         break;
@@ -338,7 +360,8 @@ class Contests extends CI_Controller
         switch( $purpose )
         {
           case 'publish':
-            $this->payment->note = 'Payment to start viral contest "'.$this->contest->name.'"';
+            $this->payment->note = 'Payment to start Viral Contest "'.$this->contest->name.'"';
+            $this->payment->project_id = $this->contest->id;
             if( !$this->contest->is('available') and $this->contest->fullyPaid() )
             {
               $this->contest->start_date = date('Y-m-d H:i:s');
@@ -374,7 +397,7 @@ class Contests extends CI_Controller
       }
     }
   }
-  
+
   function brief($id)
   {
     if ( is_numeric($id) )
@@ -427,7 +450,7 @@ class Contests extends CI_Controller
       redirect();
     }
   }
-  
+
   function rankAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
@@ -449,7 +472,7 @@ class Contests extends CI_Controller
     $data['data'] = json_encode($stats);
     $this->load->view('ajax-response', $data);
   }
-  
+
   function viewAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
@@ -473,7 +496,7 @@ class Contests extends CI_Controller
     $data['data'] = json_encode($stats);
     $this->load->view('ajax-response', $data);
   }
-  
+
   function entries($id, $page = 1, $bad_identifier=false)
   {
     if ( $bad_identifier )
@@ -505,11 +528,13 @@ class Contests extends CI_Controller
           {
             $this->entry->readByIdentifier( $this->input->get('video') );
             $source = vt_entry::sourceType( $this->input->get('share') );
-            $url = $this->db->where( array('url'=>$_SERVER['REQUEST_URI']) )->get('vt_entries_urls')->row();
+            $url = rtrim(base_url(),'/').$_SERVER['REQUEST_URI'];
+            $url = $this->db->where( 'url', $url )->get('vt_entries_urls')->row();
             if ( isset( $source->action ) )
             {
               $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
               redirect($redirect);
+              exit;
             }
           }
           else
@@ -552,7 +577,7 @@ class Contests extends CI_Controller
       redirect();
     }
   }
-  
+
   function getEntryList($id, $page)
   {
     $this->contest->read($id);
@@ -573,18 +598,26 @@ class Contests extends CI_Controller
       $this->load->view('contests/entry-list', $data);
     }
   }
-  
+
   function join($id)
-  { 
-    if ( $this->auth_user->loggedIn() ) 
+  {
+    if ( $this->auth_user->loggedIn() )
     {
       $this->contest->read($id);
       if ( $this->contest->is('available') )
       {
-        $this->auth_user->joinContest($this->contest);
-        $this->auth_user->addInterest();
-        $this->session->set_usermsg(2, 'Success. You are now part of this contest.');
-        redirect('viral-contests/contests/brief/'.$id.'/');
+        if ( $this->contest->allowJoin() )
+        {
+          $this->auth_user->joinContest($this->contest);
+          $this->auth_user->addInterest();
+          $this->session->set_usermsg(2, 'Success. You are now part of this contest.');
+          redirect('viral-contests/contests/brief/'.$id.'/');
+        }
+        else
+        {
+          $this->session->set_usermsg(9, 'This contest is no longer accepting entries.');
+          redirect('home');
+        }
       }
       else
       {
@@ -608,7 +641,7 @@ class Contests extends CI_Controller
       exit;
     }
     $this->contest->read($id);
-    if ( $this->auth_user->owns( $this->contest ) ) 
+    if ( $this->auth_user->owns( $this->contest ) )
     {
       $this->session->set_usermsg(9, 'You can\'t submit pitches to your own contest!');
       redirect('viral-contests/contests/brief/'.$id);
@@ -620,13 +653,12 @@ class Contests extends CI_Controller
       redirect();
       exit;
     }
-    /*
-    if ( !$this->contest->canSubmit() )
+    if ( !$this->contest->allowEntries() )
     {
-      $this->session->set_usermsg(9, 'The upload period for this contest is closed.');
-      redirect();
+      $this->session->set_usermsg(9, 'The contest is not in its upload period.');
+      redirect('viral-contests/contests/brief/'.$id);
       exit;
-    }*/
+    }
     if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
     {
       $this->load->model('category', 'category', true);
@@ -654,14 +686,14 @@ class Contests extends CI_Controller
         $this->session->set_usermsg(9, 'Please confirm your email before submitting your pitch.');
         redirect('home');
       }
-      else // we're done our checks, tell the user to join the contest if they havent already
+      else
       { 
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id.'/');
       }
     }
   }
-    
+
   function uploadEntry($id)
   {
     if ( !$this->auth_user->loggedIn() )
@@ -671,7 +703,7 @@ class Contests extends CI_Controller
       exit;
     }
     $this->contest->read($id);
-    if ( $this->auth_user->owns( $this->contest ) ) 
+    if ( $this->auth_user->owns( $this->contest ) )
     {
       $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
       redirect('viral-contests/contests/brief/'.$id);
@@ -685,16 +717,10 @@ class Contests extends CI_Controller
     }
     if ( !$this->contest->allowEntries() )
     {
-      $this->session->set_usermsg(9, 'The upload period has not yet begun. Please check back soon!');
+      $this->session->set_usermsg(9, 'The contest is not in its upload period.');
       redirect('viral-contests/contests/brief/'.$id);
       exit;
     }
-    /*if ( !$this->contest->canSubmit() )
-    {
-      $this->session->set_usermsg(9, 'The upload period for this contest is closed.');
-      redirect();
-      exit;
-    }*/
     if ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
     {
       $this->contest->read($id);
@@ -724,7 +750,7 @@ class Contests extends CI_Controller
         $this->session->set_usermsg(9, 'Please confirm your email before submitting your pitch.');
         redirect('home');
       }
-      else // we're done our checks, tell the user to join the contest if they havent already
+      else
       { 
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id);
@@ -759,19 +785,20 @@ class Contests extends CI_Controller
 				$this->pitch->populate($this->input);
 				$this->pitch->status = $this->pitch->statusId('queued');
 				$this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
+        $this->pitch->user_id = $this->auth_user->id;
 				$this->pitch->save(); 
 
         $this->load->model('notification', 'notification', true);
         $this->notification->pitchSubmitted($this->pitch);
 
-				$video_specs = array(); 
-				if( $specs = $this->input->post('specs') )
-				{
-					foreach( $specs as $spec )
-						$video_specs[]->id = $spec;
-				}
-				$this->pitch->saveSpecs($video_specs); 
-				$this->pitch->saveFile($file_data);
+        $video_specs = array();
+        if( $specs = $this->input->post('specs') )
+        {
+          foreach( $specs as $spec )
+            $video_specs[]->id = $spec;
+        }
+        $this->pitch->saveSpecs($video_specs);
+        $this->pitch->saveFile($file_data);
         $this->session->set_usermsg(2, 'Your pitch was successfully submitted!');
 				redirect('viral-contests/contests/entries/'.$this->contest->id);
 			}
@@ -827,7 +854,7 @@ class Contests extends CI_Controller
 			$this->pitch->save();
 			$this->load->model('notification', 'notification', true);
 			$this->notification->pitchReplied($this->pitch);
-			$data['status'] = true;
+			$data['response'] = true;
 			$data['data'] = json_encode($data);
 			$this->load->view('ajax-response', $data);
 		}
@@ -860,7 +887,7 @@ class Contests extends CI_Controller
       redirect('users/login/');
     }
     else
-    {      
+    {
       $this->session->set_usermsg(9, 'Please fill out your contact information before approving your videos.');
       redirect('users/contact-information/home');
     }
@@ -926,7 +953,7 @@ class Contests extends CI_Controller
     $this->load->model('vt_entry', 'entry', true);
     $this->entry->read( $this->input->post('id') );
     if ( $this->auth_user->hasJoined( $this->entry->contest() ) )
-    {  
+    {
       $this->entry->populate($this->input);
       $this->entry->status = vt_entry::$_STATUS[3]['id'];
       $this->entry->save();

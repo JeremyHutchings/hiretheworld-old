@@ -1314,7 +1314,7 @@ class Project extends BaseProject
   public function adjustment()
   {
     if( $this->hasPromoCode() )
-      return - $this->adminFee() * $this->promoCode()->percentage / 100;
+      return - $this->adminFee() * $this->promoCode()->percentage() / 100;
     else
       return 0;
   }
@@ -1764,6 +1764,19 @@ class Project extends BaseProject
       $name .= ' ...';
     }
     return $name;
+  }
+
+  /**
+   * returns the payment method used to pay for the contest
+   *
+   * @return object payment method
+   */
+  public function contestPayMethod()
+  {
+    $contestPayment = $this->db->get_where('payments', array('project_id'=>$this->id))->row();
+    $contestPaymentMethod = $this->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    return $this->paymentMethod->load($contestPaymentMethod);
   }
 
   /**
@@ -2243,7 +2256,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() )
+    if( $code->exists() and !$code->expired() and $code->type == PromoCode::$_TYPES['percentage'] )
     {
       $this->promo_code_id = $code->id;
       return $this->save();
@@ -2251,7 +2264,7 @@ class Project extends BaseProject
     else
     {
       $ci = &get_instance();
-      $ci->session->set_usrmessag(4, 'The promo code you entered is either invalid or expired');
+      $ci->session->set_usermsg(4, 'The promo code you entered is either invalid or expired');
       return false;
     }
   }
@@ -2292,6 +2305,28 @@ class Project extends BaseProject
       }
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    switch ((int)$this->status)
+    {
+      case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['Open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
+      case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
+    }
+
   }
 
   /**

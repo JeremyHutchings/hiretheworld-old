@@ -22,7 +22,11 @@ class SystemProject extends BaseModel
   /** @var integer projects id */
   var $project_id;
   /** @var integer */
+  var $project_visible;
+  /** @var integer */
   var $project_deleted;
+  /** @var integer */
+  var $project_global_status;
   /** @var date */
   var $project_modified;
   /** @var string */
@@ -52,7 +56,27 @@ class SystemProject extends BaseModel
   //  'freelance'       => 3,
   //  'idea_contests'   => 4,
   //  'viral_contests'  => 5,
-  static $_PROJECT_MODEL = array(2 => 'project', 3 => 'job', 4 => 'project', 5 => 'vt_contest');
+  static $_PROJECT_MODEL =
+    array
+    (
+      2 => 'project',
+      3 => 'job',
+      4 => 'project',
+      5 => 'vt_contest'
+    );
+
+  // global project status states (goes in project_global_status)
+  // - job models should slot themsevles in one of the following states
+  static $_GLOBAL_STATUS =
+    array
+    (
+      'unset'   => 0,  // undefined / unset - should not be visible
+      'draft'   => 1,  // draft - should not be visible
+      'stage'   => 2,  // ready to start - not accepting entries
+      'open'    => 3,  // started - accepting entries
+      'close'   => 4,  // finished - not accepting entries
+      'archive' => 5,  // lifecycle completed - should be frozen
+    );
 
   /** constructor */
   function __construct()
