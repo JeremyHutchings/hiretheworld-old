@@ -18,10 +18,10 @@
               <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Private</a></li>
             <? endif ?>
             <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
-          <? elseif ($job->isDraft()): ?>
+          <? elseif( $job->isDraft() or $job->isAwaitingEmail() ): ?>
             <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
             <li><a href="<?= HTW.'freelance/jobs/delete/'.$job->id ?>" class="delete">Delete</a></li>
-          <? elseif($job->isClosed()): ?>
+          <? elseif( $job->isClosed() ): ?>
             <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
           <? endif ?>
         </ul>

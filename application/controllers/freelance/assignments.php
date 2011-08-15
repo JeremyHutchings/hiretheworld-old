@@ -19,7 +19,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  function index($tab = 'active')
+  protected function myList($tab = 'active', $description = 'Active Contracts')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -31,14 +31,13 @@ class Assignments extends CI_Controller {
       else
         $data['assignments'] = $this->assignment->all($this->auth_user, assignment::$_STATUS[$tab]);
 
-      $data['view'] = 'list-view';
-      $data['view_tab'] = "assignments/$tab";
-      $data['view_filter'] = "assignments/filter";
       $data['page'] = 'assignments';
+      $data['view'] = 'list-view';
+      $data['view_tab'] = "assignments/list";
       $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Contracts';
-      $data['page_description'] = '';
+      $data['page_description'] = $description;
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);
@@ -49,25 +48,30 @@ class Assignments extends CI_Controller {
       redirect('users/login');
     }
   }
+  
+  function index($tab = 'active')
+  {
+    $this->$tab();
+  }
 
   public function active()
   {
-    $this->index('active');
+    $this->myList('active', 'Active Contracts');
   }
 
   public function ended()
   {
-    $this->index('ended');
+    $this->myList('ended', 'Ended Contracts');
   }
 
   public function pending()
   {
-    $this->index('pending');
+    $this->myList('pending', 'Pending Contracts');
   }
 
   public function all()
   {
-    $this->index('all');
+    $this->myList('all', 'All Contracts');
   }
 
   public function view($id)

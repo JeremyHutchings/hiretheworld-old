@@ -101,8 +101,8 @@ class Candidate extends FR_User
   public function isApplied()
   {
     return ($this->status != self::$_APP_STATUS['rejected']
-            and $this->status != self::$_APP_STATUS['withdrawn']
-            and $this->status != self::$_APP_STATUS['invited']);
+        and $this->status != self::$_APP_STATUS['withdrawn']
+        and $this->status != self::$_APP_STATUS['invited']);
   }
 
   /**
@@ -279,17 +279,7 @@ class Candidate extends FR_User
    */
   public function job()
   {
-    $index = '_job_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('job', $name, true);
-      $CI->$name->read( $this->job_id );
-      $this->$index = $CI->$name;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('job', 'job_id');
   }
 
   /**
@@ -299,17 +289,7 @@ class Candidate extends FR_User
    */
   public function provider()
   {
-    $index = '_fr_user_'.$this->provider_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('fr_user', $name, true);
-      $CI->$name->read( $this->provider_id );
-      $this->$index = $CI->$name;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('fr_user', 'provider_id');
   }
 
   /**
@@ -337,74 +317,85 @@ class Candidate extends FR_User
   }
 
   /**
-   * returns the bid
+   * returns the bid description
    *
-   * @param string $type "full" by default
-   * @param object $user
    * @return string
    */
-  public function bid($type="full", $user)
+  public function bidDescription()
   {
-    $index = '_bid_'.$this->id.'_'.$user->id.'_'.$type;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('assignment', $name, true);
-      $CI->$name->job_id = $this->job_id;
-
-      if( $user->owns($this->job()) )
-      {
-        $bid = $this->bid / (1 - $CI->$name->feeRate() );
-      }
-      else
-      {
-        $bid = $this->bid;
-      }
-
-      switch($type)
-      {
-        case 'full':
-          if( $this->job()->isFixed() )
-            $this->$index = 'Fixed '.money($bid).' USD ( $'.number_format(abs($this->upfrontPayment($user)), 2).' Upfront, Delivery in '.$this->delivery().')';
-          else
-            $this->$index = 'Hourly '.money($bid).' USD / hour ( Delivery in '.$this->delivery().')';
-          break;
-        case 'short':
-          if( $this->job()->isFixed() )
-            $this->$index = money($bid).' USD';
-          else
-            $this->$index = money($bid).' USD / hour';
-          break;
-        case 'number':
-          $this->$index = number_format($bid, 2, '.', '');
-          break;
-      }
-    }
-    return $this->$index;
+    if( $this->job()->isFixed() )
+      return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
+    else
+      return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
   }
 
   /**
-   * returns the upfront payment
+   * returns the bid
    *
-   * @param string $type
-   * @param object $user
+   * @param string $type "number" by default
+   * @return string
+   */
+  public function bid($type='number')
+  {
+    switch($type)
+    {
+      case 'short':
+        if( $this->job()->isFixed() )
+          return money($this->bid).' USD';
+        else
+          return money($this->bid).' USD / hour';
+      default:
+        return number_format($this->bid, 2, '.', '');
+    }
+  }
+
+  /**
+   * returns the amount of money to be paid to the contractor
+   *
    * @return float
    */
-  public function upfrontPayment($user)
+  public function paidToContractor()
   {
-    $index = '_upfront_payment_assignment_'.$this->job_id.'_'.$user->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('assignment', $name, true);
-      if( $user->owns($this->job()) )
-        $this->$index = $this->upfront_payment / ( 1 - $ci->$name->feeRate() ) ;
-      else
-        $this->$index = $this->upfront_payment;
-    }
-    return $this->$index;
+    $name = '_candidate_'.$this->id.'_assignment';
+    $CI = &get_instance();
+    $CI->load->model('assignment', $name, true);
+    return round($this->bid * (1 - $CI->$name->feeRate()), 2);
+  }
+
+  /**
+   * returns the total amount of money to be charged if the employer accepts this application
+   *
+   * @return float
+   */
+  public function totalCharged()
+  {
+    $name = '_candidate_'.$this->id.'_assignment';
+    $CI = &get_instance();
+    $CI->load->model('assignment', $name, true);
+    return round($this->bid * (1 + $CI->$name->feeRate() * $CI->$name->taxRate()), 2);
+  }
+
+  /**
+   * returns the upfront payment percent
+   *
+   * @return float
+   */
+  public function upfrontPaymentPercent()
+  {
+    return round($this->upfront_payment / $this->bid * 100, 0);
+  }
+
+  /**
+   * returns the upfront payment amount
+   *
+   * @return float
+   */
+  public function upfrontPayment()
+  {
+    if ($this->upfront_payment)
+      return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
+    else
+      return ' ';
   }
 
   /**

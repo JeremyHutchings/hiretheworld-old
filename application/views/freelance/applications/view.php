@@ -49,8 +49,8 @@
           </div>
           <div class="span-15 append-bottom">
             <div class="span-6 header-xlg"><?= $candidate->delivery() ?></div>
-            <div class="span-4 header-xlg"><?= $candidate->bid('short',$this->auth_user) ?></div>
-            <div class="span-4 big-text header-xlg"><? if ($candidate->upfrontPayment($this->auth_user) != 0): ?><?= money($candidate->upfrontPayment($this->auth_user)) ?>&nbsp;(<?= format_number($candidate->upfrontPayment($this->auth_user) / $candidate->bid('number',$this->auth_user) * 100, 0) ?>%)<? endif ?></div>
+            <div class="span-4 header-xlg"><?= $candidate->bid('short') ?></div>
+            <div class="span-4 big-text header-xlg"><?= $candidate->upfrontPayment() ?></div>
           </div>
         </div>
       <? else: ?>

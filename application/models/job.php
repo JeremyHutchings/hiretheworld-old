@@ -671,10 +671,8 @@ class Job extends BaseProject
    *
    * @return boolean
    */
-
   public function isAwaitingConfirmation()
   {
-
     return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 1 );
   }
 
@@ -856,19 +854,9 @@ class Job extends BaseProject
    *
    * @return float
    */
-  public function proposedFee()
+  public function fee()
   {
     return $this->budget * $this->feeRate();
-  }
-
-  /**
-   * determines max bid that employer can afford
-   *
-   * @return float
-   */
-  public function proposedBid()
-  {
-    return $this->budget - $this->proposedFee();
   }
 
   /**
