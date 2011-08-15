@@ -25,13 +25,11 @@
           <a href="<?= HTW.'designtourney/projects/open' ?>" class="font-white">Show All Open Design Contests</a>
         </div>
       <? endif ?>
-      <div class="span-10 last">
-        <? if( !$this->auth_user->loggedIn() ): ?>
-            <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action large right">Register and Start Your Contest Now!</a>
-        <? else: ?>
-          <a href="<?= site_url('designtourney/projects/new') ?>" class="action large right">Start Your Contest Now!</a>
-        <? endif ?>
-      </div>
+      <? if( !$this->auth_user->loggedIn() ): ?>
+        <div class="span-10 last">
+          <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action large right">Register and Start Your Contest Now!</a>
+        </div>
+      <? endif ?>
     </div>
     <div class="span-24 last append-bottom">
       <a href="#" id="filter_link" class="font-white">Filter by Contest Type</a>

@@ -159,7 +159,7 @@ class Notification extends BaseModel
       'label' => 'Assignment Ended',
       'code'  => 'c',
       'email' => 'emails/assignment-end',
-      'user'  => 'p|c',
+      'user'  => 'p',
       'default' => true
     ),
     '15' => array(
@@ -477,6 +477,7 @@ class Notification extends BaseModel
       'user'  => 'p',
       'default' => true
     )
+
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
