@@ -186,7 +186,11 @@ class Messages extends CI_Controller {
 		$data['user'] = $this->auth_user;
     $data['errors'] = $errors;
     $data['messageObject'] = $this->message;
-    if( $this->auth_user->received($this->message) )
+
+    // If we're logged in as Admin ( admin_id is set in the session ),
+    // but we're looking into someone else's account
+    // Then do not mark the message as read 
+    if( $this->auth_user->received($this->message) and ( !$this->session->userdata('admin_id') or $this->session->userdata('admin_id') == $this->session->userdata('auth_user_id') ) )
     {
 		  $this->message->markRead();
     }

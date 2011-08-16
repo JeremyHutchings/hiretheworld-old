@@ -1818,6 +1818,18 @@ class HTW_User extends BaseModel
   }
 
   /**
+  * Returns true if an admin is working with this user's account
+  * by logging into their account from the admin panel
+  *
+  * @return boolean
+  */
+  public function isHacked()
+  {
+    $ci = & get_instance();
+    return $ci->session->userdata('admin_id') and $ci->session->userdata('admin_id') != $ci->session->userdata('auth_user_id');
+  }
+
+  /**
    * Returns 'true' if the user has the role activated for them
    *
    * @param type integer|string
