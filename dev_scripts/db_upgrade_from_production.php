@@ -1,5 +1,5 @@
 #!/usr/bin/php
-<?
+<?php
   /**
    * Run all the files in the sql subdirectory
    * - a backup file is created in the ~/db.dumps directory

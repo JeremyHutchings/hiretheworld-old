@@ -131,37 +131,99 @@ class Admin extends CI_Controller {
    *
    * generates a list of registered users filtered by specific criteria
    *
-   * @param {string} $filterType
-   * @param {integer} $filterValue
-   * @param {date} $start_date
-   * @param {date} $end_date
+   * @param {boolean} $ajax : loads different views for ajax and non-ajax calls of this function
    */
-  function listUsers($filterType = 'category', $filterValue = null, $start_date = null, $end_date = null)
+  function listUsers($ajax = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->library('reports');
       $this->load->model('htw_user', 'user', true);
+      $this->load->model('campaign', 'campaign', true);
+      $this->load->model('category', 'category', true);
+      
+      if ( !$this->input->post() )
+        $filter = $this->input->get();
+      else
+        $filter = $this->input->post();
 
-      $data['assets'] = get_assets('admin/users-list');
-      $data['page'] = 'campaigns';
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/users-list';
+      $data['filter'] = $filter;
+      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
+      if ( isset($filter['category_id']) and empty($filter['category_id']) ) unset($filter['category_id']);
+
+      // Sorting order
+      $data['sort_by'] = 'user_name';
+      $data['sort_order'] = 'ASC';
+      if( isset($filter['sort_by']) )
+      {
+        if( !empty($filter['sort_by']) ) $data['sort_by'] = $filter['sort_by'];
+        unset( $filter['sort_by'] );
+      }
+      if( isset($filter['sort_order']) )
+      {
+        if( !empty($filter['sort_order']) ) $data['sort_order'] = $filter['sort_order'];
+        unset( $filter['sort_order'] );
+      }
+      $sortBy = array($data['sort_by'] => $data['sort_order']);
+      
+      // Pagination
+      if( isset($filter['page_number']) )
+      {
+        $pageNumber = $filter['page_number'];
+        unset( $filter['page_number'] );
+      }
+      else
+        $pageNumber = 1;
+        
+      $data['page_number'] = $pageNumber;
+      $data['total_pages'] = $this->user->count($filter)/20;
+      $data['total_links'] = 10;
+      if ( round($data['total_pages'] ) < $data['total_pages'] )
+        $data['total_pages'] = round($data['total_pages'])+1;
+      else
+        $data['total_pages'] = round($data['total_pages']);
+      
+      if ( $pageNumber == $data['total_pages'] and $data['total_pages'] > $data['total_links'] )
+        $data['first_page'] = $pageNumber - $data['total_links'] + 1;
+      elseif ( $pageNumber >= $data['total_links'] )
+        $data['first_page'] = $pageNumber - $data['total_links'] + 2;
+      else
+        $data['first_page'] = 1;
+      
+      // Get the list
+      $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
+
+      // Prepare the filter text
+      $filterText = ''; $div = '';
+      if ( isset($filter['category_id']) and isset($filter['category_id']) != '' )
+      {
+        $this->category->read($filter['category_id']);
+        $filterText = 'category - '.$this->category->description();
+        $div = ', ';
+      }
+      if ( isset($filter['campaign_id']) and isset($filter['campaign_id']) != '' )
+      {
+        $this->campaign->read($filter['campaign_id']);
+        $filterText = $div.'campaign - '.$this->campaign->description();
+      }
+
+      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1),'description','id');
+      $data['categories'] = prepare_for_dropdown($this->category->all(1),'name','id');
+      
+      $data['page_title'] = 'Users: '.$filterText;
       $data['page_description'] = '';
       $data['userObject'] = $this->user;
-
-      if ( $filterType == 'category' )
-        $data['users'] = $this->reports->listUsersCategories($filterValue, $start_date, $end_date);
-      elseif ( $filterType == 'campaign' )
-        $data['users'] = $this->reports->listUsersCampaigns($filterValue, $start_date, $end_date);
-
-      $this->load->model($filterType, $filterType, true);
-      $this->$filterType->read($filterValue);
-      $filterText = $filterType.' - '.$this->$filterType->description();
-
-      $data['page_title'] = 'Users: '.$filterText;
-
-      $this->load->view('includes/main', $data);
+      $data['assets'] = get_assets('admin/users-list');
+      $data['page'] = 'listUsers';
+      
+      if ( $ajax === false )
+      {
+        $data['view'] = 'admin/wrapper';
+        $data['view_page'] = 'admin/users-filter';
+        $this->load->view('includes/main', $data);
+      }
+      else
+        $this->load->view('admin/users-list', $data);
     }
     else
     {
@@ -215,6 +277,9 @@ class Admin extends CI_Controller {
       if ( $deleted and !$live ) $filter['deleted'] = 1;
       elseif ( !$deleted and $live ) $filter['deleted'] = 0;
       
+      $campaign = $this->input->get('campaign_id');
+      if( !empty($campaign) ) $filter['campaign_id'] = $campaign;
+      
       $job_list = $this->job->get($filter);
 
       $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
@@ -223,8 +288,7 @@ class Admin extends CI_Controller {
 
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/jobs';
-      $data['view_tab'] = 'admin/jobs-list';
+      $data['view_page'] = 'admin/jobs-filter';
       $data['page'] = 'jobs';
       $data['page_description'] = '';
       $data['page_title'] = 'Jobs';
@@ -1735,3 +1799,4 @@ class Admin extends CI_Controller {
   }
 }
 ?>
+

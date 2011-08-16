@@ -108,7 +108,7 @@ class reportPeriod {
   }
 }
 
-class Reports {
+class reports {
   /**********************************************
    * SUPPORT
    **********************************************/
@@ -190,8 +190,9 @@ class Reports {
     $ci = &get_instance();    
     $query = "
       select date_format(registration_date, '".$period->SQLkeyFormat."') array_key,
-             count(id) cnt
+             count(users.id) cnt, count(a.user_id) active_users
         from users
+        left outer join user_activity a on a.user_id=users.id
        where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
        group by date_format(registration_date, '".$period->SQLkeyFormat."') asc";
     $result = $ci->db->query($query)->result();
@@ -248,7 +249,9 @@ class Reports {
     
     $query = "
        select c.name category, c.id category_id, count(u.id) total_users,
-              sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users
+              sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users,
+              count(a.user_id) active_users,
+              sum(if((date(u.registration_date) >= '$start_date' and a.user_id is not null), 1, 0)) as new_active_users
          from users u
          join 
          (select us.user_id, s.category_id
@@ -256,6 +259,7 @@ class Reports {
            where s.id = us.subcategory_id 
            group by us.user_id, s.category_id) z on u.id=z.user_id
          join categories c on z.category_id=c.id and c.type=1
+         left outer join user_activity a on a.user_id=u.id and (a.entries>0 or a.applications>0)
        where date(u.registration_date) <= '$end_date'
        group by c.name asc with rollup";
      
@@ -293,7 +297,7 @@ class Reports {
       left outer join (select d.owner_id, p.id, sum(p.amount) budget
                          from dt_projects d, dt_prizes p
                         where d.status in (2,3,4) and d.id=p.project_id
-                        group by d.owner_id, p.id) contests 
+                        group by d.owner_id, d.id) contests 
                    on uc.user_id=contests.owner_id
       left outer join (select j.owner_id, j.id, sum(j.budget) budget
                          from fr_jobs j 
@@ -313,71 +317,4 @@ class Reports {
     $res = $ci->db->query($query)->result();
     return $res;
   } // summaryCampaigns
-  
-  /**
-   * listUsersCategories
-   *
-   * Generates a list of experts in the given category ID.
-   * If dates are specified, counts only those registered within a given period
-   *
-   * @param {numbrr} $filterValue: a category ID 
-   * @param {date} $start_date : a start date of the report
-   * @param {date} $end_date : a end date of the report
-   *
-   * @return {array:object} : ->category, ->total_users, ->new_users
-   */
-  function listUsersCategories($filterValue, $start_date = null, $end_date = null)
-  {
-    $ci = &get_instance();
-    $filterValue = $ci->db->escape($filterValue);
-    
-    $dateFilter = '';
-    if ( $start_date ) $dateFilter .= " and date(u.registration_date) >= '".date('Y-m-d', strtotime($start_date))."'";
-    if ( $end_date ) $dateFilter .= " and date(u.registration_date) <= '".date('Y-m-d', strtotime($end_date))."'";
-    
-    $query = "
-      select u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
-         from users u, users_subcategories us, subcategories s
-        where s.id = us.subcategory_id and u.id=us.user_id
-          and s.category_id = $filterValue $dateFilter
-        group by u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
-        order by u.last_active";
-     
-    $res = $ci->db->query($query)->result();
-    return $res;
-  } // listUsersCategories
-  
-  /**
-   * listUsersCampaigns
-   *
-   * Generates a list of users registered through the given campaign ID.
-   * If dates are specified, counts only those registered within a given period
-   *
-   * @param {numbrr} $filterValue: a campaign ID 
-   * @param {date} $start_date : a start date of the report
-   * @param {date} $end_date : a end date of the report
-   *
-   * @return {array:object} : ->category, ->total_users, ->new_users
-   */
-  function listUsersCampaigns($filterValue, $start_date = null, $end_date = null)
-  {
-    $ci = &get_instance();
-    $filterValue = $ci->db->escape($filterValue);
-
-    $dateFilter = '';
-    if ( $start_date ) $dateFilter .= " and date(u.registration_date) >= '".date('Y-m-d', strtotime($start_date))."'";
-    if ( $end_date ) $dateFilter .= " and date(u.registration_date) <= '".date('Y-m-d', strtotime($end_date))."'";
-    
-    $query = "
-      select u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
-         from users u, users_campaigns uc
-        where u.id=uc.user_id
-          and uc.campaign_id = $filterValue $dateFilter
-        group by u.id, u.user_name, u.email_address, u.first_name, u.last_name, u.last_active, u.registration_date
-        order by u.last_active";
-     
-    $ci = &get_instance();    
-    $res = $ci->db->query($query)->result();
-    return $res;
-  } // listUsersCampaigns
 }
