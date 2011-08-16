@@ -1,0 +1,27 @@
+DROP TABLE IF EXISTS `users_filters`;
+CREATE TABLE `users_filters` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL COMMENT 'owner of the filter',
+  `name` varchar(32) DEFAULT NULL COMMENT 'name of the filter',
+  `display_order` tinyint(4) NOT NULL DEFAULT '0' COMMENT 'display order of this filter (useful if we have more than one filter)',
+  `sort_order` varchar(64) DEFAULT NULL COMMENT 'sort order of fields: {type, time, prize, entries}; pipe separated; ascending if uppercase, descending if lower case',
+  `view_notification` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'is this filter used in a notification?',
+  `view_email` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'is this filter used in an email?',
+  `view_rss` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'is this filter used in a rss feed?',
+  `show_fr` tinyint(1) NOT NULL DEFAULT '1' COMMENT 'show freelance?',
+  `show_dc` tinyint(1) NOT NULL DEFAULT '1' COMMENT 'show design contest?',
+  `show_ic` tinyint(1) NOT NULL DEFAULT '1' COMMENT 'show idea contest?',
+  `show_vc` tinyint(1) NOT NULL DEFAULT '1' COMMENT 'show video contest?',
+  `show_sc` tinyint(1) NOT NULL DEFAULT '1' COMMENT 'show sound contest?',
+  `global_status_mask` int(11) NOT NULL DEFAULT '0' COMMENT 'global status flags are bits, so AND this field with the global status field; i.e. the global status flags in this field are effectively OR''ed together',
+  `time_low` int(11) NOT NULL DEFAULT '-1' COMMENT 'show from time() - time_low seconds (ignore if -1; user resolution should be in hours or days, so -1 should never be used)',
+  `time_high` int(11) NOT NULL DEFAULT '-1' COMMENT 'show to time() - time_high seconds (ignore if -1; user resolution should be in hours or days, so -1 should never be used)',
+  `amount_low` decimal(9,2) NOT NULL DEFAULT '-1.00' COMMENT 'single prize amount >= this value (ignore if -1)',
+  `amount_high` decimal(9,2) NOT NULL DEFAULT '-1.00' COMMENT 'single prize amount <= this value (ignore if -1)',
+  `total_low` decimal(9,2) NOT NULL DEFAULT '-1.00' COMMENT 'total prize amount >= this value (ignore if -1)',
+  `total_high` decimal(9,2) NOT NULL DEFAULT '-1.00' COMMENT 'total prize amount <= this value (ignore if -1)',
+  `entries_low` int(11) NOT NULL DEFAULT '-1' COMMENT 'number of entries >= this value (ignore if -1)',
+  `entries_high` int(11) NOT NULL DEFAULT '-1' COMMENT 'number of entries <= this value (ignore if -1)',
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='filters for combined job list'

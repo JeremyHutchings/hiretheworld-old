@@ -67,15 +67,16 @@ class SystemProject extends BaseModel
 
   // global project status states (goes in project_global_status)
   // - job models should slot themsevles in one of the following states
+  // - each state is a bit
   static $_GLOBAL_STATUS =
     array
     (
-      'unset'   => 0,  // undefined / unset - should not be visible
-      'draft'   => 1,  // draft - should not be visible
-      'stage'   => 2,  // ready to start - not accepting entries
-      'open'    => 3,  // started - accepting entries
-      'close'   => 4,  // finished - not accepting entries
-      'archive' => 5,  // lifecycle completed - should be frozen
+      'unset'   => 0,   // undefined / unset - should not be visible
+      'draft'   => 1,   // draft - should not be visible
+      'stage'   => 2,   // ready to start - not accepting entries
+      'open'    => 4,   // started - accepting entries
+      'close'   => 8,   // finished - not accepting entries
+      'archive' => 16,  // lifecycle completed - should be frozen
     );
 
   /** constructor */

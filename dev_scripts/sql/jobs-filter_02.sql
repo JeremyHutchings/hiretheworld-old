@@ -1,0 +1,2 @@
+UPDATE `projects` SET `project_global_status` = POW(2, `project_global_status` - 1) WHERE `project_global_status` > 0;
+ALTER TABLE `projects` MODIFY COLUMN `project_global_status` TINYINT(4)  NOT NULL DEFAULT 0 COMMENT 'global status (globally unified status definition - each state is a flag, but a job can only be in one state at a time.)';
