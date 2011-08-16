@@ -352,6 +352,7 @@ class Projects extends CI_Controller
         }
         $this->load->model('country', 'country', true);
         $data['paymentMethodObject'] = $this->paymentMethod;
+        $data['budgetType'] = $this->project->budgetType();
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments();
@@ -445,8 +446,13 @@ class Projects extends CI_Controller
     }
     else
     {
+      $addOns_exist = $addons;
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
+      
+      $balance_credit = $this->auth_user->balance(null, null, true);
+      if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+      
       if( $addons )
       {
         $budgetType = $this->project->budgetType();
@@ -463,17 +469,20 @@ class Projects extends CI_Controller
         {
           foreach( $data['features'] as $feature_id )
           {
-            if( in_array($feature_id, $budgetType['features']) )
-              $this->project->free_features .= $feature_id.'|';
-            else
+            $feature = $this->project->feature($feature_id);
+            if( !in_array($feature_id, $budgetType['features']) )
             {
-              $feature = $this->project->feature($feature_id);
               $amount += $feature['price'];
               $tax += $this->project->taxRate() * $feature['price'];
               $addOns['features'][] = $feature_id;
             }
+            else
+            {
+              $free_features[] = $feature_id;
+            }
           }
           $this->project->save();
+          $this->project->saveFeatures(null, $free_features);
         }
         if( $data['extend'] )
         {
@@ -495,10 +504,12 @@ class Projects extends CI_Controller
         }
         if( $amount > 0 )
         {
+          $addOns['amount'] = $amount + $tax;
           $data['amount'] = $amount;
+          $data['balance_credit'] = $balance_credit;
           $data['tax'] = $tax;
           $data['newPrize'] = $newPrize;
-          $data['addOns'] = json_encode($addOns);
+          $data['custom'] = json_encode($addOns);
           $data['paypal_form'] = $this->setupPayPal('features', $data);
         }
         else
@@ -507,12 +518,27 @@ class Projects extends CI_Controller
           redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
         }
       }
-      elseif( $this->project->published() )
-      {
-        redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id); exit;
-      }
+      // if we're paying for a brand new contest to start:
       else
-        $data['paypal_form'] = $this->setupPayPal('initial');
+      {
+        if( $code = $this->input->post('promo_code') )
+        {
+          $this->load->model('promocode', 'promoCode', true);
+          $this->promoCode->readByCode($code);
+          if( $this->project->savePromoCode($this->promoCode) ) 
+            $this->session->set_usermsg(2, 'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage().'% off the listing fee!');
+        }
+        elseif( $this->auth_user->promoCode()->exists() )
+        {
+          if( $this->project->savePromoCode($this->auth_user->promoCode()) )
+            $this->session->set_usermsg(2, 'Your account qualified for a promo code. You saved '.$this->auth_user->promoCode()->percentage().'% off the listing fee!');
+        }
+        $amount = $this->project->amount();
+        $custom['amount'] = $amount;
+        $data['amount'] = $amount - $balance_credit;
+        $data['custom'] = json_encode( $custom );
+        $data['paypal_form'] = $this->setupPayPal('initial',$data);
+      }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
@@ -521,7 +547,9 @@ class Projects extends CI_Controller
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
       }
-
+      
+      $data['addOns_exist'] = $addOns_exist; 
+      $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
@@ -617,66 +645,82 @@ class Projects extends CI_Controller
       $paymentReceived = false;
       switch( $type )
       {
-      case 'credit card':
-        // recalculate amount from data (and don't trust the browser)
-        //$amount = $this->project->amount();
-        $amount = $this->input->post('amount');
-
-        $this->load->library('beanstream');
-        if( is_numeric($this->input->post('payment_method_id')) )
-        {
-          $this->paymentMethod->read($this->input->post('payment_method_id'));
-          $paymentMethodExists = $this->paymentMethod->exists();
-        }
-        else
-        {
-          foreach($_POST as $key=>$value)
-            $params[$key] = $this->input->post($key);
-          if( !$this->paymentMethod = $this->auth_user->addPaymentMethod($params) )
+        case 'credit card':
+          // recalculate amount from data (and don't trust the browser)
+          $amount = $this->input->post('amount');
+          $balance_credit = $this->auth_user->balance(null, null, true);
+          if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+          if ( $amount <= $balance_credit ) 
           {
-            $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-            redirect('idea-contests/projects/payment/'.$this->project->id);
+            $paymentReceived = true; // we don't need payment; set it to true
           }
           else
           {
-            $paymentMethodExists = true;
-            $paymentMethodAdded = true;
-            $this->load->model('notification', 'notification', true);
-            // send out a notification about the new payment method that was added
-            $this->notification->newPaymentMethod($this->paymentMethod, 'idea_contests');
+            $this->load->library('beanstream');
+            if( is_numeric($this->input->post('payment_method_id')) )
+            {
+              $this->paymentMethod->read($this->input->post('payment_method_id'));
+              $paymentMethodExists = $this->paymentMethod->exists();
+            }
+            else
+            {
+              foreach($_POST as $key=>$value)
+                $params[$key] = $this->input->post($key);
+              if( !$this->paymentMethod = $this->auth_user->addPaymentMethod($params) )
+              {
+                $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+                redirect('idea-contests/projects/payment/'.$this->project->id);
+              }
+              else
+              {
+                $paymentMethodExists = true;
+                $paymentMethodAdded = true;
+                $this->load->model('notification', 'notification', true);
+                // send out a notification about the new payment method that was added
+                $this->notification->newPaymentMethod($this->paymentMethod, 'idea_contests');
+              }
+            }
+            if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount ) )
+            {
+              $paymentReceived = true;
+            }
           }
-        }
-        if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount ) )
-        {
-          $paymentReceived = true;
-        }
-        break;
-      case 'paypal':
-        $this->load->library('paypal_lib');
-        if( $this->paypal_lib->validate_ipn() )
-        {
-          $this->auth_user->read($this->project->owner()->id);
-          $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
-          $paymentReceived = true;
-        }
-        break;
-      case 'manual':
-        if( $this->auth_user->isAdministrator() )
-        {
-          $this->auth_user->read($this->project->owner()->id);
-          $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
-          $paymentReceived = true;
-        }
-        break;
+          break;
+        case 'paypal':
+          $this->load->library('paypal_lib');
+          if( $this->paypal_lib->validate_ipn() )
+          {
+            $amount = $this->paypal_lib->ipn_data['custom'];
+            $amount = json_decode( $amount );
+            $amount = $amount->amount;
+            
+            $amount_paid = $this->paypal_lib->ipn_data['mc_gross'];
+            $balance_credit = $amount - $amount_paid;
+            
+            $this->auth_user->read($this->project->owner()->id);
+            
+            $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+            $paymentReceived = true;
+          }
+          break;
+        case 'manual':
+          if( $this->auth_user->isAdministrator() )
+          {
+            $this->auth_user->read($this->project->owner()->id);
+            $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
+            $amount = $this->project->amount()  - $balance_credit;
+            $paymentReceived = true;
+          }
+          break;
       }
       if( $paymentReceived )
       {
         $this->load->model('payment', 'payment', true);
         $this->load->model('notification', 'notification', true);
-
+        
         $this->payment->source_id = $this->project->id;
         $this->payment->site = config_item('sites')->idea_contests;
-        $this->payment->amount += $amount;
+        $this->payment->amount = $amount;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['idea contest fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for idea contest "'.$this->project->name.'"';
@@ -687,7 +731,7 @@ class Projects extends CI_Controller
 
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->idea_contests;
-        $this->payment->amount = $amount;
+        $this->payment->amount = $amount - $balance_credit; // when paying it off, we pay what our existing credits can't pay off
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
@@ -702,12 +746,11 @@ class Projects extends CI_Controller
             $this->project->saveFeatures(null, null, $date);
             $this->project->savePrizes(null, $date);
             $this->payment->note = 'Payment to start Idea Contest "'.$this->project->name.'"';
-
             $this->notification->published($this->project);
 
             $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
       }
-          break;
+        break;
         case 'features':
             $this->payment->note = 'Payment to add features, prizes or extend Idea Contest "'.$this->project->name.'"';
 
@@ -733,15 +776,22 @@ class Projects extends CI_Controller
           $this->session->set_usermsg(2, 'Thank you. Your payment has been received and the changes have been applied to your contest.');
           break;
         }
-        $this->payment->save();
-
-        // Read the systemProject based on the child id and the project type
-        // In order to understand this bit, you need to know how the project
-        // hierarchy works ( or talk to Samson, because he's awesome ).
-        $this->load->model('systemproject','systemProject');
-        $this->systemProject->read_job( config_item('sites')->idea_contests, $this->project->id )->savePaymentMethod( $this->paymentMethod );
-
-        $this->notification->paymentReceived($this->payment);
+        
+        // If there is a paymentMethod that the user paid with
+        if( $this->paymentMethod->exists() )
+        {
+          // Read the systemProject based on the child id and the project type
+          // In order to understand this bit, you need to know how the project
+          // hierarchy works ( or talk to Samson, because he's awesome ).
+          $this->load->model('systemproject','systemProject');
+          $this->systemProject->read_job( config_item('sites')->idea_contests, $this->project->id )->savePaymentMethod( $this->paymentMethod );
+        }
+        
+        if ( ($amount - $balance_credit) > 0)
+        {
+          $this->payment->save();
+          $this->notification->paymentReceived($this->payment);
+        }
 
         if( $this->project->is('tp') and ENVIORNMENT == 'production' )
         {
@@ -1558,26 +1608,25 @@ class Projects extends CI_Controller
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return', site_url('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id) );
-    $this->paypal_lib->add_field('cancel_return', site_url('idea-contests/projects/payment/'.$this->project->id));
+    $this->paypal_lib->add_field('return', HTW.'idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('cancel_return', HTW.'idea-contests/projects/payment/'.$this->project->id);
     if( $type == 'initial' )
     {
-      $this->paypal_lib->add_field('notify_url', site_url('idea-contests/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
-      $this->paypal_lib->add_field('custom', '1234567890'); // <-- Verify return
+      $this->paypal_lib->add_field('notify_url', HTW.'idea-contests/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
 
       $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
-      $this->paypal_lib->add_field('amount', number_format($this->project->amount(), 2));
+      $this->paypal_lib->add_field('amount', number_format($data['amount'], 2));
     }
     elseif( $type == 'features')
     {
-      $this->paypal_lib->add_field('notify_url', site_url('idea-contests/projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
-      $this->paypal_lib->add_field('custom', $data['addOns']); // <-- Verify return
+      $this->paypal_lib->add_field('notify_url', HTW.'idea-contests/projects/pay/'.$this->project->id.'/paypal/features'); // <-- IPN url
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');
-      $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'], 2));
+      $this->paypal_lib->add_field('amount', number_format($data['amount'] + $data['tax'] - $data['balance_credit'], 2));
     }
+    $this->paypal_lib->add_field('custom', $data['custom']); // <-- Verify return
     $this->paypal_lib->add_field('noshipping', '1');
     $this->paypal_lib->add_field('nonote', '1');
 
