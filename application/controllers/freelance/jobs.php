@@ -571,7 +571,7 @@ class Jobs extends CI_Controller {
     $data['view_tab'] = 'jobs/browse-category';
     $data['page'] = 'job-category';
     $data['page_title'] = 'Browse Jobs';
-    $data['page_description'] = '';
+    $data['page_description'] = 'World&#8217;s best freelance jobs! Post a job for free and hire professionals from all over the globe.';
     $data['assets'] = get_assets('freelance/jobs/browse');
 
     $this->load->view('includes/main', $data);
@@ -657,7 +657,7 @@ class Jobs extends CI_Controller {
     $data['assets'] = get_assets('freelance/jobs/browse');
     $data['page_title'] = 'Browse Jobs';
     $data['page_subtitle'] = ' ';
-    $data['page_description'] = '';
+    $data['page_description'] = 'World&#8217;s best freelance jobs! Post a job for free and hire professionals from all over the globe.';
     $data['view'] = 'jobs/browse-view';
     $data['view_tab'] = 'jobs/browse-jobs-list';
     $data['page'] = 'job-category';

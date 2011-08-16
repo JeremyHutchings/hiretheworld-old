@@ -370,8 +370,8 @@ class Projects extends CI_Controller
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/viewEntries');
-        $data['page_title'] = 'Idea Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Idea Entries page '.$page_number;
-        $data['page_description'] = 'View design entries for &quot;'.$this->project->name.'&quot;. The entries are listed under &quot;'.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.'.';
+        $data['page_title'] = 'Idea Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Entries page '.$page_number;
+        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->category()->name . '. Description: ' . $this->project->_html->public_description;
         $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
         if( $numberOfComments > 0 )
         {
@@ -594,7 +594,7 @@ class Projects extends CI_Controller
 
       $data['assets'] = get_assets('projects/viewBrief');
       $data['page_title'] = 'Idea Contests &raquo; '.$this->project->name.' &raquo; Idea Brief';
-      $data['page_description'] = 'Browse the idea brief for &quot;'.$this->project->name.'&quot; at hiretheworld.com, listed under '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.'.';
+      $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->category()->name . '. Description: ' . $this->project->_html->public_description;
       $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
       if( $numberOfComments > 0 )
       {
@@ -998,7 +998,7 @@ class Projects extends CI_Controller
     $config['total_rows'] = floor($this->project->numberOfPaidProjects($this->projectType->id, $status, $data['category_type']) / 15 + 1);
     $this->pagination->initialize($config);
 
-    $data['page_description'] = 'Browse active, recent and archived design contests at hiretheworld.com. Design contests are listed under logo design, website design, stationery design, T-shirt and many other categories.';
+    $data['page_description'] = 'World&#8217;s best naming contests. Hire the World for all your idea needs!';
 
     $this->load->view('includes/main', $data);
   }
@@ -1016,7 +1016,7 @@ class Projects extends CI_Controller
     $data['assets'] = get_assets('projects/featured');
     $data['page_title'] = 'Browse Idea Contests';
 
-    $data['page_description'] = 'Browse active, recent and archived design contests at hiretheworld.com. Design contests are listed under logo design, website design, stationery design, T-shirt and many other categories.';
+    $data['page_description'] = 'World&#8217;s best naming contests. Hire the World for all your idea needs!';
 
     $this->load->view('includes/main', $data);
   }
