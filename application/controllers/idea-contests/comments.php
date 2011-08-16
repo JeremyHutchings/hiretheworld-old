@@ -1,5 +1,11 @@
 <?
 
+/**
+ * Comments 
+ * 
+ * @uses CI_Controller
+ * @package Idea-Contests
+ */
 class Comments extends CI_Controller {
 
 	function __construct()

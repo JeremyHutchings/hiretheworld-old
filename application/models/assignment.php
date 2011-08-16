@@ -81,6 +81,26 @@ class Assignment extends BaseModel
   }
 
   /**
+   * returns an application that was the base for this contract (assignment)
+   *
+   * @return object
+   */
+  public function application()
+  {
+    $index = '_application_'.$this->provider_id.'_'.$this->job_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $CI = & get_instance();
+      $CI->load->model('candidate', $name, true);
+      $CI->$name->read($this->provider_id, $this->job_id);
+      $this->_custom_vars[$index] = true;
+      $this->$index = $CI->$name;
+    }
+    return $this->$index;
+  }
+
+  /**
    * returns an instance of the candidate model object for the assignment's provider
    *
    * @return object
@@ -212,27 +232,32 @@ class Assignment extends BaseModel
   }
 
   /**
+   * returns the amount the client has paid so far
+   *
+   * @return float
+   */
+  public function paidToDate()
+  {
+    $total = 0;
+
+    foreach( $this->payments() as $payment ) $total += $payment->amount;
+    foreach( $this->refunds() as $refund ) $total -= $refund->amount;
+
+    return $total;
+  }
+
+  /**
    * returns the amount the provider has been paid so far, or returns the amount the client has paid so far
    *
    * @return float
    */
-  public function paidToDate($user)
+  public function receivedToDate()
   {
     $total = 0;
-    foreach( $this->payments() as $payment )
-    {
-      if( $user->id == $this->client()->id )
-        $total += $payment->amount;
-      elseif( $user->id == $this->provider_id )
-        $total += ( $payment->amount - $this->feeRate() * $payment->amount );
-    }
-    foreach( $this->refunds() as $refund )
-    {
-      if( $user->id == $this->client()->id )
-        $total -= $refund->amount;
-      elseif( $user->id == $this->provider_id )
-        $total -= ( $refund->amount - $this->feeRate() * $refund->amount );
-    }
+
+    foreach( $this->payments() as $payment ) $total += ( $payment->amount - $this->feeRate() * $payment->amount );
+    foreach( $this->refunds() as $refund ) $total -= ( $refund->amount - $this->feeRate() * $refund->amount );
+
     return $total;
   }
 

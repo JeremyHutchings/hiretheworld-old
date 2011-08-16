@@ -395,4 +395,57 @@ class SystemProject extends BaseModel
     return $temp;
   }
 
+  /**
+  * Saves a new record into the projects_payment_methods table. 
+  * The table is used to keep track of the payment method that's used
+  * to pay for a project ( contest or freelance job )
+  *
+  * @access public
+  * @param paymentMethod $paymentMethod 
+  * @return void
+  */
+
+  public function savePaymentMethod( $paymentMethod )
+  {
+    if( $this->db->where('project_id', $this->{$this->_pk})->where('payment_method_id', $paymentMethod->id)->get('projects_payment_methods')->num_rows() == 0 )
+      $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->{$this->_pk}, 'payment_method_id'=>$paymentMethod->id ) );
+  }
+
+  /**
+  * Retrieves a specific paymentMethod associated with this project. 
+  *
+  * @access public
+  * @param string $type 
+  * @return paymentmethod $paymentMethod 
+  */
+
+  public function paymentMethod( $type, $include_external = true )
+  {
+    $ci = & get_instance();
+    $temp_paymentmethod = $ci->load->model_temp('paymentmethod');
+    
+    switch( $type )
+    {
+      // if we want the paymentMethod that was used to start a project,
+      // then we need to look up the oldest credit card that was associated
+      // with this project.
+      case 'initial': 
+        if( !$include_external )
+          $this->db->where('payment_methods.external',0);
+
+        $result = 
+          $this->db
+          ->select('payment_methods.*')
+          ->join('payment_methods','payment_methods.id = projects_payment_methods.payment_method_id')
+          ->where('projects_payment_methods.project_id',$this->{$this->_pk})
+          ->limit(1)
+          ->order_by('id','asc')
+          ->get('projects_payment_methods')
+          ->row();
+        $temp_paymentmethod->load( $result );
+      break;
+    }
+    return $temp_paymentmethod;
+  }
+
 }

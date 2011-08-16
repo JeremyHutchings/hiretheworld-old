@@ -1,4 +1,10 @@
 <?
+/**
+ * Nightly
+ * 
+ * @uses CI_Controller
+ * @package Idea-Contests
+ */
 class Nightly extends CI_Controller {
 
 	function __construct()

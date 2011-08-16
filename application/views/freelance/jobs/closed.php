@@ -1,3 +1,4 @@
+<? $this->load->view('freelance/'.$view_filter) ?>
 <div class="portalBlock span-24 prepend-top">
   <div class="portalHeader span-24">
     <h3>Closed Job Postings</h3>

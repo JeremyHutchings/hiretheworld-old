@@ -48,8 +48,7 @@
         <strong>About:&nbsp;</strong><?= $contractor->_html->description ?>
       </div>
     </div>
-
-  <? if ($this->auth_user->numberOfJobs('open', true) > 0 or $this->auth_user->numberOfJobs('filled', true) > 0): ?>
+  <? if ($this->auth_user->numberOfJobs('open', true, true) > 0 or $this->auth_user->numberOfJobs('filled', true, true) > 0): ?>
     <?
       // manually create the dropdown list here because we want to exclude users who have withdrawn
       $filteredJobs = array();
@@ -75,7 +74,7 @@
           <a id="invited-x-text" class="invited-x" href="#">X</a>
         </div>
         <div class="invite-button span-17 last">
-          <a href="#" class="invitation action">Invite</a>
+          <a href="#" class="invitation action right">Invite</a>
         </div>
         <div class="span-17 last invitation-details hide prepend-top">
           <div class="span-17 last invite-header">

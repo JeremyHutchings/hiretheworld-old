@@ -1,4 +1,10 @@
 <?
+/**
+ * Comments 
+ * 
+ * @uses CI_Controller
+ * @package Designtourney
+ */
 
 class Comments extends CI_Controller {
 
