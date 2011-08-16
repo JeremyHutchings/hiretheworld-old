@@ -7,7 +7,7 @@
           </div>
         </div>
     <? // USER IS OFFERED A JOB BUT NOT HIRED YET ?>
-      <? elseif ($candidate->isPending($job)): ?>
+      <? elseif ($candidate->isPending()): ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
             <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> has not replied to your offer for <strong><? echo $job->_html->title ?></strong>.
