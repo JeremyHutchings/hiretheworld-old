@@ -16,11 +16,11 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta http-equiv="Content-Language" content="en" />
     <title><?= $page_title ?> | HiretheWorld</title>
-    <meta name="description" content="Hiretheworld Freelance: <?= $page_description ?>. Hiretheworld is a global service marketplace that allows businesses and individuals to hire, manage, and pay remote contractors or teams. Submit a free job posting and hire professionals from over 100 countries in the world" />
+    <meta name="description" content="<?= $page_description ?>" />
 
     <meta name="keywords" content="design tourney, logo design, business card design, web design, website design, tshirt design, cheap logo, cheap design" />
     <meta name="author" content="Hire The World Enterprizes Inc." />
-    <meta name="copyright" content="&copy; 2009 to Hire The World Enterprizes" />
+    <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
 
     <meta http-equiv="imagetoolbar" content="no" />
 

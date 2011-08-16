@@ -31,9 +31,9 @@ class PaymentMethod extends BaseModel
   /** @var integer */
   var $tried;
   /** @var integer */
-  public $deleted;
+  var $deleted;
   /** @var integer */
-  public $external;
+  var $external;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -268,15 +268,16 @@ class PaymentMethod extends BaseModel
    * is
    *
    * Returns 'true' if the payment method's status matches $status.
+   * If the payment method does not exist it has no status
    *
-   * @param integer $status
+   * @param mixed $status
    *
    * @return boolean
    */
   public function is( $status )
   {
     $status = self::statusFilter($status);
-    return ($status == $this->status);
+    return ($status === $this->status);
   } // is
 
   /**
@@ -288,7 +289,7 @@ class PaymentMethod extends BaseModel
    */
   public function isVerified()
   {
-    return ( !$this->deleted and !$this->is('unverified') );
+    return ( $this->exists() and !$this->deleted and !$this->is('unverified') );
   } // isVerified
 
   /**
@@ -302,32 +303,28 @@ class PaymentMethod extends BaseModel
   }
 
   /**
-   * markPrimary
+   * markVerified 
    *
-   * Marks this payment method as the user's primary payment method. @todo
+   * Marks this payment method as a verified payment method 
    */
-  public function markPrimary()
+  public function markVerified()
   {
-    $this->db->update('payment_methods', array('primary'=>0, 'date'=>date('Y-m-d H:i:s')), array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0));
-    $this->primary = 1;
+    $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
-  } // markPrimary
+  } 
 
   /**
-   * marks the payment method as primary (if user doesn't already have a primary verified method) and verified
-   * (for auto-verification when a contest has completed)
+   * markPrimaryVerified
+   *
+   * marks the payment method as primary and verified 
    */
   public function markPrimaryVerified()
   {
-    if( !$this->isPrimary() and !$this->owner()->hasVerifiedPaymentMethod() )
-    {
-      $this->markPrimary();
-    }
-    if( !$this->is('active') )  // method is unverified or in-progress
-    {
-      $this->db->update('payment_methods', array('status'=>paymentMethod::$_STATUSES['active'],'date'=>date('Y-m-d H:i:s')), array('id'=>$this->id));
-    }
+    $this->primary = 1;
+    $this->status = self::$_STATUSES['active'];
+    $this->date = date('Y-m-d H:i:s');
+    $this->save();
   }
 
   /**
@@ -466,6 +463,20 @@ class PaymentMethod extends BaseModel
     }
     return false;
   } // startVerification
+
+  /**
+   * type 
+   *
+   * returns a stdObject of the type of the current object 
+   *
+   * @return stdObject $type 
+   */
+
+  public function type()
+  {
+    if( is_numeric ( $this->id ) )
+      return (object) self::$_TYPES[ $this->id ];
+  }
 
   /**
    * verify

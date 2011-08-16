@@ -24,4 +24,3 @@ git push
 ssh htw@hiretheworld.com "cd ~/public_html/hiretheworld.com; git checkout production; git pull; git submodule update;"
 ssh htw@hiretheworld.com "cd ~/public_html/hiretheworld.com; /usr/bin/php list_app_paths.php > app_paths.php;"
 ssh htw@hiretheworld.com "cd ~/public_html/hiretheworld.com; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"
-

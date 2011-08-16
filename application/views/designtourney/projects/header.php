@@ -44,6 +44,11 @@
             </a>
           </li>
         </ul>
+        <? if( !$this->auth_user->loggedIn() ): ?>
+          <div class="span-24">
+            <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action-right right">Register and Start Your Contest Now!</a>
+          </div>
+        <? endif ?>
         <div id="sub-tabs">
         <ul>
           <? if( $this->project->published() ): ?>

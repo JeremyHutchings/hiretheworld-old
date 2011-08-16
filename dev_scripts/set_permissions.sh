@@ -18,6 +18,7 @@ function setPermissions()
 
   for i in $SUBDIR
   do
+    mkdir -p $TARGET/$i
     sudo chown -R www-data $TARGET/$i
     sudo chmod -R g+w $TARGET/$i
   done

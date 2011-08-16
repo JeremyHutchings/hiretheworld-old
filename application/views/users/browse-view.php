@@ -1,6 +1,9 @@
 <div id="header-yellow">
   <div class="container">
     <h1><?= $page_title ?></h1>
+    <? if( !$this->auth_user->loggedIn() ): ?>
+      <a href="<?= site_url('users/register/?register_action=post-a-job') ?>" class="action-right right">Register and Post Your Job Now!</a>
+    <? endif ?>
     <div id="sub-tabs">
       <ul>
         <li <?= ($page=='job-category')?'class="current"':'' ?>>
