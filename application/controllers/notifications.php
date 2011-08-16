@@ -81,10 +81,9 @@ class Notifications extends CI_Controller {
     $this->load->model('notification','notification',true);
     $this->notification->read($id);
 
-    // If we're logged in as Admin ( admin_id is set in the session ),
-    // but we're looking into someone else's account
-    // Then do not mark the notification as read 
-    if( !$this->session->userdata('admin_id') or $this->session->userdata('admin_id') == $this->session->userdata('auth_user_id') )
+    // If we're not accessing the user's account through
+    // the admin panel, mark the notification as read 
+    if( !$this->auth_user->isHacked() )
     {
       $this->notification->read = 1;
       $this->notification->sticky = 0;
