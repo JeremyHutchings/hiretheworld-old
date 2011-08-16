@@ -356,7 +356,7 @@ class Projects extends CI_Controller {
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
         $data['filter'] = $filter;
-        $data['order'] = $this->input->get('order');
+        $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
         $data['rating'] = $rating;
         if( $rating )
           $data['page'] = 'rating';
@@ -1475,7 +1475,7 @@ class Projects extends CI_Controller {
 
   function entries_ajax($project_id, $filter='all', $page_number=1, $designer_id=null)
   {
-    $order = $this->input->get('order');
+    $order = $this->input->get('order') ? $this->input->get('order') : 'rating';
     $data['canViewRatings'] = false;
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);

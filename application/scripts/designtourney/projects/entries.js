@@ -26,15 +26,16 @@ $(document).ready(function() {
     url = base_url+'designtourney/projects/entries_ajax/'+project_id+'/'+filter+'/'+page+'/';
     is_rating = 'no';
   }
-  
-  $('select[name="ordering"]').live('change', function(ev) {
-    window.location.href = window.location.origin + window.location.pathname + '?order=' + $('select[name="ordering"]').val();
-  });
-
-  $('.pagination a').live('click', function(ev) {
-    ev.preventDefault();
-    window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
-  });
+  if ( $('select[name="ordering"]').length ) {
+    $('select[name="ordering"]').live('change', function(ev) {
+      window.location.href = window.location.origin + window.location.pathname + '?order=' + $('select[name="ordering"]').val();
+    });
+    $('.pagination a').live('click', function(ev) {
+      ev.preventDefault();
+      
+      window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
+    });
+  }
   
   $('a[href="#"]','div.bd').live('click', function(ev) {
     ev.preventDefault();
@@ -46,8 +47,10 @@ $(document).ready(function() {
   }
   url += '?'+token;
 
+  var order = $('select[name="ordering"]').length ? $('select[name="ordering"]').val() : 'rating';
+  console.log(order);
   $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-  $.get(url+'&rating='+is_rating+'&order='+$('select[name="ordering"]').val(),function(data)
+  $.get(url+'&rating='+is_rating+'&order='+order,function(data)
   {
     $.modal.close();
     $('div#entries').append(data);
