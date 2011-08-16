@@ -1,6 +1,17 @@
+<div class="span-24 listFilter">
+  <div class="span-3">
+    <a href="<?= HTW.'freelance/assignments/active' ?>" title="Active Contracts" class="<?= ($filter_tab=='active')? 'current':'' ?>">Active</a>
+  </div>
+  <div class="span-3">
+    <a href="<?= HTW.'freelance/assignments/pending' ?>" title="Pending Contracts" class="<?= ($filter_tab=='pending')? 'current':'' ?>">Pending</a>
+  </div>
+  <div class="span-3">
+    <a href="<?= HTW.'freelance/assignments/ended' ?>" title="Ended Contracts" class="<?= ($filter_tab=='ended')? 'current':'' ?>">Ended</a>
+  </div>
+</div>
 <div class="portalBlock span-24 prepend-top">
   <div class="portalHeader span-24">
-    <h3>Pending Assignments</h3>
+    <h3><?= $page_description ?></h3>
   </div>
   <div class="portalContent span-24">
     <table class="span-23 last">
@@ -12,7 +23,7 @@
             <? if ($user->isProvider()): ?>
             Employer
             <? else: ?>
-            Provider
+            Contractor
             <? endif ?>
             &nbsp;/&nbsp;Job
           </th>

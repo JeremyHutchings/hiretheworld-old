@@ -38,10 +38,10 @@ $(function(){
   {
     var bid = $(this).val().replace(/,/g, '');
     var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
-    var total_charge = bid / ( 1 - fee_rate );
-    var htw_fee = total_charge *  fee_rate;
+    var paid = bid * ( 1 - fee_rate );
+    var htw_fee = bid *  fee_rate;
     $('div#htw-fee').html('$'+htw_fee.toFixed(2));
-    $('div#total-charge').html('$'+total_charge.toFixed(2));
+    $('div#paid-to-contractor').html('$'+paid.toFixed(2));
     $('input[name="upfront_percent"]').keyup();
   });
 
