@@ -1,6 +1,6 @@
 <div class="portalBlock span-24 prepend-top">
   <div class="portalHeader span-24">
-    <h3>All Applications</h3>
+    <h3><?= $page_description ?></h3>
   </div>
   <div class="portalContent span-24">
     <table class="span-23 last">
@@ -10,7 +10,7 @@
         <tr>
           <td><a href="<?= HTW.'freelance/jobs/view/'.$application->job_id ?>" title="View Posting"><?= _htmltransform($application->job()->title) ?></a></td>
           <td><?= $application->status() ?></td>
-          <td><?= $application->bid('full',$this->auth_user) ?></td>
+          <td><?= $application->bidDescription() ?></td>
         </tr>
       <? endforeach ?>
       </tbody>

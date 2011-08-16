@@ -16,7 +16,6 @@
 </div>
 <div id="content" class="container">
   <div class="white-background span-24 prepend-top last">
-    <? $this->load->view('freelance/'.$view_filter) ?>
     <? $this->load->view('freelance/'.$view_tab) ?>
   </div>
 </div>

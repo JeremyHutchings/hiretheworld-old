@@ -10,12 +10,12 @@
           <?= form_label('Your Bid $','bid') ?>
         </div>
         <div class="span-5 append-7 last">
-          <?= form_input('bid',format_number($job->proposedBid(),2),'class="span-3 required number"') ?>
+          <?= form_input('bid',format_number($job->budget,2),'class="span-3 required number"') ?>
         </div>
       </div>
       <div class="span-24 last">
         <div class="span-4 align-right">
-         <?= form_label('+ HiretheWorld fee (15%)') ?>
+         <?= form_label('- HiretheWorld fee (15%)') ?>
         </div>
         <div class="span-3" id="htw-fee"><?= money(0) ?></div>
       </div>
@@ -26,9 +26,9 @@
       </div>
       <div class="span-24 last append-bottom">
         <div class="span-4 align-right">
-          <?= form_label('Charged to employer') ?>
+          <?= form_label('Paid to You') ?>
         </div>
-        <div class="span-3" id="total-charge">
+        <div class="span-3" id="paid-to-contractor">
           <?= money(0) ?>
         </div>
       </div>
