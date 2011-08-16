@@ -42,7 +42,15 @@
           </span>
         </div>
         <div class="span-5 last prepend-top">
-          <a href="<?= site_url('employer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+          <!-- 
+            If the current user is the job owner, then display a link to the freelancer profile.
+            Otherwise, display a link to the employer's profile.
+           -->
+          <? if( $this->auth_user->owns( $assignment->job() ) ): ?>
+            <a href="<?= site_url('freelancer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+          <? else: ?>
+            <a href="<?= site_url('employer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+          <? endif ?>
         </div>
       </div>
     </div>
