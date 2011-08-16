@@ -150,14 +150,28 @@
       <p>Want to keep all of your entires between you and the designer?</p>
       
       <div class="span-1"><?= form_checkbox(array( 'name' => 'search_engine_exclusion', 'id' => 'search_engine_exclusion', 'value' => 0, 'checked' => FALSE)); ?></div>
-      <div class="span-22 last">
+      <div class="span-22 append-bottom last">
         <?= form_label('Blind Mode (+$149)', 'blind_mode'); ?>
         <?= form_label('<span>During the course of the contest</span>', 'search_engine_exclusion'); ?>
       </div>
 
     </div>
 
-    
+    <h3>Promotion Options</h3>
+    <hr class="space" />
+
+    <h3>Contest Timeline</h3>
+    <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
+            <div class="span-23 last prepend-top">
+                <div id="length" class="span-8 value-slider center"></div>
+                <input type="hidden" name="length" value="7">
+            </div>
+
+    <hr class="space" />
+    <h3>Bonus Prize Options</h3>
+    <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts willa tttract a higher quality and quantity of designers than other similar projects.</p>
+    <hr class="space" />
+    <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
   </div>
 </div>

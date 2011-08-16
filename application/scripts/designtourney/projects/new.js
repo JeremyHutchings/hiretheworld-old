@@ -7,7 +7,7 @@ function initBrief( project_type_id ) {
       var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
       $('span.contest-name').html( new_project_name );
       
-      $('.value-slider').each( function(){
+      $('.value-slider:not(#length)').each( function(){
         var id = $(this).attr('id');
           $(this).slider({
           min: 0,
@@ -44,12 +44,24 @@ $(function()
   $('a#show-more').live('click', function(ev) {
     ev.preventDefault();
     $('#optional-questions').toggle();
-  });
+  });i
   
   $('#go-back').live('click', function(ev) {
     ev.preventDefault();
     showTab('project-type');
     });
+
+  $('#length.value-slider').slider({
+      min: 3,
+      max: 11,
+      step: 2,
+      slide: function(event, ui) {
+            $('input[name="length"]').val(ui.value);
+          },
+      stop: function(event, ui) {
+          $('form#create-brief').ajaxSubmit();
+          }
+  });
     
   $("a.clear-file").live("click", function(ev) {
     ev.preventDefault();

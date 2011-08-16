@@ -924,11 +924,15 @@ class Notification extends BaseModel
     $this->event('6', 'hiretheworld', $data);
   }
 
-  function paymentMethodAuto($paymentMethod)
+  function paymentMethodAuto($paymentMethod, $wasPrimary)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
+    if( $wasPrimary )
+      $data['wasPrimary'] = true;
+    else
+      $data['wasPrimary'] = false;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary and verified';
     $data['subject'] = 'Payment Method now Primary and Verified';
     $this->event('56', 'hiretheworld', $data);

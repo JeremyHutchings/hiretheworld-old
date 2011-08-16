@@ -100,6 +100,7 @@ class Ajax extends CI_Controller {
       $this->project->project_type_id = $project_type_id;
       $this->project->budget_type_id = 0;
       $this->project->status = 1;
+      $this->project->length = 7;
       $this->project->save();
       
       $contest_cookie_name = 'htw_cookie';
@@ -186,7 +187,7 @@ class Ajax extends CI_Controller {
       }
     }
 
-    $data['data'] = json_encode ( $this->project );
+    $data['data'] = json_encode ( "LOL" );
     $this->load->view('ajax-response', $data);   
   }
 }	

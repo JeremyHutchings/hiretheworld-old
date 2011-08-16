@@ -21,6 +21,7 @@
         <?= form_textarea( array('id'=>'organization_description','name'=>'organization_description', 'class'=>'required project_field'), $project->organization_description ); ?>
       </div>
       <hr/>
+      <? if ( $project->project_type_id == 1 ): ?>
       <div class="logo-style span-23">
         <span class="span-23 append-bottom"><h3> What style of logo would you like?</h3></span>
         <div class="span-11">
@@ -51,8 +52,9 @@
         </div>
       </div>
       <hr/>
+      <? endif ?>
       <div class="values">
-        <h3> What values should your <?=$project_type->name ?> communicate </h3>
+        <h3> What values should your <?=$project_type->name ?> should communicate </h3>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
             <div class="span-23 last prepend-top">
               <div class="span-3"><?=$label[0]?></div>

@@ -1371,9 +1371,9 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('applicable', true, true) > 0 )
+    if( $this->auth_user->numberOfJobs('applicable', true) > 0 )
     {
-      $openJobs = $this->auth_user->jobs('applicable', true, true); 
+      $openJobs = $this->auth_user->jobs('applicable', true);
       $data['openJobs'] = prepare_for_dropdown($openJobs,'title','id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }

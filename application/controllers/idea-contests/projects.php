@@ -702,6 +702,7 @@ class Projects extends CI_Controller
             $this->project->saveFeatures(null, null, $date);
             $this->project->savePrizes(null, $date);
             $this->payment->note = 'Payment to start Idea Contest "'.$this->project->name.'"';
+            $this->payment->project_id = $this->project->id;
 
             $this->notification->published($this->project);
 
@@ -1238,6 +1239,30 @@ class Projects extends CI_Controller
       elseif( $client_rating )
       {
         $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
+
+        $contestPaymentMethod = $this->project->contestPayMethod();
+        if( !$contestPaymentMethod->isPrimary() )
+        {
+          if( $contestPaymentMethod->owner()->hasVerifiedPaymentMethod() and !$contestPaymentMethod->is('active') )
+          {
+            $contestPaymentMethod->markPrimaryVerified();
+            $this->load->model('notification', 'notification', true);
+            $this->notification->paymentMethodVerified($contestPaymentMethod, true);
+          }
+          elseif( !$contestPaymentMethod->owner()->hasVerifiedPaymentMethod() )
+          {
+            $contestPaymentMethod->markPrimaryVerified();
+            $this->load->model('notification', 'notification', true);
+            $this->notification->paymentMethodAuto($contestPaymentMethod, false);
+          }
+        }
+        elseif( $contestPaymentMethod->isPrimary() and !$contestPaymentMethod->is('active') )
+        {
+          $contestPaymentMethod->markPrimaryVerified();
+          $this->load->model('notification', 'notification', true);
+          $this->notification->paymentMethodAuto($contestPaymentMethod, true);
+        }
+
         $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
       }
       if ($this->project->winnersSelected()) {
