@@ -261,7 +261,7 @@ class reports {
            where s.id = us.subcategory_id 
            group by us.user_id, s.category_id) z on u.id=z.user_id
          join categories c on z.category_id=c.id and c.type=1
-         left outer join provider_activity a on a.user_id=u.id
+         left outer join user_activity a on a.user_id=u.id and 
        where date(u.registration_date) <= '$end_date'
        group by c.name asc with rollup";
      

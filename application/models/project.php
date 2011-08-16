@@ -1767,19 +1767,6 @@ class Project extends BaseProject
   }
 
   /**
-   * returns the payment method used to pay for the contest
-   *
-   * @return object payment method
-   */
-  public function contestPayMethod()
-  {
-    $contestPayment = $this->db->get_where('payments', array('project_id'=>$this->id))->row();
-    $contestPaymentMethod = $this->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    return $this->paymentMethod->load($contestPaymentMethod);
-  }
-
-  /**
    * The project pays the winners their prize money and saves the database.
    *
    * @param integer $prize_rank
@@ -2256,7 +2243,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() and $code->type == $code::$_TYPES['percentage'] )
+    if( $code->exists() and !$code->expired() and $code->type == PromoCode::$_TYPES['percentage'] )
     {
       $this->promo_code_id = $code->id;
       return $this->save();

@@ -20,7 +20,7 @@
       <? endif ?>
     <? endif ?>
   <? else : ?>
-    <? if ( $candidate->isHired($job) or $candidate->isPending($job) ): ?>
+    <? if ( $candidate->isHired($job) or $candidate->isPending() ): ?>
       <? if( $this->auth_user->owns($job) ): ?>
         <h2 class="align-left">Send message to <?= $candidate->_html->displayName() ?></h2>
       <? else : ?>
@@ -64,7 +64,7 @@
     </div>
   <? endforeach ?>
 </div>
-<? if( $this->auth_user->owns($job) or $this->candidate->isHired($job) or $candidate->isPending($job) or count($comments) > 0 ): ?>
+<? if( $this->auth_user->owns($job) or $this->candidate->isHired($job) or $candidate->isPending() or count($comments) > 0 ): ?>
   <div class="span-24 last">
     <form id="interview-form" action="<?= HTW.'freelance/applications/interview' ?>" method="post" enctype="multipart/form-data">
       <div class="span-24 last">
