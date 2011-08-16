@@ -1,47 +1,42 @@
-function voteUp(element)
-{
-	var total = parseInt($(element).parent().next().text()) + 1;
-	var up_image = $('#base_url').val()+'application/images/projects/thumb_up.jpg';
-	$(element).parent().next().text(total);
-	$(element).parent().prepend('<img src='+up_image+' />');
-	$(element).parent().fadeIn('slow');
-	$(element).remove();
+function voteUp (element) {
+  var total = parseInt($(element).parent().next().text()) + 1;
+  var up_image = $('#base_url').val()+'application/images/projects/thumb_up.jpg';
+  $(element).parent().next().text(total);
+  $(element).parent().prepend('<img src='+up_image+' />');
+  $(element).parent().fadeIn('slow');
+  $(element).remove();
 }
 
-$(document).ready(function(){
+$(document).ready(function() {
   var project_id = $('input[name="project_id"]').val();
   var page = parseInt($('#page_number').val());
   var filter = $('#show').val();
   var designer_id = $('input[name="designer_id"]');
   var token = String((new Date()).getTime()).replace(/\D/gi,'');
   var rating = $('input[name="rating"]').val();
-	var url = $('#base_url').val()+'/application/scripts/jquery/validate.js';
+  var url = $('#base_url').val()+'/application/scripts/jquery/validate.js';
   var is_rating;
   var base_url = $('#base_url').val();
-  
-	$.getScript(url+='?'+token);
-  if( rating )
-	{
+
+  $.getScript(url+='?'+token);
+  if( rating ) {
     url = base_url+'designtourney/projects/entries_ajax/'+project_id+'/'+filter+'/NULL/';
-		is_rating = 'yes';
-	}
-  else
-	{
+    is_rating = 'yes';
+  } else {
     url = base_url+'designtourney/projects/entries_ajax/'+project_id+'/'+filter+'/'+page+'/';
-		is_rating = 'no';
-	}
+    is_rating = 'no';
+  }
   
-  $('select[name="ordering"]').live('change', function(ev){
+  $('select[name="ordering"]').live('change', function(ev) {
     window.location.href = window.location.origin + window.location.pathname + '?order=' + $('select[name="ordering"]').val();
   });
 
-  $('.pagination a').live('click', function(ev){
+  $('.pagination a').live('click', function(ev) {
     ev.preventDefault();
     window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
   });
   
-  $('a[href="#"]','div.bd').live('click',function(ev)
-  {
+  $('a[href="#"]','div.bd').live('click', function(ev) {
     ev.preventDefault();
   });
 
@@ -62,57 +57,57 @@ $(document).ready(function(){
       required:true,
       callback: function()
       {
-				var rating = $(this).val();
-				if(rating)
-				{
-					var url = base_url+'designtourney/entries/processMove/';
-					var id = $(this).attr('name').split('_')[1];
-					rating = $(this).val();
-					$('#li-'+id).find('.list-items').hide();
-					$('#list'+rating).prepend($('#li-'+id));
-					$.get(url+id+'/list'+rating+'/0/?'+token, function(data)
-					{
-						var comma_position = data.indexOf(' , ');
-						var large_image = data.substr(0, comma_position);
-						var small_image = data.substr(comma_position+3);
-						if(data != 1 && data != 0)
-						{
-							$('#li-'+id).find('img.image_preview').attr('src', small_image);
-							$('#li-'+id).find('div.tooltip img').attr('src', large_image);
-						}
-						if( !data )
-							window.location.href = $('#base_url').val()+data;
-					});
-				}
+        var rating = $(this).val();
+        if(rating)
+        {
+          var url = base_url+'designtourney/entries/processMove/';
+          var id = $(this).attr('name').split('_')[1];
+          rating = $(this).val();
+          $('#li-'+id).find('.list-items').hide();
+          $('#list'+rating).prepend($('#li-'+id));
+          $.get(url+id+'/list'+rating+'/0/?'+token, function(data)
+          {
+            var comma_position = data.indexOf(' , ');
+            var large_image = data.substr(0, comma_position);
+            var small_image = data.substr(comma_position+3);
+            if(data != 1 && data != 0)
+            {
+              $('#li-'+id).find('img.image_preview').attr('src', small_image);
+              $('#li-'+id).find('div.tooltip img').attr('src', large_image);
+            }
+            if( !data )
+              window.location.href = $('#base_url').val()+data;
+          });
+        }
       }
     });
-	  $('form#winner-form').validate(
+    $('form#winner-form').validate(
     {
       submitHandler: function(form)
       {
         $('#winner_selection').dialog('close');
-				$('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+        $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
         form.submit();
       } 
-    });	
-		$('#winner_selection').dialog(
-		{
-			autoOpen: false,
-			height: 250,
-			width:400,
-			modal: true,
-			draggable: true,
-			hide: 'slide',
-			title: 'Select a winner',
-			buttons: 
-			{
-				'Award this entry': function()
-				{
-				  $('form#winner-form').submit();
-				}
-			}
-		});
-		$('a.winner').click(function(ev) 
+    });  
+    $('#winner_selection').dialog(
+    {
+      autoOpen: false,
+      height: 250,
+      width:400,
+      modal: true,
+      draggable: true,
+      hide: 'slide',
+      title: 'Select a winner',
+      buttons: 
+      {
+        'Award this entry': function()
+        {
+          $('form#winner-form').submit();
+        }
+      }
+    });
+    $('a.winner').click(function(ev) 
     {
       ev.preventDefault();
       if( $(this).hasClass('non-guaranteed') )
@@ -121,24 +116,24 @@ $(document).ready(function(){
       }
       else
       {
-			  $('#winner_selection').dialog('open').find('input[name="id"]').val($(this).siblings('input[name="entry_id"]').val());
+        $('#winner_selection').dialog('open').find('input[name="id"]').val($(this).siblings('input[name="entry_id"]').val());
       }
-		});
-		
+    });
+    
     $('a.thumb-up').click(function(ev)
-	  {
+    {
       ev.preventDefault();
       var entry_id = $(this).attr('id');
       var designer_id = $('input[name="designer_id"]').val();
       var element = this;
-  		var name = prompt('Enter your name please!');
+      var name = prompt('Enter your name please!');
       if( name )
       {
         $(element).fadeOut();
         $.post(base_url+'designtourney/entries/voteUp', { "id": entry_id, "name": name}, function(response){
           if(response === '')
           {
-            voteUp(element);	
+            voteUp(element);  
           }
         });
       }
@@ -147,12 +142,12 @@ $(document).ready(function(){
     $('a.owner').click(function(ev)
     {
       ev.preventDefault();
-	  });
-	  $('li.owner').click(function(ev)
-	  {
+    });
+    $('li.owner').click(function(ev)
+    {
       $(this).children('a.owner').focus();
-	  });
-		url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
-		$.getScript(url+='?'+token);
+    });
+    url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
+    $.getScript(url+='?'+token);
   });
 });
