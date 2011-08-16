@@ -1,10 +1,17 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <h1 class="span-15 no-float">
-        <?= $job->_html->title ?><br/>
-        <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
-      </h1>
+      <div class="span-15">
+        <h1>
+          <?= $job->_html->title ?><br/>
+          <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
+        </h1>
+      </div>
+      <div class="span-9 last">
+        <? if( !$this->auth_user->loggedIn() ): ?>
+          <a href="<?= site_url('users/register/?register_action=post-a-job') ?>" class="action-right right">Register and Post Your Job Now!</a>
+        <? endif ?>
+      </div>
       <div class="span-24">
         <? if ($this->auth_user->owns($job)): ?>
         <ul class="links right">
