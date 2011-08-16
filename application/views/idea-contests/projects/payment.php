@@ -77,7 +77,7 @@
               <? endif ?>
               <tr>
                 <th>Total</th>
-                <td><?= money($project->amount() - $balance_credit) ?>
+                <td><?= ( $project->amount() - $balance_credit ) > 0 ? money( $project->amount() - $balance_credit ) : money(0) ?>
                 </td>
               </tr>
               <tr>
