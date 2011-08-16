@@ -504,7 +504,7 @@ class Projects extends CI_Controller
         }
         if( $amount > 0 )
         {
-          $addOns['amount'] = $amount;
+          $addOns['amount'] = $amount + $tax;
           $data['amount'] = $amount;
           $data['balance_credit'] = $balance_credit;
           $data['tax'] = $tax;
