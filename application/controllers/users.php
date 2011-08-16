@@ -1276,7 +1276,7 @@ class Users extends CI_Controller {
     $data['page'] = 'provider-category';
     $data['page_title'] = 'Browse Contractors';
     $data['page_subtitle'] = ' ';
-    $data['page_description'] = '';
+    $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
 
     $this->load->view('includes/main',$data);
   }
@@ -1383,7 +1383,7 @@ class Users extends CI_Controller {
     $data['assets'] = get_assets('users/browse');
     $data['page_title'] = 'Browse Contractors';
     $data['page_subtitle'] = ' ';
-    $data['page_description'] = '';
+    $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
     $data['view_tab'] = 'users/browse-provider-list';
     $data['page'] = 'provider-category';
@@ -1856,6 +1856,7 @@ class Users extends CI_Controller {
     $this->load->model('vt_contest','contest',true);
     $this->load->model('dt_user','dt_user',true);
     $this->load->model('vt_user','vt_user',true);
+    $this->dt_user->read( $this->auth_user->id );
     $this->vt_user->read( $this->auth_user->id );
     if( $this->auth_user->isClient() )
     {

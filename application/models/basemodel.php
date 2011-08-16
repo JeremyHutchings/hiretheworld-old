@@ -198,28 +198,42 @@ class BaseModel extends CI_Model
 
     $key = '';
     $where = array();
-    foreach ( $conditions as $field => $condition )
+    foreach( $conditions as $field => $condition )
     {
-      if ( is_object($condition) )
+      if( is_object($condition) )
       {
         $where[$field] = $condition->getPK();
         $key .= '_'.$field.$where[$field];
       }
-      elseif ( is_array($condition) )
+      elseif( is_array($condition) )
       {
         $key .= '_'.$field;
-        foreach ( $condition as $cur )
+        foreach( $condition as $filterKey => $cur )
         {
-          if ( is_object($cur) ) $val = $cur->getPK();
+          if( is_object($cur) ) $val = $cur->getPK();
           else $val = $cur;
-          if ( isset($val) )
+          
+          if( isset($val) and $val != '' )
           {
-            $where[$field][] = $val;
-            $key .= ':'.$val;
+            if( $filterKey == 'min' )
+            {
+              $where[$field.' >= '] = $val;
+              $key .= ':min'.$val;
+            }
+            elseif( $filterKey == 'max' )
+            {
+              $where[$field.' <= '] = $val;
+              $key .= ':max'.$val;
+            }
+            else
+            {
+              $where[$field][] = $val;
+              $key .= ':'.$val;
+            }
           }
         }
       }
-      elseif ( !is_null($condition) )
+      elseif( !is_null($condition) and $condition !== '' )
       {
         $where[$field] = $condition;
         $key .= '_'.$field.$condition;
