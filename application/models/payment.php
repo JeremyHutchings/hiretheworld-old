@@ -144,7 +144,7 @@ class Payment extends BaseModel
       elseif( $this->type == self::$_TYPES['withdrawal'] )
         return - round($this->amount, 2);
       elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] or $this->type == self::$_TYPES['viral contest fee'] )
-        return - round( $this->amount , 2);
+        return - round( $this->amount, 2);
     }
     else
     {

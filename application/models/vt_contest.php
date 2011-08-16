@@ -493,7 +493,7 @@ class VT_Contest extends BaseProject
 
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
-    $this->db->delete('vt_contests_must_haves',array('contest_id'=>$this->id));
+    $this->db->delete('vt_contests_must_haves', array('contest_id'=>$this->id));
     if ( $must_haves )
     {
       foreach( $must_haves as $must_have )
@@ -510,7 +510,7 @@ class VT_Contest extends BaseProject
 
   public function saveFileFormats($file_formats)
   {
-    $this->db->delete('vt_contests_file_formats',array('contest_id'=>$this->id));
+    $this->db->delete('vt_contests_file_formats', array('contest_id'=>$this->id));
     foreach( $file_formats as $file_format )
     {
       $file_format = trim($file_format);
@@ -537,7 +537,7 @@ class VT_Contest extends BaseProject
       foreach($prizes as $prize)
       {
         $prize->days = diff($prize->award_date, $this->start_date)->days;
-        $prize->award_date = date('F j, Y',strtotime($prize->award_date));
+        $prize->award_date = date('F j, Y', strtotime($prize->award_date));
         $prize->type = array_search($prize->type, self::$_PRIZE_TYPES);
         array_push($this->$index, $prize);
       }
@@ -555,16 +555,16 @@ class VT_Contest extends BaseProject
       switch($period)
       {
         case 'dl_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->start_date.'+'.$this->dl_period.' days'));
+          $this->$index = date('Y-m-d H:i:s', strtotime($this->start_date.'+'.$this->dl_period.' days'));
         break;
         case 'ul_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('dl_period').'+'.$this->ul_period.' days'));
+          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('dl_period').'+'.$this->ul_period.' days'));
         break;
         case 'tracking_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('ul_period').'+'.$this->tracking_period.' days'));
+          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('ul_period').'+'.$this->tracking_period.' days'));
         break;
         case 'prize_period':
-          $this->$index = date('Y-m-d H:i:s',strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
+          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
         break;
       }
     }
@@ -783,7 +783,7 @@ class VT_Contest extends BaseProject
     }
     else
       arsort( $prizes );
-    $this->db->delete( 'vt_prizes',array('contest_id'=>$this->id,'type'=>$type) );
+    $this->db->delete( 'vt_prizes', array('contest_id'=>$this->id, 'type'=>$type) );
     foreach( $prizes as $id=>$prize_amount )
     {
       if ($prize_amount)
@@ -966,7 +966,7 @@ class VT_Contest extends BaseProject
     $index = '_top_social_points'.$this->id.'_'.$source;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
+      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
@@ -1018,7 +1018,7 @@ class VT_Contest extends BaseProject
       $start_date = strtotime( $this->date('ul_period', 'Y-m-d H:i:s') );
       $date = date('Y-m-d H:i:s', strtotime('+ '.$week_number.' weeks', $start_date));
       $query = '
-        SELECT vt_entries.*,SUM(vt_entries_bonuses.points) as points
+        SELECT vt_entries.*, SUM(vt_entries_bonuses.points) as points
         FROM vt_entries
         JOIN vt_entries_bonuses ON vt_entries_bonuses.entry_id = vt_entries.id
         WHERE vt_entries.contest_id = '.$this->id.'
