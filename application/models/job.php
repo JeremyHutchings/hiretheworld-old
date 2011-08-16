@@ -61,6 +61,10 @@ class Job extends BaseProject
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  static $_TYPES = array(
+    'f' => 'Fixed Budget',
+    'h' => 'Hourly'
+  );
   /** @var static string */
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
@@ -671,10 +675,8 @@ class Job extends BaseProject
    *
    * @return boolean
    */
-
   public function isAwaitingConfirmation()
   {
-
     return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 1 );
   }
 
@@ -856,19 +858,9 @@ class Job extends BaseProject
    *
    * @return float
    */
-  public function proposedFee()
+  public function fee()
   {
     return $this->budget * $this->feeRate();
-  }
-
-  /**
-   * determines max bid that employer can afford
-   *
-   * @return float
-   */
-  public function proposedBid()
-  {
-    return $this->budget - $this->proposedFee();
   }
 
   /**
