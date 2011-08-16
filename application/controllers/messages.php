@@ -186,7 +186,10 @@ class Messages extends CI_Controller {
 		$data['user'] = $this->auth_user;
     $data['errors'] = $errors;
     $data['messageObject'] = $this->message;
-    if( $this->auth_user->received($this->message) )
+
+    // If we're not accessing the user's account through
+    // the admin panel, mark the notification as read 
+    if( $this->auth_user->received($this->message) and !$this->auth_user->isHacked() )
     {
 		  $this->message->markRead();
     }
