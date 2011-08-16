@@ -131,11 +131,7 @@ class Admin extends CI_Controller {
    *
    * generates a list of registered users filtered by specific criteria
    *
-   * @param {string} $userType
-   * @param {string} $filterType
-   * @param {integer} $filterValue
-   * @param {date} $start_date
-   * @param {date} $end_date
+   * @param {boolean} $ajax : loads different views for ajax and non-ajax calls of this function
    */
   function listUsers($ajax = false)
   {
@@ -152,9 +148,9 @@ class Admin extends CI_Controller {
         $filter = $this->input->post();
 
       $data['filter'] = $filter;
-      if ( isset($filter['campaign_id']) and $filter['campaign_id'] == 0 ) unset($filter['campaign_id']);
-      if ( isset($filter['category_id']) and $filter['category_id'] == 0 ) unset($filter['category_id']);
-      
+      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
+      if ( isset($filter['category_id']) and empty($filter['category_id']) ) unset($filter['category_id']);
+
       // Sorting order
       $data['sort_by'] = 'user_name';
       $data['sort_order'] = 'ASC';

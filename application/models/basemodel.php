@@ -208,19 +208,19 @@ class BaseModel extends CI_Model
       elseif( is_array($condition) )
       {
         $key .= '_'.$field;
-        foreach( $condition as $key => $cur )
+        foreach( $condition as $filterKey => $cur )
         {
           if( is_object($cur) ) $val = $cur->getPK();
           else $val = $cur;
           
           if( isset($val) and $val != '' )
           {
-            if( $key == 'min' )
+            if( $filterKey == 'min' )
             {
               $where[$field.' >= '] = $val;
               $key .= ':min'.$val;
             }
-            elseif( $key == 'max' )
+            elseif( $filterKey == 'max' )
             {
               $where[$field.' <= '] = $val;
               $key .= ':max'.$val;

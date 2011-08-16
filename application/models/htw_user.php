@@ -179,7 +179,7 @@ class HTW_User extends BaseModel
    * @param {array} $order_by ascending order of names by default
    * @param {integer} $limit :  limiting the result set (optional)
    * @param {integer} $start :  starting row for the result set (optional)
-   * @param {boolean} $withStats :  if set to true - the stats tabble (user_activity) will be joined to the get query
+   * @param {boolean} $withStats :  if set to true - the stats table (user_activity) will be joined to the get query
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
@@ -205,7 +205,7 @@ class HTW_User extends BaseModel
    */
   public function count( $conditions = null )
   {
-    $conditions = $this->parseConditions(  $conditions );
+    $conditions = $this->parseConditions( $conditions );
     return parent::count( $conditions );
   }
   

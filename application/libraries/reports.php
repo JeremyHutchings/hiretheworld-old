@@ -210,8 +210,6 @@ class reports {
           $aRes[$key] = (object)array(
             'period_name' => $period->name(),
             'new_users'   => round($cur->cnt/$period->countDays(),1),
-            'total_users' => $prevUsers + $cur->cnt,
-            'new_users'   => round($cur->cnt/$period->countDays(),1),
             'total_users' => $prevUsers + $cur->cnt
           );
           $period->next();
