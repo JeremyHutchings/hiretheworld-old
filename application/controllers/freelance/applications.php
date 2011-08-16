@@ -17,9 +17,10 @@ class Applications extends CI_Controller {
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('candidate', 'candidate', true);
+    $this->load->model('fr_user', 'fr_user', true);
   }
 
-  function index($tab = 'all')
+  protected function myList($tab = 'all', $description = 'All Applications')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -28,14 +29,13 @@ class Applications extends CI_Controller {
       $data['applicationObject'] = $this->candidate;
       $data['applications'] = $this->candidate->allForUser( $this->auth_user, $tab );
 
-      $data['view'] = 'list-view';
-      $data['view_tab'] = 'applications/'.$tab;
-      $data['view_filter'] = 'applications/filter';
       $data['page'] = 'applications';
+      $data['view'] = 'list-view';
+      $data['view_tab'] = 'applications/list';
       $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Applications';
-      $data['page_description'] = '';
+      $data['page_description'] = $description;
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);
@@ -47,29 +47,34 @@ class Applications extends CI_Controller {
     }
   }
 
+  function index($tab = 'all')
+  {
+    $this->$tab();
+  }
+
   public function all()
   {
-    $this->index();
+    $this->myList();
   }
 
   public function applied()
   {
-    $this->index('applied');
+    $this->myList('applied', 'Sent Applications');
   }
 
   public function interviewing()
   {
-    $this->index('interviewing');
+    $this->myList('interviewing', 'Interview in process');
   }
 
   public function invited()
   {
-    $this->index('invited');
+    $this->myList('invited', 'Invitations to Interview');
   }
 
   public function archive()
   {
-    $this->index('archive');
+    $this->myList('archive', 'Archive');
   }
 
   function create($jobID)
@@ -77,8 +82,7 @@ class Applications extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       // check if user has already applied or been rejected
-      $this->load->model('candidate', 'candidate', true);
-      $this->candidate->read($this->auth_user->id, $jobID);
+      $this->candidate->read( $this->auth_user->id, $jobID );
 
       if( !$this->candidate->status or !$this->candidate->isApplied() ) // If withdrawn, can still re-apply
       {
@@ -226,7 +230,8 @@ class Applications extends CI_Controller {
     $provider_id = $this->input->post('provider_id');
     $this->candidate->read($provider_id, $job_id);
 
-    if (!$this->candidate->isPending()) {
+    if (!$this->candidate->isPending())
+    {
       // sanitize bid amount
       $this->form_validation->set_rules('bid', 'Bid', 'required|abs');
       $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
@@ -236,7 +241,9 @@ class Applications extends CI_Controller {
         // recalculate
         $_POST['upfront_payment'] = $_POST['bid'] * ($_POST['upfront_percent'] / 100);
 
-        $this->candidate->load($job_id, $provider_id); //@todo how is this correct? shouldn't it be read($provider_id, $job_id)? why does it need to be loaded again?
+        $this->candidate->load($job_id, $provider_id);
+        //@todo how is this correct? shouldn't it be read($provider_id, $job_id)?
+        //why does it need to be loaded again?
         $this->candidate->populate($this->input);
         $this->candidate->reapply();
         $this->load->model('notification', 'notification', true);
@@ -435,7 +442,7 @@ class Applications extends CI_Controller {
       if( $this->assignment->provider()->upfront_payment > 0 )
       {
         $this->load->model('payment', 'payment', true);
-        $this->payment->amount = $this->assignment->provider()->upfrontPayment($this->job->owner());
+        $this->payment->amount = $this->assignment->provider()->upfront_payment;
         $this->payment->source_id = $this->assignment->id;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['assignment'];

@@ -2243,7 +2243,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() and $code->type == $code::$_TYPES['percentage'] )
+    if( $code->exists() and !$code->expired() and $code->type == PromoCode::$_TYPES['percentage'] )
     {
       $this->promo_code_id = $code->id;
       return $this->save();
