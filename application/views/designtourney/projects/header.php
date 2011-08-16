@@ -111,86 +111,112 @@
     </div>
   </div>
   <div class="container">
-    <div class="span-24 prepend-top">
-      <div class="span-8">
-        <strong>Prize(s): </strong>
-      </div>
-      <div class="span-5">
-        <strong>Entries: </strong>
-      </div>
-      <div class="span-6">
-        <strong>Ends in: </strong>
-      </div>
-      <div class="span-5 last">
-        <a class="a2a_dd right" href="https://www.addtoany.com/share_save">
-          <img src="https://static.addtoany.com/buttons/share_save_171_16.png" width="171" height="16" alt="Share/Bookmark"/>
-        </a>
-      </div>
-    </div>
-    <div class="span-24">
-      <div class="span-8">
-        <? if( count( $project->prizes() ) > 1 ): ?>
-          <div class="span-4 big-text">
-            <div class="small-font">Total</div>
-            <?= money( $project->combinedPrizeAmounts(),true) ?>
+    <? if ( $project->winnersSelected() ): ?>
+      <? $winning_entry = $project->winners(1)->entry() ?>
+      <div class="span-24 append-bottom" id="marketing-box">
+        <h1 class="prepend-top append-bottom bold">
+          Are you using the WORLD's BEST <?= $project->projectType()->name ?> Design Process?
+        </h1>
+        <div class="span-8" id="win-frame">
+          <img src="<?= site_url('application/images/contest-winner-ribbon.png') ?>" id="win-ribbon" />
+          <img src="<?= get_link($this->config->item('container_bucket'), $project->bucket().'/'.$winning_entry->name()) ?>" class="span-8" id="winning-entry"/>
+          <div class="span-8 align-right append-bottom">
+            Winning design by: <a href="<?= site_url('freelancer-profile/'.$winning_entry->designer()->user_name) ?>" class="bold"><?= $winning_entry->designer()->user_name ?></a>
           </div>
-        <? endif ?>
-        <div class="span-4 last big-text">
-          <div class="small-font">1st Prize</div>
-          <?= money( $project->prize(1)->amount,true ) ?>
+          <img src="<?= site_url('application/images/100percent-satisfaction-guarantee-ribbon.png') ?>" />
+        </div>
+        <div class="span-15 prepend-1 last" id="marketing-msg">
+          <div class="">
+            Set a budget, tell us what you want, and relax as you watch 100's of <span class="name"><?= $project->projectType()->name ?></span> design concepts roll in.
+            Entries arrive within hours and our moneyback guarantee ensures there is no risk.
+          </div>
+          
+          Look below to see how <?= $project->owner()->user_name ?> ran a successul contest for $<?= $project->combinedPrizeAmounts() ?> and received <?= $project->numberOfEntries() ?> custom <span class="name"><?= $project->projectType()->name ?></span> in <?= $project->length ?> days!.
+        </div>
+      </div>
+      <hr/>
+    <? else: ?>
+      <div class="span-24 prepend-top">
+        <div class="span-8">
+          <strong>Prize(s): </strong>
+        </div>
+        <div class="span-5">
+          <strong>Entries: </strong>
+        </div>
+        <div class="span-6">
+          <strong>Ends in: </strong>
+        </div>
+        <div class="span-5 last">
+          <a class="a2a_dd right" href="https://www.addtoany.com/share_save">
+            <img src="https://static.addtoany.com/buttons/share_save_171_16.png" width="171" height="16" alt="Share/Bookmark"/>
+          </a>
+        </div>
+      </div>
+      <div class="span-24">
+        <div class="span-8">
           <? if( count( $project->prizes() ) > 1 ): ?>
-            <? $title = ''; $i = 1; ?>
-            <? foreach( $project->prizes() as $prize ): ?>
-              <? $title .= '<strong>Prize '.$i.'</strong>: '.money($prize->amount).'<br />'; $i++; ?>
-            <? endforeach ?>
-            <div class="span-3 append-1 small-font">
-              <a class="help" href="#" title="<?= $title ?>">+ <?= count( $project->prizes() ) - 1 ?> more prize<? if(count($project->prizes())>2): ?>s<? endif ?></a>
+            <div class="span-4 big-text">
+              <div class="small-font">Total</div>
+              <?= money( $project->combinedPrizeAmounts(),true) ?>
             </div>
           <? endif ?>
-        </div>
-      </div>
-      <div class="span-5 big-text margin-top">
-        <?= $project->numberOfEntries() ?>
-      </div>
-      <div class="span-7 big-text margin-top">
-        <? $date = diff($project->end_date()) ?>
-        <? if ($date): ?>
-          <?= $date->days.' d '.$date->hours.' h '.$date->minutes.' m' ?>
-        <? else: ?>
-          Ended
-        <? endif ?>
-      </div>
-      <div class="span-4 last margin-top">
-        <? if( $project->ended() ): ?>
-          <div class="span-4 last font-red">
-            Contest has ended
+          <div class="span-4 last big-text">
+            <div class="small-font">1st Prize</div>
+            <?= money( $project->prize(1)->amount,true ) ?>
+            <? if( count( $project->prizes() ) > 1 ): ?>
+              <? $title = ''; $i = 1; ?>
+              <? foreach( $project->prizes() as $prize ): ?>
+                <? $title .= '<strong>Prize '.$i.'</strong>: '.money($prize->amount).'<br />'; $i++; ?>
+              <? endforeach ?>
+              <div class="span-3 append-1 small-font">
+                <a class="help" href="#" title="<?= $title ?>">+ <?= count( $project->prizes() ) - 1 ?> more prize<? if(count($project->prizes())>2): ?>s<? endif ?></a>
+              </div>
+            <? endif ?>
           </div>
-        <? endif ?>
-        <?
-          if( is_null($project->last_rated) )
-            $last_rated = 'Not rated yet';
-          else
-          {
-            $last_rated = diff(date('Y-m-j H:i:s'),$project->last_rated);
-            $last_rated = 'Rated <abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
-          }
-        ?>
-        <div class="span-4 last">
-          <?= $last_rated ?>
+        </div>
+        <div class="span-5 big-text margin-top">
+          <?= $project->numberOfEntries() ?>
+        </div>
+        <div class="span-7 big-text margin-top">
+          <? $date = diff($project->end_date()) ?>
+          <? if ($date): ?>
+            <?= $date->days.' d '.$date->hours.' h '.$date->minutes.' m' ?>
+          <? else: ?>
+            Ended
+          <? endif ?>
+        </div>
+        <div class="span-4 last margin-top">
+          <? if( $project->ended() ): ?>
+            <div class="span-4 last font-red">
+              Contest has ended
+            </div>
+          <? endif ?>
+          <?
+            if( is_null($project->last_rated) )
+              $last_rated = 'Not rated yet';
+            else
+            {
+              $last_rated = diff(date('Y-m-j H:i:s'),$project->last_rated);
+              $last_rated = 'Rated <abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
+            }
+          ?>
+          <div class="span-4 last">
+            <?= $last_rated ?>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="span-24 prepend-top last">
-      <hr />
-    </div>
+      <div class="span-24 prepend-top last">
+        <hr />
+      </div>
 
-    <div id="statsContainer"></div>
-    <? if($page == 'entries'): ?>
-      <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
-    <? elseif( $page == 'rating' ): ?>
-      <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-        <?= form_hidden('rating','1') ?>
+      <div id="statsContainer"></div>
+      <? if($page == 'entries'): ?>
+        <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
+      <? elseif( $page == 'rating' ): ?>
+        <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
+          <?= form_hidden('rating','1') ?>
+      <? endif ?>
     <? endif ?>
   </div>
 </div>

@@ -71,3 +71,17 @@
 #project-header .tooltip a {
 	word-wrap: break-word;
 }
+#marketing-box {
+  text-align: center;
+}
+#win-frame {
+  position: relative;
+}
+#winning-entry {
+  border: 1px solid grey;
+}
+#win-ribbon {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+}
