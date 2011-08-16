@@ -46,7 +46,5 @@ $(function()
 		$('.user-list').removeClass('hidden');
 		$(this).addClass('hidden');
 		$('a.collapse-list').removeClass('hidden');
-	});
-	
-	
+	});	
 });
