@@ -126,6 +126,11 @@ $(function()
     else
       $('div#new-card').hide();
   })
+  $('a#publish-contest').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#publish-form').submit(); 
+  })
   $('a#submit-payment').click(function(ev)
   {
     ev.preventDefault();
@@ -135,4 +140,26 @@ $(function()
   $('a#pay-with-cc').show();
   $('a#pay-with-paypal').show();
   $('input[type="radio"][name="payment_method_id"]:first').change(); 
+  
+  $('a#add-promo-code').click(function(ev)
+  {
+    ev.preventDefault();
+    var td = $('input[name="promo_code"]').closest('td.hidden');
+    if( td.is(':visible') )
+    {
+      td.hide();
+      $(this).text('I have a promo code');
+    }
+    else
+    {
+      td.show();
+      $(this).text('I don\'t have a promo code');
+      $('input[name="promo_code"]',td).focus();
+    }
+  });
+  $('a#apply-code').click(function(ev)
+  {
+    ev.preventDefault();
+    $(this).closest('form').submit();
+  });
 });
