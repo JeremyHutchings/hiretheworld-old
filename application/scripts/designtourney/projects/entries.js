@@ -48,7 +48,6 @@ $(document).ready(function() {
   url += '?'+token;
 
   var order = $('select[name="ordering"]').length ? $('select[name="ordering"]').val() : 'rating';
-  console.log(order);
   $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
   $.get(url+'&rating='+is_rating+'&order='+order,function(data)
   {
