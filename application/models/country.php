@@ -37,7 +37,7 @@ class Country extends BaseModel
    */
   function flag()
   {
-    return strtolower($this->code.'.png');
+    return strtolower($this->code.'_small.png');
   }
 
   /**
