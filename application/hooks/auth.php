@@ -29,8 +29,9 @@ function load_user()
 		$ci->auth_user->read( $ci->session->userdata('auth_user_id') );
 
     // If we're logged in as Admin ( admin_id is set in the session ),
+    // but we're looking into someone else's account
     // Then do not update the auth_users' last_active date. 
-    if( $id = $ci->session->userdata('auth_user_id') and !$ci->session->userdata('admin_id') )
+    if( !$ci->session->userdata('admin_id') or $ci->session->userdata('admin_id') == $ci->session->userdata('auth_user_id') )
     {
       $ci->auth_user->last_active = date('Y-m-d H:i:s');
       $ci->auth_user->save();
