@@ -1,0 +1,109 @@
+#tabs.steps {
+  list-style-type: none;
+}
+#tabs.steps li {
+  display: inline-block;
+  margin-right: 2em;
+  font-weight: bold;
+  font-size: 1.8em;
+}
+#tabs.steps li a {
+  color: #8c8f94;
+}
+#tabs.steps li span {
+  position: relative;
+  display: inline-block;
+  text-align: center;
+  padding: 0;
+  margin: 0 3px 0 0;
+  width: 26px;
+  background: #8c8f94;
+  color: #fff;
+  font-size: 1.2em;
+  line-height: 1.2;
+
+  -webkit-border-top-left-radius: 3px;
+  -webkit-border-top-right-radius: 3px;
+  -moz-border-radius-topleft: 3px;
+  -moz-border-radius-topright: 3px;
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+}
+#tabs.steps li span:after {
+  content: " ";
+  position: absolute;
+  display: inline-block;
+  width: 26px;
+  height: 13px;
+  bottom: -13px;
+  left: 0;
+  background: transparent url('../images/process-tab-point-inactive.png') no-repeat 50% 100%;
+}
+
+
+/**
+ *
+ * Variant States
+ *
+ */
+#tabs.steps li.current a {
+  color: #0978be;
+}
+#tabs.steps li.current span {
+  background: #0978be;
+}
+#tabs.steps li.current span:after {
+  background: transparent url('../images/process-tab-point-active.png') no-repeat 50% 100%;
+}
+
+#tabs.steps li.future a {
+  text-decoration: none;
+  cursor: default;
+}
+
+.ribbon-img {
+  padding: 10px 15px 10px 10px;
+  height: 51px;
+  position: relative;
+}
+.ribbon-img h1 {
+  font-weight: bold;
+}
+
+.ribbon-img.blue {
+  background-color: #0878bd;
+  color: #fff;
+}
+.ribbon-img.blue h1,
+.ribbon-img.blue a {
+  color: #fff;
+}
+.ribbon-img.blue h1,
+.ribbon-img.blue p {
+  margin-bottom: 0;
+}
+
+
+  /**
+   *
+   * Images at either end of the blue ribbon-img
+   *
+   */
+.ribbon-img.blue span.ribbon-img-left {
+  background: url('../images/ribbon-img-left.png') no-repeat 0 50%;
+  width: 17px;
+  height: 89px;
+  display: inline-block;
+  position: absolute;
+  left: -17px;
+  top: 0;
+}
+.ribbon-img.blue span.ribbon-img-right {
+  background: url('../images/ribbon-img-right.png') no-repeat 0 50%;
+  width: 20px;
+  height: 71px;
+  display: inline-block;
+  position: absolute;
+  right: -20px;
+  top: 0;
+}

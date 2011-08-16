@@ -5,6 +5,7 @@ function initBrief( project_type_id ) {
       $('#create-brief').html(data);
       $('input[name="project_type_id"]').val( project_type_id );
       var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
+      console.log( new_project_name );
       $('span.contest-name').html( new_project_name );
       
       $('.value-slider:not(#length)').each( function(){
@@ -44,7 +45,7 @@ $(function()
   $('a#show-more').live('click', function(ev) {
     ev.preventDefault();
     $('#optional-questions').toggle();
-  });i
+  });
   
   $('#go-back').live('click', function(ev) {
     ev.preventDefault();
@@ -110,8 +111,17 @@ $(function()
   
   $('a.edit-contest-name').live('click', function(ev){
     ev.preventDefault();
-    $('span.contest-name').replaceWith('<input type="text" name="name" value"' +new_project_name+ '" id="name" class="required project_field">');
+    $('span.contest-name').replaceWith('<input type="text" name="name" value="' + $('span.contest-name').html() + '" id="name" class="required project_field">');
   });
+
+  $('input[name="name"]').live('blur', function(ev){
+      var string = $(this).val();
+      if ( string.indexOf( $('input[name="project_type_name"]').val() + " Design" ) > -1 ){
+        alert("Please include the term '" + $('input[name="project_type_name"]').val() + " Design'.")
+      } else {
+        
+      }
+    });
    
 });
 

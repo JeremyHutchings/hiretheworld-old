@@ -96,7 +96,17 @@ class Project extends BaseProject
   /** @var static array */
   static $_FEATURE_TYPES = array();
   /** @var static array */
-  static $_QUESTION_TYPES = array('text'=>1,'slider'=>2); 
+  static $_QUESTION_TYPES = array('text'=>1,'slider'=>2);
+  /** @var static array */
+  static $_GENERATED_TITLES = array(
+    1 => 'Fun project_type_name Design for company_name',
+    2 => 'company_name project_type_name',
+    3 => 'Unique project_type_name Wanted for company_name',
+    4 => 'Creatives Needed to Design project_type_name for company_name ',
+    5 => 'New project_type_name for company_name',
+    6 => 'Design an Awesome project_type_name for company_name',
+    7 => 'project_type_name Needed for Exciting New Company company_name'
+  ); 
   static $_TAXES = array(
     array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
     array('state'=>'BC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),

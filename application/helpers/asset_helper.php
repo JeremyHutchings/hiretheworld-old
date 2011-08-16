@@ -98,7 +98,7 @@ function get_assets($path)
         $assets['category'] = 'browse';
       break;
       case 'projects/newProject':
-        $assets['style_sheets'] = array('HTW/tooltip.css', 'designtourney/new.css', 'designtourney/budget-level.css');
+        $assets['style_sheets'] = array('HTW/tooltip.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css');
         $assets['scripts'] = array('jquery/tooltip.js', 'jquery/jquery.tipTip.min.js', 'designtourney/projects/tip-tip-run.js', 'designtourney/projects/new.js', 'designtourney/projects/tabs.js', 'designtourney/projects/tab.loader.js', 'jquery/slider.js', 'jquery/form.js');
         $assets['category'] = 'projects';
       break;

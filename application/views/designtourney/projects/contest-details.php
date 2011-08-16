@@ -173,5 +173,9 @@
     <hr class="space" />
     <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
+    <div class="span-22 prepend-1"><p>First Place Bonus Prize     $</p>
+      <?= form_input('bonus_prize[]', ''); ?>
+    </div>
+      <a href="#">Add more prizes</a>
   </div>
 </div>
