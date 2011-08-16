@@ -190,9 +190,9 @@ class reports {
     $ci = &get_instance();    
     $query = "
       select date_format(registration_date, '".$period->SQLkeyFormat."') array_key,
-             count(id) cnt, count(a.user_id) active_users
+             count(users.id) cnt, count(a.user_id) active_users
         from users
-        left outer join provider_activity a on a.user_id=users.id
+        left outer join user_activity a on a.user_id=users.id
        where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
        group by date_format(registration_date, '".$period->SQLkeyFormat."') asc";
     $result = $ci->db->query($query)->result();
@@ -259,7 +259,7 @@ class reports {
            where s.id = us.subcategory_id 
            group by us.user_id, s.category_id) z on u.id=z.user_id
          join categories c on z.category_id=c.id and c.type=1
-         left outer join user_activity a on a.user_id=u.id and 
+         left outer join user_activity a on a.user_id=u.id and (a.entries>0 or a.applications>0)
        where date(u.registration_date) <= '$end_date'
        group by c.name asc with rollup";
      
