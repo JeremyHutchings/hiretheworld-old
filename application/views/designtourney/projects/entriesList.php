@@ -1,6 +1,6 @@
-<? if ( $rating != 'yes' ): ?>
-<?= form_label('Sort by:', 'ordering') ?>
-<?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'rank'=>'Ranking', 'feedback'=>'Feedback'), $order) ?>
+<? if ( $rating != 'yes' and ( $this->auth_user->owns($project) or $project->ended() ) ): ?>
+  <?= form_label('Sort by:', 'ordering') ?>
+  <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
 <? endif ?>
 <div class="span-24 entries-list">
   <? if ( isset( $designer ) ): ?>

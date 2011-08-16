@@ -1493,17 +1493,17 @@ class Projects extends CI_Controller {
       $conditions = array('dt_entries.designer_id'=>$designer_id);
       $data['page'] = 'designer_entries';
     }
-    if($this->input->get('rating')=='yes')
+    if ( $this->input->get('rating')=='yes' )
       $data['rating'] = 'yes';
     else
     {
       if( $this->auth_user->canViewRatings($this->project) or $this->session->userdata('canVote'.$this->project->id) )
       {
-        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null);
+        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
         $data['canViewRatings'] = true;
       }
       else
-        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user);
+        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
       $data['rating'] = 'no';
     }
     $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
