@@ -4,8 +4,8 @@
  *
  * This class manages the table of countries.
  *
- * @package application
- * @subpackage models
+ * @package Application
+ * @subpackage Models
  * @todo verification of documentation
  */
 class VT_Must_Have extends BaseModel
