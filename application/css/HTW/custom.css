@@ -6,14 +6,11 @@ body {
 }
 
 .box {
-  background: none repeat scroll 0 0 #FFFFFF;
-  border: 1px solid #CECECE;
-  margin-bottom: 1.5em;
-  padding: 1.5em;
-
-  -moz-border-radius: 5px 5px 5px 5px;
-  -webkit-border-radius: 5px 5px 5px 5px;
-  border-radius: 5px 5px 5px 5px;
+    -moz-border-radius: 5px 5px 5px 5px;
+    background: none repeat scroll 0 0 #FFFFFF;
+    border: 1px solid #CECECE;
+    margin-bottom: 1.5em;
+    padding: 1.5em;
 }
 
 h3 {
@@ -1271,7 +1268,6 @@ a.reject-offer:hover
   left: -15px;
   top: 5px;
 }
-
 .bold
 {
   font-weight: bold !important;

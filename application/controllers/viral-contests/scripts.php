@@ -51,8 +51,4 @@ class Scripts extends CI_Controller
     var_dump($this->contest);
     echo '</pre>';
   }
-<<<<<<< Updated upstream
 }
-=======
-}
->>>>>>> Stashed changes
