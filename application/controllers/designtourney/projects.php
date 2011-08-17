@@ -1535,6 +1535,44 @@ class Projects extends CI_Controller {
     redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$project_id);
   }
 
+  public function createBrief( $project_type_id, $page = "create-brief" )
+  { 
+    $this->load->helper( array('encoding', 'form') );
+    $this->load->model('project');
+    $this->load->model('file');
+    
+    if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+    {
+      $this->project->read( $contest_project->id );
+    } 
+    else 
+    {
+      $this->project->saved = date('Y-m-d H:i:s');
+      $this->project->project_type_id = $project_type_id;
+      $this->project->budget_type_id = 0;
+      $this->project->status = 1;
+      $this->project->length = 7;
+      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,7) ];
+      $this->project->save();
+
+      $contest_cookie_name = 'htw_cookie';
+      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $contest_cookie = pre_ci_encode_encrypt_object( $this->project->id );
+      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+    }    
+    
+    $data['fileObj'] = $this->file;
+    $data['project'] = $this->project;
+    $data['mandatoryQuestions'] = $this->project->questions('mandatory');
+    $data['optionalQuestions'] = $this->project->questions('optional');
+    $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+    $data['project_type'] = $this->project->projectType();
+    $data['project'] = $this->project;
+    $data['styles'] = $this->getStyles();
+    
+    $this->load->view('designtourney/projects/'.$page, $data);
+  }
+
 
 
 /**********************************************************

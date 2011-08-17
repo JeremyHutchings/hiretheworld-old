@@ -11,23 +11,19 @@
             <li><a href="#project-type" id="tab1">Design Project Type</a></li>
             <li><a href="#create-brief" id="tab2">Design Brief</a></li>
             <li><a href="#contest-details" id="tab3">Design Contest Details</a></li>
+            <li><a href="#start-contest" id="tab4" class="action disabled right">Start Your Contest</a></li>
           <ul>
         </div>
-        <div class="span-3 last">
-          <a href="#start-contest" id="tab4" class="action disabled right">Start Your Contest</a>
-        </div>
+      
       </div>
     </div>
     <div class="tabContent step-1" id="project-type">
-      <? include('application/views/designtourney/projects/project-types.php'); ?>
+      <? $this->load->view('designtourney/projects/project-types'); ?>
     </div>
     <div class="step-2" id="create-brief">
-      <div id="create-brief"></div>
     </div>
     <div class="step-3" id="contest-details">
-      <? include('application/views/designtourney/projects/contest-details.php'); ?>
     </div>
     <div class="step-4" id="start-contest">
-      <? include('application/views/designtourney/projects/start-contest.php'); ?>
     </div>
   </div>

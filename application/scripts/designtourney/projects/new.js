@@ -1,13 +1,11 @@
-function initBrief( project_type_id ) {
+var project_type_id;
+
+function initBrief() {
   $.ajax({
-    url: $('#base_url').val() + 'designtourney/ajax/createBrief/' + project_type_id,
+    url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id,
     success: function (data){
       $('#create-brief').html(data);
       $('input[name="project_type_id"]').val( project_type_id );
-      var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
-      console.log( new_project_name );
-      $('span.contest-name').html( new_project_name );
-      
       $('.value-slider:not(#length)').each( function(){
         var id = $(this).attr('id');
           $(this).slider({
@@ -31,7 +29,8 @@ $(function()
 {
   $('.design-item').live('click', function(ev){
     ev.preventDefault();
-    initBrief( $(this).attr('id') );
+    project_type_id = $(this).attr('id');
+    initBrief();
     showTab('create-brief');
   });
   $('input#pref').live('click', function(ev) {
@@ -76,7 +75,8 @@ $(function()
     ev.preventDefault();
     $(".files").append('<input type="file" name="file_' + file_count + '"/><a href="#" class="clear-file">(-) Clear</a><br/>');
     file_count++;
-  });
+  }); 
+  
   
   $('input, textarea').live('change', function(ev){
         $('form#create-brief').ajaxSubmit({
@@ -89,10 +89,20 @@ $(function()
   $('a#from-create-brief.confirm').live('click', function(ev){
     ev.preventDefault();
     $('form#create-brief').validate();
-    if($('form#create-brief').valid())
-      showTab('contest-details');
-  });
-  
+    if($('form#create-brief').valid()) {
+      $.ajax({
+        url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id + '/contest-details',
+        success: function (data){
+          $('#contest-details').html(data);
+          $('input[name="project_type_id"]').val( project_type_id );
+          var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
+          showTab('contest-details');
+          $('html,body').animate({scrollTop:0}, 1000);
+        }
+      });
+    }
+  }); 
+   
   $('a.save').live('click', function(ev){
       ev.preventDefault();
       alert('Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!');
@@ -115,13 +125,12 @@ $(function()
   });
 
   $('input[name="name"]').live('blur', function(ev){
-      var string = $(this).val();
-      if ( string.indexOf( $('input[name="project_type_name"]').val() + " Design" ) > -1 ){
-        alert("Please include the term '" + $('input[name="project_type_name"]').val() + " Design'.")
-      } else {
-        
-      }
-    });
-   
+    var string = $(this).val();
+    if ( string.indexOf( $('input[name="project_type_name"]').val() + " Design" ) > -1 ){
+      alert("Please include the term '" + $('input[name="project_type_name"]').val() + " Design'.")
+    } else {
+      
+    }
+  });
 });
 

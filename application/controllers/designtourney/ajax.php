@@ -87,7 +87,6 @@ class Ajax extends CI_Controller {
   { 
     $this->load->helper( array('encoding', 'form') );
     $this->load->model('project');
-    $this->load->model('projecttype');
     $this->load->model('file');
     
     if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
@@ -102,22 +101,21 @@ class Ajax extends CI_Controller {
       $this->project->status = 1;
       $this->project->length = 7;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,7) ];
+      $this->project->project_type_id = $project_type_id;
       $this->project->save();
-      
+
       $contest_cookie_name = 'htw_cookie';
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
       $contest_cookie = pre_ci_encode_encrypt_object( $this->project->id );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }    
-    $this->projecttype->read( $project_type_id );
-    $this->project->populate( array('project_type_id'=>$project_type_id) );
     
     $data['fileObj'] = $this->file;
     $data['project'] = $this->project;
     $data['mandatoryQuestions'] = $this->project->questions('mandatory');
     $data['optionalQuestions'] = $this->project->questions('optional');
     $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-    $data['project_type'] = $this->projecttype;
+    $data['project_type'] = $this->project->projectType();
     $data['project'] = $this->project;
     $data['styles'] = $this->getStyles();
     
