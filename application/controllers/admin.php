@@ -191,11 +191,12 @@ class Admin extends CI_Controller {
         $data['first_page'] = 1;
 
       // Get the list
+      $this->load->model('htw_user', 'user', true);
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
 
       // Prepare the filter text
       $filterText = ''; $div = '';
-      if ( isset($filter['category_id']) and isset($filter['category_id']) != '' )
+      if( isset($filter['category_id']) and isset($filter['category_id']) != '' )
       {
         $this->category->read($filter['category_id']);
         $filterText = 'category - '.$this->category->description();
