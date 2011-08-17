@@ -277,7 +277,7 @@ class PaymentMethod extends BaseModel
   public function is( $status )
   {
     $status = self::statusFilter($status);
-    return ($status === $this->status);
+    return ($status === (int)$this->status);
   } // is
 
   /**
