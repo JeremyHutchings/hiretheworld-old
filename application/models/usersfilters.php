@@ -246,7 +246,7 @@ class UsersFilters extends BaseModel
    * @param mixed value (value|array of member value names)
    * @return boolean true if (any) invalid
    */
-  public function invalidFlag($value)
+  protected function invalidFlag($value)
   {
     // array handler
     if (is_array($value))
