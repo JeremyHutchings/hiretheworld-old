@@ -7,7 +7,8 @@
       <?= form_hidden('htw-fee-percent',$assignment->feeRate()) ?>
       <div class="span-24 last append-bottom">
         <div class="span-4 align-right header-lg">
-          <?= form_label('Your Bid $','bid') ?>
+          <? if ($job->isFixed()) echo form_label('Your Bid $','bid');
+            else echo form_label('Your Hourly Rate $', $this->auth_user->hourly_rate); ?>
         </div>
         <div class="span-5 append-7 last">
           <?= form_input('bid',format_number($job->budget,2),'class="span-3 required number"') ?>
@@ -32,27 +33,29 @@
           <?= money(0) ?>
         </div>
       </div>
-      <div class="span-24 last append-bottom prepend-top">
-        <div class="span-4 align-right header-lg">
-          <?= form_label('Upfront Payment','upfront_payment') ?>
-          <span class="hint">
-						(optional)
-					</span>
+      <? if ($job->isFixed() ): ?>
+        <div class="span-24 last append-bottom prepend-top">
+          <div class="span-4 align-right header-lg">
+            <?= form_label('Upfront Payment','upfront_payment') ?>
+            <span class="hint">
+              (optional)
+            </span>
+          </div>
+          <div class="span-6 last">
+            <?= form_input('upfront_percent','','class="span-3 append-3 digits"') ?>
+            <strong>
+              %
+            </strong>
+            <br />
+            <span class="span-6 last hint">
+              You can limit your risk by requiring an upfront payment.
+            </span>
+          </div>
+          <div class="span-3" id="upfront-amount">
+            <?= money(0) ?>
+          </div>
         </div>
-        <div class="span-6 last">
-          <?= form_input('upfront_percent','','class="span-3 append-3 digits"') ?>
-					<strong>
-						%
-					</strong>
-					<br />
-          <span class="span-6 last hint">
-						You can limit your risk by requiring an upfront payment.
-					</span>
-        </div>
-        <div class="span-3" id="upfront-amount">
-          <?= money(0) ?>
-        </div>
-      </div>
+      <? endif ?>
       <div class="span-24 last append-bottom">
         <div class="span-4 align-right header-sm">
           <?= form_label('Estimated Delivery','delivery') ?>

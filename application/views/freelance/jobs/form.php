@@ -77,14 +77,41 @@
 
         <div class="span-22 prepend-1 append-1 last append-bottom">
           <div class="span-4 align-right header-lg">
-          <?= form_label('Estimated Budget:','budget') ?>
+          <?= form_label('Payment Type:', 'type') ?>
+          </div>
+          <div class="span-10 last align-left">
+            <?= form_dropdown('type', $job_types, $job->type, 'id="job_type_dropdown"') ?>
+          </div>
+        </div>
+        
+        <div class="span-22 prepend-1 append-1 last append-bottom">
+          <div class="span-4 align-right header-lg">
+          <label for="budget" id="budget_label">Estimated Budget:</label>
           </div>
           <div class="span-10 last align-left">
             <strong>$</strong>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2))) ?> <strong>USD</strong>
           </div>
         </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom">
+        
+        <div class="span-22 prepend-1 append-1 last append-bottom hidden hourly_form">
+          <div class="span-4 align-right header-lg">
+          <?= form_label('Estimated Delivery:', 'duration') ?>
+          </div>
+          <div class="span-10 last align-left">
+            <?= form_dropdown('duration', $duration_types, $job->duration) ?>
+          </div>
+        </div>
+        
+        <div class="span-22 prepend-1 append-1 last append-bottom hidden hourly_form">
+          <div class="span-4 align-right header-lg">
+          <?= form_label('Estimated Workload:', 'workload') ?>
+          </div>
+          <div class="span-10 last align-left">
+            <?= form_dropdown('workload', $workload_types, $job->workload) ?>
+          </div>
+        </div>
+        
+        <div class="span-22 prepend-1 append-1 last append-bottom fixed_form">
           <div class="span-4 align-right header-lg">
              <?= form_label('Estimated Duration:','duration') ?>
           </div>

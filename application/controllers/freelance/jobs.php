@@ -140,6 +140,11 @@ class Jobs extends CI_Controller {
 			$data['skills'] = $this->skills();
 			$data['job'] = $this->job;
 			$data['error'] = $error;
+      $data['job_types'] = job:: $_TYPES;
+      $data['workload_types'] = job:: $_WORK_LOADS;
+      
+      $this->load->model_only('candidate');
+      $data['duration_types'] = candidate:: $_DELIVERY;
 			$data['view'] = 'jobs/form';
 
 			$data['assets'] = get_assets('freelance/jobs/create');
@@ -230,10 +235,10 @@ class Jobs extends CI_Controller {
         }
         if( !$errors )
         {
-          $this->job->type = job::$_FIXED_BUDGET_TYPE; // forcing type to be fixed budget until hourly is implemented
+          // $this->job->type = job::$_FIXED_BUDGET_TYPE; // forcing type to be fixed budget until hourly is implemented
           if( $this->job->type == job::$_HOURLY_TYPE )
           {
-            $this->job->budget = null;
+            // $this->job->budget = null;
             $this->job->estimated_end_date = null;
           }
           elseif( $this->job->type == job::$_FIXED_BUDGET_TYPE )
@@ -700,7 +705,8 @@ class Jobs extends CI_Controller {
 
   private function durations()
   {
-    return array(''=>'Select One') + job:: $_DURATIONS;
+    $this->load->model_only('candidate');
+    return array(''=>'Select One') + candidate:: $_DELIVERY;
   }
 
   private function workloads()

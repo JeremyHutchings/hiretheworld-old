@@ -221,6 +221,25 @@ $(function()
       }
     })
   });
+  
+  var switch_job_type = function() // the function used to determine whether to show the hourly or fixed budget forms
+  {
+    if ( $('#job_type_dropdown option:selected').val() == 'h' )
+    {
+      $('.hourly_form').removeClass('hidden');
+      $('.fixed_form').addClass('hidden');
+      $('#budget_label').html('Estimated Rate:');
+    }
+    else if ( $('#job_type_dropdown option:selected').val() == 'f' )
+    {
+      $('.hourly_form').addClass('hidden');
+      $('.fixed_form').removeClass('hidden');
+      $('#budget_label').html('Estimated Budget:');
+    }
+  };
+  switch_job_type(); // this is used to show the correct form when editing an existing job
+  $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
+  
   $('input.help').tooltip({position:"center right", offset: [0,10]});
   $('textarea.help').tooltip({position:"center right", offset: [0,10]});
 });
