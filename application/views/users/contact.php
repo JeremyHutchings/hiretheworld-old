@@ -10,6 +10,10 @@
         <h3>Email Address</h3>
       </div>
       <div class="portalContent">
+        <? if ( $this->session->userdata('new_email') ): ?>
+          <?= $this->session->userdata('new_email') ?>
+          <br/>
+        <? endif ?>
         Current confirmed email: <?= $this->auth_user->email_address ?><br/>
         <?= form_open(site_url('users/changeEmail'), array('id'=>'email')) ?>
           Change your email: <?= form_input('email', $this->auth_user->email_address) ?>
