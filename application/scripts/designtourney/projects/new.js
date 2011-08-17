@@ -139,7 +139,7 @@ $(function()
     if ( string.indexOf( $('input[name="project_type_name"]').val() + " Design" ) > -1 ){
       alert("Please include the term '" + $('input[name="project_type_name"]').val() + " Design'.")
     } else {
-      
+     alert('wtf'); 
     }
   });
 });
