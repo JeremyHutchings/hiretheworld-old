@@ -609,7 +609,7 @@ class Jobs extends CI_Controller {
     if( !is_array($id) ) $id = array($id);
 
     $conditions = array(
-      'status'   => 'open',
+      'status'   => 'applicable',
       'private'  => 0,
       'deleted'  => 0,
       'approved' => 1
