@@ -530,6 +530,23 @@ class Users extends CI_Controller {
     }
   }
 
+  function changeEmail()
+  {
+    if ( $this->auth_user->loggedIn() )
+    {
+      $this->load->library('form_validation');
+      if ( $this->form_validation->email($this->input->get('email')) )
+        echo $this->input->get('email');
+      else
+        echo 'bad';
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in or create an account before editing your personal information.');
+      redirect('users/login');
+    }
+  }
+  
   function processContact()
   {
     if( $this->auth_user->loggedIn() )

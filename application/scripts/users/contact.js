@@ -1,5 +1,11 @@
 $(function()
 {
+  $('#email .action').click(function(ev){
+    ev.preventDefault();
+    $.get($('#email').attr('action'), {email: $('input[name="email"]').val()}, function(data){
+      console.log(data);
+    });
+  });
   $('form#contact-form').validate(
   {
     rules:
