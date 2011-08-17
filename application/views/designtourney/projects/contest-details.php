@@ -102,6 +102,30 @@
       </table>
 
       <div class="span-23">
+        <div class="span-8"><h5>Choose Your Feature Set:</h5></div>
+          <div class="span-5 center">
+          <?php
+            echo form_radio(array('name'=>'feature_set[]', 'id'=>'budget'));
+            echo form_label('Budget', 'budget');
+          ?>
+        </div>
+        <div class="span-5 center">
+          <?php
+            echo form_radio(array('name'=>'feature_set[]', 'id'=>'standard'));
+            echo form_label('Standard', 'standard');
+         ?>
+        </div>
+        <div class="span-5 center">
+          <?php
+            echo form_radio(array('name'=>'feature_set[]', 'id'=>'pro'));
+            echo form_label('Pro', 'pro');
+          ?>
+        </div>
+        <hr />
+      </div>
+
+      
+      <div class="span-23">
         <h2>Contest Preferences. You have selected a <strong>Blah Contest</strong></h2>
         <p>Customize your settings below or choose a different festure set.</p>
 
