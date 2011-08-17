@@ -141,7 +141,7 @@ class Admin extends CI_Controller {
       $this->load->model('htw_user', 'user', true);
       $this->load->model('campaign', 'campaign', true);
       $this->load->model('category', 'category', true);
-      
+
       if ( !$this->input->post() )
         $filter = $this->input->get();
       else
@@ -165,7 +165,7 @@ class Admin extends CI_Controller {
         unset( $filter['sort_order'] );
       }
       $sortBy = array($data['sort_by'] => $data['sort_order']);
-      
+
       // Pagination
       if( isset($filter['page_number']) )
       {
@@ -174,7 +174,7 @@ class Admin extends CI_Controller {
       }
       else
         $pageNumber = 1;
-        
+
       $data['page_number'] = $pageNumber;
       $data['total_pages'] = $this->user->count($filter)/20;
       $data['total_links'] = 10;
@@ -182,20 +182,21 @@ class Admin extends CI_Controller {
         $data['total_pages'] = round($data['total_pages'])+1;
       else
         $data['total_pages'] = round($data['total_pages']);
-      
+
       if ( $pageNumber == $data['total_pages'] and $data['total_pages'] > $data['total_links'] )
         $data['first_page'] = $pageNumber - $data['total_links'] + 1;
       elseif ( $pageNumber >= $data['total_links'] )
         $data['first_page'] = $pageNumber - $data['total_links'] + 2;
       else
         $data['first_page'] = 1;
-      
+
       // Get the list
+      $this->load->model('htw_user', 'user', true);
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
 
       // Prepare the filter text
       $filterText = ''; $div = '';
-      if ( isset($filter['category_id']) and isset($filter['category_id']) != '' )
+      if( isset($filter['category_id']) and isset($filter['category_id']) != '' )
       {
         $this->category->read($filter['category_id']);
         $filterText = 'category - '.$this->category->description();
@@ -207,15 +208,15 @@ class Admin extends CI_Controller {
         $filterText = $div.'campaign - '.$this->campaign->description();
       }
 
-      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1),'description','id');
-      $data['categories'] = prepare_for_dropdown($this->category->all(1),'name','id');
-      
+      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
+      $data['categories'] = prepare_for_dropdown($this->category->all(1), 'name', 'id');
+
       $data['page_title'] = 'Users: '.$filterText;
       $data['page_description'] = '';
       $data['userObject'] = $this->user;
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listUsers';
-      
+
       if ( $ajax === false )
       {
         $data['view'] = 'admin/wrapper';
@@ -243,7 +244,7 @@ class Admin extends CI_Controller {
     {
       $this->load->model('job', 'job', true);
       $ajax = $this->input->post('ajax');
-      
+
       $filter = array();
       if ($ajax)
       {
@@ -270,16 +271,16 @@ class Admin extends CI_Controller {
       if ($open) $status[] = 'open';
       if ($filled) $status[] = 'filled';
       if ($closed) $status[] = 'closed';
-      
+
       if ($all or count($status)<1) $status = 'all';
-      
+
       $filter = array( 'status' => $status, 'date_from' => $from, 'date_to' => $to );
       if ( $deleted and !$live ) $filter['deleted'] = 1;
       elseif ( !$deleted and $live ) $filter['deleted'] = 0;
-      
+
       $campaign = $this->input->get('campaign_id');
       if( !empty($campaign) ) $filter['campaign_id'] = $campaign;
-      
+
       $job_list = $this->job->get($filter);
 
       $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
@@ -293,7 +294,7 @@ class Admin extends CI_Controller {
       $data['page_description'] = '';
       $data['page_title'] = 'Jobs';
       $data['ajax'] = $ajax;
-      
+
       if( $ajax )
         $this->load->view('admin/jobs-list', $data);
       else
@@ -349,11 +350,11 @@ class Admin extends CI_Controller {
     {
       $this->history->push('admin/promoCodes');
       $this->load->model('promocode', 'promoCode', true);
-      
+
       $now = date('Y-m-d H:i:s');
       $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
       $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
-      
+
       $data['codeObject'] = $this->promoCode;
       $data['assets'] = get_assets('admin/promoCodes');
       $data['view'] = 'admin/wrapper';
@@ -469,7 +470,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date'=>null,'status'=>1), array('id'=>'DESC') );
+      $data['projects'] = $this->project->get( array('start_date'=>null, 'status'=>1), array('id'=>'DESC') );
       $data['projectObject'] = $this->project;
 
       $data['assets'] = get_assets('admin/unpaidProjects');

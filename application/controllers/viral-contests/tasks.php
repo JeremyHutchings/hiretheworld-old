@@ -7,13 +7,13 @@
  */
 class Tasks extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();	
+  function __construct()
+  {
+    parent::__construct();  
     $this->config->setSite('viral_contests');
     $this->load->model( 'htw_user' , 'user' , true );
     $this->load->helper( 'email' );
-	}
+  }
 
   function youtubeStats( $verification = null )
   {
@@ -86,136 +86,136 @@ class Tasks extends CI_Controller {
     $data['subject'] = 'Youtube Stats Cron Complete';
     sendEmail($data, false);     
   }
-	
-	function weeklyBonus( $verification = null )
-	{
+  
+  function weeklyBonus( $verification = null )
+  {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-		$this->load->model('vt_contest', 'contest', true);
-		$this->load->model('vt_entry', 'entry', true);
-		$this->load->model('vt_entry', 'most_view', true);
-		$this->load->model('vt_entry', 'most_social', true);
-		$this->load->model('vt_entry', 'most_feedback', true);
-		$this->load->model('vt_entry_vote', 'vote', true);
-		$today = date('Y-m-d H:i:s');
-		$contests = $this->contest->get(array('end_date >'=>$today));
+    $this->load->model('vt_contest', 'contest', true);
+    $this->load->model('vt_entry', 'entry', true);
+    $this->load->model('vt_entry', 'most_view', true);
+    $this->load->model('vt_entry', 'most_social', true);
+    $this->load->model('vt_entry', 'most_feedback', true);
+    $this->load->model('vt_entry_vote', 'vote', true);
+    $today = date('Y-m-d H:i:s');
+    $contests = $this->contest->get(array('end_date >'=>$today));
     $processed_objects = 0;
-		foreach($contests as $contest)
-		{
-			$this->contest->load($contest);
+    foreach($contests as $contest)
+    {
+      $this->contest->load($contest);
       $end_date = strtotime( $this->contest->date('ul_period', 'Y-m-d H:i:s') );
       $end_date = date('Y-m-d H:i:s', strtotime('+1 week', $end_date));
-			$week_number=1;
-			$entries = $this->contest->videos('approved');
-			while($end_date <= $today)
-			{
-				$most_views = array();
-				$most_socials = array();
-				$most_feedbacks = array();
-				$start_date = date('Y-m-d H:i:s', strtotime($end_date.'-1 week'));
-				echo '<h4>Week '.$week_number.': '.$end_date.'</h4><br>';
-				if( !$this->contest->bonusCalculated($end_date) )
-				{
-					foreach($entries as $entry)
-					{
-						$this->entry->load( $entry );
-						echo 'Entry: '.$this->entry->title.'<br>';
+      $week_number=1;
+      $entries = $this->contest->videos('approved');
+      while($end_date <= $today)
+      {
+        $most_views = array();
+        $most_socials = array();
+        $most_feedbacks = array();
+        $start_date = date('Y-m-d H:i:s', strtotime($end_date.'-1 week'));
+        echo '<h4>Week '.$week_number.': '.$end_date.'</h4><br>';
+        if( !$this->contest->bonusCalculated($end_date) )
+        {
+          foreach($entries as $entry)
+          {
+            $this->entry->load( $entry );
+            echo 'Entry: '.$this->entry->title.'<br>';
 
-						if( !$this->most_view->exists() )
-						{
-							$this->most_view->load( $this->entry );
-							$most_views = array( $this->entry->id );
-						}
-						if( !$this->most_social->exists() )
-						{
-							$this->most_social->load( $this->entry );
-							$most_views = array( $this->entry->id );
-						}
-						if( !$this->most_feedback->exists() )
-						{
-							$this->most_feedback->load( $this->entry );
-							$most_views = array( $this->entry->id );
-						}
-						$viewPoints = $this->entry->points('view', $start_date, $end_date);
-						$socialPoints = $this->entry->points('social', $start_date, $end_date);
-						$feedbackPoints = $this->entry->points('feedback', $start_date, $end_date);
-						
-						echo 'View Pts: '.$viewPoints.'<br>';
-						echo 'Social Pts: '.$socialPoints.'<br>';
-						echo 'Feedback Pts: '.$feedbackPoints.'<br><br>';
+            if( !$this->most_view->exists() )
+            {
+              $this->most_view->load( $this->entry );
+              $most_views = array( $this->entry->id );
+            }
+            if( !$this->most_social->exists() )
+            {
+              $this->most_social->load( $this->entry );
+              $most_views = array( $this->entry->id );
+            }
+            if( !$this->most_feedback->exists() )
+            {
+              $this->most_feedback->load( $this->entry );
+              $most_views = array( $this->entry->id );
+            }
+            $viewPoints = $this->entry->points('view', $start_date, $end_date);
+            $socialPoints = $this->entry->points('social', $start_date, $end_date);
+            $feedbackPoints = $this->entry->points('feedback', $start_date, $end_date);
+            
+            echo 'View Pts: '.$viewPoints.'<br>';
+            echo 'Social Pts: '.$socialPoints.'<br>';
+            echo 'Feedback Pts: '.$feedbackPoints.'<br><br>';
 
-						if ( $this->most_view->points('view', $start_date, $end_date) < $viewPoints )
-						{
-							$most_views = array( $this->entry->id );
-							$this->most_view->load( $this->entry );
-						}
-						elseif ( $this->most_view->points('view', $start_date, $end_date) == $viewPoints )
-						{
-							$most_views[] = $this->entry->id;
-						}
-						
-						if ( $this->most_social->points('social', $start_date, $end_date) < $socialPoints )
-						{
-							$most_socials = array( $this->entry->id );
-							$this->most_social->load( $this->entry );
-						}
-						
-						elseif( $this->most_social->points('social', $start_date, $end_date) == $viewPoints )
-						{
-							$most_socials[] = $this->entry->id;
-						}
-						if ( $this->most_feedback->points('feedback', $start_date, $end_date) < $feedbackPoints )
-						{
-							$most_feedbacks = array( $this->entry->id );
-							$this->most_feedback->load( $this->entry );
-						}
-						
-						elseif( $this->most_feedback->points('feedback', $start_date, $end_date) == $viewPoints )
-						{
-							$most_feedbacks[] = $this->entry->id;
-						}
-					}
-					
-					foreach( $most_views as $most_view_id )
-					{
-						$this->most_view->read( $most_view_id );
-						echo 'Most View Pts: '.$this->most_view->title.' with '.$this->most_view->points('view', $start_date, $end_date).' pts.';
-						$bonus = $this->contest->bonusForWeek($week_number,true) * $this->most_view->points('view', $start_date, $end_date);
-						$this->most_view->saveBonus($bonus, 'view', $end_date);
-						$this->load->model('notification', 'notification', true);
-						$this->notification->weeklyViewBonus($this->most_view, $bonus, $this->most_view->points('view', $start_date, $end_date));
-						echo '<br>'.$this->most_view->title.' gets '.$bonus.' in bonus view pts.<br><br>';
-					}
-					
-					foreach( $most_socials as $most_social_id )
-					{
-						$this->most_social->read( $most_social_id );
-						echo 'Most Social Pts: '.$this->most_social->title.' with '.$this->most_social->points('social', $start_date, $end_date).' pts.';
-						$bonus = $this->contest->bonusForWeek($week_number,true) * $this->most_social->points('social', $start_date, $end_date);
-						$this->most_social->saveBonus($bonus, 'social', $end_date);
-						$this->load->model('notification', 'notification', true);
-						$this->notification->weeklySocialBonus($this->most_view, $bonus, $this->most_social->points('social', $start_date, $end_date));
-						echo '<br>'.$this->most_social->title.' gets '.$bonus.' in bonus social pts.<br><br>';
-					}
-					
-					foreach( $most_feedbacks as $most_feedback_id )
-					{
-						$this->most_feedback->read( $most_feedback_id );
-						echo 'Most Feedback Pts: '.$this->most_feedback->title.' with '.$this->most_feedback->points('feedback', $start_date, $end_date).' pts.';
-						$bonus = $this->contest->bonusForWeek($week_number,true) * $this->most_feedback->points('feedback', $start_date, $end_date);
-						$this->most_feedback->saveBonus($bonus, 'feedback', $end_date);
-						$this->load->model('notification', 'notification', true);
-						$this->notification->weeklyFeedbackBonus($this->most_view, $bonus, $this->most_feedback->points('feedback', $start_date, $end_date));
-						echo '<br>'.$this->most_feedback->title.' gets '.$bonus.' in bonus feedback pts.<br><br>';
-					}
+            if ( $this->most_view->points('view', $start_date, $end_date) < $viewPoints )
+            {
+              $most_views = array( $this->entry->id );
+              $this->most_view->load( $this->entry );
+            }
+            elseif ( $this->most_view->points('view', $start_date, $end_date) == $viewPoints )
+            {
+              $most_views[] = $this->entry->id;
+            }
+            
+            if ( $this->most_social->points('social', $start_date, $end_date) < $socialPoints )
+            {
+              $most_socials = array( $this->entry->id );
+              $this->most_social->load( $this->entry );
+            }
+            
+            elseif( $this->most_social->points('social', $start_date, $end_date) == $viewPoints )
+            {
+              $most_socials[] = $this->entry->id;
+            }
+            if ( $this->most_feedback->points('feedback', $start_date, $end_date) < $feedbackPoints )
+            {
+              $most_feedbacks = array( $this->entry->id );
+              $this->most_feedback->load( $this->entry );
+            }
+            
+            elseif( $this->most_feedback->points('feedback', $start_date, $end_date) == $viewPoints )
+            {
+              $most_feedbacks[] = $this->entry->id;
+            }
+          }
+          
+          foreach( $most_views as $most_view_id )
+          {
+            $this->most_view->read( $most_view_id );
+            echo 'Most View Pts: '.$this->most_view->title.' with '.$this->most_view->points('view', $start_date, $end_date).' pts.';
+            $bonus = $this->contest->bonusForWeek($week_number, true) * $this->most_view->points('view', $start_date, $end_date);
+            $this->most_view->saveBonus($bonus, 'view', $end_date);
+            $this->load->model('notification', 'notification', true);
+            $this->notification->weeklyViewBonus($this->most_view, $bonus, $this->most_view->points('view', $start_date, $end_date));
+            echo '<br>'.$this->most_view->title.' gets '.$bonus.' in bonus view pts.<br><br>';
+          }
+          
+          foreach( $most_socials as $most_social_id )
+          {
+            $this->most_social->read( $most_social_id );
+            echo 'Most Social Pts: '.$this->most_social->title.' with '.$this->most_social->points('social', $start_date, $end_date).' pts.';
+            $bonus = $this->contest->bonusForWeek($week_number, true) * $this->most_social->points('social', $start_date, $end_date);
+            $this->most_social->saveBonus($bonus, 'social', $end_date);
+            $this->load->model('notification', 'notification', true);
+            $this->notification->weeklySocialBonus($this->most_view, $bonus, $this->most_social->points('social', $start_date, $end_date));
+            echo '<br>'.$this->most_social->title.' gets '.$bonus.' in bonus social pts.<br><br>';
+          }
+          
+          foreach( $most_feedbacks as $most_feedback_id )
+          {
+            $this->most_feedback->read( $most_feedback_id );
+            echo 'Most Feedback Pts: '.$this->most_feedback->title.' with '.$this->most_feedback->points('feedback', $start_date, $end_date).' pts.';
+            $bonus = $this->contest->bonusForWeek($week_number, true) * $this->most_feedback->points('feedback', $start_date, $end_date);
+            $this->most_feedback->saveBonus($bonus, 'feedback', $end_date);
+            $this->load->model('notification', 'notification', true);
+            $this->notification->weeklyFeedbackBonus($this->most_view, $bonus, $this->most_feedback->points('feedback', $start_date, $end_date));
+            echo '<br>'.$this->most_feedback->title.' gets '.$bonus.' in bonus feedback pts.<br><br>';
+          }
 
-				}
-				$end_date = date('Y-m-d H:i:s', strtotime($end_date.'+1 week'));
-				$week_number++;
-			}
+        }
+        $end_date = date('Y-m-d H:i:s', strtotime($end_date.'+1 week'));
+        $week_number++;
+      }
       $processed_objects++;
-		}
+    }
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
@@ -223,24 +223,24 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Weekly Bonus Cron Complete';
     sendEmail($data, false);
-	}
+  }
 
-	function socialStats( $verification = null )
-	{
+  function socialStats( $verification = null )
+  {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-		$this->load->library( array('facebook', 'tweet', 'linkedin', 'simplexml') );
-		$this->load->model('vt_contest', 'contest', true);
-		$this->load->model('vt_entry', 'entry', true);
+    $this->load->library( array('facebook', 'tweet', 'linkedin', 'simplexml') );
+    $this->load->model('vt_contest', 'contest', true);
+    $this->load->model('vt_entry', 'entry', true);
     $today = date('Y-m-d H:i:s');
-		$yesterday = date('Y-m-d H:i:s', strtotime('-1 day', strtotime($today)));
-		$two_days_ago = date('Y-m-d H:i:s', strtotime('-2 days', strtotime($today)));
-		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
+    $yesterday = date('Y-m-d H:i:s', strtotime('-1 day', strtotime($today)));
+    $two_days_ago = date('Y-m-d H:i:s', strtotime('-2 days', strtotime($today)));
+    $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $processed_objects = 0;
-		foreach($entries as $entry)
-		{
-			$this->entry->load($entry);
+    foreach($entries as $entry)
+    {
+      $this->entry->load($entry);
       // for every view, you can share the video twice
       $this->entry->social_cap += $this->entry->numberOfViews($two_days_ago, $yesterday) * vt_entry::pointType('social')->multiplier * 2;
       $this->entry->save();
@@ -259,7 +259,7 @@ class Tasks extends CI_Controller {
         $this->entry->savePoints($url, $linkedin_shares, $date, 'linkedin.com');
       }
       $processed_objects++;
-		}
+    }
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
@@ -267,34 +267,34 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Social Stats Cron Complete';
     sendEmail($data, false);
-	}
+  }
 
-	function feedbackStats( $verification = null )
-	{
+  function feedbackStats( $verification = null )
+  {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-		$this->load->library( array('stumbleupon', 'reddit', 'digg') );
-		$this->load->model('vt_contest', 'contest', true);
-		$this->load->model('vt_entry', 'entry', true);
-		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
+    $this->load->library( array('stumbleupon', 'reddit', 'digg') );
+    $this->load->model('vt_contest', 'contest', true);
+    $this->load->model('vt_entry', 'entry', true);
+    $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $processed_objects = 0;
-		foreach($entries as $entry)
-		{
-			$this->entry->load($entry);
+    foreach($entries as $entry)
+    {
+      $this->entry->load($entry);
       foreach( $this->entry->shareUrls() as $url )
       {
         $url->url = urlencode( $url->url );
-				$stumbles = $this->stumbleupon->stumbles($url->url);
-				$reddits = $this->reddit->reddits($url->url);
-				$diggs = $this->digg->diggs($url->url);
+        $stumbles = $this->stumbleupon->stumbles($url->url);
+        $reddits = $this->reddit->reddits($url->url);
+        $diggs = $this->digg->diggs($url->url);
         $date = date('Y-m-d H:i:s', strtotime('Today Midnight'));
         $this->entry->savePoints($url, $stumbles, $date, 'stumbleupon.com');
         $this->entry->savePoints($url, $reddits, $date, 'reddit.com');
         $this->entry->savePoints($url, $diggs, $date, 'digg.com');
       }
       $processed_objects++;
-		}
+    }
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
@@ -302,23 +302,23 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Feedback Stats Cron Complete';
     sendEmail($data, false);
-	}
+  }
 
   function dailyRanks( $verification = null )
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-		echo '<pre>';
+    echo '<pre>';
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
     $today = date('Y-m-d');
-		$entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
+    $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $ranks = array();
     $processed_objects = 0;
-		foreach($entries as $entry)
-		{
-			$this->entry->load($entry);
+    foreach($entries as $entry)
+    {
+      $this->entry->load($entry);
       foreach(vt_entry::$_POINT_TYPES as $type)
       {
         $type = (object) $type;
@@ -330,11 +330,11 @@ class Tasks extends CI_Controller {
         }
       }
       $processed_objects++;
-		}
-		foreach($points as $point_type=>&$point)
-		{
-			foreach($point as $source_name=>&$val)
-			{
+    }
+    foreach($points as $point_type=>&$point)
+    {
+      foreach($point as $source_name=>&$val)
+      {
         $rank=1;
         arsort($val);
         foreach($val as $id=>$entry)
@@ -343,9 +343,9 @@ class Tasks extends CI_Controller {
           $this->entry->saveRank(vt_entry::pointType($point_type), vt_entry::sourceType($source_name), $rank, $today);
           $rank++;
         }
-			}
-		}
-		print_r($points);
+      }
+    }
+    print_r($points);
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
@@ -381,7 +381,7 @@ class Tasks extends CI_Controller {
       $bucket = $this->file->type('static')->bucket;      
       foreach( $files as $file )
       {
-        $file_content = $this->s3->getObject( $file['name'] , $bucket);
+        $file_content = $this->s3->getObject( $file['name'], $bucket);
         file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'.$file['name'], $file_content);
       }     
       
@@ -390,8 +390,8 @@ class Tasks extends CI_Controller {
       $files = $this->contest->files();
       foreach( $files as $file ) 
       { 
-        $file_content = $this->s3->getObject( $file->hashed_name , $bucket);
-        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'. $file->name , $file_content);
+        $file_content = $this->s3->getObject( $file->hashed_name, $bucket);
+        file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'.$file->name, $file_content);
       }
       
       //add files to zip
@@ -436,7 +436,7 @@ class Tasks extends CI_Controller {
       $videoState = $this->youtube->videoState( $this->entry->identifier );
       if( $videoState->status === 'available' )
       {
-				$this->entry->status = $this->entry->statusId('queued');
+        $this->entry->status = $this->entry->statusId('queued');
         $this->entry->save();
         $this->notification->entrySubmitted($this->entry);
       }

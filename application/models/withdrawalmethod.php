@@ -95,11 +95,11 @@ class WithdrawalMethod extends BaseModel
       $br = '';
       foreach ($format as $cur)
       {
-        if( array_key_exists('options',$cur) and $cur['options'] == 'countries' )
+        if( array_key_exists('options', $cur) and $cur['options'] == 'countries' )
         {
           $ci = & get_instance();
           $country = '_country_'.$this->id.'_model';
-          $ci->load->model('country',$country);
+          $ci->load->model('country', $country);
           $ci->$country->read( $this->{$cur['field']} );
           $cred = $ci->$country->name;
         }

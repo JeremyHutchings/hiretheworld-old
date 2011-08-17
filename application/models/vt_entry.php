@@ -474,7 +474,7 @@ class VT_Entry extends BaseModel
         if ( $type->action == 'toYoutube' )
           $url = 'http://www.youtube.com/watch?v='.$this->identifier;
         else
-          $url = site_url('viral-contests/contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier,true);
+          $url = site_url('viral-contests/contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier, true);
         $short_url = shorten( $url );
         $this->db->insert('vt_entries_urls', array('entry_id'=>$this->id, 'url'=>$url, 'short_url'=>$short_url, 'type'=>$type->id));
       }
@@ -554,7 +554,7 @@ class VT_Entry extends BaseModel
       }
       if( isset($client_bonus) )
         $this->db->where( array('country_id'=>$client_bonus->country_id) );
-      $this->$index = $this->db->select('SUM(views) as total_views',false)->where( array('entry_id'=>$this->id) )->get('vt_entries_referrers')->row()->total_views;
+      $this->$index = $this->db->select('SUM(views) as total_views', false)->where( array('entry_id'=>$this->id) )->get('vt_entries_referrers')->row()->total_views;
       if( !is_numeric( $this->$index ) )
         $this->$index = 0;
       $this->_custom_vars[$index] = true;
@@ -743,7 +743,7 @@ class VT_Entry extends BaseModel
 
   public function saveClickThru($type, $url)
   {
-    $today = date('Y-m-d H:i:s',strtotime('Today Midnight'));
+    $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
     $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
     if ($todays_count)
       $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares', array('count'=>($todays_count->count+1)));
@@ -871,7 +871,7 @@ class VT_Entry extends BaseModel
       $this->_custom_vars[$index] = true;
       $this->$index =
         $this->db
-          ->select('SUM(views) as total',false)
+          ->select('SUM(views) as total', false)
           ->where( array(
             'entry_id'=>$this->id,
             'date >='=>$start_date,

@@ -535,7 +535,7 @@ class Projects extends CI_Controller {
         $custom['amount'] = $amount;
         $data['amount'] = $amount - $balance_credit;
         $data['custom'] = json_encode( $custom );
-        $data['paypal_form'] = $this->setupPayPal('initial',$data);
+        $data['paypal_form'] = $this->setupPayPal('initial', $data);
       }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -786,7 +786,7 @@ class Projects extends CI_Controller {
           // Read the systemProject based on the child id and the project type
           // In order to understand this bit, you need to know how the project
           // hierarchy works ( or talk to Samson, because he's awesome ).
-          $this->load->model('systemproject','systemProject');
+          $this->load->model('systemproject', 'systemProject');
           $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id )->savePaymentMethod( $this->paymentMethod );
         }
 
@@ -1326,7 +1326,7 @@ class Projects extends CI_Controller {
       if( $this->project->status('Complete') )
       {
         // get the paymentMethod that was used to start this project.
-        $this->load->model('systemproject','systemProject');
+        $this->load->model('systemproject', 'systemProject');
         $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id );
         $paymentMethod = $this->systemProject->paymentMethod( 'initial', false ); 
         
@@ -1390,7 +1390,8 @@ class Projects extends CI_Controller {
    * @access public
    * @return string
    */
-  public function getBudgetBox($new_project_type_id) {
+  public function getBudgetBox($new_project_type_id) 
+  {
     $this->project->project_type_id = $new_project_type_id;
     $this->project->initializeProject($new_project_type_id);
     $data['project'] = $this->project;
