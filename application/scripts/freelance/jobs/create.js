@@ -237,7 +237,7 @@ $(function()
       $('#budget_label').html('Estimated Budget:');
     }
   };
-  $('#job_type_dropdown').ready(switch_job_type); // this is used to show the correct form when editing an existing job
+  switch_job_type(); // this is used to show the correct form when editing an existing job
   $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
   
   $('input.help').tooltip({position:"center right", offset: [0,10]});
