@@ -1,6 +1,6 @@
 <div id="start-contest" class="container">
-    <div class="span-23 box">
-    
+  <div class="span-23 box">
+    <div class="boxContent">
       <div class="title span-13 last append-bottom">
         <h2> You are creating a: Standard Logo Design Contest </h2>
         <p>Not what what you want? <a href="#" id="go-back">Go back and choose a different design contest.</a></p>
@@ -123,3 +123,4 @@
     
     </div>
   </div>
+</div>

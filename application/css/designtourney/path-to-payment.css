@@ -1,16 +1,24 @@
-#tabs.steps {
+/**
+ *
+ * Tabs
+ *
+ */
+.start-a-contest #tabs.steps {
   list-style-type: none;
 }
-#tabs.steps li {
+.start-a-contest #tabs.steps li {
   display: inline-block;
   margin-right: 2em;
   font-weight: bold;
   font-size: 1.8em;
 }
-#tabs.steps li a {
+.start-a-contest #tabs.steps li a {
   color: #8c8f94;
+  background: white;
+  text-decoration: underline;
+  padding: 0;
 }
-#tabs.steps li span {
+.start-a-contest #tabs.steps li span {
   position: relative;
   display: inline-block;
   text-align: center;
@@ -29,7 +37,7 @@
   border-top-left-radius: 3px;
   border-top-right-radius: 3px;
 }
-#tabs.steps li span:after {
+.start-a-contest #tabs.steps li span:after {
   content: " ";
   position: absolute;
   display: inline-block;
@@ -37,13 +45,13 @@
   height: 13px;
   bottom: -13px;
   left: 0;
-  background: transparent url('../images/process-tab-point-inactive.png') no-repeat 50% 100%;
+  background: transparent url('../../images/process-tab-point-inactive.png') no-repeat 50% 100%;
 }
 
 
 /**
  *
- * Variant States
+ * Tabs Variant States
  *
  */
 #tabs.steps li.current a {
@@ -53,14 +61,60 @@
   background: #0978be;
 }
 #tabs.steps li.current span:after {
-  background: transparent url('../images/process-tab-point-active.png') no-repeat 50% 100%;
+  background: transparent url('../../images/process-tab-point-active.png') no-repeat 50% 100%;
 }
 
 #tabs.steps li.future a {
   text-decoration: none;
   cursor: default;
+}  
+  
+  
+  /**
+   *
+   * Content
+   *
+   */
+.start-a-contest div.tabContent {
+  background: white;
+  border: none;
+}
+.start-a-contest .tabContent div.box {
+  border: 1px solid black;
+  border-radius: 5px;
+  padding: 20px 0 0 0;
+}
+.box div.boxContent {
+  padding: 15px 30px;
+}
+  
+  
+  /**
+   *
+   * Design Project Type Page
+   *
+   */
+div.design-item h2 {
+  text-align: left;
+  margin: 0;
+}
+div.design-item.center h2 {
+  text-align: center;
+  margin: 0;
+}
+div.design-item p {
+  font-size: 130%;
 }
 
+#organization_name {
+  width: 400px;
+}
+
+  /**
+   *
+   * Blue ribbon header
+   *
+   */
 .ribbon-img {
   padding: 10px 15px 10px 10px;
   height: 51px;
@@ -68,6 +122,11 @@
 }
 .ribbon-img h1 {
   font-weight: bold;
+  font-size: 25px;
+  margin-top: 0;
+}
+.ribbon-img p {
+  font-weight: normal;
 }
 
 .ribbon-img.blue {
@@ -75,7 +134,8 @@
   color: #fff;
 }
 .ribbon-img.blue h1,
-.ribbon-img.blue a {
+.ribbon-img.blue a, 
+.ribbon-img.blue p {
   color: #fff;
 }
 .ribbon-img.blue h1,
@@ -90,7 +150,7 @@
    *
    */
 .ribbon-img.blue span.ribbon-img-left {
-  background: url('../images/ribbon-img-left.png') no-repeat 0 50%;
+  background: url('../../images/ribbon-left.png') no-repeat 0 50%;
   width: 17px;
   height: 89px;
   display: inline-block;
@@ -99,7 +159,7 @@
   top: 0;
 }
 .ribbon-img.blue span.ribbon-img-right {
-  background: url('../images/ribbon-img-right.png') no-repeat 0 50%;
+  background: url('../../images/ribbon-right.png') no-repeat 0 50%;
   width: 20px;
   height: 71px;
   display: inline-block;

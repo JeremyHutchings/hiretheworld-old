@@ -7,11 +7,11 @@
       </div>
       <div class="span-24">
         <div class="span-21">
-          <ul id="tabs">
-            <li><a href="#project-type" id="tab1">Design Project Type</a></li>
-            <li><a href="#create-brief" id="tab2">Design Brief</a></li>
-            <li><a href="#contest-details" id="tab3">Design Contest Details</a></li>
-            <li><a href="#start-contest" id="tab4" class="action disabled right">Start Your Contest</a></li>
+          <ul id="tabs" class="steps">
+            <li class="current"><span>1</span><a href="#project-type" id="tab1">Design Project Type</a></li>
+            <li class="future"><span>2</span><a href="#create-brief" id="tab2">Design Brief</a></li>
+            <li class="future"><span>3</span><a href="#contest-details" id="tab3">Design Contest Details</a></li>
+            <li class="future"><span>4</span><a href="#start-contest" id="tab4" class="action disabled right">Start Your Contest</a></li>
           <ul>
         </div>
       
