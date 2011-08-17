@@ -2276,7 +2276,6 @@ class HTW_User extends BaseModel
       select 'job' activity_type, fr_assignments.id as `source_id`, fr_assignments.job_id as `project_id`, 0 as `entry_id`, fr_assignments.provider_id as `user_id`, fr_assignments.end_date as `date`
       from fr_assignments) as activities
       where user_id = $this->id
-      group by project_id
       order by date desc
       "
       )->result();
