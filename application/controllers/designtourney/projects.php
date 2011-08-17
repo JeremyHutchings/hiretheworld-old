@@ -353,11 +353,14 @@ class Projects extends CI_Controller {
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments();
+        $data['budgetType'] = $this->project->budgetType();
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
         $data['filter'] = $filter;
         $data['rating'] = $rating;
-        if( $rating )
+        if (!$this->project->published())
+          $data['page'] = 'brief';
+        elseif( $rating )
           $data['page'] = 'rating';
         else
           $data['page'] = 'entries';
