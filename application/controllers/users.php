@@ -534,11 +534,14 @@ class Users extends CI_Controller {
   {
     if ( $this->auth_user->loggedIn() )
     {
+      $data['response'] = false;
       $this->load->library('form_validation');
       if ( $this->form_validation->email($this->input->get('email')) )
-        echo $this->input->get('email');
-      else
-        echo 'bad';
+      {
+        $data['response'] = true;
+      }
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
     }
     else
     {

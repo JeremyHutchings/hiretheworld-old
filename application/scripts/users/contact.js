@@ -3,8 +3,12 @@ $(function()
   $('#email .action').click(function(ev){
     ev.preventDefault();
     $.get($('#email').attr('action'), {email: $('input[name="email"]').val()}, function(data){
-      console.log(data);
-    });
+      if ( data.response === true ) {
+        
+      } else {
+        alert('Invalid email address.');
+      }
+    }, 'json');
   });
   $('form#contact-form').validate(
   {
