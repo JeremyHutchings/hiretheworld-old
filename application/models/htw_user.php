@@ -575,7 +575,7 @@ class HTW_User extends BaseModel
    */
   public function hasEnoughMoney($payment)
   {
-    return ($this->balance() >= $payment);
+    return ($this->balance(null, 1, true) >= $payment);
   }
   
   /**
