@@ -565,6 +565,20 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * hasEnoughMoney
+   *
+   * checks if the user has enough money on his HTW account to finance a given payment
+   *
+   * @param {float} $payment : a money amount this user should be able to pay
+   *
+   * @return {boolean}
+   */
+  public function hasEnoughMoney($payment)
+  {
+    return ($this->balance(null, 1, true) >= $payment);
+  }
+  
+  /**
    * Saves the notifications subscription for the user
    */
   function saveNotifications()
