@@ -539,6 +539,16 @@ class Users extends CI_Controller {
       if ( $this->form_validation->email($this->input->get('email')) )
       {
         $data['response'] = true;
+        $this->load->helper('email');
+        $this->auth_user->email_address = $this->input->get('email');
+        $email['user'] = $this->auth_user;
+        $email['changing'] = true;
+        $email['subject'] = 'HiretheWorld Confirmation Email';
+        $email['view'] = 'emails/confirmation';
+        sendEmail($email);
+        $data['response'] = true;
+        $data['redirect'] = site_url('users/contactInformation');
+        $this->session->set_usermsg(2, 'Please go confirm your email.');
       }
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data);

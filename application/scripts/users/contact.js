@@ -2,12 +2,14 @@ $(function()
 {
   $('#email .action').click(function(ev){
     ev.preventDefault();
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     $.get($('#email').attr('action'), {email: $('input[name="email"]').val()}, function(data){
       if ( data.response === true ) {
-        
+        window.location.href = data.redirect;
       } else {
         alert('Invalid email address.');
       }
+      $.modal.close();
     }, 'json');
   });
   $('form#contact-form').validate(

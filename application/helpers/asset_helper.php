@@ -662,7 +662,7 @@ function get_assets($path)
       break;
     case 'users/contactInformation':
       $assets['style_sheets'] = array('users/new-profile.css','HTW/portal.css','HTW/tooltip.css');
-      $assets['scripts'] = array('users/contact.js','jquery/tooltip.js');
+      $assets['scripts'] = array('users/contact.js','jquery/tooltip.js','jquery/modal.js');
       $assets['category'] = 'settings';
       break;
     case 'users/interests':

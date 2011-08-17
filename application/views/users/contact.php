@@ -4,18 +4,20 @@
   </div>
 </div>
 <div id="content" class="container">
-  <div class="portalBlock">
-    <div class="portalHeader">
-      <h3>Email Address</h3>
+  <? if ( $this->auth_user->confirmed ): ?>
+    <div class="portalBlock">
+      <div class="portalHeader">
+        <h3>Email Address</h3>
+      </div>
+      <div class="portalContent">
+        Current confirmed email: <?= $this->auth_user->email_address ?><br/>
+        <?= form_open(site_url('users/changeEmail'), array('id'=>'email')) ?>
+          Change your email: <?= form_input('email', $this->auth_user->email_address) ?>
+          <a href="#" class="action">Change Email</a>
+        <?= form_close() ?>
+      </div>
     </div>
-    <div class="portalContent">
-      Current Email: <?= $this->auth_user->email_address ?><br/>
-      <?=  form_open(site_url('users/changeEmail'), array('id'=>'email')) ?>
-        Change your email: <?= form_input('email', $this->auth_user->email_address) ?>
-        <a href="#" class="action">Change Email</a>
-      <?=  form_close() ?>
-    </div>
-  </div>
+  <? endif ?>
   <form id="contact-form" method="post" action="<?= site_url('users/processContact') ?>">
     <div class="span-24 append-1 align-right last prepend-top">
       <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->_html->user_name ?>">Cancel</a>
