@@ -142,7 +142,7 @@
               <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action extra-large">Get Your Pefect <?= $name ?> Now</a>
             <? endif ?>
             <br/>
-            <a href="<?= site_url('designtourney/projects') ?>">see more <?= $name ?>s designed for happy customers</a>
+            <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.$name.'/'.$project->projectType()->id.'/1') ?>">see more <?= $name ?>s designed for happy customers</a>
           </div>
         </div>
       </div>
