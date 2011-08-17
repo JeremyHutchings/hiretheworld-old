@@ -25,14 +25,25 @@ function initBrief() {
   });
 }
 
+function displayTab ( newTab ){
+  showTab( newTab );
+  
+}
+
 $(function()
 {
   $('.design-item').live('click', function(ev){
     ev.preventDefault();
     project_type_id = $(this).attr('id');
     initBrief();
-    showTab('create-brief');
+    displayTab('create-brief');
   });
+
+  $('#tabs li.past').live('click', function(ev){
+    $('#tabs li.current').removeClass('current').addClass('past');
+    $(this).removeClass('past').addClass('current');   
+  });
+
   $('input#pref').live('click', function(ev) {
     $('#all-styles').removeClass('hidden');
   });
@@ -81,22 +92,21 @@ $(function()
   $('input, textarea').live('change', function(ev){
         $('form#create-brief').ajaxSubmit({
           success: function(data) {
-            console.log(data);
           }, dataType: 'json'
         }); 
       });
       
-  $('a#from-create-brief.confirm').live('click', function(ev){
+  $('#create-brief a.confirm').live('click', function(ev){
     ev.preventDefault();
-    $('form#create-brief').validate();
-    if($('form#create-brief').valid()) {
+    $('form#brief-form').validate();
+    if($('form#brief-form').valid()) {
       $.ajax({
         url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id + '/contest-details',
         success: function (data){
           $('#contest-details').html(data);
           $('input[name="project_type_id"]').val( project_type_id );
           var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
-          showTab('contest-details');
+          displayTab('contest-details');
           $('html,body').animate({scrollTop:0}, 1000);
         }
       });
