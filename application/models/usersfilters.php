@@ -8,21 +8,25 @@
  * @subpackage Models
  * @todo verification of documentation
  */
-class Filters extends BaseModel
+class UsersFilters extends BaseModel
 {
   // db attributes;
   /** @var integer */
   var $id;
   /** @var integer */
   var $user_id;
-  /** @var integer */
-  var $notification;
   /** @var string */
   var $name;
   /** @var string */
   var $display_order;
-  /** @var string */
+  /** @var string: encoded as a string, but should be accessed as an array */
   var $sort_order;
+  /** @var integer */
+  var $view_notification;
+  /** @var integer */
+  var $view_email;
+  /** @var integer */
+  var $view_rss;
   /** @var bool */
   var $show_fr;
   /** @var bool */
@@ -34,23 +38,23 @@ class Filters extends BaseModel
   /** @var bool */
   var $show_sc;
   /** @var integer */
+  var $global_status_mask;
+  /** @var integer */
   var $time_low;
   /** @var integer */
   var $time_high;
-  /** @var bool */
-  var $time_active;
   /** @var integer */
   var $amount_low;
   /** @var integer */
   var $amount_high;
-  /** @var bool */
-  var $amount_active;
+  /** @var integer */
+  var $total_low;
+  /** @var integer */
+  var $total_high;
   /** @var integer */
   var $entries_low;
   /** @var integer */
   var $entries_high;
-  /** @var bool */
-  var $entries_active;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -63,12 +67,6 @@ class Filters extends BaseModel
   {
     parent::__construct();
     $this->_table = 'users_filters';
-  }
-
-  public function validateChild()
-  {
-    $valid = true;
-    return $valid;
   }
 
   /**
@@ -119,17 +117,17 @@ class Filters extends BaseModel
    */
   function getSortOrder()
   {
-    $row = $this->db->select('sort_order')->from($this->_table)->where('id', $this->id)->get()->row();
-    if (count($row))
-    {
-      $sort_order = $row->sort_order;
-      return explode('|', $sort_order);
-    }
-    else
+    $order = $this->sort_order;
+    $order = preg_replace('/\s/', '', $order);
+    $order = preg_replace('/\|+/', '|', $order);
+    $order = preg_replace('/^\|/', '', $order);
+    $order = preg_replace('/\|$/', '', $order);
+    if ($order === '')
     {
       return array();
     }
 
+    return explode('|', $order);
   }
 
   /**
@@ -140,6 +138,7 @@ class Filters extends BaseModel
    * - type
    * - time (time left)
    * - amount (prize or price)
+   * - total (prize or price)
    * - entries
    *
    * If $first_field is not given, then just return the sort order.
@@ -170,6 +169,140 @@ class Filters extends BaseModel
     }
 
     return $sort_order;
+  }
+
+  public function validateChild()
+  {
+    $valid = true;
+
+    // valid sort orders:
+    // - type
+    // - time (time left)
+    // - amount (prize or price)
+    // - total (prize or price)
+    // - entries
+    $sort_orders = $this->getSortOrder();
+    foreach ($sort_order as $order)
+    {
+      switch ($order)
+      {
+        case 'type' :
+        case 'time' :
+        case 'amount' :
+        case 'total' :
+        case 'entries' :
+          break;
+        default :
+        {
+          // invalid sort order
+          $valid = false;
+        }
+
+      }
+
+    }
+
+    if ($this->invalidFlag(array('view_notification', 'view_email', 'view_rss')))
+    {
+      $valid = false;
+    }
+    if ($this->invalidFlag(array('show_fr', 'show_dc', 'show_ic', 'show_vc', 'show_sc')))
+    {
+      $valid = false;
+    }
+
+    // global status mask currently only goes up to 2^5
+    if ($this->global_status_mask >= 64)
+    {
+      // 2^[1..5] < 2^6
+      $valid = false;
+    }
+
+    if ($this->invalidPosVal(array('time_low', 'time_high')))
+    {
+      $value = false;
+    }
+    if ($this->invalidPosVal(array('amount_low', 'amount_high')))
+    {
+      $value = false;
+    }
+    if ($this->invalidPosVal(array('total_low', 'total_high')))
+    {
+      $value = false;
+    }
+    if ($this->invalidPosVal(array('entries_low', 'entries_high')))
+    {
+      $value = false;
+    }
+
+    return $valid;
+  }
+
+  /**
+   * validate flags
+   *
+   * Flags may be 0|1
+   *
+   * @param mixed value (value|array of member value names)
+   * @return boolean true if (any) invalid
+   */
+  protected function invalidFlag($value)
+  {
+    // array handler
+    if (is_array($value))
+    {
+      foreach ($value as $val)
+      {
+        if ($this->invalidFlag($this->$val))
+        {
+          return true;
+        }
+
+      }
+
+      return false;
+    }
+
+    // function core
+    return
+      (
+        ($value !== 0) && ($value !== 1) &&
+        ($value !== '0') && ($value !== '1')
+      );
+  }
+
+  /**
+   * validate value
+   *
+   * Positive integers must be >= 0, but they may also be -1 to indicate
+   * an unset value.
+   *
+   * @param mixed value (value|array of member value names)
+   * @return boolean true if (any) invalid
+   */
+  protected function invalidPosVal($value)
+  {
+    // array handler
+    if (is_array($value))
+    {
+      foreach ($value as $val)
+      {
+        if ($this->invalidPosVal($this->$val))
+        {
+          return true;
+        }
+
+      }
+
+      return false;
+    }
+
+    // function core
+    return
+      (
+        (($value < 0) && ($value != -1)) ||
+        (!is_numeric($value))
+      );
   }
 
 }
