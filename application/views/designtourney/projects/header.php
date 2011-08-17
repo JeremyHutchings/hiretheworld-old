@@ -111,8 +111,8 @@
     </div>
   </div>
   <div class="container">
-    <? if ( $project->winnersSelected() ): ?>
-      <? $winning_entry = $project->winners(1)->entry() ?>
+    <? $winning_entry = $project->winners(1)->entry() ?>
+    <? if ( $project->winnersSelected() and !$this->auth_user->owns($project) and $this->auth_user->id !== $winning_entry->designer()->id ): ?>
       <div class="span-24 append-bottom">
         <h1 class="prepend-top append-bottom align-center" id="question">
           Are you using the WORLD's BEST <?= $project->projectType()->name ?> Design Process?
