@@ -71,6 +71,13 @@
 #project-header .tooltip a {
 	word-wrap: break-word;
 }
+
+/*-----------------------------
+ * 
+ * Winning Closed contest gallery box
+ * 
+-------------------------- */
+
 #win-frame {
   position: relative;
   text-align: center;

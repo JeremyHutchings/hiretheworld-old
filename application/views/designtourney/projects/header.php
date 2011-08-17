@@ -137,7 +137,7 @@
           </div>
           <div class="align-center">
             <? if ( $this->auth_user->loggedIn() ): ?>
-              <a href="<?= site_url('designtourney/projects/new') ?>" class="action extra-large">Get Your Pefect <?= $name ?> Now</a>
+              <a href="<?= site_url('designtourney/projects/new') ?>" class="action extra-large">Get Your Pefect <?= $project->projectType()->name ?> Now</a>
             <? else: ?>
               <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action extra-large">Get Your Pefect <?= $name ?> Now</a>
             <? endif ?>
