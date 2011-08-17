@@ -540,13 +540,17 @@ class Notification extends BaseModel
    */
   function forUser($user, $limit=null)
   {
+    $ci = & get_instance();
+
     if( isset($limit) )
       $this->db->limit($limit);
 
     $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0 ');
     $result = $this->db->order_by('read ASC, date DESC')->get($this->_table)->result();
 
-    if ( !isset($limit) )
+    // If we're not accessing the user's account through
+    // the admin panel, mark the notification as read 
+    if ( !isset($limit) and !$ci->auth_user->isHacked())
       $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array ('read' => 1) );
 
     return $result;

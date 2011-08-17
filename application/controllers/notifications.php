@@ -80,9 +80,15 @@ class Notifications extends CI_Controller {
     $this->checkLogged('Please log in to view your notifications.');
     $this->load->model('notification','notification',true);
     $this->notification->read($id);
-    $this->notification->read = 1;
-    $this->notification->sticky = 0;
-    $this->notification->save();
+
+    // If we're not accessing the user's account through
+    // the admin panel, mark the notification as read 
+    if( !$this->auth_user->isHacked() )
+    {
+      $this->notification->read = 1;
+      $this->notification->sticky = 0;
+      $this->notification->save();
+    }
     redirect($this->notification->link());
   }
 
