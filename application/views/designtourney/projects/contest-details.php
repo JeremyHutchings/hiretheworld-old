@@ -1,33 +1,38 @@
 <div id="design-categories" class="container">
-  <div class="span-23 box">
+  <div class="span-24 box">
+    <div class="span-14 last ribbon-img blue">
+      <span class="ribbon-img-left"></span>
+      <h1> You are creating a: <?=_htmltransform($project_type->name)?> Design Contest </h1>
+      <p>Not what what you want? <a href="#" id="go-back">Go back and choose a different design contest.</a></p>
+      <span class="ribbon-img-right"></span>
+    </div>
     <div class="boxContent">
-      <h1 class="title">Design Contest Details</h1>
-      <div class="span-23">
-        <div class="span-11">
+      <div class="span-24 prepend-top append-bottom">
+        <div class="span-9">
           <h5>Continue on with our most popular setting:</h5>
         </div>
-        <div class="span-11 button-container silver">
-          <a href="#" class="action go-right right">Start Your Contest</a>
-          <h5>Standard Contest</h5>
-          <p>Total: $###</p>
+        <div class="span-11 last button-container silver">
+          <div class="span-5">
+            <h5>Standard Contest</h5>
+            Total: $###
+          </div>
+          <div class="span-5 last">
+            <a href="#" class="action go-right right">Start Your Contest</a>
+          </div>
         </div>
       </div>
 
-      <div class="span-23 or">
-        <p>OR</p>
+      <div class="span-24">
+        <h5>OR Choose &amp; customize your settings:</h5>
       </div>
 
-      <div class="span-23">
-        <h5>Choose &amp; customize your settings:</h5>
-      </div>
-
-      <div class="span-23 budget-level">
+      <div class="span-22 budget-level append-bottom">
         <table>
           <thead>
             <tr>
               <th class="first">Choose your feature set:</th>
               <th>
-                <div class="budget-type">Budget</div class="budget-type">
+                <div class="budget-type">Budget</div>
                 <div class="budget-level-top">
                   <div class="price">$235</div>
                 </div>
@@ -35,7 +40,7 @@
                 </div>
               </th>
               <th class="popular">
-                <div class="budget-type">Standard</div class="budget-type">
+                <div class="budget-type">Standard</div>
                 <div class="budget-level-top">
                   <div class="price">$465</div>
                   <p class="popular">Most Popular</p>
@@ -44,7 +49,7 @@
                 </div>
               </th>
               <th>
-                <div class="budget-type">Pro</div class="budget-type">
+                <div class="budget-type">Pro</div>
                 <div class="budget-level-top">
                   <div class="price">$765</div>
                 </div>
@@ -101,8 +106,8 @@
           </tbody>
         </table>
 
-        <div class="span-23">
-          <div class="span-8"><h5>Choose Your Feature Set:</h5></div>
+        <div class="span-22 last append-bottom">
+          <div class="span-7"><h5>Choose Your Feature Set:</h5></div>
           <div class="span-5 center">
             <?php
               echo form_radio(array('name'=>'feature_set[]', 'id'=>'budget'));
@@ -121,10 +126,9 @@
               echo form_label('Pro', 'pro');
             ?>
           </div>
-          <hr />
         </div>
-
-      <div class="span-23">
+        <hr />
+      <div class="span-22">
         <h2>Contest Preferences. You have selected a <strong>Blah Contest</strong></h2>
         <p>Customize your settings below or choose a different festure set.</p>
 
@@ -133,26 +137,26 @@
         the unique needs of your business.</p>
 
         <div class="span-1"><?= form_checkbox(array( 'name' => 'stealth_mode', 'id' => 'stealth_mode', 'value' => 0, 'checked' => FALSE)); ?></div>
-        <div class="span-22 append-bottom last">
+        <div class="span-21 append-bottom last">
           <?= form_label('Stealth Mode (+$69)', 'stealth_mode'); ?>
-          <?= form_label('<span>Want to keep your contest out of the public eye? Stealth mode requires every designer
+          <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer
                   to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also
                   excluded from search engines such as Google and Bing.</span>', 'stealth_mode'); ?>
         </div>
 
         <div class="span-1"><?= form_checkbox(array( 'name' => 'search_engine_exclusion', 'id' => 'search_engine_exclusion', 'value' => 0, 'checked' => FALSE)); ?></div>
-        <div class="span-22 last">
+        <div class="span-21 last">
           <?= form_label('Search Engine Exclusion (+$39)', 'search_engine_exclusion'); ?>
-          <?= form_label('<span>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'search_engine_exclusion'); ?>
+          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'search_engine_exclusion'); ?>
         </div>
 
         <hr class="space" />
         <p>Want to keep all of your entires between you and the designer?</p>
         
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'search_engine_exclusion', 'id' => 'search_engine_exclusion', 'value' => 0, 'checked' => FALSE)); ?></div>
-        <div class="span-22 append-bottom last">
+        <div class="span-1"><?= form_checkbox(array( 'name' => 'blind_mode', 'id' => 'blind_mode', 'value' => 0, 'checked' => FALSE)); ?></div>
+        <div class="span-21 append-bottom last">
           <?= form_label('Blind Mode (+$149)', 'blind_mode'); ?>
-          <?= form_label('<span>During the course of the contest</span>', 'search_engine_exclusion'); ?>
+          <?= form_label('<span><br/>During the course of the contest</span>', 'blind-mode'); ?>
         </div>
 
       </div>
@@ -162,7 +166,7 @@
 
       <h3>Contest Timeline</h3>
       <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
-              <div class="span-23 last prepend-top">
+              <div class="span-22 last prepend-top">
                   <div id="length" class="span-8 value-slider center"></div>
                   <input type="hidden" name="length" value="7">
               </div>
@@ -173,7 +177,7 @@
       <hr class="space" />
       <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
-      <div class="span-22 prepend-1"><p>First Place Bonus Prize     $</p>
+      <div class="span-21 prepend-1"><p>First Place Bonus Prize     $</p>
         <?= form_input('bonus_prize[]', ''); ?>
       </div>
         <a href="#">Add more prizes</a>
