@@ -39,6 +39,6 @@ class Expert extends CI_Controller
       'ticket' => expert_rating_encode($this->auth_user->id, $testId, $returnURL)
     );
 
-    $this->load->view('expert/test-list',$data);
+    $this->load->view('expert/test-list', $data);
   }
 } // class Expert

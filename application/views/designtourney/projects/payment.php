@@ -8,7 +8,7 @@
     <div class="container">
       <? if( !$project->published() ): ?>
         <div class="span-24 prepend-top">
-          <img src="<?= site_url('application/images/brief-progressbar-step3.png') ?>" alt="step 1" />
+          <img src="<?= HTW.'application/images/brief-progressbar-step3.png' ?>" alt="step 1" />
         </div>
         <div class="span-24 prepend-top">
           <div class="span-15">
@@ -101,12 +101,12 @@
           </div>
           <div class="span-24">
             <div class="span-5 prepend-1" title="Pay using Visa or Master">
-              <img src="<?= site_url('application/images/visa.png') ?>" alt="Visa" />
-              <img src="<?= site_url('application/images/master.png') ?>" alt="Master" />
+              <img src="<?= HTW.'application/images/visa.png' ?>" alt="Visa" />
+              <img src="<?= HTW.'application/images/master.png' ?>" alt="Master" />
             </div>
             <div class="span-5 append-13 last" title="Pay using American Express or checkout through PayPal">
-              <img src="<?= site_url('application/images/amex.png') ?>" alt="AMEX" />
-              <img src="<?= site_url('application/images/paypal.png') ?>" alt="PayPal" />
+              <img src="<?= HTW.'application/images/amex.png' ?>" alt="AMEX" />
+              <img src="<?= HTW.'application/images/paypal.png' ?>" alt="PayPal" />
             </div>
           </div>
             <? elseif ( $project->amount() <= $balance_credit ): ?>
@@ -209,12 +209,12 @@
           </div>
           <div class="span-24">
             <div class="span-5 prepend-1" title="Pay using Visa or Master">
-              <img src="<?= site_url('application/images/visa.png') ?>" alt="Visa" />
-              <img src="<?= site_url('application/images/master.png') ?>" alt="Master" />
+              <img src="<?= HTW.'application/images/visa.png' ?>" alt="Visa" />
+              <img src="<?= HTW.'application/images/master.png' ?>" alt="Master" />
             </div>
             <div class="span-5 append-13 last" title="Pay using American Express or checkout through PayPal">
-              <img src="<?= site_url('application/images/amex.png') ?>" alt="AMEX" />
-              <img src="<?= site_url('application/images/paypal.png') ?>" alt="PayPal" />
+              <img src="<?= HTW.'application/images/amex.png' ?>" alt="AMEX" />
+              <img src="<?= HTW.'application/images/paypal.png' ?>" alt="PayPal" />
             </div>
           </div>
         <? elseif ( ( $amount + $tax ) <= $balance_credit ): ?>

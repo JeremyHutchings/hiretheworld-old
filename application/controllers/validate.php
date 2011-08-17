@@ -1,11 +1,11 @@
 <?
 class Validate extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();	
+  function __construct()
+  {
+    parent::__construct();  
     $this->config->setSite('hiretheworld');
-	}
+  }
 
   function password()
   {
@@ -14,34 +14,34 @@ class Validate extends CI_Controller {
     else
       $data['data'] = false ;
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
   function canApply()
   {
     if( !$this->auth_user->isProvider() )
     {
-      $this->session->set_usermsg(4,'Please log in or create an account as a contractor first.');
+      $this->session->set_usermsg(4, 'Please log in or create an account as a contractor first.');
       $data['data'] = site_url('users/login');
     }
     elseif( $this->auth_user->hasCompleted('registration') )
       $data['data'] = true;
     else
     {
-      $this->session->set_usermsg(4,'Please complete your personal information first.');
+      $this->session->set_usermsg(4, 'Please complete your personal information first.');
       $data['data'] = site_url('users/contact-information');
     }
-    $this->load->view('ajax-response',$data); 
+    $this->load->view('ajax-response', $data); 
   }
 
   function loggedIn()
   {
     if( !$this->auth_user->loggedIn() )
     {
-      $this->session->set_usermsg(9,'Please log in first.'); 
+      $this->session->set_usermsg(9, 'Please log in first.'); 
     }
     $data['data'] = $this->auth_user->loggedIn();
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
   function unique($type, $current_value = false)
@@ -60,19 +60,19 @@ class Validate extends CI_Controller {
           $data['data'] = true;
       break;
       case 'promo_code':
-        if( $this->db->where('code',$this->input->get('code'))->get('promo_codes')->num_rows() == 0 ) 
+        if( $this->db->where('code', $this->input->get('code'))->get('promo_codes')->num_rows() == 0 ) 
           $data['data'] = true;
       break;
     }
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
   function username()
-	{
+  {
     //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);    
     $user_name = $this->input->get('user_name');
-		$permitted_chars = 'a-z0-9';
+    $permitted_chars = 'a-z0-9';
     $extra_chars = ' ~.:_-';
     if ( !preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*$|i", $user_name) )
       $data['data'] = 'Username must contain at least one letter or number';
@@ -83,33 +83,33 @@ class Validate extends CI_Controller {
       else
         $data['data'] = 'This username is already taken';
     }
-		else
+    else
       $data['data'] = 'There are unallowed characters in this field';
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response',$data);
-	}
+    $this->load->view('ajax-response', $data);
+  }
 
   function requiresEmail($withdrawal_method)
   {
     $data['data'] = true;
-    $this->load->model('withdrawalmethod','withdrawalMethod',true);
+    $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
     foreach( withdrawalMethod::$_TYPES as $method )
     {
       if( $method['name'] == 'Western Union' and $withdrawal_method == $method['type'] )
         $data['data'] = false;
     }
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
   function emailExists()
   {
-    $this->load->model('fr_user','user',true);
+    $this->load->model('fr_user', 'user', true);
     if( $this->user->db->where( array('email_address'=>$this->input->get('email_address')))->get('users')->num_rows() == 1 )
       $data['data'] = true;
     else
       $data['data'] = false;
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
   function characters($type)
@@ -118,7 +118,7 @@ class Validate extends CI_Controller {
     switch($type)
     {
       case 'letter':
-		    $permitted_chars = 'a-z ';
+        $permitted_chars = 'a-z ';
         if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+$|i", $value) )
           $data['data'] = true;
         else
@@ -126,19 +126,19 @@ class Validate extends CI_Controller {
       break;
     }
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 
   function active_promo_domain_exists()
   {
     $data['data'] = false;
-    $this->load->model('promocode','promoCode',true);
+    $this->load->model('promocode', 'promoCode', true);
     $this->promoCode->readByDomain( $this->input->get('domain') );
     if( !$this->promoCode->exists() )
        $data['data'] = true;
 
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response',$data);
+    $this->load->view('ajax-response', $data);
   }
 }
 ?>

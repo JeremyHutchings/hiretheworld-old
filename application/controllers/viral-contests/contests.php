@@ -384,7 +384,7 @@ class Contests extends CI_Controller
         // Read the systemProject based on the child id and the project type
         // In order to understand this bit, you need to know how the project
         // hierarchy works ( or talk to Samson, because he's awesome ).
-        $this->load->model('systemproject','systemProject');
+        $this->load->model('systemproject', 'systemProject');
         $this->systemProject->read_job( config_item('sites')->viral_contests, $this->contest->id )->savePaymentMethod( $this->paymentMethod );
 
         $this->notification->paymentReceived($this->payment);
@@ -541,7 +541,7 @@ class Contests extends CI_Controller
           {
             $this->entry->readByIdentifier( $this->input->get('video') );
             $source = vt_entry::sourceType( $this->input->get('share') );
-            $url = rtrim(base_url(),'/').$_SERVER['REQUEST_URI'];
+            $url = rtrim(base_url(), '/').$_SERVER['REQUEST_URI'];
             $url = $this->db->where( 'url', $url )->get('vt_entries_urls')->row();
             if ( isset( $source->action ) )
             {
