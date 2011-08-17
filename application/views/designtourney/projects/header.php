@@ -113,8 +113,8 @@
   <div class="container">
     <? if ( $project->winnersSelected() ): ?>
       <? $winning_entry = $project->winners(1)->entry() ?>
-      <div class="span-24 append-bottom" id="marketing-box">
-        <h1 class="prepend-top append-bottom bold">
+      <div class="span-24 append-bottom">
+        <h1 class="prepend-top append-bottom align-center" id="question">
           Are you using the WORLD's BEST <?= $project->projectType()->name ?> Design Process?
         </h1>
         <div class="span-8" id="win-frame">
@@ -125,13 +125,25 @@
           </div>
           <img src="<?= site_url('application/images/100percent-satisfaction-guarantee-ribbon.png') ?>" />
         </div>
-        <div class="span-15 prepend-1 last" id="marketing-msg">
-          <div class="">
-            Set a budget, tell us what you want, and relax as you watch 100's of <span class="name"><?= $project->projectType()->name ?></span> design concepts roll in.
-            Entries arrive within hours and our moneyback guarantee ensures there is no risk.
+        <? $name = strtolower($project->projectType()->name) ?>
+        <div class="span-15 prepend-1 last">
+          <div class="append-bottom" id="blurp">
+            Set a budget, tell us what you want, and relax as you watch <b>100's of <?= $name ?> design concepts</b> roll in.
+            Entries arrive within hours and our <b>moneyback guarantee</b> ensures there is no risk.
           </div>
-          
-          Look below to see how <?= $project->owner()->user_name ?> ran a successul contest for $<?= $project->combinedPrizeAmounts() ?> and received <?= $project->numberOfEntries() ?> custom <span class="name"><?= $project->projectType()->name ?></span> in <?= $project->length ?> days!.
+          <div class="append-bottom" id="stats">
+            Look below to see how <?= $project->owner()->user_name ?> ran a successul contest for <span>$<?= $project->combinedPrizeAmounts() ?></span>
+            and received <span><?= $project->numberOfEntries() ?></span> custom <span><?= $name ?> design entries</span> in <span><?= $project->length ?> days</span>!
+          </div>
+          <div class="align-center">
+            <? if ( $this->auth_user->loggedIn() ): ?>
+              <a href="<?= site_url('designtourney/projects/new') ?>" class="action extra-large">Get Your Pefect <?= $name ?> Now</a>
+            <? else: ?>
+              <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action extra-large">Get Your Pefect <?= $name ?> Now</a>
+            <? endif ?>
+            <br/>
+            <a href="<?= site_url('designtourney/projects') ?>">see more <?= $name ?>s designed for happy customers</a>
+          </div>
         </div>
       </div>
       <hr/>
