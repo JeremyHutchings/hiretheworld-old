@@ -539,6 +539,7 @@ class Users extends CI_Controller {
       if ( $this->form_validation->email($this->input->get('email')) )
       {
         $data['response'] = true;
+        $this->session->set_userdata(array('new_email'=>$this->input->get('email')));
         $this->load->helper('email');
         $this->auth_user->email_address = $this->input->get('email');
         $email['user'] = $this->auth_user;
