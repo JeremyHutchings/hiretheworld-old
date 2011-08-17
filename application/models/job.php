@@ -233,7 +233,7 @@ class Job extends BaseProject
   {
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
-
+  
   /**
    * Returns a subcategory object matching the job.
    *
