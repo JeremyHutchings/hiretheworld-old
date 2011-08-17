@@ -70,6 +70,57 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * load default filter settings
+   *
+   * @param string name of default setting
+   */
+  function defaultSettings($name = null)
+  {
+    // need constants from the SystemProject class
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    // load default setting
+    $this->name = "default_all";
+    $this->display_order = 0;
+    $this->sort_order = "time|amount|total|entries|type";
+    $this->view_notification = 0;
+    $this->view_email = 0;
+    $this->view_rss = 0;
+    $this->show_fr = 1;
+    $this->show_dc = 1;
+    $this->show_ic = 1;
+    $this->show_vc = 1;
+    $this->show_sc = 1;
+    $this->global_status_mask = pow(2, 6) - 1;
+    $this->time_low = -1;
+    $this->time_high = -1;
+    $this->amount_low = -1;
+    $this->amount_high = -1;
+    $this->total_low = -1;
+    $this->total_high = -1;
+    $this->entries_low = -1;
+    $this->entries_high = -1;
+
+    // load specified setting
+    switch ($name)
+    {
+      case "default_open" :
+      {
+        $this->name = $name;
+        $this->global_status_mask = SystemProject::$_GLOBAL_STATUS['stage'] + SystemProject::$_GLOBAL_STATUS['open'];
+      }; break;
+      case "default_close" :
+      {
+        $this->name = $name;
+        $this->global_status_mask = SystemProject::$_GLOBAL_STATUS['close'] + SystemProject::$_GLOBAL_STATUS['archive'];
+      }; break;
+
+    }
+
+  }
+
+  /**
    * update display order
    *
    * The display order fields for all filter objects that have the same
@@ -148,27 +199,38 @@ class UsersFilters extends BaseModel
    */
   function updateSortOrder($first_field = null)
   {
-    $sort_order = $this->getSortOrder();
-    $key = array_search($first_field, $sort_order);
-
-    // if $key is false, we don't need to do anything
-    // if $key is 0, we still don't need to do anything because the
-    // $first_field is already the first field
-    if ($key)
+    // check valid first field
+    $first_field_lower = strtolower($first_field);
+    switch ($first_field_lower)
     {
-      // remove first field, and prepend it.
-      unset($sort_order[$key]);
-      array_unshift($sort_order, $first_field);
+      case 'type' :
+      case 'time' :
+      case 'amount' :
+      case 'total' :
+      case 'entries' :
+        $first_field = ($first_field === $first_field_lower) ? $first_field : strtoupper($first_field);
+        break;
+      default :
+      {
+        // invalid sort order
+        return $this->sort_order;
+      }
 
-      // write to database
-      $sort_order = implode('|', $sort_order);
-
-      $this->db->set('sort_order', $sort_order);
-      $this->db->where('id', $this->id);
-      $this->db->update($this->_table);
     }
 
-    return $sort_order;
+    // remove existing item from list
+    $order = str_ireplace($first_field, '', $this->sort_order);
+
+    // prepend to list
+    $order = "$first_field|$order";
+
+    // fix pipes
+    $order = preg_replace('/\|+/', '|', $order);
+    $order = preg_replace('/\|$/', '', $order);
+
+    // write back into object before returning
+    $this->sort_order = $order;
+    return $this->sort_order;
   }
 
   public function validateChild()
@@ -184,7 +246,7 @@ class UsersFilters extends BaseModel
     $sort_orders = $this->getSortOrder();
     foreach ($sort_order as $order)
     {
-      switch ($order)
+      switch (strtolower($order))
       {
         case 'type' :
         case 'time' :
