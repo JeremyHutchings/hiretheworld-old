@@ -111,7 +111,7 @@
     </div>
   </div>
   <div class="container">
-    <? if ( $project->winnersSelected() and !$this->auth_user->owns($project) ): ?>
+    <? if ( $project->winnersSelected() and !$this->auth_user->owns($project) and $this->auth_user->user_id !== $winning_entry->designer()->id ): ?>
       <? $winning_entry = $project->winners(1)->entry() ?>
       <div class="span-24 append-bottom">
         <h1 class="prepend-top append-bottom align-center" id="question">
