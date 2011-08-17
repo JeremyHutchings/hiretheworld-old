@@ -42,19 +42,22 @@
             <? endforeach ?>
           </div>
         </div>
-        <div class="span-22 prepend-1 prepend-top last">
-          <div class="span-7 header-lg align-right">
-            Amount Remaining:
+        <? if($assignment->job()->isFixed()): ?>
+          <div class="span-22 prepend-1 prepend-top last">
+            <div class="span-7 header-lg align-right">
+              Amount Remaining:
+            </div>
+            <div class="span-4 last">
+              <?= money($paid) ?>
+            </div>
           </div>
-          <div class="span-4 last">
-            <?= money($paid) ?>
-          </div>
-        </div>
+        <? endif ?>
         <div class="span-22 prepend-1 prepend-top last">
           <div class="span-7 header-lg align-right">
             <?= form_label('Final Payment:') ?>
           </div>
           <div class="span-4 last">
+            <? if($assignment->job()->isHourly()) $paid = 0; ?>
             <?= form_input('amount',$paid,'class="required number"') ?>
           </div>
 <!--          <div class="span-4 last hint">

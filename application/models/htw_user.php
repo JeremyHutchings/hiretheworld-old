@@ -1935,6 +1935,9 @@ class HTW_User extends BaseModel
     case 'Job':
       return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
       break;
+    case 'Assignment':
+      return ( $this->id == $object->job()->owner_id ) or ( $this->isAdministrator() );
+      break;
     case 'PaymentMethod':
       return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
       break;
