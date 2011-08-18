@@ -280,11 +280,19 @@ class reports {
    */
   function summaryCampaigns($all = false)
   {
-    if ( !$all ) $condition = 'where c.expiry > now()';
-    else $condition = '';
+    if ( !$all )
+    {
+      $group = 'if(c.expiry > now(), c.description, \' EXPIRED CAMPAIGNS\')';
+      $id = 'if(c.expiry > now(), c.id, -1)';
+    }
+    else
+    {
+      $group = 'c.description';
+      $id = 'c.id';
+    }
     
     $query = "
-      select c.description campaign, c.id campaign_id, 
+      select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired,
              count(distinct uc.user_id) total_users, 
              count(distinct contests.owner_id)+count(distinct jobs.owner_id) active_clients,
              count(distinct applications.provider_id)+count(distinct entries.designer_id) active_contractors,
@@ -310,8 +318,7 @@ class reports {
       left outer join (select e.designer_id from dt_entries e 
                         where e.deleted = 0 group by e.designer_id) entries 
                    on uc.user_id=entries.designer_id
-      $condition
-       group by c.description asc with rollup";
+       group by $group asc with rollup";
      
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();
