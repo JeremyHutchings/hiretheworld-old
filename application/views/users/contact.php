@@ -52,11 +52,11 @@
           <? endif ?>
           <tr>
             <th>First Name:</th>
-            <td><?= form_input('first_name', $this->auth_user->first_name, 'class="required span-7"') ?></td>
+            <td><?= form_input('first_name', $this->auth_user->first_name, 'class="span-7"') ?></td>
           </tr>
           <tr>
             <th>Last Name:</th>
-            <td><?= form_input('last_name', $this->auth_user->last_name, 'class="required span-7"') ?></td>
+            <td><?= form_input('last_name', $this->auth_user->last_name, 'class="span-7"') ?></td>
           </tr>
           <tr>
             <th>Country:</th>
