@@ -145,7 +145,7 @@
         <p>Is your company cyrrently in stealth mode? Customize your contest to meet 
         the unique needs of your business.</p>
 
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[4]', 'id' => 'feature[4]', 'value' => 4, 'checked' => FALSE)); ?></div>
+        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[4]', 'id' => 'feature[4]', 'value' => 4, 'checked' => $project->is(4))); ?></div>
         <div class="span-22 append-bottom last">
           <?= form_label('Stealth Mode (+$69)', 'feature[4]'); ?>
           <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer
@@ -153,7 +153,7 @@
                   excluded from search engines such as Google and Bing.</span>', 'feature[4]'); ?>
         </div>
 
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[3]', 'id' => 'feature[3]', 'value' => 3, 'checked' => FALSE)); ?></div>
+        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[3]', 'id' => 'feature[3]', 'value' => 3, 'checked' => $project->is(3))); ?></div>
         <div class="span-22 last append-bottom">
           <?= form_label('Search Engine Exclusion (+$39)', 'feature[3]'); ?>
           <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'feature[3]'); ?>
@@ -162,7 +162,7 @@
         <hr class="space" />
         <p>Want to keep all of your entires between you and the designer?</p>
         
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[6]', 'id' => 'feature[6]', 'value' => 6, 'checked' => FALSE)); ?></div>
+        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[6]', 'id' => 'feature[6]', 'value' => 6, 'checked' => $project->is(6))); ?></div>
         <div class="span-22 append-bottom last">
           <?= form_label('Blind Mode (+$149)', 'feature[6]'); ?>
           <?= form_label('<span><br/>During the course of the contest individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active inth e day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature[6]'); ?>
@@ -176,7 +176,7 @@
       <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
               <div class="span-22 last prepend-top">
                   <div id="length" class="span-8 value-slider center"></div>
-                  <input type="hidden" name="length" value="7">
+                  <input type="hidden" name="length" value="<?= $project->length ?>">
               </div>
 
       <hr class="space" />

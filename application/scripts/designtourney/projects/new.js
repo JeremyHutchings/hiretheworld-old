@@ -17,7 +17,7 @@ function initBrief() {
             $('input[name="'+id+'"]').val(ui.value);
           },
           stop: function(event, ui) {
-            $('form#create-brief').ajaxSubmit();
+            $('form#brief-form').ajaxSubmit();
           }
         });
       });
@@ -153,12 +153,13 @@ $(function()
               min: 3,
               max: 11,
               step: 2,
+              value: $('input[name="length"]').val(),
               slide: function(event, ui) {
-                    $('input[name="length"]').val(ui.value);
-                  },
+                  $('input[name="length"]').val(ui.value);
+                },
               stop: function(event, ui) {
                   $('form#brief-form').ajaxSubmit();
-                  }
+                }
           });
           var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
           displayTab('contest-details');

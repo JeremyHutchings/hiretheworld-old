@@ -118,6 +118,7 @@ class Ajax extends CI_Controller {
     $data['project_type'] = $this->project->projectType();
     $data['project'] = $this->project;
     $data['styles'] = $this->getStyles();
+    $data['features'] = $this->project->features();
     
     $this->load->view('designtourney/projects/create-brief', $data);
   }

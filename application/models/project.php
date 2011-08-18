@@ -494,11 +494,11 @@ class Project extends BaseProject
    */
   public function saveFeatures($paid_features = null, $free_features = null, $date = null)
   {
+    $this->db->delete('dt_projects_features', array('project_id'=>$this->id));
     if( is_array($paid_features) )
     {
       foreach( $paid_features as $feature_id )
       {
-        $this->db->delete('dt_projects_features', array('project_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id, 'feature_id'=>$feature_id));
         $values = array('project_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('paid')->id, 'date'=>$date);
         $this->db->insert('dt_projects_features', $values);
       }
@@ -507,7 +507,6 @@ class Project extends BaseProject
     {
       foreach( $free_features as $feature_id )
       {
-        $this->db->delete('dt_projects_features', array('project_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id, 'feature_id'=>$feature_id));
         $values = array('project_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('free')->id, 'date'=>$date);
         $this->db->insert('dt_projects_features', $values);
       }
