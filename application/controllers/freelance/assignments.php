@@ -332,7 +332,7 @@ class Assignments extends CI_Controller {
     }
     else
       $data['data'] = false;
-    redirect('freelance/assignments/ended');
+    redirect('freelance/assignments');
   }
 
   public function pay()

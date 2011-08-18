@@ -30,9 +30,7 @@ class Jobs extends CI_Controller {
 
       $data['view'] = 'list-view';
       $data['view_tab'] = 'jobs/'.$tab;
-      $data['view_filter'] = 'jobs/filter';
       $data['page'] = 'jobs';
-      $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Postings';
       $data['page_description'] = '';
@@ -260,12 +258,12 @@ class Jobs extends CI_Controller {
             if ($draft)
             { // not allowed to save as a draft
               $this->session->set_usermsg(4, 'Your job has been posted and cannot be saved as a draft. Please repost the job if changes must be made.');
-              $this->history->push('freelance/jobs/open');
+              $this->history->push('freelance/jobs');
             }
             else
             {
               $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
-              $this->history->push('freelance/jobs/draft');
+              $this->history->push('freelance/jobs');
             }
           }
           else
@@ -401,7 +399,7 @@ class Jobs extends CI_Controller {
     {
       $this->job->close();
       $this->session->set_usermsg(2, 'Your job has now been closed.');
-      redirect('freelance/jobs/closed');
+      redirect('freelance/jobs');
     }
     else
     {
