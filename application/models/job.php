@@ -72,8 +72,6 @@ class Job extends BaseProject
   /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
   /** @var static array */
-  static $_DURATIONS = array(1=>'Less than 1 week', 2=>'Less than 1 month', 3=>'1 to 3 months', 4=>'3 to 6 months', 5=>'More than 6 months');
-  /** @var static array */
   static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
   /** @var static array */
   static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
@@ -233,7 +231,7 @@ class Job extends BaseProject
   {
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
-
+  
   /**
    * Returns a subcategory object matching the job.
    *
@@ -254,7 +252,7 @@ class Job extends BaseProject
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'Fixed Budget';
     else
-      return 'Hourly';
+      return 'Hourly Rate';
   }
 
   /**
@@ -559,7 +557,8 @@ class Job extends BaseProject
    */
   public function duration()
   {
-    return self:: $_DURATIONS[$this->duration];
+    $this->load->model_only('candidate');
+    return candidate:: $_DELIVERY[$this->duration];
   }
 
   /**

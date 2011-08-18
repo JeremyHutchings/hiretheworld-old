@@ -40,14 +40,16 @@
           <?= $candidate->delivery() ?>
         </div>
       </div>
-      <div class="span-15 last">
-        <div class="span-4 align-right header-sm">
-          <?= form_label('Upfront payment') ?>:
+      <? if($job->isFixed()): ?>
+        <div class="span-15 last">
+          <div class="span-4 align-right header-sm">
+            <?= form_label('Upfront payment') ?>:
+          </div>
+          <div id="upfront_payment" class="span-11 last">
+            <?= $candidate->upfrontPayment() ?>
+          </div>
         </div>
-        <div id="upfront_payment" class="span-11 last">
-          <?= $candidate->upfrontPayment() ?>
-        </div>
-      </div>
+      <? endif ?>
       <? if( $job->owner()->paysTax() ): ?>
         <div class="span-15 last">
           <div class="span-4 align-right header-sm">

@@ -501,15 +501,15 @@ class SystemProject extends BaseModel
       // with this project.
       case 'initial':
         if( !$include_external )
-          $this->db->where('payment_methods.external',0);
+          $this->db->where('payment_methods.external', 0);
 
         $result =
           $this->db
           ->select('payment_methods.*')
-          ->join('payment_methods','payment_methods.id = projects_payment_methods.payment_method_id')
-          ->where('projects_payment_methods.project_id',$this->{$this->_pk})
+          ->join('payment_methods', 'payment_methods.id = projects_payment_methods.payment_method_id')
+          ->where('projects_payment_methods.project_id', $this->{$this->_pk})
           ->limit(1)
-          ->order_by('id','asc')
+          ->order_by('id', 'asc')
           ->get('projects_payment_methods')
           ->row();
         $temp_paymentmethod->load( $result );

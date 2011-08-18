@@ -494,7 +494,7 @@ class Notification extends BaseModel
    *
    * @param string $groupCode - 1 character group code
    */
-  function allInGroup($groupCode = null , $user = null, $default = null)
+  function allInGroup($groupCode = null, $user = null, $default = null)
   {
     $ret = "";
     foreach (self::$_NOTIFICATIONS as $id => $cur)
@@ -1245,7 +1245,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
-    $this->event('35', $entry->project()->site() , $data);
+    $this->event('35', $entry->project()->site(), $data);
   }
 
   function commentForOwner($entry)
@@ -1319,7 +1319,7 @@ class Notification extends BaseModel
     $data['body'] = 'A new pitch has been submitted to your viral contest';
     if( $pitch->contest()->numberOfPitches('queued') > 1 )
       $data['body'] = $pitch->contest()->numberOfPitches('queued').' new pitches have been submitted to your viral contest';
-    $this->event('42', 'viral_contests' , $data, true);
+    $this->event('42', 'viral_contests', $data, true);
   }
 
   function entrySubmitted($entry)
@@ -1331,7 +1331,7 @@ class Notification extends BaseModel
     $data['body'] = 'There\'s a new video ready for you to approve!';
     if( $entry->contest()->numberOfVideos('queued') > 1 )
       $data['body'] = $entry->contest()->numberOfVideos('queued').' new videos ready for you to approve!';
-    $this->event('43', 'viral_contests' , $data, true);
+    $this->event('43', 'viral_contests', $data, true);
   }
 
   function entryFailed($entry)
@@ -1341,7 +1341,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
     $data['body'] = 'Your recent video entry failed to upload';
-    $this->event('57', 'viral_contests' , $data, true);
+    $this->event('57', 'viral_contests', $data, true);
   }
 
   function pitchReplied($pitch)
@@ -1351,7 +1351,7 @@ class Notification extends BaseModel
     $data['source_id'] = $pitch->contest_id;
     $data['pitch'] = $pitch;
     $data['body'] = 'You have received new feedback for your pitch';
-    $this->event('44', 'viral_contests' , $data, true);
+    $this->event('44', 'viral_contests', $data, true);
   }
 
   function entryApproved($entry)
@@ -1361,7 +1361,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
     $data['body'] = 'Congratulations, your video has been approved!';
-    $this->event('45', 'viral_contests' , $data, true);
+    $this->event('45', 'viral_contests', $data, true);
   }
 
   function entryDeclined($entry)
@@ -1371,7 +1371,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->contest_id;
     $data['entry'] = $entry;
     $data['body'] = 'The status of your pending video entry has been updated';
-    $this->event('46', 'viral_contests' , $data, true);
+    $this->event('46', 'viral_contests', $data, true);
   }
 
   function weeklyViewBonus($entry, $bonus, $points)
@@ -1384,7 +1384,7 @@ class Notification extends BaseModel
     $data['points'] = $points;
     $data['entry'] = $entry;
     $data['body'] = 'Congratulations! You\'ve won the Weekly View Bonus and received '.$bonus.' extra points';
-    $this->event('47', 'viral_contests' , $data, true);
+    $this->event('47', 'viral_contests', $data, true);
   }
 
   function weeklySocialBonus($entry, $bonus, $points)
@@ -1397,7 +1397,7 @@ class Notification extends BaseModel
     $data['points'] = $points;
     $data['entry'] = $entry;
     $data['body'] = 'Congratulations! You\'ve won the Weekly Social Bonus and received '.$bonus.' extra points';
-    $this->event('48', 'viral_contests' , $data, true);
+    $this->event('48', 'viral_contests', $data, true);
   }
 
   function weeklyFeedbackBonus($entry, $bonus, $points)
@@ -1410,7 +1410,7 @@ class Notification extends BaseModel
     $data['points'] = $points;
     $data['entry'] = $entry;
     $data['body'] = 'Congratulations! You\'ve won the Weekly Feedback Bonus and received '.$bonus.' extra points';
-    $this->event('49', 'viral_contests' , $data, true);
+    $this->event('49', 'viral_contests', $data, true);
   }
 
   function paymentReceived($payment)
@@ -1420,7 +1420,7 @@ class Notification extends BaseModel
     $data['balance'] = $payment->amount;
     $data['paymentMethod'] = $payment->source();
     $data['body'] = 'Payment of '.money($payment->amount).' was received. Thank you!';
-    $this->event('9', 'hiretheworld' , $data);
+    $this->event('9', 'hiretheworld', $data);
   }
 
   function paymentFailed($paymentMethod, $balance)
@@ -1430,7 +1430,7 @@ class Notification extends BaseModel
     $data['balance'] = $balance;
     $data['paymentMethod'] = $paymentMethod;
     $data['body'] = 'Payment of '.money($balance).' failed!';
-    $this->event('21', 'hiretheworld' , $data);
+    $this->event('21', 'hiretheworld', $data);
   }
 
   function paymentMethodMissing($user)
@@ -1439,7 +1439,7 @@ class Notification extends BaseModel
     $data['subject'] = 'Payment method missing.';
     $data['balance'] = $user->balance(null, 1);
     $data['body'] = 'Please set up your payment method.';
-    $this->event('4', 'hiretheworld' , $data);
+    $this->event('4', 'hiretheworld', $data);
   }
 
   function savedContestDraft($project)
