@@ -1259,6 +1259,12 @@ class Users extends CI_Controller {
           $data['portfolio'] = $this->portfolio->all($this->user->id);
           $data['assets'] = get_assets(($data['edit'])?'provider/portfolioEdit':'provider/portfolio');
         }
+        elseif ($page == 'feedback')
+        {
+          $this->load->model('candidate');
+          $data['candidate'] = $this->candidate;
+          $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
+        }
         else
         {
           $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
@@ -1272,8 +1278,10 @@ class Users extends CI_Controller {
       else
       {
         $this->load->model('fr_user', 'fr_user', true);
+        $this->load->model('candidate');
         $this->fr_user->read($this->auth_user->id);
         $data['fr_user'] = $this->fr_user;
+        $data['candidate'] = $this->candidate;
 
         $data['view'] = 'users/profile-employer';
         $data['view_tab'] = "users/profile-employer-$page";

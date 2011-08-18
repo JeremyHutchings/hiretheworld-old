@@ -12,7 +12,7 @@
       </tr>
       <tr>
         <th class="span-3"><a href="#" class="sort" id="last_active">Last Login</a></th>
-        <th class="span-3"><a href="#" class="sort" id="last_active">Last Activity</a></th>
+        <th class="span-3"><a href="#" class="sort" id="last_record">Last Activity</a></th>
         <th class="span-1"><a href="#" class="sort" id="entries">Entries</a></th>
         <th class="span-1"><a href="#" class="sort" id="applications">Appli cations</a></th>
         <th class="span-2"><a href="#" class="sort" id="total_earned">Total Earned</a></th>

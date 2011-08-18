@@ -1,4 +1,4 @@
-<?php
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the job application controller
  *
@@ -343,16 +343,18 @@ class Applications extends CI_Controller {
   public function hire($job_id, $provider_id)
   {
     $this->job->read($job_id);
+    $this->candidate->read($provider_id, $job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      if ($this->auth_user->hasVerifiedPaymentMethod())
+      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
+      // of the job budget on his account
+      if ($this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->candidate->bid,2)))
       {
         $this->load->model('dt_user', 'dt_user', true);
         $this->load->model('assignment', 'assignment', true);
         $this->assignment->job_id = $job_id;
   
         $this->dt_user->read($provider_id);
-        $this->candidate->read($provider_id, $job_id);
         $data['candidate'] = $this->candidate;
         $data['dt_user'] = $this->dt_user;
         $data['job'] = $this->job;

@@ -219,8 +219,10 @@
           <div class="span-6 header-xlg append-bottom"><?= $candidate->delivery() ?></div>
           <div class="span-6 header-lg">Your Bid:&nbsp;&nbsp;<strong class="header-xlg"><?= $candidate->bid('short') ?></strong></div>
           <div class="span-6 header-sm append-bottom"><strong>Paid to you:&nbsp;&nbsp;<?= money($candidate->paidToContractor()) ?> USD</strong></div>
-          <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
-          <div class="span-4 big-text header-xlg"><?= $candidate->upfrontPayment() ?></div>
+          <? if ($job->isFixed()): ?>
+            <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
+            <div class="span-4 big-text header-xlg"><?= $candidate->upfrontPayment() ?></div>
+          <? endif ?>
         </div>
       </div>
       <? if ($candidate->hasApplied($job) or $candidate->isInterviewing($job)): ?>
@@ -299,22 +301,24 @@
                   </div>
                 </div>
 
-                <div class="span-14 last append-bottom prepend-top">
-                  <div class="span-4 align-right header-lg">
-                    <?= form_label('Upfront Payment','upfront_payment') ?>
-                    <br/>
-                    <span class="hint">(optional)</span>
+                <? if ($job->isFixed()): ?>
+                  <div class="span-14 last append-bottom prepend-top">
+                    <div class="span-4 align-right header-lg">
+                      <?= form_label('Upfront Payment','upfront_payment') ?>
+                      <br/>
+                      <span class="hint">(optional)</span>
+                    </div>
+                    <div class="span-6 last">
+                      <?= form_input('upfront_percent',$candidate->bid == 0 ? 0 : $candidate->upfrontPaymentPercent(),'class="span-3 digits"') ?><strong>%</strong>
+                      <br />
+                      <span class="hint left">You can limit your risk by requiring an upfront payment. <!--a href="#" title="help text here">What is an upfront payment</a></span-->
+                    </div>
+                    <div class="span-3" id="upfront-amount">
+                      <?= money(0) ?>
+                    </div>
                   </div>
-                  <div class="span-6 last">
-                    <?= form_input('upfront_percent',$candidate->bid == 0 ? 0 : $candidate->upfrontPaymentPercent(),'class="span-3 digits"') ?><strong>%</strong>
-                    <br />
-                    <span class="hint left">You can limit your risk by requiring an upfront payment. <!--a href="#" title="help text here">What is an upfront payment</a></span-->
-                  </div>
-                  <div class="span-3" id="upfront-amount">
-                    <?= money(0) ?>
-                  </div>
-                </div>
-
+                <? endif ?>
+                
                 <div class="span-14 last append-bottom">
                   <div class="span-4 align-right header-sm">
                     <?= form_label('Estimated Delivery','delivery') ?>

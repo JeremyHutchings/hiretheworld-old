@@ -322,15 +322,17 @@ class Assignments extends CI_Controller {
         $this->assignment->save();
 
         // Paying the freelancer after the feedback is given
-        $this->load->model('notification', 'notification', true);
         $this->load->model('payment', 'payment', true);
-        $payment = $this->db->from('payments')->where( array('payments.source_id'=>$this->assignment->id, 'payments.type'=>payment::$_TYPES['freelance final payment'], 'payments.site'=>payment::$_SITES['freelance']) )->get()->row();
-        $this->payment->read($payment->id);
-        $this->payment->type = payment::$_TYPES['assignment'];
-        $this->payment->save();
+        $this->payment->readBySource($this->assignment, payment::$_TYPES['freelance final payment']);
 
-        $this->notification->creditReceived($this->payment);
-
+        if ( $this->payment->exists() )
+        {
+          $this->payment->type = payment::$_TYPES['assignment'];
+          $this->payment->save();
+          $this->load->model('notification', 'notification', true);
+          $this->notification->creditReceived($this->payment);
+        }
+        
         if ( trim($this->input->post('comments_for_client')) )
         {
           $this->comment->body = $this->input->post('comments_for_client');
