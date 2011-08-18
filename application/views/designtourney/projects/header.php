@@ -128,8 +128,8 @@
         <? $name = strtolower($project->projectType()->name) ?>
         <div class="span-15 prepend-1 last">
           <div class="append-bottom" id="blurp">
-            Set a budget, tell us what you want, and relax as you watch <b>100's of <?= $name ?> design concepts</b> roll in.
-            Entries arrive within hours and our <b>moneyback guarantee</b> ensures there is no risk.
+            Set a budget, tell us what you want, and relax as you watch <b>hundreds of <?= $name ?> design concepts</b> roll in.
+            Entries arrive within hours and our <b>money-back guarantee</b> ensures there is no risk.
           </div>
           <div class="append-bottom" id="stats">
             Look below to see how <?= $project->owner()->user_name ?> ran a successul contest for <span>$<?= $project->combinedPrizeAmounts() ?></span>
