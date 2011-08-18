@@ -51,7 +51,7 @@
         <p>I need a design for my book cover.</p>
       </div>
 
-      <div class="design-item span-23 last center">
+      <div class="design-item span-20 last center">
         <h2><a href="#" class="other-design">Other Custom Design</a></h2>
         <p>I need a graphic design that isn't specified in the other categories.</p>
       </div>
