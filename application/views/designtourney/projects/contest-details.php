@@ -38,7 +38,7 @@
             <th>
               <div class="budget-type">Budget</div class="budget-type">
               <div class="budget-level-top">
-                <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'budget' )->prize_multiplier ?></div>
+                <div class="price"><?= money( $project_type->minimum_price * $project->budgetType( 'budget' )->prize_multiplier + $project->budgetType( 'budget' )->fee, true) ?></div>
               </div>
               <div class="budget-level-bottom">
               </div>
@@ -46,7 +46,7 @@
             <th class="popular">
               <div class="budget-type">Standard</div class="budget-type">
               <div class="budget-level-top">
-                <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier ?></div>
+                <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier + $project->budgetType( 'standard' )->fee ?></div>
                 <p class="popular">Most Popular</p>
               </div>
               <div class="budget-level-bottom popular">
@@ -55,7 +55,7 @@
             <th>
               <div class="budget-type">Pro</div class="budget-type">
               <div class="budget-level-top">
-                <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier ?></div>
+                <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier + $project->budgetType( 'pro' )->fee ?></div>
               </div>
               <div class="budget-level-bottom">
               </div>
@@ -114,19 +114,22 @@
           <div class="span-7"><h5>Choose Your Feature Set:</h5></div>
           <div class="span-5 center">
             <?php
-              echo form_radio(array('name'=>'feature_set[]', 'id'=>'budget'));
+              echo form_radio(array('name'=>'budget_type_id', 'id'=>'budget'));
+              echo form_hidden('prize_amount',$project_type->minimum_price * $project->budgetType( 'budget' )->prize_multiplier);
               echo form_label('Budget', 'budget');
             ?>
           </div>
           <div class="span-5 center">
             <?php
-              echo form_radio(array('name'=>'feature_set[]', 'id'=>'standard'));
+              echo form_radio(array('name'=>'budget_type_id', 'id'=>'standard'));
+              echo form_hidden('prize_amount',$project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier);
               echo form_label('Standard', 'standard');
             ?>
           </div>
           <div class="span-5 center">
             <?php
-              echo form_radio(array('name'=>'feature_set[]', 'id'=>'pro'));
+              echo form_radio(array('name'=>'budget_type_id', 'id'=>'pro'));
+              echo form_hidden('prize_amount',$project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier);
               echo form_label('Pro', 'pro');
             ?>
           </div>
@@ -162,11 +165,12 @@
         <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[6]', 'id' => 'feature[6]', 'value' => 6, 'checked' => FALSE)); ?></div>
         <div class="span-22 append-bottom last">
           <?= form_label('Blind Mode (+$149)', 'feature[6]'); ?>
-          <?= form_label('<span>During the course of the contest</span>', 'feature[6]'); ?>
+          <?= form_label('<span>During the course of the contest individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active inth e day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature[6]'); ?>
         </div>
 
       <h3>Promotion Options</h3>
       <hr class="space" />
+      
 
       <h3>Contest Timeline</h3>
       <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
@@ -181,9 +185,9 @@
       <hr class="space" />
       <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
-      <div class="span-21 prepend-1"><p>First Place Bonus Prize     $</p>
-        <?= form_input('bonus_prize[]', ''); ?>
-      </
+      <div class="span-21 prepend-1"><p>First Place Prize     $</p>
+        <?= form_input('prize[]', ''); ?>
+      </div>
     </div>
     <a href="#">Add more prizes</a>
     </div>
