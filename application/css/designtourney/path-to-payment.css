@@ -157,6 +157,10 @@
 label span {
   font-weight: normal;
 }
+.satisfaction-guaranteed-banner img {
+  position: relative;
+  left: -13px;
+}
   
   
 /**
