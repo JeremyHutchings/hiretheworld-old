@@ -10,7 +10,7 @@
   display: inline-block;
   margin-right: 2em;
   font-weight: bold;
-  font-size: 1.8em;
+  font-size: 1.4em;
 }
 .start-a-contest #tabs.steps li a {
   color: #8c8f94;
@@ -23,7 +23,7 @@
   display: inline-block;
   text-align: center;
   padding: 0;
-  margin: 0 3px 0 0;
+  margin: 0 5px 0 0;
   width: 26px;
   background: #8c8f94;
   color: #fff;
@@ -47,6 +47,9 @@
   left: 0;
   background: transparent url('../../images/process-tab-point-inactive.png') no-repeat 50% 100%;
 }
+.start-a-contest #tabs.steps li.future a.action {
+    border: 5px solid black;
+}
 
 
 /**
@@ -69,12 +72,61 @@
   cursor: default;
 }  
   
-  
-  /**
-   *
-   * Content
-   *
-   */
+/**
+ *
+ * Sliders
+ *
+ */
+.ui-slider-horizontal .ui-slider-handle {
+  border: none;
+  background: transparent url('../../images/slider-handle.png') no-repeat;
+  height: 23px;
+}
+.start-a-contest .ui-slider.ui-slider-horizontal.ui-corner-all {
+  border: none;
+  border-bottom: 4px solid #c2c2c2;
+}
+.start-a-contest .ui-slider-handle.ui-corner-all {
+  -webkit-border-radius: 0px;
+  moz-border-radius: 0px;
+}
+.budget-level th.first {
+  font-size: 180%;
+}
+
+
+.silver {
+  background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  border: 1px solid #ccc;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+.button-container {
+  padding: 15px 15px;
+}
+.button-container h5 {
+  margin: 0;
+}
+.button-container p {
+  font-size: 110%;
+  margin: 0;
+}
+.logo-style label {
+  margin-top: -3px;
+}
+
+
+/**
+ *
+ * Content
+ *
+ */
+.start-a-contest h2 {
+  text-align: left;
+  margin: 0;
+}
 .start-a-contest div.tabContent {
   background: white;
   border: none;
@@ -84,20 +136,34 @@
   border-radius: 5px;
   padding: 20px 0 0 0;
 }
+.start-a-contest .tabContent div.grey-box {
+  border: 1px solid lightgrey;
+  padding: 5px;
+}
 .box div.boxContent {
   padding: 15px 30px;
 }
-  
-  
-  /**
-   *
-   * Design Project Type Page
-   *
-   */
-div.design-item h2 {
-  text-align: left;
-  margin: 0;
+.logo-style-box {
+  height: 200px;
+  margin-right: 40px;
 }
+.logo-style-box img {
+  width: 302px;
+  height: auto;
+}
+.grey {
+  color: grey;
+}
+label span {
+  font-weight: normal;
+}
+  
+  
+/**
+ *
+ * Design Project Type Page
+ *
+ */
 div.design-item.center h2 {
   text-align: center;
   margin: 0;
@@ -110,11 +176,11 @@ div.design-item p {
   width: 400px;
 }
 
-  /**
-   *
-   * Blue ribbon header
-   *
-   */
+/**
+ *
+ * Blue ribbon header
+ *
+ */
 .ribbon-img {
   padding: 10px 15px 10px 10px;
   height: 51px;
@@ -144,11 +210,11 @@ div.design-item p {
 }
 
 
-  /**
-   *
-   * Images at either end of the blue ribbon-img
-   *
-   */
+/**
+ *
+ * Images at either end of the blue ribbon-img
+ *
+ */
 .ribbon-img.blue span.ribbon-img-left {
   background: url('../../images/ribbon-left.png') no-repeat 0 50%;
   width: 17px;

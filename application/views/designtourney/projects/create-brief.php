@@ -1,5 +1,5 @@
 <div class="container">
-    <div class="span-23 box">
+    <div class="span-24 box">
       <div class="span-14 last ribbon-img blue">
         <span class="ribbon-img-left"></span>
         <h1> You are creating a: <?=_htmltransform($project_type->name)?> Design Contest </h1>
@@ -7,7 +7,7 @@
         <span class="ribbon-img-right"></span>
       </div>
       <div class="boxContent">
-        <div class="prepend-top span-21 best-logo append-bottom">
+        <div class="prepend-top span-22 best-logo append-bottom">
           <h3> Describe the best <?=_htmltransform($project_type->name)?> design for your brand. </h3>
           <p> To get a great logo for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Clarity helps attract the world's best designers. </p>
         </div>
@@ -25,29 +25,30 @@
         </div>
         <hr/>
         <? if ( $project->project_type_id == 1 ): ?>
-        <div class="logo-style span-23">
-          <span class="span-23 append-bottom"><h3> What style of logo would you like?</h3></span>
-          <div class="span-11">
-            <?= form_label('I have no preference','no-pref'); ?>
+        <div class="logo-style span-24 append-bottom">
+          <span class="span-24 append-bottom"><h3> What style of logo would you like?</h3></span>
+          <div class="span-11">            
             <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->styles() ); ?>
+            <?= form_label('I have no preference','no-pref'); ?>
           </div>  
           <div class="span-11">
-            <?= form_label('I have a specific style in mind','pref'); ?>
             <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $project->styles() ); ?>
+            <?= form_label('I have a specific style in mind','pref'); ?>
           </div>
-          <div id="all-styles" class="<?= $project->styles()? '' : 'hidden' ?>">
+          <div id="all-styles" class="<?= $project->styles()? '' : 'hidden' ?> span-23 last prepend-top">
+            <h3 class="span-24">Choose the style you would like your logo to be:</h3>
           <? foreach( $styles as $style): ?>
-            <div class="span-9 box append-bottom">
+            <div class="span-10 grey-box logo-style-box append-bottom">
               <div class="span-1 left">
                 <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$project->hasStyle( $style ))); ?>
               </div>
-              <div class="span-8 last">
+              <div class="span-9 last">
                 <label for="style_id_<?=$style->id?>"><?=_htmltransform($style->name)?></label>
               </div>
-              <div class="prepend-1 span-8 last">
+              <div class="prepend-1 span-9 append-bottom grey last">
                 <?= $style->description ?>
               </div>
-              <div class="span-9 last">
+              <div class="span-10 center last">
                 <label for="style_id_<?=$style->id?>"><img src="<?= HTW .'application/images/projects/'. $style->image_name ?>"/></label>
               </div>
             </div>
@@ -56,14 +57,15 @@
         </div>
         <hr/>
         <? endif ?>
-        <div class="values">
+        <div class="span-24 values append-bottom">
           <h3> What values should your <?=$project_type->name ?> should communicate </h3>
           <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
-              <div class="span-23 last prepend-top">
+              <div class="span-22 last prepend-top prepend-2">
                 <div class="span-3"><?=$label[0]?></div>
-                  <div id="<?='question_'.$slider->id?>" class="span-8 value-slider center">
+                <div class="span-8 append-1">
+                  <div id="<?='question_'.$slider->id?>" class="value-slider"></div>
                 </div>
-                <div class="span-3"><?=$label[1]?></div>
+                <div class="span-3 last"><?=$label[1]?></div>
               </div>
               <? $slider_val = $project->getAnswer($slider->id); if ($slider_val == ''): $slider_val = 50; endif; ?>
               <input type="hidden" name="<?='question_'.$slider->id?>" value="<?=$slider_val?>">

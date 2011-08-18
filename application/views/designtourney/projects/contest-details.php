@@ -1,27 +1,36 @@
 <div id="design-categories" class="container">
-  <div class="span-23 box">
+  <div class="span-24 box">
+    <div class="span-14 last ribbon-img blue">
+      <span class="ribbon-img-left"></span>
+      <h1> You are creating a: <?=_htmltransform($project_type->name)?> Design Contest </h1>
+      <p>Not what what you want? <a href="#" id="go-back">Go back and choose a different design contest.</a></p>
+      <span class="ribbon-img-right"></span>
+    </div>
     <div class="boxContent">
-      <h1 class="title">Design Contest Details</h1>
-      <div class="span-23">
-        <div class="span-11">
+      <div class="span-24 prepend-top append-bottom">
+        <div class="span-9">
           <h5>Continue on with our most popular setting:</h5>
         </div>
-        <div class="span-11 button-container silver">
-          <a href="#" class="action go-right right">Start Your Contest</a>
-          <h5>Standard Contest</h5>
-          <p>Total: $###</p>
+        <div class="span-11 last button-container silver">
+          <div class="span-5">
+            <h5>Standard Contest</h5>
+            Total: $###
+          </div>
+          <div class="span-5 last">
+            <a href="#" class="action go-right right">Start Your Contest</a>
+          </div>
         </div>
       </div>
 
-      <div class="span-23 or">
-        <p>OR</p>
+      <div class="span-24">
+        <h5>OR Choose &amp; customize your settings:</h5>
       </div>
 
     <div class="span-23">
       <h5>Choose &amp; customize your settings:</h5>
     </div>
 
-    <div class="span-23 budget-level">
+    <div class="span-22 budget-level">
       <table>
         <thead>
           <tr>
@@ -101,25 +110,26 @@
         </tbody>
       </table>
 
-      <div class="span-23">
-        <div class="span-8"><h5>Choose Your Feature Set:</h5></div>
+        <div class="span-22 last append-bottom">
+          <div class="span-7"><h5>Choose Your Feature Set:</h5></div>
           <div class="span-5 center">
-          <?php
-            echo form_radio(array('name'=>'budget_type_id', 'value'=>'1', 'id'=>'budget'));
-            echo form_label('Budget', 'budget');
-          ?>
-        </div>
-        <div class="span-5 center">
-          <?php
-            echo form_radio(array('name'=>'budget_type_id', 'value'=>'2', 'id'=>'standard'));
-            echo form_label('Standard', 'standard');
-         ?>
-        </div>
-        <div class="span-5 center">
-          <?php
-            echo form_radio(array('name'=>'budget_type_id', 'value'=>'3', 'id'=>'pro'));
-            echo form_label('Pro', 'pro');
-          ?>
+            <?php
+              echo form_radio(array('name'=>'feature_set[]', 'id'=>'budget'));
+              echo form_label('Budget', 'budget');
+            ?>
+          </div>
+          <div class="span-5 center">
+            <?php
+              echo form_radio(array('name'=>'feature_set[]', 'id'=>'standard'));
+              echo form_label('Standard', 'standard');
+            ?>
+          </div>
+          <div class="span-5 center">
+            <?php
+              echo form_radio(array('name'=>'feature_set[]', 'id'=>'pro'));
+              echo form_label('Pro', 'pro');
+            ?>
+          </div>
         </div>
         <hr />
       </div>
@@ -162,7 +172,7 @@
 
       <h3>Contest Timeline</h3>
       <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
-              <div class="span-23 last prepend-top">
+              <div class="span-22 last prepend-top">
                   <div id="length" class="span-8 value-slider center"></div>
                   <input type="hidden" name="length" value="7">
               </div>
@@ -173,9 +183,9 @@
       <hr class="space" />
       <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
-      <div class="span-22 prepend-1"><p>First Place Bonus Prize     $</p>
+      <div class="span-21 prepend-1"><p>First Place Bonus Prize     $</p>
         <?= form_input('bonus_prize[]', ''); ?>
-      </div>
+      </
     </div>
     <a href="#">Add more prizes</a>
     </div>
