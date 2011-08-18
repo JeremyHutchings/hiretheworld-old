@@ -1,6 +1,6 @@
-/* Anthony, 08/16 */
+/* Anthony, 08/17 */
 
-/* Create users activity views */
+/* Adding total_earned and total_spent to the users' activity view */
 create or replace ALGORITHM = TEMPTABLE view all_activity as 
 select d.owner_id user_id, count(distinct d.id) contests, 0 jobs, 0 in_contests, 0 in_jobs, 0 entries, 0 applications, max(d.start_date) last_record, 0 total_earned, 0 total_spent
   from dt_projects d
@@ -21,6 +21,16 @@ select cd.provider_id user_id, 0 jobs, 0 contests, 0 in_contests, count(distinct
   from fr_candidates cd
  where cd.status in (1, 2, 3, 5, 7) 
  group by cd.provider_id
+union
+select d.owner_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entries, 0 applications, '1900-01-01' last_record, 0 total_earned, sum(p.amount) total_spent
+  from payments p, dt_projects d
+ where d.id=p.source_id and p.type in (6) 
+ group by d.owner_id
+union
+select j.owner_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entries, 0 applications, '1900-01-01' last_record, 0 total_earned, sum(p.amount) total_spent
+  from payments p, fr_assignment a, fr_jobs j
+ where a.id=p.source_id and p.type in (1,7) and a.job_id=j.id
+ group by j.owner_id
 union
 select a.provider_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entries, 0 applications, '1900-01-01' last_record, sum(p.amount) total_earned, 0 total_spent
   from payments p, fr_assignments a 
