@@ -71,3 +71,36 @@
 #project-header .tooltip a {
 	word-wrap: break-word;
 }
+
+/*-----------------------------
+ * 
+ * Winning Closed contest gallery box
+ * 
+-------------------------- */
+
+#win-frame {
+  position: relative;
+  text-align: center;
+}
+#winning-entry {
+  border: 1px solid grey;
+}
+#win-ribbon {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+}
+#blurp {
+  font-size: 20px;
+}
+#stats span {
+  color: #0987BE;
+  font-weight: bold;
+}
+#stats {
+  font-size: 25px;
+}
+#question {
+  font-size: 27px;
+  font-weight: bold;
+}

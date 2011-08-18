@@ -1,5 +1,21 @@
 #!/bin/bash
 
-ssh -p9023 htw@dev.hiretheworld.com "cd ~/public_html/htw_dev; git checkout master; git pull origin master; cd mkt; git checkout master; git pull origin master; cd ..; /usr/bin/php list_app_paths.php > app_paths.php;"
-ssh -p9023 htw@dev.hiretheworld.com "cd ~/public_html/htw_dev; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"
+# first parameter: main application branch name - defaults to 'master'
+# second parameter: mkt branch - defaults to 'master'
 
+APP_BR="master"
+MKT_BR="master"
+
+if [ $# -ge 1 ]; then
+  APP_BR=$1
+fi
+
+if [ $# -ge 2 ]; then
+  MKT_BR=$2
+fi
+
+SSHCMD="ssh -p9023 htw@dev.hiretheworld.com"
+REMOTE_BASEPATH="~/public_html/htw_dev"
+
+$SSHCMD "cd $REMOTE_BASEPATH; git checkout $APP_BR; git pull origin $APP_BR; cd mkt; git checkout $MKT_BR; git pull origin $MKT_BR; cd ..; /usr/bin/php list_app_paths.php > app_paths.php;"
+$SSHCMD "cd $REMOTE_BASEPATH; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"

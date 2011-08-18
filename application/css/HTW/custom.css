@@ -1276,3 +1276,7 @@ a.reject-offer:hover
 {
   text-align: center;
 }
+a.extra-large
+{
+  font-size: 240%;
+}
