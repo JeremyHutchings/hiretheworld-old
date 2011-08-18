@@ -1,5 +1,19 @@
 var project_type_id;
 
+function ordinal(n) {
+  var rem = n % 10, str = "";
+  if (rem === 1 && n !== 11) {
+    str = n + "st";
+  } else if (rem === 2 && n !== 12) {
+    str = n + "nd";
+  } else if (rem === 3 && n !== 13) {
+    str = n + "rd";
+  } else {
+    str = n + "th";
+  }
+  return str;
+}
+
 function initBrief() {
   $.ajax({
     url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id,
@@ -130,8 +144,13 @@ $(function()
           $('html,body').animate({scrollTop:0}, 1000);
       }
     });
-
   });
+
+  $('#add-prizes').live('click', function(ev){
+    ev.preventDefault();
+    var prize_count = $('input[name="prize[]"]').length + 1;
+    $('input[name="prize[]"]:last').next('br').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize[]" value><br />');
+  })
 
   $('input[name="budget_type_id"]').live('change', function(ev){
     var prize_amount = $(this).next('input[name="prize_amount"]').val();
@@ -147,7 +166,8 @@ $(function()
         url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id + '/contest-details',
         success: function (data){
           $('#contest-details').html(data);
-          $('input#standard').attr('checked','checked').change(); 
+          if( $('input[name="budget_type_id"]:checked').length == 0 )
+            $('#standard').attr('checked','checked').change(); 
           $('input[name="project_type_id"]').val( project_type_id );
           $('#length.value-slider').slider({
               min: 3,

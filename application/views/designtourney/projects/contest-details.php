@@ -26,10 +26,6 @@
         <h5>OR Choose &amp; customize your settings:</h5>
       </div>
 
-      <div class="span-23">
-        <h5>Choose &amp; customize your settings:</h5>
-      </div>
-
       <div class="span-22 budget-level">
         <table>
           <thead>
@@ -114,21 +110,21 @@
           <div class="span-7"><h5>Choose Your Feature Set:</h5></div>
           <div class="span-5 center">
             <?php
-              echo form_radio(array('name'=>'budget_type_id', 'id'=>'budget'));
+              echo form_radio(array('name'=>'budget_type_id', 'id'=>'budget', 'value'=>$project->budgetType('budget')->id, 'checked'=>$project->budget_type_id == $project->budgetType('budget')->id));
               echo form_hidden('prize_amount',$project_type->minimum_price * $project->budgetType( 'budget' )->prize_multiplier);
               echo form_label('Budget', 'budget');
             ?>
           </div>
           <div class="span-5 center">
             <?php
-              echo form_radio(array('name'=>'budget_type_id', 'id'=>'standard'));
+              echo form_radio(array('name'=>'budget_type_id', 'id'=>'standard', 'value'=>$project->budgetType('standard')->id, 'checked'=>$project->budget_type_id == $project->budgetType('standard')->id));
               echo form_hidden('prize_amount',$project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier);
               echo form_label('Standard', 'standard');
             ?>
           </div>
           <div class="span-5 center">
             <?php
-              echo form_radio(array('name'=>'budget_type_id', 'id'=>'pro'));
+              echo form_radio(array('name'=>'budget_type_id', 'id'=>'pro', 'value'=>$project->budgetType('pro')->id, 'checked'=>$project->budget_type_id == $project->budgetType('pro')->id));
               echo form_hidden('prize_amount',$project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier);
               echo form_label('Pro', 'pro');
             ?>
@@ -171,6 +167,12 @@
       <h3>Promotion Options</h3>
       <hr class="space" />
       
+      <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[5]', 'id' => 'feature[5]', 'value' => 5, 'checked' => $project->is(5))); ?></div>
+      <div class="span-22 append-bottom last">
+          <?= form_label('Email notification to our top designers (FREE)', 'feature[5]'); ?>
+          <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', 'feature[5]'); ?>
+      </div>
+        
 
       <h3>Contest Timeline</h3>
       <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
@@ -185,10 +187,18 @@
       <hr class="space" />
       <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
-      <div class="span-22 prepend-1"><p>First Place Prize     $</p>
-        <?= form_input('prize[]', ''); ?>
+      <div class="span-11 prizes prepend-1">
+      <? $count = 1; ?>
+        <? foreach ($project->prizes() as $prize): ?>
+            <?= form_label( ordinal($count) . ' Place Prize $', 'prize_'.$count); ?>
+            <?= form_input( array('name'=>'prize[]', 'id'=>'prize_'.$count, 'value'=>$prize->amount ) ); ?><br />
+            <? $count++; ?>
+        <? endforeach ?>
+        <a id="add-prizes" href="#">Add more prizes</a>
       </div>
-    <a href="#">Add more prizes</a>
+      <div class="span-10 last">
+        <img src="<?=HTW."application/images/gauge-low.png"?>"/>
+      </div>
     </div>
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-create-brief" class="action large confirm last">Continue</a>

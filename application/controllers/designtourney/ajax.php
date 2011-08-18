@@ -169,7 +169,8 @@ class Ajax extends CI_Controller {
     $this->project->save();
     $this->project->saveAnswers();
     $this->project->saveStyles( $this->input->post('style_id') );
-    
+    $this->project->savePrizes($this->input->post('prize'));
+
     $paid_features = array();
     $free_features = array();
     foreach( $this->project->features('existing') as $feature )
