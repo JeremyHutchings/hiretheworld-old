@@ -3,11 +3,11 @@ $(function()
   $('#email .action').click(function(ev){
     ev.preventDefault();
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    $.get($('#email').attr('action'), {email: $('input[name="email"]').val()}, function(data){
+    $.post($('#email').attr('action'), {email: $('input[name="email"]').val(), password: $('input[name="password"]').val()}, function(data){
       if ( data.response === true ) {
         window.location.href = data.redirect;
       } else {
-        alert('Invalid email address.');
+        alert('Invalid password or email.');
       }
       $.modal.close();
     }, 'json');

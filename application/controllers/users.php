@@ -529,19 +529,32 @@ class Users extends CI_Controller {
       redirect('users/login');
     }
   }
-
+  
+  function confirmEmail($name, $email)
+  {
+    echo $name . '!';
+    echo $email;
+  }
+  
+  function test()
+  {
+    $asdf = pre_ci_encode_encrypt_object(array('email', 'david.yan@hiretheworld.com'));
+    var_dump(pre_ci_decode_decrypt_object($asdf));
+  }
+  
   function changeEmail()
   {
     if ( $this->auth_user->loggedIn() )
     {
       $data['response'] = false;
       $this->load->library('form_validation');
-      if ( $this->form_validation->email($this->input->get('email')) )
+      if ( $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password')) and $this->form_validation->email($this->input->post('email')) )
       {
         $data['response'] = true;
-        $this->session->set_userdata(array('new_email'=>$this->input->get('email')));
         $this->load->helper('email');
-        $this->auth_user->email_address = $this->input->get('email');
+        $this->auth_user->email_address = $this->input->post('email');
+        $email_addr = pre_ci_encode_encrypt_object(array('email', 'david.yan@hiretheworld.com'));
+        $email['url'] = htw_hash_hmac($this->auth_user->user_name).'/'.$email_addr;
         $email['user'] = $this->auth_user;
         $email['changing'] = true;
         $email['subject'] = 'HiretheWorld Confirmation Email';

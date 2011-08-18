@@ -85,6 +85,12 @@
       return is_null($var) or $var == '(NULL)'; 
   }
 
+  function htw_hash_hmac($str, $hash_method = 'sha1')
+  {
+    $ci =& get_instance();
+    return hash_hmac($hash_method, $str, $ci->config->item('encryption_key'));
+  }
+  
   function financial_description( $financial, $user )
   {
     if( $user->getsDebitedFor( $financial ) )
