@@ -41,3 +41,9 @@ select e.designer_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 en
   from payments p, dt_projects_winners w, dt_entries e
  where w.id=p.source_id and p.type in (5) and e.id=w.entry_id
  group by e.designer_id;
+
+create or replace ALGORITHM = TEMPTABLE view user_activity as 
+select user_id, sum(contests) contests, sum(jobs) jobs, sum(in_contests) in_contests, sum(in_jobs) in_jobs, 
+       sum(applications) applications, sum(entries) entries, max(last_record) last_record, sum(total_earned) total_earned, sum(total_spent) total_spent
+  from all_activity
+ group by user_id;
