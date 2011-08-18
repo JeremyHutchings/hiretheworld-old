@@ -22,7 +22,7 @@ class Projects extends CI_Controller
    */
   public function index()
   {
-    $this->browse_all();
+    $this->browse();
   }
 
   /**
@@ -30,7 +30,7 @@ class Projects extends CI_Controller
    *
    * @param string name of browse filter, or use default filter if null
    */
-  public function browse_all($filter = null)
+  public function browse($filter = null)
   {
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
