@@ -28,7 +28,7 @@ select d.owner_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entri
  group by d.owner_id
 union
 select j.owner_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entries, 0 applications, '1900-01-01' last_record, 0 total_earned, sum(p.amount) total_spent
-  from payments p, fr_assignment a, fr_jobs j
+  from payments p, fr_assignments a, fr_jobs j
  where a.id=p.source_id and p.type in (1,7) and a.job_id=j.id
  group by j.owner_id
 union
