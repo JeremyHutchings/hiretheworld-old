@@ -27,7 +27,6 @@ function initBrief() {
 
 function displayTab ( newTab ){
   showTab( newTab );
-  
 }
 
 $(function()
@@ -62,18 +61,6 @@ $(function()
     showTab('project-type');
     });
 
-  $('#length.value-slider').slider({
-      min: 3,
-      max: 11,
-      step: 2,
-      slide: function(event, ui) {
-            $('input[name="length"]').val(ui.value);
-          },
-      stop: function(event, ui) {
-          $('form#create-brief').ajaxSubmit();
-          }
-  });
-    
   $("a.clear-file").live("click", function(ev) {
     ev.preventDefault();
     $(this).prev('input[type="file"]').wrap('<span id="temp-form">');
@@ -88,32 +75,15 @@ $(function()
     file_count++;
   }); 
   
-  
   $('input, textarea').live('change', function(ev){
-        $('form#create-brief').ajaxSubmit({
+        $('form#brief-form').ajaxSubmit({
           success: function(data) {
+            console.log(data);
           }, dataType: 'json'
         }); 
       });
       
-  $('#create-brief a.confirm').live('click', function(ev){
-    ev.preventDefault();
-    $('form#brief-form').validate();
-    if($('form#brief-form').valid()) {
-      $.ajax({
-        url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id + '/contest-details',
-        success: function (data){
-          $('#contest-details').html(data);
-          $('input[name="project_type_id"]').val( project_type_id );
-          var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
-          displayTab('contest-details');
-          $('html,body').animate({scrollTop:0}, 1000);
-        }
-      });
-    }
-  }); 
-   
-  $('a.save').live('click', function(ev){
+ $('a.save').live('click', function(ev){
       ev.preventDefault();
       alert('Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!');
   });
@@ -133,6 +103,11 @@ $(function()
     ev.preventDefault();
     $('span.contest-name').replaceWith('<input type="text" name="name" value="' + $('span.contest-name').html() + '" id="name" class="required project_field">');
   });
+  
+  $('input[name="feature[4]"]').live('click', function(ev){
+    $('input[name="feature[3]"]').attr("checked", $(this).attr("checked"));
+    $('input[name="feature[3]"]').attr("disabled", $(this).attr("checked"));
+  });
 
   $('input[name="name"]').live('blur', function(ev){
     var string = $(this).val();
@@ -142,5 +117,48 @@ $(function()
      alert('wtf'); 
     }
   });
+
+  $('#contest-details a.confirm').live('click', function(ev){
+     ev.preventDefault();
+     $.ajax({
+        url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id + '/start-contest',
+        success: function (data){
+          $('#start-contest').html(data);
+          displayTab('start-contest');
+          $('html,body').animate({scrollTop:0}, 1000);
+      }
+    });
+
+  });
+  
+  $('#create-brief a.confirm').live('click', function(ev){
+    ev.preventDefault();
+    $('form#brief-form').validate();
+    if($('form#brief-form').valid()) {
+      $.ajax({
+        url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id + '/contest-details',
+        success: function (data){
+          $('#contest-details').html(data);
+          $('input[name="project_type_id"]').val( project_type_id );
+          $('#length.value-slider').slider({
+              min: 3,
+              max: 11,
+              step: 2,
+              slide: function(event, ui) {
+                    $('input[name="length"]').val(ui.value);
+                  },
+              stop: function(event, ui) {
+                  $('form#create-brief').ajaxSubmit();
+                  }
+          });
+          var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
+          displayTab('contest-details');
+          $('html,body').animate({scrollTop:0}, 1000);
+        }
+      });
+    }
+  }); 
+   
+ 
 });
 

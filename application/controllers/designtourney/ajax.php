@@ -168,7 +168,22 @@ class Ajax extends CI_Controller {
     $this->project->save();
     $this->project->saveAnswers();
     $this->project->saveStyles( $this->input->post('style_id') );
-    // $this->project->saveFeatures();
+    
+    $paid_features = array();
+    error_log( json_encode( $this->input->post('feature') ) );
+    $free_features = array();
+    foreach( $this->project->features('existing') as $feature )
+    {
+      error_log( json_encode( $this->input->post('feature') ) );
+      if( in_array($feature['id'], $this->input->post('feature')) )
+        $free_features[] = $feature['id'];
+    }
+    foreach( $this->project->features('not-existing') as $feature )
+    {
+      if( in_array($feature['id'], $this->input->post('feature')) )
+        $paid_features[] = $feature['id'];
+    }
+    $this->project->saveFeatures();
     
     foreach($_FILES as $key=>$val)
     { 
@@ -186,7 +201,7 @@ class Ajax extends CI_Controller {
       }
     }
 
-    $data['data'] = json_encode ( '' );
+    $data['data'] = json_encode ( $this->input->post('feature') );
     $this->load->view('ajax-response', $data);   
   }
 }	

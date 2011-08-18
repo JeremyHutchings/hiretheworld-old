@@ -99,8 +99,8 @@
           <a href="#" class="file_adder">(+) Add more files</a>
         </div>
         <div class="span-24 align-left prepend-top append-bottom">
-          <a href="#" class="action large save cancel">Save for later</a>
-          <a href="#" id="from-create-brief" class="action large confirm last">Continue to next step</a>
+          <a href="#" id="from-create-brief" class="action large confirm last">Continue</a>
+          <a href="#" class="action large save silver cancel">Save for Later</a>
         </div>
       </div>
     </div>

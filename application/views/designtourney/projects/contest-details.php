@@ -105,55 +105,54 @@
         <div class="span-8"><h5>Choose Your Feature Set:</h5></div>
           <div class="span-5 center">
           <?php
-            echo form_radio(array('name'=>'feature_set[]', 'id'=>'budget'));
+            echo form_radio(array('name'=>'budget_type_id', 'value'=>'1', 'id'=>'budget'));
             echo form_label('Budget', 'budget');
           ?>
         </div>
         <div class="span-5 center">
           <?php
-            echo form_radio(array('name'=>'feature_set[]', 'id'=>'standard'));
+            echo form_radio(array('name'=>'budget_type_id', 'value'=>'2', 'id'=>'standard'));
             echo form_label('Standard', 'standard');
          ?>
         </div>
         <div class="span-5 center">
           <?php
-            echo form_radio(array('name'=>'feature_set[]', 'id'=>'pro'));
+            echo form_radio(array('name'=>'budget_type_id', 'value'=>'3', 'id'=>'pro'));
             echo form_label('Pro', 'pro');
           ?>
         </div>
         <hr />
       </div>
-
       
       <div class="span-23">
         <h2>Contest Preferences. You have selected a <strong>Blah Contest</strong></h2>
-        <p>Customize your settings below or choose a different festure set.</p>
+        <p>Customize your settings below or choose a different feature set.</p>
 
         <h3>Privacy Options</h3>
         <p>Is your company cyrrently in stealth mode? Customize your contest to meet 
         the unique needs of your business.</p>
 
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'stealth_mode', 'id' => 'stealth_mode', 'value' => 0, 'checked' => FALSE)); ?></div>
+        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[4]', 'id' => 'feature[4]', 'value' => 4, 'checked' => FALSE)); ?></div>
         <div class="span-22 append-bottom last">
-          <?= form_label('Stealth Mode (+$69)', 'stealth_mode'); ?>
+          <?= form_label('Stealth Mode (+$69)', 'feature[4]'); ?>
           <?= form_label('<span>Want to keep your contest out of the public eye? Stealth mode requires every designer
                   to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also
-                  excluded from search engines such as Google and Bing.</span>', 'stealth_mode'); ?>
+                  excluded from search engines such as Google and Bing.</span>', 'feature[4]'); ?>
         </div>
 
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'search_engine_exclusion', 'id' => 'search_engine_exclusion', 'value' => 0, 'checked' => FALSE)); ?></div>
+        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[3]', 'id' => 'feature[3]', 'value' => 3, 'checked' => FALSE)); ?></div>
         <div class="span-22 last">
-          <?= form_label('Search Engine Exclusion (+$39)', 'search_engine_exclusion'); ?>
-          <?= form_label('<span>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'search_engine_exclusion'); ?>
+          <?= form_label('Search Engine Exclusion (+$39)', 'feature[3]'); ?>
+          <?= form_label('<span>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'feature[3]'); ?>
         </div>
 
         <hr class="space" />
         <p>Want to keep all of your entires between you and the designer?</p>
         
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'search_engine_exclusion', 'id' => 'search_engine_exclusion', 'value' => 0, 'checked' => FALSE)); ?></div>
+        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[6]', 'id' => 'feature[6]', 'value' => 6, 'checked' => FALSE)); ?></div>
         <div class="span-22 append-bottom last">
-          <?= form_label('Blind Mode (+$149)', 'blind_mode'); ?>
-          <?= form_label('<span>During the course of the contest</span>', 'search_engine_exclusion'); ?>
+          <?= form_label('Blind Mode (+$149)', 'feature[6]'); ?>
+          <?= form_label('<span>During the course of the contest</span>', 'feature[6]'); ?>
         </div>
 
       </div>
@@ -177,9 +176,12 @@
       <div class="span-22 prepend-1"><p>First Place Bonus Prize     $</p>
         <?= form_input('bonus_prize[]', ''); ?>
       </div>
-        <a href="#">Add more prizes</a>
     </div>
     <a href="#">Add more prizes</a>
-	</div>
+    </div>
+      <div class="span-24 align-left prepend-top append-bottom">
+        <a href="#" id="from-create-brief" class="action large confirm last">Continue</a>
+        <a href="#" class="action large save silver cancel">Save for Later</a>
+    </div>
   </div>
 </div>
