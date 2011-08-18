@@ -19,7 +19,7 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  function index($tab = 'open')
+  function index($tab = 'all')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -45,31 +45,6 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log as an employer before viewing your jobs.');
       redirect('users/login');
     }
-  }
-
-  public function all()
-  {
-    $this->index('all');
-  }
-
-  public function open()
-  {
-    $this->index('open');
-  }
-
-  public function closed()
-  {
-    $this->index('closed');
-  }
-
-  public function filled()
-  {
-    $this->index('filled');
-  }
-
-  public function draft()
-  {
-    $this->index('draft');
   }
   
   public function view($id, $filter = 'applied')
@@ -609,7 +584,7 @@ class Jobs extends CI_Controller {
     if( !is_array($id) ) $id = array($id);
 
     $conditions = array(
-      'status'   => 'applicable',
+      'status'   => 'open',
       'private'  => 0,
       'deleted'  => 0,
       'approved' => 1

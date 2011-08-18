@@ -408,9 +408,6 @@ class Applications extends CI_Controller {
       if( $this->job->status == job::$_STATUS['closed'] ) {
           $this->job->close_date = date('Y-m-d H:i:s');
       }
-      // else {
-        // $this->job->status = job::$_STATUS['filled'];
-      // }
       $this->job->save();
 
       $data['data'] = true;
@@ -456,17 +453,13 @@ class Applications extends CI_Controller {
         if( $this->assignment->job()->owner()->prefers(7) )
           $this->notification->creditSent($this->payment);
       }
-
-      if ($this->job->status == job::$_STATUS['open']) {
-        $this->job->status = job::$_STATUS['filled'];
-      }
       $this->job->save();
       $data['data'] = true;
     }
     else
       $data['data'] = false;
     $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
-    redirect('freelance/assignments/active');
+    redirect('freelance/assignments');
   }
 
   public function interview()

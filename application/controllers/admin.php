@@ -268,8 +268,7 @@ class Admin extends CI_Controller {
       }
 
       if ($draft) $status[] = 'draft';
-      if ($open) $status[] = 'open';
-      if ($filled) $status[] = 'filled';
+      if ($open or $filled) $status[] = 'open';
       if ($closed) $status[] = 'closed';
 
       if ($all or count($status)<1) $status = 'all';
@@ -282,6 +281,19 @@ class Admin extends CI_Controller {
       if( !empty($campaign) ) $filter['campaign_id'] = $campaign;
 
       $job_list = $this->job->get($filter);
+      
+      if (!$all)
+      {
+        foreach ($job_list as $i => $job)
+        {
+          $this->job->clear();
+          $this->job->load($job);
+          if ( ($filled and !$open) and (!($this->job->isFilled() and $this->job->isOpen())) )
+            unset($job_list[$i]); // handles the filled status filter case
+          if ( ($open and !$filled) and (!$this->job->isFilled() and $this->job->isOpen()) )
+            unset($job_list[$i]); // handles the open status filter case
+        }
+      }
 
       $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
       $data['jobs'] = $job_list;
