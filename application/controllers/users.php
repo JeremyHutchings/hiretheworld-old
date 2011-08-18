@@ -530,6 +530,11 @@ class Users extends CI_Controller {
     }
   }
   
+  /*
+   * confirmEmail:
+   * this is the link that a user checks when he gets the email after he changes his email
+   * this function checks the username and then stores the email
+   */
   function confirmEmail($url)
   {
     $correct_user = htw_hash_hmac($this->auth_user->user_name) === $url;
@@ -558,6 +563,12 @@ class Users extends CI_Controller {
     }
   }
   
+  /*
+   * changeEmail:
+   * user is on the contact information page and click the change email button
+   * it checks to see if email is valid and the password is acutally his password
+   * and then returns via json ajax to the page
+   */
   function changeEmail()
   {
     $this->load->library('form_validation');
