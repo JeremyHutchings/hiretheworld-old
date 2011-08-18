@@ -610,7 +610,6 @@ class Job extends BaseProject
    */
   public function isFilled()
   {
-
     $index = '_is_filled_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
