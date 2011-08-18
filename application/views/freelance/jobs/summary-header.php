@@ -17,7 +17,7 @@
         <ul class="links right">
           <? if ($job->isFilled() && !$job->isClosed()): ?>
             <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
-          <? elseif ($job->isOpen()): ?>
+          <? elseif ($job->isOpen() or $job->isAwaitingConfirmation()): ?>
             <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
             <? if( $job->private ): ?>
               <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Public</a></li>

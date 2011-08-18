@@ -1318,6 +1318,7 @@ class Users extends CI_Controller {
 
     $conditions = array();
     $subcategories = '';
+    $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
 
     if( !is_array($id) )
       $id = array($id);
