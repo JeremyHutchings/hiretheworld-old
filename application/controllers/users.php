@@ -532,16 +532,26 @@ class Users extends CI_Controller {
   
   /*
    * confirmEmail:
-   * this is the link that a user checks when he gets the email after he changes his email
-   * this function checks the username and then stores the email
+   *
+   * This function checks to make sure the auth_user is the owner of the temporay 
+   * email address. The email address and the user_name of the person that made 
+   * the request are encoded into the URL. 
+   *
+   * @param string $hash: this is the htw_hmac_hash of the logged in user's user_name
+   *
    */
-  function confirmEmail($url)
+  function confirmEmail( $hash )
   {
-    $correct_user = htw_hash_hmac($this->auth_user->user_name) === $url;
+    $correct_user = htw_hash_hmac($this->auth_user->user_name) === $hash;
+
+    // if the user owns the request, then continue and try to decrypt the email
     if ( $correct_user )
     {
       $email = rtrim($this->input->get('p'), '/');
       $email = pre_ci_decode_decrypt_object($email);
+
+      // if the email object exists, then we have successfully authenticated the request.
+      // therefore, save the new email address into the database.
       if ( $email )
       {
         $email = $email->email;
@@ -565,23 +575,39 @@ class Users extends CI_Controller {
   
   /*
    * changeEmail:
-   * user is on the contact information page and click the change email button
-   * it checks to see if email is valid and the password is acutally his password
-   * and then returns via json ajax to the page
+   *
+   * It authenticates the user with the posted password. If the authentication
+   * passes, and the posted email is valid and different than his current email
+   * it sends out a confirmation email, that includes an encrypted URL. The URL
+   * gets decrypted as part of confirmEmail() function.
+   *
+   *
    */
   function changeEmail()
   {
     $this->load->library('form_validation');
+
+    // Is the posted password the same as the auth_users's password?
     $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password'));
+
+    // Is the posted email valid and different than the auth_users's current active email?
     $valid_email = $this->form_validation->email($this->input->post('email')) and $this->input->post('email') != $this->auth_user->email_address;
+
     if ( $authenticated and $valid_email )
     {
       $data['response'] = true;
       $this->load->helper('email');
       $this->auth_user->email_address = $this->input->post('email');
+
+      // encrypt the new email_address to be inserted into the outgoing confirmation email.
       $email_addr = pre_ci_encode_encrypt_object(array('email'=>$this->input->post('email')));
-      $email['url'] = site_url('users/confirm-email/'.htw_hash_hmac($this->auth_user->user_name).'/?p='.$email_addr);
+      
+      // encrypt the user_name that will be inserted into the outgoing confirmation email.
+      $user_name = htw_hash_hmac( $this->auth_user->user_name );
+      $email['url'] = site_url('users/confirm-email/'.$user_name.'/?p='.$email_addr);
       $email['user'] = $this->auth_user;
+
+      // parameter used to differentiate between the registration email and the change email request
       $email['changing'] = true;
       $email['subject'] = 'HiretheWorld Confirmation Email';
       $email['view'] = 'emails/confirmation';
