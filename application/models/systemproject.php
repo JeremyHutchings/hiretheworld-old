@@ -80,7 +80,7 @@ class SystemProject extends BaseModel
     );
 
   /** constructor */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'projects';
@@ -240,7 +240,7 @@ class SystemProject extends BaseModel
    * @param integer entries - update value
    * @return boolean
    */
-  static function update_job_entries($type, $id, $entries)
+  public static function update_job_entries($type, $id, $entries)
   {
     $temp = new self;
     return $temp->read_modify_save_project(
@@ -255,7 +255,7 @@ class SystemProject extends BaseModel
    *
    * @param boolean returns true
    */
-  function validateChild()
+  public function validateChild()
   {
     return true;
   }
@@ -268,7 +268,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return string
    */
-  static function project_object_name($id)
+  public static function project_object_name($id)
   {
     return "project_{$id}";
   }
@@ -282,7 +282,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return string
    */
-  static function job_object_name($type, $id)
+  public static function job_object_name($type, $id)
   {
     return "project_{$type}_{$id}";
   }
@@ -301,7 +301,7 @@ class SystemProject extends BaseModel
    * @param string
    * @return object or false
    */
-  function &project_factory($id = null, $name = null)
+  public function &project_factory($id = null, $name = null)
   {
     if ( ! is_null($id) )
     {
@@ -351,7 +351,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return object or false
    */
-  static function &factory($type, $id, $name = null)
+  public static function &factory($type, $id, $name = null)
   {
     if ( ! isset(self::$_PROJECT_MODEL[$type]) )
     {
@@ -396,12 +396,82 @@ class SystemProject extends BaseModel
   }
 
   /**
-  * Saves a new record into the projects_payment_methods table. 
+   * loads jobs that match $filter
+   *
+   * @param object filter object
+   * @return array - code igniter db result array
+   */
+  public function loadJobsByFilter($filter)
+  {
+    // handle show_* flags
+    // - TODO: sound contest not available yet
+    $show_flags = array('fr' => 2, 'dc' => 3, 'ic' => 4, 'vc' => 5);
+    $show_array = array();
+    foreach ($show_flags as $key => $value)
+    {
+      if ($filter->{"show_$key"})
+      {
+        $show_array[] = $value;
+      }
+
+    }
+
+    $global_status_mask = (int)$filter->global_status_mask;
+
+    $this->db
+      ->where('project_visible', 1)
+      ->where('project_deleted', 0)
+      ->where("(project_global_status & $global_status_mask) > 0")
+      ->where_in('project_type', $show_array);
+
+    if ($filter->time_low != -1)
+    {
+      $this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
+    }
+    if ($filter->time_high != -1)
+    {
+      $this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
+    }
+
+    if ($filter->amount_low != -1)
+    {
+      $this->db->where('project_amount >', $filter->amount_low);
+    }
+    if ($filter->amount_high != -1)
+    {
+      $this->db->where('project_amount >', $filter->amount_high);
+    }
+
+    if ($filter->total_low != -1)
+    {
+      $this->db->where('project_total >', $filter->total_low);
+    }
+    if ($filter->total_high != -1)
+    {
+      $this->db->where('project_total >', $filter->total_high);
+    }
+
+    if ($filter->entries_low != -1)
+    {
+      $this->db->where('project_entries >', $filter->entries_low);
+    }
+    if ($filter->entries_high != -1)
+    {
+      $this->db->where('project_entries >', $filter->entries_high);
+    }
+
+    $this->db->order_by($filter->getSQLOrder());
+
+    return $this->db->get($this->_table)->result_array();
+  }
+
+  /**
+  * Saves a new record into the projects_payment_methods table.
   * The table is used to keep track of the payment method that's used
   * to pay for a project ( contest or freelance job )
   *
   * @access public
-  * @param paymentMethod $paymentMethod 
+  * @param paymentMethod $paymentMethod
   * @return void
   */
 
@@ -412,28 +482,28 @@ class SystemProject extends BaseModel
   }
 
   /**
-  * Retrieves a specific paymentMethod associated with this project. 
+  * Retrieves a specific paymentMethod associated with this project.
   *
   * @access public
-  * @param string $type 
-  * @return paymentmethod $paymentMethod 
+  * @param string $type
+  * @return paymentmethod $paymentMethod
   */
 
   public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
     $temp_paymentmethod = $ci->load->model_temp('paymentmethod');
-    
+
     switch( $type )
     {
       // if we want the paymentMethod that was used to start a project,
       // then we need to look up the oldest credit card that was associated
       // with this project.
-      case 'initial': 
+      case 'initial':
         if( !$include_external )
           $this->db->where('payment_methods.external',0);
 
-        $result = 
+        $result =
           $this->db
           ->select('payment_methods.*')
           ->join('payment_methods','payment_methods.id = projects_payment_methods.payment_method_id')

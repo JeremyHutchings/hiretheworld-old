@@ -63,10 +63,29 @@ class UsersFilters extends BaseModel
   /**
    * calls parent constructor to construct a table named expenses
    */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'users_filters';
+  }
+
+  /**
+   * read user filter
+   *
+   * Load the user filter with name $filter_name.  If the filter name
+   * does not exist, try loading the filter name from the default
+   * filters.
+   *
+   * @param integer
+   * @param string
+   */
+  public function readUserFilter($user_id, $filter_name)
+  {
+    if (!$this->read(array('user_id' => $user_id, 'name' => $filter_name)))
+    {
+      $this->defaultFilter($filter_name);
+    }
+
   }
 
   /**
@@ -74,7 +93,7 @@ class UsersFilters extends BaseModel
    *
    * @param string name of default setting
    */
-  function defaultSettings($name = null)
+  public function defaultFilter($name = null)
   {
     // need constants from the SystemProject class
     $ci = &get_instance();
@@ -127,7 +146,7 @@ class UsersFilters extends BaseModel
    * user_id will be updated so that the currently selected filter
    * object has the lowest display_order value.
    */
-  function updateDisplayOrder()
+  public function updateDisplayOrder()
   {
     $this->db->set('display_order', 'display_order + 1', FALSE);
     $this->db->where('user_id', $this->user_id);
@@ -147,7 +166,7 @@ class UsersFilters extends BaseModel
    * to the current user id.  This uses a hybrid query that might not
    * work outside of mysql.
    */
-  function compactDisplayOrder()
+  public function compactDisplayOrder()
   {
     $sql = '
       UPDATE ' . $this->_table . ' AS u
@@ -166,7 +185,7 @@ class UsersFilters extends BaseModel
    *
    * @return array
    */
-  function getSortOrder()
+  public function getSortOrder()
   {
     $order = $this->sort_order;
     $order = preg_replace('/\s/', '', $order);
@@ -179,6 +198,38 @@ class UsersFilters extends BaseModel
     }
 
     return explode('|', $order);
+  }
+
+  /**
+   * get SQL ORDER BY
+   *
+   * Returns a string suitable for an SQL statement's ORDER BY, but does
+   * not include the ORDER BY keywords.  This is specific to the
+   * SystemProject object
+   *
+   * Sort ASC if upper case, and DESC if lower case
+   *
+   * @returns string
+   */
+  public function getSQLOrder()
+  {
+    $sort_orders = $this->validateSortOrder();
+    $sort_array = array();
+    foreach ($sort_orders as $order)
+    {
+      $lc_order = strtolower($order);
+      $direction = ($order === $lc_order) ? 'DESC' : 'ASC';
+
+      // remapping
+      switch ($lc_order)
+      {
+        case 'time' : $lc_order = 'date'; break;
+      }
+
+      $sort_array[] = "project_$lc_order $direction";
+    }
+
+    return implode(',', $sort_array);
   }
 
   /**
@@ -197,7 +248,7 @@ class UsersFilters extends BaseModel
    * @param string
    * @return array (new sort order)
    */
-  function updateSortOrder($first_field = null)
+  public function updateSortOrder($first_field = null)
   {
     // check valid first field
     $first_field_lower = strtolower($first_field);
@@ -237,31 +288,9 @@ class UsersFilters extends BaseModel
   {
     $valid = true;
 
-    // valid sort orders:
-    // - type
-    // - time (time left)
-    // - amount (prize or price)
-    // - total (prize or price)
-    // - entries
-    $sort_orders = $this->getSortOrder();
-    foreach ($sort_order as $order)
+    if ($this->validateSortOrder() === false)
     {
-      switch (strtolower($order))
-      {
-        case 'type' :
-        case 'time' :
-        case 'amount' :
-        case 'total' :
-        case 'entries' :
-          break;
-        default :
-        {
-          // invalid sort order
-          $valid = false;
-        }
-
-      }
-
+      $valid = false;
     }
 
     if ($this->invalidFlag(array('view_notification', 'view_email', 'view_rss')))
@@ -301,6 +330,46 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * validate sort order
+   *
+   * Return false if invalid order elements, or sort order if all sort
+   * order elements are valid.
+   *
+   * @return mixed
+   */
+  protected function validateSortOrder()
+  {
+    // valid sort orders:
+    // - type
+    // - time (time left)
+    // - amount (prize or price)
+    // - total (prize or price)
+    // - entries
+    $sort_orders = $this->getSortOrder();
+    foreach ($sort_orders as $order)
+    {
+      switch (strtolower($order))
+      {
+        case 'type' :
+        case 'time' :
+        case 'amount' :
+        case 'total' :
+        case 'entries' :
+          break;
+        default :
+        {
+          // invalid sort order
+          return false;
+        }
+
+      }
+
+    }
+
+    return $sort_orders;
+  }
+
+  /**
    * validate flags
    *
    * Flags may be 0|1
@@ -313,10 +382,9 @@ class UsersFilters extends BaseModel
     // array handler
     if (is_array($value))
     {
-      $me = __FUNCTION__;
       foreach ($value as $val)
       {
-        if ($this->$me($this->$val))
+        if ($this->{__FUNCTION__}($this->$val))
         {
           return true;
         }
@@ -348,10 +416,9 @@ class UsersFilters extends BaseModel
     // array handler
     if (is_array($value))
     {
-      $me = __FUNCTION__;
       foreach ($value as $val)
       {
-        if ($this->$me($this->$val))
+        if ($this->{__FUNCTION__}($this->$val))
         {
           return true;
         }
