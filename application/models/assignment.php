@@ -150,6 +150,10 @@ class Assignment extends BaseModel
     return $this->getRelatedModel('reason', 'reason_id');
   }
 
+  /**
+   * returns true if the assignment was rejected
+   * @return boolean
+   */
   public function isRejected()
   {
     return $this->reason_id == self:: $_STATUS['rejected'];
