@@ -154,7 +154,7 @@ $(function()
 
   $('input[name="budget_type_id"]').live('change', function(ev){
     var prize_amount = $(this).next('input[name="prize_amount"]').val();
-    console.log( prize_amount );
+
     $('input[name="prize[]"]:first').val( prize_amount );
   });
   
@@ -169,10 +169,10 @@ $(function()
           if( $('input[name="budget_type_id"]:checked').length == 0 )
             $('#standard').attr('checked','checked').change(); 
           $('input[name="project_type_id"]').val( project_type_id );
-          $('#length.value-slider').slider({
+          $('#length.ui-slider').slider({
               min: 3,
               max: 11,
-              step: 2,
+              step: 1,
               value: $('input[name="length"]').val(),
               slide: function(event, ui) {
                   $('input[name="length"]').val(ui.value);
