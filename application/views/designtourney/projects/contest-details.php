@@ -165,8 +165,6 @@
           <?= form_label('<span>During the course of the contest</span>', 'feature[6]'); ?>
         </div>
 
-      </div>
-
       <h3>Promotion Options</h3>
       <hr class="space" />
 
