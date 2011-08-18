@@ -5,17 +5,27 @@
 </div>
 <div id="content" class="container">
   <? if ( $this->auth_user->confirmed ): ?>
-    <div class="portalBlock">
+    <div class="portalBlock span-24">
       <div class="portalHeader">
         <h3>Email Address</h3>
       </div>
       <div class="portalContent">
-        Current confirmed email: <?= $this->auth_user->email_address ?><br/>
         <?= form_open(site_url('users/changeEmail'), array('id'=>'email')) ?>
-          Change your email: <?= form_input('email', $this->auth_user->email_address) ?>
-          <br/>
-          Your HiretheWorld password: <?= form_password('password') ?>
-          <a href="#" class="action">Change Email</a>
+          <table>
+            <tr>
+              <td class="align-right">Current confirmed email:</td>
+              <td><?= $this->auth_user->email_address ?></td>
+            </tr>
+            <tr>
+              <td class="align-right">Change your email:</td>
+              <td><?= form_input('email', $this->auth_user->email_address) ?></td>
+            </tr>
+            <tr>
+              <td class="align-right">Your HiretheWorld password:</td>
+              <td><?= form_password('password') ?></td>
+            </tr>
+          </table>
+          <a href="#" class="action right append-bottom">Change Email</a>
         <?= form_close() ?>
       </div>
     </div>

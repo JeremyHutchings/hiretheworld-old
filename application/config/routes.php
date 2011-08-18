@@ -61,7 +61,7 @@ $route['balance'] = "users/balance";
 $route['cashout'] = "users/cashout";
 
 $route['users/contact-information'] = 'users/contactInformation';
-$route['users/confirm-email/(:any)/(:any)'] = 'users/confirmEmail/$1/$2';
+$route['users/confirm-email/(:any)'] = 'users/confirmEmail/$1';
 $route['users/contact-information/(:any)'] = 'users/contactInformation/$1';
 $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';

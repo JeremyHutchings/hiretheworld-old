@@ -530,48 +530,62 @@ class Users extends CI_Controller {
     }
   }
   
-  function confirmEmail($name, $email)
+  function confirmEmail($url)
   {
-    echo $name . '!';
-    echo $email;
-  }
-  
-  function test()
-  {
-    $asdf = pre_ci_encode_encrypt_object(array('email', 'david.yan@hiretheworld.com'));
-    var_dump(pre_ci_decode_decrypt_object($asdf));
+    $correct_user = htw_hash_hmac($this->auth_user->user_name) === $url;
+    if ( $correct_user )
+    {
+      $email = rawurldecode(rtrim($this->input->get('p'), '/'));
+      $email = pre_ci_decode_decrypt_object($email);
+      if ( $email )
+      {
+        $email = $email->email;
+        $this->auth_user->email_address = $email;
+        $this->auth_user->save();
+        $this->session->set_usermsg(2, 'Your email has been changed.');
+        redirect();
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Invalid information.');
+        redirect();
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Invalid information.');
+      redirect();
+    }
   }
   
   function changeEmail()
   {
-    if ( $this->auth_user->loggedIn() )
+    $this->load->library('form_validation');
+    $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password'));
+    $valid_email = $this->form_validation->email($this->input->post('email')) and $this->input->post('email') != $this->auth_user->email_address;
+    if ( $authenticated and $valid_email )
     {
-      $data['response'] = false;
-      $this->load->library('form_validation');
-      if ( $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password')) and $this->form_validation->email($this->input->post('email')) )
-      {
-        $data['response'] = true;
-        $this->load->helper('email');
-        $this->auth_user->email_address = $this->input->post('email');
-        $email_addr = pre_ci_encode_encrypt_object(array('email', 'david.yan@hiretheworld.com'));
-        $email['url'] = htw_hash_hmac($this->auth_user->user_name).'/'.$email_addr;
-        $email['user'] = $this->auth_user;
-        $email['changing'] = true;
-        $email['subject'] = 'HiretheWorld Confirmation Email';
-        $email['view'] = 'emails/confirmation';
-        sendEmail($email);
-        $data['response'] = true;
-        $data['redirect'] = site_url('users/contactInformation');
-        $this->session->set_usermsg(2, 'Please go confirm your email.');
-      }
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+      $data['response'] = true;
+      $this->load->helper('email');
+      $this->auth_user->email_address = $this->input->post('email');
+      $email_addr = pre_ci_encode_encrypt_object(array('email'=>$this->input->post('email')));
+      $email_addr = rawurlencode($email_addr);
+      $email['url'] = site_url('users/confirm-email/'.htw_hash_hmac($this->auth_user->user_name).'/?p='.$email_addr);
+      $email['user'] = $this->auth_user;
+      $email['changing'] = true;
+      $email['subject'] = 'HiretheWorld Confirmation Email';
+      $email['view'] = 'emails/confirmation';
+      sendEmail($email);
+      $this->session->set_usermsg(2, 'Please go confirm your email.');
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in or create an account before editing your personal information.');
-      redirect('users/login');
+      $data['response'] = false;
+      $this->session->set_usermsg(4, 'Invalid information.');
     }
+    $data['redirect'] = site_url('users/contactInformation');
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
   
   function processContact()
