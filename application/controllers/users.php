@@ -530,6 +530,108 @@ class Users extends CI_Controller {
     }
   }
 
+  /*
+   * confirmNewEmail:
+   *
+   * Confirms the new email change request.
+   *
+   * Decodes and decrypts the email change request object
+   * Changes the user's email address if the old_email_address matches the current
+   * email_address we have for the user
+   *
+   * We are checking the old_email_address to prevent the user from using an old
+   * change request
+   *
+   * @param string $encrypted_items: this is the pre_ci_encode_encrypt_object of the logged in user's user_name
+   *
+   */
+  function confirmNewEmail( $encrypted_items )
+  {
+    if ( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Please log in before changing your email.');
+      redirect();
+      return;
+    }
+
+    $decrypted_items = pre_ci_decode_decrypt_object($encrypted_items);
+    if ( $decrypted_items )
+    {
+      if ($this->auth_user->id === $decrypted_items->id and
+          $this->auth_user->email_address === $decrypted_items->old_email_address and
+          !$this->auth_user->checkEmailExists($decrypted_items->email_address))
+      {
+        $this->auth_user->email_address = $decrypted_items->email_address;
+        $this->auth_user->save();
+        $this->session->set_usermsg(2, 'Your email has been changed.');
+        redirect();
+        return;
+      }
+    }
+    $this->session->set_usermsg(4, 'Invalid information.');
+    redirect();
+  }
+
+  /*
+   * changeEmail:
+   *
+   * Allows user to submit a new email address and sends a confirmation
+   * link to that address
+   *
+   * It authenticates the user with the posted password. If the authentication
+   * passes, and the posted email is valid and different than his current email
+   * it sends out a confirmation email that includes an encrypted URL. The URL
+   * gets decrypted as part of confirmEmail() function.
+   */
+  function changeEmail()
+  {
+    $this->load->library('form_validation');
+
+    // Don't let an email change request go through unless we're sure
+    // that the person making the change is actually the currently
+    // logged on user.
+    $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password'));
+
+    // New email addresses are only valid if they do not already exist.
+    $new_email = $this->input->post('email');
+    $valid_email = ( $this->form_validation->email($new_email) && !$this->auth_user->checkEmailExists($new_email) );
+
+    if ( $authenticated and $valid_email )
+    {
+      $data['response'] = true;
+      $old_email_addr = $this->auth_user->email_address;
+
+      // temporarily store the posted email into the auth_user object so
+      // that sendEmail can use it
+      // this email will not be saved
+      $this->auth_user->email_address = $new_email;
+
+      // create encyrpted object for confirmNewEmail
+      $encrypted_items = pre_ci_encode_encrypt_object(
+        array('old_email_address'=>$old_email_addr,
+              'email_address'=>$new_email,
+              'id'=>$this->auth_user->id));
+      $email['url'] = site_url('users/confirmNewEmail/'.$encrypted_items);
+      $email['user'] = $this->auth_user;
+
+      // parameter used to differentiate between the registration email and the change email request
+      $email['changing'] = true;
+      $email['subject'] = 'HiretheWorld Confirmation Email';
+      $email['view'] = 'emails/confirmation';
+      $this->load->helper('email');
+      sendEmail($email);
+      $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
+    }
+    else
+    {
+      $data['response'] = false;
+      $this->session->set_usermsg(4, 'Invalid information.');
+    }
+    $data['redirect'] = site_url('users/contactInformation');
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   function processContact()
   {
     if( $this->auth_user->loggedIn() )
