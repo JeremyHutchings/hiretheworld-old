@@ -1,9 +1,15 @@
-$(function()
-{
-  $('#email .action').click(function(ev){
+$(function() {
+  $('#email .action').click(function(ev) {
     ev.preventDefault();
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    $.post($('#email').attr('action'), {email: $('input[name="email"]').val(), password: $('input[name="password"]').val()}, function(data){
+    $('#ajax-loader').modal({
+      close: false,
+      maxHeight: 70,
+      maxWidth: 120
+    });
+    $.post($('#email').attr('action'), {
+      email: $('input[name="email"]').val(),
+      password: $('input[name="password"]').val()
+    }, function(data) {
       if ( data.response === true ) {
         window.location.href = data.redirect;
       } else {
@@ -12,111 +18,88 @@ $(function()
       $.modal.close();
     }, 'json');
   });
-  $('form#contact-form').validate(
-  {
-    rules:
-    {
-      first_name:
-      {
+  $('#contact-form').validate({
+    rules: {
+      first_name: {
         minlength: 2,
-        remote: 
-        {
-          url: $('#base_url').val()+'validate/characters/letter/',
-          data:
-          {
-            value : function(){ return $('input[name="first_name"]').val() }
+        remote: {
+          url: $('#base_url').val() + 'validate/characters/letter/',
+          data: {
+            value: function() {
+              return $('input[name="first_name"]').val()
+            }
           }
         }
       },
-      last_name:
-      {
+      last_name: {
         minlength: 2,
-        remote: 
-        {
-          url: $('#base_url').val()+'validate/characters/letter/',
-          data:
-          {
-            value : function(){ return $('input[name="last_name"]').val() }
+        remote: {
+          url: $('#base_url').val() + 'validate/characters/letter/',
+          data: {
+            value: function() {
+              return $('input[name="last_name"]').val()
+            }
           }
         }
       },
-      phone_number:
-      {
+      phone_number: {
         required: true,
         minlength: 8
       },
-      email_address:
-      {
-        remote: $('#base_url').val()+'validate/unique/email_address/'+$('input[name="email_address"]').val()+'/' 
+      email_address: {
+        remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="email_address"]').val() + '/' 
       }
     },
-    messages:
-    {
-      phone_number:
-      {
-        minlength: 'This is not a valid phone number' 
+    messages: {
+      phone_number: {
+        minlength: 'This is not a valid phone number'
       },
-      email_address:
-      {
-        remote: 'This email address is already taken' 
-      },
-      first_name:
-      {
+      first_name: {
         minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
-        remote: 'Please use only letters'  
+        remote: 'Please use only letters'
       },
-      last_name:
-      {
+      last_name: {
         minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
-        remote: 'Please use only letters' 
+        remote: 'Please use only letters'
       }
     },
     errorPlacement: function(error, element) {
       if (element.attr("name") == 'country_code') {
-        error.attr('id','country_code');
-        error.insertAfter("div#phone-tooltip");
-      } 
-      else if (element.attr("name") == 'area_code') {
+        error.attr('id', 'country_code');
+        error.insertAfter("#phone-tooltip");
+      } else if (element.attr("name") == 'area_code') {
         error.attr('id','area_code');
         if ( $('#country_code.error').length > 0 ) {
           error.insertAfter("#country_code.error");
-        } 
-        else {
-          error.insertAfter("div#phone-tooltip");
+        } else {
+          error.insertAfter("#phone-tooltip");
         }
-      }
-      else if (element.attr("name") == 'number') {
+      } else if (element.attr("name") == 'number') {
         if ( $('#area_code.error').length > 0  ) {
           error.insertAfter("#area_code.error");
-        } 
-        else if ( $('#country_code.error').length > 0  ) {
+        } else if ( $('#country_code.error').length > 0  ) {
           error.insertAfter("#country_code.error");
-        } 
-        else {
-          error.insertAfter("div#phone-tooltip");
+        } else {
+          error.insertAfter("#phone-tooltip");
         }
-      }
-      else {
+      } else {
         error.insertAfter(element);
       }
     }
   });
-  if( $('div#contact-box').length == 1 )
-  {
-    $('div#contact-box').dialog(
-    {
+  if ( $('#contact-box').length == 1 ) {
+    $('#contact-box').dialog({
       autoOpen: true,
       height: 550,
-      width:970,
+      width: 970,
       modal: true,
       draggable: true,
       hide: 'slide',
       title: 'Edit Your Personal Information',
-      buttons:
-      {
+      buttons: {
         'Save': function()
         {
-          $('form#contact-form').submit();
+          $('#contact-form').submit();
         }
       }
     });
@@ -134,7 +117,7 @@ $(function()
 
   $('select[name="country_id"]','form#contact-form').change(function(ev)
   {
-    var state_div = $('div#state-div');
+    var state_div = $('#state-div');
     var url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
     $.getJSON(url,function(data)
     {
@@ -145,16 +128,16 @@ $(function()
       }
       if( data.length > 0 )
       {
-        var select = $('<select name="state" class="required span-8"></select>');
+        var select = $('<select name="state" class="required span-7"></select>');
         select.append(options);
         state_div.html('');
-        $('div#state-div').append(select);
+        $('#state-div').append(select);
       }
       else
       {
         var input = $('<input type="text" name="state" class="required span-4" />');
         state_div.html('');
-        $('div#state-div').append(input);
+        $('#state-div').append(input);
       }
     })  
   });
