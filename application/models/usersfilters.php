@@ -70,6 +70,15 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * fix vars before save
+   */
+  public function save()
+  {
+    $this->fixVars();
+    return parent::save();
+  }
+
+  /**
    * read user filter
    *
    * Load the user filter with name $filter_name.  If the filter name
@@ -209,11 +218,16 @@ class UsersFilters extends BaseModel
    *
    * Sort ASC if upper case, and DESC if lower case
    *
-   * @returns string
+   * @returns mixed string or bool(false) if no sort order
    */
   public function getSQLOrder()
   {
     $sort_orders = $this->validateSortOrder();
+    if ($sort_orders === false)
+    {
+      return false;
+    }
+
     $sort_array = array();
     foreach ($sort_orders as $order)
     {
@@ -434,6 +448,87 @@ class UsersFilters extends BaseModel
         (($value < 0) && ($value != -1)) ||
         (!is_numeric($value))
       );
+  }
+
+  /**
+   * fix member variables before save
+   *
+   * Fix as many member variables as possible before save so that the
+   * object can validate properly.  Mostly does things like force flags
+   * to 0|1.
+   */
+  public function fixVars()
+  {
+    $fixed_sort_order = $this->validateSortOrder();
+    $this->sort_order = ($fixed_sort_order !== false) ? implode('|', $fixed_sort_order) : '';
+
+    $this->fixFlag(array('view_notification', 'view_email', 'view_rss'));
+    $this->fixFlag(array('show_fr', 'show_dc', 'show_ic', 'show_vc', 'show_sc'));
+
+    // global status mask currently only goes up to 2^5
+    $this->global_status_mask &= 64 - 1;
+
+    $this->fixPosVal(array(
+      'time_low', 'time_high',
+      'amount_low', 'amount_high',
+      'total_low', 'total_high',
+      'entries_low', 'entries_high',
+    ));
+  }
+
+  /**
+   * force flags to 0|1
+   *
+   * Return 0|1 if $value is not an array, else return null.
+   *
+   * @param mixed value (value|array of member value names)
+   * @return integer 0|1 or null
+   */
+  protected function fixFlag($value)
+  {
+    // array handler
+    if (is_array($value))
+    {
+      foreach ($value as $val)
+      {
+        $this->$val = $this->{__FUNCTION__}($this->$val);
+      }
+
+      return null;
+    }
+
+    // function core
+    return $value ? 1 : 0;
+  }
+
+  /**
+   * force to positive values or -1
+   *
+   * Return positive value (or -1) if $value is not an array, else return null.
+   *
+   * @param mixed value (value|array of member value names)
+   * @return integer -1 or positive integer or null
+   */
+  protected function fixPosVal($value)
+  {
+    // array handler
+    if (is_array($value))
+    {
+      foreach ($value as $val)
+      {
+        $this->$val = $this->{__FUNCTION__}($this->$val);
+      }
+
+      return null;
+    }
+
+    // function core
+    if (!is_numeric($value))
+    {
+      return -1;
+    }
+
+    return ($value < 0) ? -1 : $value;
   }
 
 }

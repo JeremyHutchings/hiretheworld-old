@@ -460,7 +460,11 @@ class SystemProject extends BaseModel
       $this->db->where('project_entries >', $filter->entries_high);
     }
 
-    $this->db->order_by($filter->getSQLOrder());
+    $sort_order = $filter->getSQLOrder();
+    if ($sort_order)
+    {
+      $this->db->order_by($sort_order);
+    }
 
     return $this->db->get($this->_table)->result_array();
   }
