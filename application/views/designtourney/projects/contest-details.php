@@ -26,89 +26,89 @@
         <h5>OR Choose &amp; customize your settings:</h5>
       </div>
 
-    <div class="span-23">
-      <h5>Choose &amp; customize your settings:</h5>
-    </div>
+      <div class="span-23">
+        <h5>Choose &amp; customize your settings:</h5>
+      </div>
 
-    <div class="span-22 budget-level">
-      <table>
-        <thead>
-          <tr>
-            <th class="first">Choose your feature set:</th>
-            <th>
-              <div class="budget-type">Budget</div class="budget-type">
-              <div class="budget-level-top">
-                <div class="price"><?= money( $project_type->minimum_price * $project->budgetType( 'budget' )->prize_multiplier + $project->budgetType( 'budget' )->fee, true) ?></div>
-              </div>
-              <div class="budget-level-bottom">
-              </div>
-            </th>
-            <th class="popular">
-              <div class="budget-type">Standard</div class="budget-type">
-              <div class="budget-level-top">
-                <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier + $project->budgetType( 'standard' )->fee ?></div>
-                <p class="popular">Most Popular</p>
-              </div>
-              <div class="budget-level-bottom popular">
-              </div>
-            </th>
-            <th>
-              <div class="budget-type">Pro</div class="budget-type">
-              <div class="budget-level-top">
-                <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier + $project->budgetType( 'pro' )->fee ?></div>
-              </div>
-              <div class="budget-level-bottom">
-              </div>
-            </th>
-          </tr>
-        </thead>
-        <tfoot>
-          <tr>
-            <td class="feature"></td>
-            <td class="feature-col first"></td>
-            <td class="feature-col popular"></td>
-            <td class="feature-col last"></td>
-          </tr>
-        </tfoot>
-        <tbody>
-          <tr>
-            <td class="feature"><span class="tip" title="Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you.">Legal Contract</span></td>
-            <td class="inc feature-col first"><img src="/application/images/checkmark.png" alt="Included" /></td>
-            <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
-            <td class="inc feature-col last"><img src="/application/images/checkmark.png" alt="Included" /></td>
-          </tr>
-          <tr>
-            <td class="feature"><span>Quality of Designers</span></td>
-            <td class="opt feature-col first">Good</td>
-            <td class="inc feature-col popular">Great</td>
-            <td class="inc feature-col">Best</td>
-          </tr>
-          <tr>
-            <td class="feature"><span>Number of Designs Expected</span></td>
-            <td class="opt feature-col first">40+ designs</td>
-            <td class="inc feature-col popular">60+ designs</td>
-            <td class="inc feature-col">90+ designs</td>
-          </tr>
-          <tr>
-            <td class="feature"><span class="tip" title="todo: Tip text here">Promotion to Top Designers</span></td>
-            <td class="opt feature-col first">Optional</td>
-            <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
-            <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
-          </tr>
-          <tr>
-            <td class="feature"><span>Promotion Priority</span></td>
-            <td class="opt feature-col first">Last</td>
-            <td class="inc feature-col popular">Third</td>
-            <td class="inc feature-col">Second</td>
-          </tr>
-          <tr>
-            <td class="feature"><span>Contest Length</span></td>
-            <td class="opt feature-col first">7 days</td>
-            <td class="inc feature-col popular">7 days</td>
-            <td class="inc feature-col">3 - 11 days</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="span-22 budget-level">
+        <table>
+          <thead>
+            <tr>
+              <th class="first">Choose your feature set:</th>
+              <th>
+                <div class="budget-type">Budget</div class="budget-type">
+                <div class="budget-level-top">
+                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'budget' )->prize_multiplier ?></div>
+                </div>
+                <div class="budget-level-bottom">
+                </div>
+              </th>
+              <th class="popular">
+                <div class="budget-type">Standard</div class="budget-type">
+                <div class="budget-level-top">
+                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier ?></div>
+                  <p class="popular">Most Popular</p>
+                </div>
+                <div class="budget-level-bottom popular">
+                </div>
+              </th>
+              <th>
+                <div class="budget-type">Pro</div class="budget-type">
+                <div class="budget-level-top">
+                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier ?></div>
+                </div>
+                <div class="budget-level-bottom">
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tfoot>
+            <tr>
+              <td class="feature"></td>
+              <td class="feature-col first"></td>
+              <td class="feature-col popular"></td>
+              <td class="feature-col last"></td>
+            </tr>
+          </tfoot>
+          <tbody>
+            <tr>
+              <td class="feature"><span class="tip" title="Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you.">Legal Contract</span></td>
+              <td class="inc feature-col first"><img src="/application/images/checkmark.png" alt="Included" /></td>
+              <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
+              <td class="inc feature-col last"><img src="/application/images/checkmark.png" alt="Included" /></td>
+            </tr>
+            <tr>
+              <td class="feature"><span>Quality of Designers</span></td>
+              <td class="opt feature-col first">Good</td>
+              <td class="inc feature-col popular">Great</td>
+              <td class="inc feature-col">Best</td>
+            </tr>
+            <tr>
+              <td class="feature"><span>Number of Designs Expected</span></td>
+              <td class="opt feature-col first">40+ designs</td>
+              <td class="inc feature-col popular">60+ designs</td>
+              <td class="inc feature-col">90+ designs</td>
+            </tr>
+            <tr>
+              <td class="feature"><span class="tip" title="todo: Tip text here">Promotion to Top Designers</span></td>
+              <td class="opt feature-col first">Optional</td>
+              <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
+              <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
+            </tr>
+            <tr>
+              <td class="feature"><span>Promotion Priority</span></td>
+              <td class="opt feature-col first">Last</td>
+              <td class="inc feature-col popular">Second</td>
+              <td class="inc feature-col">First</td>
+            </tr>
+            <tr>
+              <td class="feature"><span>Contest Length</span></td>
+              <td class="opt feature-col first">7 days</td>
+              <td class="inc feature-col popular">7 days</td>
+              <td class="inc feature-col">3 - 11 days</td>
+            </tr>
+          </tbody>
+        </table>
 
         <div class="span-22 last append-bottom">
           <div class="span-7"><h5>Choose Your Feature Set:</h5></div>
@@ -148,15 +148,15 @@
         <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[4]', 'id' => 'feature[4]', 'value' => 4, 'checked' => FALSE)); ?></div>
         <div class="span-22 append-bottom last">
           <?= form_label('Stealth Mode (+$69)', 'feature[4]'); ?>
-          <?= form_label('<span>Want to keep your contest out of the public eye? Stealth mode requires every designer
+          <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer
                   to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also
                   excluded from search engines such as Google and Bing.</span>', 'feature[4]'); ?>
         </div>
 
         <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[3]', 'id' => 'feature[3]', 'value' => 3, 'checked' => FALSE)); ?></div>
-        <div class="span-22 last">
+        <div class="span-22 last append-bottom">
           <?= form_label('Search Engine Exclusion (+$39)', 'feature[3]'); ?>
-          <?= form_label('<span>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'feature[3]'); ?>
+          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'feature[3]'); ?>
         </div>
 
         <hr class="space" />
@@ -181,7 +181,7 @@
 
       <hr class="space" />
       <h3>Bonus Prize Options</h3>
-      <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts willa tttract a higher quality and quantity of designers than other similar projects.</p>
+      <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
       <hr class="space" />
       <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
@@ -194,6 +194,10 @@
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-create-brief" class="action large confirm last">Continue</a>
         <a href="#" class="action large save silver cancel">Save for Later</a>
+      </div>
+    </div>
+    <div class="satisfaction-guaranteed-banner append-bottom span-24">
+      <img src="<?=HTW."application/images/banner-satisfaction-guarantee.png"?>"/>
     </div>
   </div>
 </div>

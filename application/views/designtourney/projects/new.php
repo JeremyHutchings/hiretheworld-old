@@ -8,9 +8,9 @@
       <div class="span-24">
         <div class="span-24">
           <ul id="tabs" class="steps">
-            <li class="current"><span>1</span><a href="#project-type" id="tab1">Design Project Type</a></li>
-            <li class="future"><span>2</span><a href="#create-brief" id="tab2">Design Brief</a></li>
-            <li class="future"><span>3</span><a href="#contest-details" id="tab3">Design Contest Details</a></li>
+            <li class="current"><a href="#project-type" id="tab1"><span>1</span>Design Project Type</a></li>
+            <li class="future"><a href="#create-brief" id="tab2"><span>2</span>Design Brief</a></li>
+            <li class="future"><a href="#contest-details" id="tab3"><span>3</span>Design Contest Details</a></li>
             <li class="future"><a href="#start-contest" id="tab4" class="action disabled right">Start Your Contest</a></li>
           <ul>
         </div>
