@@ -56,12 +56,12 @@ function showTab( selectedId ) {
   // Also show the selected content div, and hide all others.
   for ( var id in contentDivs ) {
     if ( id == selectedId ) {
-      tabLinks[id].className = 'selected';
+      $(tabLinks[id]).addClass('selected');
       tabList[id].className = 'current';
       contentDivs[id].className = 'tabContent';
       document.location.hash = "tab-" + selectedId;
     } else {
-      tabLinks[id].className = '';
+      $(tabLinks[id]).removeClass('selected');
       contentDivs[id].className = 'tabContent hide';
       if( tabList[id].className != 'future' )
         tabList[id].className = 'past';
