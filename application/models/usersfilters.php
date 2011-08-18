@@ -324,10 +324,8 @@ class UsersFilters extends BaseModel
       $valid = false;
     }
 
-    if ($this->invalidPosVal(array('time_low', 'time_high')))
-    {
-      $value = false;
-    }
+    // time is always valid
+
     if ($this->invalidPosVal(array('amount_low', 'amount_high')))
     {
       $value = false;
@@ -469,8 +467,9 @@ class UsersFilters extends BaseModel
     // global status mask currently only goes up to 2^5
     $this->global_status_mask &= 64 - 1;
 
+    // time is always valid
+
     $this->fixPosVal(array(
-      'time_low', 'time_high',
       'amount_low', 'amount_high',
       'total_low', 'total_high',
       'entries_low', 'entries_high',
