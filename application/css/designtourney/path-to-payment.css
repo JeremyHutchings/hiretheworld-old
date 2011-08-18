@@ -48,7 +48,7 @@
   background: transparent url('../../images/process-tab-point-inactive.png') no-repeat 50% 100%;
 }
 .start-a-contest #tabs.steps a.action {
-  background: #0978BE url('../images/cta-blue-button-bg.png') repeat-x 50% 0;
+  background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
   text-decoration: none;
   color: #fff;
   padding: 0.2em 1.5em;
@@ -73,7 +73,7 @@
 }
 .start-a-contest #tabs.steps a.right {
   position: relative;
-  left: 120px;
+  left: 7em;
 }
 
 /**
@@ -114,11 +114,13 @@
   -webkit-border-radius: 0px;
   moz-border-radius: 0px;
 }
+
+
+
+
 .budget-level th.first {
   font-size: 180%;
 }
-
-
 .silver {
   background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
   border: 1px solid #ccc;
@@ -160,7 +162,7 @@
   border-radius: 5px;
   padding: 20px 0 0 0;
 }
-.start-a-contest .tabContent div.grey-box {
+.grey-box {
   border: 1px solid lightgrey;
   padding: 5px;
 }
