@@ -165,7 +165,7 @@
         <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[6]', 'id' => 'feature[6]', 'value' => 6, 'checked' => FALSE)); ?></div>
         <div class="span-22 append-bottom last">
           <?= form_label('Blind Mode (+$149)', 'feature[6]'); ?>
-          <?= form_label('<span>During the course of the contest individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active inth e day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature[6]'); ?>
+          <?= form_label('<span><br/>During the course of the contest individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active inth e day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature[6]'); ?>
         </div>
 
       <h3>Promotion Options</h3>
@@ -185,10 +185,9 @@
       <hr class="space" />
       <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
-      <div class="span-21 prepend-1"><p>First Place Prize     $</p>
+      <div class="span-22 prepend-1"><p>First Place Prize     $</p>
         <?= form_input('prize[]', ''); ?>
       </div>
-    </div>
     <a href="#">Add more prizes</a>
     </div>
       <div class="span-24 align-left prepend-top append-bottom">
