@@ -537,40 +537,29 @@ class Users extends CI_Controller {
    * email address. The email address and the user_name of the person that made 
    * the request are encoded into the URL. 
    *
-   * @param string $hash: this is the htw_hmac_hash of the logged in user's user_name
+   * @param string $encrypted_items: this is the pre_ci_encode_encrypt_object of the logged in user's user_name
    *
    */
-  function confirmEmail( $hash )
+  function confirmEmail( $encrypted_items )
   {
-    $correct_user = htw_hash_hmac($this->auth_user->user_name) === $hash;
-
-    // if the user owns the request, then continue and try to decrypt the email
-    if ( $correct_user )
+    $decrypted_items = pre_ci_decode_decrypt_object($encrypted_items);
+    if ( $decrypted_items )
     {
-      $email = rtrim($this->input->get('p'), '/');
-      $email = pre_ci_decode_decrypt_object($email);
-
-      // if the email object exists, then we have successfully authenticated the request.
-      // therefore, save the new email address into the database.
-      if ( $email )
+      if ( $this->auth_user->email_address === $decrypted_items->old_email_address )
       {
-        $email = $email->email;
-        $this->auth_user->email_address = $email;
-        $this->auth_user->save();
-        $this->session->set_usermsg(2, 'Your email has been changed.');
-        redirect();
-      }
-      else
-      {
-        $this->session->set_usermsg(4, 'Invalid information.');
-        redirect();
+        $correct_user = $decrypted_items->user_name === $this->auth_user->user_name;
+        if ( $correct_user )
+        {
+          $this->auth_user->email_address = $decrypted_items->email_address;
+          $this->auth_user->save();
+          $this->session->set_usermsg(2, 'Your email has been changed.');
+          redirect();
+          return;
+        }
       }
     }
-    else
-    {
-      $this->session->set_usermsg(4, 'Invalid information.');
-      redirect();
-    }
+    $this->session->set_usermsg(4, 'Invalid information.');
+    redirect();
   }
   
   /*
@@ -597,14 +586,13 @@ class Users extends CI_Controller {
     {
       $data['response'] = true;
       $this->load->helper('email');
+      $old_email_addr = $this->auth_user->email_address;
       $this->auth_user->email_address = $this->input->post('email');
 
       // encrypt the new email_address to be inserted into the outgoing confirmation email.
-      $email_addr = pre_ci_encode_encrypt_object(array('email'=>$this->input->post('email')));
-      
       // encrypt the user_name that will be inserted into the outgoing confirmation email.
-      $user_name = htw_hash_hmac( $this->auth_user->user_name );
-      $email['url'] = site_url('users/confirm-email/'.$user_name.'/?p='.$email_addr);
+      $encrypted_items = pre_ci_encode_encrypt_object(array('old_email_address'=>$old_email_addr, 'email_address'=>$this->input->post('email'), 'user_name'=>$this->auth_user->user_name));
+      $email['url'] = site_url('users/confirm-email/'.$encrypted_items);
       $email['user'] = $this->auth_user;
 
       // parameter used to differentiate between the registration email and the change email request
