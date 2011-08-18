@@ -107,17 +107,6 @@
 	display: inline-block;
 }
 
-#wrap-up-page .section-actions a {
-	color: #0978be;
-	font: 14px Arial,Helvetica,sans-serif;
-}
-
-#wrap-up-page .section-actions a:hover {
-	text-decoration: underline;
-	color: #0978be;
-	font: 14px Arial,Helvetica,sans-serif;
-}
-
 #wrap-up-page .section-actions p {
 	font: 14px Arial, Helvetica, sans-serif;
 }

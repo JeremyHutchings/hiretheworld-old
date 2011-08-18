@@ -42,7 +42,15 @@
           </span>
         </div>
         <div class="span-5 last prepend-top">
-          <a href="<?= site_url('employer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+          <!-- 
+            If the current user is the job owner, then display a link to the freelancer profile.
+            Otherwise, display a link to the employer's profile.
+           -->
+          <? if( $this->auth_user->owns( $assignment->job() ) ): ?>
+            <a href="<?= site_url('freelancer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+          <? else: ?>
+            <a href="<?= site_url('employer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+          <? endif ?>
         </div>
       </div>
     </div>
@@ -71,25 +79,37 @@
         </div>
         <div class="span-15 prepend-top">
           <div class="span-6 header-lg"><strong>Estimated Delivery:</strong></div>
-          <div class="span-4 header-lg"><strong>Budget:</strong></div>
-          <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
+          <? if($assignment->job()->isFixed()): ?>
+            <div class="span-4 header-lg"><strong>Budget:</strong></div>
+            <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
+          <? else: ?>
+            <div class="span-8 header-lg"><strong>Budget:</strong></div>
+          <? endif ?>
         </div>
         <div class="span-15 append-bottom">
           <div class="span-6 header-xlg"><?= $application->delivery() ?></div>
-          <div class="span-4 header-xlg"><?= $application->bid('short') ?></div>
-          <div class="span-4 big-text header-xlg"><?= $application->upfrontPayment() ?></div>
+          <? if($assignment->job()->isFixed()): ?>
+            <div class="span-4 header-xlg"><?= $application->bid('short') ?></div>
+            <div class="span-4 big-text header-xlg"><?= $application->upfrontPayment() ?></div>
+          <? else: ?>
+            <div class="span-8 header-xlg"><?= $application->bid('short') ?></div>
+          <? endif ?>
         </div>
         <? if( $application->provider_id == $this->auth_user->id ): ?>
         <hr />
         <div class="span-15">
           <div class="span-6 header-lg"><strong>HiretheWorld fee (<?= $assignment->feeRate() * 100 ?>%):</strong></div>
           <div class="span-4 header-lg"><?= money(-$application->bid * $assignment->feeRate()) ?></div>
-          <div class="span-4 header-lg"><?= money(-$application->upfront_payment * $assignment->feeRate()) ?></div>
+          <? if($assignment->job()->isFixed()): ?>
+            <div class="span-4 header-lg"><?= money(-$application->upfront_payment * $assignment->feeRate()) ?></div>
+          <? endif ?>
         </div>
         <div class="span-15">
           <div class="span-6 header-lg"><strong>Paid to you:</strong></div>
           <div class="span-4 header-lg"><?= money($application->bid * ( 1 - $assignment->feeRate() )) ?></div>
-          <div class="span-4 header-lg"><?= money($application->upfront_payment * ( 1 - $assignment->feeRate() )) ?></div>
+          <? if($assignment->job()->isFixed()): ?>
+            <div class="span-4 header-lg"><?= money($application->upfront_payment * ( 1 - $assignment->feeRate() )) ?></div>
+          <? endif ?>
         </div>
         <? endif ?>
       </div>
@@ -112,19 +132,25 @@
           <div class="span-15">
             <div class="span-5 header-1g"><strong>Agreed Amount:</strong></div>
             <div class="span-5 header-1g"><strong>Paid to Date:</strong></div>
-            <div class="span-4 header-1g"><strong>Remaining:</strong></div>
+            <? if($assignment->job()->isFixed()): ?>
+              <div class="span-4 header-1g"><strong>Remaining:</strong></div>
+            <? endif ?>
           </div>
           <? if( $application->provider_id == $this->auth_user->id ): ?>
           <div class="span-15 append-bottom">
             <div class="span-5"><?= money($application->bid * (1-$assignment->feeRate())) ?></div>
             <div class="span-5"><?= money($assignment->receivedToDate()) ?></div>
-            <div class="span-4"><?= money($application->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?></div>
+            <? if($assignment->job()->isFixed()): ?>
+              <div class="span-4"><?= money($application->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?></div>
+            <? endif ?>
           </div>
           <? else: ?>
           <div class="span-15 append-bottom">
             <div class="span-5"><?= $application->bid('short') ?></div>
             <div class="span-5"><?= money($assignment->paidToDate()) ?></div>
-            <div class="span-4"><?= money($application->bid - $assignment->paidToDate()) ?></div>
+            <? if($assignment->job()->isFixed()): ?>
+              <div class="span-4"><?= money($application->bid - $assignment->paidToDate()) ?></div>
+            <? endif ?>
           </div>
           <? endif ?>
         </div>

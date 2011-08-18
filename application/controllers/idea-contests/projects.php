@@ -1,7 +1,7 @@
 <?
 /**
- * Projects 
- * 
+ * Projects
+ *
  * @uses CI_Controller
  * @package Idea-Contests
  */
@@ -449,10 +449,10 @@ class Projects extends CI_Controller
       $addOns_exist = $addons;
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
-      
+
       $balance_credit = $this->auth_user->balance(null, null, true);
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-      
+
       if( $addons )
       {
         $budgetType = $this->project->budgetType();
@@ -525,7 +525,7 @@ class Projects extends CI_Controller
         {
           $this->load->model('promocode', 'promoCode', true);
           $this->promoCode->readByCode($code);
-          if( $this->project->savePromoCode($this->promoCode) ) 
+          if( $this->project->savePromoCode($this->promoCode) )
             $this->session->set_usermsg(2, 'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage().'% off the listing fee!');
         }
         elseif( $this->auth_user->promoCode()->exists() )
@@ -537,7 +537,7 @@ class Projects extends CI_Controller
         $custom['amount'] = $amount;
         $data['amount'] = $amount - $balance_credit;
         $data['custom'] = json_encode( $custom );
-        $data['paypal_form'] = $this->setupPayPal('initial',$data);
+        $data['paypal_form'] = $this->setupPayPal('initial', $data);
       }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -547,8 +547,8 @@ class Projects extends CI_Controller
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
       }
-      
-      $data['addOns_exist'] = $addOns_exist; 
+
+      $data['addOns_exist'] = $addOns_exist;
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
@@ -650,7 +650,7 @@ class Projects extends CI_Controller
           $amount = $this->input->post('amount');
           $balance_credit = $this->auth_user->balance(null, null, true);
           if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-          if ( $amount <= $balance_credit ) 
+          if ( $amount <= $balance_credit )
           {
             $paymentReceived = true; // we don't need payment; set it to true
           }
@@ -693,12 +693,12 @@ class Projects extends CI_Controller
             $amount = $this->paypal_lib->ipn_data['custom'];
             $amount = json_decode( $amount );
             $amount = $amount->amount;
-            
+
             $amount_paid = $this->paypal_lib->ipn_data['mc_gross'];
             $balance_credit = $amount - $amount_paid;
-            
+
             $this->auth_user->read($this->project->owner()->id);
-            
+
             $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
             $paymentReceived = true;
           }
@@ -717,7 +717,7 @@ class Projects extends CI_Controller
       {
         $this->load->model('payment', 'payment', true);
         $this->load->model('notification', 'notification', true);
-        
+
         $this->payment->source_id = $this->project->id;
         $this->payment->site = config_item('sites')->idea_contests;
         $this->payment->amount = $amount;
@@ -776,17 +776,17 @@ class Projects extends CI_Controller
           $this->session->set_usermsg(2, 'Thank you. Your payment has been received and the changes have been applied to your contest.');
           break;
         }
-        
+
         // If there is a paymentMethod that the user paid with
         if( $this->paymentMethod->exists() )
         {
           // Read the systemProject based on the child id and the project type
           // In order to understand this bit, you need to know how the project
           // hierarchy works ( or talk to Samson, because he's awesome ).
-          $this->load->model('systemproject','systemProject');
+          $this->load->model('systemproject', 'systemProject');
           $this->systemProject->read_job( config_item('sites')->idea_contests, $this->project->id )->savePaymentMethod( $this->paymentMethod );
         }
-        
+
         if ( ($amount - $balance_credit) > 0)
         {
           $this->payment->save();
@@ -849,7 +849,8 @@ class Projects extends CI_Controller
     }
   }
 
-  function refundComplete($id) {
+  function refundComplete($id)
+  {
     # change the refunded flag to true and change the projects status to Completed
     $this->project->read($id);
     $this->checkType();
@@ -1311,18 +1312,18 @@ class Projects extends CI_Controller
       $this->project->save();
 
       // Now that the project is saved, let's make sure it's
-      // a complete project before we try to auto-verify 
+      // a complete project before we try to auto-verify
       // the payment method that was used to start it.
       if( $this->project->status('Complete') )
       {
         // get the paymentMethod that was used to start this project.
-        $this->load->model('systemproject','systemProject');
+        $this->load->model('systemproject', 'systemProject');
         $this->systemProject->read_job( config_item('sites')->idea_contests, $this->project->id );
-        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false ); 
-        
+        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false );
+
         // Now if the payment method is unverified and the user does not have
         // another verified primary payment methods, then let's mark this one
-        // as a primary verified payment method and notify them. 
+        // as a primary verified payment method and notify them.
         if( $paymentMethod->is('unverified') and !$paymentMethod->owner()->hasVerifiedPaymentMethod() )
         {
           $paymentMethod->markPrimaryVerified();
@@ -1380,7 +1381,8 @@ class Projects extends CI_Controller
    * @access public
    * @return string
    */
-  public function getBudgetBox($new_project_type_id) {
+  public function getBudgetBox($new_project_type_id) 
+  {
     $this->project->project_type_id = $new_project_type_id;
     $this->project->initializeProject($new_project_type_id);
     $data['project'] = $this->project;

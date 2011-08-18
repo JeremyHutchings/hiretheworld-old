@@ -215,12 +215,12 @@ class BaseModel extends CI_Model
           
           if( isset($val) and $val != '' )
           {
-            if( $filterKey == 'min' )
+            if( $filterKey === 'min' )
             {
               $where[$field.' >= '] = $val;
               $key .= ':min'.$val;
             }
-            elseif( $filterKey == 'max' )
+            elseif( $filterKey === 'max' )
             {
               $where[$field.' <= '] = $val;
               $key .= ':max'.$val;

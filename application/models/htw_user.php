@@ -565,6 +565,20 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * hasEnoughMoney
+   *
+   * checks if the user has enough money on his HTW account to finance a given payment
+   *
+   * @param {float} $payment : a money amount this user should be able to pay
+   *
+   * @return {boolean}
+   */
+  public function hasEnoughMoney($payment)
+  {
+    return ($this->balance(null, 1, true) >= $payment);
+  }
+  
+  /**
    * Saves the notifications subscription for the user
    */
   function saveNotifications()
@@ -1883,6 +1897,18 @@ class HTW_User extends BaseModel
   }
 
   /**
+  * Returns true if an admin is working with this user's account
+  * by logging into their account from the admin panel
+  *
+  * @return boolean
+  */
+  public function isHacked()
+  {
+    $ci = & get_instance();
+    return $ci->session->userdata('admin_id') and $ci->session->userdata('admin_id') != $ci->session->userdata('auth_user_id');
+  }
+
+  /**
    * Returns 'true' if the user has the role activated for them
    *
    * @param type integer|string
@@ -1922,6 +1948,9 @@ class HTW_User extends BaseModel
     {
     case 'Job':
       return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      break;
+    case 'Assignment':
+      return ( $this->id == $object->job()->owner_id ) or ( $this->isAdministrator() );
       break;
     case 'PaymentMethod':
       return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
@@ -2261,7 +2290,6 @@ class HTW_User extends BaseModel
       select 'job' activity_type, fr_assignments.id as `source_id`, fr_assignments.job_id as `project_id`, 0 as `entry_id`, fr_assignments.provider_id as `user_id`, fr_assignments.end_date as `date`
       from fr_assignments) as activities
       where user_id = $this->id
-      group by project_id
       order by date desc
       "
       )->result();

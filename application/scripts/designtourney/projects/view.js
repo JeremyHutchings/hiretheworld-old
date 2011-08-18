@@ -174,5 +174,4 @@ $(function()
     var receiver_name = $('input[name="receiver_name"]','form#message-form').val();
     $('#message-box').dialog('option','title','Send '+receiver_name+' a message').dialog('open');
   });
-
 });

@@ -47,3 +47,7 @@ a.action.large
   font-size: 14px;
   font-weight: bold;
 }
+a.extra-large
+{
+  font-size: 240%;
+}

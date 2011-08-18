@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.hiretheworld.com/sitemap.xml

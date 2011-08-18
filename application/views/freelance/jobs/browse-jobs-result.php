@@ -28,8 +28,8 @@
       </div>
     </div>
     <div class="span-12">
-      <div class="span-4"><strong>Fixed Price:</strong></div>
-      <div class="span-8 last">&nbsp;<?= money($job->budget,true) ?></div>
+      <div class="span-4"><strong><?= $job->type() ?>:</strong></div>
+      <div class="span-8 last">&nbsp;<?= money($job->budget,true) ?><? if($job->isHourly()) echo ' / hr'; ?></div>
       <div class="span-4"><strong>Estimated End Date:</strong></div>
       <div class="span-8 last">&nbsp;<?= dateShort($job->estimated_end_date) ?></div>
       <div class="span-4"><strong>Listed In:</strong></div>
