@@ -1,5 +1,13 @@
-<?
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+/**
+ * the entries controller
+ *
+ * Manages design contest entries 
+ *
+ * @uses CI_Controller
+ * @package Designtourney
+ * @subpackage entries
+ */
 class Entries extends CI_Controller {
 
   function __construct()
