@@ -47,6 +47,12 @@ class Projects extends CI_Controller
 
     // apply filter to SystemProject list
     $job_list = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
+    
+    $data['assets'] = get_assets('projects/browse');
+    $data['page_title'] = 'Find Work';
+    $data['page_description'] = 'Find Work';
+    $data['view'] = 'projects/browse';
+    $this->load->view('includes/main', $data);
   }
 
 }
