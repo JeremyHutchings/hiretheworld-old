@@ -897,9 +897,6 @@ class Admin extends CI_Controller {
           $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
 
       }
-      $numDesignContests = 0;
-      $numIdeaContests = 0;
-      $numFreelancers = 0;
 
       $month_count = $this->chartData->detNum($start_date, $end_date, 'month');
       $week_count = $this->chartData->detNum($start_date, $end_date, 'week');
@@ -1041,10 +1038,6 @@ class Admin extends CI_Controller {
       else
       $end_date = strtotime($end_date);
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
-
-      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight'));
 
       for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
       $years[$i] = $i;
@@ -1586,9 +1579,6 @@ class Admin extends CI_Controller {
           $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
 
       }
-      $numDesignContests = 0;
-      $numIdeaContests = 0;
-      $numFreelancers = 0;
 
       $month_count = $this->chartData->detNumMonths($start_date, $end_date);
       $week_count = $this->chartData->detNumWeeks($start_date, $end_date);
