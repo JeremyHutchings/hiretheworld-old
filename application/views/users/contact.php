@@ -11,18 +11,18 @@
       </div>
       <div class="portalContent">
         <?= form_open(site_url('users/changeEmail'), array('id'=>'email')) ?>
-          <table>
+          <table class="information">
             <tr>
-              <td class="align-right">Current confirmed email:</td>
+              <th>Current confirmed email:</th>
               <td><?= $this->auth_user->email_address ?></td>
             </tr>
             <tr>
-              <td class="align-right">Change your email:</td>
-              <td><?= form_input('email', $this->auth_user->email_address) ?></td>
+              <th>Change your email:</th>
+              <td><?= form_input('email', $this->auth_user->email_address, 'class="span-7"') ?></td>
             </tr>
             <tr>
-              <td class="align-right">Your HiretheWorld password:</td>
-              <td><?= form_password('password') ?></td>
+              <th>Your HiretheWorld password:</th>
+              <td><?= form_password('password', null, 'class="span-7"') ?></td>
             </tr>
           </table>
           <a href="#" class="action right append-bottom">Change Email</a>
