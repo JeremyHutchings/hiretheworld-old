@@ -2350,7 +2350,7 @@ class HTW_User extends BaseModel
    */
   public function checkEmailExists($email)
   {
-    return $this->db->get_where('users', array('email_address'=>$email), 1)->count_all_results() > 0;
+    return count($this->db->get_where('users', array('email_address'=>$email))->row()) > 0;
   }
 
   /**********************************************

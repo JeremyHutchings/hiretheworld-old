@@ -594,14 +594,11 @@ class Users extends CI_Controller {
 
     // New email addresses are only valid if they do not already exist.
     $new_email = $this->input->post('email');
-    $valid_email =
-      $this->form_validation->email($new_email) and
-      $this->auth_user->checkEmailExists($new_email);
+    $valid_email = ( $this->form_validation->email($new_email) && !$this->auth_user->checkEmailExists($new_email) );
 
     if ( $authenticated and $valid_email )
     {
       $data['response'] = true;
-
       $old_email_addr = $this->auth_user->email_address;
 
       // temporarily store the posted email into the auth_user object so
