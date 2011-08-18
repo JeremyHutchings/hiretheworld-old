@@ -535,7 +535,7 @@ class Users extends CI_Controller {
     $correct_user = htw_hash_hmac($this->auth_user->user_name) === $url;
     if ( $correct_user )
     {
-      $email = rawurldecode(rtrim($this->input->get('p'), '/'));
+      $email = rtrim($this->input->get('p'), '/');
       $email = pre_ci_decode_decrypt_object($email);
       if ( $email )
       {
@@ -569,7 +569,6 @@ class Users extends CI_Controller {
       $this->load->helper('email');
       $this->auth_user->email_address = $this->input->post('email');
       $email_addr = pre_ci_encode_encrypt_object(array('email'=>$this->input->post('email')));
-      $email_addr = rawurlencode($email_addr);
       $email['url'] = site_url('users/confirm-email/'.htw_hash_hmac($this->auth_user->user_name).'/?p='.$email_addr);
       $email['user'] = $this->auth_user;
       $email['changing'] = true;
