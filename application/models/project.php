@@ -274,17 +274,29 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns the budget type of the project.
+   * Returns the budget type of the project, or the budget type associated with 
+   * the name parameter ( if one exists ).
    * On failure (no budget types match the project) the function returns 'false'.
+   *
+   * @param string $name : if set to null, return the budget type of the current project object
    *
    * @return array|boolean : Array will be one of the entries from $_BUDGET_TYPES
    */
-  public function budgetType()
+  public function budgetType( $name = null )
   {
-    foreach( self::$_BUDGET_TYPES as $type )
+    if( is_null( $name ) )
     {
-      if( $this->budget_type_id == $type['id'] )
-        return $type;
+      foreach( self::$_BUDGET_TYPES as $type )
+      {
+        if( $this->budget_type_id == $type['id'] )
+          return $type;
+      }
+    }
+    else
+    {
+      foreach( self::$_BUDGET_TYPES as $type )
+        if( strtolower( $type['name'] ) == strtolower( $name ) )
+          return (object) $type; 
     }
     return false;
   }

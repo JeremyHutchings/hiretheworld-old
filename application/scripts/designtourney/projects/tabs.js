@@ -7,6 +7,7 @@
 
 var tabLinks = new Array();
 var contentDivs = new Array();
+var tabList = new Array();
 
 function init() {
   // Grab the tab links and content divs from the page
@@ -17,6 +18,7 @@ function init() {
       var id = getHash( tabLink.getAttribute('href') );
       tabLinks[id] = tabLink;
       contentDivs[id] = document.getElementById( id );
+      tabList[id] = tabListItems[i];
     }
   }
 
@@ -55,11 +57,14 @@ function showTab( selectedId ) {
   for ( var id in contentDivs ) {
     if ( id == selectedId ) {
       tabLinks[id].className = 'selected';
+      tabList[id].className = 'current';
       contentDivs[id].className = 'tabContent';
       document.location.hash = "tab-" + selectedId;
     } else {
       tabLinks[id].className = '';
       contentDivs[id].className = 'tabContent hide';
+      if( tabList[id].className != 'future' )
+        tabList[id].className = 'past';
     }
   }
 
