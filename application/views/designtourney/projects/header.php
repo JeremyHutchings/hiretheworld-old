@@ -139,7 +139,7 @@
             <? if ( $this->auth_user->loggedIn() ): ?>
               <a href="<?= site_url('designtourney/projects/new') ?>" class="action extra-large">Get Your Perfect <?= $project->projectType()->name ?> Now</a>
             <? else: ?>
-              <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action extra-large">Get Your Perfect <?= $name ?> Now</a>
+              <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action extra-large">Get Your Perfect <?= $project->projectType()->name ?> Now</a>
             <? endif ?>
             <br/>
             <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.$name.'/'.$project->projectType()->id.'/1') ?>">see more <?= $name ?>s designed for happy customers</a>
