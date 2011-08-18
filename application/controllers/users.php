@@ -529,78 +529,101 @@ class Users extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   /*
-   * confirmEmail:
+   * confirmNewEmail:
    *
-   * This function checks to make sure the auth_user is the owner of the temporay 
-   * email address. The email address and the user_name of the person that made 
-   * the request are encoded into the URL. 
+   * Confirms the new email change request.
+   *
+   * Decodes and decrypts the email change request object
+   * Changes the user's email address if the old_email_address matches the current
+   * email_address we have for the user
+   *
+   * We are checking the old_email_address to prevent the user from using an old
+   * change request
    *
    * @param string $encrypted_items: this is the pre_ci_encode_encrypt_object of the logged in user's user_name
    *
    */
-  function confirmEmail( $encrypted_items )
+  function confirmNewEmail( $encrypted_items )
   {
+    if ( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Please log in before changing your email.');
+      redirect();
+      return;
+    }
+
     $decrypted_items = pre_ci_decode_decrypt_object($encrypted_items);
     if ( $decrypted_items )
     {
-      if ( $this->auth_user->email_address === $decrypted_items->old_email_address )
+      if ($this->auth_user->id === $decrypted_items->id and
+          $this->auth_user->email_address === $decrypted_items->old_email_address and
+          !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
-        $correct_user = $decrypted_items->user_name === $this->auth_user->user_name;
-        if ( $correct_user )
-        {
-          $this->auth_user->email_address = $decrypted_items->email_address;
-          $this->auth_user->save();
-          $this->session->set_usermsg(2, 'Your email has been changed.');
-          redirect();
-          return;
-        }
+        $this->auth_user->email_address = $decrypted_items->email_address;
+        $this->auth_user->save();
+        $this->session->set_usermsg(2, 'Your email has been changed.');
+        redirect();
+        return;
       }
     }
     $this->session->set_usermsg(4, 'Invalid information.');
     redirect();
   }
-  
+
   /*
    * changeEmail:
    *
+   * Allows user to submit a new email address and sends a confirmation
+   * link to that address
+   *
    * It authenticates the user with the posted password. If the authentication
    * passes, and the posted email is valid and different than his current email
-   * it sends out a confirmation email, that includes an encrypted URL. The URL
+   * it sends out a confirmation email that includes an encrypted URL. The URL
    * gets decrypted as part of confirmEmail() function.
-   *
-   *
    */
   function changeEmail()
   {
     $this->load->library('form_validation');
 
-    // Is the posted password the same as the auth_users's password?
+    // Don't let an email change request go through unless we're sure
+    // that the person making the change is actually the currently
+    // logged on user.
     $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password'));
 
-    // Is the posted email valid and different than the auth_users's current active email?
-    $valid_email = $this->form_validation->email($this->input->post('email')) and $this->input->post('email') != $this->auth_user->email_address;
+    // New email addresses are only valid if they do not already exist.
+    $new_email = $this->input->post('email');
+    $valid_email =
+      $this->form_validation->email($new_email) and
+      $this->auth_user->checkEmailExists($new_email);
 
     if ( $authenticated and $valid_email )
     {
       $data['response'] = true;
-      $this->load->helper('email');
-      $old_email_addr = $this->auth_user->email_address;
-      $this->auth_user->email_address = $this->input->post('email');
 
-      // encrypt the new email_address to be inserted into the outgoing confirmation email.
-      // encrypt the user_name that will be inserted into the outgoing confirmation email.
-      $encrypted_items = pre_ci_encode_encrypt_object(array('old_email_address'=>$old_email_addr, 'email_address'=>$this->input->post('email'), 'user_name'=>$this->auth_user->user_name));
-      $email['url'] = site_url('users/confirm-email/'.$encrypted_items);
+      $old_email_addr = $this->auth_user->email_address;
+
+      // temporarily store the posted email into the auth_user object so
+      // that sendEmail can use it
+      // this email will not be saved
+      $this->auth_user->email_address = $new_email;
+
+      // create encyrpted object for confirmNewEmail
+      $encrypted_items = pre_ci_encode_encrypt_object(
+        array('old_email_address'=>$old_email_addr,
+              'email_address'=>$new_email,
+              'id'=>$this->auth_user->id));
+      $email['url'] = site_url('users/confirmNewEmail/'.$encrypted_items);
       $email['user'] = $this->auth_user;
 
       // parameter used to differentiate between the registration email and the change email request
       $email['changing'] = true;
       $email['subject'] = 'HiretheWorld Confirmation Email';
       $email['view'] = 'emails/confirmation';
+      $this->load->helper('email');
       sendEmail($email);
-      $this->session->set_usermsg(2, 'Please go confirm your email.');
+      $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
     else
     {
@@ -611,7 +634,7 @@ class Users extends CI_Controller {
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
-  
+
   function processContact()
   {
     if( $this->auth_user->loggedIn() )
