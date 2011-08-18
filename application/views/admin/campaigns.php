@@ -19,8 +19,20 @@
         <th class="span-3">Total Budget</th>
       </tr>
     </thead>
+    <?
+      $total = array(
+        'total_users'         => 0,
+        'active_contractors'  => 0,
+        'active_clients'      => 0,
+        'contests_cnt'        => 0,
+        'contests_budget'     => 0,
+        'jobs_cnt'            => 0,
+        'jobs_budget'         => 0
+      );
+    ?>
     <tbody>
     <? foreach( $campaigns as $campaign ): ?>
+    <? foreach( $total as $key => $value ) $total[$key] += $campaign->$key; ?>
       <tr>
       <? if( $campaign->campaign_expired ) $class = 'archive'; else $class=''; ?>
       <? if( !is_null($campaign->campaign) ): ?>
@@ -90,13 +102,9 @@
     <tfoot>
       <tr>
         <td class="first"><strong>TOTAL</strong></td>
-        <td><strong><?= ($campaign->total_users == 0)?'':$campaign->total_users ?></strong></td>
-        <td><strong><?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?></strong></td>
-        <td><strong><?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?></strong></td>
-        <td><strong><?= ($campaign->contests_cnt == 0)?'':$campaign->contests_cnt ?></strong></td>
-        <td><strong><?= ($campaign->contests_budget == 0)?'':$campaign->contests_budget ?></strong></td>
-        <td><strong><?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?></strong></td>
-        <td><strong><?= ($campaign->jobs_budget == 0)?'':$campaign->jobs_budget ?></strong></td>
+        <? foreach( $total as $value ): ?>
+        <td><strong><?= ($value == 0)?' ':$value ?></strong></td>
+        <? endforeach ?>
         <td></td>
       </tr>
     </tfoot>

@@ -318,7 +318,7 @@ class reports {
       left outer join (select e.designer_id from dt_entries e 
                         where e.deleted = 0 group by e.designer_id) entries 
                    on uc.user_id=entries.designer_id
-       group by $group asc with rollup";
+       group by $group order by 3 asc, 1 asc";
      
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();
