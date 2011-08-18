@@ -98,8 +98,8 @@
           <tr>
             <td class="feature"><span>Promotion Priority</span></td>
             <td class="opt feature-col first">Last</td>
-            <td class="inc feature-col popular">Third</td>
-            <td class="inc feature-col">Second</td>
+            <td class="inc feature-col popular">Second</td>
+            <td class="inc feature-col">First</td>
           </tr>
           <tr>
             <td class="feature"><span>Contest Length</span></td>
