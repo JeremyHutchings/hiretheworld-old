@@ -405,7 +405,7 @@ class SystemProject extends BaseModel
   {
     // handle show_* flags
     // - TODO: sound contest not available yet
-    $show_flags = array('fr' => 2, 'dc' => 3, 'ic' => 4, 'vc' => 5);
+    $show_flags = array('fr' => 3, 'dc' => 2, 'ic' => 4, 'vc' => 5);
     $show_array = array();
     foreach ($show_flags as $key => $value)
     {

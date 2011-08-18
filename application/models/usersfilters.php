@@ -232,14 +232,15 @@ class UsersFilters extends BaseModel
     foreach ($sort_orders as $order)
     {
       $lc_order = strtolower($order);
-      $direction = ($order === $lc_order) ? 'DESC' : 'ASC';
+      $direction = ($order === $lc_order);
 
       // remapping
       switch ($lc_order)
       {
-        case 'time' : $lc_order = 'date'; break;
+        case 'time' : $lc_order = 'date'; $direction = !$direction; break;
       }
 
+      $direction = ($direction) ? 'DESC' : 'ASC';
       $sort_array[] = "project_$lc_order $direction";
     }
 
