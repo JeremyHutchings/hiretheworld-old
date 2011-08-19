@@ -130,7 +130,7 @@
         <? endif ?>
         <hr />
         <div id="pay-outerbox" class="span-15"></div> <? // THE PAYMENT FORM ?>
-        <table class="span-15"> <? // PAYMENT LOG TABLE ?>
+        <table class="span-15" id="payment_log_table"> <? // PAYMENT LOG TABLE ?>
           <thead>
             <tr>
               <th class="span-5 header-1g">Transaction</th>
@@ -143,7 +143,7 @@
           <tbody>
           <? foreach( $assignment->payments() as $payment ): $payment = $paymentObject->load($payment); ?>
             <tr>
-              <td class="first"><?= $payment->getSubtype() ?></td>     
+              <td><?= $payment->getSubtype() ?></td>     
               <td><?= date_format(new DateTime($payment->date), 'Y-m-d, h:i A') ?></td>
               <td colspan=2>
                 <? if ($this->auth_user->owns($assignment)) echo money($payment->amount);
