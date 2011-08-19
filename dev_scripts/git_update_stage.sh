@@ -19,5 +19,7 @@ if [ $# -ge 2 ]; then
   $SSHCMD "cd $REMOTE_BASEPATH; cd mkt; git checkout $MKT_BR; git pull origin $MKT_BR;"
 fi
 
+$SSHCMD "$REMOTE_BASEPATH/dev_scripts/update_config_version.pl";
 $SSHCMD "/usr/bin/php /home/htw/db_sync_stage_from_live.php"
 $SSHCMD "cd $REMOTE_BASEPATH; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"
+
