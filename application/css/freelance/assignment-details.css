@@ -20,3 +20,9 @@ a#viewProfile
   margin: 0;
   padding: 4px;
 }
+
+.hidden-cell
+{
+  background: none !important;
+  border: 0px !important;
+}
