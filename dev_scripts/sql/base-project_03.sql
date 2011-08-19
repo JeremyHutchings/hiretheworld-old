@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD COLUMN `project_subcategory_id` INTEGER  NOT NULL DEFAULT 0 COMMENT 'project subcategory id' AFTER `project_modified`;
