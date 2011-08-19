@@ -17,8 +17,12 @@
   <div class="container">
     <div class="span-6">
       <h3>All Open Contests and Jobs</h3>
+      <div class="options prepend-top">
+        david is a baws
+      </div>
     </div>
-    <div class="span-18">
+    <div class="span-18 last">
+      <pre><?= var_dump($list) ?></pre>
     </div>
   </div>
 </div>

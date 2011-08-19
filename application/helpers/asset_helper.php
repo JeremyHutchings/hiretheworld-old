@@ -520,6 +520,16 @@ function get_assets($path)
   {
     switch($path)
     {
+      case 'projects/browse':
+        $assets['scripts']=
+          array(
+            'projects/browse.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'projects/browse.css'
+          );
+        break;
     /* assets for blog controller */
     case 'blog':
       $assets['category'] = 'blog';
