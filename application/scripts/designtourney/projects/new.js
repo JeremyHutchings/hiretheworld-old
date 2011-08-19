@@ -98,12 +98,20 @@ $(function()
   }); 
   
   $('input, textarea').live('change', function(ev){
-        $('form#brief-form').ajaxSubmit({
-          success: function(data) {
-            console.log(data);
-          }, dataType: 'json'
-        }); 
-      });
+    $('form#brief-form').ajaxSubmit({
+      success: function(data) {
+        if( data.file.link )
+          $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'">'+data.file.name+'</a><a class="file-remover" href="#">( - ) Remove file</a><br />' );
+        $('input[type="file"]').each( function(index, element)
+        {
+          $(element).wrap('<span id="temp-form">');
+          $("input", "#temp-form").val("");
+          $("#temp-form").replaceWith($("#temp-form").contents());
+        })
+        console.log(data);
+      }, dataType: 'json'
+    }); 
+  });
       
  $('a.save').live('click', function(ev){
       ev.preventDefault();

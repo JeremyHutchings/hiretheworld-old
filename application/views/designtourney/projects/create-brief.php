@@ -92,12 +92,11 @@
         <?= form_label('Upload File(s)') ?>
         <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. <br/> </span>
         <? foreach($project->files() as $file): $file = $fileObj->load($file) ?>
-                <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
-                <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
-                <br/>
+          <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
+          <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
+          <br/>
         <? endforeach ?>
         <?= form_upload('file_1','','class="help"') ?>
-        <a href="#" class="file_adder">(+) Add more files</a>
       </div>
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-create-brief" class="action large confirm last">Continue</a>

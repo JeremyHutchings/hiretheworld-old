@@ -206,11 +206,13 @@ class Ajax extends CI_Controller {
           $this->file->type = $this->file->type('dcbf')->id;
           $this->file->project_id = $this->project->id;
           $this->file->save( $this->upload->data(), false );
+          $data['file']['link'] = $this->file->link();
+          $data['file']['name'] = $this->file->name;
         }
       }
     }
     
-    $data['data'] = json_encode ( array('response'=>'yes') );
+    $data['data'] = json_encode ( $data );
     $this->load->view('ajax-response', $data);   
   }
 }	
