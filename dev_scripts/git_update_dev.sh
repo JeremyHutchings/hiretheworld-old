@@ -18,4 +18,6 @@ SSHCMD="ssh -p9023 htw@dev.hiretheworld.com"
 REMOTE_BASEPATH="~/public_html/htw_dev"
 
 $SSHCMD "cd $REMOTE_BASEPATH; git checkout $APP_BR; git pull origin $APP_BR; cd mkt; git checkout $MKT_BR; git pull origin $MKT_BR; cd ..; /usr/bin/php list_app_paths.php > app_paths.php;"
+$SSHCMD "$REMOTE_BASEPATH/dev_scripts/update_config_version.pl";
 $SSHCMD "cd $REMOTE_BASEPATH; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"
+
