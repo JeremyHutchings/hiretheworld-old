@@ -52,8 +52,8 @@ class Admin extends CI_Controller {
 
       if( is_null($start_date) )
       {
-        $last_month = date('m', strtotime('last month'));
-        $last_year = date('Y', strtotime('last month'));
+        $last_month = date('m', strtotime('this month'));
+        $last_year = date('Y', strtotime('this month'));
         $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
       }
       else
@@ -567,12 +567,12 @@ class Admin extends CI_Controller {
 
       $data['assets'] = get_assets('admin/campaigns');
       $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/campaigns';
-      $data['page'] = 'campaigns';
+      $data['view_page'] = 'admin/marketing';
+      $data['page'] = 'marketing';
       $data['page_description'] = '';
-      $data['page_title'] = 'Campaigns';
+      $data['page_title'] = 'Marketing Summary';
 
-      $data['campaigns'] = $this->reports->summaryCampaigns($all);
+      $data['campaigns'] = $this->reports->marketingSummary();
 
       $this->load->view('includes/main', $data);
     }
