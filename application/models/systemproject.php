@@ -29,6 +29,8 @@ class SystemProject extends BaseModel
   var $project_global_status;
   /** @var date */
   var $project_modified;
+  /** @var integer */
+  var $project_subcategory_id;
   /** @var string */
   var $project_type;
   /** @var integer */
@@ -395,12 +397,12 @@ class SystemProject extends BaseModel
   }
 
   /**
-  * Saves a new record into the projects_payment_methods table. 
+  * Saves a new record into the projects_payment_methods table.
   * The table is used to keep track of the payment method that's used
   * to pay for a project ( contest or freelance job )
   *
   * @access public
-  * @param paymentMethod $paymentMethod 
+  * @param paymentMethod $paymentMethod
   * @return void
   */
 
@@ -411,28 +413,28 @@ class SystemProject extends BaseModel
   }
 
   /**
-  * Retrieves a specific paymentMethod associated with this project. 
+  * Retrieves a specific paymentMethod associated with this project.
   *
   * @access public
-  * @param string $type 
-  * @return paymentmethod $paymentMethod 
+  * @param string $type
+  * @return paymentmethod $paymentMethod
   */
 
   public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
     $temp_paymentmethod = $ci->load->model_temp('paymentmethod');
-    
+
     switch( $type )
     {
       // if we want the paymentMethod that was used to start a project,
       // then we need to look up the oldest credit card that was associated
       // with this project.
-      case 'initial': 
+      case 'initial':
         if( !$include_external )
           $this->db->where('payment_methods.external', 0);
 
-        $result = 
+        $result =
           $this->db
           ->select('payment_methods.*')
           ->join('payment_methods', 'payment_methods.id = projects_payment_methods.payment_method_id')
