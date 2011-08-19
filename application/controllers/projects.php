@@ -1,15 +1,14 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * unified project controller
  *
- * Manages site API
+ * 
  *
  * @package HTW
- * @subpackage API
+ * @subpackage 
  */
 class Projects extends CI_Controller
 {
-
   public function __construct()
   {
     parent::__construct();
@@ -46,7 +45,17 @@ class Projects extends CI_Controller
     }
 
     // apply filter to SystemProject list
-    $job_list = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
+    $data['list'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
+    $data['assets'] = get_assets('projects/browse');
+    $data['page_title'] = 'Find Work';
+    $data['page_description'] = 'Find Work';
+    $data['view'] = 'projects/browse';
+    $this->load->view('includes/main', $data);
   }
 
+  public function update()
+  {
+    $data['data'] = json_encode($_POST);
+    $this->load->view('ajax-response', $data);
+  }
 }

@@ -520,6 +520,32 @@ function get_assets($path)
   {
     switch($path)
     {
+      case 'projects/browse':
+        $assets['scripts']=
+          array(
+            'jquery/form.js',
+            'jquery/slider.js',
+            'jquery/modal.js',
+            'projects/browse.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'HTW/portal.css',
+            'HTW/slider.css',
+            'HTW/modal.css',
+            'projects/browse.css'
+          );
+        break;
+      case 'projects/update':
+        $assets['scripts']=
+          array(
+            'projects/update.js'
+          );
+        $assets['style_sheets']=
+          array(
+            'projects/update.css'
+          );
+        break;
     /* assets for blog controller */
     case 'blog':
       $assets['category'] = 'blog';
