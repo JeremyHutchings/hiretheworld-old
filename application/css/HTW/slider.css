@@ -36,6 +36,11 @@ div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-
   margin-top: 8px;
 }
 
+/* Color between tick marks for range sliders */
+.ui-slider-range {
+  background: black;
+}
+
 /*----------------------------------------
  *
  * Start & End Tick marks
