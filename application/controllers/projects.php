@@ -55,4 +55,9 @@ class Projects extends CI_Controller
     $this->load->view('includes/main', $data);
   }
 
+  public function update()
+  {
+    $data['data'] = json_encode($_POST);
+    $this->load->view('ajax-response', $data);
+  }
 }

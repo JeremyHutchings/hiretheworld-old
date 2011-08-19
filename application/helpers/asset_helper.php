@@ -523,10 +523,12 @@ function get_assets($path)
       case 'projects/browse':
         $assets['scripts']=
           array(
+            'jquery/form.js',
             'projects/browse.js'
           );
         $assets['style_sheets']=
           array(
+            'HTW/portal.css',
             'projects/browse.css'
           );
         break;
