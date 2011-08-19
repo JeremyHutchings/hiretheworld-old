@@ -19,6 +19,10 @@ function initBrief() {
     url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id,
     success: function (data){
       $('#create-brief').html(data);
+      $('textarea', '#optional-questions').each( function(index, element) {
+        if( $(element).val() !== '' )
+          $('#optional-questions').show(); 
+      });
       $('input[name="project_type_id"]').val( project_type_id );
       $('.value-slider:not(#length)').each( function(){
         var id = $(this).attr('id');
@@ -100,7 +104,7 @@ $(function()
   $('input, textarea').live('change', function(ev){
     $('form#brief-form').ajaxSubmit({
       success: function(data) {
-        if( data.file.link )
+        if( data.file )
           $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'">'+data.file.name+'</a><a class="file-remover" href="#">( - ) Remove file</a><br />' );
         $('input[type="file"]').each( function(index, element)
         {
@@ -204,7 +208,6 @@ $(function()
       });
     }
   }); 
-  
  
 });
 

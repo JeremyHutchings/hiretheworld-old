@@ -100,3 +100,4 @@ ALTER TABLE `dt_projects` ADD COLUMN `organization_name` MEDIUMTEXT NOT NULL AFT
 UPDATE contest_questions SET TYPE = 1 WHERE TYPE IS NULL;
 ALTER TABLE `dt_projects` CHANGE `organization_name` `organization_name` MEDIUMTEXT CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
 ALTER TABLE `dt_projects`     CHANGE `name` `name` CHAR(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
+ALTER TABLE `dt_projects`     CHANGE `budget_type_id` `budget_type_id` SMALLINT(2) NULL ;
