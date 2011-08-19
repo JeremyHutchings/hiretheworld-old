@@ -117,21 +117,21 @@ div.portfolioPlaceholder
 }
 td, th
 {
-  background-color: #ffffff !important;
-  border: 1px solid !important;
-  padding:5px !important;
-  font-size: 11px !important;
+  background-color: #ffffff;
+  border: 1px solid;
+  padding:5px;
+  font-size: 11px;
   vertical-align: top;
 }
 table th
 {
-  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent !important;
-  color: #000000 !important;
-  font-weight: bold !important;
+  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent;
+  color: #000000;
+  font-weight: bold;
 }
 table
 {
-  border-collapse:collapse !important;
+  border-collapse:collapse;
 }
 a#edit-avatar, a#make-featured {
   text-decoration: none;
