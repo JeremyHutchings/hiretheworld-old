@@ -87,7 +87,11 @@
             
             $class = 'job';
             $contest_type = 'Job Assignment';
-            $status = 'Open';
+            
+            if( isset($assignmentObject->reason_id) )
+              $status = "Closed";
+            else 
+              $status = 'Open';
               
             if ($activityObject->type == 'f' )
               $activityObject->type = 'Fixed Budget';

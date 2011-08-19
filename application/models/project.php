@@ -874,12 +874,21 @@ class Project extends BaseProject
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null)
+  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating')
   {
-    if( !isset($user) )
+    $sort_sql =
+      array(
+        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc',
+        'number'   => 'dt_entries.deleted asc, dt_entries.number asc',
+        'newest'   => 'dt_entries.deleted asc, dt_entries.date desc',
+        'feedback' => 'dt_entries.deleted asc, total desc'
+      );
+    if ( !isset($user) )
     {
-      $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc');
       $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
+      $this->db->select('count(dt_entries_votes.name) as total');
+      $this->db->group_by('dt_entries.id');
+      $this->db->order_by($sort_sql[$order]);
     }
     elseif( $user->designedFor($this) )
     {
@@ -920,7 +929,7 @@ class Project extends BaseProject
     }
     $this->db->select('dt_entries.*, users.user_name as designer');
     $this->db->where('dt_entries.project_id = '.$this->id);
-    return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
+    return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
 
   /**
@@ -2235,7 +2244,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() and $code->type == $code::$_TYPES['percentage'] )
+    if( $code->exists() and !$code->expired() and $code->type == PromoCode::$_TYPES['percentage'] )
     {
       $this->promo_code_id = $code->id;
       return $this->save();

@@ -81,6 +81,26 @@ class Assignment extends BaseModel
   }
 
   /**
+   * returns an application that was the base for this contract (assignment)
+   *
+   * @return object
+   */
+  public function application()
+  {
+    $index = '_application_'.$this->provider_id.'_'.$this->job_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $CI = & get_instance();
+      $CI->load->model('candidate', $name, true);
+      $CI->$name->read($this->provider_id, $this->job_id);
+      $this->_custom_vars[$index] = true;
+      $this->$index = $CI->$name;
+    }
+    return $this->$index;
+  }
+
+  /**
    * returns an instance of the candidate model object for the assignment's provider
    *
    * @return object
@@ -131,6 +151,15 @@ class Assignment extends BaseModel
   }
 
   /**
+   * returns true if the assignment was rejected
+   * @return boolean
+   */
+  public function isRejected()
+  {
+    return $this->reason_id == self:: $_STATUS['rejected'];
+  }
+  
+  /**
    * returns a list of assignments related to a given user filtered by a given assignment status.
    *
    * @param object $user
@@ -160,8 +189,8 @@ class Assignment extends BaseModel
     elseif( $status == self:: $_STATUS['ended'] )
       $this->db->where('fr_assignments.end_date IS NOT null');
 
-    return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
-           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')
+     return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
+           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')->where('(fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)')
            ->get('fr_assignments')->result();
   }
 
@@ -212,27 +241,32 @@ class Assignment extends BaseModel
   }
 
   /**
+   * returns the amount the client has paid so far
+   *
+   * @return float
+   */
+  public function paidToDate()
+  {
+    $total = 0;
+
+    foreach( $this->payments() as $payment ) $total += $payment->amount;
+    foreach( $this->refunds() as $refund ) $total -= $refund->amount;
+
+    return $total;
+  }
+
+  /**
    * returns the amount the provider has been paid so far, or returns the amount the client has paid so far
    *
    * @return float
    */
-  public function paidToDate($user)
+  public function receivedToDate()
   {
     $total = 0;
-    foreach( $this->payments() as $payment )
-    {
-      if( $user->id == $this->client()->id )
-        $total += $payment->amount;
-      elseif( $user->id == $this->provider_id )
-        $total += ( $payment->amount - $this->feeRate() * $payment->amount );
-    }
-    foreach( $this->refunds() as $refund )
-    {
-      if( $user->id == $this->client()->id )
-        $total -= $refund->amount;
-      elseif( $user->id == $this->provider_id )
-        $total -= ( $refund->amount - $this->feeRate() * $refund->amount );
-    }
+
+    foreach( $this->payments() as $payment ) $total += ( $payment->amount - $this->feeRate() * $payment->amount );
+    foreach( $this->refunds() as $refund ) $total -= ( $refund->amount - $this->feeRate() * $refund->amount );
+
     return $total;
   }
 

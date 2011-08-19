@@ -18,27 +18,23 @@ class Assignments extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
   }
-
-  function index($tab = 'active')
+  
+  function index()
   {
     if( $this->auth_user->loggedIn() )
     {
       $data['user'] = $this->auth_user;
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
-      if ($tab == 'all')
-        $data['assignments'] = $this->assignment->all($this->auth_user, null);
-      else
-        $data['assignments'] = $this->assignment->all($this->auth_user, assignment::$_STATUS[$tab]);
 
-      $data['view'] = 'list-view';
-      $data['view_tab'] = "assignments/$tab";
-      $data['view_filter'] = "assignments/filter";
+      $data['assignments'] = $this->assignment->all($this->auth_user, null);
+
       $data['page'] = 'assignments';
-      $data['filter_tab'] = $tab;
+      $data['view'] = 'list-view';
+      $data['view_tab'] = "assignments/list";
 
       $data['page_title'] = 'My Contracts';
-      $data['page_description'] = '';
+      $data['page_description'] = 'All Contracts';
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);
@@ -48,26 +44,6 @@ class Assignments extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before viewing your assignments.');
       redirect('users/login');
     }
-  }
-
-  public function active()
-  {
-    $this->index('active');
-  }
-
-  public function ended()
-  {
-    $this->index('ended');
-  }
-
-  public function pending()
-  {
-    $this->index('pending');
-  }
-
-  public function all()
-  {
-    $this->index('all');
   }
 
   public function view($id)
@@ -97,6 +73,7 @@ class Assignments extends CI_Controller {
         $data['assignment'] = $this->assignment;
         $data['job'] = $this->job;
         $data['candidate'] = $this->candidate;
+        $data['application'] = $this->assignment->application();
         $data['comments'] = $this->comment->application( $this->candidate );
         $data['commentObject'] = $this->comment;
 
@@ -134,7 +111,8 @@ class Assignments extends CI_Controller {
         $data['page_description'] = '';
 
         $data['assignment'] = $this->assignment;
-        $data['paid'] = round($this->assignment->terms($this->auth_user, 'number') - $this->assignment->paidToDate($this->auth_user), 2);
+        $data['application'] = $this->assignment->application();
+        $data['paid'] = round($data['application']->bid - $this->assignment->paidToDate(), 2);
         $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
         $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
 
@@ -316,15 +294,17 @@ class Assignments extends CI_Controller {
         $this->assignment->save();
 
         // Paying the freelancer after the feedback is given
-        $this->load->model('notification', 'notification', true);
         $this->load->model('payment', 'payment', true);
-        $payment = $this->db->from('payments')->where( array('payments.source_id'=>$this->assignment->id, 'payments.type'=>payment::$_TYPES['freelance final payment'], 'payments.site'=>payment::$_SITES['freelance']) )->get()->row();
-        $this->payment->read($payment->id);
-        $this->payment->type = payment::$_TYPES['assignment'];
-        $this->payment->save();
+        $this->payment->readBySource($this->assignment, payment::$_TYPES['freelance final payment']);
 
-        $this->notification->creditReceived($this->payment);
-
+        if ( $this->payment->exists() )
+        {
+          $this->payment->type = payment::$_TYPES['assignment'];
+          $this->payment->save();
+          $this->load->model('notification', 'notification', true);
+          $this->notification->creditReceived($this->payment);
+        }
+        
         if ( trim($this->input->post('comments_for_client')) )
         {
           $this->comment->body = $this->input->post('comments_for_client');
@@ -352,7 +332,7 @@ class Assignments extends CI_Controller {
     }
     else
       $data['data'] = false;
-    redirect('freelance/assignments/ended');
+    redirect('freelance/assignments');
   }
 
   public function pay()

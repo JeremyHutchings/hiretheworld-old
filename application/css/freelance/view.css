@@ -76,3 +76,8 @@ img.flag
 {
   width: 916px !important;
 }
+
+div.fr_header
+{
+  float: none;
+}

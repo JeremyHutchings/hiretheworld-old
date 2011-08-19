@@ -49,15 +49,16 @@ for r_contest in r_contests:
     c_description = r_contest[2]
     c_entries = r_contest[3]
     c_prizes = r_contest[4]
+    c_url = '/designtourney/project/%s/entries/%d' % (c_name.replace (' ', '-'), c_id)
 
     print '<tr>'
-    print '<td class="span-2 center"><img src="<?=$img_path?>/how-it-works/contests/samples/contest_%d_thumb.png" alt="" /></td>' % c_id
+    print '<td class="span-2 center"><a href="%s"><img src="<?=$img_path?>/how-it-works/contests/samples/contest_%d_thumb.png" alt="" /></a></td>' % (c_url, c_id)
     print '<td class="span-16 last">'
-    print '<div class="title">%s</div>' % c_name
-    print '<div>%s</div>' % c_description
+    print '<div class="title"><a href="%s">%s</a></div>' % (c_url, c_name)
+    print '<div><a href="%s">%s</a></div>' % (c_url, c_description)
     print '</td>'
-    print '<td class="span-3 prize">$%d</td>' % c_prizes
-    print '<td class="span-3 last entries">%d</td>' % c_entries
+    print '<td class="span-3 prize"><a href="%s">$%d</a></td>' % (c_url, c_prizes)
+    print '<td class="span-3 last entries"><a href="%s">%d</a></td>' % (c_url, c_entries)
     print '</tr>'
 
 print '</table>'

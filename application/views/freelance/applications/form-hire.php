@@ -40,21 +40,23 @@
           <?= $candidate->delivery() ?>
         </div>
       </div>
-      <div class="span-15 last">
-        <div class="span-4 align-right header-sm">
-          <?= form_label('Upfront payment') ?>:
+      <? if($job->isFixed()): ?>
+        <div class="span-15 last">
+          <div class="span-4 align-right header-sm">
+            <?= form_label('Upfront payment') ?>:
+          </div>
+          <div id="upfront_payment" class="span-11 last">
+            <?= $candidate->upfrontPayment() ?>
+          </div>
         </div>
-        <div id="upfront_payment" class="span-11 last">
-          <?= money($candidate->upfrontPayment($job->owner())) ?> ( <?= $candidate->upfrontPayment($job->owner()) / $candidate->bid('number',$job->owner()) * 100 ?>% )
-        </div>
-      </div>
+      <? endif ?>
       <? if( $job->owner()->paysTax() ): ?>
         <div class="span-15 last">
           <div class="span-4 align-right header-sm">
             <?= form_label('+ Tax') ?> 
           </div>
           <div class="span-11 last">
-            <?= money($candidate->upfrontPayment( $job->owner() ) * $feeRate * $taxRate) ?>
+            <?= money($candidate->upfront_payment * $feeRate * $taxRate) ?>
           </div>
         </div>
         <div class="span-5 prepend-1 append-9 last">
@@ -65,7 +67,7 @@
             <?= form_label('Charged to you') ?> 
           </div>
           <div class="span-11 last">
-            <?= money($candidate->upfrontPayment($job->owner()) * $feeRate * $taxRate + $candidate->upfrontPayment($job->owner())) ?>
+            <?= money($candidate->upfront_payment * ( 1 + $feeRate * $taxRate )) ?>
           </div>
         </div>
       <? endif ?>
@@ -74,7 +76,7 @@
         <?= form_label('Total contract amount') ?>:
         </div>
         <div id="total_charge" class="span-11 last">
-          <?= money($candidate->bid('number',$job->owner())) ?>
+          <?= $candidate->bid('short') ?>
         </div>
       </div>
       <? if( $job->owner()->paysTax() ): ?>
@@ -83,7 +85,7 @@
             <?= form_label('+ Tax') ?> 
           </div>
           <div class="span-11 last">
-            <?= money($candidate->bid('number',$job->owner()) * $feeRate * $taxRate) ?>
+            <?= money($candidate->bid * $feeRate * $taxRate) ?>
           </div>
         </div>
         <div class="span-5 prepend-1 append-9 last">
@@ -94,7 +96,7 @@
             <?= form_label('Charged to you') ?> 
           </div>
           <div class="span-11 last">
-            <?= money($candidate->bid('number',$job->owner()) * $feeRate * $taxRate + $candidate->bid('number',$job->owner())) ?>
+            <?= money($candidate->bid * ( 1 + $feeRate * $taxRate )) ?>
           </div>
         </div>
       <? endif ?>

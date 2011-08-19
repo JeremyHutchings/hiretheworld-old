@@ -330,7 +330,7 @@ class Projects extends CI_Controller {
         $config['per_page'] = 1;
         $config['uri_segment'] = 7;
         $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
-        $config['base_url'] = site_url('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
+        $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
@@ -350,14 +350,19 @@ class Projects extends CI_Controller {
         }
         $this->load->model('country', 'country', true);
         $data['paymentMethodObject'] = $this->paymentMethod;
+        $data['budgetType'] = $this->project->budgetType();
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments();
+        $data['budgetType'] = $this->project->budgetType();
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
         $data['filter'] = $filter;
+        $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
         $data['rating'] = $rating;
-        if( $rating )
+        if (!$this->project->published())
+          $data['page'] = 'brief';
+        elseif( $rating )
           $data['page'] = 'rating';
         else
           $data['page'] = 'entries';
@@ -366,8 +371,9 @@ class Projects extends CI_Controller {
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/viewEntries');
-        $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Design Entries page '.$page_number;
-        $data['page_description'] = 'View design entries for &quot;'.$this->project->name.'&quot;. The entries are listed under &quot;'.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.'.';
+        $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Entries page '.$page_number;
+        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->category()->name . '. Description: ' . $this->project->_html->public_description;
+
         $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
         if( $numberOfComments > 0 )
         {
@@ -499,7 +505,7 @@ class Projects extends CI_Controller {
         }
         if( $amount > 0 )
         {
-          $addOns['amount'] = $amount;
+          $addOns['amount'] = $amount + $tax;
           $data['amount'] = $amount;
           $data['balance_credit'] = $balance_credit;
           $data['tax'] = $tax;
@@ -532,7 +538,7 @@ class Projects extends CI_Controller {
         $custom['amount'] = $amount;
         $data['amount'] = $amount - $balance_credit;
         $data['custom'] = json_encode( $custom );
-        $data['paypal_form'] = $this->setupPayPal('initial',$data);
+        $data['paypal_form'] = $this->setupPayPal('initial', $data);
       }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -589,7 +595,7 @@ class Projects extends CI_Controller {
 
       $data['assets'] = get_assets('projects/viewBrief');
       $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
-      $data['page_description'] = 'Browse the design brief for &quot;'.$this->project->name.'&quot; at hiretheworld.com, listed under '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.'.';
+      $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->category()->name . '. Description: ' . $this->project->_html->public_description;
       $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
       if( $numberOfComments > 0 )
       {
@@ -783,7 +789,7 @@ class Projects extends CI_Controller {
           // Read the systemProject based on the child id and the project type
           // In order to understand this bit, you need to know how the project
           // hierarchy works ( or talk to Samson, because he's awesome ).
-          $this->load->model('systemproject','systemProject');
+          $this->load->model('systemproject', 'systemProject');
           $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id )->savePaymentMethod( $this->paymentMethod );
         }
 
@@ -1000,7 +1006,7 @@ class Projects extends CI_Controller {
     $config['total_rows'] = floor($this->project->numberOfPaidProjects($this->projectType->id, $status, $data['category_type']) / 15 + 1);
     $this->pagination->initialize($config);
 
-    $data['page_description'] = 'Browse active, recent and archived design contests at hiretheworld.com. Design contests are listed under logo design, website design, stationery design, T-shirt and many other categories.';
+    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
 
     $this->load->view('includes/main', $data);
   }
@@ -1017,7 +1023,7 @@ class Projects extends CI_Controller {
     $data['entryObject'] = $this->entry;
     $data['assets'] = get_assets('projects/featured');
     $data['page_title'] = 'Browse Design Contests';
-    $data['page_description'] = 'Browse active, recent and archived design contests at hiretheworld.com. Design contests are listed under logo design, website design, stationery design, T-shirt and many other categories.';
+    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
     $this->load->view('includes/main', $data);
   }
 
@@ -1323,7 +1329,7 @@ class Projects extends CI_Controller {
       if( $this->project->status('Complete') )
       {
         // get the paymentMethod that was used to start this project.
-        $this->load->model('systemproject','systemProject');
+        $this->load->model('systemproject', 'systemProject');
         $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id );
         $paymentMethod = $this->systemProject->paymentMethod( 'initial', false ); 
         
@@ -1387,7 +1393,8 @@ class Projects extends CI_Controller {
    * @access public
    * @return string
    */
-  public function getBudgetBox($new_project_type_id) {
+  public function getBudgetBox($new_project_type_id) 
+  {
     $this->project->project_type_id = $new_project_type_id;
     $this->project->initializeProject($new_project_type_id);
     $data['project'] = $this->project;
@@ -1472,6 +1479,7 @@ class Projects extends CI_Controller {
 
   function entries_ajax($project_id, $filter='all', $page_number=1, $designer_id=null)
   {
+    $order = $this->input->get('order');
     $data['canViewRatings'] = false;
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
@@ -1489,17 +1497,17 @@ class Projects extends CI_Controller {
       $conditions = array('dt_entries.designer_id'=>$designer_id);
       $data['page'] = 'designer_entries';
     }
-    if($this->input->get('rating')=='yes')
+    if ( $this->input->get('rating')=='yes' )
       $data['rating'] = 'yes';
     else
     {
       if( $this->auth_user->canViewRatings($this->project) or $this->session->userdata('canVote'.$this->project->id) )
       {
-        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null);
+        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
         $data['canViewRatings'] = true;
       }
       else
-        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user);
+        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
       $data['rating'] = 'no';
     }
     $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
@@ -1664,11 +1672,11 @@ class Projects extends CI_Controller {
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return', site_url('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id) );
-    $this->paypal_lib->add_field('cancel_return', site_url('designtourney/projects/payment/'.$this->project->id));
+    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/payment/'.$this->project->id);
     if( $type == 'initial' )
     {
-      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
+      $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
 
       $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
@@ -1676,7 +1684,7 @@ class Projects extends CI_Controller {
     }
     elseif( $type == 'features')
     {
-      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
+      $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/features'); // <-- IPN url
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');

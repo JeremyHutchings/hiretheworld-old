@@ -1,7 +1,7 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <div class="span-15">
+      <div class="span-15 fr_header">
         <h1>
           <?= $job->_html->title ?><br/>
           <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
@@ -17,7 +17,7 @@
         <ul class="links right">
           <? if ($job->isFilled() && !$job->isClosed()): ?>
             <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
-          <? elseif ($job->isOpen()): ?>
+          <? elseif ($job->isOpen() or $job->isAwaitingConfirmation()): ?>
             <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
             <? if( $job->private ): ?>
               <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Public</a></li>
@@ -25,10 +25,10 @@
               <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Private</a></li>
             <? endif ?>
             <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
-          <? elseif ($job->isDraft()): ?>
+          <? elseif( $job->isDraft() or $job->isAwaitingEmail() ): ?>
             <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
             <li><a href="<?= HTW.'freelance/jobs/delete/'.$job->id ?>" class="delete">Delete</a></li>
-          <? elseif($job->isClosed()): ?>
+          <? elseif( $job->isClosed() ): ?>
             <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
           <? endif ?>
         </ul>
@@ -43,7 +43,7 @@
     </div>
     <? endif ?>
     <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
-      <? if ($candidate->isPending($job)): ?>
+      <? if ($candidate->isPending()): ?>
         <div id="notification-message-container">
           <div class="notification-message-container notification-class-general">
             <div class="notification-message-content">
@@ -73,10 +73,14 @@
       <? endif ?>
     <div class="span-24 prepend-top">
       <div class="span-5"><strong>Category:</strong></div>
-      <div class="span-3"><strong>Visibility:</strong></div>
-      <div class="span-5"><strong>Budget:</strong></div>
-      <div class="span-5"><strong>Estimated Start Date:</strong></div>
-      <div class="span-6 last">
+      <div class="span-4"><strong>Visibility:</strong></div>
+      <div class="span-5"><strong><?= $job->type(); ?>:</strong></div>
+      <? if ($job->isHourly()): ?>
+        <div class="span-5"><strong>Estimated Delivery:</strong></div>
+      <? elseif ($job->isFixed()): ?>
+        <div class="span-5"><strong>Estimated Start Date:</strong></div>
+      <? endif ?>
+      <div class="span-5 last">
         <a class="a2a_dd right" href="https://www.addtoany.com/share_save">
           <img src="https://static.addtoany.com/buttons/share_save_171_16.png" width="171" height="16" alt="Share/Bookmark"/>
         </a>
@@ -85,14 +89,21 @@
     <div class="span-24">
       <div class="span-5">
         <?= $job->subcategory()->category()->_html->name ?>
-        <br /><?= form_label('Subcategory') ?>
+        <br /><strong>Subcategory</strong>
         <br/><?= $job->subcategory()->_html->name ?>
       </div>
-      <div class="span-3"><?= $job->visibility() ?></div>
+      <div class="span-4"><?= $job->visibility() ?>
+      </div>
       <div class="span-5 big-text"><?= money($job->budget,true) ?></div>
-      <div class="span-5 append-4 last"><?= dateShort($job->estimated_start_date) ?></div>
-      <div class="span-5"><strong>Estimated End Date:</strong></div>
-      <div class="span-5 append-4 last"><?= dateShort($job->estimated_end_date) ?></div>
+      <? if ($job->isHourly()): ?>        
+        <div class="span-5 append-4 last"><?= $job->duration() ?></div>
+        <div class="span-5"><strong>Estimated Workload:</strong></div>
+        <div class="span-5 append-4 last"><?= $job->workload() ?></div>
+      <? elseif ($job->isFixed()): ?>
+        <div class="span-5 append-4 last"><?= dateShort($job->estimated_start_date) ?></div>
+        <div class="span-5"><strong>Estimated End Date:</strong></div>
+        <div class="span-5 append-4 last"><?= dateShort($job->estimated_end_date) ?></div>
+      <? endif ?>
     </div>
     <div class="span-24 prepend-top last">
       <hr />

@@ -146,7 +146,7 @@ class FR_User extends HTW_User
   public function recentActiveAssignments()
   {
     if( $this->isProvider() )
-      return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT null AND ((reason_id IS null) OR (reason_id IS NOT null AND value IS null))')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
+      return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT null AND ((reason_id IS null) OR (reason_id <> 4 AND value IS null))')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
     else
       return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.reason_id IS null')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
   }

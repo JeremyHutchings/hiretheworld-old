@@ -61,6 +61,10 @@ class Job extends BaseProject
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  static $_TYPES = array(
+    'f' => 'Fixed Budget',
+    'h' => 'Hourly'
+  );
   /** @var static string */
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
@@ -68,11 +72,9 @@ class Job extends BaseProject
   /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
   /** @var static array */
-  static $_DURATIONS = array(1=>'Less than 1 week', 2=>'Less than 1 month', 3=>'1 to 3 months', 4=>'3 to 6 months', 5=>'More than 6 months');
-  /** @var static array */
   static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
   /** @var static array */
-  static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
+  static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
 
   // All the select filters applicable to this model
   /** @var static array */
@@ -126,9 +128,7 @@ class Job extends BaseProject
       }
       else
       {
-        if ($status == 'applicable')
-          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail'], self::$_STATUS['filled']);
-        elseif ($status == 'open')
+        if ($status == 'open')
           return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
         elseif (isset(self::$_STATUS[$status]))
           return array(self::$_STATUS[$status]);
@@ -140,15 +140,11 @@ class Job extends BaseProject
   }
 
   /**
-   * Prepares an array of filters for get/count functions
+   * prepares an array of filters for get/count functions
+   * 
+   * @param {array} $conditions : filters
    *
-   * @param {mixed} $owner : jobs' owner object (user) or jobs' owner id
-   * @param {mixed} $status : job status (could be a numeric ID or a string status alias)
-   * @param {mixed} $category : an object, a single id or an array of subcategory IDs for filtering
-   * @param {mixed} $subcategory : an object, a single id or an array of subcategory IDs for filtering
-   * @param {boolean} $includePrivate : set this flag to 'true' if you want private jobs to be in the list
-   *
-   * @return {array} : a list of jobs satisfying giving filters
+   * @return {array} : a prepared list of filters
    */
   protected function parseConditions($conditions = null)
   {
@@ -158,6 +154,12 @@ class Job extends BaseProject
       $this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
       $conditions['subcategories.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
+    }
+    if ( isset($conditions['campaign_id']) )
+    {
+      $this->db->join('users_campaigns', 'users_campaigns.user_id = fr_jobs.owner_id');
+      $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
+      unset($conditions['campaign_id']);
     }
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
@@ -183,11 +185,12 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns a list of all jobs filtered by given parameters
+   * returns a list of all jobs filtered by given parameters
    *
    * @param {array} $conditions : filters
-   * @param {array} $order_by ascending order of id's by default
-   * @param {string} $return_type 'object' (by default) or 'array'
+   * @param {array} $order_by : descending order of publish dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
@@ -205,7 +208,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns the number of jobs owhed by a given user and filtered by given parameters
+   * returns the number of jobs filtered by given parameters
    *
    * @param {array} $conditions : filters
    *
@@ -217,7 +220,6 @@ class Job extends BaseProject
     return parent::count( $conditions );
   }
 
-
   /**
    * Returns the owner of the job.
    *
@@ -227,7 +229,7 @@ class Job extends BaseProject
   {
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
-
+  
   /**
    * Returns a subcategory object matching the job.
    *
@@ -248,7 +250,7 @@ class Job extends BaseProject
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'Fixed Budget';
     else
-      return 'Hourly';
+      return 'Hourly Rate';
   }
 
   /**
@@ -267,7 +269,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns a list of exclusions to open jobs (including filled jobs that are not closed) owned by a given user
+   * Returns a list of exclusions to open jobs owned by a given user
    *
    * this is used to prevent an employer from inviting a candidate who
    * has applied already, is being interviewed with the employer, has been invited already,
@@ -413,7 +415,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns the status of the job (Filled, Open/Posted, Closed, Draft/Not Published).
+   * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
    *
    * @param {bool} $diffOnly : if true the function will omit a status description
    *
@@ -425,9 +427,11 @@ class Job extends BaseProject
     {
       if ($this->isDraft()) return 'Draft';
       else if ($this->isClosed()) return 'Closed';
-      else if ($this->isFilled()) return 'Filled';
+      else if ($this->isFilled()) return 'Open (Filled)';
       else if ($this->isInterviewing()) return 'Interviewing';
       else if ($this->isOpen()) return 'Open';
+      else if ($this->isAwaitingEmail()) return 'Awaiting Email Confirmation';
+      else if ($this->isAwaitingConfirmation()) return 'Draft (Awaiting Confirmation)';
     }
     else
     {
@@ -553,7 +557,8 @@ class Job extends BaseProject
    */
   public function duration()
   {
-    return self:: $_DURATIONS[$this->duration];
+    $this->load->model_only('candidate');
+    return candidate:: $_DELIVERY[$this->duration];
   }
 
   /**
@@ -605,7 +610,6 @@ class Job extends BaseProject
    */
   public function isFilled()
   {
-
     $index = '_is_filled_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -856,19 +860,9 @@ class Job extends BaseProject
    *
    * @return float
    */
-  public function proposedFee()
+  public function fee()
   {
     return $this->budget * $this->feeRate();
-  }
-
-  /**
-   * determines max bid that employer can afford
-   *
-   * @return float
-   */
-  public function proposedBid()
-  {
-    return $this->budget - $this->proposedFee();
   }
 
   /**
@@ -1076,7 +1070,6 @@ class Job extends BaseProject
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['filled'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['awaitingCompany'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['awaitingEmail'] : return SystemProject::$_GLOBAL_STATUS['open'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];

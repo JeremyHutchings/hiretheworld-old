@@ -1,5 +1,5 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-  
+
   function commaDelimit($array,$property=NULL)
   {
     $comma = '';
@@ -18,19 +18,19 @@
       {
         $return .=$comma.trim($element);
         $comma = ', ';
-      } 
+      }
     }
     return $return;
   }
 
   function for_url($var)
   {
-    return url_title(strtolower($var)); 
+    return url_title(strtolower($var));
   }
 
   function excerpt($var,$length=200)
   {
-    return strip_tags( nl2br( substr($var,0,$length) ) ); 
+    return strip_tags( nl2br( substr($var,0,$length) ) );
   }
 
   function to_ul($text)
@@ -46,7 +46,7 @@
     }
     return $output;
   }
-  
+
   // Function converts a date/time difference object into string
   function diffToString($diffObject)
   {
@@ -69,7 +69,7 @@
           $ret = $diffObject->minutes.' minutes ago';
       else
         $ret = 'seconds ago';
-      
+
       return $ret;
     }
     else return '';
@@ -82,7 +82,7 @@
     if( $check_for_blank )
       return is_null($var) or $var == '(NULL)' or $var == '';
     else
-      return is_null($var) or $var == '(NULL)'; 
+      return is_null($var) or $var == '(NULL)';
   }
 
   function financial_description( $financial, $user )
@@ -98,7 +98,7 @@
       elseif( $financial->is('withdrawal') )
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )
-        return 'Credit card payment';
+        return ($financial->note)?$financial->note:'Credit card payment';
     }
     else
     {
@@ -109,7 +109,7 @@
       elseif( $financial->is('withdrawal') )
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )
-        return 'Credit card payment';
+        return ($financial->note)?$financial->note:'Credit card payment';
       elseif( $financial->is('promo code credit') )
         return 'Promotional credits';
     }

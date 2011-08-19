@@ -49,10 +49,14 @@
     <? endif ?>
     <div class="span-24 prepend-top">
       <div class="span-5"><strong>Category:</strong></div>
-      <div class="span-3"><strong>Visibility:</strong></div>
-      <div class="span-5"><strong>Budget:</strong></div>
-      <div class="span-5"><strong>Estimated End Date:</strong></div>
-      <div class="span-6 last">
+      <div class="span-4"><strong>Visibility:</strong></div>
+      <div class="span-5"><strong><?= $job->type(); ?>:</strong></div>
+      <? if ($job->isHourly()): ?>
+        <div class="span-5"><strong>Estimated Delivery:</strong></div>
+      <? elseif ($job->isFixed()): ?>
+        <div class="span-5"><strong>Estimated End Date:</strong></div>
+      <? endif ?>
+      <div class="span-5 last">
         <a class="a2a_dd right" href="http://www.addtoany.com/share_save">
           <img src="https://static.addtoany.com/buttons/share_save_171_16.png" width="171" height="16" alt="Share/Bookmark"/>
         </a>
@@ -64,9 +68,15 @@
         <br /><?= form_label('Subcategory') ?>
         <br/><?= $job->subcategory()->_html->name ?>
       </div>
-      <div class="span-3"><?= $job->visibility() ?></div>
+      <div class="span-4"><?= $job->visibility() ?></div>
       <div class="span-5 big-text"><?= money($job->budget,true) ?></div>
-      <div class="span-5 append-4 last"><?= dateShort($job->estimated_end_date) ?></div>
+      <? if ($job->isHourly()): ?>        
+        <div class="span-5 append-4 last"><?= $job->duration() ?></div>
+        <div class="span-5"><strong>Estimated Workload:</strong></div>
+        <div class="span-5 append-4 last"><?= $job->workload() ?></div>
+      <? elseif ($job->isFixed()): ?>
+        <div class="span-5 append-4 last"><?= dateShort($job->estimated_end_date) ?></div>
+      <? endif ?>
     </div>
     <div class="span-23 prepend-top last">
       <?= nl2br(excerpt($job->_html->description,300)) ?> ...

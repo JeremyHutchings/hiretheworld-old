@@ -19,20 +19,18 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  function index($tab = 'open')
+  function index()
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push('freelance/jobs/'.$tab.'/');
+      $this->history->push('freelance/jobs/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0));
+      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => 'all', 'deleted' => 0));
 
       $data['view'] = 'list-view';
-      $data['view_tab'] = 'jobs/'.$tab;
-      $data['view_filter'] = 'jobs/filter';
+      $data['view_tab'] = 'jobs/all';
       $data['page'] = 'jobs';
-      $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Postings';
       $data['page_description'] = '';
@@ -45,31 +43,6 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log as an employer before viewing your jobs.');
       redirect('users/login');
     }
-  }
-
-  public function all()
-  {
-    $this->index('all');
-  }
-
-  public function open()
-  {
-    $this->index('open');
-  }
-
-  public function closed()
-  {
-    $this->index('closed');
-  }
-
-  public function filled()
-  {
-    $this->index('filled');
-  }
-
-  public function draft()
-  {
-    $this->index('draft');
   }
   
   public function view($id, $filter = 'applied')
@@ -140,6 +113,11 @@ class Jobs extends CI_Controller {
 			$data['skills'] = $this->skills();
 			$data['job'] = $this->job;
 			$data['error'] = $error;
+      $data['job_types'] = job:: $_TYPES;
+      $data['workload_types'] = job:: $_WORK_LOADS;
+      
+      $this->load->model_only('candidate');
+      $data['duration_types'] = candidate:: $_DELIVERY;
 			$data['view'] = 'jobs/form';
 
 			$data['assets'] = get_assets('freelance/jobs/create');
@@ -230,10 +208,10 @@ class Jobs extends CI_Controller {
         }
         if( !$errors )
         {
-          $this->job->type = job::$_FIXED_BUDGET_TYPE; // forcing type to be fixed budget until hourly is implemented
+          // $this->job->type = job::$_FIXED_BUDGET_TYPE; // forcing type to be fixed budget until hourly is implemented
           if( $this->job->type == job::$_HOURLY_TYPE )
           {
-            $this->job->budget = null;
+            // $this->job->budget = null;
             $this->job->estimated_end_date = null;
           }
           elseif( $this->job->type == job::$_FIXED_BUDGET_TYPE )
@@ -280,12 +258,12 @@ class Jobs extends CI_Controller {
             if ($draft)
             { // not allowed to save as a draft
               $this->session->set_usermsg(4, 'Your job has been posted and cannot be saved as a draft. Please repost the job if changes must be made.');
-              $this->history->push('freelance/jobs/open');
+              $this->history->push('freelance/jobs');
             }
             else
             {
               $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
-              $this->history->push('freelance/jobs/draft');
+              $this->history->push('freelance/jobs');
             }
           }
           else
@@ -421,7 +399,7 @@ class Jobs extends CI_Controller {
     {
       $this->job->close();
       $this->session->set_usermsg(2, 'Your job has now been closed.');
-      redirect('freelance/jobs/closed');
+      redirect('freelance/jobs');
     }
     else
     {
@@ -571,7 +549,7 @@ class Jobs extends CI_Controller {
     $data['view_tab'] = 'jobs/browse-category';
     $data['page'] = 'job-category';
     $data['page_title'] = 'Browse Jobs';
-    $data['page_description'] = '';
+    $data['page_description'] = 'World&#8217;s best freelance jobs! Post a job for free and hire professionals from all over the globe.';
     $data['assets'] = get_assets('freelance/jobs/browse');
 
     $this->load->view('includes/main', $data);
@@ -657,7 +635,7 @@ class Jobs extends CI_Controller {
     $data['assets'] = get_assets('freelance/jobs/browse');
     $data['page_title'] = 'Browse Jobs';
     $data['page_subtitle'] = ' ';
-    $data['page_description'] = '';
+    $data['page_description'] = 'World&#8217;s best freelance jobs! Post a job for free and hire professionals from all over the globe.';
     $data['view'] = 'jobs/browse-view';
     $data['view_tab'] = 'jobs/browse-jobs-list';
     $data['page'] = 'job-category';
@@ -700,7 +678,8 @@ class Jobs extends CI_Controller {
 
   private function durations()
   {
-    return array(''=>'Select One') + job:: $_DURATIONS;
+    $this->load->model_only('candidate');
+    return array(''=>'Select One') + candidate:: $_DELIVERY;
   }
 
   private function workloads()
