@@ -29,6 +29,8 @@ class SystemProject extends BaseModel
   var $project_global_status;
   /** @var date */
   var $project_modified;
+  /** @var integer */
+  var $project_subcategory_id;
   /** @var string */
   var $project_type;
   /** @var integer */
