@@ -5,7 +5,7 @@ CREATE TABLE `heard_about_us_sources` (
   PRIMARY KEY (`id`)
 );
 
-CREATE TABLE `heard_about_us_users` (
+CREATE TABLE `users_heard_about_us` (
   `user_id` int(11) NOT NULL,
   `heard_id` int(11) NOT NULL,
   PRIMARY KEY (`user_id`)

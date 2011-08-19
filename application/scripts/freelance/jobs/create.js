@@ -147,7 +147,7 @@ $(function()
   $('a.btn-save').click(function(ev)
   {
     ev.preventDefault();
-    $('input[name="publish_date"]').val('(NULL)');
+    $('input[name="publish_date"]').val('(null)');
     $('input[name="draft"]').val('1');
     $('form#job').validate().cancelSubmit = true;
     if ($('input[name="budget"]').val() == "")

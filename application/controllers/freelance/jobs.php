@@ -107,7 +107,7 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $data['heard_about_us'] = $this->heardAboutSources(); 
+      $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ); 
       $data['categories'] = $this->categories();
 			$data['durations'] = $this->durations();
 			$data['workloads'] = $this->workloads();
@@ -233,7 +233,7 @@ class Jobs extends CI_Controller {
           $this->approved = 0;
           
           // Setting the job status
-          if( $this->job->publish_date == '(NULL)')
+          if( $this->job->publish_date == '(null)')
           {
             $this->job->publish_date = null;
             $this->job->status = job::$_STATUS['draft'];
@@ -250,8 +250,15 @@ class Jobs extends CI_Controller {
           if ($this->job->estimated_end_date)
             $this->job->estimated_end_date = date('Y-m-d', strtotime($this->job->estimated_end_date));
          
-          if ( $this->input->post('heard-about-us') ) {
-            $this->auth_user->saveHeardSource( $this->input->post('heard-about-us') );
+         // If the employer picks an option from the dropdown
+         // we will save their choice into the database.
+         // If they specify an 'other' option, then make sure it
+         // is not blank, and then save it.
+          if ( $source = $this->input->post('heard-about-us') ) {
+            $other_source = $this->input->post( 'heard-elsewhere' );
+            if( $other_source and trim( $other_source ) != '' )
+              $source = $other_source;
+            $this->auth_user->saveHeardSource( $source );
           }
 
           $this->job->save();
@@ -678,21 +685,6 @@ class Jobs extends CI_Controller {
     $return = array(''=>'Select One');
     foreach($categories as $category)
       $return[$category->id] = $category->name;
-    return $return;
-  }
-
-  /**
-   * returns an array of id->name to be used in a dropdown for heard_about_us feedback 
-   *
-   * @return array
-   */
-
-  private function heardAboutSources()
-  {
-    $options = $this->auth_user->heardAboutSources();
-    $return = array(''=>'Select One');
-    foreach($options as $source)
-      $return[$source->id] = $source->name;
     return $return;
   }
 

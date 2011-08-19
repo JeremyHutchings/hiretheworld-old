@@ -2359,9 +2359,10 @@ class HTW_User extends BaseModel
    * @return array of objects
    */
 
-  public function heardAboutSources()
+  public static function heardAboutSources()
   {
-    return $this->db->select('id, name')->where('show', 1)->get('heard_about_us_sources')->result();
+    $ci = & get_instance();
+    return $ci->db->select('id, name')->where('show', 1)->get('heard_about_us_sources')->result();
   }
 
   /**
@@ -2372,35 +2373,38 @@ class HTW_User extends BaseModel
 
   public function hasHeardSource()
   {
-    return $this->db->where('user_id',$this->id)->get('heard_about_us_users')->num_rows > 0;
+    return $this->db->where('user_id',$this->id)->get('users_heard_about_us')->num_rows > 0;
   }
 
   /**
    * saves the user's chosen source of where they heard about HireTheWorld if there isn't an existing record --
    *
-   * if they chose "other" (id 8) then we make a new entry in the heard_about_us_sources table 
-   * (if it doesn't already exist)
-   * and assign that 
-   * new heard_id to the user_id in the heard_about_us_users table
+   *
+   * @param mixed $source: Int if it's a default dropdown, or string if it's 'other'
    */
 
-  public function saveHeardSource()
+  public function saveHeardSource( $source )
   {
-    if ( $this->db->where('user_id', $this->id)->get('heard_about_us_users')->num_rows == 0 )
+
+    // Make sure we have max one row per user
+    if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
     {
-      $option = $this->input->post('heard-about-us');
-      // if the client did not choose the "other" option
-      if ( $option != '8' ) 
+      // if the client did not choose the "other" option, and the number corresponds to an actual entry in the table, then save it.
+      if ( is_numeric( $source ) and $this->db->where('id',$source)->get('heard_about_us_sources')->num_rows == 1 ) 
       {
-        $this->db->insert('heard_about_us_users', array('user_id'=>$this->id,'heard_id'=>$this->input->post('heard-about-us') ) );
+        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id,'heard_id'=>$source ) );
       }
       else
       {
-        $other = $this->input->post('heard-elsewhere');
-        if ( $this->db->where('name', $other)->get('heard_about_us_sources')->num_rows === 0 )
-          $this->db->insert('heard_about_us_sources', array('name'=>$other) );
-        $heard_new_id = $this->db->select('id')->from('heard_about_us_sources')->where('name',$other)->get()->row()->id;
-        $this->db->insert('heard_about_us_users', array('user_id'=>$this->id, 'heard_id'=>$heard_new_id ) );
+        if ( $this->db->where('name', $source)->get('heard_about_us_sources')->num_rows === 0 )
+        {
+          $this->db->insert('heard_about_us_sources', array('name'=>$source) );
+          $heard_new_id = $this->db->insert_id();
+        }
+        // If we didn't JUST insert this into the table, then 
+        if( !isset($heard_new_id) )
+          $heard_new_id = $this->db->select('id')->from('heard_about_us_sources')->where('name',$source)->get()->row()->id;
+        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$heard_new_id ) );
       }
     }
   }
