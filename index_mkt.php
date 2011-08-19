@@ -128,7 +128,7 @@
   /*
    * send cache control headers
    *
-   * scoped in this file so that the function is available everywhere
+   * Scoped in this file so that the function is available everywhere.
    *
    * $data is the data stream to calculate an e-tag for - the e-tag is
    *   the md5 of $data
@@ -154,7 +154,7 @@
     if ($last_modified)
     {
       $last_modified = gmdate($HTTPDateFormat, $last_modified);
-      if ((isset($request_headers['If-Modified-Since'])) && ($request_headers['If-Modified-Since'] == "$last_modified GMT"))
+      if ((isset($request_headers['If-Modified-Since'])) && ($request_headers['If-Modified-Since'] === "$last_modified GMT"))
       {
         header('Not Modified', true, 304);
         exit();
@@ -167,7 +167,7 @@
     if ($data)
     {
       $etag = md5($data);
-      if ((isset($request_headers['If-None-Match'])) && ($request_headers['If-None-Match'] == "\"$etag\""))
+      if ((isset($request_headers['If-None-Match'])) && ($request_headers['If-None-Match'] === "\"$etag\""))
       {
         header('Not Modified', true, 304);
         exit();
@@ -176,6 +176,21 @@
       header("ETag: \"$etag\"");
     }
 
+  }
+
+  /*
+   * send cache invalidation headers
+   *
+   * Scoped in this file so that the function is available everywhere.
+   *
+   * Send cache invalidation headers to make sure that this page is not
+   * cached.
+   */
+  function index_mkt_cache_invalidation_headers()
+  {
+    header("Cache-Control: no-cache, no-store, max-age=0, must-revalidate");
+    header("Expires: Thu, 01 Jan 1970 00:00:00 GMT");
+    header("Pragma: no-cache");
   }
 
   /*
@@ -282,7 +297,7 @@
     if (
         $static_ext_element &&
         (strlen($full_mkt_path_static) <= strlen($static_file)) &&
-        (strncmp($full_mkt_path_static, $static_file, strlen($full_mkt_path_static)) == 0)
+        (strncmp($full_mkt_path_static, $static_file, strlen($full_mkt_path_static)) === 0)
        )
     {
       $static_cfg = $static_ext_elements[$static_ext];
@@ -347,7 +362,7 @@
   $request_dir = isset($request_array[1]) ? $request_array[1] : '';
   $request_dir = strtolower($request_dir);
 
-  if ($request_dir == '')
+  if ($request_dir === '')
   {
     // handle special case for root
     // - index_mkt_handle_root returns '' if we're logged in
@@ -356,9 +371,18 @@
     //   application handler grabs its own version of the url (and does
     //   not use $request_uri).
     $request_uri = index_mkt_handle_root($mkt_home_page);
+
+    // If we will be showing the marketing root, we need to send cache
+    // invalidation headers for internet explorer.  No other browsers
+    // are affected by this problem.
+    if ($request_uri !== '')
+    {
+      index_mkt_cache_invalidation_headers();
+    }
+
   }
 
-  if ( ($request_uri != '') &&
+  if ( ($request_uri !== '') &&
        ( ! isset($appdirs[$request_dir]) ) &&
        ( ! index_mkt_dynamic_route_exists($request_uri) )
      )
