@@ -29,7 +29,7 @@ class Jobs extends CI_Controller {
       $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => 'all', 'deleted' => 0));
 
       $data['view'] = 'list-view';
-      $data['view_tab'] = 'jobs/';
+      $data['view_tab'] = 'jobs/all';
       $data['page'] = 'jobs';
 
       $data['page_title'] = 'My Job Postings';
