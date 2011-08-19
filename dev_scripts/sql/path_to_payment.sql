@@ -25,7 +25,7 @@ UPDATE dt_styles SET description = "A letterform mark typically uses 1 to 3 lett
 
 organization.<br />" WHERE id = 5;
 
-UPDATE dt_styles SET description = "A word mark consists of the company’s name in a stylized type.<br />" WHERE id = 7;
+UPDATE dt_styles SET description = "A word mark consists of the companyâ€™s name in a stylized type.<br />" WHERE id = 7;
 
 ALTER TABLE dt_styles ADD COLUMN image_name VARCHAR(50);
 UPDATE dt_styles SET image_name = 'coat_of_arms.png' WHERE id = 3;
@@ -94,33 +94,8 @@ UPDATE dt_project_types SET NAME = 'Banner Ad' WHERE NAME = 'Ad Banner';
 
 ALTER TABLE `dt_projects` ADD COLUMN `organization_name` MEDIUMTEXT NOT NULL AFTER `tagline`;
 
-/* creating the new table contest_new_drafts for user logged-out drafts */
-
-
-CREATE TABLE contest_new_drafts (
-    `id` INT(11) PRIMARY KEY NOT NULL AUTO_INCREMENT,
-    `project_type_id` SMALLINT(6),
-    `name` CHAR(60),
-    `public_description` CHAR(160),
-    `budget_type_id` SMALLINT(2),
-    `organization_name` MEDIUMTEXT,
-    `length` SMALLINT(6),
-    `saved` DATETIME    
-);
-
-/* Add the organization_description column to the contest_new_drafts table */
-
-ALTER TABLE contest_new_drafts ADD COLUMN organization_description MEDIUMTEXT AFTER organization_name;
-
 /* Set all question types of NULL to 1 (forgot to when I created the column) */
 
 
 UPDATE contest_questions SET TYPE = 1 WHERE TYPE IS NULL;
-
-/* add new features available */
-
-
-INSERT INTO contest_features_available (`code`,`name`,`description`,`price`) VALUES
-('sm','Stealth Mode','Want to keep your contest out of the public eye? Stealth mode requires every designer to sign a Non Disclosure Agreement prior to seeing your contest details.  Your contest is also excluded from search engines such as Google and Bing', 69),
-('see2','Search Engine Exclusion','Keep your entries out of public search engines suchs as Google and Bing.',39),
-('bm','Blind Mode','During the course of the contest individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest.',149);
+ALTER TABLE `dt_projects` CHANGE `organization_name` `organization_name` MEDIUMTEXT CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
