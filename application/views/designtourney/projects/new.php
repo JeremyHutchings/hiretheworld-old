@@ -46,12 +46,13 @@
     </div>
 
     <form id="brief-form" action="<?= HTW.'designtourney/ajax/saveBrief' ?>" method="post" enctype="multipart/form-data">
-    <div class="step-2" id="create-brief">
-    </div>
-    <div class="step-3" id="contest-details">
-    </div>
-    <div class="step-4" id="start-contest">
-    </div>
+      <div class="step-2" id="create-brief">
+      </div>
+      <div class="step-3" id="contest-details">
+      </div>
+      <div class="step-4" id="start-contest">
+      </div>
+      <?= form_hidden('step','') ?>
     </form>
   </div>
 </div>

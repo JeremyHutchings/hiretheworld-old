@@ -45,14 +45,20 @@ function displayTab ( newTab ){
 
 $(function()
 {
-  $('')
-
   $('.design-item').live('click', function(ev){
+    console.log( $(this).attr('id') )  ;
     ev.preventDefault();
     project_type_id = $(this).attr('id');
     initBrief();
     displayTab('create-brief');
+    $('input[name="step"]').val( 2 );
   });
+
+  $('#tab2').click(function(ev){ $('input[name="step"]').val(2)});
+  $('#tab3').click(function(ev){ $('input[name="step"]').val(3)});
+  $('#tab4').click(function(ev){ $('input[name="step"]').val(4)});
+  $('#tab1').click(function(ev){ $('input[name="step"]').val(1)});
+
 
   $('#tabs li.past').live('click', function(ev){
     $('#tabs li.current').removeClass('current').addClass('past');
@@ -141,6 +147,7 @@ $(function()
         success: function (data){
           $('#start-contest').html(data);
           displayTab('start-contest');
+          $('input[name="step"]').val(4);
           $('html,body').animate({scrollTop:0}, 1000);
       }
     });
@@ -183,6 +190,7 @@ $(function()
           });
           var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
           displayTab('contest-details');
+          $('input[name="step"]').val( 3 );
           $('html,body').animate({scrollTop:0}, 1000);
         }
       });

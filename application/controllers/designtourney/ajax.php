@@ -91,13 +91,13 @@ class Ajax extends CI_Controller {
     
     if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
     {
-      $this->project->read( $contest_project->id );
+      $this->project->read( $contest_project->id ); 
     } 
     else 
     {
       $this->project->saved = date('Y-m-d H:i:s');
       $this->project->project_type_id = $project_type_id;
-      $this->project->budget_type_id = 0;
+      $this->project->budget_type_id = 2;
       $this->project->status = 1;
       $this->project->length = 7;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,7) ];
@@ -154,14 +154,8 @@ class Ajax extends CI_Controller {
      
   public function saveBrief ()
   {
-    $config['upload_path'] = './application/tmp/';
-    $config['max_size'] = '51200';
-    $config['encrypt_name'] = true;
-    $config['allowed_types'] = '*';
-    $this->load->library('upload', $config);
     $this->load->model('project');
-    $this->load->model('file');
-    
+
     if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
       $this->project->read( $contest_project->id );
       
@@ -170,38 +164,53 @@ class Ajax extends CI_Controller {
     $this->project->saveAnswers();
     $this->project->saveStyles( $this->input->post('style_id') );
     $this->project->savePrizes($this->input->post('prize'));
-
-    $paid_features = array();
-    $free_features = array();
-    foreach( $this->project->features('existing') as $feature )
-    {
-      if( in_array($feature['id'], $this->input->post('feature')) )
-        $free_features[] = $feature['id'];
-    }
-    foreach( $this->project->features('not-existing') as $feature )
-    {
-      if( in_array($feature['id'], $this->input->post('feature')) )
-        $paid_features[] = $feature['id'];
-    }
-    $this->project->saveFeatures( $paid_features,$free_features );
     
-    foreach($_FILES as $key=>$val)
-    { 
-      
-      if( !$this->upload->do_upload($key) )
+    // contest-details page
+    if ( $this->input->post('step') == 3 )
+    {
+      $paid_features = array();
+      $free_features = array();
+      foreach( $this->project->features('existing') as $feature )
       {
-        $errors = $this->upload->display_errors();
+        if( in_array($feature['id'], $this->input->post('feature')) )
+          $free_features[] = $feature['id'];
       }
-      else
+      foreach( $this->project->features('not-existing') as $feature )
       {
-        $this->file->clear();
-        $this->file->type = $this->file->type('dcbf')->id;
-        $this->file->project_id = $this->project->id;
-        $this->file->save( $this->upload->data(), false );
+        if( in_array($feature['id'], $this->input->post('feature')) )
+          $paid_features[] = $feature['id'];
       }
+      $this->project->saveFeatures( $paid_features,$free_features );
     }
 
-    $data['data'] = json_encode ( $paid_features );
+    // create-brief page
+    if ( $this->input->post('step') == 2 )
+    {
+      $config['upload_path'] = './application/tmp/';
+      $config['max_size'] = '51200';
+      $config['encrypt_name'] = true;
+      $config['allowed_types'] = '*';
+      $this->load->library('upload', $config);
+      $this->load->model('file');
+
+      
+      foreach($_FILES as $key=>$val)
+      { 
+        if( !$this->upload->do_upload($key) )
+        {
+          $errors = $this->upload->display_errors();
+        }
+        else
+        {
+          $this->file->clear();
+          $this->file->type = $this->file->type('dcbf')->id;
+          $this->file->project_id = $this->project->id;
+          $this->file->save( $this->upload->data(), false );
+        }
+      }
+    }
+    
+    $data['data'] = json_encode ( array('response'=>'yes') );
     $this->load->view('ajax-response', $data);   
   }
 }	

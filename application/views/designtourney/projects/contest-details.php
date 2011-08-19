@@ -134,7 +134,7 @@
       </div>
       
       <div class="span-23">
-        <h2>Contest Preferences. You have selected a <strong>Blah Contest</strong></h2>
+        <h2>Contest Preferences. You have selected a <strong>This needs to be set to the budget type dynamically Contest</strong></h2>
         <p>Customize your settings below or choose a different feature set.</p>
 
         <h3>Privacy Options</h3>

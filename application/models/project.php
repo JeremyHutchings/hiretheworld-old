@@ -1961,7 +1961,7 @@ class Project extends BaseProject
     }
     else
     {
-      return null;
+      return '';
     }
   }
 
