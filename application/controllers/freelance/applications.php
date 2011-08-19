@@ -292,7 +292,7 @@ class Applications extends CI_Controller {
         $this->notification->rejectJobOffer($this->candidate, $this->auth_user);
 
         $this->assignment->load($this->db->from('fr_assignments')->where( array('job_id'=>$job_id, 'provider_id'=>$this->candidate->id) )->get()->row());
-        $this->assignment->reason_id = 4; // 4 represents assignments terminated by freelancer (rejected)
+        $this->assignment->reason_id = assignment:: $_STATUS['rejected'];
         $this->assignment->end_date = date('Y-m-d H:i:s');
         $this->assignment->save();
 
@@ -408,9 +408,6 @@ class Applications extends CI_Controller {
       if( $this->job->status == job::$_STATUS['closed'] ) {
           $this->job->close_date = date('Y-m-d H:i:s');
       }
-      // else {
-        // $this->job->status = job::$_STATUS['filled'];
-      // }
       $this->job->save();
 
       $data['data'] = true;
@@ -431,7 +428,7 @@ class Applications extends CI_Controller {
     if( $this->candidate->status = candidate::$_APP_STATUS['pending'] )
     {
       $this->load->model('assignment', 'assignment', true);
-      $this->assignment->load($this->db->from('fr_assignments')->where( array('job_id'=>$job_id, 'provider_id'=>$provider_id) )->get()->row());
+      $this->assignment->load($this->db->from('fr_assignments')->where( array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'reason_id' => null) )->get()->row());
       $this->candidate->read($provider_id, $job_id);
       $this->candidate->status = candidate::$_APP_STATUS['hired'];
       $this->candidate->activity_date = date('Y-m-d H:i:s'); // Updating activity date to the date the job offer is accepted
@@ -456,17 +453,13 @@ class Applications extends CI_Controller {
         if( $this->assignment->job()->owner()->prefers(7) )
           $this->notification->creditSent($this->payment);
       }
-
-      if ($this->job->status == job::$_STATUS['open']) {
-        $this->job->status = job::$_STATUS['filled'];
-      }
       $this->job->save();
       $data['data'] = true;
     }
     else
       $data['data'] = false;
     $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
-    redirect('freelance/assignments/active');
+    redirect('freelance/assignments');
   }
 
   public function interview()
