@@ -3,7 +3,9 @@
  * Tabs
  *
  */
-
+.start-a-contest ul#tabs {
+  font-size: 100%;
+}
 .start-a-contest #tabs.steps {
   list-style-type: none;
 }
