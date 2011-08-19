@@ -1082,7 +1082,7 @@ class Job extends BaseProject
    *
    * @return int
    */
-  public function project_get_category_id()
+  public function project_get_subcategory_id()
   {
     return $this->subcategory_id;
   }

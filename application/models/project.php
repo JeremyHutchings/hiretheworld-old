@@ -2038,18 +2038,6 @@ class Project extends BaseProject
     return $this->db->query($query)->row()->type;
   }
 
-  /**
-   * Returns the category ID of this project object
-   * @return integer
-   */
-  public function getCategoryId()
-  {
-    $query = 'SELECT `category_id` FROM `dt_project_types` INNER JOIN `dt_projects` ON `dt_project_types`.id = `dt_projects`.project_type_id WHERE `dt_projects`.id = ' . $this->id;
-    $row = $this->db->query($query)->row();
-
-    return (count($row)) ? $row->category_id : 0;
-  }
-
   public function getContestTypeImg()
   {
     $CI =& get_instance();
@@ -2337,9 +2325,9 @@ class Project extends BaseProject
    *
    * @return int
    */
-  public function project_get_category_id()
+  public function project_get_subcategory_id()
   {
-    return $this->getCategoryId();
+    return $this->project_type_id;
   }
 
   /**

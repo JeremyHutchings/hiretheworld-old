@@ -34,7 +34,7 @@ abstract class BaseProject extends BaseModel
   /** @var date */
   protected $_project_modified;
   /** @var integer */
-  protected $_project_category_id;
+  protected $_project_subcategory_id;
   /** @var integer */
   protected $_project_job_id;
   /** @var integer */
@@ -135,7 +135,7 @@ abstract class BaseProject extends BaseModel
     $this->_project_global_status = $this->project_get_global_status();
     $this->_project_visible = $this->project_get_visible();
 
-    $this->_project_category_id = $this->project_get_category_id();
+    $this->_project_subcategory_id = $this->project_get_subcategory_id();
 
     if ($this->_project_field_job_id !== '')
     {
@@ -164,7 +164,7 @@ abstract class BaseProject extends BaseModel
    *
    * @return integer
    */
-  public function project_get_category_id()
+  public function project_get_subcategory_id()
   {
     // category id currently doesn't exist for some jobs
     return 0;
