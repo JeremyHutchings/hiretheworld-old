@@ -134,7 +134,7 @@
       </div>
       
       <div class="span-23">
-        <h2>Contest Preferences. You have selected a <strong>This needs to be set to the budget type dynamically Contest</strong></h2>
+        <h2>Contest Preferences. You have selected a <strong><?=_htmltransform($project_type->name)?> Contest</strong></h2>
         <p>Customize your settings below or choose a different feature set.</p>
 
         <h3>Privacy Options</h3>
@@ -161,7 +161,7 @@
         <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[6]', 'id' => 'feature[6]', 'value' => 6, 'checked' => $project->is(6))); ?></div>
         <div class="span-22 append-bottom last">
           <?= form_label('Blind Mode (+$149)', 'feature[6]'); ?>
-          <?= form_label('<span><br/>During the course of the contest individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active inth e day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature[6]'); ?>
+          <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature[6]'); ?>
         </div>
 
       <h3>Promotion Options</h3>
