@@ -259,7 +259,7 @@ class Payment extends BaseModel
       $this->funded = 1;
     }
 
-    parent::create();
+    $save_successful = parent::create();
 
     // if there is a funded refund, fund as many debits as we can for the client
     // THIS IS NOT BEING USED RIGHT NOW
@@ -335,6 +335,7 @@ class Payment extends BaseModel
         }
       }
     }
+    return $save_successful;
   }
 
   public function validateChild()
