@@ -107,7 +107,7 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $data['heard_about_us'] = $this->heardAboutUs(); 
+      $data['heard_about_us'] = $this->heardAboutSources(); 
       $data['categories'] = $this->categories();
 			$data['durations'] = $this->durations();
 			$data['workloads'] = $this->workloads();
@@ -681,9 +681,15 @@ class Jobs extends CI_Controller {
     return $return;
   }
 
-  private function heardAboutUs()
+  /**
+   * returns an array of id->name to be used in a dropdown for heard_about_us feedback 
+   *
+   * @return array
+   */
+
+  private function heardAboutSources()
   {
-    $options = $this->auth_user->heardAboutUs();
+    $options = $this->auth_user->heardAboutSources();
     $return = array(''=>'Select One');
     foreach($options as $source)
       $return[$source->id] = $source->name;

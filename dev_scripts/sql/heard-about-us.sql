@@ -1,4 +1,4 @@
-CREATE TABLE `heard_about_us` (
+CREATE TABLE `heard_about_us_sources` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(60) DEFAULT NULL,
   `show` tinyint(1) DEFAULT '0',
@@ -11,7 +11,7 @@ CREATE TABLE `heard_about_us_users` (
   PRIMARY KEY (`user_id`)
 );  
 
-insert into `heard_about_us` (`name`, `show`) values
+insert into `heard_about_us_sources` (`name`, `show`) values
 	('Search Engine Ad',1),
 	('Search Engine Results',1),
 	('Friend',1),
