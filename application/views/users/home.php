@@ -389,7 +389,7 @@
             You have no active contracts.
           <? endif ?>
           <div class="span-8">
-            <a class="bottomLink append-bottom" href="<?= site_url('freelance/assignments/active') ?>">View Contracts</a>
+            <a class="bottomLink append-bottom" href="<?= site_url('freelance/assignments') ?>">View Contracts</a>
           </div>
         </div>
       </div>

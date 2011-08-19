@@ -90,7 +90,7 @@
             
             if( isset($assignmentObject->reason_id) )
               $status = "Closed";
-            else if( !isset($activity->source_id) or $activityObject->status == candidate::$_APP_STATUS['hired'] or $activityObject->status == candidate::$_APP_STATUS['pending'] )
+            else 
               $status = 'Open';
               
             if ($activityObject->type == 'f' )

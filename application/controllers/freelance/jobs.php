@@ -19,20 +19,18 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  function index($tab = 'open')
+  function index()
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push('freelance/jobs/'.$tab.'/');
+      $this->history->push('freelance/jobs/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0));
+      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => 'all', 'deleted' => 0));
 
       $data['view'] = 'list-view';
-      $data['view_tab'] = 'jobs/'.$tab;
-      $data['view_filter'] = 'jobs/filter';
+      $data['view_tab'] = 'jobs/all';
       $data['page'] = 'jobs';
-      $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Postings';
       $data['page_description'] = '';
@@ -45,31 +43,6 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log as an employer before viewing your jobs.');
       redirect('users/login');
     }
-  }
-
-  public function all()
-  {
-    $this->index('all');
-  }
-
-  public function open()
-  {
-    $this->index('open');
-  }
-
-  public function closed()
-  {
-    $this->index('closed');
-  }
-
-  public function filled()
-  {
-    $this->index('filled');
-  }
-
-  public function draft()
-  {
-    $this->index('draft');
   }
   
   public function view($id, $filter = 'applied')
@@ -285,12 +258,12 @@ class Jobs extends CI_Controller {
             if ($draft)
             { // not allowed to save as a draft
               $this->session->set_usermsg(4, 'Your job has been posted and cannot be saved as a draft. Please repost the job if changes must be made.');
-              $this->history->push('freelance/jobs/open');
+              $this->history->push('freelance/jobs');
             }
             else
             {
               $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
-              $this->history->push('freelance/jobs/draft');
+              $this->history->push('freelance/jobs');
             }
           }
           else
@@ -426,7 +399,7 @@ class Jobs extends CI_Controller {
     {
       $this->job->close();
       $this->session->set_usermsg(2, 'Your job has now been closed.');
-      redirect('freelance/jobs/closed');
+      redirect('freelance/jobs');
     }
     else
     {

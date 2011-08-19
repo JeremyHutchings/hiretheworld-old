@@ -18,26 +18,23 @@ class Assignments extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
   }
-
-  protected function myList($tab = 'active', $description = 'Active Contracts')
+  
+  function index()
   {
     if( $this->auth_user->loggedIn() )
     {
       $data['user'] = $this->auth_user;
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
-      if ($tab == 'all')
-        $data['assignments'] = $this->assignment->all($this->auth_user, null);
-      else
-        $data['assignments'] = $this->assignment->all($this->auth_user, assignment::$_STATUS[$tab]);
+
+      $data['assignments'] = $this->assignment->all($this->auth_user, null);
 
       $data['page'] = 'assignments';
       $data['view'] = 'list-view';
       $data['view_tab'] = "assignments/list";
-      $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Contracts';
-      $data['page_description'] = $description;
+      $data['page_description'] = 'All Contracts';
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);
@@ -47,31 +44,6 @@ class Assignments extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before viewing your assignments.');
       redirect('users/login');
     }
-  }
-  
-  function index($tab = 'active')
-  {
-    $this->$tab();
-  }
-
-  public function active()
-  {
-    $this->myList('active', 'Active Contracts');
-  }
-
-  public function ended()
-  {
-    $this->myList('ended', 'Ended Contracts');
-  }
-
-  public function pending()
-  {
-    $this->myList('pending', 'Pending Contracts');
-  }
-
-  public function all()
-  {
-    $this->myList('all', 'All Contracts');
   }
 
   public function view($id)
@@ -360,7 +332,7 @@ class Assignments extends CI_Controller {
     }
     else
       $data['data'] = false;
-    redirect('freelance/assignments/ended');
+    redirect('freelance/assignments');
   }
 
   public function pay()

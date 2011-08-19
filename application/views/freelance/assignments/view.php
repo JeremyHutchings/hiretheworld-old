@@ -64,7 +64,7 @@
           <div class="span-4 align-right last">
             <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="action" title="End Contract">End Contract</a>
           </div>
-          <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$this->auth_user->rated($assignment, 'user')): ?>
+          <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$assignment->isRejected() and !$this->auth_user->rated($assignment, 'user')): ?>
           <div class="span-4 align-right last">
             <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="action" title="Give Feedback">Give Feedback</a>
           </div>

@@ -15,8 +15,8 @@ class VT_Prize extends BaseModel
     $this->_table = 'vt_prizes';
   }
 
-public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -49,5 +49,5 @@ public function validateChild()
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

@@ -20,7 +20,7 @@ $(function()
   
   $(':checkbox').live('change',function(ev){
     
-    var context = $(this).parents('div#filter_options');
+    var context = $(this).parents('div#checkbox');
     if ($(this).is('#all')) 
     {
       var name = $(this).attr('name').split('[');
