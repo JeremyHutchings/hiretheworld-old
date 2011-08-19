@@ -44,7 +44,18 @@
             </div>
             <div class="options">
               <h1>Budget Range</h1>
-              insert slider here brah
+              <div class="span-15 value-slider-container last">
+    <div class="span-3"><label>Start</label></div>
+      <div class="span-8 value-slider ui-slider ui-slider-horizontal ui-widget ui-widget-content ui-corner-all">
+        <a href="#" class="ui-slider-handle ui-state-default ui-corner-all"></a>
+        <div class="value-labels label-count-3">
+          <span class="first">0%</span>
+          <span>50%</span>
+          <span class="last">100%</span>
+        </div>
+      </div>
+    <div class="span-3 last"><label>End</label></div>
+  </div>
             </div>
             <h1>Job Filters</h1>
             <div class="options">

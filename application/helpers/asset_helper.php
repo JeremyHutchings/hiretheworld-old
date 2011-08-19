@@ -529,6 +529,7 @@ function get_assets($path)
         $assets['style_sheets']=
           array(
             'HTW/portal.css',
+            'HTW/slider.css',
             'projects/browse.css'
           );
         break;
