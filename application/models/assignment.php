@@ -151,6 +151,15 @@ class Assignment extends BaseModel
   }
 
   /**
+   * returns true if the assignment was rejected
+   * @return boolean
+   */
+  public function isRejected()
+  {
+    return $this->reason_id == self:: $_STATUS['rejected'];
+  }
+  
+  /**
    * returns a list of assignments related to a given user filtered by a given assignment status.
    *
    * @param object $user
@@ -180,8 +189,8 @@ class Assignment extends BaseModel
     elseif( $status == self:: $_STATUS['ended'] )
       $this->db->where('fr_assignments.end_date IS NOT null');
 
-    return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
-           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')
+     return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
+           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')->where('(fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)')
            ->get('fr_assignments')->result();
   }
 

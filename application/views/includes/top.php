@@ -91,10 +91,10 @@
         <ul>
         <? if( $this->auth_user->isProvider() ): ?>
           <li><a href="<?= HTW.'freelance/applications/' ?>">My Applications</a></li>
-          <li><a href="<?= HTW.'freelance/assignments/active/' ?>">My Contracts</a></li>
+          <li><a href="<?= HTW.'freelance/assignments' ?>">My Contracts</a></li>
         <? else: ?>
           <li><a href="<?= HTW.'freelance/jobs/' ?>">My Job Postings</a></li>
-          <li><a href="<?= HTW.'freelance/assignments/active/' ?>">My Contracts</a></li>
+          <li><a href="<?= HTW.'freelance/assignments' ?>">My Contracts</a></li>
           <li><a href="<?= HTW.'freelance/jobs/create/' ?>">Post a Job</a></li>
         <? endif ?>
           <!--<li><a href="<?= HTW.'freelance/manage/' ?>">Work &amp; Manage</a></li>-->

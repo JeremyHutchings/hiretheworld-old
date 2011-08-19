@@ -302,6 +302,47 @@ class HTW_Form_validation extends CI_Form_validation {
     else
       return true;
   }
+
+  function email($email)
+  {
+    $return = true;
+    $index = strrpos($email, "@");
+    if ( is_bool($index) and !$index )
+      return false;
+    else
+    {
+      $domain = substr($email, $index+1);
+      $local = substr($email, 0, $index);
+      $localLen = strlen($local);
+      $domainLen = strlen($domain);
+      if ( $localLen < 1 or $localLen > 64 )
+        $return = false;
+      elseif ( $domainLen < 1 or $domainLen > 255 )
+        $return = false;
+      // local part starts or ends with '.'
+      elseif ( $local[0] == '.' || $local[$localLen-1] == '.' )
+        $return = false;
+      // local part has two consecutive dots
+      elseif ( preg_match('/\\.\\./', $local) )
+        $return = false;
+      // character not valid in domain part
+      elseif ( !preg_match('/^[A-Za-z0-9\\-\\.]+$/', $domain) )
+        $return = false;
+      // domain part has two consecutive dots
+      elseif ( preg_match('/\\.\\./', $domain) )
+        $return = false;
+      // character not valid in local part unless local part is quoted
+      elseif ( !preg_match('/^(\\\\.|[A-Za-z0-9!#%&`_=\\/$\'*+?^{}|~.-])+$/', str_replace("\\\\", "", $local)) )
+      {
+        if ( !preg_match('/^"(\\\\"|[^"])+"$/', str_replace("\\\\", "", $local)) )
+          $return = false;
+      }
+      // domain not found in DNS
+      if ( $return and !( checkdnsrr($domain, "MX") or checkdnsrr($domain, "A") ) )
+        $return = false;
+      return $return;
+    }
+  }
   
   function valid_amount($str)
   {
