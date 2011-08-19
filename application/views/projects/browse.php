@@ -85,6 +85,7 @@
       </div>
     </div>
     <div class="span-18 last">
+      <?= form_dropdown('order', array(1=>'Sort by')) ?>
       <pre><?= print_r($list[13]) ?></pre>
     </div>
   </div>

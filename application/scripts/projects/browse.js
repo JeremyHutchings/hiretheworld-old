@@ -25,6 +25,5 @@ $(function(){
       console.log(ui.values);
     }
   });
-  $( "#budget-range2" ).slider({
-  });
+  $($('.save').get(0)).click();
 });
