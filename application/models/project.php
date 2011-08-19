@@ -2313,6 +2313,11 @@ class Project extends BaseProject
     $ci = &get_instance();
     $ci->load->model_only('SystemProject');
 
+    if (is_null($this->start_date))
+    {
+      return SystemProject::$_GLOBAL_STATUS['draft'];
+    }
+
     switch ((int)$this->status)
     {
       case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
