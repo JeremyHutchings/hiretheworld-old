@@ -19,17 +19,17 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  function index($tab = 'all')
+  function index()
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push('freelance/jobs/'.$tab.'/');
+      $this->history->push('freelance/jobs/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0));
+      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => 'all', 'deleted' => 0));
 
       $data['view'] = 'list-view';
-      $data['view_tab'] = 'jobs/'.$tab;
+      $data['view_tab'] = 'jobs/';
       $data['page'] = 'jobs';
 
       $data['page_title'] = 'My Job Postings';

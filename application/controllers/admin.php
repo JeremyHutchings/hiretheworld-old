@@ -288,9 +288,10 @@ class Admin extends CI_Controller {
         {
           $this->job->clear();
           $this->job->load($job);
-          if ( ($filled and !$open) and (!($this->job->isFilled() and $this->job->isOpen())) )
+
+          if ( $filled and !$open and !$this->job->isFilled() and !($this->job->isClosed() or $this->job->isDraft()) )
             unset($job_list[$i]); // handles the filled status filter case
-          if ( ($open and !$filled) and (!$this->job->isFilled() and $this->job->isOpen()) )
+          elseif ( $open and !$filled and $this->job->isFilled() and !($this->job->isClosed() or $this->job->isDraft()) )
             unset($job_list[$i]); // handles the open status filter case
         }
       }

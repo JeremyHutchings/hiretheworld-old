@@ -128,7 +128,7 @@ class Job extends BaseProject
       }
       else
       {
-        if (/*$status == 'applicable' or*/ $status == 'open')
+        if ($status == 'open')
           return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
         elseif (isset(self::$_STATUS[$status]))
           return array(self::$_STATUS[$status]);
