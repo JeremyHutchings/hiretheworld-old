@@ -1,6 +1,6 @@
 <div id="start-contest" class="container">
   <div class="span-24 box">
-    <div class="span-14 last ribbon-img blue">
+    <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
       <h1> You are creating a: <?=_htmltransform($project_type->name)?> Design Contest </h1>
       <p>Not what what you want? <a href="#" id="go-back">Go back and choose a different design contest.</a></p>
@@ -27,7 +27,7 @@
       </div>
       <div id="new-card" class="span-23 append-bottom">
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('Card Owner','cardOwner') ?>
           </div>
           <div class="span-19 last">
@@ -35,7 +35,7 @@
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('Card Number','cardNumber') ?>
           </div>
           <div class="span-19 last">
@@ -43,16 +43,16 @@
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('Expiry','expMonth') ?>
           </div>
           <div class="span-19 last">
-            <?= form_dropdown('expMonth',$months,'','class="span-3"') ?>
-            <?= form_dropdown('expYear',$years,'','class="span-3"') ?>
+            <?= form_dropdown('expMonth',$months) ?>
+            <?= form_dropdown('expYear',$years) ?>
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('CVD / CVV','CVDNumber') ?>
           </div>
           <div class="span-19 last">
@@ -60,7 +60,7 @@
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('Country','countryCode') ?>
           </div>
           <div class="span-19 last">
@@ -68,7 +68,7 @@
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('Address 1','address1') ?>
           </div>
           <div class="span-19 last">
@@ -76,7 +76,7 @@
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('Address 2','address2') ?>
           </div>
           <div class="span-19 last">
@@ -84,7 +84,7 @@
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('City','city') ?>
           </div>
           <div class="span-19 last">
@@ -93,7 +93,7 @@
         </div>
         <div class="span-23">
           <div id="province" class="hidden">
-            <div class="span-4">
+            <div class="span-4 text-right">
               <?= form_label('State / Province','provinceCode') ?>
             </div>
             <div class="span-19 last">
@@ -102,7 +102,7 @@
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('Zip / Postal Code','postalCode') ?>
           </div>
           <div class="span-19 last">
@@ -110,7 +110,7 @@
           </div>
         </div>
         <div class="span-23">
-          <div class="span-4">
+          <div class="span-4 text-right">
             <?= form_label('Phone','phone') ?>
           </div>
           <div class="span-19 last">
