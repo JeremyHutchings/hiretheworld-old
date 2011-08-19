@@ -2353,6 +2353,37 @@ class HTW_User extends BaseModel
     return count($this->db->get_where('users', array('email_address'=>$email))->row()) > 0;
   }
 
+  public function heardAboutUs()
+  {
+    return $this->db->select('id, name')->where('show', 1)->get('heard_about_us')->result();
+  }
+
+  public function hasHeardSource()
+  {
+    return $this->db->where('user_id',$this->id)->get('heard_about_us_users')->num_rows > 0;
+  }
+
+  public function saveHeardSource()
+  {
+    // if the client did not choose the "other" option
+    if ( $this->db->where('user_id', $this->id)->get('heard_about_us_users')->num_rows == 0 )
+    {
+      $option = $this->input->post('heard-about-us');
+      if ( $option != '8' ) 
+      {
+        $this->db->insert('heard_about_us_users', array('user_id'=>$this->id,'heard_id'=>$this->input->post('heard-about-us') ) );
+      }
+      else
+      {
+        $other = $this->input->post('heard-elsewhere');
+        if ( $this->db->where('name', $other)->get('heard_about_us')->num_rows === 0 )
+          $this->db->insert('heard_about_us', array('name'=>$other) );
+        $heard_new_id = $this->db->select('id')->from('heard_about_us')->where('name',$other)->get()->row()->id;
+        $this->db->insert('heard_about_us_users', array('user_id'=>$this->id, 'heard_id'=>$heard_new_id ) );
+      }
+    }
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

@@ -237,6 +237,15 @@ $(function()
       $('#budget_label').html('Estimated Budget:');
     }
   };
+
+  $('select[name="heard-about-us"]').change( function(ev){
+    if ( $(this).val() == 8 ){
+     $('div.heard-about-us').after('<input type="text" name="heard-elsewhere" id="other-input" class="span-5 last">'); 
+    } else {
+      $('#other-input').remove();
+    }
+  });
+
   switch_job_type(); // this is used to show the correct form when editing an existing job
   $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
   

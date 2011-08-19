@@ -107,7 +107,8 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-			$data['categories'] = $this->categories();
+      $data['heard_about_us'] = $this->heardAboutUs(); 
+      $data['categories'] = $this->categories();
 			$data['durations'] = $this->durations();
 			$data['workloads'] = $this->workloads();
 			$data['skills'] = $this->skills();
@@ -232,7 +233,7 @@ class Jobs extends CI_Controller {
           $this->approved = 0;
           
           // Setting the job status
-          if( $this->job->publish_date == '(null)')
+          if( $this->job->publish_date == '(NULL)')
           {
             $this->job->publish_date = null;
             $this->job->status = job::$_STATUS['draft'];
@@ -248,6 +249,10 @@ class Jobs extends CI_Controller {
             $this->job->estimated_start_date = date('Y-m-d', strtotime($this->job->estimated_start_date));
           if ($this->job->estimated_end_date)
             $this->job->estimated_end_date = date('Y-m-d', strtotime($this->job->estimated_end_date));
+         
+          if ( $this->input->post('heard-about-us') ) {
+            $this->auth_user->saveHeardSource( $this->input->post('heard-about-us') );
+          }
 
           $this->job->save();
           $this->job->saveSkills($this->input->post('skills'));
@@ -673,6 +678,15 @@ class Jobs extends CI_Controller {
     $return = array(''=>'Select One');
     foreach($categories as $category)
       $return[$category->id] = $category->name;
+    return $return;
+  }
+
+  private function heardAboutUs()
+  {
+    $options = $this->auth_user->heardAboutUs();
+    $return = array(''=>'Select One');
+    foreach($options as $source)
+      $return[$source->id] = $source->name;
     return $return;
   }
 

@@ -161,6 +161,17 @@
           </div>
         </div>
 
+        <? if ( !$this->auth_user->hasHeardSource() ): ?>
+          <div class="span-22 prepend-1 append-1 last append-bottom">
+            <div class="span-4 align-right header-sm">
+              <?= form_label('How did you hear about HireTheWorld?','heard-about-us') ?>
+            </div>
+            <div class="span-10 last">
+            <div class="span-5 heard-about-us"><?= form_dropdown( 'heard-about-us', $heard_about_us ); ?></div>
+            </div>
+          </div>
+        <? endif ?>
+
         <?= form_hidden('publish_date') ?>
         <?= form_hidden('id',$job->id) ?>
 				<?= form_hidden('draft') ?>
