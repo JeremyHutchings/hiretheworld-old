@@ -2044,8 +2044,10 @@ class Project extends BaseProject
    */
   public function getCategoryId()
   {
-    $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
-    return $this->db->query($query)->row();
+    $query = 'SELECT `category_id` FROM `dt_project_types` INNER JOIN `dt_projects` ON `dt_project_types`.id = `dt_projects`.project_type_id WHERE `dt_projects`.id = ' . $this->id;
+    $row = $this->db->query($query)->row();
+
+    return (count($row)) ? $row->category_id : 0;
   }
 
   public function getContestTypeImg()
@@ -2328,6 +2330,16 @@ class Project extends BaseProject
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_category_id()
+  {
+    return $this->getCategoryId();
   }
 
   /**

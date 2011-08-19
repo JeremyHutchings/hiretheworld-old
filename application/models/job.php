@@ -141,7 +141,7 @@ class Job extends BaseProject
 
   /**
    * prepares an array of filters for get/count functions
-   * 
+   *
    * @param {array} $conditions : filters
    *
    * @return {array} : a prepared list of filters
@@ -229,7 +229,7 @@ class Job extends BaseProject
   {
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
-  
+
   /**
    * Returns a subcategory object matching the job.
    *
@@ -1075,6 +1075,16 @@ class Job extends BaseProject
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_category_id()
+  {
+    return $this->subcategory_id;
   }
 
   /**
