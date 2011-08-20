@@ -239,7 +239,7 @@ $(function()
   };
 
   $('select[name="heard-about-us"]').change( function(ev){
-    if ( $(this).val() == 8 ){
+    if ( $('option:last',this).val() == $(this).val() ){
      $('div.heard-about-us').after('<input type="text" name="heard-elsewhere" id="other-input" class="span-5 last">'); 
     } else {
       $('#other-input').remove();
