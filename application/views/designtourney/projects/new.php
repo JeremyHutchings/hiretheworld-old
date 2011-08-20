@@ -47,12 +47,26 @@
 
     <form id="brief-form" action="<?= HTW.'designtourney/ajax/saveBrief' ?>" method="post" enctype="multipart/form-data">
       <div class="step-2" id="create-brief">
+        <? if( $this->input->get('continue') == 2 ): ?>
+          <? $this->load->view('designtourney/projects/create-brief'); ?>
+          <?= form_hidden('step',2) ?>
+        <? endif ?>
       </div>
       <div class="step-3" id="contest-details">
+        <? if( $this->input->get('continue') == 3 ): ?>
+          <? $this->load->view('designtourney/projects/project-types'); ?>
+          <?= form_hidden('step',3) ?>
+        <? endif ?>
       </div>
       <div class="step-4" id="start-contest">
+        <? if( $this->input->get('continue') == 4 ): ?>
+          <? $this->load->view('designtourney/projects/project-types'); ?>
+          <?= form_hidden('step',4) ?>
+        <? endif ?>
       </div>
-      <?= form_hidden('step','') ?>
+      <? if( !$this->input->get('continue') ): ?>
+        <?= form_hidden('step',1) ?>
+      <? endif ?>
     </form>
   </div>
 </div>

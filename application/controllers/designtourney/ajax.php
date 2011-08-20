@@ -91,25 +91,16 @@ class Ajax extends CI_Controller {
   
   public function removeFile ( $file_id )
   {
-    if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
+    // only allow ajax removal of file
+    if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
     {
-      $this->load->model('project');
-      $this->project->read( $contest_project->id );
-      
-      // only allow ajax removal of file
-      if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
-      {
-        $this->load->model('file');
-        $this->file->read( $file_id );
-        if ( $this->file->belongsTo( $this->project ) )
-        {
-          $this->file->delete();
-          $data['response'] = true;
-          $data['data'] = json_encode($data);
-          $this->load->view('ajax-response', $data);
-        }
-      }
+      $this->load->model('file');
+      $this->file->read( $file_id );
+      $this->file->delete();
+      $data['response'] = true;
     }
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }  
      
   public function saveBrief ()
@@ -126,6 +117,7 @@ class Ajax extends CI_Controller {
     $this->project->saveAnswers();
     $this->project->saveStyles( $this->input->post('style_id') );
     $this->project->savePrizes($this->input->post('prize'));
+    $data = array(); 
     
     // contest-details page
     if ( $this->input->post('step') == 3 )
@@ -155,8 +147,6 @@ class Ajax extends CI_Controller {
       $this->load->library('upload', $config);
       $this->load->model('file');
 
-      $data = array(); 
-
       foreach($_FILES as $key=>$val)
       { 
         if( !$this->upload->do_upload($key) )
@@ -171,6 +161,7 @@ class Ajax extends CI_Controller {
           $this->file->save( $this->upload->data(), false );
           $data['file']['link'] = $this->file->link();
           $data['file']['name'] = $this->file->name;
+          $data['file']['id'] = $this->file->id;
         }
       }
     }

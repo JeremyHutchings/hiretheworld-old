@@ -14,31 +14,37 @@ function ordinal(n) {
   return str;
 }
 
+function setup()
+{ 
+  $('.value-slider:not(#length)').each( function(){
+    var id = $(this).attr('id');
+    $(this).slider({
+      min: 0,
+      max: 100,
+      step: 1,
+      value: $('input[name="'+id+'"]').val(),
+      slide: function(event, ui) {
+        $('input[name="'+id+'"]').val(ui.value);
+      },
+      stop: function(event, ui) {
+        $('form#brief-form').ajaxSubmit();
+      }
+    });
+  }); 
+  $('textarea', '#optional-questions').each( function(index, element) {
+    if( $(element).val() !== '' )
+      $('#optional-questions').show(); 
+  });
+}
+
 function initBrief() {
   $.ajax({
-    url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id,
+    url: $('#base_url').val() + 'designtourney/projects/new/',
+    data: {project_type_id : project_type_id, step : 2},
     success: function (data){
       $('#create-brief').html(data);
-      $('textarea', '#optional-questions').each( function(index, element) {
-        if( $(element).val() !== '' )
-          $('#optional-questions').show(); 
-      });
       $('input[name="project_type_id"]').val( project_type_id );
-      $('.value-slider:not(#length)').each( function(){
-        var id = $(this).attr('id');
-          $(this).slider({
-          min: 0,
-          max: 100,
-          step: 1,
-          value: $('input[name="'+id+'"]').val(),
-          slide: function(event, ui) {
-            $('input[name="'+id+'"]').val(ui.value);
-          },
-          stop: function(event, ui) {
-            $('form#brief-form').ajaxSubmit();
-          }
-        });
-      });
+      setupSlider();
     }
   });
 }
@@ -55,7 +61,6 @@ $(function()
     project_type_id = $(this).attr('id');
     initBrief();
     displayTab('create-brief');
-    $('input[name="step"]').val( 2 );
   });
 
   $('#tab2').click(function(ev){ $('input[name="step"]').val(2)});
@@ -94,18 +99,11 @@ $(function()
     $("#temp-form").replaceWith($("#temp-form").contents());
   });
  
-  var file_count = 2;
-  $(".file_adder").live("click", function(ev) {
-    ev.preventDefault();
-    $(".files").append('<input type="file" name="file_' + file_count + '"/><a href="#" class="clear-file">(-) Clear</a><br/>');
-    file_count++;
-  }); 
-  
   $('input, textarea').live('change', function(ev){
     $('form#brief-form').ajaxSubmit({
       success: function(data) {
         if( data.file )
-          $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'">'+data.file.name+'</a><a class="file-remover" href="#">( - ) Remove file</a><br />' );
+          $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><br />' );
         $('input[type="file"]').each( function(index, element)
         {
           $(element).wrap('<span id="temp-form">');
@@ -129,6 +127,9 @@ $(function()
       if (data.response === true) {
         link.next("br").remove();
         $('a[name="' + link.attr("name") + '"]', ".files").remove();
+      }
+      else {
+        alert( 'unable to remove file' );
       }
     })
   });
@@ -202,12 +203,13 @@ $(function()
           });
           var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
           displayTab('contest-details');
-          $('input[name="step"]').val( 3 );
           $('html,body').animate({scrollTop:0}, 1000);
         }
       });
     }
   }); 
+
+  setup();
  
 });
 
