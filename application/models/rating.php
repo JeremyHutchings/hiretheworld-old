@@ -235,7 +235,7 @@ class Rating extends BaseModel
    */
   public static function ratings($user, $source)
   {
-    return self::average(false, $user, null, $source);
+    return self::average(false, $user, null, $source, 0, null, false);
   }
 
   /**
