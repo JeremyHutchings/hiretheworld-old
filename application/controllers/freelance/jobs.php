@@ -256,9 +256,11 @@ class Jobs extends CI_Controller {
          // is not blank, and then save it.
           if ( $source = $this->input->post('heard-about-us') ) {
             $other_source = $this->input->post( 'heard-elsewhere' );
-            if( $other_source and trim( $other_source ) != '' )
-              $source = $other_source;
-            $this->auth_user->saveHeardSource( $source );
+          
+          // We're only saving if the employer filled out the other field ( non empty )
+          // or selected a pre-filled option
+          if( !empty( trim($other_source) ) ) 
+            $this->auth_user->saveHeardSource( $other_source );
           }
 
           $this->job->save();
