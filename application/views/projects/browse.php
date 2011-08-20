@@ -45,6 +45,7 @@
             <div class="options">
               <h1>Budget Range</h1>
               <div id="budget-range" class="value-slider"></div>
+              <span id="budget-range-values">0 - 500</span>
             </div>
             <h1>Job Filters</h1>
             <div class="options">
@@ -85,8 +86,6 @@
       </div>
     </div>
     <div class="span-18 last">
-      <?= form_dropdown('order', array(1=>'Sort by')) ?>
-      <pre><?= print_r($list[13]) ?></pre>
     </div>
   </div>
 </div>

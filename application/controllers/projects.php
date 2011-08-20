@@ -55,6 +55,10 @@ class Projects extends CI_Controller
 
   public function update()
   {
+    $status = $this->input->post('status');
+    $contest_category = $this->input->post('contest-category');
+    $end_date = $this->input->post('end-date');
+    $budget_range = $this->input->post('budget-range');
     $data['data'] = json_encode($_POST);
     $this->load->view('ajax-response', $data);
   }

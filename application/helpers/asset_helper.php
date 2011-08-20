@@ -536,16 +536,6 @@ function get_assets($path)
             'projects/browse.css'
           );
         break;
-      case 'projects/update':
-        $assets['scripts']=
-          array(
-            'projects/update.js'
-          );
-        $assets['style_sheets']=
-          array(
-            'projects/update.css'
-          );
-        break;
     /* assets for blog controller */
     case 'blog':
       $assets['category'] = 'blog';

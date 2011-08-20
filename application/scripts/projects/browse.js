@@ -1,20 +1,24 @@
+function update() {
+  $('#ajax-loader').modal({
+    close: false,
+    maxHeight: 70,
+    maxWidth: 120
+  });
+  $('#filter').ajaxSubmit({
+    success: function(data){
+      console.log(data);
+      $.modal.close();
+    }
+  });
+}
+
 $(function(){
+  update();
   $('.save').click(function(ev){
     ev.preventDefault();
-    $('#ajax-loader').modal({
-      close: false,
-      maxHeight: 70,
-      maxWidth: 120
-    });
-    $('#filter').ajaxSubmit({
-      success: function(data){
-        console.log(data);
-        $.modal.close();
-      }
-    });
   });
   $('h1', '.portalContent').click(function(ev){
-    $('label', $(this).closest('.options')).slideToggle();
+    $('label, div, span', $(this).closest('.options')).slideToggle('fast');
   });
   $( "#budget-range" ).slider({
     range: true,
@@ -22,8 +26,7 @@ $(function(){
     max: 500,
     values: [0, 500],
     slide: function(event, ui){
-      console.log(ui.values);
+      $('#budget-range-values').html(ui.values[0]+' - '+ui.values[1]);
     }
   });
-  $($('.save').get(0)).click();
 });
