@@ -332,42 +332,24 @@ class reports {
    *
    * @return {array:object} 
    */
-  function marketingSummary($groupBy = 'project_type')
+  function marketingSummary($columns = array(), $groups = array(), $conditions = array())
   {
-    $group = 'c.description';
-    $id = 'c.id';
+    $ci = &get_instance();
     
-    $query = "
-      select $group group_name, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired,
-             count(distinct uc.user_id) total_users, 
-             count(distinct contests.owner_id)+count(distinct jobs.owner_id) active_clients,
-             count(distinct applications.provider_id)+count(distinct entries.designer_id) active_contractors,
-             count(distinct contests.id) contests_cnt,
-             sum(contests.budget) contests_budget,
-             count(distinct jobs.id) jobs_cnt,
-             sum(jobs.budget) jobs_budget
-      from campaigns c
-      left outer join users_campaigns uc on uc.campaign_id=c.id
-      left outer join (select d.owner_id, p.id, sum(p.amount) budget
-                         from dt_projects d, dt_prizes p
-                        where d.status in (2,3,4) and d.id=p.project_id
-                        group by d.owner_id, d.id) contests 
-                   on uc.user_id=contests.owner_id
-      left outer join (select j.owner_id, j.id, sum(j.budget) budget
-                         from fr_jobs j 
-                        where j.status in (1, 2, 4) and j.deleted=0
-                        group by j.owner_id, j.id) jobs 
-                   on uc.user_id=jobs.owner_id
-      left outer join (select cd.provider_id from fr_candidates cd 
-                        where cd.status in (1, 2, 3, 5, 7) group by cd.provider_id) applications 
-                   on uc.user_id=applications.provider_id
-      left outer join (select e.designer_id from dt_entries e 
-                        where e.deleted = 0 group by e.designer_id) entries 
-                   on uc.user_id=entries.designer_id
-       group by $group order by 3 asc, 1 asc";
-     
-    $ci = &get_instance();    
+    $groups = implode(',',$groups);
+    $select = '';
+    foreach( $columns as $value ) $select .= ',sum('.$value.') '.$value;
+    $where = ''; $div = ' where ';
+    foreach( $conditions as $key => $value )
+    {
+      $where .= $div.$key.$value;
+      $div = ' and ';
+    }
+    
+    $query = 'select '.$groups.$select.' from clients_summary '.$where.' group by '.$groups.' with rollup';
+
     $res = $ci->db->query($query)->result();
+    
     return $res;
   } // marketingSummary
 }

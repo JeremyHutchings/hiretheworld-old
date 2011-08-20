@@ -133,7 +133,7 @@ class Admin extends CI_Controller {
    *
    * @param {boolean} $ajax : loads different views for ajax and non-ajax calls of this function
    */
-  function listUsers($ajax = false)
+  function listUsers($method = 'view')
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -192,7 +192,6 @@ class Admin extends CI_Controller {
 
       // Get the list
       $this->load->model('htw_user', 'user', true);
-      $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
 
       // Prepare the filter text
       $filterText = ''; $div = '';
@@ -216,15 +215,22 @@ class Admin extends CI_Controller {
       $data['userObject'] = $this->user;
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listUsers';
-
-      if ( $ajax === false )
+      
+      $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
+      
+      if( $method === 'export' )
+      {
+        //$this->load->helper('csv');
+        //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
+      }
+      elseif( $method === 'ajax' )
+        $this->load->view('admin/users-list', $data);
+      else
       {
         $data['view'] = 'admin/wrapper';
         $data['view_page'] = 'admin/users-filter';
         $this->load->view('includes/main', $data);
       }
-      else
-        $this->load->view('admin/users-list', $data);
     }
     else
     {
@@ -569,7 +575,7 @@ class Admin extends CI_Controller {
    *
    * marketing summary report
    */
-  function marketing()
+  function marketing($groupBy = 'category')
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -585,7 +591,24 @@ class Admin extends CI_Controller {
       $data['page_description'] = '';
       $data['page_title'] = 'Marketing Summary';
 
-      $data['campaigns'] = $this->reports->marketingSummary();
+      $columns = array(
+        'budget' => 'money',
+        'paid' => 'money'
+      );
+      
+      $groups = array(
+        'site',
+        'category'
+      );
+
+      $conditions = array(
+        'ddate >= ' => date("'2011-08-01'"),
+        'ddate <= ' => date("'2011-08-31'")
+      );
+
+      $data['columns'] = $columns;
+      $data['groups'] = $groups;
+      $data['report'] = $this->reports->marketingSummary(array_keys($columns), $groups, $conditions);
 
       $this->load->view('includes/main', $data);
     }
@@ -646,8 +669,9 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
-      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+//      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+//      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
       foreach( $subcategories as $subcategory)
       {
@@ -660,22 +684,23 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategory->id]['tax'] = 0;
       }
       $count = 0;
-      foreach( $assignments as $assignment )
+      foreach( $payments as $payment )
       {
-        $this->payment = $this->payment->load($payments[$count]);
-        $this->assignment = $this->assignment->load($assignment);
+        $this->payment = $this->payment->load($payment);
+        $assignment = $this->payment->source();
         $revenue = $this->payment->amount;
-        $tax = $this->assignment->tax($this->payment);
-        $income = $this->assignment->fee( $this->payment ) ;
+        $tax = $assignment->tax($this->payment);
+        $income = $assignment->fee( $this->payment ) ;
         $cogs = $revenue - $income - $tax;
         $transactions = 1;
         $count++;
 
-        $data['fr'][$this->assignment->job()->subcategory_id]['revenue'] += $revenue;
-        $data['fr'][$this->assignment->job()->subcategory_id]['transactions'] += $transactions;
-        $data['fr'][$this->assignment->job()->subcategory_id]['cogs'] += $cogs;
-        $data['fr'][$this->assignment->job()->subcategory_id]['income'] += $income;
-        $data['fr'][$this->assignment->job()->subcategory_id]['tax'] += $tax;
+        $subcategoryId = $assignment->job()->subcategory_id;
+        $data['fr'][$subcategoryId]['revenue'] += $revenue;
+        $data['fr'][$subcategoryId]['transactions'] += $transactions;
+        $data['fr'][$subcategoryId]['cogs'] += $cogs;
+        $data['fr'][$subcategoryId]['income'] += $income;
+        $data['fr'][$subcategoryId]['tax'] += $tax;
 
         $data['fr']['transactions'] += $transactions;
         $data['fr']['revenue'] += $revenue;
@@ -773,7 +798,7 @@ class Admin extends CI_Controller {
           $data['ic']['cogs'] += $cogs;
           $data['ic']['income'] += $income;
           $data['ic']['tax'] += $tax;
-         }
+        }
 
         if( $project->last_rated >= $last_day )
           $data['dt']['daily_income'] += $income;
@@ -829,11 +854,11 @@ class Admin extends CI_Controller {
             $data['dt']['monthly_income'] += $income;
         }
 
-        foreach( $assignments as $assignment )
+        foreach( $payments as $payment )
         {
-          $this->payment = $this->payment->load($payments[key($assignments)]);
-          $this->assignment = $this->assignment->load($assignment);
-          $income = $this->assignment->fee( $this->payment );
+          $this->payment = $this->payment->load($payment);
+          $assignment = $this->payment->source();
+          $income = $assignment->fee( $this->payment );
 
           if( $this->payment->date >= $last_day )
             $data['fr']['daily_income'] += $income;
@@ -1328,8 +1353,8 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
-      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+//      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
       foreach( $subcategories as $subcategory)
       {
@@ -1342,22 +1367,23 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategory->id]['tax'] = 0;
       }
       $count = 0;
-      foreach( $assignments as $assignment )
+      foreach( $payments as $payment )
       {
-        $this->payment = $this->payment->load($payments[$count]);
-        $this->assignment = $this->assignment->load($assignment);
+        $this->payment = $this->payment->load($payment);
+        $assignment = $this->payment->source();
         $revenue = $this->payment->amount;
-        $tax = $this->assignment->tax($this->payment);
-        $income = $this->assignment->fee( $this->payment ) ;
+        $tax = $assignment->tax($this->payment);
+        $income = $assignment->fee( $this->payment ) ;
         $cogs = $revenue - $income - $tax;
         $transactions = 1;
         $count++;
 
-        $data['fr'][$this->assignment->job()->subcategory_id]['revenue'] += $revenue;
-        $data['fr'][$this->assignment->job()->subcategory_id]['transactions'] += $transactions;
-        $data['fr'][$this->assignment->job()->subcategory_id]['cogs'] += $cogs;
-        $data['fr'][$this->assignment->job()->subcategory_id]['income'] += $income;
-        $data['fr'][$this->assignment->job()->subcategory_id]['tax'] += $tax;
+        $subcategoryId = $assignment->job()->subcategory_id;
+        $data['fr'][$subcategoryId]['revenue'] += $revenue;
+        $data['fr'][$subcategoryId]['transactions'] += $transactions;
+        $data['fr'][$subcategoryId]['cogs'] += $cogs;
+        $data['fr'][$subcategoryId]['income'] += $income;
+        $data['fr'][$subcategoryId]['tax'] += $tax;
 
         $data['fr']['transactions'] += $transactions;
         $data['fr']['revenue'] += $revenue;

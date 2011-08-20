@@ -18,35 +18,32 @@
       </tr>
     </thead>
     <tbody>
-    <?
-      $total = array(
-        'total_users'         => 0,
-        'active_contractors'  => 0,
-        'active_clients'      => 0,
-        'contests_cnt'        => 0,
-        'contests_budget'     => 0,
-        'jobs_cnt'            => 0,
-        'jobs_budget'         => 0
-      );
-    ?>
-    <? foreach( $campaigns as $campaign ): ?>
+    <? foreach( $columns as $key => $value ) $total[$key] = 0; ?>
+    <? foreach( $report as $cur ): ?>
       <tr>
-        <td class="first item"><strong><?= $campaign->group_name ?></strong></td>
-        <td><?= ($campaign->total_users == 0)?'':$campaign->total_users ?></td>
-        <td><?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?></td>
-        <td><?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?></td>
-        <td><?= ($campaign->contests_cnt == 0)?'':$campaign->contests_cnt ?></td>
-        <td><?= ($campaign->contests_budget == 0)?'':$campaign->contests_budget ?></td>
-        <td><?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?></td>
-        <td><?= ($campaign->jobs_budget == 0)?'':$campaign->jobs_budget ?></td>
+      <? foreach( $groups as $group_name ): ?>
+        <td class="first item"><strong><?= $cur->$group_name ?></strong></td>
+      <? endforeach ?>
+      <? foreach( $columns as $key => $value ): ?>
+        <? if( $value == 'money' ): ?>
+        <td><?= ($cur->$key == 0)?'':money($cur->$key) ?></td>
+        <? else: ?>
+        <td><?= ($cur->$key == 0)?'':$cur->$key ?></td>
+        <? endif ?>
+      <?  $total[$key] += $cur->$key;  ?>
+      <? endforeach ?>
       </tr>
     <? endforeach ?>
     </tbody>
     <tfoot>
       <tr>
         <td class="first"><strong>TOTAL</strong></td>
-        <? foreach( $total as $value ): ?>
-        <td><strong><?= ($value == 0)?' ':$value ?></strong></td>
+        <? foreach( $columns as $key => $value ): ?>
+        <? if( $value == 'money' ): ?>
+        <td><strong><?= ($total[$key] == 0)?' ':money($total[$key]) ?></strong></td>
+        <? else: ?>
+        <td><strong><?= ($total[$key] == 0)?' ':$total[$key] ?></strong></td>
+        <? endif ?>
         <? endforeach ?>
       </tr>
     </tfoot>
