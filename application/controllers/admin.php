@@ -597,12 +597,11 @@ class Admin extends CI_Controller {
       );
       
       $groups = array(
-        'site',
-        'category'
+        'campaign'
       );
 
       $conditions = array(
-        'ddate >= ' => date("'2011-08-01'"),
+        'ddate >= ' => date("'2011-05-01'"),
         'ddate <= ' => date("'2011-08-31'")
       );
 

@@ -19,7 +19,7 @@
     </thead>
     <tbody>
     <? foreach( $columns as $key => $value ) $total[$key] = 0; ?>
-    <? foreach( $report as $cur ): ?>
+    <? foreach( $report as $cur ): if( is_null($cur->campaign) ) continue; ?>
       <tr>
       <? foreach( $groups as $group_name ): ?>
         <td class="first item"><strong><?= $cur->$group_name ?></strong></td>
