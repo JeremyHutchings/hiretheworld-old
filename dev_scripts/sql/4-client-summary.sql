@@ -3,6 +3,17 @@
 /* Design contests summary views */
 create or replace view dt_combined_prizes as select project_id, sum(amount) amount from dt_prizes group by project_id;
 create or replace view dt_combined_payments as select source_id, sum(amount) amount, count(id) cnt from payments where type in (6,9) group by source_id;
+create or replace view dt_combined_projects as
+select p.owner_id, 
+       sum(z.amount) budget, sum(m.amount) paid,
+       count(distinct p.id) cnt_created,
+       sum(if((p.start_date is not null and p.status=2),1,0)) cnt_open,
+       sum(if((p.start_date is not null and p.status=3),1,0)) cnt_wrapup,
+       sum(if((p.start_date is not null and p.status=4),1,0)) cnt_finished
+  from dt_projects p
+  left join dt_combined_prizes z on z.project_id=p.id
+  left join dt_combined_payments m on m.source_id=p.id 
+ group by p.owner_id;
 
 /* Freelance summary views */ 
 create or replace view fr_combined_payments as select a.job_id source_id, p.date, sum(p.amount) amount, count(distinct p.id) cnt from payments p, fr_assignments a where p.type in (1,7) and p.source_id=a.id group by a.job_id, p.date;
@@ -13,6 +24,7 @@ select p.owner_id,
        count(distinct p.id) cnt_created,
        sum(if(p.deleted=1,1,0)) cnt_deleted,
        sum(if((p.deleted=0 and p.status=1),1,0)) cnt_open,
+       sum(if((p.deleted=0 and p.status=2),1,0)) cnt_closed,
        sum(if((p.deleted=0 and z.cnt_total>0),1,0)) cnt_in_progress, 
        sum(if((p.deleted=0 and z.cnt_ended>0),1,0)) cnt_finished
   from fr_jobs p

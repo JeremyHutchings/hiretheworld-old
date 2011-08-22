@@ -51,15 +51,16 @@ class Admin extends CI_Controller {
       $this->load->library('reports');
 
       if( is_null($start_date) )
-      {
-        $last_month = date('m', strtotime('this month'));
-        $last_year = date('Y', strtotime('this month'));
-        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
-      }
+        $start_date = strtotime('-30 days', now());
       else
         $start_date = strtotime($start_date);
-
+       
       $start_date = date('Y-m-d', $start_date);
+      
+      if( is_null($end_date) )
+        $end_date = date('Y-m-d');
+      else
+        $end_date = date('Y-m-d', strtotime($end_date));
 
       $res = $this->reports->countUsers($start_date, $end_date);
       $total_new_users = $res->new_users;
@@ -319,6 +320,25 @@ class Admin extends CI_Controller {
 
       $this->load->helper('form');
       $this->load->library('reports');
+      
+      // Get data for the given time period
+      $data['campaigns'] = $this->reports->summaryCampaigns($all);
+      
+      $contestStatuses = array('created', 'open', 'finished'); 
+      $jobStatuses = array('created', 'deleted', 'open', 'closed', 'in_progress', 'finished'); 
+      $columns = array(
+        'total_users'         => 'number',
+        'active_contractors'  => 'number',
+        'active_clients'      => 'number'
+      );
+      foreach( $contestStatuses as $value ) $columns['cnt_contests_'.$value] = 'number';
+      foreach( $jobStatuses as $value ) $columns['cnt_jobs_'.$value] = 'number';
+      $columns['total_paid'] = 'money';
+      $columns['client_value'] = 'money';
+
+      $data['columns'] = $columns;
+      $data['jobStatuses'] = $jobStatuses;
+      $data['contestStatuses'] = $contestStatuses;
 
       $data['assets'] = get_assets('admin/campaigns');
       $data['view'] = 'admin/wrapper';
@@ -326,8 +346,6 @@ class Admin extends CI_Controller {
       $data['page'] = 'campaigns';
       $data['page_description'] = '';
       $data['page_title'] = 'Campaigns';
-
-      $data['campaigns'] = $this->reports->summaryCampaigns($all);
 
       $this->load->view('includes/main', $data);
     }

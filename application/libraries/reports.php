@@ -25,8 +25,8 @@ class reportPeriod {
     else $this->endDate = strtotime($endDate);
   
     $years = date('Y', $this->endDate) - date('Y', $this->startDate);
-    $months = $year_count*12 + date('m', $this->endDate) - date('m', $this->startDate);
-    $weeks = $year_count*52 + date('W', $this->endDate) - date('W', $this->startDate);
+    $months = $years*12 + date('m', $this->endDate) - date('m', $this->startDate);
+    $weeks = $years*52 + date('W', $this->endDate) - date('W', $this->startDate);
 
     if( $months >= 4 ) $this->setType('month');
     elseif( $weeks >=3 ) $this->setType('week');
@@ -309,22 +309,25 @@ class reports {
              count(distinct uc.user_id) total_users, 
              count(distinct contests.owner_id)+count(distinct jobs.owner_id) active_clients,
              count(distinct applications.provider_id)+count(distinct entries.designer_id) active_contractors,
-             count(distinct contests.id) contests_cnt,
+             sum(contests.cnt_created) cnt_contests_created,
+             sum(contests.cnt_open)+sum(contests.cnt_wrapup) cnt_contests_open,
+             sum(contests.cnt_finished) cnt_contests_finished,             
              sum(contests.budget) contests_budget,
+             sum(contests.paid) contests_paid,
              sum(jobs.cnt_created) cnt_jobs_created,
              sum(jobs.cnt_deleted) cnt_jobs_deleted,
              sum(jobs.cnt_open) cnt_jobs_open,
+             sum(jobs.cnt_closed) cnt_jobs_closed,
              sum(jobs.cnt_in_progress) cnt_jobs_in_progress,
              sum(jobs.cnt_finished) cnt_jobs_finished,
              sum(jobs.budget) jobs_budget,
-             sum(jobs.paid) jobs_paid
+             sum(jobs.paid) jobs_paid,
+             sum(ifnull(contests.budget,0))+sum(ifnull(jobs.budget,0)) total_budget,
+             sum(ifnull(contests.paid,0))+sum(ifnull(jobs.paid,0)) total_paid,
+             (sum(ifnull(contests.paid,0))+sum(ifnull(jobs.paid,0)))/(count(distinct contests.owner_id)+count(distinct jobs.owner_id)) client_value
       from campaigns c
       left outer join users_campaigns uc on uc.campaign_id=c.id
-      left outer join (select d.owner_id, p.id, sum(p.amount) budget
-                         from dt_projects d, dt_prizes p
-                        where d.status in (2,3,4) and d.id=p.project_id
-                        group by d.owner_id, d.id) contests 
-                   on uc.user_id=contests.owner_id
+      left outer join dt_combined_projects contests on uc.user_id=contests.owner_id
       left outer join fr_combined_jobs jobs  on uc.user_id=jobs.owner_id
       left outer join (select cd.provider_id from fr_candidates cd 
                         where cd.status in (1, 2, 3, 5, 7) group by cd.provider_id) applications 
