@@ -44,4 +44,7 @@ $(function(){
   $('#contest-category-2').click(function(ev){
     $('label[for^="dt-category"]').toggleClass('hidden');
   });
+  $('input[name="dt-category"]').click(function(ev){
+    $('label[for^="dt-project-type"]').toggleClass('hidden');
+  });
 });
