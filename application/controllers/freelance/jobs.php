@@ -107,7 +107,8 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-			$data['categories'] = $this->categories();
+      $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ); 
+      $data['categories'] = $this->categories();
 			$data['durations'] = $this->durations();
 			$data['workloads'] = $this->workloads();
 			$data['skills'] = $this->skills();
@@ -248,6 +249,21 @@ class Jobs extends CI_Controller {
             $this->job->estimated_start_date = date('Y-m-d', strtotime($this->job->estimated_start_date));
           if ($this->job->estimated_end_date)
             $this->job->estimated_end_date = date('Y-m-d', strtotime($this->job->estimated_end_date));
+         
+         // If the employer picks an option from the dropdown
+         // we will save their choice into the database.
+         // If they specify an 'other' option, then make sure it
+         // is not blank, and then save it.
+          if ( $source = $this->input->post('heard-about-us') ) {
+            $other_source = $this->input->post( 'heard-elsewhere' );
+          
+          // We're only saving if the employer filled out the other field ( non empty )
+          // or selected a pre-filled option
+          if( ( $other_source !== false and trim( $other_source ) !== ''  ) ) 
+            $this->auth_user->saveHeardSource( $other_source );
+          elseif( $other_source === false )
+            $this->auth_user->saveHeardSource( $source );
+          }
 
           $this->job->save();
           $this->job->saveSkills($this->input->post('skills'));
