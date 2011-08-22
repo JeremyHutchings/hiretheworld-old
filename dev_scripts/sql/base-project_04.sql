@@ -1,7 +1,16 @@
 ALTER TABLE `projects`
- ADD COLUMN `project_subtype` char(1) DEFAULT NULL COMMENT 'job-specific project subtype' AFTER `project_type`,
+ ADD COLUMN `project_subtype` TINYINT(1) DEFAULT NULL COMMENT 'job-specific project subtype' AFTER `project_type`,
  ADD COLUMN `project_duration` INTEGER DEFAULT 0 COMMENT 'duration of job or contest (in seconds)' AFTER `project_date`,
  ADD COLUMN `project_fr_workload` INTEGER DEFAULT NULL COMMENT '(freelance) estimated workload (this is an enumeration)';
+
+-- set job subtype for contests
+UPDATE
+`projects` AS p
+INNER JOIN
+`dt_projects` AS j
+ON p.project_id = j.id
+SET p.project_subtype = j.budget_type_id
+WHERE p.project_type = 2;
 
 -- set job type for freelance only
 UPDATE
@@ -9,8 +18,16 @@ UPDATE
 INNER JOIN
 `fr_jobs` AS j
 ON p.project_id = j.id
-SET p.project_subtype = j.type
-WHERE p.project_type = 3;
+SET p.project_subtype = 0
+WHERE p.project_type = 3 AND j.type = 'f';
+
+UPDATE
+`projects` AS p
+INNER JOIN
+`fr_jobs` AS j
+ON p.project_id = j.id
+SET p.project_subtype = 1
+WHERE p.project_type = 3 AND j.type = 'h';
 
 -- set duration for contests
 UPDATE
