@@ -23,8 +23,8 @@
 		<? if($project->professional): ?>
 		<item>
 			<title>Professional Tourney</title>
-			<link><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></link>
-			<guid><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></guid>
+			<link><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></link>
+			<guid><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></guid>
 			<description>
 				<![CDATA[
 					<p><strong>Prize Amount</strong>: $<?= number_format($project->prize,2) ?></p>
@@ -37,8 +37,8 @@
 		<? elseif($project->private): ?>
 		<item>
 			<title>Private Tourney</title>
-			<link><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></link>
-			<guid><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></guid>
+			<link><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></link>
+			<guid><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></guid>
 			<description>
 				<![CDATA[
 					<p><strong>Prize Amount</strong>: $<?= number_format($project->prize,2) ?></p>
@@ -51,8 +51,8 @@
 		<? else: ?>
     	<item>
 			<title><?= $project->_html->name ?></title>
-			<link><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></link>
-			<guid><?= site_url('project/'.url_title($project->name).'/entries/' . $project->id) ?></guid>
+			<link><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></link>
+			<guid><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></guid>
 			<description>
 				<![CDATA[
 					<p><strong>Prize Amount</strong>: $<?= number_format($project->prize,2) ?></p>
