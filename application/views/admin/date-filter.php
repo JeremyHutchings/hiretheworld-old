@@ -4,13 +4,13 @@
       <?= form_label('Start Date:','start_date') ?>
     </div>
     <div class="span-3 append-1">
-      <?= form_input('start_date',date('Y-m-d',strtotime($start_date)),'class="span-3 date"') ?>
+      <?= form_input('start_date',(is_null($start_date))?'':date('Y-m-d',strtotime($start_date)),'class="span-3 date"') ?>
     </div>
     <div class="span-2">
       <?= form_label('End Date:','end_date') ?>
     </div>
     <div class="span-3">
-      <?= form_input('end_date',date('Y-m-d',strtotime($end_date)),'class="span-3 date"') ?>
+      <?= form_input('end_date',(is_null($end_date))?'':date('Y-m-d',strtotime($end_date)),'class="span-3 date"') ?>
     </div>
     <div class="span-2">
       <a href="#" class="action" id="submit-date">Update</a>

@@ -291,7 +291,7 @@ class reports {
    * 
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
-  function summaryCampaigns($all = false)
+  function summaryCampaigns($all = false, $startDate = null, $endDate = null)
   {
     if ( !$all )
     {
@@ -303,6 +303,28 @@ class reports {
       $group = 'c.description';
       $id = 'c.id';
     }
+    
+    // Apply date filters if necessary
+    $jobDate = '';
+    $contestDate = '';
+    $userDate = '';
+    if( $startDate )
+    {
+      $startDate = date('Y-m-d', strtotime($startDate));
+      $jobDate .= " and jobs.project_date >= '$startDate'";
+      $contestDate .= " and contests.project_date >= '$startDate'";
+      $userDate .= " and u.registration_date >= '$startDate'";
+    }
+    
+    if( $endDate ) 
+    {
+      $endDate = date('Y-m-d', strtotime($endDate));
+      $jobDate .= " and jobs.project_date <= '$endDate'";
+      $contestDate .= " and contests.project_date <= '$endDate'";
+      $userDate .= " and u.registration_date <= '$endDate'";
+    }
+    
+    if( $userDate ) $userDate = ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
     
     $query = "
       select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired,
@@ -327,15 +349,15 @@ class reports {
              (sum(ifnull(contests.paid,0))+sum(ifnull(jobs.paid,0)))/(count(distinct contests.owner_id)+count(distinct jobs.owner_id)) client_value
       from campaigns c
       left outer join users_campaigns uc on uc.campaign_id=c.id
-      left outer join dt_combined_projects contests on uc.user_id=contests.owner_id
-      left outer join fr_combined_jobs jobs  on uc.user_id=jobs.owner_id
+      left outer join dt_combined_projects contests on uc.user_id=contests.owner_id $contestDate
+      left outer join fr_combined_jobs jobs on uc.user_id=jobs.owner_id $jobDate
       left outer join (select cd.provider_id from fr_candidates cd 
                         where cd.status in (1, 2, 3, 5, 7) group by cd.provider_id) applications 
                    on uc.user_id=applications.provider_id
       left outer join (select e.designer_id from dt_entries e 
                         where e.deleted = 0 group by e.designer_id) entries 
                    on uc.user_id=entries.designer_id
-       group by $group order by 3 asc, 1 asc";
+      $userDate group by $group order by 3 asc, 1 asc";
 
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();

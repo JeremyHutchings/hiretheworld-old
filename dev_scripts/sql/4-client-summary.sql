@@ -5,7 +5,7 @@ create or replace view dt_combined_prizes as select project_id, sum(amount) amou
 create or replace view dt_combined_payments as select source_id, sum(amount) amount, count(id) cnt from payments where type in (6,9) group by source_id;
 create or replace view dt_combined_projects as
 select p.owner_id, 
-       sum(z.amount) budget, sum(m.amount) paid,
+       sum(z.amount) budget, sum(m.amount) paid, if(p.status=1, p.saved, p.start_date) project_date,
        count(distinct p.id) cnt_created,
        sum(if((p.start_date is not null and p.status=2),1,0)) cnt_open,
        sum(if((p.start_date is not null and p.status=3),1,0)) cnt_wrapup,
@@ -20,7 +20,7 @@ create or replace view fr_combined_payments as select a.job_id source_id, p.date
 create or replace view fr_combined_assignments as select job_id, sum(if(end_date is not null, 1, 0)) cnt_ended, count(id) cnt_total from fr_assignments group by job_id;
 create or replace view fr_combined_jobs as
 select p.owner_id, 
-       sum(p.budget) budget, sum(m.amount) paid,        
+       sum(p.budget) budget, sum(m.amount) paid, p.publish_date project_date,
        count(distinct p.id) cnt_created,
        sum(if(p.deleted=1,1,0)) cnt_deleted,
        sum(if((p.deleted=0 and p.status=1),1,0)) cnt_open,

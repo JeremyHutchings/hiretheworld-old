@@ -1,3 +1,4 @@
+<? $this->load->view('admin/date-filter') ?>
 <?
   $total = array();
   foreach( $columns as $key => $value ) $total[$key] = 0;
