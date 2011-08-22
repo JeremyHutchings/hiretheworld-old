@@ -623,7 +623,6 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-
       $this->load->helper('form');
 
       if( is_null($start_date) )
