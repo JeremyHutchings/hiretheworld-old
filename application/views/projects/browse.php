@@ -3,8 +3,12 @@
     <h1>Find Work</h1>
     <div id="sub-tabs">
       <ul>
-        <li class="current"><a href="<?= site_url('projects') ?>">Find Work</a></li>
+        <li class="current"><a href="<?= site_url('projects') ?>">All Contests</a></li>
+        <li><a href="<?= site_url('projects') ?>">Design Contests</a></li>
+        <li><a href="<?= site_url('projects') ?>">Video Contests</a></li>
+        <li><a href="<?= site_url('projects') ?>">Idea Contests</a></li>
         <li><a href="<?= site_url('projects') ?>">Browse Freelancers</a></li>
+        <li><a href="<?= site_url('projects') ?>">Custom Filter</a></li>
       </ul>
     </div>
   </div>
@@ -36,17 +40,28 @@
               <?= form_label(form_checkbox('contest-category', 2, false, 'id="contest-category-2"').'Design Contests', 'contest-category-2') ?>
               <? foreach ( $dt_cats as $dt_cat ): ?>
                 <? $catObj->load($dt_cat); ?>
-                <?= form_label(form_checkbox('dt-category', $catObj->id, true, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'prepend-half hidden')) ?>
+                <?= form_label(form_checkbox('dt-category', $catObj->id, false, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'prepend-half hidden')) ?>
                 <? $projectTypes = $catObj->projectTypes() ?>
                 <span class="dt-category-<?= $catObj->id ?>">
                   <? foreach ( $projectTypes as $projectType ): ?>
                     <? $projectTypeObj->load($projectType) ?>
-                    <?= form_label(form_checkbox('dt-project-type', $projectTypeObj->id, true, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden')) ?>
+                    <?= form_label(form_checkbox('dt-project-type', $projectTypeObj->id, false, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden')) ?>
                   <? endforeach ?>
                 </span>
               <? endforeach ?>
               <?= form_label(form_checkbox('contest-category', 3, false, 'id="contest-category-3"').'Video Contests', 'contest-category-3') ?>
               <?= form_label(form_checkbox('contest-category', 4, false, 'id="contest-category-4"').'Idea Contests', 'contest-category-4') ?>
+              <? foreach ( $it_cats as $it_cat ): ?>
+                <? $catObj->load($it_cat); ?>
+                <?= form_label(form_checkbox('it-category', $catObj->id, false, 'id="it-category-'.$catObj->id.'"').$catObj->name, 'it-category-'.$catObj->id, array('class'=>'prepend-half hidden')) ?>
+                <? $projectTypes = $catObj->projectTypes() ?>
+                <span class="it-category-<?= $catObj->id ?>">
+                  <? foreach ( $projectTypes as $projectType ): ?>
+                    <? $projectTypeObj->load($projectType) ?>
+                    <?= form_label(form_checkbox('it-project-type', $projectTypeObj->id, false, 'id="it-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'it-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden')) ?>
+                  <? endforeach ?>
+                </span>
+              <? endforeach ?>
             </div>
             <div class="options">
               <h1>End Date</h1>
@@ -75,9 +90,9 @@
             </div>
             <div class="options">
               <h1>Workload</h1>
-              <? foreach ( array(1=>'All Workload', 2=>'As Needed: < 10 hrs/week', 3=>'Part Time: 10-30 hrs/week', 'Full Time: 30+ hrs/week') as $key=>$val ): ?>
-                <?= form_label(form_checkbox('workload', $key, $key === 1, 'id="workload-'.$key.'"').$val, 'workload-'.$key) ?>
-              <? endforeach ?>
+              <div id="workload" class="value-slider"></div>
+              <span id="workload-values">20 hrs/week</span>
+              <?= form_hidden('workload') ?>
             </div>
             <div class="options">
               <h1>Duration</h1>
@@ -87,9 +102,9 @@
             </div>
             <div class="options">
               <h1>Posted Since</h1>
-              <? foreach ( array(1=>'All timeframe', 2=>'Last 24 Hours', 3=>'Last 3 Days', 4=>'Last 7 Days', 5=>'Last 14 Days', 6=>'Last 30 Days') as $key=>$val ): ?>
-                <?= form_label(form_checkbox('posted-since', $key, $key === 1, 'id="posted-since-'.$key.'"').$val, 'posted-since-'.$key) ?>
-              <? endforeach ?>
+              <div id="posted-since" class="value-slider"></div>
+              <span id="posted-since-values">Last 14 Days</span>
+              <?= form_hidden('posted-since') ?>
             </div>
             <div class="align-right">
               <a href="#" class="save">Save Search Filter</a>
