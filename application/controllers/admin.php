@@ -89,6 +89,7 @@ class Admin extends CI_Controller {
       $data['userObject'] = $this->user;
       $data['start_date'] = $start_date;
       $data['end_date'] = $end_date;
+      $data['allow_no_dates'] = false;
 
       $data['total_new_users'] = $total_new_users;
       $data['total_users'] = $total_users;
@@ -312,7 +313,7 @@ class Admin extends CI_Controller {
    *
    * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
    */
-  function campaigns($all = false, $startDate = null, $endDate = null)
+  function campaigns($startDate = null, $endDate = null, $all = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -322,9 +323,6 @@ class Admin extends CI_Controller {
       $this->load->library('reports');
       
       // Get data for the given time period
-      var_dump($startDate);
-      var_dump($endDate);
-      exit;
       $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
       
       $contestStatuses = array('created', 'open', 'finished'); 
@@ -344,6 +342,7 @@ class Admin extends CI_Controller {
       $data['contestStatuses'] = $contestStatuses;
       $data['start_date'] = $startDate;
       $data['end_date'] = $endDate;
+      $data['allow_no_dates'] = true;
       
       $data['assets'] = get_assets('admin/campaigns');
       $data['view'] = 'admin/wrapper';

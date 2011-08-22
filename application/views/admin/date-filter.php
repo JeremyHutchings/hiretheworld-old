@@ -18,6 +18,11 @@
   </div>
 </div>
 <div class="span-24">
+  <? if( $allow_no_dates === true ): ?>
+  <div class="span-3">
+    <a href="<?= site_url($view_page) ?>">Don't Filter by Date</a>
+  </div>
+  <? endif ?>
   <div class="span-3">
     <a href="<?= site_url($view_page.'/'.date('Y-m-d',subtract_date(1,'day')).'/'.date('Y-m-d')) ?>">Last 1 Day</a>
   </div>
@@ -36,7 +41,7 @@
   <div class="span-3">
     <a href="<?= site_url($view_page.'/'.date('Y-m',strtotime('last month -5 month')).'-01/'.date('Y-m-d')) ?>">Last 6 Months</a>
   </div>
-  <div class="span-3">
+  <div class="span-2">
     <a href="<?= site_url($view_page.'/'.date('Y').'-01-01/'.date('Y-m-d')) ?>">This Year</a>
   </div>
 </div>
