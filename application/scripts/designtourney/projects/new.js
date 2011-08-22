@@ -44,7 +44,8 @@ function initBrief() {
     success: function (data){
       $('#create-brief').html(data);
       $('input[name="project_type_id"]').val( project_type_id );
-      setupSlider();
+      $('input[name="step"]').val(2);
+      setup();
     }
   });
 }
@@ -103,7 +104,7 @@ $(function()
     $('form#brief-form').ajaxSubmit({
       success: function(data) {
         if( data.file )
-          $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><br />' );
+          $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
         $('input[type="file"]').each( function(index, element)
         {
           $(element).wrap('<span id="temp-form">');

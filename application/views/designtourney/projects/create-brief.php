@@ -94,7 +94,7 @@
         <? foreach($project->files() as $file): $file = $fileObj->load($file) ?>
           <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
           <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
-          <br/>
+          <hr />
         <? endforeach ?>
         <?= form_upload('file_1','','class="help"') ?>
       </div>
