@@ -147,7 +147,7 @@ $(function()
   $('a.btn-save').click(function(ev)
   {
     ev.preventDefault();
-    $('input[name="publish_date"]').val('(NULL)');
+    $('input[name="publish_date"]').val('(null)');
     $('input[name="draft"]').val('1');
     $('form#job').validate().cancelSubmit = true;
     if ($('input[name="budget"]').val() == "")
@@ -237,6 +237,15 @@ $(function()
       $('#budget_label').html('Estimated Budget:');
     }
   };
+
+  $('select[name="heard-about-us"]').change( function(ev){
+    if ( $('option:last',this).val() == $(this).val() ){
+     $('div.heard-about-us').after('<input type="text" name="heard-elsewhere" id="other-input" class="span-5 last">'); 
+    } else {
+      $('#other-input').remove();
+    }
+  });
+
   switch_job_type(); // this is used to show the correct form when editing an existing job
   $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
   
