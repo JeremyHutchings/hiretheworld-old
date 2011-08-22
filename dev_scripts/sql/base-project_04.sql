@@ -1,7 +1,7 @@
 ALTER TABLE `projects`
  ADD COLUMN `project_subtype` TINYINT(1) DEFAULT NULL COMMENT 'job-specific project subtype' AFTER `project_type`,
  ADD COLUMN `project_duration` INTEGER DEFAULT 0 COMMENT 'duration of job or contest (in seconds)' AFTER `project_date`,
- ADD COLUMN `project_fr_workload` INTEGER DEFAULT NULL COMMENT '(freelance) estimated workload (this is an enumeration)';
+ ADD COLUMN `project_fr_workload` TINYINT(1) DEFAULT NULL COMMENT '(freelance) estimated workload (this is an enumeration)';
 
 -- set job subtype for contests
 UPDATE

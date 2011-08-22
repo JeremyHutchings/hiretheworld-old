@@ -36,6 +36,8 @@ abstract class BaseProject extends BaseModel
   /** @var integer */
   protected $_project_subcategory_id;
   /** @var integer */
+  protected $_project_subtype;
+  /** @var integer */
   protected $_project_job_id;
   /** @var integer */
   protected $_project_status;
@@ -44,11 +46,15 @@ abstract class BaseProject extends BaseModel
   /** @var date */
   protected $_project_date;
   /** @var integer */
+  protected $_project_duration;
+  /** @var integer */
   protected $_project_amount;
   /** @var integer */
   protected $_project_total;
   /** @var integer */
   protected $_project_entries;
+  /** @var integer */
+  protected $_project_fr_workload;
 
   // Any NON-DB Attribute MUST start with _
 
@@ -125,6 +131,8 @@ abstract class BaseProject extends BaseModel
       $this->_project_type = $this->project_get_type();
     }
 
+    $this->_project_subtype = $this->project_get_subtype();
+
     if ($this->_project_field_deleted !== '')
     {
       $this->_project_deleted = $this->{$this->_project_field_deleted};
@@ -153,9 +161,13 @@ abstract class BaseProject extends BaseModel
     }
 
     $this->_project_date = $this->project_get_date();
+    $this->_project_duration = $this->project_get_duration();
     $this->_project_amount = $this->project_get_amount();
     $this->_project_total = $this->project_get_total();
     $this->_project_entries = $this->project_get_entries();
+
+    // job-specific fields
+    $this->_project_fr_workload = $this->project_get_fr_workload();
   }
 
   /**
@@ -183,6 +195,21 @@ abstract class BaseProject extends BaseModel
     // _project_type must always be set, or throw (and don't catch) an
     // error
     return $this->_project_type;
+  }
+
+  /**
+   * return job subtype
+   *
+   * This should be overridden by any subclass that defines a job
+   * subtype.  Return null if a subtype is not defined.
+   *
+   * @return mixed int|null
+   */
+  public function project_get_subtype()
+  {
+    // _project_type must always be set, or throw (and don't catch) an
+    // error
+    return null;
   }
 
   /**
@@ -275,6 +302,17 @@ abstract class BaseProject extends BaseModel
   abstract public function project_get_date();
 
   /**
+   * Return the duration of the job in seconds.  If the job does not
+   * have a duration defined, default to 0, which means no duration.
+   *
+   * @return integer
+   */
+  public function project_get_duration()
+  {
+    return 0;
+  }
+
+  /**
    * Subclasses should return the job/contest maximum price/prize amount
    * that will be used in the global sort order.
    *
@@ -297,4 +335,16 @@ abstract class BaseProject extends BaseModel
    * @return int
    */
   abstract public function project_get_entries();
+
+  /**
+   * Return the value of the fr_workload enumeration if it is defined.
+   * Return null if fr_workload is not defined.
+   *
+   * @return mixed int|null
+   */
+  public function project_get_duration()
+  {
+    return null;
+  }
+
 }
