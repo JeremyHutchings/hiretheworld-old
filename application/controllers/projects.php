@@ -34,7 +34,8 @@ class Projects extends CI_Controller
   {
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
-
+    $this->load->model('category', 'category', true);
+    $this->load->model('projecttype', 'projectType', true);
     // read user filter
     if( $this->auth_user->loggedIn() )
     {
@@ -47,6 +48,10 @@ class Projects extends CI_Controller
 
     // apply filter to SystemProject list
     $data['list'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
+    $data['dt_cats'] = $this->category->all(category::$_TYPES['dt_project']);
+    $data['it_cats'] = $this->category->all(category::$_TYPES['idea_contest']);
+    $data['catObj'] = $this->category;
+    $data['projectTypeObj'] = $this->projectType;
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';
     $data['page_description'] = 'Find Work';

@@ -40,3 +40,6 @@
 #content .value-slider {
   margin-top: 20px;
 }
+#content .portalContent label.hidden {
+  display: none;
+}

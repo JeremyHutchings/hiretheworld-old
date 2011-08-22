@@ -27,6 +27,7 @@ $(function(){
     max: 500,
     values: [150, 500],
     slide: function(event, ui) {
+      $('input[name="budget-range"]').val(ui.values[0] + ',' + ui.values[1]);
       $('#budget-range-values').html('$' + ui.values[0]+' - $' + ui.values[1]);
     }
   });
@@ -36,7 +37,11 @@ $(function(){
     min: 1,
     max: 30,
     slide: function(event, ui) {
+      $('input[name="end-date"]').val(ui.value);
       $( "#end-date-values" ).html('< ' + ui.value + ' Day' + (ui.value > 1 ? 's' : '') +  ' Left');
     }
+  });
+  $('#contest-category-2').click(function(ev){
+    $('label[for^="dt-category"]').toggleClass('hidden');
   });
 });

@@ -32,19 +32,31 @@
             <h1>Contest Filters</h1>
             <div class="options">
               <h1>Contest Categories</h1>
-              <? foreach ( array(1=>'All Contests', 2=>'Design Contests', 3=>'Video Contests', 4=>'Idea Contests') as $key=>$val ): ?>
-                <?= form_label(form_checkbox('contest-category', $key, $key === 1, 'id="contest-category-'.$key.'"').$val, 'contest-category-'.$key) ?>
+              <?= form_label(form_checkbox('contest-category', 1, true, 'id="contest-category-1"').'All Contests', 'contest-category-1') ?>
+              <?= form_label(form_checkbox('contest-category', 2, false, 'id="contest-category-2"').'Design Contests', 'contest-category-2') ?>
+              <? foreach ( $dt_cats as $dt_cat ): ?>
+                <? $catObj->load($dt_cat); ?>
+                <?= form_label(form_checkbox('dt-category', $catObj->id, true, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'prepend-half hidden')) ?>
+                <? $projectTypes = $catObj->projectTypes() ?>
+                <? foreach ( $projectTypes as $projectType ): ?>
+                  <? $projectTypeObj->load($projectType) ?>
+                  <?= form_label(form_checkbox('dt-project-type', $projectTypeObj->id, true, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden')) ?>
+                <? endforeach ?>
               <? endforeach ?>
+              <?= form_label(form_checkbox('contest-category', 3, false, 'id="contest-category-3"').'Video Contests', 'contest-category-3') ?>
+              <?= form_label(form_checkbox('contest-category', 4, false, 'id="contest-category-4"').'Idea Contests', 'contest-category-4') ?>
             </div>
             <div class="options">
               <h1>End Date</h1>
               <div id="end-date" class="value-slider"></div>
               <span id="end-date-values">< 14 Days Left</span>
+              <?= form_hidden('end-date') ?>
             </div>
             <div class="options">
               <h1>Budget Range</h1>
               <div id="budget-range" class="value-slider"></div>
               <span id="budget-range-values">$150 - $500</span>
+              <?= form_hidden('budget-range') ?>
             </div>
             <h1>Job Filters</h1>
             <div class="options">
