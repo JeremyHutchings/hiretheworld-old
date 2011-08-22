@@ -35,11 +35,13 @@ class LinkModule extends Gdn_Module {
 		ob_start();
 		?>
 			<div id="LinkToHiretheWorld" class="Box">
+        <h4>Links</h4>
 				<a href="//<?= $_SERVER['SERVER_NAME'] ?>/contact-us">
-          <h4><?php echo T("Contact Us"); ?></h4>
+          <?php echo T("Contact Us"); ?>
         </a>
+        <br>
 				<a href="//<?= $_SERVER['SERVER_NAME'] ?>">
-          <h4><?php echo T("Back to HiretheWorld"); ?></h4>
+          <?php echo T("Back to HiretheWorld"); ?>
         </a>
       </div>
 		<?php
