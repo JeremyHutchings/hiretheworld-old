@@ -58,6 +58,27 @@ $(function(){
       }
     }
   });
+  $( "#duration" ).slider({
+    range: "min",
+    value: 12,
+    min: 1,
+    max: 24,
+    step: 0.1,
+    slide: function(event, ui) {
+      $('input[name="duration"]').val(ui.value);
+      if ( ui.value <= 1 ) {
+        $( "#duration-values" ).html('< 1 week');
+      } else if ( ui.value > 1 && ui.value <= 4 ) {
+        $( "#duration-values" ).html('< 1 month');
+      } else if ( ui.value > 4 && ui.value <= 12 ) {
+        $( "#duration-values" ).html('1 to 3 month');
+      } else if ( ui.value > 12 && ui.value < 24 ) {
+        $( "#duration-values" ).html('3 to 6 month');
+      } else if ( ui.value >= 24 ) {
+        $( "#duration-values" ).html('6+ months');
+      }
+    }
+  });
   $( "#posted-since" ).slider({
     range: "min",
     value: 14,

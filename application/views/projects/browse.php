@@ -98,10 +98,11 @@
               <?= form_hidden('workload', $default) ?>
             </div>
             <div class="options">
+              <? $default = 12 ?>
               <h1>Duration</h1>
-              <? foreach ( array(1=>'All Duration', 2=>'Ongoing / More than 6 months', 3=>'3 to 6 months', 4=>'1 to 3 months', 5=>'Less than 1 month', 6=>'Less than 1 week') as $key=>$val ): ?>
-                <?= form_label(form_checkbox('duration', $key, $key === 1, 'id="duration-'.$key.'"').$val, 'duration-'.$key) ?>
-              <? endforeach ?>
+              <div id="duration" class="value-slider"></div>
+              <span id="duration-values"><?= $default ?> hrs/week</span>
+              <?= form_hidden('duration', $default) ?>
             </div>
             <div class="options">
               <? $default = 14 ?>
