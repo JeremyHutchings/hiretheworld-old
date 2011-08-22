@@ -49,7 +49,13 @@ $(function(){
     max: 30,
     slide: function(event, ui) {
       $('input[name="workload"]').val(ui.value);
-      $( "#workload-values" ).html(ui.value + ' hrs/week');
+      if ( ui.value === 10) {
+        $( "#workload-values" ).html('< ' + ui.value + ' hrs / week');
+      } else if ( ui.value === 30) {
+        $( "#workload-values" ).html(ui.value + '+ hrs / week');
+      } else {
+        $( "#workload-values" ).html(ui.value + ' hrs / week');
+      }
     }
   });
   $( "#posted-since" ).slider({
@@ -69,13 +75,13 @@ $(function(){
   $('#contest-category-2').click(function(ev){
     $('label[for^="dt-category"]').toggleClass('hidden');
   });
-  $('input[name="dt-category"]').click(function(ev){
+  $('input[name="dt-category[]"]').click(function(ev){
     $('label[for^="dt-project-type"]', 'span.' + $(this).attr('id')).toggleClass('hidden');
   });
   $('#contest-category-4').click(function(ev){
     $('label[for^="it-category"]').toggleClass('hidden');
   });
-  $('input[name="it-category"]').click(function(ev){
+  $('input[name="it-category[]"]').click(function(ev){
     $('label[for^="it-project-type"]', 'span.' + $(this).attr('id')).toggleClass('hidden');
   });
 });
