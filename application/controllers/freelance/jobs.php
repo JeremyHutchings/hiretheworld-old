@@ -184,8 +184,10 @@ class Jobs extends CI_Controller {
       // Automatically activates your employer account when you post a job
       $this->auth_user->addType('Client');
       // sanitize budget amount
-
-      $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
+      if ($this->input->post('type') == job:: $_FIXED_BUDGET_TYPE)
+        $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
+      if ($this->input->post('type') == job:: $_HOURLY_TYPE)
+        $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[1, 1000000]|abs|round[2]');
 
       if ($this->form_validation->run() || $this->input->post('draft') == '1')
       {
