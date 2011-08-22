@@ -89,7 +89,7 @@
           <label for="budget" id="budget_label">Estimated Budget:</label>
           </div>
           <div class="span-10 last align-left">
-            <strong>$</strong>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2))) ?> <strong>USD</strong>
+            <strong>$</strong>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input"') ?> <strong>USD</strong>
           </div>
         </div>
         
