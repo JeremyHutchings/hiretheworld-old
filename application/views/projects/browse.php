@@ -38,14 +38,13 @@
             </div>
             <div class="options">
               <h1>End Date</h1>
-              <? foreach ( array(1=>'All End Dates', 2=>'< 30 Days', 3=>'< 14 Days', 4=>'< 7 Days', 5=>'< 3 Days', 6=>'1 Day Left') as $key=>$val ): ?>
-                <?= form_label(form_checkbox('end-date', $key, $key === 1, 'id="end-date-'.$key.'"').$val, 'end-date-'.$key) ?>
-              <? endforeach ?>
+              <div id="end-date" class="value-slider"></div>
+              <span id="end-date-values">< 14 Days Left</span>
             </div>
             <div class="options">
               <h1>Budget Range</h1>
               <div id="budget-range" class="value-slider"></div>
-              <span id="budget-range-values">0 - 500</span>
+              <span id="budget-range-values">$150 - $500</span>
             </div>
             <h1>Job Filters</h1>
             <div class="options">

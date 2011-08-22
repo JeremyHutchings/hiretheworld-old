@@ -23,11 +23,20 @@ $(function(){
   });
   $( "#budget-range" ).slider({
     range: true,
-    min: 0,
+    min: 150,
     max: 500,
-    values: [0, 500],
-    slide: function(event, ui){
-      $('#budget-range-values').html(ui.values[0]+' - '+ui.values[1]);
+    values: [150, 500],
+    slide: function(event, ui) {
+      $('#budget-range-values').html('$' + ui.values[0]+' - $' + ui.values[1]);
+    }
+  });
+  $( "#end-date" ).slider({
+    range: "min",
+    value: 14,
+    min: 1,
+    max: 30,
+    slide: function(event, ui) {
+      $( "#end-date-values" ).html('< ' + ui.value + ' Day' + (ui.value > 1 ? 's' : '') +  ' Left');
     }
   });
 });
