@@ -45,6 +45,6 @@ $(function(){
     $('label[for^="dt-category"]').toggleClass('hidden');
   });
   $('input[name="dt-category"]').click(function(ev){
-    $('label[for^="dt-project-type"]').toggleClass('hidden');
+    $('label[for^="dt-project-type"]', 'span.' + $(this).attr('id')).toggleClass('hidden');
   });
 });

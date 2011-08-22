@@ -38,10 +38,12 @@
                 <? $catObj->load($dt_cat); ?>
                 <?= form_label(form_checkbox('dt-category', $catObj->id, true, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'prepend-half hidden')) ?>
                 <? $projectTypes = $catObj->projectTypes() ?>
-                <? foreach ( $projectTypes as $projectType ): ?>
-                  <? $projectTypeObj->load($projectType) ?>
-                  <?= form_label(form_checkbox('dt-project-type', $projectTypeObj->id, true, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden')) ?>
-                <? endforeach ?>
+                <span class="dt-category-<?= $catObj->id ?>">
+                  <? foreach ( $projectTypes as $projectType ): ?>
+                    <? $projectTypeObj->load($projectType) ?>
+                    <?= form_label(form_checkbox('dt-project-type', $projectTypeObj->id, true, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden')) ?>
+                  <? endforeach ?>
+                </span>
               <? endforeach ?>
               <?= form_label(form_checkbox('contest-category', 3, false, 'id="contest-category-3"').'Video Contests', 'contest-category-3') ?>
               <?= form_label(form_checkbox('contest-category', 4, false, 'id="contest-category-4"').'Idea Contests', 'contest-category-4') ?>
