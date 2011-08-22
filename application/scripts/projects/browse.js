@@ -19,6 +19,7 @@ $(function(){
   });
   $('h1', '.portalContent').click(function(ev){
     $('label, div, span', $(this).closest('.options')).slideToggle('fast');
+    $(this).toggleClass('up');
   });
   $( "#budget-range" ).slider({
     range: true,

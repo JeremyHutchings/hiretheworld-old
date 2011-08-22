@@ -27,6 +27,9 @@
   background: url('/application/images/navigation/nav-profile-active.png') right no-repeat;
   cursor: pointer;
 }
+#content .portalContent .options h1.up {
+  background: url('/application/images/navigation/nav-profile-active-up.png') right no-repeat;
+}
 #content .portalContent label {
   display: block;
 }
