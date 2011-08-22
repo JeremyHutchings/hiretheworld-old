@@ -61,33 +61,13 @@ class Admin extends CI_Controller {
 
       $start_date = date('Y-m-d', $start_date);
 
-      if( is_null($end_date) ) $end_date = date('Y-m-d');
-      else $end_date = date('Y-m-d', strtotime($end_date));
-
-      $year_count = date('Y', strtotime($end_date)) - date('Y', strtotime($start_date));
-      $month_count = $year_count*12 + date('m', strtotime($end_date)) - date('m', strtotime($start_date));
-      $week_count = $year_count*52 + date('W', strtotime($end_date)) - date('W', strtotime($start_date));
-      $day_count = diff($end_date, $start_date)->days +1;
-
       $res = $this->reports->countUsers($start_date, $end_date);
       $total_new_users = $res->new_users;
       $total_users = $res->total_users;
 
-      if($month_count >= 4)
-      {
-        $historyData = $this->reports->countUsersHistory('month', $start_date, $end_date);
-        $data['chartInterval'] = 'Months';
-      }
-      elseif($week_count >=3)
-      {
-        $data['chartInterval'] = 'Weeks';
-        $historyData = $this->reports->countUsersHistory('week', $start_date, $end_date);
-      }
-      elseif($day_count >=2)
-      {
-        $data['chartInterval'] = 'Days';
-        $historyData = $this->reports->countUsersHistory('day', $start_date, $end_date);
-      }
+      $historyData = $this->reports->countUsersHistory( $start_date, $end_date );
+      $data['chartInterval'] = ucfirst($historyData['period']);
+      $historyData = $historyData['data'];
 
       foreach( $historyData as $cur )
       {

@@ -3,31 +3,42 @@
   <table class="span-24">
     <thead>
       <tr>
-        <th class="first span-8" rowspan=2>Campaign</th>
-        <th class="span-4" rowspan=2>Registered Users</th>
-        <th colspan=2>Active Users</th>
-        <th colspan=2>Contests</th>
-        <th colspan=2>Jobs</th>
-        <th class="span-4" rowspan=2>Actions</th>
+        <th class="first span-7" rowspan=2>Campaign</th>
+        <th class="span-1" rowspan=2>Reg. Users</th>
+        <th class="span-3" colspan=2>Active Users</th>
+        <th class="span-6" colspan=3>Contests</th>
+        <th class="span-7" colspan=5>Jobs</th>
+        <th class="span-2" rowspan=2>Paid</th>
+        <th class="span-2" rowspan=2>Actions</th>
       </tr>
       <tr>
-        <th class="span-3">Contractors</th>
-        <th class="span-3">Employers</th>
-        <th class="span-3">Started</th>
-        <th class="span-3">Total Budget</th>
-        <th class="span-3">Posted</th>
-        <th class="span-3">Total Budget</th>
+        <th>Contractors</th>
+        <th>Employers</th>
+        <th>Created</th>
+        <th>Started</th>
+        <th>Finished</th>
+        <th>Created</th>
+        <th>Deleted</th>
+        <th>Open</th>
+        <th>Hired</th>
+        <th>Done</th>
       </tr>
     </thead>
+    <? $jobStatuses = array('created', 'deleted', 'open', 'in_progress', 'finished'); ?>
     <?
       $total = array(
         'total_users'         => 0,
         'active_contractors'  => 0,
         'active_clients'      => 0,
         'contests_cnt'        => 0,
+        'contests_cnt'        => 0,
         'contests_budget'     => 0,
-        'jobs_cnt'            => 0,
-        'jobs_budget'         => 0
+        'cnt_jobs_created'    => 0,
+        'cnt_jobs_deleted'    => 0,
+        'cnt_jobs_open'       => 0,
+        'cnt_jobs_in_progress'=> 0,
+        'cnt_jobs_finished'   => 0,
+        'jobs_paid'           => 0
       );
     ?>
     <tbody>
@@ -58,41 +69,59 @@
         <? endif ?>
         </td>
         <td class="<?=$class ?>">
-        <? if( $campaign->campaign_id != -1 ): ?>
+        <? if ($campaign->active_contractors != 0): ?>
+          <? if( $campaign->campaign_id != -1 ): ?>
           <? $filter = array('campaign_id='.$campaign->campaign_id, 'activity[entries]=on', 'activity[applications]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
-            <?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?>
+            <?= $campaign->active_contractors ?>
           </a>
-        <? else: ?>
-          <?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?>
+          <? else: ?>
+            <?= $campaign->active_contractors ?>
+          <? endif ?>
+          &nbsp;(<?= round(100*$campaign->active_contractors/$campaign->total_users,0) ?>%)
         <? endif ?>
         </td>
         <td class="<?=$class ?>">
-        <? if( $campaign->campaign_id != -1 ): ?>
+        <? if ($campaign->active_clients != 0): ?>
+          <? if( $campaign->campaign_id != -1 ): ?>
           <? $filter = array('campaign_id='.$campaign->campaign_id, 'activity[contests]=on', 'activity[jobs]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
             <?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?>
           </a>
-        <? else: ?>
-          <?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?>
+          <? else: ?>
+            <?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?>
+          <? endif ?>
+          &nbsp;(<?= round(100*$campaign->active_clients/$campaign->total_users,0) ?>%)
         <? endif ?>
         </td>
         <td class="<?=$class ?>"><?= ($campaign->contests_cnt == 0)?'':$campaign->contests_cnt ?></td>
-        <td class="<?=$class ?>"><?= ($campaign->contests_budget == 0)?'':$campaign->contests_budget ?></td>
+        <td class="<?=$class ?>"><?= ($campaign->contests_cnt == 0)?'':$campaign->contests_cnt ?></td>
+        <td class="<?=$class ?>"><?= ($campaign->contests_cnt == 0)?'':$campaign->contests_cnt ?></td>
+        <? if( $campaign->campaign_id != -1 ): ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id); ?>
+          <? foreach( $jobStatuses as $status ): $column = 'cnt_jobs_'.$status; ?>
+          <td class="<?=$class ?>">
+            <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+              <?= ($campaign->$column == 0)?'':$campaign->$column ?>
+            </a>
+          </td>
+          <? endforeach ?>
+        <? else: ?>
+          <? foreach( $jobStatuses as $status ): $column = 'cnt_jobs_'.$status; ?>
+          <td class="<?=$class ?>">
+            <?= ($campaign->$column == 0)?'':$campaign->$column ?>
+          </td>
+          <? endforeach ?>
+        <? endif ?>
+        <td class="<?=$class ?>">
+          <?= ($campaign->jobs_paid == 0)?'':money($campaign->jobs_paid) ?>
+        </td>
         <td class="<?=$class ?>">
         <? if( $campaign->campaign_id != -1 ): ?>
-          <? $filter = array('campaign_id='.$campaign->campaign_id) ?>
-          <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
-            <?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?>
-          </a>
-        <? else: ?>
-          <?= ($campaign->jobs_cnt == 0)?'':$campaign->jobs_cnt ?>
-        <? endif ?>
-        </td>
-        <td class="<?=$class ?>"><?= ($campaign->jobs_budget == 0)?'':$campaign->jobs_budget ?></td>
-        <td class="<?=$class ?>">
-          <a href="<?= site_url('admin/edit/campaigns/campaign/'.$campaign->campaign_id) ?>">[Edit]</a>&nbsp;
+          <? if( !$campaign->campaign_expired ): ?>
           <a href="<?= site_url('admin/delete/campaign/'.$campaign->campaign_id) ?>">[Expire]</a>
+          <? endif ?>
+        <? endif ?>
         </td>
         <? endif ?>
       </tr>
