@@ -94,8 +94,6 @@ RewriteRule freelance/profile/(.*) /profile/$1 [R=301,L]
 RewriteRule designtourney/profile/(.*) /profile/$1 [R=301,L]
 # 2. resume part of user profile no longer exist, 301 to profile
 RewriteRule profile/(.*)/resume /profile/$1 [R=301,L]
-# 3. forum doesn't exist anymore
-RewriteRule forum/(.*) / [R=301,L]
 # 4. dt forum and dt forums doesn't exist
 RewriteRule designtourney/forum(.*) / [R=301,L]
 # 5. bassano doesn't exist
