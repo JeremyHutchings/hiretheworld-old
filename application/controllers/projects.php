@@ -2,10 +2,10 @@
 /**
  * unified project controller
  *
- * 
+ *
  *
  * @package HTW
- * @subpackage 
+ * @subpackage
  */
 class Projects extends CI_Controller
 {
@@ -14,6 +14,7 @@ class Projects extends CI_Controller
     parent::__construct();
     $this->config->setSite('hiretheworld');
     $this->load->model('htw_user', 'user', true);
+    $this->load->helper('form');
   }
 
   /**
