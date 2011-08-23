@@ -111,3 +111,6 @@ UPDATE contest_features_available SET expiry = '2011-08-25';
 INSERT INTO contest_features_available(CODE,NAME,description,price) SELECT CODE,NAME,description,price FROM contest_features_available;
 INSERT INTO contest_budget_types_features_project_types (contest_budget_type_id,feature_id,project_type_id,feature_included,can_edit) SELECT contest_budget_type_id,feature_id + 7,project_type_id,feature_included,can_edit FROM contest_budget_types_features_project_types;
 INSERT INTO contest_features_project_types (feature_id,project_type_id,`default`) SELECT feature_id+7,project_type_id,`default` FROM contest_features_project_types;
+ALTER TABLE `contest_features_available` DROP COLUMN `expiry`,    ADD COLUMN `start_date` DATE NOT NULL AFTER `price`,     ADD COLUMN `end_date` DATE NULL AFTER `start_date`;
+UPDATE contest_features_available SET start_date = '2009-09-01', end_date = '2011-08-24' WHERE id < 8;
+UPDATE contest_features_available SET start_date = '2011-08-25' WHERE id >= 8;
