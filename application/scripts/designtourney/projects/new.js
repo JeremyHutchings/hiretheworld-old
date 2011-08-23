@@ -189,6 +189,7 @@ $(function()
         data: {project_type_id : project_type_id, step : 3},
         success: function (data){
           $('#contest-details').html(data);
+          $('input[name="step"]').val(3);
           if( $('input[name="budget_type_id"]:checked').length == 0 )
             $('#standard').attr('checked','checked').change(); 
           $('input[name="project_type_id"]').val( project_type_id );

@@ -152,7 +152,7 @@
           <?= form_label('Stealth Mode (+$69)', 'feature['.$nda->id.']'); ?>
           <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer
                   to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also
-                  excluded from search engines such as Google and Bing.</span>', 'feature[4]'); ?>
+                  excluded from search engines such as Google and Bing.</span>', 'feature['.$nda->id.']'); ?>
         </div>
 
         <div class="span-1">
@@ -160,17 +160,21 @@
           <?= form_checkbox( array( 'name' => 'feature['.$see->id.']', 'id' => 'feature['.$see->id.']', 'value' => $see->id, 'checked' => $project->is('see') ) ); ?>
         </div>
         <div class="span-22 last append-bottom">
-          <?= form_label('Search Engine Exclusion (+$39)', 'feature[3]'); ?>
-          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'feature[3]'); ?>
+          <?= form_label('Search Engine Exclusion (+$39)', 'feature['.$see->id.']') ?>
+          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'feature['.$see->id.']'); ?>
         </div>
 
         <hr class="space" />
         <p>Want to keep all of your entires between you and the designer?</p>
         
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[6]', 'id' => 'feature[6]', 'value' => 6, 'checked' => $project->is(6))); ?></div>
+        <div class="span-1">
+          <? $ps = $project->feature('ps', true) ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$ps->id.']', 'id' => 'feature['.$ps->id.']', 'value' => $ps->id, 'checked' => $project->is('ps') ) ); ?>
+        </div>
         <div class="span-22 append-bottom last">
-          <?= form_label('Blind Mode (+$149)', 'feature[6]'); ?>
-          <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature[6]'); ?>
+          <? $ps = $project->feature('ps', true) ?>
+          <?= form_label('Blind Mode (+$149)', 'feature['.$ps->id.']'); ?>
+          <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature['.$ps->id.']'); ?>
         </div>
 
       <h3>Promotion Options</h3>

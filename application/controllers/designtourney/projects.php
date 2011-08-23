@@ -1459,7 +1459,7 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'Start a New Contest';
     $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
     
-    if( $this->input->get('step') == 2 or $this->input->get('continue') == 2 or $this->input->get('step') == 3 or $this->input->get('continue') == 3 )
+    if( $this->input->get('step') >= 2 or $this->input->get('continue') >= 2 )
     {
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
