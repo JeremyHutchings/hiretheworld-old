@@ -36,7 +36,17 @@ $(function()
         }
         */
         required: true,
-        parseFloatMin: 5,
+        parseFloatMin: function(element)
+        {
+          if ( $('#job_type_dropdown option:selected').val() == 'h' ) // if hourly job
+          {
+            return 1; // minimum budget is 1 dollar
+          }
+          else if ( $('#job_type_dropdown option:selected').val() == 'f' ) // if fixed job
+          {
+            return 5; // minimum budget is 5 dollars
+          }
+        },
         parseFloatMax: 1000000
       },
       estimated_end_date:
@@ -236,6 +246,7 @@ $(function()
       $('.fixed_form').removeClass('hidden');
       $('#budget_label').html('Estimated Budget:');
     }
+    $('form#job').validate().element('#budget_input');
   };
 
   $('select[name="heard-about-us"]').change( function(ev){
