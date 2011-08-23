@@ -132,7 +132,7 @@
             Entries arrive within hours and our <b>money-back guarantee</b> ensures there is no risk.
           </div>
           <div class="append-bottom" id="stats">
-            Look below to see how <?= $project->owner()->user_name ?> ran a successul contest for <span>$<?= $project->combinedPrizeAmounts() ?></span>
+            Look below to see how <?= $project->owner()->user_name ?> ran a successful contest for <span>$<?= $project->combinedPrizeAmounts() ?></span>
             and received <span><?= $project->numberOfEntries() ?></span> custom <span><?= $name ?> design entries</span> in <span><?= $project->length ?> days</span>!
           </div>
           <div class="align-center">
