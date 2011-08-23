@@ -185,7 +185,7 @@ div.Box li {
 #Body div.Box h4 {
   padding: 5px;
 }
-#Body div.Box li, #Body div.Box > a, #Body div.Box > div, #Body div.Box > p {
+#Body div.Box li, #Body div.Box > a, #Body div.Box > div, #Body div.Box > p, #Body div.Box > dl {
   padding-left: 5px;
   padding-right: 5px;
 }
@@ -210,4 +210,17 @@ div.Headings, #Form_Comment .Buttons a {
 }
 div.Breadcrumbs a {
   padding: 0 3px;
+}
+ul.DataList li.Item {
+  padding: 10px 0;
+}
+ul.DataList li.Item .ItemContent a.Title {
+  color: #1E79A7;
+}
+ul.DataList li.Item .ItemContent a.Title:hover {
+  text-decoration: underline;
+}
+body.Profile ul.PanelInfo {
+  background: transparent;
+  border: 0;
 }

@@ -155,7 +155,7 @@ class Project extends BaseProject
 
     $this->initializeBudgetTypes();
   }
-
+  
   /**
    * Overrides the read method from the Application model and runs initializeProject() as well
    *
@@ -1179,6 +1179,7 @@ class Project extends BaseProject
     if( !is_array($feature) )
       $feature = $this->feature($feature);
     $index = '_is_'.$this->id.'_'.$feature['id'];
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $this->exists() )

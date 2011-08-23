@@ -1,4 +1,4 @@
-<? if ( $this->auth_user->owns($job) or $candidate->isHired($job) or count($comments) > 0 ): ?>
+<? if ( $this->auth_user->owns($job) or $candidate->isHired($job) or $candidate->isPending() or count($comments) > 0 ): ?>
 <? // don't show the line if there's nothing under it ?>
 <div class="span-24 prepend-top append-bottom" id="interview-thread">
   <hr />

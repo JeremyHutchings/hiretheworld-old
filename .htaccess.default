@@ -94,14 +94,23 @@ RewriteRule freelance/profile/(.*) /profile/$1 [R=301,L]
 RewriteRule designtourney/profile/(.*) /profile/$1 [R=301,L]
 # 2. resume part of user profile no longer exist, 301 to profile
 RewriteRule profile/(.*)/resume /profile/$1 [R=301,L]
+# 3. forum doesn't exist anymore
+RewriteRule forum/(.*) / [R=301,L]
 # 4. dt forum and dt forums doesn't exist
 RewriteRule designtourney/forum(.*) / [R=301,L]
 # 5. bassano doesn't exist
 RewriteRule bassano / [R=301,L]
 RewriteRule Bassano / [R=301,L]
+# 6. how-it-works and help page redirect
+RewriteRule designtourney/how-it-works /how-it-works/design-contests [R=301,L]
+RewriteRule designtourney/help /help [R=301,L]
 # 7. browsing for contractors in on contactors/browse, not freelance/contractors/browse
 RewriteRule freelance/contractors/browse-by-category/(.*) /contractors/browse-by-category/$1 [R=301,L]
+RewriteRule freelance/contractors/browse-by-skill/(.*) /contractors/browse-by-category [R=301,L]
+# 8. designtourney/blog is now just blog
+RewriteRule designtourney/blog /blog [R=301,L]
 # 9. new entries view link
+RewriteRule ^project/(.*) /designtourney/project/$1 [R=301,L]
 RewriteRule designtourney/projects/entries/(.*) /designtourney/entries/view/$1 [R=301,L]
 # 10. dt portfolio doesn't exist
 RewriteRule designtourney/portfolio/(.*) /profile/$1 [R=301,L]

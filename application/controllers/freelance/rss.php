@@ -8,34 +8,34 @@
 
 class Rss extends CI_Controller {
 
-	function __construct()
+	function Rss()
 	{
 		parent::__construct();	
     $this->config->setSite('freelance');
-		$this->load->helper(array('xml'));
-	}
+    $this->load->helper(array( 'xml' ));
+  }
 	
 	function index()
 	{
-		$this->projects();
+		$this->jobs();
 	}
 	
-	function projects()
+	function jobs()
 	{
-		$this->load->model('project', 'project', true);
-		$data['projects'] = $this->project->active(array('end_date'=>'asc'));
-		
+		$this->load->model('job');
+		$data['jobs'] = $this->job->get(array('status'=>'open', 'approved'=>'1', 'deleted'=>'0', 'private'=>'0'));
+    
 		$data['encoding'] = 'utf-8';
-        $data['feed_name'] = 'Designtourney.com Projects';
-        $data['feed_url'] = 'http://www.hiretheworld.com/rss/projects';
-        $data['page_description'] = 'Active projects on Designtourney.com';
+        $data['feed_name'] = 'HiretheWorld.com Freelance Jobs';
+        $data['feed_url'] = 'http://www.hiretheworld.com/rss/jobs';
+        $data['page_description'] = 'Active freelance jobs on HiretheWorld.com';
         $data['page_language'] = 'en-ca';
         $data['creator_email'] = 'Support(at)hiretheworld.com';    
-		$data['projectObject'] = $this->project;
+        $data['site'] = 'freelance';
+		$data['jobObject'] = $this->job;
         header("Content-Type: application/rss+xml");
-		$this->load->view('rss/projects', $data);
+		$this->load->view('rss/jobs', $data);
 	}
-	
-	
+
 }
 ?>
