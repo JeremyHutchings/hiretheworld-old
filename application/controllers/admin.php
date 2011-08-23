@@ -1772,7 +1772,6 @@ class Admin extends CI_Controller {
             $file_info_on_s3 = $this->s3->getObjectInfo($raw_name.$file_ext, $bucket);
             if ( isset($file_info_on_s3['content-length']) )
             {
-              //rename($file['file_path'].$raw_name.$file_ext, $file['file_path'].$orig_name.$count.$file_ext);
               $raw_name = $orig_name.$count;
               $count++;
             }
