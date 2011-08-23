@@ -1772,16 +1772,16 @@ class Admin extends CI_Controller {
             $file_info_on_s3 = $this->s3->getObjectInfo($raw_name.$file_ext, $bucket);
             if ( isset($file_info_on_s3['content-length']) )
             {
-              rename($file['file_path'].$raw_name.$file_ext, $file['file_path'].$orig_name.$count.$file_ext);
+              //rename($file['file_path'].$raw_name.$file_ext, $file['file_path'].$orig_name.$count.$file_ext);
               $raw_name = $orig_name.$count;
               $count++;
             }
             else
             {
-              $contents = file_get_contents($file['file_path'].$raw_name.$file_ext);
-              $ext = get_mime_by_extension($file['file_path'].$raw_name.$file_ext);
+              $contents = file_get_contents($file['full_path']);
+              $ext = get_mime_by_extension($file['full_path']);
               $this->s3->putObject($raw_name.$file_ext, $contents, $bucket, 'public-read', $ext, null, true);
-              unlink($file['file_path'].$raw_name.$file_ext);
+              unlink($file['full_path']);
               $container = $this->config->item('container_bucket');
               $data['link'] = get_link($container, $bucket.'/'.$raw_name.$file_ext, false);
               break;
