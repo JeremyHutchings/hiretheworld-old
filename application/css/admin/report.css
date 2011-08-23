@@ -24,6 +24,9 @@
   color: #222222;
   text-decoration: none;
 }
+#report .archive {
+  background-color: #FFEAC9;
+}
 #report .item:hover, #report .item a:hover {
   color: #075ad6;
 }
