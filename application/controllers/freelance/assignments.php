@@ -76,6 +76,7 @@ class Assignments extends CI_Controller {
         $data['application'] = $this->assignment->application();
         $data['comments'] = $this->comment->application( $this->candidate );
         $data['commentObject'] = $this->comment;
+        $data['paymentObject'] = $this->payment;
 
         $data['view'] = 'assignments/view';
         $data['page_title'] = 'Contract &raquo; ' .$this->job->title;

@@ -107,7 +107,8 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-			$data['categories'] = $this->categories();
+      $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ); 
+      $data['categories'] = $this->categories();
 			$data['durations'] = $this->durations();
 			$data['workloads'] = $this->workloads();
 			$data['skills'] = $this->skills();
@@ -183,8 +184,10 @@ class Jobs extends CI_Controller {
       // Automatically activates your employer account when you post a job
       $this->auth_user->addType('Client');
       // sanitize budget amount
-
-      $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
+      if ($this->input->post('type') == job:: $_FIXED_BUDGET_TYPE)
+        $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
+      if ($this->input->post('type') == job:: $_HOURLY_TYPE)
+        $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[1, 1000000]|abs|round[2]');
 
       if ($this->form_validation->run() || $this->input->post('draft') == '1')
       {
@@ -193,7 +196,7 @@ class Jobs extends CI_Controller {
         if( $_FILES['attachment']['name'] != '' )
         {
           $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = '5120';
+          $config['max_size'] = '20480';
           $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);
@@ -248,6 +251,21 @@ class Jobs extends CI_Controller {
             $this->job->estimated_start_date = date('Y-m-d', strtotime($this->job->estimated_start_date));
           if ($this->job->estimated_end_date)
             $this->job->estimated_end_date = date('Y-m-d', strtotime($this->job->estimated_end_date));
+         
+         // If the employer picks an option from the dropdown
+         // we will save their choice into the database.
+         // If they specify an 'other' option, then make sure it
+         // is not blank, and then save it.
+          if ( $source = $this->input->post('heard-about-us') ) {
+            $other_source = $this->input->post( 'heard-elsewhere' );
+          
+          // We're only saving if the employer filled out the other field ( non empty )
+          // or selected a pre-filled option
+          if( ( $other_source !== false and trim( $other_source ) !== ''  ) ) 
+            $this->auth_user->saveHeardSource( $other_source );
+          elseif( $other_source === false )
+            $this->auth_user->saveHeardSource( $source );
+          }
 
           $this->job->save();
           $this->job->saveSkills($this->input->post('skills'));

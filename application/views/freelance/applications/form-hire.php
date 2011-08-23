@@ -15,13 +15,13 @@
           <?= form_label('Leave this job Open',job::$_STATUS['open']) ?>
         </div>
         <div class="span-1 last">
-          <?= form_radio(array('name'=>'status','id'=>job::$_STATUS['open'],'value'=>job::$_STATUS['open'],'checked'=>true)) // Setting default to open ?>
+          <?= form_radio(array('name'=>'status','id'=>job::$_STATUS['open'],'value'=>job::$_STATUS['open'])) ?>
         </div>
         <div class="span-3 align-right header-sm">
           <?= form_label('Close this job',job::$_STATUS['closed']) ?>
         </div>
         <div class="span-1 last">
-          <?= form_radio(array('name'=>'status','id'=>job::$_STATUS['closed'],'value'=>job::$_STATUS['closed'])) ?>
+          <?= form_radio(array('name'=>'status','id'=>job::$_STATUS['closed'],'value'=>job::$_STATUS['closed'],'checked'=>true)) // Setting default to closed ?>
         </div>
       </div>
       <div class="span-15 last append-bottom">

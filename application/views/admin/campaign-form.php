@@ -8,6 +8,9 @@
     <?= form_label('Description','description') ?>
     <?= form_input('description',$campaign->description,'class="required" maxlength=250') ?> 
     <br />
+    <?= form_label('Landing Page','landing_page') ?>
+    <?= form_input('landing_page',$campaign->landing_page,'maxlength=100') ?> 
+    <br />
     <?= form_label('Expiration Date','expiry') ?>
     <?= form_input('expiry',(!$campaign->expiry)?date('Y-m-d',strtotime('+5 years')):$campaign->expiry,'class="dateISO date required"') ?>
     <br />

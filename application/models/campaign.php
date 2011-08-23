@@ -27,6 +27,8 @@ class Campaign extends BaseModel
   var $expiry;
   /** @var integer */
   var $promo_code_id;
+  /** @var string */
+  var $landing_page;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

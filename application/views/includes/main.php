@@ -18,7 +18,6 @@
     <title><?= $page_title ?> | HiretheWorld</title>
     <meta name="description" content="<?= $page_description ?>" />
 
-    <meta name="keywords" content="design tourney, logo design, business card design, web design, website design, tshirt design, cheap logo, cheap design" />
     <meta name="author" content="Hire The World Enterprizes Inc." />
     <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
 
