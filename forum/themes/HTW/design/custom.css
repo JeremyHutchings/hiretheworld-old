@@ -90,7 +90,7 @@ div.Tabs li a:hover {
   background: white;
 }
 div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category, #Menu a span, #Menu li.Active a span, #Menu li.Highlight a:hover span, div.Breadcrumbs a {
-  background: #FECB02 !important;
+  background: #FECB02 url('/application/images/button-yellow.png') repeat-x !important;
   color: black;
 }
 div.Box {
@@ -174,7 +174,7 @@ div.Meta a {
   text-decoration: underline;
 }
 #Body div.Box {
-  border: solid 1px #666;
+  border: solid 1px #3a3130;
   border-radius: 6px;
   background: transparent;
   padding: 0;
@@ -190,14 +190,14 @@ div.Box li {
   padding-right: 5px;
 }
 #Body div.Box h4, #Body div.Box h4 a {
-  background: #222;
+  background: #3a3130;
   color: white;
-  -webkit-border-top-left-radius: 6px;
-  -webkit-border-top-right-radius: 6px;
-  -moz-border-radius-topleft: 6px;
-  -moz-border-radius-topright: 6px;
-  border-top-left-radius: 6px;
-  border-top-right-radius: 6px;
+  -webkit-border-top-left-radius: 4px;
+  -webkit-border-top-right-radius: 4px;
+  -moz-border-radius-topleft: 4px;
+  -moz-border-radius-topright: 4px;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
 }
 #Body {
   font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
@@ -205,6 +205,9 @@ div.Box li {
 ul.CategoryList .ItemContent {
   border: 0;
 }
-div.Headings {
+div.Headings, #Form_Comment .Buttons a {
   color: white;
+}
+div.Breadcrumbs a {
+  padding: 0 3px;
 }
