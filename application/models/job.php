@@ -122,7 +122,7 @@ class Job extends BaseProject
         foreach ($status as $cur)
         {
           $ret = self::statusFilter($cur);
-          $filter = array_merge($filter, $ret);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
         }
         return $filter;
       }

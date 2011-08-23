@@ -32,10 +32,10 @@ a.Active, div.Tabs li.Active a {
   background: transparent;
   border: 0;
 }
-div.MessageForm, div.Tabs, div.Heading {
+div.MessageForm, div.Tabs, div.Heading, div.Tabs div.SubTab {
   border: 0;
-  background: lightgrey;
-  border-radius: 10px 10px 0 0;
+  background: #3a3130;
+  border-radius: 6px 6px 0 0;
 }
 ul.DataList div.Meta strong {
   background: #FEC802;
@@ -89,8 +89,8 @@ div.MorePager a, div.MorePager a:link, div.MorePager a:hover, div.MorePager a:ac
 div.Tabs li a:hover {
   background: white;
 }
-div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category, #Menu a span, #Menu li.Active a span, #Menu li.Highlight a:hover span {
-  background: #FECB02;
+div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category, #Menu a span, #Menu li.Active a span, #Menu li.Highlight a:hover span, div.Breadcrumbs a {
+  background: #FECB02 url('/application/images/button-yellow.png') repeat-x !important;
   color: black;
 }
 div.Box {
@@ -98,9 +98,6 @@ div.Box {
   border: 1px solid #ccc;
   background: lightgrey;
   box-shadow: none;
-}
-div.Box h4, div.Box h4 a {
-  color: black;
 }
 ul.PanelInfo {
   border: none;
@@ -166,4 +163,51 @@ a.Close:hover {
 #Content .Tabs a span {
   background: grey;
   color: white;
+}
+div.SubTab {
+  color: white;
+  padding-left: 10px;
+  background: #3a3130;
+}
+div.Meta a {
+  color: #0978be;
+  text-decoration: underline;
+}
+#Body div.Box {
+  border: solid 1px #3a3130;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+}
+div.Box li {
+  background: transparent;
+}
+#Body div.Box h4 {
+  padding: 5px;
+}
+#Body div.Box li, #Body div.Box > a, #Body div.Box > div, #Body div.Box > p {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+#Body div.Box h4, #Body div.Box h4 a {
+  background: #3a3130;
+  color: white;
+  -webkit-border-top-left-radius: 4px;
+  -webkit-border-top-right-radius: 4px;
+  -moz-border-radius-topleft: 4px;
+  -moz-border-radius-topright: 4px;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+#Body {
+  font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+}
+ul.CategoryList .ItemContent {
+  border: 0;
+}
+div.Headings, #Form_Comment .Buttons a {
+  color: white;
+}
+div.Breadcrumbs a {
+  padding: 0 3px;
 }
