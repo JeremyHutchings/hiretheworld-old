@@ -72,32 +72,43 @@ union
 select t.designer_id user_id, 0 jobs, 0 contests, count(distinct t.project_id) in_contests, 0 in_jobs,
        count(distinct t.id) entries, 0 applications, max(t.date) last_record, 0 total_earned, 0 total_spent
   from dt_entries t
- where (t.deleted = 0)
+ where t.deleted = 0
  group by t.designer_id
 union
 select cd.provider_id user_id, 0 jobs, 0 contests, 0 in_contests, count(distinct cd.job_id) in_jobs, 0 entries,
        count(distinct cd.id) applications, max(cd.activity_date) last_record, 0 total_earned, 0 total_spent
   from fr_candidates cd
- where (cd.status in (1,2,3,5,7))
+ where cd.status in (1,2,3,5,7)
  group by cd.provider_id
 union
-select d.owner_id `user_id`,0 as `jobs`,0 as `contests`,0 as `in_contests`,0 as `in_jobs`,0 as `entries`,
-0 as `applications`,'1900-01-01' as `last_record`,0 as `total_earned`,sum(`p`.`amount`) as `total_spent`
-from (`payments` `p` join `dt_projects` `d`) where ((`d`.`id` = `p`.`source_id`) and (`p`.`type` = 6)) group by `d`.`owner_id`
+select d.owner_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entries, 0 applications,
+       '1900-01-01' last_record, 0 total_earned, sum(p.amount) total_spent
+  from payments p, dt_projects d
+ where d.id = p.source_id and p.type = 6
+ group by d.owner_id
 union
-select `j`.`owner_id` as `user_id`,0 as `jobs`,0 as `contests`,0 as `in_contests`,0 as `in_jobs`,0 as `entries`,
-0 as `applications`,'1900-01-01' as `last_record`,0 as `total_earned`,sum(`p`.`amount`) as `total_spent`
-from ((`payments` `p` join `fr_assignments` `a`) join `fr_jobs` `j`)
-where ((`a`.`id` = `p`.`source_id`) and (`p`.`type` in (1,7)) and (`a`.`job_id` = `j`.`id`))
-group by `j`.`owner_id`
+select j.owner_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entries, 0 applications,
+       '1900-01-01' last_record, 0 total_earned, sum(p.amount) total_spent
+  from payments p, fr_assignments a, fr_jobs j
+ where a.id = p.source_id and p.type in (1,7) and a.job_id = j.id
+ group by j.owner_id
 union
-select `a`.`provider_id` as `user_id`,0 as `jobs`,0 as `contests`,0 as `in_contests`, 0 as `in_jobs`,0 as `entries`,
-0 as `applications`,'1900-01-01' as `last_record`,sum(`p`.`amount`) as `total_earned`,0 as `total_spent`
-from (`payments` `p` join `fr_assignments` `a`) where ((`p`.`source_id` = `a`.`id`) and (`p`.`type` in (1,7)))
-group by `a`.`provider_id`
-union select `e`.`designer_id` as `user_id`,0 as `jobs`,0 as `contests`,0 as `in_contests`,0 as `in_jobs`,
-0 as `entries`,0 as `applications`,'1900-01-01' as `last_record`,sum(`p`.`amount`) as `total_earned`,
-0 as `total_spent` from ((`payments` `p` join `dt_projects_winners` `w`) join `dt_entries` `e`)
-where ((`w`.`id` = `p`.`source_id`) and (`p`.`type` = 5) and (`e`.`id` = `w`.`entry_id`))
-group by `e`.`designer_id`;
+select a.provider_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entries, 0 applications,
+       '1900-01-01' last_record, sum(p.amount) total_earned, 0 total_spent
+  from payments p, fr_assignments a
+ where p.source_id = a.id and p.type in (1,7)
+ group by a.provider_id
+union
+select e.designer_id user_id, 0 jobs, 0 contests, 0 in_contests, 0 in_jobs, 0 entries, 0 applications,
+       '1900-01-01' last_record, sum(p.amount) total_earned, 0 total_spent
+  from payments p, dt_projects_winners w, dt_entries e
+ where w.id = p.source_id and p.type = 5 and e.id = w.entry_id
+ group by e.designer_id;
+
+CREATE ALGORITHM=TEMPTABLE  VIEW `user_activity` AS 
+select `all_activity`.`user_id` AS `user_id`,sum(`all_activity`.`contests`) AS `contests`,sum(`all_activity`.`jobs`) AS `jobs`,sum(`all_activity`.`in_contests`) AS `in_contests`,
+sum(`all_activity`.`in_jobs`) AS `in_jobs`,sum(`all_activity`.`applications`) AS `applications`,sum(`all_activity`.`entries`) AS `entries`,
+max(`all_activity`.`last_record`) AS `last_record`,sum(`all_activity`.`total_earned`) AS `total_earned`,sum(`all_activity`.`total_spent`) AS `total_spent` 
+from `all_activity` group by `all_activity`.`user_id`;
+
 
