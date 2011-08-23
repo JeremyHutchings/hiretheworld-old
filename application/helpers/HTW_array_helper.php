@@ -105,4 +105,50 @@
 
     return $ret;
   }
+
+  /**
+   * check to see if a property exists and that it is the correct type
+   *
+   * Return the property $name from object $data.  Return $default if
+   * the property is not available.
+   *
+   * also check for the correct type by running the function name passed
+   * in through $validation_func.  The validation function takes a
+   * single parameter and is passed the member variable $data->$name.
+   *
+   * @param mixed (object|array)
+   * @param string
+   * @param string
+   * @param mixed
+   * @return mixed
+   */
+  function getObjProperty($data, $name, $validation_func = null, $default = false)
+  {
+    if (is_array($data))
+    {
+      $data = (object)$data;
+    }
+    elseif (!is_object($data))
+    {
+      return $default;
+    }
+
+    if (!property_exists($data, $name))
+    {
+      return $default;
+    }
+
+    // check type
+    if (!function_exists($validation_func))
+    {
+      return $data->$name;
+    }
+    elseif ($validation_func($data->$name))
+    {
+      return $data->$name;
+    }
+
+    return $default;
+  }
+
 ?>
