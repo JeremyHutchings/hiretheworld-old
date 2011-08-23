@@ -19,21 +19,23 @@
 	<admin:generatorAgent rdf:resource="http://www.hiretheworld.com/" />
 
 	<? foreach($projects as $project): ?>
-	<? $project = $projectObject->load($project); ?>
-    <item>
-			<title><?= $project->_html->name ?></title>
-			<link><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></link>
-			<guid><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></guid>
-			<description>
-				<![CDATA[
-					<p><strong>Prize Amount</strong>: <?= money($project->combinedPrizeAmounts()) ?></p>
-					<p><strong>End Date</strong>: <?= format_GMT($project->end_date()) ?> (GMT)</p>
-					<p><strong>About our organization</strong>:<?= $project->_html->organization_description ?></p>
-					<p><strong>Target Audience</strong>:<?= $project->_html->audience_description ?></p>
-				]]>
-			</description>
-			<pubDate><?= format_GMT($project->start_date,'r')?></pubDate>
-		</item>
+    <? $project = $projectObject->load($project); ?>
+    <? if ($site == $project->site()): ?>
+      <item>
+        <title><?= $project->_html->name ?></title>
+        <link><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></link>
+        <guid><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></guid>
+        <description>
+          <![CDATA[
+            <p><strong>Prize Amount</strong>: <?= money($project->combinedPrizeAmounts()) ?></p>
+            <p><strong>End Date</strong>: <?= format_GMT($project->end_date()) ?> (GMT)</p>
+            <p><strong>About our organization</strong>:<?= $project->_html->organization_description ?></p>
+            <p><strong>Target Audience</strong>:<?= $project->_html->audience_description ?></p>
+          ]]>
+        </description>
+        <pubDate><?= format_GMT($project->start_date,'r')?></pubDate>
+      </item>
+    <? endif ?>
 	<? endforeach; ?>
     
     </channel></rss>  

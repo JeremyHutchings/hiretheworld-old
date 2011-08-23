@@ -16,7 +16,7 @@ class Rss extends CI_Controller {
 	
 	function index()
 	{
-		$this->projects(); // currently projects
+		$this->projects();
 	}
 	
 	function projects()
