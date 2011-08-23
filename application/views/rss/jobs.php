@@ -26,10 +26,12 @@
 			<guid><?= HTW.'freelance/jobs/view/' . $job->id ?></guid>
 			<description>
 				<![CDATA[
-					<p><strong>Job Terms</strong>: <?= $job->_html->terms() ?></p>
-					<p><strong>Job Category</strong>: <?= $job->subcategory()->category()->_html->name ?></p>
-					<p><strong>Job Subcategory</strong>: <?= $job->subcategory()->_html->name ?></p>
-					<p><strong>Job Description</strong>:<?= $job->_html->description ?></p>
+					<p>
+            <strong>Job Terms</strong>: <?= $job->_html->terms() ?><br />
+            <strong>Job Category</strong>: <?= $job->subcategory()->category()->_html->name ?><br />
+            <strong>Job Subcategory</strong>: <?= $job->subcategory()->_html->name ?><br />
+            <strong>Job Description</strong>: <?= $job->_html->description ?>
+          </p>
 				]]>
 			</description>
 			<pubDate><?= format_GMT($job->publish_date,'r')?></pubDate>

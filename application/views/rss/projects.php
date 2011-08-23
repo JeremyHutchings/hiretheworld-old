@@ -19,7 +19,7 @@
 	<admin:generatorAgent rdf:resource="http://www.hiretheworld.com/" />
 
 	<? foreach($projects as $project): ?>
-    <? $project = $projectObject->load($project); ?>
+    <? $projectObject->read($project->id); $project = $projectObject; ?>
     <? if ($site == $project->site()): ?>
       <item>
         <title><?= $project->_html->name ?></title>
@@ -27,11 +27,17 @@
         <guid><?= HTW.'designtourney/project/'.url_title($project->name).'/entries/' . $project->id ?></guid>
         <description>
           <![CDATA[
-            <p><strong>Prize Amount</strong>: <?= money($project->combinedPrizeAmounts()) ?></p>
-            <p><strong>End Date</strong>: <?= format_GMT($project->end_date()) ?> (GMT)</p>
-            <p><strong>About our organization</strong>:<?= $project->_html->organization_description ?></p>
-            <p><strong>Target Audience</strong>:<?= $project->_html->audience_description ?></p>
-          ]]>
+            <p>
+              <strong>Prize Amount</strong>: <?= money($project->combinedPrizeAmounts()) ?><br />
+              <strong>End Date</strong>: <?= format_GMT($project->end_date()) ?> (GMT)<br />
+              
+              <? if ($project->is('see') or $project->is('nda')): ?>
+                Log in as a designer to view this contest</p>
+              <? else: ?>
+                <strong>About our organization</strong>:<?= $project->_html->organization_description ?><br />
+                <strong>Target Audience</strong>:<?= $project->_html->audience_description ?></p>
+              <? endif ?>
+		  ]]>
         </description>
         <pubDate><?= format_GMT($project->start_date,'r')?></pubDate>
       </item>
