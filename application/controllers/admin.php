@@ -79,14 +79,12 @@ class Admin extends CI_Controller {
 
       $this->load->model('htw_user', 'user', true);
 
-      $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/users');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/users';
       $data['page'] = 'users';
       $data['page_description'] = '';
       $data['page_title'] = 'Users';
-      $data['userObject'] = $this->user;
       $data['start_date'] = $start_date;
       $data['end_date'] = $end_date;
       $data['allow_no_dates'] = false;
@@ -226,67 +224,39 @@ class Admin extends CI_Controller {
    *
    * Genrates a list of opened jobs including private and deleted jobs
    */
-  function jobs($options = 'all+deleted+live', $from = null, $to = null)
+  function jobs()
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('job', 'job', true);
-      $ajax = $this->input->post('ajax');
+      $this->load->model('campaign', 'campaign', true);
 
-      $filter = array();
-      if ($ajax)
-      {
-        $all = $this->input->post('all');
-        $draft = $this->input->post('draft');
-        $open = $this->input->post('open');
-        $filled = $this->input->post('filled');
-        $closed = $this->input->post('closed');
-        $deleted = $this->input->post('deleted');
-        $live = $this->input->post('live');
-
-        if (is_date($this->input->post('from'))) $from = $this->input->post('from');
-        if (is_date($this->input->post('to'))) $to = $this->input->post('to');
-      }
+      if ( !$this->input->post() )
+        $filter = $this->input->get();
       else
-      {
-        $all = $draft = $open = $filled = $closed = $deleted = $live = 0;
-        $options = explode('+', $options);
-        foreach ($options as $option) $$option = true;
-        if ($deleted == 0 and $live == 0) $live = 1; // show live jobs if both are checked off
-      }
-
-      if ($draft) $status[] = 'draft';
-      if ($open or $filled) $status[] = 'open';
-      if ($closed) $status[] = 'closed';
-
-      if ($all or count($status)<1) $status = 'all';
-
-      $filter = array( 'status' => $status, 'date_from' => $from, 'date_to' => $to );
-      if ( $deleted and !$live ) $filter['deleted'] = 1;
-      elseif ( !$deleted and $live ) $filter['deleted'] = 0;
-
-      $campaign = $this->input->get('campaign_id');
-      if( !empty($campaign) ) $filter['campaign_id'] = $campaign;
-
-      $job_list = $this->job->get($filter);
+        $filter = $this->input->post();
       
-      if (!$all)
-      {
-        foreach ($job_list as $i => $job)
-        {
-          $this->job->clear();
-          $this->job->load($job);
+      // Save filters to the view data variable before we make any changes
+      $data['filter'] = $filter;
+      
+      // Parse 'deleted and/or live' filter
+      $deleted = ''; 
+      if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
+      elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
 
-          if ( $filled and !$open and !$this->job->isFilled() and !($this->job->isClosed() or $this->job->isDraft()) )
-            unset($job_list[$i]); // handles the filled status filter case
-          elseif ( $open and !$filled and $this->job->isFilled() and !($this->job->isClosed() or $this->job->isDraft()) )
-            unset($job_list[$i]); // handles the open status filter case
-        }
-      }
+      unset($filter['deleted']);
+      unset($filter['live']);
 
-      $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
-      $data['jobs'] = $job_list;
+      if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
+      
+      // For status filters we need only keys
+      if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
+      
+      // Get the list
+      $data['jobs'] = $this->job->get($filter);
       $data['jobObject'] = $this->job;
+      
+      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
 
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/wrapper';
@@ -294,12 +264,8 @@ class Admin extends CI_Controller {
       $data['page'] = 'jobs';
       $data['page_description'] = '';
       $data['page_title'] = 'Jobs';
-      $data['ajax'] = $ajax;
 
-      if( $ajax )
-        $this->load->view('admin/jobs-list', $data);
-      else
-        $this->load->view('includes/main', $data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -325,21 +291,6 @@ class Admin extends CI_Controller {
       // Get data for the given time period
       $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
       
-      $contestStatuses = array('created', 'open', 'finished'); 
-      $jobStatuses = array('created', 'deleted', 'open', 'closed', 'in_progress', 'finished'); 
-      $columns = array(
-        'total_users'         => 'number',
-        'active_contractors'  => 'number',
-        'active_clients'      => 'number'
-      );
-      foreach( $contestStatuses as $value ) $columns['cnt_contests_'.$value] = 'number';
-      foreach( $jobStatuses as $value ) $columns['cnt_jobs_'.$value] = 'number';
-      $columns['total_paid'] = 'money';
-      $columns['client_value'] = 'money';
-
-      $data['columns'] = $columns;
-      $data['jobStatuses'] = $jobStatuses;
-      $data['contestStatuses'] = $contestStatuses;
       $data['start_date'] = $startDate;
       $data['end_date'] = $endDate;
       $data['allow_no_dates'] = true;

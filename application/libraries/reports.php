@@ -329,8 +329,8 @@ class reports {
     $query = "
       select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired,
              count(distinct uc.user_id) total_users, 
-             count(distinct contests.owner_id)+count(distinct jobs.owner_id) active_clients,
-             count(distinct applications.provider_id)+count(distinct entries.designer_id) active_contractors,
+             sum(if((contests.owner_id is not null or jobs.owner_id is not null),1,0)) active_clients,
+             sum(if((applications.provider_id is not null or entries.designer_id is not null),1,0)) active_contractors,
              sum(contests.cnt_created) cnt_contests_created,
              sum(contests.cnt_open)+sum(contests.cnt_wrapup) cnt_contests_open,
              sum(contests.cnt_finished) cnt_contests_finished,             

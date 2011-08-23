@@ -1,5 +1,22 @@
 <? $this->load->view('admin/date-filter') ?>
 <?
+  $columns = array(
+    'total_users'           => 'number',
+    'active_contractors'    => 'number',
+    'active_clients'        => 'number',
+    'cnt_contests_created'  => 'number',
+    'cnt_contests_open'     => 'number',
+    'cnt_contests_finished' => 'number',
+    'cnt_jobs_created'      => 'number',
+    'cnt_jobs_deleted'      => 'number',
+    'cnt_jobs_open'         => 'number',
+    'cnt_jobs_closed'       => 'number',
+    'cnt_jobs_in_progress'  => 'number',
+    'cnt_jobs_finished'     => 'number',
+    'total_paid'            => 'money',
+    'client_value'          => 'money'
+  );
+
   $total = array();
   foreach( $columns as $key => $value ) $total[$key] = 0;
 ?>
@@ -44,12 +61,15 @@
         <td class="archive"><?= $campaign->total_users ?></td>
         <td class="archive"><?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?></td>
         <td class="archive"><?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?></td>
-        <? foreach( $contestStatuses as $status ): $column = 'cnt_contests_'.$status; ?>
-        <td class="archive"><?= ($campaign->$column == 0)?'':$campaign->$column ?></td>
-        <? endforeach ?>
-        <? foreach( $jobStatuses as $status ): $column = 'cnt_jobs_'.$status; ?>
-        <td class="archive"><?= ($campaign->$column == 0)?'':$campaign->$column ?></td>
-        <? endforeach ?>
+        <td class="archive"><?= ($campaign->cnt_contests_created == 0)?'':$campaign->cnt_contests_created ?></td>
+        <td class="archive"><?= ($campaign->cnt_contests_open == 0)?'':$campaign->cnt_contests_open ?></td>
+        <td class="archive"><?= ($campaign->cnt_contests_finished == 0)?'':$campaign->cnt_contests_finished ?></td>
+        <td class="archive"><?= ($campaign->cnt_jobs_created == 0)?'':$campaign->cnt_jobs_created ?></td>
+        <td class="archive"><?= ($campaign->cnt_jobs_deleted == 0)?'':$campaign->cnt_jobs_deleted ?></td>
+        <td class="archive"><?= ($campaign->cnt_jobs_open == 0)?'':$campaign->cnt_jobs_open ?></td>
+        <td class="archive"><?= ($campaign->cnt_jobs_closed == 0)?'':$campaign->cnt_jobs_closed ?></td>
+        <td class="archive"><?= ($campaign->cnt_jobs_in_progress == 0)?'':$campaign->cnt_jobs_in_progress ?></td>
+        <td class="archive"><?= ($campaign->cnt_jobs_finished == 0)?'':$campaign->cnt_jobs_finished ?></td>
         <td class="archive"><?= ($campaign->total_paid == 0)?'':money($campaign->total_paid) ?></td>
         <td class="archive"><?= ($campaign->client_value == 0)?'':money($campaign->client_value) ?></td>
         <td class="archive">&nbsp;</td>
@@ -61,40 +81,63 @@
         </td>
         <td class="<?=$class ?>">
         <? if ($campaign->total_users != 0): ?>
-          <? $filter = array('campaign_id='.$campaign->campaign_id) ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'registration_date[min]='.$start_date, 'registration_date[max]='.$end_date) ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $campaign->total_users ?></a>
         <? endif ?>
         </td>
         <td class="<?=$class ?>">
         <? if ($campaign->active_contractors != 0): ?>
-          <? $filter = array('campaign_id='.$campaign->campaign_id, 'activity[entries]=on', 'activity[applications]=on') ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'registration_date[min]='.$start_date, 'registration_date[max]='.$end_date, 'activity[entries]=on', 'activity[applications]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $campaign->active_contractors ?></a>
           &nbsp;(<?= round(100*$campaign->active_contractors/$campaign->total_users,0) ?>%)
         <? endif ?>
         </td>
         <td class="<?=$class ?>">
         <? if ($campaign->active_clients != 0): ?>
-          <? $filter = array('campaign_id='.$campaign->campaign_id, 'activity[contests]=on', 'activity[jobs]=on') ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'registration_date[min]='.$start_date, 'registration_date[max]='.$end_date, 'activity[contests]=on', 'activity[jobs]=on') ?>
           <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $campaign->active_clients ?></a>
           &nbsp;(<?= round(100*$campaign->active_clients/$campaign->total_users,0) ?>%)
         <? endif ?>
         </td>
-        <? $filter = array('campaign_id='.$campaign->campaign_id); ?>
-        <? foreach( $contestStatuses as $status ): $column = 'cnt_contests_'.$status; ?>
+        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_created == 0)?'':$campaign->cnt_contests_created ?></td>
+        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_open == 0)?'':$campaign->cnt_contests_open ?></td>
+        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_finished == 0)?'':$campaign->cnt_contests_finished ?></td>
         <td class="<?=$class ?>">
-          <!--<a href="<?= site_url('admin/contests').'?'.implode('&',$filter) ?>">-->
-            <?= ($campaign->$column == 0)?'':$campaign->$column ?>
-          <!--</a>-->
-        </td>
-        <? endforeach ?>
-        <? $filter = array('campaign_id='.$campaign->campaign_id); ?>
-        <? foreach( $jobStatuses as $status ): $column = 'cnt_jobs_'.$status; ?>
-        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'deleted=on'); ?>
           <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
-            <?= ($campaign->$column == 0)?'':$campaign->$column ?>
+            <?= ($campaign->cnt_jobs_created == 0)?'':$campaign->cnt_jobs_created ?>
           </a>
         </td>
-        <? endforeach ?>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'deleted=on'); ?>
+          <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_jobs_deleted == 0)?'':$campaign->cnt_jobs_deleted ?>
+          </a>
+        </td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'status[open]=on'); ?>
+          <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_jobs_open == 0)?'':$campaign->cnt_jobs_open ?>
+          </a>
+        </td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'status[closed]=on'); ?>
+          <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_jobs_closed == 0)?'':$campaign->cnt_jobs_closed ?>
+          </a>
+        </td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'status[open]=on'); ?>
+          <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_jobs_in_progress == 0)?'':$campaign->cnt_jobs_in_progress ?>
+          </a>
+        </td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'status[open]=on'); ?>
+          <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_jobs_finished == 0)?'':$campaign->cnt_jobs_finished ?>
+          </a>
+        </td>
         <td class="<?=$class ?>"><?= ($campaign->total_paid == 0)?'':money($campaign->total_paid) ?></td>
         <td class="<?=$class ?>"><?= ($campaign->client_value == 0)?'':money($campaign->client_value) ?></td>
         <td class="<?=$class ?>">

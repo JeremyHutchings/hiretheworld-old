@@ -73,46 +73,6 @@
     </table>
   </div>
 </div>
-<div class="container">
-  <div class="users">
-    <a href="#" class="expand-list">[ + ]</a>
-    <a href="#" class="collapse-list hidden">[ - ]</a>
-    <strong>User List</strong>
-    <div class="user-list hidden">
-      <p>You know the drill: Click on a user to login as them; click on a letter to skip to user names starting with that letter; press ctrl+f to search.</p>
-      <? //echo '<pre>'.var_export($users, true).'</pre>'; 
-        $this_segment = $users['0']['first_char'];
-        $segments = '<div class="span-22"><a name="top" /><h3><a href="#'.$this_segment.'">'.$this_segment.'</a></h3> &middot; ';
-        $user_list = '<div class="portalBlock span-5">';
-        $user_list .= '<div class="portalHeader span-5"><h3><a name="'.$this_segment.'">'.$this_segment.'</a></h3></div>';
-        $user_list .= '<div class="portalContent span-5">';
-        
-        foreach($users as $user)
-        {
-          if ($user['first_char'] <> $this_segment)
-          {
-            $user_list .= '</div>';
-            $user_list .= '</div>';
-            $this_segment = $user['first_char'];
-            $segments .= '<h3><a href="#'.$this_segment.'">'.$this_segment.'</a></h3> &middot; ';
-            $user_list .= '<div class="portalBlock span-5">';
-            $user_list .= '<div class="portalHeader span-5"><h3><a name="'.$this_segment.'">'.$this_segment.'</a></h3> <a href="#top" title="Back to Top">&uarr;</a></div>';
-            $user_list .= '<div class="portalContent span-5">';
-            $sep = '';
-          }
-          $user_list .= '<a href="'.HTW.'admin/loginAs/'.$user['id'].'/" target="_blank">'.$user['user_name'].'</a> &middot; ';
-        }
-        $user_list .= '</div>';
-        $user_list .= '</div>';
-        $segments .= '</div>';
-
-        echo $segments;
-        echo '<br /><br /><hr />';
-        echo $user_list;
-      ?>
-    </div>
-  </div>
-</div>
 
 <script type="text/javascript" src="https://www.google.com/jsapi"></script>
 <script type="text/javascript"><!--
