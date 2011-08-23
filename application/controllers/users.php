@@ -91,8 +91,6 @@ class Users extends CI_Controller {
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
 
-    //$this->history->push('home');
-
     if ($this->input->get('register_action') == 'start-a-contest')
     {
       $this->history->push('designtourney/projects/new');
@@ -152,20 +150,19 @@ class Users extends CI_Controller {
   {
     $this->load->library('facebook');
     $this->load->library('tweet');
-    //echo $this->user->defaultNotifications();exit;
+
     // load mailchimp api -- we'll need it whether or not the user is subscribing
     $this->load->library('MCAPI');
     $listID = htw_user::$_MAILING_LIST_ID['htw'];
     $emailAddr = $this->input->post('email_address');
 
-    if ( $this->input->post('newsletter') )
+    if( $this->input->post('newsletter') )
     {
-
       //adds the newsletter notification (55) if the user wants them
       $this->user->notifications = '55|';
       $mergevars = array ('SOURCELOC'=>'HTW', 'HTWUSER'=>'1');
       $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
-      if ( empty( $subscribed ) )
+      if( empty( $subscribed ) )
       {
         //set up notification and subscribe the user to our $listID list (from mailchimp account)
         $this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
@@ -179,13 +176,14 @@ class Users extends CI_Controller {
     else
     {
       $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
-      if ( !empty( $subscribed ) )
+      if( !empty( $subscribed ) )
         $this->mcapi->listUnsubscribe( $listID, $emailAddr );
     }
+
     // disallow user_type_id = 3 during registration
     $this->form_validation->set_rules('user_type_id', 'User Type', 'in[1, 2]');
 
-    if (!$this->form_validation->run())
+    if( !$this->form_validation->run() )
     {
       // we should log this?
       $this->session->set_usermsg(4, 'You have supplied an invalid user type.');

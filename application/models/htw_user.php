@@ -227,7 +227,6 @@ class HTW_User extends BaseModel
         $this->session->set_usermsg(4, 'You have supplied an invalid user type.');
         $input->unset_post('user_type_id');
       }
-
     }
 
     // fall through and pass $input to parent
@@ -241,7 +240,7 @@ class HTW_User extends BaseModel
    */
   public function isHired($job)
   {
-    if (!$this->id) return false;
+    if( !$this->exists() ) return false;
 
     if (is_object($job)) $job_id = $job->id;
     else $job_id = $job;
@@ -507,11 +506,11 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (withdrawal methods)
    */
-  public function withdrawalMethods($type=null)
+  public function withdrawalMethods($type = null)
   {
-    if( isset($type) )
-      $this->db->where('type = '.$type);
-    return $this->db->where('user_id = '.$this->id.' AND deleted = 0')->get('withdrawal_methods')->result();
+    $CI = &get_instance();
+    $CI->load->model('withdrawalmethod', 'withdrawalMethod', true);
+    return $CI->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0) );
   }
 
   /**
@@ -615,13 +614,29 @@ class HTW_User extends BaseModel
     else
       return $CI->notification->defaultFor(null, 'c');
   }
+  
+  /**
+   * subscribe
+   *
+   * subscribe the user for a given notification(s)
+   *
+   * @param {mixed} $notifications : a single code or an array of notification
+   *   codes to add to the user's subscription
+   */
+  public function subscribe($notifications)
+  {
+    $currentSubscription = explode('|', $this->notifications);
+    if( !is_array($notifications) ) $notifications = explode('|', $notifications);
+    foreach( $notifications as $cur ) if( !in_array($cur, $currentSubscription) ) $currentSubscription[] = $cur;
+    $this->notifications = implode( '|', $currentSubscription );
+  } // subscribe
 
   /**
-   * Returns true if the user prefers $preference.
+   * Returns true if the user wants to receive an emeil on the given notification.
    *
-   * @param string|integer $preference : @todo
+   * @param {string|integer} $preference : a notification code to check for
    *
-   * @return boolean
+   * @return {boolean}
    */
   public function prefers($preference)
   {
@@ -1054,7 +1069,9 @@ class HTW_User extends BaseModel
 
   /**
    * Returns the user's rating summary separately for each criteria in an array.
+   * 
    * @param string $userType : client, provider, cl, pr
+   * 
    * @return array : stdClass (ratings)
    */
   public function feedbackFull($userType)
@@ -1066,7 +1083,7 @@ class HTW_User extends BaseModel
     elseif ($userType == 'provider' or $userType == 'pr')
       return rating::providerRatings($this->id);
     else
-      return 0;
+      return array();
   }
 
   /**
@@ -1327,8 +1344,8 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Set up conditions with username, pass and make sure the account is activated.
-   * Run a query against the db and if the user is found, populate and return 'true'.
+   * user authentication: checks if the username and password match the database record
+   * and if they do - populates current user objects
    *
    * @param string $username
    * @param string $password
@@ -1344,7 +1361,6 @@ class HTW_User extends BaseModel
 
     if( $query->num_rows() == 1)
     {
-
       $this->populate( $query->row_array() );
       return true;
     }
@@ -1365,14 +1381,13 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * @todo
+   * returns the last login error if there is any
    *
    * @return integer|null
    */
   public function loginError()
   {
-    if( !isset($this->_login_error) )
-      $this->_login_error = null;
+    if( !isset($this->_login_error) ) $this->_login_error = null;
     return $this->_login_error;
   }
 
@@ -1472,17 +1487,7 @@ class HTW_User extends BaseModel
    */
   public function role()
   {
-    $index = '_role_'.$this->role_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('role', $name, true);
-      $CI->$name->read($this->role_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('role', 'role_id');
   }
 
   /**
@@ -2342,6 +2347,42 @@ class HTW_User extends BaseModel
     }
     return $this->_custom_vars[$index];
   }
+  
+  /**
+   * newsletterSubscription
+   *
+   * subscribes or unsubscribes HTW Newsletter for the current user
+   *
+   * @param {boolean} $subscription : true  subscribe the user, false - unsubscribe the user
+   */
+  public function newsletterSubscription($subscription)
+  {
+    $ci = &get_instance();
+    $ci->load->library('MCAPI');
+    $listID = self::$_MAILING_LIST_ID['htw'];
+    $subscribed = $ci->mcapi->listsForEmail( $this->email_address );
+
+    if( $subscription === true )
+    {
+      //adds the newsletter notification (55) if the user wants them
+      $this->notifications = '55|';
+      if( empty( $subscribed ) )
+      {
+        //set up notification and subscribe the user to our $listID list (from mailchimp account)
+        $ci->mcapi->listSubscribe( $listID, $this->email_address, array ('SOURCELOC'=>'HTW', 'HTWUSER'=>'1'), 'html', false );
+      }
+      else
+      {
+        //update the current email address to have the "HTWUSER" field filled
+        $ci->mcapi->listUpdateMember( $listID, $this->email_address, array ('HTWUSER' => '1') );
+      }
+    }
+    else
+    {
+      if( !empty( $subscribed ) )
+        $ci->mcapi->listUnsubscribe( $listID, $this->email_address );
+    }
+  }
 
   /**
    * returns whether or not the email provided to the function is in use
@@ -2352,7 +2393,127 @@ class HTW_User extends BaseModel
   {
     return count($this->db->get_where('users', array('email_address'=>$email))->row()) > 0;
   }
+  
+  function createNew($emailAddr, $input = null, $newsletter = false)
+  {
+    $ci = &get_instance();
+    
+    // Check if the email adress already exists
+    if( $this->checkEmailExists($emailAddr) ) return false;
 
+    // Creating a new user 
+    if( $input !== false ) $this->populate($input);
+    $this->email_address = $emailAddr;
+    $this->registration_date = date('Y-m-d');
+    $this->last_active = date('Y-m-d H:i:s');
+    $this->notifications .= $this->defaultNotifications();
+    
+    foreach( htw_user::$_AVATAR_TYPES as $key => $value )
+    {
+      if( strtolower($key) == 'gravatar.com')
+        $this->avatar_type = $value;
+    }
+    
+    // Generate random password if no password was specified in the input array
+    if( !$input->post('password') )
+      $password = randomString(5);
+    else
+      $password = $input->post('password');
+    
+    $this->password = md5( $password );
+    
+    // Newsletter subscription
+    
+    // load mailchimp api -- we'll need it whether or not the user is subscribing
+    $ci->load->library('MCAPI');
+    $listID = self::$_MAILING_LIST_ID['htw'];
+
+    if( $newsletter )
+    {
+      //adds the newsletter notification (55) if the user wants them
+      $this->notifications = '55|';
+      $subscribed = $ci->mcapi->listsForEmail( $emailAddr );
+      if( empty( $subscribed ) )
+      {
+        //set up notification and subscribe the user to our $listID list (from mailchimp account)
+        $ci->mcapi->listSubscribe( $listID, $emailAddr, array ('SOURCELOC'=>'HTW', 'HTWUSER'=>'1'), 'html', false );
+      }
+      else
+      {
+        //update the current email address to have the "HTWUSER" field filled
+        $ci->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
+      }
+    }
+    else
+    {
+      $subscribed = $ci->mcapi->listsForEmail( $emailAddr );
+      if( !empty( $subscribed ) )
+        $ci->mcapi->listUnsubscribe( $listID, $emailAddr );
+    }
+
+    if( $this->save() )
+    {
+      $this->session->set_userdata('auth_user_id', $this->user->id);
+
+      $this->user->setType( $this->input->post('user_type_id', true) );
+      
+      //if( $this->tweet->logged_in() )
+      //{
+      //  $this->user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
+      //  $this->user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );
+      //}
+      //if( $this->facebook->logged_in() )
+      //  $this->user->saveToken( $this->facebook->access_token(), 'facebook' );
+
+      $this->load->helper('email');
+      $data['user'] = $this->user;
+      $data['subject'] = 'HiretheWorld Confirmation Email';
+      $data['view'] = 'emails/confirmation';
+      sendEmail($data);
+
+      // If a campaign cookie is found then make sure it's not expired. If the campaign is
+      // still valid then associate the user with the campaign, and send out any related
+      // emails if they exist.
+      if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
+      {
+        $this->load->model('campaign', 'campaign', true);
+        $this->campaign->readByCode($campaign->code);
+        if( $this->campaign->exists() and !$this->campaign->expired() )
+        {
+          $this->campaign->addUser($this->user);
+          if( $this->campaign->hasEmail() )
+          {
+            $data['user'] = $this->user;
+            $data['subject'] = $this->campaign->email_subject;
+            $data['view'] = campaign::$_EMAIL_FOLDER.$this->campaign->email_file;
+            if( isset( $this->campaign->email_attachment ) )
+            {
+              $this->load->library('s3');
+              $attachment = $this->s3->getObject($this->campaign->email_attachment, 'static');
+              $attachment_name = time().'-'.$this->campaign->email_attachment;
+              file_put_contents('./application/tmp/'.$attachment_name, $attachment);
+              $data['attachment'] = './application/tmp/'.$attachment_name;
+            }
+            sendEmail($data);
+            if( isset( $this->campaign->email_attachment ) )
+              unlink('./application/tmp/'.$attachment_name);
+          }
+
+          $promoCode = $this->campaign->promoCode(); // promo code
+          if( isset($promoCode) and $this->user->usePromoCode($promoCode) )
+          {
+            $this->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
+          }
+        }
+
+        //unset the cookie, because they've already been saved into the database now
+        $cookie = array('name'=>'campaign', 'value'=>$ci->campaign->id, 'expire'=>'');
+        $this->input->set_cookie($cookie);
+      }
+      redirect();
+    }
+  }
+  
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
