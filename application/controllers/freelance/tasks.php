@@ -39,7 +39,7 @@ class Tasks extends CI_Controller {
           if( $this->paymentMethod->readPrimary( $user->id ) )
           {
             $amount = abs( $user->balance(NULL, 1) );
-            if( $this->paymentMethod->chargeProfile(number_format($amount)) )
+            if( $this->paymentMethod->chargeProfile( number_format($amount, 2) ) )
             {
               $this->payment->clear();
               $this->payment->site = config_item('sites')->freelance; 
