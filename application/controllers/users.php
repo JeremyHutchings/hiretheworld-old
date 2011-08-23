@@ -1055,7 +1055,7 @@ class Users extends CI_Controller {
         $this->education->read($id);
       $data['education'] = $this->education;
       $data['months'] = prepare_for_dropdown(months());
-      $data['years'] = prepare_for_dropdown(years(1970));
+      $data['years'] = prepare_for_dropdown(years(1930));
       $data['page'] = 'profile-provider-education-edit';
       $data['view'] = 'users/profile-provider-education-edit';
 
