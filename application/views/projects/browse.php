@@ -41,43 +41,43 @@
               <h1>Contest Categories</h1>
               <?
                 $category_num = 0;
-                echo form_label(form_checkbox('contest-category[]', $category_num, true, "id=\"contest-category-$category_num\"").'All Contests', "contest-category-$category_num");
+                echo form_label(form_checkbox('contest_category[]', $category_num, true, "id=\"contest-category-$category_num\"").'All Contests', "contest-category-$category_num");
 
                 $category_num = $categories['dt_project'];
-                echo form_label(form_checkbox('contest-category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Design Contests', "contest-category-$category_num");
+                echo form_label(form_checkbox('contest_category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Design Contests', "contest-category-$category_num");
 
                 foreach ( $dt_cats as $dt_cat )
                 {
                   $catObj->load($dt_cat);
-                  echo form_label(form_checkbox('dt-category[]', $catObj->id, false, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'prepend-half hidden'));
+                  echo form_label(form_checkbox('dt_category[]', $catObj->id, false, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'prepend-half hidden'));
                   $projectTypes = $catObj->projectTypes();
 
                   echo "<span class=\"dt-category-{$catObj->id}\">";
                   foreach ( $projectTypes as $projectType )
                   {
                     $projectTypeObj->load($projectType);
-                    echo form_label(form_checkbox('dt-project-type[]', $projectTypeObj->id, false, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden'));
+                    echo form_label(form_checkbox('dt_project_type[]', $projectTypeObj->id, false, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden'));
                   }
                   echo "</span>";
                 }
 
                 $category_num = $categories['video_contest'];
-                echo form_label(form_checkbox('contest-category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Video Contests', "contest-category-$category_num");
+                echo form_label(form_checkbox('contest_category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Video Contests', "contest-category-$category_num");
 
                 $category_num = $categories['idea_contest'];
-                echo form_label(form_checkbox('contest-category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Idea Contests', "contest-category-$category_num");
+                echo form_label(form_checkbox('contest_category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Idea Contests', "contest-category-$category_num");
 
                 foreach ( $it_cats as $it_cat )
                 {
                   $catObj->load($it_cat);
-                  echo form_label(form_checkbox('it-category[]', $catObj->id, false, 'id="it-category-'.$catObj->id.'"').$catObj->name, 'it-category-'.$catObj->id, array('class'=>'prepend-half hidden'));
+                  echo form_label(form_checkbox('it_category[]', $catObj->id, false, 'id="it-category-'.$catObj->id.'"').$catObj->name, 'it-category-'.$catObj->id, array('class'=>'prepend-half hidden'));
                   $projectTypes = $catObj->projectTypes();
 
                   echo "<span class=\"it-category-{$catObj->id}\">";
                   foreach ( $projectTypes as $projectType )
                   {
                     $projectTypeObj->load($projectType);
-                    echo form_label(form_checkbox('it-project-type[]', $projectTypeObj->id, false, 'id="it-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'it-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden'));
+                    echo form_label(form_checkbox('it_project_type[]', $projectTypeObj->id, false, 'id="it-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'it-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden'));
                   }
                   echo "</span>";
                 }
@@ -88,14 +88,14 @@
               <h1>End Date</h1>
               <div id="end-date" class="value-slider"></div>
               <span id="end-date-values">< <?= $default ?> Days Left</span>
-              <?= form_hidden('end-date', $default) ?>
+              <?= form_hidden('end_date', $default) ?>
             </div>
             <div class="options">
               <? $default = array(150, 500) ?>
               <h1>Budget Range</h1>
               <div id="budget-range" class="value-slider"></div>
               <span id="budget-range-values">$<?= $default[0] ?> - $<?= $default[1] ?></span>
-              <?= form_hidden('budget-range', $default[0].','.$default[1]) ?>
+              <?= form_hidden('budget_range', $default[0].','.$default[1]) ?>
             </div>
             <h1>Job Filters</h1>
             <div class="options">
@@ -103,7 +103,7 @@
               <?
                 foreach ( array(1=>'All Job Categories', 2=>'Administrative Support Jobs', 3=>'Design Jobs', 4=>'Software & Web Development', 5=>'Video and Multimedia Jobs') as $key=>$val )
                 {
-                  echo form_label(form_checkbox('job-category[]', $key, $key === 1, 'id="job-category-'.$key.'"').$val, 'job-category-'.$key);
+                  echo form_label(form_checkbox('job_category[]', $key, $key === 1, 'id="job-category-'.$key.'"').$val, 'job-category-'.$key);
                 }
               ?>
             </div>
@@ -112,7 +112,7 @@
               <?
                 foreach ( array(1=>'All Types', 2=>'Hourly Pricing', 3=>'Fixed Pricing') as $key=>$val )
                 {
-                  echo form_label(form_checkbox('job-type[]', $key, $key === 1, 'id="job-type-'.$key.'"').$val, 'job-type-'.$key);
+                  echo form_label(form_checkbox('job_type[]', $key, $key === 1, 'id="job-type-'.$key.'"').$val, 'job-type-'.$key);
                 }
               ?>
             </div>
@@ -135,7 +135,7 @@
               <h1>Posted Since</h1>
               <div id="posted-since" class="value-slider"></div>
               <span id="posted-since-values">Last <?= $default ?> Days</span>
-              <?= form_hidden('posted-since', $default) ?>
+              <?= form_hidden('posted_since', $default) ?>
             </div>
             <div class="align-right">
               <a href="#" class="save">Save Search Filter</a>

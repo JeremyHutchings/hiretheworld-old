@@ -14,6 +14,9 @@ function update() {
 
 $(function(){
   update();
+  $('input[type="checkbox"]').click(function(ev){
+    update();
+  });
   $('.save').click(function(ev){
     ev.preventDefault();
     update();
@@ -28,9 +31,10 @@ $(function(){
     max: 500,
     values: [150, 500],
     slide: function(event, ui) {
-      $('input[name="budget-range"]').val(ui.values[0] + ',' + ui.values[1]);
+      $('input[name="budget_range"]').val(ui.values[0] + ',' + ui.values[1]);
       $('#budget-range-values').html('$' + ui.values[0]+' - $' + ui.values[1]);
-    }
+    },
+    change: update
   });
   $( "#end-date" ).slider({
     range: "min",
@@ -38,9 +42,10 @@ $(function(){
     min: 1,
     max: 30,
     slide: function(event, ui) {
-      $('input[name="end-date"]').val(ui.value);
+      $('input[name="end_date"]').val(ui.value);
       $( "#end-date-values" ).html('< ' + ui.value + ' Day' + (ui.value > 1 ? 's' : '') +  ' Left');
-    }
+    },
+    change: update
   });
   $( "#workload" ).slider({
     range: "min",
@@ -56,7 +61,8 @@ $(function(){
       } else {
         $( "#workload-values" ).html(ui.value + ' hrs / week');
       }
-    }
+    },
+    change: update
   });
   $( "#duration" ).slider({
     range: "min",
@@ -77,7 +83,8 @@ $(function(){
       } else if ( ui.value >= 24 ) {
         $( "#duration-values" ).html('6+ months');
       }
-    }
+    },
+    change: update
   });
   $( "#posted-since" ).slider({
     range: "min",
@@ -85,24 +92,25 @@ $(function(){
     min: 1,
     max: 30,
     slide: function(event, ui) {
-      $('input[name="posted-since"]').val(ui.value);
+      $('input[name="posted_since"]').val(ui.value);
       if ( ui.value > 1 ) {
         $( "#posted-since-values" ).html('Last ' + ui.value + ' Days');
       } else {
         $( "#posted-since-values" ).html('Last Day');
       }
-    }
+    },
+    change: update
   });
   $('#contest-category-3').click(function(ev){
     $('label[for^="dt-category"]').toggleClass('hidden');
   });
-  $('input[name="dt-category[]"]').click(function(ev){
+  $('input[name="dt_category[]"]').click(function(ev){
     $('label[for^="dt-project-type"]', 'span.' + $(this).attr('id')).toggleClass('hidden');
   });
   $('#contest-category-8').click(function(ev){
     $('label[for^="it-category"]').toggleClass('hidden');
   });
-  $('input[name="it-category[]"]').click(function(ev){
+  $('input[name="it_category[]"]').click(function(ev){
     $('label[for^="it-project-type"]', 'span.' + $(this).attr('id')).toggleClass('hidden');
   });
 });
