@@ -19,7 +19,7 @@ class Rss extends CI_Controller {
 		$this->projects();
 	}
 	
-	function projects()
+	function projects($site = 'designtourney') // set to designtourney or idea-contest for the different types; the filtering is done in the view
 	{
 		$this->load->model('project');
 		$data['projects'] = $this->project->active(array('end_date'=>'asc'));
@@ -30,7 +30,7 @@ class Rss extends CI_Controller {
         $data['page_description'] = 'Active contests on HiretheWorld.com';
         $data['page_language'] = 'en-ca';
         $data['creator_email'] = 'Support(at)hiretheworld.com';    
-        $data['site'] = 'designtourney';
+        $data['site'] = $site;
 		$data['projectObject'] = $this->project;
         header("Content-Type: application/rss+xml");
 		$this->load->view('rss/projects', $data);
