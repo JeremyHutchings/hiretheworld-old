@@ -31,8 +31,10 @@ class SystemProject extends BaseModel
   var $project_modified;
   /** @var integer */
   var $project_subcategory_id;
-  /** @var string */
+  /** @var integer */
   var $project_type;
+  /** @var integer */
+  var $project_subtype;
   /** @var integer */
   var $project_job_id;
   /** @var integer */
@@ -42,11 +44,15 @@ class SystemProject extends BaseModel
   /** @var date */
   var $project_date;
   /** @var integer */
+  var $project_duration;
+  /** @var integer */
   var $project_amount;
   /** @var integer */
   var $project_total;
   /** @var integer */
   var $project_entries;
+  /** @var integer */
+  var $project_fr_workload;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
