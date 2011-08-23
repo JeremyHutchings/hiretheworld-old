@@ -101,6 +101,16 @@ $(function(){
     },
     change: update
   });
+  $('input[type="checkbox"]', $('#categories')).click(function(ev){
+    if ( $(this).hasClass('all') ) {
+      if ( $(this).is(':checked') ) {
+        $('#categories input').not('.all').attr('checked', false);
+        $('label.nested-1, label.nested-2').slideUp();
+      }
+    } else {
+      $('#categories input.all').attr('checked', false);
+    }
+  });
   $('#contest-category-3').click(function(ev){
     $('label[for^="dt-category"]').toggleClass('hidden');
   });

@@ -43,3 +43,9 @@
 #content .portalContent label.hidden {
   display: none;
 }
+#content .nested-1 {
+  margin-left: 20px;
+}
+#content .nested-2 {
+  margin-left: 40px;
+}

@@ -37,11 +37,11 @@
               ?>
             </div>
             <h1>Contest Filters</h1>
-            <div class="options">
+            <div class="options" id="categories">
               <h1>Contest Categories</h1>
               <?
                 $category_num = 0;
-                echo form_label(form_checkbox('contest_category[]', $category_num, true, "id=\"contest-category-$category_num\"").'All Contests', "contest-category-$category_num");
+                echo form_label(form_checkbox('contest_category[]', $category_num, true, "id=\"contest-category-$category_num\" class=\"all\"").'All Contests', "contest-category-$category_num");
 
                 $category_num = $categories['dt_project'];
                 echo form_label(form_checkbox('contest_category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Design Contests', "contest-category-$category_num");
@@ -49,14 +49,14 @@
                 foreach ( $dt_cats as $dt_cat )
                 {
                   $catObj->load($dt_cat);
-                  echo form_label(form_checkbox('dt_category[]', $catObj->id, false, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'prepend-half hidden'));
+                  echo form_label(form_checkbox('dt_category[]', $catObj->id, false, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'nested-1 hidden'));
                   $projectTypes = $catObj->projectTypes();
 
                   echo "<span class=\"dt-category-{$catObj->id}\">";
                   foreach ( $projectTypes as $projectType )
                   {
                     $projectTypeObj->load($projectType);
-                    echo form_label(form_checkbox('dt_project_type[]', $projectTypeObj->id, false, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden'));
+                    echo form_label(form_checkbox('dt_project_type[]', $projectTypeObj->id, false, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'nested-2 hidden'));
                   }
                   echo "</span>";
                 }
@@ -70,14 +70,14 @@
                 foreach ( $it_cats as $it_cat )
                 {
                   $catObj->load($it_cat);
-                  echo form_label(form_checkbox('it_category[]', $catObj->id, false, 'id="it-category-'.$catObj->id.'"').$catObj->name, 'it-category-'.$catObj->id, array('class'=>'prepend-half hidden'));
+                  echo form_label(form_checkbox('it_category[]', $catObj->id, false, 'id="it-category-'.$catObj->id.'"').$catObj->name, 'it-category-'.$catObj->id, array('class'=>'nested-1 hidden'));
                   $projectTypes = $catObj->projectTypes();
 
                   echo "<span class=\"it-category-{$catObj->id}\">";
                   foreach ( $projectTypes as $projectType )
                   {
                     $projectTypeObj->load($projectType);
-                    echo form_label(form_checkbox('it_project_type[]', $projectTypeObj->id, false, 'id="it-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'it-project-type-'.$projectTypeObj->id, array('class'=>'prepend-1 hidden'));
+                    echo form_label(form_checkbox('it_project_type[]', $projectTypeObj->id, false, 'id="it-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'it-project-type-'.$projectTypeObj->id, array('class'=>'nested-2 hidden'));
                   }
                   echo "</span>";
                 }
