@@ -44,7 +44,7 @@
                 echo form_label(form_checkbox('contest-category[]', $category_num, true, "id=\"contest-category-$category_num\"").'All Contests', "contest-category-$category_num");
 
                 $category_num = $categories['dt_project'];
-                echo form_label(form_checkbox('contest-category[]', $category_num, true, "id=\"contest-category-$category_num\"").'Design Contests', "contest-category-$category_num");
+                echo form_label(form_checkbox('contest-category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Design Contests', "contest-category-$category_num");
 
                 foreach ( $dt_cats as $dt_cat )
                 {
@@ -62,10 +62,10 @@
                 }
 
                 $category_num = $categories['video_contest'];
-                echo form_label(form_checkbox('contest-category[]', $category_num, true, "id=\"contest-category-$category_num\"").'Video Contests', "contest-category-$category_num");
+                echo form_label(form_checkbox('contest-category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Video Contests', "contest-category-$category_num");
 
                 $category_num = $categories['idea_contest'];
-                echo form_label(form_checkbox('contest-category[]', $category_num, true, "id=\"contest-category-$category_num\"").'Idea Contests', "contest-category-$category_num");
+                echo form_label(form_checkbox('contest-category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Idea Contests', "contest-category-$category_num");
 
                 foreach ( $it_cats as $it_cat )
                 {
