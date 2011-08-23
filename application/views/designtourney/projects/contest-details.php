@@ -14,7 +14,7 @@
         <div class="span-11 last button-container silver">
           <div class="span-5">
             <h5>Standard Contest</h5>
-            Total: $###
+            Total: <?= money( $project->amount() ) ?> 
           </div>
           <div class="span-5 last">
             <a href="#" class="action go-right right">Start Your Contest</a>
@@ -34,7 +34,8 @@
               <th>
                 <div class="budget-type">Budget</div class="budget-type">
                 <div class="budget-level-top">
-                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'budget' )->prize_multiplier ?></div>
+                  <? $budget = $project->budgetType( 'budget' ); ?>
+                  <div class="price"><?= money( $project_type->minimum_price * $budget->prize_multiplier + $budget->fee, true ) ?></div>
                 </div>
                 <div class="budget-level-bottom">
                 </div>
@@ -42,7 +43,8 @@
               <th class="popular">
                 <div class="budget-type">Standard</div class="budget-type">
                 <div class="budget-level-top">
-                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier ?></div>
+                  <? $standard = $project->budgetType( 'standard' ); ?>
+                  <div class="price"><?=  money( $project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier + $standard->fee, true )  ?></div>
                   <p class="popular">Most Popular</p>
                 </div>
                 <div class="budget-level-bottom popular">
@@ -51,7 +53,8 @@
               <th>
                 <div class="budget-type">Pro</div class="budget-type">
                 <div class="budget-level-top">
-                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier ?></div>
+                  <? $pro = $project->budgetType( 'pro' ); ?>
+                  <div class="price"><?=  money( $project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier + $pro->fee, true )  ?></div>
                 </div>
                 <div class="budget-level-bottom">
                 </div>
@@ -140,16 +143,22 @@
         <h3>Privacy Options</h3>
         <p>Is your company cyrrently in stealth mode? Customize your contest to meet 
         the unique needs of your business.</p>
-
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[4]', 'id' => 'feature[4]', 'value' => 4, 'checked' => $project->is(4))); ?></div>
+        
+        <div class="span-1">
+          <? $nda = $project->feature('nda', true) ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$nda->id.']', 'id' => 'feature['.$nda->id.']', 'value' => $nda->id, 'checked' => $project->is('nda') ) ); ?>
+        </div>
         <div class="span-22 append-bottom last">
-          <?= form_label('Stealth Mode (+$69)', 'feature[4]'); ?>
+          <?= form_label('Stealth Mode (+$69)', 'feature['.$nda->id.']'); ?>
           <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer
                   to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also
                   excluded from search engines such as Google and Bing.</span>', 'feature[4]'); ?>
         </div>
 
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[3]', 'id' => 'feature[3]', 'value' => 3, 'checked' => $project->is(3))); ?></div>
+        <div class="span-1">
+          <? $see = $project->feature('see', true) ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$see->id.']', 'id' => 'feature['.$see->id.']', 'value' => $see->id, 'checked' => $project->is('see') ) ); ?>
+        </div>
         <div class="span-22 last append-bottom">
           <?= form_label('Search Engine Exclusion (+$39)', 'feature[3]'); ?>
           <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'feature[3]'); ?>

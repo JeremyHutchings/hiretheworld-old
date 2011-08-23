@@ -54,7 +54,7 @@
       </div>
       <div class="step-3" id="contest-details">
         <? if( $this->input->get('continue') == 3 ): ?>
-          <? $this->load->view('designtourney/projects/project-types'); ?>
+          <? $this->load->view('designtourney/projects/contest-details'); ?>
           <?= form_hidden('step',3) ?>
         <? endif ?>
       </div>

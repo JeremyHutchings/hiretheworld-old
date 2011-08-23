@@ -238,7 +238,19 @@ class Project extends BaseProject
     $new_project_type_id = intval($new_project_type_id);
     $new_budget_type_id = intval($new_budget_type_id);
 
-    $results = $this->db->query('select contest_features_available.id, code, name, can_edit, price, `default`, description from contest_features_available inner join contest_features_project_types on contest_features_available.id = contest_features_project_types.feature_id inner join contest_budget_types_features_project_types on contest_features_available.id = contest_budget_types_features_project_types.feature_id where contest_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.contest_budget_type_id = '.$new_budget_type_id.';')->result_array();
+    $results =
+      $this->db
+      ->select('contest_features_available.id, code, name, can_edit, price, default, description')
+      ->from('contest_features_available')
+      ->join('contest_features_project_types', 'contest_features_available.id = contest_features_project_types.feature_id')
+      ->join('contest_budget_types_features_project_types',' contest_features_available.id = contest_budget_types_features_project_types.feature_id')
+      ->where('contest_features_project_types.project_type_id', $new_project_type_id)
+      ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
+      ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
+      ->get()
+      ->result_array();
+      var_dump($results);
+    //$results = $this->db->query('select contest_features_available.id, code, name, can_edit, price, `default`, description from contest_features_available inner join contest_features_project_types on contest_features_available.id = contest_features_project_types.feature_id inner join contest_budget_types_features_project_types on contest_features_available.id = contest_budget_types_features_project_types.feature_id where contest_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.contest_budget_type_id = '.$new_budget_type_id.' and ( contest_features_available.expiry >= '.date('Y-m-d').' or contest_features_available.expiry IS NULL )  ;')->result_array();
 
     foreach ( $results as $row)
     {
@@ -326,16 +338,20 @@ class Project extends BaseProject
    *
    * @return array|boolean : Array will be one of the entries from $_FEATURES
    */
-  public function feature($feature_param)
+  public function feature($feature_param, $return_object = false)
   {
+    $return = false;
     foreach( self::$_FEATURES as $feature )
     {
       if( is_numeric($feature_param) and $feature_param == $feature['id'] )
-        return $feature;
+        $return = $feature;
       elseif( $feature_param == $feature['code'] )
-        return $feature;
+        $return = $feature;
     }
-    return false;
+    if( $return and $return_object )
+      return (object) $return;
+    else
+      return $return; 
   }
 
   /**

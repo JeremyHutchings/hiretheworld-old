@@ -1408,8 +1408,6 @@ class Projects extends CI_Controller {
     $this->load->model('country');
     $this->load->model('category');
     
-    $increment_step = false;
-
     if( !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
     {
       $this->project->read( $contest_cookie->id ); 
@@ -1436,11 +1434,17 @@ class Projects extends CI_Controller {
       $this->project->length = 7;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,7) ];
       $this->project->save();
+      $this->project->savePrizes( array($this->project->budgetType('standard')->prize_multiplier * $this->project->projectType()->minimum_price) ); 
     }
     $contest_cookie_name = 'htw_design_contest';
     $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
     $cookie_object->id = $this->project->id;
-    $cookie_object->step = 2;
+    if( $this->input->get('step') )
+      $cookie_object->step = $this->input->get('step');
+    elseif( isset( $contest_cookie ) and $contest_cookie !== false )
+      $cookie_object->step = $contest_cookie->step;
+    else
+      $cookie_object->step = 1;
     $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
     setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
 
@@ -1455,7 +1459,7 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'Start a New Contest';
     $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
     
-    if( $this->input->get('step') == 2 or $this->input->get('continue') == 2 )
+    if( $this->input->get('step') == 2 or $this->input->get('continue') == 2 or $this->input->get('step') == 3 or $this->input->get('continue') == 3 )
     {
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -1472,6 +1476,8 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('step') == 2 )
       $this->load->view('designtourney/projects/create-brief', $data);
+    elseif( $this->input->get('step') == 3 )
+      $this->load->view('designtourney/projects/contest-details', $data);
     else
       $this->load->view('includes/main', $data);
   }

@@ -157,7 +157,8 @@ $(function()
   $('#contest-details a.confirm').live('click', function(ev){
      ev.preventDefault();
      $.ajax({
-        url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id + '/start-contest',
+        url: $('#base_url').val() + 'designtourney/projects/new/',
+        data: {project_type_id : project_type_id, step : 3},
         success: function (data){
           $('#start-contest').html(data);
           displayTab('start-contest');
@@ -184,7 +185,8 @@ $(function()
     $('form#brief-form').validate();
     if($('form#brief-form').valid()) {
       $.ajax({
-        url: $('#base_url').val() + 'designtourney/projects/createBrief/' + project_type_id + '/contest-details',
+        url: $('#base_url').val() + 'designtourney/projects/new/',
+        data: {project_type_id : project_type_id, step : 3},
         success: function (data){
           $('#contest-details').html(data);
           if( $('input[name="budget_type_id"]:checked').length == 0 )

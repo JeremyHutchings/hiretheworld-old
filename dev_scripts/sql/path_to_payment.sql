@@ -17,6 +17,7 @@ UPDATE dt_styles SET description = "Abstract marks use a single shape or symbol 
 
 simplicity as customers recognize abstract logos at a single glance.<br />" WHERE id = 1;
 
+
 UPDATE dt_styles SET description = "An emblem uses a shape or picture to literally or metaphorically represent a company or brand. 
 
 Generally the organization's name will be included in the emblem.<br />" WHERE id = 4;
@@ -51,7 +52,9 @@ DECLARE `new_project_type_id` INT(11);
 DECLARE `cur_project_type_id` CURSOR FOR 
 SELECT DISTINCT `project_type_id` FROM `contest_questions`;
 
+
 project_types: BEGIN
+
     DECLARE `done` BOOLEAN DEFAULT FALSE;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET `done` = TRUE;
     OPEN `cur_project_type_id`;
@@ -62,6 +65,7 @@ project_types: BEGIN
         INSERT INTO contest_questions 
             (`project_type_id`,`question_name`,`question_text`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`type`)
             VALUES
+
                 ( `new_project_type_id`, 'feminine', 'Masculine, Feminine', 'feminine-masculine slider', 1, 1, 0, 2 ),
                 ( `new_project_type_id`, 'mature', 'Young, Mature', 'young-mature slider', 1, 1, 0, 2 ),
                 ( `new_project_type_id`, 'classic', 'Modern, Classic', 'modern-classic slider', 1, 1, 0, 2 ),
@@ -101,3 +105,9 @@ UPDATE contest_questions SET TYPE = 1 WHERE TYPE IS NULL;
 ALTER TABLE `dt_projects` CHANGE `organization_name` `organization_name` MEDIUMTEXT CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
 ALTER TABLE `dt_projects`     CHANGE `name` `name` CHAR(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
 ALTER TABLE `dt_projects`     CHANGE `budget_type_id` `budget_type_id` SMALLINT(2) NULL ;
+INSERT INTO `contest_feature_types`(`id`,`name`) VALUES ( NULL,'discounted');
+ALTER TABLE `contest_features_available`     ADD COLUMN `expiry` DATE NULL AFTER `price`;
+UPDATE contest_features_available SET expiry = '2011-08-25';
+INSERT INTO contest_features_available(CODE,NAME,description,price) SELECT CODE,NAME,description,price FROM contest_features_available;
+INSERT INTO contest_budget_types_features_project_types (contest_budget_type_id,feature_id,project_type_id,feature_included,can_edit) SELECT contest_budget_type_id,feature_id + 7,project_type_id,feature_included,can_edit FROM contest_budget_types_features_project_types;
+INSERT INTO contest_features_project_types (feature_id,project_type_id,`default`) SELECT feature_id+7,project_type_id,`default` FROM contest_features_project_types;
