@@ -136,7 +136,7 @@ class Users extends CI_Controller {
     $data['view'] = 'users/register';
     $data['assets'] = get_assets('users/register');
     $data['page_title'] = 'Register &raquo; Users';
-    $data['page_description'] = 'Register at HiretheWorld to hire contractors from around the world or make money as a contractor';
+    $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance jobs!';
     $data['page'] = 'register';
     $this->load->view('includes/main', $data);
   }
