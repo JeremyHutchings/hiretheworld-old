@@ -14,6 +14,8 @@ CREATE TABLE `users_filters` (
   `show_vc` tinyint(1) NOT NULL DEFAULT '1' COMMENT 'show video contest?',
   `show_sc` tinyint(1) NOT NULL DEFAULT '1' COMMENT 'show sound contest?',
   `global_status_mask` int(11) NOT NULL DEFAULT '0' COMMENT 'global status flags are bits, so AND this field with the global status field; i.e. the global status flags in this field are effectively OR''ed together',
+  `subcategory_list_contest` TEXT  DEFAULT NULL COMMENT 'subcategory list for design and idea contests (pipe separated list)',
+  `subcategory_list_freelance` TEXT  DEFAULT NULL COMMENT 'subcategory list for freelance (pipe separated list)',
   `time_low` int(11) NOT NULL DEFAULT '-1' COMMENT 'show from time() - time_low seconds (ignore if -1; user resolution should be in hours or days, so -1 should never be used)',
   `time_high` int(11) NOT NULL DEFAULT '-1' COMMENT 'show to time() - time_high seconds (ignore if -1; user resolution should be in hours or days, so -1 should never be used)',
   `amount_low` decimal(9,2) NOT NULL DEFAULT '-1.00' COMMENT 'single prize amount >= this value (ignore if -1)',
