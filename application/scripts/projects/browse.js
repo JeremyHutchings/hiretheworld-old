@@ -6,7 +6,7 @@ function update() {
   });
   $('#filter').ajaxSubmit({
     success: function(data){
-      $('#list').append(data);
+      $('#list').append(data + "<br>");
       $.modal.close();
     }
   });
@@ -93,13 +93,13 @@ $(function(){
       }
     }
   });
-  $('#contest-category-2').click(function(ev){
+  $('#contest-category-3').click(function(ev){
     $('label[for^="dt-category"]').toggleClass('hidden');
   });
   $('input[name="dt-category[]"]').click(function(ev){
     $('label[for^="dt-project-type"]', 'span.' + $(this).attr('id')).toggleClass('hidden');
   });
-  $('#contest-category-4').click(function(ev){
+  $('#contest-category-8').click(function(ev){
     $('label[for^="it-category"]').toggleClass('hidden');
   });
   $('input[name="it-category[]"]').click(function(ev){
