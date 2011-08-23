@@ -342,7 +342,7 @@ abstract class BaseProject extends BaseModel
    *
    * @return mixed int|null
    */
-  public function project_get_duration()
+  public function project_fr_workload()
   {
     return null;
   }
