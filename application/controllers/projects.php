@@ -29,6 +29,7 @@ class Projects extends CI_Controller
   {
     $this->load->model('category', 'category', true);
     $this->load->model('projecttype', 'projectType', true);
+    $data['categories'] = Category::$_TYPES;
     $data['dt_cats'] = $this->category->all(category::$_TYPES['dt_project']);
     $data['it_cats'] = $this->category->all(category::$_TYPES['idea_contest']);
     $data['catObj'] = $this->category;
@@ -64,4 +65,15 @@ class Projects extends CI_Controller
     $data['data'] = json_encode($_POST);
     $this->load->view('projects/update', $data);
   }
+
+  public function test()
+  {
+    $json_str = '{"filters":"1","status":["1","2"],"contest-category":["1","2"],"dt-category":["20"],"dt-project-type":["8","9"],"end-date":"14","budget-range":"150,500","job-category":["1"],"job-type":["1"],"workload":"20","duration":"12","posted-since":"14"}';
+    $json_str = '{"filters":"1","contest-category":["1"],"dt-category":["20"],"dt-project-type":["8","9"],"end-date":"14","budget-range":"150,500","job-category":["1"],"job-type":["1"],"workload":"20","duration":"12","posted-since":"14"}';
+
+echo "<pre>";
+    print_r(json_decode($json_str));
+
+  }
+
 }

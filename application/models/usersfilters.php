@@ -39,6 +39,10 @@ class UsersFilters extends BaseModel
   var $show_sc;
   /** @var integer */
   var $global_status_mask;
+  /** @var string */
+  var $subcategory_list_contest;
+  /** @var string */
+  var $subcategory_list_freelance;
   /** @var integer */
   var $time_low;
   /** @var integer */
@@ -76,6 +80,36 @@ class UsersFilters extends BaseModel
   {
     $this->fixVars();
     return parent::save();
+  }
+
+  /**
+   * get status group value for $name
+   *
+   * If $name is a key in $_GLOBAL_STATUS, return the global status
+   * value, else match with a pre-defined group.  Pre-defined groups are
+   * named by a number, OR by an upper-case string.
+   *
+   * Return the 'OPEN' group by default.
+   *
+   * @param string $name
+   * @return integer
+   */
+  private function getStatusGroup($name)
+  {
+    if (isset(SystemProject::$_GLOBAL_STATUS[$name]))
+    {
+      return SystemProject::$_GLOBAL_STATUS[$name];
+    }
+
+    switch ($name)
+    {
+      case 2       :
+      case 'CLOSE' : return SystemProject::$_GLOBAL_STATUS['close'] + SystemProject::$_GLOBAL_STATUS['archive'];
+      case 1       :
+      case 'OPEN'  :
+      default      : return SystemProject::$_GLOBAL_STATUS['stage'] + SystemProject::$_GLOBAL_STATUS['open'];
+    }
+
   }
 
   /**
@@ -136,16 +170,58 @@ class UsersFilters extends BaseModel
       case "default_open" :
       {
         $this->name = $name;
-        $this->global_status_mask = SystemProject::$_GLOBAL_STATUS['stage'] + SystemProject::$_GLOBAL_STATUS['open'];
+        $this->global_status_mask = $this->getStatusGroup('OPEN');
       }; break;
       case "default_close" :
       {
         $this->name = $name;
-        $this->global_status_mask = SystemProject::$_GLOBAL_STATUS['close'] + SystemProject::$_GLOBAL_STATUS['archive'];
+        $this->global_status_mask = $this->getStatusGroup('CLOSE');
       }; break;
 
     }
 
+  }
+
+  /**
+   * populate from json data
+   *
+   * Populate this object from json $data.  If $data is a string, run it
+   * through json_decode to get an object.  Clear the object even if the
+   * decode is not successful.
+   *
+   * Return true if successful parse.
+   *
+   * @param mixed string|object
+   * @return boolean
+   */
+  public function populateFromJSON($data)
+  {
+    $this->clear();
+
+    if (is_string($data))
+    {
+      $data = json_decode($data);
+    }
+
+    if (!is_object($data))
+    {
+      return false;
+    }
+
+    // status: 1=open; 2=close
+    if (!property_exists($data, 'status') && !is_array($data->status))
+    {
+      // display all open jobs by default (even if no status is
+      // specified)
+      $this->global_status_mask |= $this->getStatusGroup();
+    }
+    foreach ($data->status as $key => $value)
+    {
+      // we want all the specified status groups, so make sure to '|='
+      $this->global_status_mask |= $this->getStatusGroup($value);
+    }
+
+    return true;
   }
 
   /**
