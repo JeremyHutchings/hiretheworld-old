@@ -1764,7 +1764,7 @@ class Admin extends CI_Controller {
           $ext = get_mime_by_extension($file['full_path']);
           $raw_name = strtolower($file['raw_name']);
           $orig_name = strtolower($file['raw_name']);
-          $file_ext = $file['file_ext'];
+          $file_ext = strtolower($file['file_ext']);
           $count = 1;
           while (true)
           {
