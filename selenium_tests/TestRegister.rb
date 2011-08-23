@@ -17,7 +17,7 @@ class TestRegister < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    `php #{File.dirname(__FILE__)}/../dev_scripts/db_clean_local.php`
+    `ruby #{File.dirname(__FILE__)}/helpers/DBCleanLocal.rb`
 
     db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/config/database.yml")).result)
     db_host     = db['local']['host']
