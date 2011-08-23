@@ -25,17 +25,30 @@ class Projects extends CI_Controller
     $this->browse();
   }
 
+  public function browse()
+  {
+    $this->load->model('category', 'category', true);
+    $this->load->model('projecttype', 'projectType', true);
+    $data['dt_cats'] = $this->category->all(category::$_TYPES['dt_project']);
+    $data['it_cats'] = $this->category->all(category::$_TYPES['idea_contest']);
+    $data['catObj'] = $this->category;
+    $data['projectTypeObj'] = $this->projectType;
+    $data['assets'] = get_assets('projects/browse');
+    $data['page_title'] = 'Find Work';
+    $data['page_description'] = 'Find Work';
+    $data['view'] = 'projects/browse';
+    $this->load->view('includes/main', $data);
+  }
+
   /**
    * integrated browse list of all projects in the system
    *
    * @param string name of browse filter, or use default filter if null
    */
-  public function browse($filter = null)
+  public function update($filter = null)
   {
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
-    $this->load->model('category', 'category', true);
-    $this->load->model('projecttype', 'projectType', true);
     // read user filter
     if( $this->auth_user->loggedIn() )
     {
@@ -48,20 +61,7 @@ class Projects extends CI_Controller
 
     // apply filter to SystemProject list
     $data['list'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
-    $data['dt_cats'] = $this->category->all(category::$_TYPES['dt_project']);
-    $data['it_cats'] = $this->category->all(category::$_TYPES['idea_contest']);
-    $data['catObj'] = $this->category;
-    $data['projectTypeObj'] = $this->projectType;
-    $data['assets'] = get_assets('projects/browse');
-    $data['page_title'] = 'Find Work';
-    $data['page_description'] = 'Find Work';
-    $data['view'] = 'projects/browse';
-    $this->load->view('includes/main', $data);
-  }
-
-  public function update()
-  {
     $data['data'] = json_encode($_POST);
-    $this->load->view('ajax-response', $data);
+    $this->load->view('projects/update', $data);
   }
 }
