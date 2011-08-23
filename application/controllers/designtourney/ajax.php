@@ -114,9 +114,6 @@ class Ajax extends CI_Controller {
     $this->project->status = project::$_STATUS['Draft'];
     $this->project->saved = date('Y-m-d H:i:s');
     $this->project->save();
-    $this->project->saveAnswers();
-    $this->project->saveStyles( $this->input->post('style_id') );
-    $this->project->savePrizes($this->input->post('prize'));
     $data = array(); 
     
     // contest-details page
@@ -135,11 +132,15 @@ class Ajax extends CI_Controller {
           $paid_features[] = $feature['id'];
       }
       $this->project->saveFeatures( $paid_features,$free_features );
+      $data['project']['amount'] = money($this->project->amount( false ));
+      $this->project->savePrizes($this->input->post('prize'));
     }
 
     // create-brief page
     if ( $this->input->post('step') == 2 )
     {
+      $this->project->saveAnswers();
+      $this->project->saveStyles( $this->input->post('style_id') );
       $config['upload_path'] = './application/tmp/';
       $config['max_size'] = '51200';
       $config['encrypt_name'] = true;

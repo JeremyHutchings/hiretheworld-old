@@ -114,3 +114,6 @@ INSERT INTO contest_features_project_types (feature_id,project_type_id,`default`
 ALTER TABLE `contest_features_available` DROP COLUMN `expiry`,    ADD COLUMN `start_date` DATE NOT NULL AFTER `price`,     ADD COLUMN `end_date` DATE NULL AFTER `start_date`;
 UPDATE contest_features_available SET start_date = '2009-09-01', end_date = '2011-08-24' WHERE id < 8;
 UPDATE contest_features_available SET start_date = '2011-08-25' WHERE id >= 8;
+ALTER TABLE `contest_budget_types_features_project_types`     ADD COLUMN `default` TINYINT(1) DEFAULT '1' NULL AFTER `can_edit`;
+UPDATE contest_budget_types_features_project_types SET `default` = 0 WHERE feature_id = 6 OR feature_id = 13;
+DROP TABLE contest_features_project_types;

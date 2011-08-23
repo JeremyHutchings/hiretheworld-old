@@ -1411,7 +1411,7 @@ class Projects extends CI_Controller {
     if( !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
     {
       $this->project->read( $contest_cookie->id ); 
-      if( $this->project->exists() and !$this->input->get('continue') )
+      if( $this->project->exists() and !$this->input->get('continue') and !$this->input->get('step') )
       {
         if( $contest_cookie->step == 2 )
           $link = '<a href="'.site_url('designtourney/projects/new/?continue=2#tab-create-brief', true).'" title="Design Brief">Yes</a>';
