@@ -4,10 +4,6 @@ $(function()
   var buttons = '';
   var form = '';
 
-  if ( $('div.comment').length < 1 )
-  {
-    $('div#interview-box').hide();
-  }
   $('a.interview').live('click',function(ev) {
     $('div#interview-box').fadeIn();
   });
