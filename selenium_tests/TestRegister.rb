@@ -35,7 +35,6 @@ class TestRegister < Test::Unit::TestCase
 
   # teardown is run after every test
   def teardown
-    # take a screenshot using imagemagick's import command
     time = Time.new
     $driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
