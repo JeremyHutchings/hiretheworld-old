@@ -372,7 +372,7 @@ class Projects extends CI_Controller {
 
         $data['assets'] = get_assets('projects/viewEntries');
         $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Entries page '.$page_number;
-        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->category()->name . '. Description: ' . $this->project->_html->public_description;
+        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
 
         $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
         if( $numberOfComments > 0 )
@@ -595,7 +595,7 @@ class Projects extends CI_Controller {
 
       $data['assets'] = get_assets('projects/viewBrief');
       $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
-      $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->category()->name . '. Description: ' . $this->project->_html->public_description;
+      $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
       $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
       if( $numberOfComments > 0 )
       {

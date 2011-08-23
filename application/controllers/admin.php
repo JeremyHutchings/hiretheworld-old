@@ -51,43 +51,24 @@ class Admin extends CI_Controller {
       $this->load->library('reports');
 
       if( is_null($start_date) )
-      {
-        $last_month = date('m', strtotime('last month'));
-        $last_year = date('Y', strtotime('last month'));
-        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
-      }
+        $start_date = strtotime('-30 days', now());
       else
         $start_date = strtotime($start_date);
-
+       
       $start_date = date('Y-m-d', $start_date);
-
-      if( is_null($end_date) ) $end_date = date('Y-m-d');
-      else $end_date = date('Y-m-d', strtotime($end_date));
-
-      $year_count = date('Y', strtotime($end_date)) - date('Y', strtotime($start_date));
-      $month_count = $year_count*12 + date('m', strtotime($end_date)) - date('m', strtotime($start_date));
-      $week_count = $year_count*52 + date('W', strtotime($end_date)) - date('W', strtotime($start_date));
-      $day_count = diff($end_date, $start_date)->days +1;
+      
+      if( is_null($end_date) )
+        $end_date = date('Y-m-d');
+      else
+        $end_date = date('Y-m-d', strtotime($end_date));
 
       $res = $this->reports->countUsers($start_date, $end_date);
       $total_new_users = $res->new_users;
       $total_users = $res->total_users;
 
-      if($month_count >= 4)
-      {
-        $historyData = $this->reports->countUsersHistory('month', $start_date, $end_date);
-        $data['chartInterval'] = 'Months';
-      }
-      elseif($week_count >=3)
-      {
-        $data['chartInterval'] = 'Weeks';
-        $historyData = $this->reports->countUsersHistory('week', $start_date, $end_date);
-      }
-      elseif($day_count >=2)
-      {
-        $data['chartInterval'] = 'Days';
-        $historyData = $this->reports->countUsersHistory('day', $start_date, $end_date);
-      }
+      $historyData = $this->reports->countUsersHistory( $start_date, $end_date );
+      $data['chartInterval'] = ucfirst($historyData['period']);
+      $historyData = $historyData['data'];
 
       foreach( $historyData as $cur )
       {
@@ -98,16 +79,15 @@ class Admin extends CI_Controller {
 
       $this->load->model('htw_user', 'user', true);
 
-      $data['users'] = $this->user->getUsersList();
       $data['assets'] = get_assets('admin/users');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/users';
       $data['page'] = 'users';
       $data['page_description'] = '';
       $data['page_title'] = 'Users';
-      $data['userObject'] = $this->user;
       $data['start_date'] = $start_date;
       $data['end_date'] = $end_date;
+      $data['allow_no_dates'] = false;
 
       $data['total_new_users'] = $total_new_users;
       $data['total_users'] = $total_users;
@@ -133,7 +113,7 @@ class Admin extends CI_Controller {
    *
    * @param {boolean} $ajax : loads different views for ajax and non-ajax calls of this function
    */
-  function listUsers($ajax = false)
+  function listUsers($method = 'view')
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -192,7 +172,6 @@ class Admin extends CI_Controller {
 
       // Get the list
       $this->load->model('htw_user', 'user', true);
-      $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
 
       // Prepare the filter text
       $filterText = ''; $div = '';
@@ -216,15 +195,22 @@ class Admin extends CI_Controller {
       $data['userObject'] = $this->user;
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listUsers';
-
-      if ( $ajax === false )
+      
+      $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
+      
+      if( $method === 'export' )
+      {
+        //$this->load->helper('csv');
+        //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
+      }
+      elseif( $method === 'ajax' )
+        $this->load->view('admin/users-list', $data);
+      else
       {
         $data['view'] = 'admin/wrapper';
         $data['view_page'] = 'admin/users-filter';
         $this->load->view('includes/main', $data);
       }
-      else
-        $this->load->view('admin/users-list', $data);
     }
     else
     {
@@ -238,67 +224,39 @@ class Admin extends CI_Controller {
    *
    * Genrates a list of opened jobs including private and deleted jobs
    */
-  function jobs($options = 'all+deleted+live', $from = null, $to = null)
+  function jobs()
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('job', 'job', true);
-      $ajax = $this->input->post('ajax');
+      $this->load->model('campaign', 'campaign', true);
 
-      $filter = array();
-      if ($ajax)
-      {
-        $all = $this->input->post('all');
-        $draft = $this->input->post('draft');
-        $open = $this->input->post('open');
-        $filled = $this->input->post('filled');
-        $closed = $this->input->post('closed');
-        $deleted = $this->input->post('deleted');
-        $live = $this->input->post('live');
-
-        if (is_date($this->input->post('from'))) $from = $this->input->post('from');
-        if (is_date($this->input->post('to'))) $to = $this->input->post('to');
-      }
+      if ( !$this->input->post() )
+        $filter = $this->input->get();
       else
-      {
-        $all = $draft = $open = $filled = $closed = $deleted = $live = 0;
-        $options = explode('+', $options);
-        foreach ($options as $option) $$option = true;
-        if ($deleted == 0 and $live == 0) $live = 1; // show live jobs if both are checked off
-      }
-
-      if ($draft) $status[] = 'draft';
-      if ($open or $filled) $status[] = 'open';
-      if ($closed) $status[] = 'closed';
-
-      if ($all or count($status)<1) $status = 'all';
-
-      $filter = array( 'status' => $status, 'date_from' => $from, 'date_to' => $to );
-      if ( $deleted and !$live ) $filter['deleted'] = 1;
-      elseif ( !$deleted and $live ) $filter['deleted'] = 0;
-
-      $campaign = $this->input->get('campaign_id');
-      if( !empty($campaign) ) $filter['campaign_id'] = $campaign;
-
-      $job_list = $this->job->get($filter);
+        $filter = $this->input->post();
       
-      if (!$all)
-      {
-        foreach ($job_list as $i => $job)
-        {
-          $this->job->clear();
-          $this->job->load($job);
+      // Save filters to the view data variable before we make any changes
+      $data['filter'] = $filter;
+      
+      // Parse 'deleted and/or live' filter
+      $deleted = ''; 
+      if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
+      elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
 
-          if ( $filled and !$open and !$this->job->isFilled() and !($this->job->isClosed() or $this->job->isDraft()) )
-            unset($job_list[$i]); // handles the filled status filter case
-          elseif ( $open and !$filled and $this->job->isFilled() and !($this->job->isClosed() or $this->job->isDraft()) )
-            unset($job_list[$i]); // handles the open status filter case
-        }
-      }
+      unset($filter['deleted']);
+      unset($filter['live']);
 
-      $data['checkbox'] = array('all'=>$all, 'draft'=>$draft, 'open'=>$open, 'filled'=>$filled, 'closed'=>$closed, 'deleted'=>$deleted, 'live'=>$live, 'from'=>$from, 'to'=>$to);
-      $data['jobs'] = $job_list;
+      if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
+      
+      // For status filters we need only keys
+      if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
+      
+      // Get the list
+      $data['jobs'] = $this->job->get($filter);
       $data['jobObject'] = $this->job;
+      
+      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
 
       $data['assets'] = get_assets('admin/jobs');
       $data['view'] = 'admin/wrapper';
@@ -306,12 +264,8 @@ class Admin extends CI_Controller {
       $data['page'] = 'jobs';
       $data['page_description'] = '';
       $data['page_title'] = 'Jobs';
-      $data['ajax'] = $ajax;
 
-      if( $ajax )
-        $this->load->view('admin/jobs-list', $data);
-      else
-        $this->load->view('includes/main', $data);
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -325,7 +279,7 @@ class Admin extends CI_Controller {
    *
    * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
    */
-  function campaigns($all = false)
+  function campaigns($startDate = null, $endDate = null, $all = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -333,15 +287,20 @@ class Admin extends CI_Controller {
 
       $this->load->helper('form');
       $this->load->library('reports');
-
+      
+      // Get data for the given time period
+      $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
+      
+      $data['start_date'] = $startDate;
+      $data['end_date'] = $endDate;
+      $data['allow_no_dates'] = true;
+      
       $data['assets'] = get_assets('admin/campaigns');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/campaigns';
       $data['page'] = 'campaigns';
       $data['page_description'] = '';
       $data['page_title'] = 'Campaigns';
-
-      $data['campaigns'] = $this->reports->summaryCampaigns($all);
 
       $this->load->view('includes/main', $data);
     }
@@ -564,43 +523,10 @@ class Admin extends CI_Controller {
     }
   }
 
-  /**
-   * marketing
-   *
-   * marketing summary report
-   */
-  function marketing()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->history->push('admin/campaigns');
-
-      $this->load->helper('form');
-      $this->load->library('reports');
-
-      $data['assets'] = get_assets('admin/campaigns');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/campaigns';
-      $data['page'] = 'campaigns';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Campaigns';
-
-      $data['campaigns'] = $this->reports->summaryCampaigns($all);
-
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  } // marketing
-
   function revenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
-
       $this->load->helper('form');
 
       if( is_null($start_date) )
@@ -646,8 +572,9 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
-      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+//      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+//      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
       foreach( $subcategories as $subcategory)
       {
@@ -660,22 +587,23 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategory->id]['tax'] = 0;
       }
       $count = 0;
-      foreach( $assignments as $assignment )
+      foreach( $payments as $payment )
       {
-        $this->payment = $this->payment->load($payments[$count]);
-        $this->assignment = $this->assignment->load($assignment);
+        $this->payment = $this->payment->load($payment);
+        $assignment = $this->payment->source();
         $revenue = $this->payment->amount;
-        $tax = $this->assignment->tax($this->payment);
-        $income = $this->assignment->fee( $this->payment ) ;
+        $tax = $assignment->tax($this->payment);
+        $income = $assignment->fee( $this->payment ) ;
         $cogs = $revenue - $income - $tax;
         $transactions = 1;
         $count++;
 
-        $data['fr'][$this->assignment->job()->subcategory_id]['revenue'] += $revenue;
-        $data['fr'][$this->assignment->job()->subcategory_id]['transactions'] += $transactions;
-        $data['fr'][$this->assignment->job()->subcategory_id]['cogs'] += $cogs;
-        $data['fr'][$this->assignment->job()->subcategory_id]['income'] += $income;
-        $data['fr'][$this->assignment->job()->subcategory_id]['tax'] += $tax;
+        $subcategoryId = $assignment->job()->subcategory_id;
+        $data['fr'][$subcategoryId]['revenue'] += $revenue;
+        $data['fr'][$subcategoryId]['transactions'] += $transactions;
+        $data['fr'][$subcategoryId]['cogs'] += $cogs;
+        $data['fr'][$subcategoryId]['income'] += $income;
+        $data['fr'][$subcategoryId]['tax'] += $tax;
 
         $data['fr']['transactions'] += $transactions;
         $data['fr']['revenue'] += $revenue;
@@ -773,7 +701,7 @@ class Admin extends CI_Controller {
           $data['ic']['cogs'] += $cogs;
           $data['ic']['income'] += $income;
           $data['ic']['tax'] += $tax;
-         }
+        }
 
         if( $project->last_rated >= $last_day )
           $data['dt']['daily_income'] += $income;
@@ -829,11 +757,11 @@ class Admin extends CI_Controller {
             $data['dt']['monthly_income'] += $income;
         }
 
-        foreach( $assignments as $assignment )
+        foreach( $payments as $payment )
         {
-          $this->payment = $this->payment->load($payments[key($assignments)]);
-          $this->assignment = $this->assignment->load($assignment);
-          $income = $this->assignment->fee( $this->payment );
+          $this->payment = $this->payment->load($payment);
+          $assignment = $this->payment->source();
+          $income = $assignment->fee( $this->payment );
 
           if( $this->payment->date >= $last_day )
             $data['fr']['daily_income'] += $income;
@@ -1328,8 +1256,8 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
-      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+//      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
       foreach( $subcategories as $subcategory)
       {
@@ -1342,22 +1270,23 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategory->id]['tax'] = 0;
       }
       $count = 0;
-      foreach( $assignments as $assignment )
+      foreach( $payments as $payment )
       {
-        $this->payment = $this->payment->load($payments[$count]);
-        $this->assignment = $this->assignment->load($assignment);
+        $this->payment = $this->payment->load($payment);
+        $assignment = $this->payment->source();
         $revenue = $this->payment->amount;
-        $tax = $this->assignment->tax($this->payment);
-        $income = $this->assignment->fee( $this->payment ) ;
+        $tax = $assignment->tax($this->payment);
+        $income = $assignment->fee( $this->payment ) ;
         $cogs = $revenue - $income - $tax;
         $transactions = 1;
         $count++;
 
-        $data['fr'][$this->assignment->job()->subcategory_id]['revenue'] += $revenue;
-        $data['fr'][$this->assignment->job()->subcategory_id]['transactions'] += $transactions;
-        $data['fr'][$this->assignment->job()->subcategory_id]['cogs'] += $cogs;
-        $data['fr'][$this->assignment->job()->subcategory_id]['income'] += $income;
-        $data['fr'][$this->assignment->job()->subcategory_id]['tax'] += $tax;
+        $subcategoryId = $assignment->job()->subcategory_id;
+        $data['fr'][$subcategoryId]['revenue'] += $revenue;
+        $data['fr'][$subcategoryId]['transactions'] += $transactions;
+        $data['fr'][$subcategoryId]['cogs'] += $cogs;
+        $data['fr'][$subcategoryId]['income'] += $income;
+        $data['fr'][$subcategoryId]['tax'] += $tax;
 
         $data['fr']['transactions'] += $transactions;
         $data['fr']['revenue'] += $revenue;
