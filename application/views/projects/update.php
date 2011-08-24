@@ -1,4 +1,5 @@
 <div class="span-14" id="results">
+  <?= $links ?>
   <? $projects = array_slice($list, 0, 7) ?>
   <? foreach ( $projects as $proj ): ?>
     <? $proj = (object)$proj ?>
