@@ -141,7 +141,7 @@ class UsersFilters extends BaseModel
   public function defaultFilter($name = null)
   {
     // load default setting
-    $this->name = "default_all";
+    $this->name = "all";
     $this->display_order = 0;
     $this->sort_order = "time|amount|total|entries|type";
     $this->view_notification = 0;
@@ -162,16 +162,24 @@ class UsersFilters extends BaseModel
     // load specified setting
     switch ($name)
     {
-      case "default_open" :
+      case "all" :
+        break;
+      case "open" :
       {
         $this->name = $name;
         $this->global_status_mask = $this->getStatusGroup('OPEN');
       }; break;
-      case "default_close" :
+      case "close" :
       {
         $this->name = $name;
         $this->global_status_mask = $this->getStatusGroup('CLOSE');
       }; break;
+      default :
+      {
+        // default is currently the same as open
+        $this->name = "default";
+        $this->global_status_mask = $this->getStatusGroup('OPEN');
+      }
 
     }
 
