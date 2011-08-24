@@ -2513,46 +2513,10 @@ class HTW_User extends BaseModel
         $data['view'] = 'emails/confirmation';
       
       sendEmail($data);
+      
+      $ci->load->helper('campaign_tracking_helper');
+      register_user_to_campaign($this);
 
-      // If a campaign cookie is found then make sure it's not expired. If the campaign is
-      // still valid then associate the user with the campaign, and send out any related
-      // emails if they exist.
-      //if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
-      //{
-      //  $this->load->model('campaign', 'campaign', true);
-      //  $this->campaign->readByCode($campaign->code);
-      //  if( $this->campaign->exists() and !$this->campaign->expired() )
-      //  {
-      //    $this->campaign->addUser($this->user);
-      //    if( $this->campaign->hasEmail() )
-      //    {
-      //      $data['user'] = $this->user;
-      //      $data['subject'] = $this->campaign->email_subject;
-      //      $data['view'] = campaign::$_EMAIL_FOLDER.$this->campaign->email_file;
-      //      if( isset( $this->campaign->email_attachment ) )
-      //      {
-      //        $this->load->library('s3');
-      //        $attachment = $this->s3->getObject($this->campaign->email_attachment, 'static');
-      //        $attachment_name = time().'-'.$this->campaign->email_attachment;
-      //        file_put_contents('./application/tmp/'.$attachment_name, $attachment);
-      //        $data['attachment'] = './application/tmp/'.$attachment_name;
-      //      }
-      //      sendEmail($data);
-      //      if( isset( $this->campaign->email_attachment ) )
-      //        unlink('./application/tmp/'.$attachment_name);
-      //    }
-      //
-      //    $promoCode = $this->campaign->promoCode(); // promo code
-      //    if( isset($promoCode) and $this->user->usePromoCode($promoCode) )
-      //    {
-      //      $this->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
-      //    }
-      //  }
-      //
-      //  //unset the cookie, because they've already been saved into the database now
-      //  $cookie = array('name'=>'campaign', 'value'=>$ci->campaign->id, 'expire'=>'');
-      //  $this->input->set_cookie($cookie);
-      //}
       return true;
     }
     

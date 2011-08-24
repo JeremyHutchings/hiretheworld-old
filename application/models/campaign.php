@@ -118,16 +118,56 @@ class Campaign extends BaseModel
   }
 
   /**
-   * adds a user's data into the users_campaigns table
-   * We handle unique users on the database by having a 
-   * Unique Index on user_id, campaign_id combination
+   * addUser
    *
-   * @param object $user
+   * assigns a user to the current campaign. 
+   *
+   * @param {object} $user
+   *
+   * @return {boolean}
    */
   public function addUser($user)
   {
-    $this->db->insert('users_campaigns', array('user_id'=>$user->id, 'campaign_id'=>$this->id));
-  }
+    // We don't assign expired campaigns
+    if( $this->exists() and !$ci->campaign->expired() )
+    {
+      // Update DB
+      $this->db->insert('users_campaigns', array('user_id'=>$user->id, 'campaign_id'=>$this->id));
+      
+      // Send out an related email if it exists.
+      if( $this->hasEmail() )
+      {
+        $data['user'] = $user;
+        $data['subject'] = $this->email_subject;
+        $data['view'] = self::$_EMAIL_FOLDER. $this->email_file;
+        
+        $ci = & get_instance();
+        if( isset( $this->email_attachment ) )
+        {
+          $ci->load->library('s3');
+          $attachment = $ci->s3->getObject($this->email_attachment, 'static');
+          $attachment_name = time().'-'.$this->email_attachment;
+          file_put_contents('./application/tmp/'.$attachment_name, $attachment);
+          $data['attachment'] = './application/tmp/'.$attachment_name;
+        }
+        sendEmail($data);
+        
+        if( isset( $this->email_attachment ) )
+          unlink('./application/tmp/'.$attachment_name);
+      }
+      
+      // If the campaign has an associated promo code - give it to the user
+      $promoCode = $this->promoCode(); 
+      if( isset($promoCode) and $user->usePromoCode($promoCode) )
+      {
+        $ci->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
+      }
+      
+      return true;
+    }
+    
+    return false;
+  } // addUser
 
   /**
    * returns a string representation of this object
