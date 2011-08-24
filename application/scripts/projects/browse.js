@@ -102,10 +102,27 @@ $(function(){
     change: update
   });
   $('input[type="checkbox"]', $('#categories')).click(function(ev){
+    var nest = $(this).attr('id').split('-'), parent;
     if ( $(this).closest('label').hasClass('nested-1') ) {
-      $('.nested-2[for^='+$(this).attr('id')+']').removeClass('hidden');
+      parent = nest.slice(0, 3).join('-');
+      if ( $(this).is(':checked') ) {
+        $('input', 'label[for="' + parent + '"]').attr('checked', false);
+        $('input', 'label[for^="' + $(this).attr('id') + '"].nested-2').attr('checked', false);
+        $('.nested-2[for^='+$(this).attr('id')+']').removeClass('hidden');
+      } else {
+        $('.nested-2[for^='+$(this).attr('id')+']').addClass('hidden');
+      }
+    } else if ( $(this).closest('label').hasClass('nested-2') ) {
+      parent = nest.slice(0, 4).join('-');
+      if ( $(this).is(':checked') ) {
+        $('input', 'label[for="' + parent + '"]').attr('checked', false);
+      }
     } else {
-      $('.nested-1[for^='+$(this).attr('id')+']').removeClass('hidden');
+      if ( $(this).is(':checked') ) {
+        $('.nested-1[for^='+$(this).attr('id')+']').removeClass('hidden');
+      } else {
+        $('.nested-1[for^='+$(this).attr('id')+']').addClass('hidden');
+      }
     }
   });
 });
