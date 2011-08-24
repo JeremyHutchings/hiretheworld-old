@@ -67,11 +67,12 @@ class Projects extends CI_Controller
    * @param string
    * @return void
    */
-  public function update($username = null, $filter = null)
+  public function update($username = null, $filter = null, $page = 1)
   {
+    echo '<pre>';
+    var_dump($_POST);exit;
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
-
     $this->UsersFilters->readUserFilter($username, $filter);
 
     // apply filter to SystemProject list
@@ -79,6 +80,15 @@ class Projects extends CI_Controller
     $data['post'] = $_POST;
     $data['list'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
     $data['systemProject'] = $this->SystemProject;
+    $this->load->library('pagination');
+    $config['base_url'] = site_url();
+    $config['total_rows'] = 10;
+    $config['per_page'] = 3;
+    $config['uri_segment'] = 3;
+    $config['num_links'] = 2;
+    $config['cur_page'] = $page;
+    $this->pagination->initialize($config);
+    $data['links'] = $this->pagination->create_links();
     $this->load->view('projects/update', $data);
   }
 
