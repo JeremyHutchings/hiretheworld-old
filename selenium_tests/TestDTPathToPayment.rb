@@ -13,7 +13,7 @@ include SetupTeardownHelper
 include MainButtonHelper
 include FormFillHelper
 
-class TestRegister < Test::Unit::TestCase
+class TestDTPathToPayment < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
@@ -62,7 +62,7 @@ class TestRegister < Test::Unit::TestCase
 
     browse_to_new_project
 
-    assert_true $driver[:class => 'notficiation-message-content'].displayed?
+    assert_true $driver[:class => 'notification-message-content'].displayed?
     
   end
 
