@@ -112,11 +112,7 @@
         </div>
       </div>
     </div>
-    <div class="span-14" id="list">
-      hi
-    </div>
-    <div class="span-4 last" id="list">
-      hi
+    <div class="span-18 last" id="list">
     </div>
   </div>
 </div>

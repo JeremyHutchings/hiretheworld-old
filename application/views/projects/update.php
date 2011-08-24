@@ -1,5 +1,9 @@
 <pre><?= print_r($post) ?></pre>
-<div class="result">
-  <? $res = (object)($list[0]) ?>
-  <? var_dump($res) ?>
-</div>
+<? $items = array_slice($list, 0, 7) ?>
+<? foreach ( $items as $res ): ?>
+  <? $res = (object)$res ?>
+  <div class="result">
+    <a href="" class="large"><?= $res->project_name ?></a>
+    <pre><? var_dump($res) ?></pre>
+  </div>
+<? endforeach ?>
