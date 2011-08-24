@@ -102,26 +102,41 @@ $(function(){
     change: update
   });
   $('input[type="checkbox"]', $('#categories')).click(function(ev){
-    var nest = $(this).attr('id').split('-'), parent;
+    var nest = $(this).attr('id').split('-'), siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
-      parent = nest.slice(0, 3).join('-');
+      parents = nest.slice(0, 3).join('-');
       if ( $(this).is(':checked') ) {
-        $('input', 'label[for="' + parent + '"]').attr('checked', false);
+        $('input', 'label[for="' + parents + '"]').attr('checked', false);
         $('input', 'label[for^="' + $(this).attr('id') + '"].nested-2').attr('checked', false);
         $('.nested-2[for^='+$(this).attr('id')+']').removeClass('hidden');
       } else {
         $('.nested-2[for^='+$(this).attr('id')+']').addClass('hidden');
       }
     } else if ( $(this).closest('label').hasClass('nested-2') ) {
-      parent = nest.slice(0, 4).join('-');
+      parents = nest.slice(0, 4).join('-'), grandparents = nest.slice(0, 3).join('-');
       if ( $(this).is(':checked') ) {
-        $('input', 'label[for="' + parent + '"]').attr('checked', false);
+        $('input', 'label[for="' + parents + '"]').attr('checked', false);
+        $('input', 'label[for="' + grandparents + '"]').attr('checked', false);
       }
     } else {
+      siblings = nest.slice(0, 2).join('-');
       if ( $(this).is(':checked') ) {
+        if ( nest[2] == 0 ) {
+          $('input', 'label[for^="' + siblings + '"]').not($(this)).attr('checked', false);
+        } else {
+          $('input', 'label[for="' + siblings + '-0"]').attr('checked', false);
+        }
         $('.nested-1[for^='+$(this).attr('id')+']').removeClass('hidden');
+        $('input', '.nested-1[for^='+$(this).attr('id')+']').attr('checked', false);
+        $('input', '.nested-2[for^='+$(this).attr('id')+']').attr('checked', false);
       } else {
-        $('.nested-1[for^='+$(this).attr('id')+']').addClass('hidden');
+        if ( nest[2] == 0 ) {
+          $('.nested-1').addClass('hidden');
+          $('.nested-2').addClass('hidden');
+        } else {
+          $('.nested-1[for^='+$(this).attr('id')+']').addClass('hidden');
+          $('.nested-2[for^='+$(this).attr('id')+']').addClass('hidden');
+        }
       }
     }
   });
