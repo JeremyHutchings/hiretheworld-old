@@ -39,6 +39,10 @@ class UsersFilters extends BaseModel
   var $show_sc;
   /** @var integer */
   var $global_status_mask;
+  /** @var integer */
+  var $modified_low;
+  /** @var integer */
+  var $modified_high;
   /** @var string */
   var $subcategory_list_contest;
   /** @var string */
@@ -71,6 +75,11 @@ class UsersFilters extends BaseModel
   {
     parent::__construct();
     $this->_table = 'users_filters';
+
+    // need constants from the SystemProject class
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    $ci->load->helper('array');
   }
 
   /**
@@ -88,6 +97,9 @@ class UsersFilters extends BaseModel
    * If $name is a key in $_GLOBAL_STATUS, return the global status
    * value, else match with a pre-defined group.  Pre-defined groups are
    * named by a number, OR by an upper-case string.
+   *
+   * Note: SystemProject class must be available before this function is
+   * called.
    *
    * Return the 'OPEN' group by default.
    *
@@ -138,10 +150,6 @@ class UsersFilters extends BaseModel
    */
   public function defaultFilter($name = null)
   {
-    // need constants from the SystemProject class
-    $ci = &get_instance();
-    $ci->load->model_only('SystemProject');
-
     // load default setting
     $this->name = "default_all";
     $this->display_order = 0;
@@ -155,6 +163,8 @@ class UsersFilters extends BaseModel
     $this->show_vc = 1;
     $this->show_sc = 1;
     $this->global_status_mask = pow(2, 6) - 1;
+    $this->modified_low = -1;
+    $this->modified_high = -1;
     $this->time_low = -1;
     $this->time_high = -1;
     $this->amount_low = -1;
@@ -209,17 +219,104 @@ class UsersFilters extends BaseModel
     }
 
     // status: 1=open; 2=close
-    if (!property_exists($data, 'status') && !is_array($data->status))
+    $property = getObjProperty($data, 'status', 'is_array', array());
+    if (count($property) == 0)
     {
       // display all open jobs by default (even if no status is
       // specified)
       $this->global_status_mask |= $this->getStatusGroup();
     }
-    foreach ($data->status as $key => $value)
+    else
     {
-      // we want all the specified status groups, so make sure to '|='
-      $this->global_status_mask |= $this->getStatusGroup($value);
+      foreach ($property as $key => $value)
+      {
+        // we want all the specified status groups, so make sure to '|='
+        $this->global_status_mask |= $this->getStatusGroup($value);
+      }
+
     }
+
+    // contest types
+    $this->subcategory_list_contest = array();
+
+    $property = getObjProperty($data, 'contest_category', 'is_array', array());
+    if (count($property) == 0)
+    {
+      // default to all contests
+      $this->subcategory_list_contest[] = 'C0';
+    }
+    else
+    {
+      foreach ($property as $key => $value)
+      {
+        $this->subcategory_list_contest[] = "C$value";
+      }
+
+    }
+
+    foreach (array('dt', 'it') as $type)
+    {
+      // design and idea contest categories
+      $property = getObjProperty($data, "${type}_category", 'is_array', array());
+      if (count($property))
+      {
+        foreach ($property as $key => $value)
+        {
+          $this->subcategory_list_contest[] = "c$value";
+        }
+
+      }
+
+      // design and idea contest subcategories
+      $property = getObjProperty($data, "${type}_project_type", 'is_array', array());
+      if (count($property))
+      {
+        foreach ($property as $key => $value)
+        {
+          $this->subcategory_list_contest[] = $value;
+        }
+
+      }
+
+    }
+
+    // finalize contest categories
+    $this->subcategory_list_contest = implode('|', $this->subcategory_list_contest);
+
+    // modified
+    $this->modified_low = -1;
+    $this->modified_high = getObjProperty($data, 'posted_since', 'is_numeric', -1);
+
+    // top end date should be infinite
+    $this->modified_high = ($this->modified_high < 30) ? $this->modified_high : -1;
+
+    // times
+    $this->time_low = -1;
+    $this->time_high = getObjProperty($data, 'end_date', 'is_numeric', -1);
+
+    // top end date should be infinite
+    $this->time_high = ($this->time_high < 30) ? $this->time_high : -1;
+
+    // budgets
+    $budget_range = getObjProperty($data, 'budget_range', null, '-1,-1');
+    $budget_range = explode(',', $budget_range);
+
+    $this->amount_low = getObjProperty($budget_range, 0, 'is_numeric', -1);
+    $this->amount_high = getObjProperty($budget_range, 1, 'is_numeric', -1);
+
+    // top end of budget range should be infinite
+    $this->amount_high = ($this->amount_high < 500) ? $this->amount_high : -1;
+
+    // ignore totals for now
+    $this->total_low = -1;
+    $this->total_high = -1;
+
+    // ignore number of entries for now
+    $this->entries_low = -1;
+    $this->entries_high = -1;
+
+    // run a 'fix' just in case
+    $this->fixVars();
 
     return true;
   }
@@ -346,6 +443,7 @@ class UsersFilters extends BaseModel
     switch ($first_field_lower)
     {
       case 'type' :
+      case 'modified' :
       case 'time' :
       case 'amount' :
       case 'total' :
@@ -400,6 +498,11 @@ class UsersFilters extends BaseModel
       $valid = false;
     }
 
+    if ($this->invalidPosVal(array('modified_low', 'modified_high')))
+    {
+      $value = false;
+    }
+
     // time is always valid
 
     if ($this->invalidPosVal(array('amount_low', 'amount_high')))
@@ -440,6 +543,7 @@ class UsersFilters extends BaseModel
       switch (strtolower($order))
       {
         case 'type' :
+        case 'modified' :
         case 'time' :
         case 'amount' :
         case 'total' :
@@ -546,6 +650,7 @@ class UsersFilters extends BaseModel
     // time is always valid
 
     $this->fixPosVal(array(
+      'modified_low', 'modified_high',
       'amount_low', 'amount_high',
       'total_low', 'total_high',
       'entries_low', 'entries_high',

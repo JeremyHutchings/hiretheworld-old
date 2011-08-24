@@ -76,6 +76,8 @@
                 }
               ?>
             </div>
+<!--
+<? // TODO: currently don't have these fields available ?>
             <div class="options">
               <h1>Job Type</h1>
               <?
@@ -99,9 +101,10 @@
               <span id="duration-values"><?= $default ?> hrs/week</span>
               <?= form_hidden('duration', $default) ?>
             </div>
+-->
             <div class="options">
               <? $default = 14 ?>
-              <h1>Posted Since</h1>
+              <h1>Last Modified</h1>
               <div id="posted-since" class="value-slider"></div>
               <span id="posted-since-values">Last <?= $default ?> Days</span>
               <?= form_hidden('posted_since', $default) ?>
