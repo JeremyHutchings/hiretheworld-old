@@ -75,7 +75,7 @@ class Projects extends CI_Controller
     $this->UsersFilters->readUserFilter($username, $filter);
 
     // apply filter to SystemProject list
-    //print_r(json_encode($_POST));
+    print_r(json_encode($_POST));
     $data['post'] = $_POST;
     $data['list'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
     $data['systemProject'] = $this->SystemProject;
@@ -84,7 +84,7 @@ class Projects extends CI_Controller
 
   public function test()
   {
-    $json_str = '{"filters":"1","status":["1"],"contest_category":{"3":{"19":{"13":"13","14":"14"},"20":"20"},"8":"8"},"end_date":"14","budget_range":"150,499","job_category":["1"],"posted_since":"14"}';
+    $json_str = '{"filters":"1","status":["1"],"contest_category":{"3":{"20":{"2":"2","4":"4","5":"5"}}},"end_date":"14","budget_range":"150,500","job_category":{"1":{"27":"27","30":"30"},"5":"5"},"posted_since":"14"}';
 
   $this->load->model('UsersFilters', 'usersfilters');
 

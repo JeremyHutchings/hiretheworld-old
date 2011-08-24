@@ -202,7 +202,7 @@ class UsersFilters extends BaseModel
   }
 
   /**
-   * helper function for populateFromJSON
+   * helper function for populateFromJSON - handles contests
    *
    * Parse the contents of a category list.  Also validate category and
    * subcategory ids.  Don't include invalid ids.
@@ -302,6 +302,81 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * helper function for populateFromJSON - handles freelance
+   *
+   * Parse the contents of a category list.  Also validate category and
+   * subcategory ids.  Don't include invalid ids.
+   *
+   * Return a json encoded string that can be stored in the database.
+   *
+   * @param mixed array|object
+   * @return array
+   */
+  private function validateFreelanceCategories($data)
+  {
+    if (($data === false) || (!count($data)))
+    {
+      return '';
+    }
+
+    // Casting to object works because numerical keys inside $data are
+    // really strings.  It won't work if the keys were typed as
+    // integers.
+    $data = (object)$data;
+
+    // check to see if 'all' has been checked
+    if (property_exists($data, 0))
+    {
+      return json_encode((object)array(0 => 0));
+    }
+
+    // we'll be validating against the category list
+    $ci = &get_instance();
+    $tempCategory = $ci->load->model_temp('Category', true);
+
+    // store the validated array in $newData
+    $newData = new stdClass();
+
+    $allCategories = extract_subelements_from_array($tempCategory->all(category::$_TYPES['category'], true), 'id');
+
+    // selected categories within this job type
+    foreach ($data as $category_id => $subcategories)
+    {
+      // invalid category?
+      if (!in_array($category_id, $allCategories))
+      {
+        continue;
+      }
+
+      if (is_numeric($subcategories))
+      {
+        // all subcategories within this category
+        $newData->$category_id = $category_id;
+      }
+      else
+      {
+        $tempCategory->read($category_id);
+        $allSubcategories = extract_subelements_from_array($tempCategory->subCategories(true), 'id');
+
+        // selected subcategories within this category
+        $newData->$category_id = new stdClass();
+        foreach ($subcategories as $subcategory_id => $subcategory_value)
+        {
+          if (in_array($subcategory_id, $allSubcategories))
+          {
+            $newData->$category_id->$subcategory_id = $subcategory_id;
+          }
+
+        }
+
+      }
+
+    }
+
+    return json_encode($newData);
+  }
+
+  /**
    * populate from json data
    *
    * Populate this object from json $data.  If $data is a string, run it
@@ -350,8 +425,13 @@ class UsersFilters extends BaseModel
 
     }
 
+    // contest categories
     $property = getObjProperty($data, 'contest_category', 'is_object');
     $this->subcategory_list_contest = $this->validateContestCategories($property);
+
+    // freelance categories
+    $property = getObjProperty($data, 'job_category', 'is_object');
+    $this->subcategory_list_freelance = $this->validateFreelanceCategories($property);
 
     // modified
     $this->modified_low = -1;
