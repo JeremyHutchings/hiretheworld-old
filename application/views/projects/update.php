@@ -8,16 +8,25 @@
       <div class="small">Design Contest: Logo</div>
       <br>
       <div class="project-info">
-        <div class="budget">
-          <div class="small">Budget</div>
+        <div>
+          <div class="small">
+            <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />
+            Budget
+          </div>
           <div class="giant"><?= money($proj->project_total) ?></div>
         </div>
-        <div class="end-date">
-          <div class="small">Estimated End Date</div>
+        <div>
+          <div class="small">
+            <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
+            Estimated End Date
+          </div>
           <div class="giant">June of never</div>
         </div>
-        <div class="entries">
-          <div class="small">Entries</div>
+        <div>
+          <div class="small">
+            <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />
+            Entries
+          </div>
           <div class="giant"><?= $proj->project_entries ?></div>
         </div>
         <a href="<?= site_url() ?>" class="small action right last">
