@@ -1,6 +1,6 @@
 <? $debug = false ?>
 <pre><?= print_r($post) ?></pre>
-<? $projects = array_slice($list, 0, 7) ?>
+<? $projects = $list //array_slice($list, 0, 7) ?>
 <? foreach ( $projects as $proj ): ?>
   <? $proj = (object)$proj ?>
   <div class="result">
@@ -16,11 +16,11 @@
       </div>
       <div class="end-date">
         <div class="small">Estimated End Date</div>
-        <div class="giant">never</div>
+        <div class="giant">June of never</div>
       </div>
       <div class="entries">
         <div class="small">Entries</div>
-        <div class="giant"><?= money($proj->project_entries) ?></div>
+        <div class="giant"><?= $proj->project_entries ?></div>
       </div>
       <a href="<?= site_url() ?>" class="small action">
         Submit Entry

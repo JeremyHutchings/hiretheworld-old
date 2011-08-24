@@ -61,6 +61,7 @@
 }
 #content .result > div > a {
   vertical-align: top;
+  font-weight: bold;
 }
 #content .result .open {
   background: url('/application/images/employers-jobs-status-open.png') top right no-repeat;
@@ -78,11 +79,10 @@
 #content .project-info > div {
   display: inline-block;
   border-right: 1px solid grey;
+  padding-right: 20px;
 }
-#content .budget {
-  padding-right: 10px;
-}
-#content .budget .giant {
+#content .giant {
   font-size: 24px;
-  line-height: 20px;
+  line-height: 24px;
+  font-weight: bold;
 }
