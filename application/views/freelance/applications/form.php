@@ -1,5 +1,10 @@
-<? $this->load->view('freelance/jobs/candidates-header'); ?>
+<? $this->load->view('freelance/jobs/summary-header'); ?>
 <div id="content" class="container">
+  <div class="span-23 prepend-top last">
+    <?= nl2br(excerpt($job->_html->description,300)) ?> ...
+    <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>">( view job posting )</a>
+  </div>
+  <div class="span-24 prepend-top last"><hr /></div>
   <div class="span-24 prepend-top">
     <form id="application" name="application" action="<?= HTW.'freelance/applications/add/'.$job->id ?>" method="post" enctype="multipart/form-data">
       <?= form_hidden('job_id',$job->id) ?>

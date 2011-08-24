@@ -1592,7 +1592,7 @@ class HTW_User extends BaseModel
    */
   public function searchAcceptance()
   {
-    if( ($this->minProfileCompleteness()) and ($this->preferencesCompleteness()) )
+    if( $this->minProfileCompleteness() and $this->preferencesCompleteness() )
       $accepted = 1;
     else
       $accepted = 0;

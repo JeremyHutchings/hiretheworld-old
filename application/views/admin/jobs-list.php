@@ -57,7 +57,7 @@
         <? if ($job->deleted): ?>
         <a href="<?= HTW.'/freelance/jobs/adminRestore/'.$job->id ?>" class="delete">[Restore]</a>
         <? else: ?>
-        <? if ($job->approved == 0): ?>
+        <? if ($job->status == 5): ?>
         <a href="<?= HTW.'freelance/jobs/adminApprove/'.$job->id?>">[Approve]</a>
         <? endif ?>
         <a href="<?= HTW.'/freelance/jobs/adminDelete/'.$job->id ?>" class="delete">[Delete]</a>

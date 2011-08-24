@@ -15,9 +15,12 @@
       <div class="span-24">
         <? if ($this->auth_user->owns($job)): ?>
         <ul class="links right">
-          <? if ($job->isFilled() && !$job->isClosed()): ?>
-            <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
-          <? elseif ($job->isOpen() or $job->isAwaitingConfirmation()): ?>
+          <? if( $job->is('draft') ): ?>
+            <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
+            <li><a href="<?= HTW.'freelance/jobs/delete/'.$job->id ?>" class="delete">Delete</a></li>
+          <? elseif( $job->is('closed') ): ?>
+            <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
+          <? else: // pending and open ?>
             <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
             <? if( $job->private ): ?>
               <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Public</a></li>
@@ -25,11 +28,6 @@
               <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Private</a></li>
             <? endif ?>
             <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
-          <? elseif( $job->isDraft() or $job->isAwaitingEmail() ): ?>
-            <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
-            <li><a href="<?= HTW.'freelance/jobs/delete/'.$job->id ?>" class="delete">Delete</a></li>
-          <? elseif( $job->isClosed() ): ?>
-            <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
           <? endif ?>
         </ul>
         <? endif ?>
@@ -43,24 +41,24 @@
     </div>
     <? endif ?>
     <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
-      <? if ($candidate->isPending()): ?>
-        <div id="notification-message-container">
-          <div class="notification-message-container notification-class-general">
-            <div class="notification-message-content">
-              <strong>Congratulations!</strong><br />
-              <div class="span-17">
-                <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
-              </div>
-              <div style="padding-bottom:39px">
-                <a href="<?= HTW.'freelance/applications/hireConfirm/'.$job->id ?>" class="action span-1 large">Yes</a>
-                <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action span-1 large reject-offer withdraw">No</a>
-              </div>
+    <? if (isset($candidate) and $candidate->isPending()): ?>
+      <div id="notification-message-container">
+        <div class="notification-message-container notification-class-general">
+          <div class="notification-message-content">
+            <strong>Congratulations!</strong><br />
+            <div class="span-17">
+              <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
+            </div>
+            <div style="padding-bottom:39px">
+              <a href="<?= HTW.'freelance/applications/hireConfirm/'.$job->id ?>" class="action span-1 large">Yes</a>
+              <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action span-1 large reject-offer withdraw">No</a>
             </div>
           </div>
         </div>
-      <? endif ?>
+      </div>
+    <? endif ?>
     <? // EMPLOYER INCLUDED MESSAGE WHEN S/HE INVITED FREELANCER ?>
-      <? if( $invMsg ): ?>
+      <? if( isset($invMsg) ): ?>
         <div id="notification-message-container">
           <div class="notification-message-container notification-class-general">
             <a class="notification-message-x" href="#">X</a>
@@ -80,11 +78,6 @@
       <? elseif ($job->isFixed()): ?>
         <div class="span-5"><strong>Estimated Start Date:</strong></div>
       <? endif ?>
-      <div class="span-5 last">
-        <a class="a2a_dd right" href="https://www.addtoany.com/share_save">
-          <img src="https://static.addtoany.com/buttons/share_save_171_16.png" width="171" height="16" alt="Share/Bookmark"/>
-        </a>
-      </div>
     </div>
     <div class="span-24">
       <div class="span-5">
@@ -104,9 +97,6 @@
         <div class="span-5"><strong>Estimated End Date:</strong></div>
         <div class="span-5 append-4 last"><?= dateShort($job->estimated_end_date) ?></div>
       <? endif ?>
-    </div>
-    <div class="span-24 prepend-top last">
-      <hr />
     </div>
   </div>
 </div>

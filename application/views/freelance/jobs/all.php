@@ -8,16 +8,13 @@
 <? // JOB POSTINGS ?>
 <div class="portalBlock span-24 prepend-top">
   <div class="portalHeader span-24">
-    <h3>All Job Postings</h3>
+    <h3>My Job Postings</h3>
   </div>
   <div class="portalContent span-24">
     <table class="span-23 last">
       <thead><tr><th>Title</th><th>Status</th><th>Applicants</th><th>Terms</th><th>Visibility</th></tr></thead>
       <tbody>
-      <? foreach($jobs as $job): ?>
-      <? 
-        $job = $jobObject->load($job);
-      ?>
+      <? foreach($jobs as $job): $job = $jobObject->load($job); ?>
         <tr>
           <td><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="view candidates"><?= $job->_html->title ?></a></td>
           <td><?= $job->status() ?></td>

@@ -1,5 +1,10 @@
-<? $this->load->view('freelance/jobs/candidates-header') ?>
+<? $this->load->view('freelance/jobs/summary-header') ?>
 <div id="content" class="container">
+  <div class="span-23 prepend-top last">
+    <?= nl2br(excerpt($job->_html->description,300)) ?> ...
+    <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>">( view job posting )</a>
+  </div>
+  <div class="span-24 prepend-top last"><hr /></div>
   <div class="white-background span-24 last" id="view_applications">
     <? $this->load->view('freelance/applications/candidate-header') ?>
     <? // LEFT SECTION ?>

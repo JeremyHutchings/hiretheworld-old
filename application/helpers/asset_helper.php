@@ -760,21 +760,22 @@ function get_assets($path)
 
     /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array('HTW/tooltip.css','HTW/header.css','freelance/form.css');
+      $assets['style_sheets'] = array('HTW/header.css','HTW/tooltip.css','freelance/view.css');
       $assets['scripts'] = array('jquery/tooltip.js','freelance/applications/create.js');
       $assets['category'] = 'my jobs';
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
     break;
     case 'freelance/applications/hire':
-      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css','freelance/interview.css','freelance/hire.css');
+      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css');
       $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js','freelance/applications/hire.js');
       $assets['category'] = 'my jobs';
     break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css','freelance/interview.css');
+      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css');
       $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js');
       $assets['category'] = 'my jobs';
     break;
+	
     /* assets for jobs controller */
     case 'freelance/jobs/create':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/autocomplete.css','HTW/tooltip.css','freelance/form.css');

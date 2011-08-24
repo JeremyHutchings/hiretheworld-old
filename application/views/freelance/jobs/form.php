@@ -1,6 +1,6 @@
 <div id="header-yellow">
   <div class="container">
-    <h1>Post a Job</h1>
+    <h1>Job Posting</h1>
   </div>
 </div>
 <div id="content" class="container">
@@ -175,11 +175,11 @@
         <?= form_hidden('publish_date') ?>
         <?= form_hidden('id',$job->id) ?>
 				<?= form_hidden('draft') ?>
-        <div class="align-right append-1 last append-bottom">
-          <a class="btn-submit action large" href="#">Publish</a>
-          <? if ( !isset($job->status) or ($job->status == job::$_STATUS['draft']) ): ?>
+        <div class="span-16 align-right append-1 last append-bottom">
+          <? if( !$job->exists() or $job->is('draft') ): ?>
             <a class="btn-save action large" href="#">Save for Later</a>
           <? endif ?>
+          <a class="btn-submit action large" href="#">Publish</a>
         </div>
       </form>
     </div>

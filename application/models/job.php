@@ -55,8 +55,6 @@ class Job extends BaseProject
   var $deleted;
   /** @var boolean */
   var $notification_sent;
-  /** @var integer */
-  var $approved;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -74,7 +72,12 @@ class Job extends BaseProject
   /** @var static array */
   static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
   /** @var static array */
-  static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
+  static $_STATUS = array(
+    'draft'   => 3,   // Visible for the owner only. Owner can edit/delete/publish
+    'pending' => 5,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
+    'open'    => 1,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
+    'closed'  => 2    // Visible on the browse page. Owner can repost (create another job posting with the same content)
+  );
 
   // All the select filters applicable to this model
   /** @var static array */
@@ -128,9 +131,7 @@ class Job extends BaseProject
       }
       else
       {
-        if ($status == 'open')
-          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
-        elseif (isset(self::$_STATUS[$status]))
+        if( isset(self::$_STATUS[$status]) )
           return array(self::$_STATUS[$status]);
         elseif (is_numeric($status))
           return array($status);
@@ -260,10 +261,10 @@ class Job extends BaseProject
    */
   public function visibility()
   {
-    if( $this->isPrivate() )
+    if( $this->is('draft') )
+      return 'Draft';
+    elseif( $this->isPrivate() or $this->is('pending') )
       return 'Invite Only';
-    else if ($this->isAwaitingModeration() )
-      return 'Awaiting Approval';
     else
       return 'Public';
   }
@@ -415,23 +416,39 @@ class Job extends BaseProject
   }
 
   /**
+   * Returns 'true' if a the job posting has the given status.
+   *
+   * @param {mixed} $status 
+   *
+   * @return boolean
+   */
+  public function is($status)
+  {
+    if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
+    return ( $this->status == $status );
+  }
+
+  /**
    * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
    *
-   * @param {bool} $diffOnly : if true the function will omit a status description
+   * @param {bool} $format : status description format
+   *      'full'  - return status + time description
+   *      'short' - return status only
+   *      'diff'  - return time description only
    *
    * @return string
    */
-  public function status($diffOnly = false)
+  public function status($format = 'full')
   {
-    if ($this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin')
+    if( $this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin' )
     {
-      if ($this->isDraft()) return 'Draft';
-      else if ($this->isClosed()) return 'Closed';
-      else if ($this->isFilled()) return 'Open (Filled)';
-      else if ($this->isInterviewing()) return 'Interviewing';
-      else if ($this->isOpen()) return 'Open';
-      else if ($this->isAwaitingEmail()) return 'Awaiting Email Confirmation';
-      else if ($this->isAwaitingConfirmation()) return 'Draft (Awaiting Confirmation)';
+      if( $this->isFilled() and $this->is('open') ) return 'Open (Hired)';
+      elseif( $this->isFilled() and $this->is('closed') ) return 'Closed (Hired)';
+      elseif( $this->isInterviewing() ) return 'Open (Interview)';
+      elseif( $this->is('draft') ) return 'Draft';
+      elseif( $this->is('closed') ) return 'Closed';
+      elseif( $this->is('open') ) return 'Open';
+      elseif( $this->is('pending') ) return 'Awaiting Moderation';
     }
     else
     {
@@ -439,37 +456,33 @@ class Job extends BaseProject
       if( $this->isFilled() )
       {
         $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
-        return ($diffOnly)?$diff:'Filled '.$diff;
+        $str  = 'Contract Started';
       }
-      elseif( $this->isOpen() )
+      elseif( $this->is('open') )
       {
         $diff = diffToString(diff($now, $this->publish_date));
-        return ($diffOnly)?$diff:'Published '.$diff;
+        $str  = 'Published';
       }
-      elseif ( $this->isAwaitingModeration() )
-      {
-        return 'Awaiting moderator confirmation';
-      }
-      elseif( $this->isClosed() )
+      elseif( $this->is('closed') )
       {
         $diff = diffToString(diff($now, $this->close_date));
-        return ($diffOnly)?$diff:'Closed '.$diff;
+        $str  = 'Closed';
       }
-      elseif( $this->isDraft())
-        return 'Draft posting. Not published';
-      elseif ( $this->isAwaitingEmail() )
+      elseif( $this->is('pending') )
       {
-        return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
+        $diff = diffToString(diff($now, $this->publish_date));
+        $str  = 'Awaiting moderation';
+        if( $format == 'full' ) return $str.'. Posted '.$diff;
       }
-      elseif ( $this->isAwaitingConfirmation() )
+      elseif( $this->is('draft') )
       {
-        return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
-      }
-      else
-      {
-        return '';
+        return 'Draft (Not Published)';
       }
     }
+    
+    if( $format == 'short' ) return $str;
+    elseif( $format == 'full' ) return $str.' '.$diff;
+    else return $diff;
   }
 
   public function numberOfInterviews()
@@ -477,40 +490,48 @@ class Job extends BaseProject
     return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num;
   }
 
-  /** Closes the job, updates the job status to 'closed' and sets the close date. */
-  public function close()
+  /**
+   * Returns 'true' if a the job posting is currently interviewing.
+   *
+   * @return boolean
+   */
+  public function isInterviewing()
   {
-    $this->status = self::$_STATUS['closed'];
-    $this->close_date = date('Y-m-d H:i:s');
-    $this->save();
+    return $this->numberOfInterviews() > 0;
   }
 
   /**
-   * soft-delete current job
+   * checks if the given user can invite contractors for this job.
+   * Currently the job owner is the only person who can invite contractors to work
+   * and the invitation can only happen for pending and open jobs that are not deleted
+   *
+   * @param {mixed} $user 
+   *
+   * @return boolean
    */
-  public function delete()
+  public function allowInvitation($user)
   {
-    $this->deleted = 1;
-    return $this->save();
+    if( is_object($user) ) $user_id = $user->id;
+    else $user_id = $user;
+    
+    return (!$this->deleted and $this->owner_id == $user_id and ($this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['open']));
   }
 
   /**
-   * restore soft-deleted job
+   * checks if the given user can view and contact (interview) applicants for this job.
+   * Currently the job owner is the only person who can do this.
+   * The applications can be submited for any live non-draft job
+   *
+   * @param {mixed} $user 
+   *
+   * @return boolean
    */
-  public function restore()
+  public function allowInterview($user)
   {
-    $this->deleted = 0;
-    return $this->save();
-  }
-
-  /**
-   * Updates the job status to 'open' from 'awaitingModeration'
-   */
-  public function mod_approve()
-  {
-    $this->approved = 1;
-    $this->save();
-    return true;
+    if( is_object($user) ) $user_id = $user->id;
+    else $user_id = $user;
+    
+    return (!$this->deleted and $this->owner_id == $user_id and $this->status != self::$_STATUS['draft']);
   }
 
   /**
@@ -617,79 +638,6 @@ class Job extends BaseProject
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
-
-  }
-
-  /**
-   * Returns 'true' if a the job posting is currently interviewing.
-   *
-   * @return boolean
-   */
-  public function isInterviewing()
-  {
-    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num > 0;
-  }
-
-  /**
-   * Returns 'true' if a the job posting is still open (no candidates hired).
-   *
-   * @return boolean
-   */
-  public function isOpen()
-  {
-    return ( $this->status == self::$_STATUS['open'] );
-  }
-
-  /**
-   * Returns 'true' if a the job posting was closed without hiring a candidate.
-   *
-   * @return boolean
-   */
-  public function isClosed()
-  {
-    return ($this->status == self::$_STATUS['closed']);
-  }
-
-  /**
-   * Returns 'true' if a the job has been published.
-   *
-   * @return boolean
-   */
-  public function isDraft()
-  {
-    return ( $this->status == self::$_STATUS['draft'] );
-  }
-
-  /**
-   * Returns 'true' if a the job is pending confirmation of the owner's email.
-   *
-   * @return boolean
-   */
-  public function isAwaitingEmail()
-  {
-    return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 0 );
-  }
-
-  /**
-   * Returns 'true' if a job was stopped from publishing because the user's email was not confirmed but now really is confirmed
-   *
-   * @return boolean
-   */
-
-  public function isAwaitingConfirmation()
-  {
-
-    return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 1 );
-  }
-
-  /**
-   * Returns 'true' if a the job has not been approved by the moderators.
-   *
-   * @return boolean
-   */
-  public function isAwaitingModeration()
-  {
-    return ( $this->approved == 0 );
   }
 
   /**
@@ -809,6 +757,74 @@ class Job extends BaseProject
     {
       return 0;
     }
+  }
+
+  /**
+   * Passes the save call up to parent::save(). 
+   * Sets default values for attributes related to the job type
+   *
+   * @return boolean 
+   */
+  public function save()
+  {
+    if( $this->type == self::$_HOURLY_TYPE )
+    {
+      $this->estimated_end_date = null;
+    }
+    elseif( $this->type == self::$_FIXED_BUDGET_TYPE )
+    {
+      $this->duration = null;
+      $this->workload = null;
+    }
+
+    if( $this->estimated_start_date )
+      $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
+    if( $this->estimated_end_date )
+      $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
+  
+    return parent::save();
+  }
+
+  /**
+   * Changes the job status 'pending' to 'open'
+   *
+   * @return {boolean}
+   */
+  public function approve()
+  {
+    if( $this->is('pending') )
+    {
+      $this->status = self::$_STATUS['open'];
+      $this->save();
+      return true;
+    }
+    else return false;
+  }
+
+  /** Closes the job, updates the job status to 'closed' and sets the close date. */
+  public function close()
+  {
+    $this->status = self::$_STATUS['closed'];
+    $this->close_date = date('Y-m-d H:i:s');
+    $this->save();
+  }
+
+  /**
+   * soft-delete current job
+   */
+  public function delete()
+  {
+    $this->deleted = 1;
+    return $this->save();
+  }
+
+  /**
+   * restore soft-deleted job
+   */
+  public function restore()
+  {
+    $this->deleted = 0;
+    return $this->save();
   }
 
   /**
@@ -1060,18 +1076,12 @@ class Job extends BaseProject
     $ci = &get_instance();
     $ci->load->model_only('SystemProject');
 
-    if (!$this->approved)
-    {
-      return SystemProject::$_GLOBAL_STATUS['draft'];
-    }
-
     switch ((int)$this->status)
     {
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['awaitingCompany'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['awaitingEmail'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
@@ -1106,7 +1116,6 @@ class Job extends BaseProject
     {
       return $this->estimated_start_date;
     }
-
   }
 
   /**
@@ -1189,7 +1198,7 @@ class Job extends BaseProject
     }
     if( !$this->_ov->max_length( $this->file, 50 ) )
     {
-      $this->session->set_validationmsg('File cannot exceed max length of 50');
+      $this->session->set_validationmsg('File name cannot exceed max length of 50');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero( $this->owner_id ) )
