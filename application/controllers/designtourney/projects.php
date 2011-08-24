@@ -372,7 +372,7 @@ class Projects extends CI_Controller {
 
         $data['assets'] = get_assets('projects/viewEntries');
         $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Entries page '.$page_number;
-        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->category()->name . '. Description: ' . $this->project->_html->public_description;
+        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
 
         $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
         if( $numberOfComments > 0 )
@@ -595,7 +595,7 @@ class Projects extends CI_Controller {
 
       $data['assets'] = get_assets('projects/viewBrief');
       $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
-      $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->category()->name . '. Description: ' . $this->project->_html->public_description;
+      $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
       $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
       if( $numberOfComments > 0 )
       {
@@ -1403,79 +1403,84 @@ class Projects extends CI_Controller {
 
   function newProject()
   {
-      $this->load->helper('encoding');
-      $this->load->model('country');
-
-      $data['project'] = $this->project;
-      $this->load->model('category', 'category', true);
-      $this->load->model('projectType', 'projectType', true);
-      
-
-      
-      $data['projectTypeObject'] = $this->projectType;
-      $data['categoryObject'] = $this->category;
-      $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
-      $data['view'] = 'projects/new';
-      $data['styles'] = $this->getStyles();
-      $data['assets'] = get_assets('projects/newProject');
-      $data['page_title'] = 'Start a New Contest';
-      $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
-      $this->load->view('includes/main', $data);
-  }
-
-  /*function pdf($project_id)
-  {
-    $this->project->read($project_id);
-
-    if( !( $this->project->professional and $this->auth_user->owns($this->project) ) )
+    $this->load->helper( array('encoding', 'form') );
+    $this->load->model('file');
+    $this->load->model('country');
+    $this->load->model('category');
+    
+    if( !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
     {
-      $this->session->set_usermsg(4, 'Please log in as the project holder to generate the PDF file.');
-      redirect('users/login');
+      $this->project->read( $contest_cookie->id ); 
+      if( $this->project->exists() and !$this->input->get('continue') and !$this->input->get('step') )
+      {
+        if( $contest_cookie->step == 2 )
+          $link = '<a href="'.site_url('designtourney/projects/new/?continue=2#tab-create-brief', true).'" title="Design Brief">Yes</a>';
+        elseif( $contest_cookie->step == 3 )
+          $link = '<a href="'.site_url('designtourney/projects/new/?continue=3#tab-contest-details', true).'" title="Design Contest Details">Yes</a>';
+        elseif( $contest_cookie->step == 4 )
+          $link = '<a href="'.site_url('designtourney/projects/new/?continue=4#tab-start-contest', true).'" title="Start Your Contest">Yes</a>';
+
+        $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over">No</a>';
+        $this->session->set_usermsg(2, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
+      }
+    } 
+
+    if( !$this->project->exists() and $this->input->get('step') )
+    {
+      $this->project->saved = date('Y-m-d H:i:s');
+      $this->project->project_type_id = $this->input->get('project_type_id');
+      $this->project->budget_type_id = $this->project->budgetType('standard')->id;
+      $this->project->status = project::$_STATUS['Draft'];
+      $this->project->length = 7;
+      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,7) ];
+      $this->project->save();
+      $this->project->savePrizes( array($this->project->budgetType('standard')->prize_multiplier * $this->project->projectType()->minimum_price) ); 
     }
+    $contest_cookie_name = 'htw_design_contest';
+    $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+    $cookie_object->id = $this->project->id;
+    if( $this->input->get('step') )
+      $cookie_object->step = $this->input->get('step');
+    elseif( isset( $contest_cookie ) and $contest_cookie !== false )
+      $cookie_object->step = $contest_cookie->step;
     else
+      $cookie_object->step = 1;
+    $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+    setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+
+    $data['project'] = $this->project;
+    $data['fileObj'] = $this->file;
+    $data['categoryObject'] = $this->category;
+    $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
+    $data['project_type'] = $this->project->projectType();
+    $data['view'] = 'projects/new';
+    $data['styles'] = $this->getStyles();
+    $data['assets'] = get_assets('projects/newProject');
+    $data['page_title'] = 'Start a New Contest';
+    $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
+    
+    if( $this->input->get('step') >= 2 or $this->input->get('continue') >= 2 )
     {
-      $this->load->model('paymentmethod', 'paymentMethod', true);
-      $this->load->model('comment', 'comment', true);
-      $this->comment->project_id = $this->project->id;
-      $data['project'] = $this->project;
-      $data['comments'] = $this->project->comments();
-      $data['commentObject'] = $this->comment;
-      $data['firm_logos'] = $this->auth_user->firmLogos();
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
       for( $i = 0; $i <= 10; $i++ )
       {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
-      }
-      $this->load->model('country', 'country', true);
-      $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['page'] = 'pdf';
-      $data['content_file'] = 'projects/pdf';
-      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
-      $data['view'] = 'projects/view';
-      $data['assets'] = get_assets('projects/pdf');
-      $data['page_title'] = 'Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Generate PDF';
-      $data['page_description'] = '';
+      } 
+      $data['mandatoryQuestions'] = $this->project->questions('mandatory');
+      $data['optionalQuestions'] = $this->project->questions('optional');
+      $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+    }
+
+    if( $this->input->get('step') == 2 )
+      $this->load->view('designtourney/projects/create-brief', $data);
+    elseif( $this->input->get('step') == 3 )
+      $this->load->view('designtourney/projects/contest-details', $data);
+    else
       $this->load->view('includes/main', $data);
-    }
   }
-
-  function removeLogo($id, $image)
-  {
-    $this->project->read($id);
-    if( !( $this->project->professional and $this->auth_user->owns($this->project) ) )
-    {
-      $this->session->set_usermsg(4, 'Please log in to remove your firm logo.');
-      redirect('users/login');
-    }
-    $this->auth_user->deleteLogo($image);
-    unlink('./application/firmlogos/'.$image);
-
-    $this->session->set_usermsg(2, 'Firm logo deleted!');
-    redirect('designtourney/projects/pdf/'.$this->project->id);
-  }*/
 
   function entries_ajax($project_id, $filter='all', $page_number=1, $designer_id=null)
   {
@@ -1534,54 +1539,6 @@ class Projects extends CI_Controller {
       }
     }
     redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$project_id);
-  }
-
-  public function createBrief( $project_type_id, $page = "create-brief" )
-  { 
-    $this->load->helper( array('encoding', 'form') );
-    $this->load->model('project');
-    $this->load->model('country');
-    $this->load->model('file');
-
-    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-    $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-    $data['years'] = array();
-    for( $i = 0; $i <= 10; $i++ )
-    {
-      $year = date('y') + $i;
-      $data['years'][$year] = date('Y') + $i;
-    }
-    
-    if( $this->input->cookie('htw_cookie') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_cookie') ) )
-    {
-      $this->project->read( $contest_project->id );
-    } 
-    else 
-    {
-      $this->project->saved = date('Y-m-d H:i:s');
-      $this->project->project_type_id = $project_type_id;
-      $this->project->budget_type_id = 0;
-      $this->project->status = 1;
-      $this->project->length = 7;
-      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,7) ];
-      $this->project->save();
-
-      $contest_cookie_name = 'htw_cookie';
-      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-      $contest_cookie = pre_ci_encode_encrypt_object( $this->project->id );
-      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
-    }    
-    
-    $data['fileObj'] = $this->file;
-    $data['project'] = $this->project;
-    $data['mandatoryQuestions'] = $this->project->questions('mandatory');
-    $data['optionalQuestions'] = $this->project->questions('optional');
-    $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-    $data['project_type'] = $this->project->projectType();
-    $data['project'] = $this->project;
-    $data['styles'] = $this->getStyles();
-    
-    $this->load->view('designtourney/projects/'.$page, $data);
   }
 
 

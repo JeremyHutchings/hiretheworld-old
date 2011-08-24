@@ -1,19 +1,19 @@
 <?
-
 /**
  * Rss 
  * 
  * @uses CI_Controller
- * @package Idea-Contests
+ * @package Idea-Contest
  */
+
 class Rss extends CI_Controller {
 
-	function __construct()
+	function Rss()
 	{
 		parent::__construct();	
     $this->config->setSite('idea_contests');
-		$this->load->helper(array('xml'));
-	}
+    $this->load->helper(array( 'xml' ));
+  }
 	
 	function index()
 	{
@@ -24,13 +24,14 @@ class Rss extends CI_Controller {
 	{
 		$this->load->model('project', 'project', true);
 		$data['projects'] = $this->project->active(array('end_date'=>'asc'));
-		
+
 		$data['encoding'] = 'utf-8';
-        $data['feed_name'] = 'Designtourney.com Projects';
-        $data['feed_url'] = 'http://www.designtourney.com/rss/projects';
-        $data['page_description'] = 'Active projects on Designtourney.com';
+        $data['feed_name'] = 'HiretheWorld.com Projects';
+        $data['feed_url'] = 'http://www.hiretheworld.com/rss/projects';
+        $data['page_description'] = 'Active projects on HiretheWorld.com';
         $data['page_language'] = 'en-ca';
-        $data['creator_email'] = 'Support(at)designtourney.com';    
+        $data['creator_email'] = 'Support(at)hiretheworld.com';    
+        $data['site'] = 'idea_contests';
 		$data['projectObject'] = $this->project;
         header("Content-Type: application/rss+xml");
 		$this->load->view('rss/projects', $data);

@@ -122,7 +122,7 @@ class Job extends BaseProject
         foreach ($status as $cur)
         {
           $ret = self::statusFilter($cur);
-          $filter = array_merge($filter, $ret);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
         }
         return $filter;
       }
@@ -141,7 +141,7 @@ class Job extends BaseProject
 
   /**
    * prepares an array of filters for get/count functions
-   * 
+   *
    * @param {array} $conditions : filters
    *
    * @return {array} : a prepared list of filters
@@ -229,7 +229,7 @@ class Job extends BaseProject
   {
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
-  
+
   /**
    * Returns a subcategory object matching the job.
    *
@@ -522,11 +522,11 @@ class Job extends BaseProject
   {
     if( $this->isFixed() )
     {
-      return 'Fixed price - $'.number_format($this->budget, 2).' USD. Estimated end date: '.format($this->estimated_end_date, 'M j, Y');
+      return 'Fixed price - '.money($this->budget).' USD. Estimated end date: '.format($this->estimated_end_date, 'M j, Y');
     }
     elseif( $this->isHourly() )
     {
-      return 'Hourly - '.$this->duration().', '.$this->workload();
+      return 'Hourly - '.money($this->budget).' USD per hour. Estimated duration: '.$this->duration().', '.$this->workload();
     }
   }
 
@@ -1075,6 +1075,16 @@ class Job extends BaseProject
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->subcategory_id;
   }
 
   /**

@@ -33,7 +33,7 @@
     <div class="span-24">
       <div class="span-24">
         <ul id="tabs" class="steps">
-          <li class="current"><a href="#project-type" id="tab1"><span>1</span>Design Project Type</a></li>
+          <li class="future"><a href="#project-type" id="tab1"><span>1</span>Design Project Type</a></li>
           <li class="future"><a href="#create-brief" id="tab2"><span>2</span>Design Brief</a></li>
           <li class="future"><a href="#contest-details" id="tab3"><span>3</span>Design Contest Details</a></li>
           <li class="future"><a href="#start-contest" id="tab4" class="action right">Start Your Contest</a></li>
@@ -41,18 +41,31 @@
       </div>
     
     </div>
-    <div class="tabContent step-1" id="project-type">
-      <? $this->load->view('designtourney/projects/project-types'); ?>
-    </div>
 
     <form id="brief-form" action="<?= HTW.'designtourney/ajax/saveBrief' ?>" method="post" enctype="multipart/form-data">
+      <div class="tabContent step-1" id="project-type">
+        <? $this->load->view('designtourney/projects/project-types'); ?>
+      </div>
       <div class="step-2" id="create-brief">
+        <? if( $this->input->get('continue') >= 2 ): ?>
+          <? $this->load->view('designtourney/projects/create-brief'); ?>
+        <? endif ?>
       </div>
       <div class="step-3" id="contest-details">
+        <? if( $this->input->get('continue') >= 3 ): ?>
+          <? $this->load->view('designtourney/projects/contest-details'); ?>
+        <? endif ?>
       </div>
       <div class="step-4" id="start-contest">
+        <? if( $this->input->get('continue') >= 4 ): ?>
+          <? $this->load->view('designtourney/projects/project-types'); ?>
+        <? endif ?>
       </div>
-      <?= form_hidden('step','') ?>
+      <? if( $step = $this->input->get('continue') ): ?>
+        <?= form_hidden('step', $step) ?>
+      <? else: ?>
+        <?= form_hidden('step', 1) ?>
+      <? endif ?>
     </form>
   </div>
 </div>

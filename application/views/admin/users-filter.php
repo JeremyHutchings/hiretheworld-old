@@ -5,6 +5,9 @@
       <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
       <input type="hidden" name="page_number" id="page_number" value="1"/>
       
+      <label for="user_name[like]">Username:</label>
+      <input name="user_name[like]" value="<?= (isset($filter['user_name']['like']))?$filter['user_name']['like']:''; ?>">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
       <label for="registration_date[min]">Registration Date from</label>
       <input name="registration_date[min]" class="dateISO" value="<?= (isset($filter['registration_date']['min']))?$filter['registration_date']['min']:''; ?>">
       <label for="registration_date[max]">to</label>
@@ -31,8 +34,10 @@
       <input type="checkbox" name="activity[applications]" <?= ( isset($filter['activity']['applications']) )?'checked=true':''; ?> >
       <label for="contractor">Applied for Jobs</label>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <label for="profile_completeness[min]">Min. Profile Completeness:</label>
-      <input class="number" name="profile_completeness[min]" value="<?= (isset($filter['profile_completeness']['min']))?$filter['profile_completeness']['min']:'0'; ?>">
+      <label for="profile_completeness[min]">Profile Completeness: Min:</label>
+      <input class="number" name="profile_completeness[min]" value="<?= (isset($filter['profile_completeness']['min']))?$filter['profile_completeness']['min']:''; ?>">
+      <label for="profile_completeness[max]">Max:</label>
+      <input class="number" name="profile_completeness[max]" value="<?= (isset($filter['profile_completeness']['max']))?$filter['profile_completeness']['max']:''; ?>">
       
       <input type="button" name="update" id="update" value="Update"><br/>
     </form>

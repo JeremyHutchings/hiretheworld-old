@@ -14,7 +14,7 @@
         <div class="span-11 last button-container silver">
           <div class="span-5">
             <h5>Standard Contest</h5>
-            Total: $###
+            Total: <?= money( $project->amount() ) ?> 
           </div>
           <div class="span-5 last">
             <a href="#" class="action go-right right">Start Your Contest</a>
@@ -34,7 +34,8 @@
               <th>
                 <div class="budget-type">Budget</div class="budget-type">
                 <div class="budget-level-top">
-                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'budget' )->prize_multiplier ?></div>
+                  <? $budget = $project->budgetType( 'budget' ); ?>
+                  <div class="price"><?= money( $project_type->minimum_price * $budget->prize_multiplier + $budget->fee, true ) ?></div>
                 </div>
                 <div class="budget-level-bottom">
                 </div>
@@ -42,7 +43,8 @@
               <th class="popular">
                 <div class="budget-type">Standard</div class="budget-type">
                 <div class="budget-level-top">
-                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier ?></div>
+                  <? $standard = $project->budgetType( 'standard' ); ?>
+                  <div class="price"><?=  money( $project_type->minimum_price * $project->budgetType( 'standard' )->prize_multiplier + $standard->fee, true )  ?></div>
                   <p class="popular">Most Popular</p>
                 </div>
                 <div class="budget-level-bottom popular">
@@ -51,7 +53,8 @@
               <th>
                 <div class="budget-type">Pro</div class="budget-type">
                 <div class="budget-level-top">
-                  <div class="price"><?= $project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier ?></div>
+                  <? $pro = $project->budgetType( 'pro' ); ?>
+                  <div class="price"><?=  money( $project_type->minimum_price * $project->budgetType( 'pro' )->prize_multiplier + $pro->fee, true )  ?></div>
                 </div>
                 <div class="budget-level-bottom">
                 </div>
@@ -140,70 +143,83 @@
         <h3>Privacy Options</h3>
         <p>Is your company cyrrently in stealth mode? Customize your contest to meet 
         the unique needs of your business.</p>
-
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[4]', 'id' => 'feature[4]', 'value' => 4, 'checked' => $project->is(4))); ?></div>
+        
+        <div class="span-1">
+          <? $nda = $project->feature('nda', true) ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->is('nda') ) ); ?>
+        </div>
         <div class="span-22 append-bottom last">
-          <?= form_label('Stealth Mode (+$69)', 'feature[4]'); ?>
+          <?= form_label('Stealth Mode (+$69)', $nda->code); ?>
           <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer
                   to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also
-                  excluded from search engines such as Google and Bing.</span>', 'feature[4]'); ?>
+                  excluded from search engines such as Google and Bing.</span>', $nda->code); ?>
         </div>
 
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[3]', 'id' => 'feature[3]', 'value' => 3, 'checked' => $project->is(3))); ?></div>
+        <div class="span-1">
+          <? $see = $project->feature('see', true) ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$see->id.']', 'id' => $see->code, 'value' => $see->id, 'checked' => $project->is('see') ) ); ?>
+        </div>
         <div class="span-22 last append-bottom">
-          <?= form_label('Search Engine Exclusion (+$39)', 'feature[3]'); ?>
-          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', 'feature[3]'); ?>
+          <?= form_label('Search Engine Exclusion (+$39)', $see->code) ?>
+          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', $see->code); ?>
         </div>
 
         <hr class="space" />
-        <p>Want to keep all of your entires between you and the designer?</p>
+        <p>Want to keep all of your entries between you and the designer?</p>
         
-        <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[6]', 'id' => 'feature[6]', 'value' => 6, 'checked' => $project->is(6))); ?></div>
+        <div class="span-1">
+          <? $ps = $project->feature('ps', true) ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$ps->id.']', 'id' => $ps->code, 'value' => $ps->id, 'checked' => $project->is('ps') ) ); ?>
+        </div>
         <div class="span-22 append-bottom last">
-          <?= form_label('Blind Mode (+$149)', 'feature[6]'); ?>
-          <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', 'feature[6]'); ?>
+          <? $ps = $project->feature('ps', true) ?>
+          <?= form_label('Blind Mode (+$149)', 'feature['.$ps->id.']'); ?>
+          <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', $ps->code); ?>
         </div>
 
       <h3>Promotion Options</h3>
       <hr class="space" />
       
-      <div class="span-1"><?= form_checkbox(array( 'name' => 'feature[5]', 'id' => 'feature[5]', 'value' => 5, 'checked' => $project->is(5))); ?></div>
-      <div class="span-22 append-bottom last">
-          <?= form_label('Email notification to our top designers (FREE)', 'feature[5]'); ?>
-          <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', 'feature[5]'); ?>
+      <div class="span-1">
+        <? $ptd = $project->feature('ptd', true) ?>
+        <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->is('ptd') ) ); ?>
       </div>
-        
+    <div class="span-22 append-bottom last">
+        <?= form_label('Email notification to our top designers (FREE)', $ptd->code); ?>
+        <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', $ptd->code); ?>
+    </div>
+      
 
-      <h3>Contest Timeline</h3>
-      <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
-       <div class="span-11 value-slider-container last">
-            <div id="length" class="span-8 value-slider ui-slider ui-slider-horizontal ui-widget ui-widget-content ui-corner-all">
-              <a href="#" class="ui-slider-handle ui-state-default ui-corner-all"></a>
-              <div class="value-labels label-count-5">
-                <span class="first">3</span>
-                <span>5</span>
-                <span>7</span>
-                <span>9</span>
-                <span class="last">11</span>
-              </div>
+    <h3>Contest Timeline</h3>
+    <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
+     <div class="span-11 value-slider-container last">
+          <div id="length" class="span-8 value-slider ui-slider ui-slider-horizontal ui-widget ui-widget-content ui-corner-all">
+            <a href="#" class="ui-slider-handle ui-state-default ui-corner-all"></a>
+            <div class="value-labels label-count-5">
+              <span class="first">3</span>
+              <span>5</span>
+              <span>7</span>
+              <span>9</span>
+              <span class="last">11</span>
             </div>
-        </div>
+          </div>
+      </div>
 
-      <div class="span-11 contest-length"></div>
-      <?= form_hidden ('length', $project->length ) ?>
+    <div class="span-11 contest-length"></div>
+    <?= form_hidden ('length', $project->length ) ?>
 
-      <hr class="space" />
-      <h3>Bonus Prize Options</h3>
-      <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
-      <hr class="space" />
-      <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
+    <hr class="space" />
+    <h3>Bonus Prize Options</h3>
+    <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
+    <hr class="space" />
+    <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
       <div class="span-11 prizes prepend-1">
       <? $count = 1; ?>
         <? foreach ($project->prizes() as $prize): ?>
-            <?= form_label( ordinal($count) . ' Place Prize $', 'prize_'.$count); ?>
-            <?= form_input( array('name'=>'prize[]', 'id'=>'prize_'.$count, 'value'=>$prize->amount ) ); ?><br />
-            <? $count++; ?>
+          <?= form_label( ordinal($count) . ' Place Prize $', 'prize_'.$count); ?>
+          <?= form_input( array('name'=>'prize[]', 'id'=>'prize_'.$count, 'value'=>$prize->amount ) ); ?><br />
+          <? $count++; ?>
         <? endforeach ?>
         <a id="add-prizes" href="#">Add more prizes</a>
       </div>

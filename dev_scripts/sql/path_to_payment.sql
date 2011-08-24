@@ -17,6 +17,7 @@ UPDATE dt_styles SET description = "Abstract marks use a single shape or symbol 
 
 simplicity as customers recognize abstract logos at a single glance.<br />" WHERE id = 1;
 
+
 UPDATE dt_styles SET description = "An emblem uses a shape or picture to literally or metaphorically represent a company or brand. 
 
 Generally the organization's name will be included in the emblem.<br />" WHERE id = 4;
@@ -51,7 +52,9 @@ DECLARE `new_project_type_id` INT(11);
 DECLARE `cur_project_type_id` CURSOR FOR 
 SELECT DISTINCT `project_type_id` FROM `contest_questions`;
 
+
 project_types: BEGIN
+
     DECLARE `done` BOOLEAN DEFAULT FALSE;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET `done` = TRUE;
     OPEN `cur_project_type_id`;
@@ -62,6 +65,7 @@ project_types: BEGIN
         INSERT INTO contest_questions 
             (`project_type_id`,`question_name`,`question_text`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`type`)
             VALUES
+
                 ( `new_project_type_id`, 'feminine', 'Masculine, Feminine', 'feminine-masculine slider', 1, 1, 0, 2 ),
                 ( `new_project_type_id`, 'mature', 'Young, Mature', 'young-mature slider', 1, 1, 0, 2 ),
                 ( `new_project_type_id`, 'classic', 'Modern, Classic', 'modern-classic slider', 1, 1, 0, 2 ),
@@ -100,3 +104,26 @@ ALTER TABLE `dt_projects` ADD COLUMN `organization_name` MEDIUMTEXT NOT NULL AFT
 UPDATE contest_questions SET TYPE = 1 WHERE TYPE IS NULL;
 ALTER TABLE `dt_projects` CHANGE `organization_name` `organization_name` MEDIUMTEXT CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
 ALTER TABLE `dt_projects`     CHANGE `name` `name` CHAR(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
+ALTER TABLE `dt_projects`     CHANGE `budget_type_id` `budget_type_id` SMALLINT(2) NULL ;
+INSERT INTO `contest_feature_types`(`id`,`name`) VALUES ( NULL,'discounted');
+ALTER TABLE `contest_features_available`     ADD COLUMN `expiry` DATE NULL AFTER `price`;
+ALTER TABLE `contest_features_available` DROP COLUMN `expiry`,    ADD COLUMN `start_date` DATE NOT NULL AFTER `price`,     ADD COLUMN `end_date` DATE NULL AFTER `start_date`;
+ALTER TABLE `contest_budget_types_features_project_types`     ADD COLUMN `default` TINYINT(1) DEFAULT '1' NULL AFTER `can_edit`;
+ALTER TABLE `contest_budget_types`     ADD COLUMN `start_date` DATE NOT NULL AFTER `prize_multiplier`,     ADD COLUMN `end_date` DATE NULL AFTER `start_date`;
+ALTER TABLE `contest_budget_types`     CHANGE `prize_multiplier` `prize_multiplier` FLOAT DEFAULT '1' NOT NULL;
+INSERT INTO contest_budget_types ( `name`, fee, min_length, max_length, prize_multiplier, start_date, end_date ) SELECT `name`, fee, min_length, max_length, prize_multiplier, start_date, end_date FROM contest_budget_types;
+UPDATE contest_budget_types SET start_date = '2009-09-01', end_date = '2011-08-22';
+UPDATE contest_budget_types SET start_date = '2011-08-23', end_date = NULL WHERE id >3;
+UPDATE contest_budget_types SET min_length = 3, max_length = 11 WHERE id = 6; 
+UPDATE contest_budget_types SET min_length = 7, max_length = 7 WHERE id >3 AND id < 6; 
+INSERT INTO contest_features_available(CODE,NAME,description,price) SELECT CODE,NAME,description,price FROM contest_features_available;
+INSERT INTO contest_budget_types_features_project_types (contest_budget_type_id,feature_id,project_type_id,feature_included,can_edit) SELECT contest_budget_type_id + 3,feature_id + 7,project_type_id,feature_included,can_edit FROM contest_budget_types_features_project_types;
+UPDATE contest_features_available SET start_date = '2009-09-01', end_date = '2011-08-22' WHERE id < 8;
+UPDATE contest_features_available SET start_date = '2011-08-23' WHERE id >= 8;
+UPDATE contest_budget_types_features_project_types SET `default` = 0 WHERE feature_id = 6 OR feature_id = 13;
+DROP TABLE contest_features_project_types;
+UPDATE contest_budget_types SET prize_multiplier = 1.5, fee = 125 WHERE id = 5;
+UPDATE contest_budget_types SET fee = 85 WHERE id = 4;
+UPDATE contest_budget_types SET fee = 165 WHERE id = 6;
+UPDATE contest_budget_types SET prize_multiplier = 3 WHERE id = 6;
+UPDATE contest_budget_types SET fee = 169 WHERE id = 6;

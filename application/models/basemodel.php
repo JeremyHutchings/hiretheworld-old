@@ -225,6 +225,11 @@ class BaseModel extends CI_Model
               $where[$field.' <= '] = $val;
               $key .= ':max'.$val;
             }
+            elseif( $filterKey === 'like' )
+            {
+              $where[$field.' like '] = '%'.$val.'%';
+              $key .= ':like'.$val;
+            }
             else
             {
               $where[$field][] = $val;

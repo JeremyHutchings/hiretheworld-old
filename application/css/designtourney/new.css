@@ -1,102 +1,14 @@
-/*
-.start-a-contest h2 {
-  text-align: left;
-  font-weight: normal;
-}
-
-.start-a-design 
+#create-brief a.file
 {
-  text-align: left;
-}
-
-#tabs ul
-{
-  list-style-type: none;
-}
-
-#tabs ul li
-{
-  display: block;
+  width: 300px;
   float: left;
   margin-right: 10px;
-}
-
-.design-item h2
-{
-  text-align: left;
-  margin: 0;
-  font-weight: bold;
-}
-
-.or {
-  text-align: center;
-  font-weight: bold;
-  color: #666;
-}
-
-hr {
-  display: inline-block;
-  margin: 2.5em 0 1em 0;
-  background: #ebebeb;
-}
-
-label span {
-  font-weight: normal;
   display: block;
+
+}
+#create-brief hr
+{
+  height: 0; 
+  margin: 5px 0 0 0;
 }
 
-#create-brief h2
-{
-  text-align: left;
-  margin: 0;
-  color: white;
-}
-
-#create-brief .title, #create-brief .title a
-{
-  background-color: #0878BD;
-  color: white;
-  width: 100%;
-}
-
-#create-brief .best-logo
-{
-  float: left;
-}
-
-#create-brief textarea
-{
-  width: 314px;
-  padding: 0;
-  height: 150px;
-}
-
-#create-brief label
-{
-  line-height: 2em;
-}
-
-#create-brief input[type=text]
-{
-  width: 314px;
-}
-
-#create-brief .all-styles img
-{
-  display: table-cell;
-  margin: 0px auto;
-}
-
-#create-brief .all-styles .box
-{
-  height: 176px;
-  width: 400px;
-  padding: 0;
-  margin: 10px 25px 10px 10px;
-}
-
-#create-brief .value-slider 
-{
-  margin: 0 10px 0 10px;
-}
-*/
