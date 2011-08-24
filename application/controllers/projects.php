@@ -36,7 +36,7 @@ class Projects extends CI_Controller
         (object)array('id'=>0, 'label'=>'All Contests', 'subcategories'=>array()),
         (object)array('id'=>category::$_TYPES['dt_project'], 'label'=>'Design Contests', 'subcategories'=>$dt_sub_cats),
         (object)array('id'=>category::$_TYPES['video_contest'], 'label'=>'Video Contests', 'subcategories'=>array()),
-        (object)array('id'=>category::$_TYPES['idea_contest'], 'label'=>'Viral Contests', 'subcategories'=>$it_sub_cats),
+        (object)array('id'=>category::$_TYPES['idea_contest'], 'label'=>'Idea Contests', 'subcategories'=>$it_sub_cats),
       );
     $data['catObj'] = $this->category;
     $data['projectTypeObj'] = $this->projectType;
