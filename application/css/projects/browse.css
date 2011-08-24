@@ -56,6 +56,26 @@
   padding: 10px;
   margin-bottom: 10px;
 }
-#list {
-  
+#content .result > div {
+  width: 100%;
+}
+#content .result > div > a {
+  vertical-align: top;
+}
+#content .result .open {
+  background: url('/application/images/employers-jobs-status-open.png') top right no-repeat;
+  height: 50px;
+}
+#content .result .closed {
+  background: url('/application/images/employers-jobs-status-open.png') top right no-repeat;
+  height: 50px;
+}
+#content img.project-icon {
+  width: 40px;
+  margin-right: 5px;
+  float: left;
+}
+#content .project-info > div {
+  display: inline-block;
+  border-right: 1px solid grey;
 }
