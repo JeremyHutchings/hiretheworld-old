@@ -25,7 +25,12 @@ class Projects extends CI_Controller
     $this->browse();
   }
 
-  public function browse()
+  /**
+   * integrated browse list of all projects in the system
+   *
+   * see method 'update' for behaviour of $username and $filter
+   */
+  public function browse($username = null, $filter = null)
   {
     $this->load->model('category', 'category', true);
     $this->load->model('projecttype', 'projectType', true);
@@ -52,23 +57,22 @@ class Projects extends CI_Controller
   }
 
   /**
-   * integrated browse list of all projects in the system
+   * integrated browse list of all projects in the system (callback)
    *
-   * @param string name of browse filter, or use default filter if null
+   * If $filter is not provided, $username is searched as a named
+   * default filter.  If both $username and $filter are not provided,
+   * use the default default filter.
+   *
+   * @param string
+   * @param string
+   * @return void
    */
-  public function update($filter = null)
+  public function update($username = null, $filter = null)
   {
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
-    // read user filter
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->UsersFilters->readUserFilter($this->auth_user->id, $filter);
-    }
-    else
-    {
-      $this->UsersFilters->defaultFilter($filter);
-    }
+
+    $this->UsersFilters->readUserFilter($username, $filter);
 
     // apply filter to SystemProject list
     //print_r(json_encode($_POST));

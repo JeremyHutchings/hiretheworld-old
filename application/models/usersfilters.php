@@ -121,16 +121,32 @@ class UsersFilters extends BaseModel
    * does not exist, try loading the filter name from the default
    * filters.
    *
-   * @param integer
+   * @param string
    * @param string
    */
-  public function readUserFilter($user_id, $filter_name)
+  public function readUserFilter($user_name = null, $filter_name = null)
   {
-    if (!$this->read(array('user_id' => $user_id, 'name' => $filter_name)))
+    if (is_null($filter_name))
     {
-      $this->defaultFilter($filter_name);
+      $this->defaultFilter($user_name);
+      return;
     }
 
+    $ci = &get_instance();
+    $tempUser = $ci->load->model_temp('HTW_User', true);
+    if ($tempUser->read(array('user_name' => $user_name)))
+    {
+      if ($this->read(array('user_id' => $tempUser->id, 'name' => $filter_name)))
+      {
+        // successful load of a named user filter, so don't fall through
+        // to load a default filter
+        return;
+      }
+
+    }
+
+    // last try: maybe the filter name is the same as a default filter?
+    $this->defaultFilter($filter_name);
   }
 
   /**
