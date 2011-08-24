@@ -147,8 +147,6 @@ class Project extends BaseProject
     $this->_project_type = null;
 
     $this->_project_field_name = 'name';
-
-    $this->initializeBudgetTypes();
   }
 
   /**
@@ -199,23 +197,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Populates the global $_BUDGET_TYPES array from the database, without the features - as this array is required before the project type has been chosen.
-   *
-   * @access public
-   * @return null
-   */
-  public function initializeBudgetTypes()
-  {
-    self::$_BUDGET_TYPES = array();
-
-    foreach ($this->db->query('select id, name, fee, min_length, max_length, prize_multiplier from contest_budget_types;')->result_array() as $row)
-    {
-      $cur_budget_type_features = array();
-      self::$_BUDGET_TYPES[] = array('id'=>$row['id'], 'name'=>$row['name'], 'fee'=>$row['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$row['min_length'], 'max_length'=>$row['max_length'], 'prize_multiplier'=>$row['prize_multiplier']);
-    }
-  }
-
-  /**
    * Populates the global $_ARRAYS from the database, based on the project_type_id & budget_type_id passed in
    *
    * @param string new_project_type_id
@@ -242,9 +223,7 @@ class Project extends BaseProject
       $date = $this->start_date;
     else
       $date = date('Y-m-d');
-    $this->db->where('( contest_features_available.start_date <= \''.$date.'\' AND ( contest_features_available.end_date > \''.$date.'\' OR contest_features_available.end_date IS NULL ) )');
-
-    $results =
+    $features =
       $this->db
       ->select('contest_features_available.id, code, name, can_edit, price, default, description')
       ->from('contest_features_available')
@@ -252,23 +231,38 @@ class Project extends BaseProject
       ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
       ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
       ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
+      ->where('( contest_features_available.start_date <= \''.$date.'\' AND ( contest_features_available.end_date > \''.$date.'\' OR contest_features_available.end_date IS NULL ) )')
       ->get()
       ->result_array();
 
-    foreach ( $results as $row)
+    foreach ( $features as $feature )
     {
-      self::$_FEATURES[] = array('name'=>$row['name'], 'code'=>$row['code'], 'id'=>$row['id'], 'can_edit'=>$row['can_edit']==1, 'default'=>$row['default']==1, 'price'=>$row['price'], 'description'=>$row['description']);
+      self::$_FEATURES[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description']);
     }
 
-    foreach ($this->db->query('select id, name, fee, min_length, max_length, prize_multiplier from contest_budget_types;')->result_array() as $row)
+    $budget_types = $this->db
+      ->select('id, name, fee, min_length, max_length, prize_multiplier')
+      ->from('contest_budget_types')
+      ->where('( contest_budget_types.start_date <= \''.$date.'\' AND ( contest_budget_types.end_date > \''.$date.'\' OR contest_budget_types.end_date IS NULL ) )')
+      ->get()
+      ->result_array();
+
+    foreach ($budget_types as $type)
     {
       $cur_budget_type_features = array();
-      $sql = 'select feature_id from contest_budget_types_features_project_types where contest_budget_type_id = '.$row['id'].' and feature_included = 1 and project_type_id = '.$new_project_type_id.';';
-      foreach ($this->db->query($sql)->result_array() as $feature_row)
+      $features = $this->db
+        ->select('feature_id')
+        ->from('contest_budget_types_features_project_types')
+        ->where('contest_budget_type_id',$type['id'])
+        ->where('feature_included', 1)
+        ->where('project_type_id', $new_project_type_id)
+        ->get()
+        ->result_array();
+      foreach ( $features as $feature )
       {
-        $cur_budget_type_features[] = $feature_row['feature_id'];
+        $cur_budget_type_features[] = $feature['feature_id'];
       }
-      self::$_BUDGET_TYPES[] = array('id'=>$row['id'], 'name'=>$row['name'], 'fee'=>$row['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$row['min_length'], 'max_length'=>$row['max_length'], 'prize_multiplier'=>$row['prize_multiplier']);
+      self::$_BUDGET_TYPES[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
     }
   }
 

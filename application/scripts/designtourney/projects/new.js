@@ -35,6 +35,8 @@ function setup()
     if( $(element).val() !== '' )
       $('#optional-questions').show(); 
   });
+  if( $('#nda:checked').length == 1 )
+    $('#see').attr('checked','checked').attr('disabled','disabled');
 }
 
 function initBrief() {
@@ -140,9 +142,9 @@ $(function()
     $('span.contest-name').replaceWith('<input type="text" name="name" value="' + $('span.contest-name').html() + '" id="name" class="required project_field">');
   });
   
-  $('input[name="feature[4]"]').live('click', function(ev){
-    $('input[name="feature[3]"]').attr("checked", $(this).attr("checked"));
-    $('input[name="feature[3]"]').attr("disabled", $(this).attr("checked"));
+  $('#nda').live('click', function(ev){
+    $('#see').attr("checked", $(this).attr("checked"));
+    $('#see').attr("disabled", $(this).attr("checked"));
   });
 
   $('input[name="name"]').live('blur', function(ev){
@@ -164,6 +166,7 @@ $(function()
           displayTab('start-contest');
           $('input[name="step"]').val(4);
           $('html,body').animate({scrollTop:0}, 1000);
+          setup();
       }
     });
   });
@@ -207,6 +210,7 @@ $(function()
           });
           var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
           displayTab('contest-details');
+          setup();
           $('html,body').animate({scrollTop:0}, 1000);
         }
       });
