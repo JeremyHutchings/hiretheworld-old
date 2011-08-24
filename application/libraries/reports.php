@@ -8,22 +8,34 @@
  * @subpackage admin_portal
  */
 class reportPeriod {
-  public $type;
   public $keyFormat;
   public $SQLkeyFormat;
   public $NameFormat;
+  protected $type;
   protected $startDate;
   protected $endDate;
   protected $firstDate;
   protected $lastDate;
   
-  function __construct( $type, $startDate = null, $endDate = null )
+  function __construct( $startDate = null, $endDate = null )
   {
-    $this->setType($type);
-    if ( is_null($startDate) ) $this->startDate = strtotime('now');
+    if( is_null($startDate) ) $this->startDate = strtotime('now');
     else $this->startDate = strtotime($startDate);
-    if ( is_null($endDate) ) $this->endDate = strtotime('now');
+    if( is_null($endDate) ) $this->endDate = strtotime('now');
     else $this->endDate = strtotime($endDate);
+  
+    $years = date('Y', $this->endDate) - date('Y', $this->startDate);
+    $months = $years*12 + date('m', $this->endDate) - date('m', $this->startDate);
+    $weeks = $years*52 + date('W', $this->endDate) - date('W', $this->startDate);
+
+    if( $months >= 4 ) $this->setType('month');
+    elseif( $weeks >=3 ) $this->setType('week');
+    else $this->setType('day');
+  }
+  
+  public function getType()
+  {
+    return $this->type;
   }
   
   public function setType( $type )
@@ -86,7 +98,7 @@ class reportPeriod {
   {
     return round(1 + ($this->lastDate - $this->firstDate)/(60*60*24),0);
   }
-  
+
   public function key()
   {
     return date( $this->keyFormat, $this->firstDate );
@@ -173,7 +185,7 @@ class reports {
    *
    * @return {array:object} : ->period_name, ->total_users, ->new_users
    */
-  function countUsersHistory($period = 'month', $start_date = NULL, $end_date = NUL)
+  function countUsersHistory($start_date = null, $end_date = null)
   {
     $this->prepareDates($start_date, $end_date);
     
@@ -181,7 +193,7 @@ class reports {
     $startUsers = $this->countUsers(null, date('Y-m-d', strtotime($start_date.' -1 day')))->total_users;
 
     // Generate a proper retort period object.
-    $period = new reportPeriod( $period, $start_date, $end_date );
+    $period = new reportPeriod( $start_date, $end_date );
 
     // Create resulting array
     $aRes = array();
@@ -228,7 +240,8 @@ class reports {
         'total_users' => $prevUsers
       );
     }
-    return $aRes;
+    
+    return array('data' => $aRes, 'period' => $period->getType());
   } // countUsersHistory
   
   /**
@@ -278,43 +291,77 @@ class reports {
    * 
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
-  function summaryCampaigns($all = false)
+  function summaryCampaigns($all = false, $startDate = null, $endDate = null)
   {
-    if ( !$all ) $condition = 'where c.expiry > now()';
-    else $condition = '';
+    if ( !$all )
+    {
+      $group = 'if(c.expiry > now(), c.description, \' EXPIRED CAMPAIGNS\')';
+      $id = 'if(c.expiry > now(), c.id, -1)';
+    }
+    else
+    {
+      $group = 'c.description';
+      $id = 'c.id';
+    }
+    
+    // Apply date filters if necessary
+    $jobDate = '';
+    $contestDate = '';
+    $userDate = '';
+    if( $startDate )
+    {
+      $startDate = date('Y-m-d', strtotime($startDate));
+      $jobDate .= " and jobs.project_date >= '$startDate'";
+      $contestDate .= " and contests.project_date >= '$startDate'";
+      $userDate .= " and u.registration_date >= '$startDate'";
+    }
+    
+    if( $endDate ) 
+    {
+      $endDate = date('Y-m-d', strtotime($endDate));
+      $jobDate .= " and jobs.project_date <= '$endDate'";
+      $contestDate .= " and contests.project_date <= '$endDate'";
+      $userDate .= " and u.registration_date <= '$endDate'";
+    }
+    
+    if( $userDate ) $userDate = ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
     
     $query = "
-      select c.description campaign, c.id campaign_id, 
+      select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired,
              count(distinct uc.user_id) total_users, 
-             count(distinct contests.owner_id)+count(distinct jobs.owner_id) active_clients,
-             count(distinct applications.provider_id)+count(distinct entries.designer_id) active_contractors,
-             count(distinct contests.id) contests_cnt,
+             sum(if((contests.owner_id is not null or jobs.owner_id is not null),1,0)) active_clients,
+             sum(if((applications.provider_id is not null or entries.designer_id is not null),1,0)) active_contractors,
+             sum(contests.cnt_created) cnt_contests_created,
+             sum(contests.cnt_open)+sum(contests.cnt_wrapup) cnt_contests_open,
+             sum(contests.cnt_finished) cnt_contests_finished,             
              sum(contests.budget) contests_budget,
-             count(distinct jobs.id) jobs_cnt,
-             sum(jobs.budget) jobs_budget
+             sum(contests.paid) contests_paid,
+             sum(jobs.cnt_created) cnt_jobs_created,
+             sum(jobs.cnt_deleted) cnt_jobs_deleted,
+             sum(jobs.cnt_open) cnt_jobs_open,
+             sum(jobs.cnt_closed) cnt_jobs_closed,
+             sum(jobs.cnt_in_progress) cnt_jobs_in_progress,
+             sum(jobs.cnt_finished) cnt_jobs_finished,
+             sum(jobs.budget) jobs_budget,
+             sum(jobs.paid) jobs_paid,
+             sum(ifnull(contests.budget,0))+sum(ifnull(jobs.budget,0)) total_budget,
+             sum(ifnull(contests.paid,0))+sum(ifnull(jobs.paid,0)) total_paid,
+             (sum(ifnull(contests.paid,0))+sum(ifnull(jobs.paid,0)))/(count(distinct contests.owner_id)+count(distinct jobs.owner_id)) client_value
       from campaigns c
       left outer join users_campaigns uc on uc.campaign_id=c.id
-      left outer join (select d.owner_id, p.id, sum(p.amount) budget
-                         from dt_projects d, dt_prizes p
-                        where d.status in (2,3,4) and d.id=p.project_id
-                        group by d.owner_id, d.id) contests 
-                   on uc.user_id=contests.owner_id
-      left outer join (select j.owner_id, j.id, sum(j.budget) budget
-                         from fr_jobs j 
-                        where j.status in (1, 2, 4) and j.deleted=0
-                        group by j.owner_id, j.id) jobs 
-                   on uc.user_id=jobs.owner_id
+      left outer join dt_combined_projects contests on uc.user_id=contests.owner_id $contestDate
+      left outer join fr_combined_jobs jobs on uc.user_id=jobs.owner_id $jobDate
       left outer join (select cd.provider_id from fr_candidates cd 
                         where cd.status in (1, 2, 3, 5, 7) group by cd.provider_id) applications 
                    on uc.user_id=applications.provider_id
       left outer join (select e.designer_id from dt_entries e 
                         where e.deleted = 0 group by e.designer_id) entries 
                    on uc.user_id=entries.designer_id
-      $condition
-       group by c.description asc with rollup";
-     
+      $userDate group by $group order by 3 asc, 1 asc";
+
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();
+
     return $res;
   } // summaryCampaigns
 }
