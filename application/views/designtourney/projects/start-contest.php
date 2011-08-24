@@ -9,12 +9,14 @@
     <div class="boxContent">
       <div class="span-23 prepend-top append-bottom">
       	<h2> Your Contest is Ready to Start!</h2>
-        <span> You may edit the title for your contest but you must have the words 'Logo Design' so designer can easily see what your contest is.<br/>  Keep in mind this is the first thing designers will see. </span>
+        <span> You may edit the title for your contest but you must have the words 'Logo Design' so designers can easily see what your contest is.<br/>  Keep in mind this is the first thing designers will see. </span>
       </div>
       <div class="button-container silver span-19 append-bottom">
       	<label for="name" class="span-10 last append-10">Contest Title:</label>
-        <span class="contest-name"></span>
-      	<a href="#" class="edit-contest-name">Edit?</a>
+        <span class="contest-name"><?= $project->name ?></span>
+      	<a href="#" id="edit-contest-name">Edit?</a>
+        <br />
+        <?= form_input('name',strip_tags( $project->name ),'class="hidden required span-15" contains="'.$project->projectType()->name.' Design"') ?>
       </div>
       <hr class="append-bottom"/>
       <div class="span-23 last">

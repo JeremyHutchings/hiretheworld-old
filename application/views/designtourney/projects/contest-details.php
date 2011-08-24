@@ -14,7 +14,7 @@
         <div class="span-11 last button-container silver">
           <div class="span-5">
             <h5>Standard Contest</h5>
-            Total: <?= money( $project->amount() ) ?> 
+            Total: <span class="total-amount"><?= money( $project->amount() ) ?></span>
           </div>
           <div class="span-5 last">
             <a href="#" class="action go-right right">Start Your Contest</a>
@@ -149,7 +149,7 @@
           <?= form_checkbox( array( 'name' => 'feature['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->is('nda') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
-          <?= form_label('Stealth Mode (+$69)', $nda->code); ?>
+          <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'FREE' : money($nda->price, true) ).')', $nda->code); ?>
           <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer
                   to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also
                   excluded from search engines such as Google and Bing.</span>', $nda->code); ?>
@@ -160,7 +160,7 @@
           <?= form_checkbox( array( 'name' => 'feature['.$see->id.']', 'id' => $see->code, 'value' => $see->id, 'checked' => $project->is('see') ) ); ?>
         </div>
         <div class="span-22 last append-bottom">
-          <?= form_label('Search Engine Exclusion (+$39)', $see->code) ?>
+          <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'FREE' : money($see->price, true) ).')', $see->code) ?>
           <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', $see->code); ?>
         </div>
 
@@ -173,7 +173,7 @@
         </div>
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
-          <?= form_label('Blind Mode (+$149)', 'feature['.$ps->id.']'); ?>
+          <?= form_label('Blind Mode ('.( $project->inBudgetType('ps')? 'FREE' : money($ps->price, true) ).')', 'feature['.$ps->id.']'); ?>
           <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', $ps->code); ?>
         </div>
 
@@ -185,7 +185,7 @@
         <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->is('ptd') ) ); ?>
       </div>
     <div class="span-22 append-bottom last">
-        <?= form_label('Email notification to our top designers (FREE)', $ptd->code); ?>
+        <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'FREE' : money($ptd->price, true) ).')', $ptd->code); ?>
         <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', $ptd->code); ?>
     </div>
       

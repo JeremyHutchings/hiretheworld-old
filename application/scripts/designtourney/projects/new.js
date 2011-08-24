@@ -112,7 +112,9 @@ $(function()
           $(element).wrap('<span id="temp-form">');
           $("input", "#temp-form").val("");
           $("#temp-form").replaceWith($("#temp-form").contents());
-        })
+        });
+        if( data.project)
+          $('span.total-amount').text( data.project.amount );
         console.log(data);
       }, dataType: 'json'
     }); 
@@ -137,9 +139,9 @@ $(function()
     })
   });
   
-  $('a.edit-contest-name').live('click', function(ev){
+  $('#edit-contest-name').live('click', function(ev){
     ev.preventDefault();
-    $('span.contest-name').replaceWith('<input type="text" name="name" value="' + $('span.contest-name').html() + '" id="name" class="required project_field">');
+    $(this).nextAll('input[type="text"]').show();
   });
   
   $('#nda').live('click', function(ev){
@@ -147,20 +149,15 @@ $(function()
     $('#see').attr("disabled", $(this).attr("checked"));
   });
 
-  $('input[name="name"]').live('blur', function(ev){
-    var string = $(this).val();
-    if ( string.indexOf( $('input[name="project_type_name"]').val() + " Design" ) > -1 ){
-      alert("Please include the term '" + $('input[name="project_type_name"]').val() + " Design'.")
-    } else {
-     alert('wtf'); 
-    }
+  $('input[name="name"]').live('change', function(ev){
+    $('form#brief-form').validate();
   });
 
   $('#contest-details a.confirm').live('click', function(ev){
      ev.preventDefault();
      $.ajax({
         url: $('#base_url').val() + 'designtourney/projects/new/',
-        data: {project_type_id : project_type_id, step : 3},
+        data: {project_type_id : project_type_id, step : 4},
         success: function (data){
           $('#start-contest').html(data);
           displayTab('start-contest');

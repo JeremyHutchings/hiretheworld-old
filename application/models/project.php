@@ -1192,6 +1192,23 @@ class Project extends BaseProject
   }
 
   /**
+   * Returns a boolean indicating whether $feature is in the project's budgetType.
+   *
+   * @param {mixed} $feature : String (match against feature code) | integer
+   *
+   * @return boolean
+   */
+  public function inBudgetType( $feature )
+  {
+    $budgetType = $this->budgetType(); 
+    if( !is_array($feature) )
+      $feature = $this->feature( $feature );
+    if( $budgetType and in_array($feature['id'], $budgetType['features']) )
+      return true;
+    return false; 
+  }
+
+  /**
    * Returns the referral code for this project. Returns false on failure.
    *
    * @return string|false
