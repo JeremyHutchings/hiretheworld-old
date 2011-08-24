@@ -70,7 +70,7 @@
         </ul>
       </div>
       <? endif; ?>
-      <span class="span-24 prepend-top" id="copyright">
+      <span class="span-24 prepend-top">
         Copyright HiretheWorld.com 2011
       </span>
     </div>
