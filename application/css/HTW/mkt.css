@@ -1,7 +1,6 @@
 /* mkt overrides */
 
-#mkt-in-app div.top
-{
+#mkt-in-app div.top {
   float: none;
   width: inherit;
 }
@@ -14,40 +13,34 @@
   margin: 29px 0 0 0 !important;
 }
 
-#mkt-in-app a.action-right
-{
+#mkt-in-app a.action-right {
   line-height: 1.5 !important;
 }
 
-#mkt-in-app .bottom
-{
+#mkt-in-app .bottom {
   display: none;
 }
 
 /* undo mkt/css/mkt.css */
-p
-{
+p {
   font-size: inherit;
   line-height: inherit;
 }
 
-#content ul
-{
+#content ul {
   font-size: inherit;
 }
 
-a.action-right.large
-{
+a.action-right.large {
   font-size: 14px;
   font-weight: bold;
 }
 
-a.action.large
-{
+a.action.large {
   font-size: 14px;
   font-weight: bold;
 }
-a.extra-large
-{
+
+a.extra-large {
   font-size: 240%;
 }

@@ -40,41 +40,34 @@ a:hover {
 }
 
 /* not sure why this is required, but ie7 js positioning does funny things without it */
-#ie7-compat-dummy
-{
+#ie7-compat-dummy {
   display: none;
 }
 
-#content
-{
+#content {
   min-height: 400px;
   margin-bottom: 20px;
 }
 
-.word-wrap
-{
+.word-wrap {
   word-wrap: break-word; /* refs #932; might need fixing and might be removed when pages are redesigned / validations are added */
 }
 
-.no-float
-{
+.no-float {
   float: none;
 }
 
-#header
-{
+#header {
   width: 100%;
   height: 106px;
   background: url("/application/images/nav-bg.png") repeat-x;
 }
 
-#header-top
-{
+#header-top {
   height: 54px;
 }
 
-#header-bottom
-{
+#header-bottom {
   height: 61px;
 }
 
@@ -213,8 +206,7 @@ a:hover {
   font: 11px Arial, Helvetica, sans-serif;
 }
 
-#searchText
-{
+#searchText {
   border: none;
   color: #000000;
   font: 11px Arial, Helvetica, sans-serif;
@@ -224,8 +216,7 @@ a:hover {
   width: 98%;
 }
 
-#searchRow a, #searchRow a:hover
-{
+#searchRow a, #searchRow a:hover {
   background: none;
   display: block;
   float: left;
@@ -510,47 +501,38 @@ a.mdd-top:hover {
 }
 
 /* FORMS */
-label
-{
+label {
   vertical-align: middle;
 }
-.align-right
-{
+.align-right {
   text-align: right;
 }
-.align-left
-{
+.align-left {
   text-align: left;
 }
-.hint
-{
+.hint {
   color: #787878;
   font-size: 11px;
 }
-.inactive-option
-{
+.inactive-option {
   color: #aaaaaa;
 }
-.header-lg
-{
+.header-lg {
   font-size: 14px;
   font-weight: bold;
   color: #444444;
 }
-.header-xlg
-{
+.header-xlg {
   font-size: 18px;
   font-weight: bold;
   color: #383838;
 }
-.header-sm
-{
+.header-sm {
   font-size: 12px;
   color: #484848;
   text-decoration: none;
 }
-.long-field input
-{
+.long-field input {
   width: 100%;
 }
 
@@ -927,8 +909,7 @@ div#sub-tabs {
 }
 /**/
 
-#need-help-banner
-{
+#need-help-banner {
   background: url("/application/images/need-help.png");
   width: 260px;
   height: 28px;
@@ -940,14 +921,12 @@ div#sub-tabs {
   padding: 0 0 0 40px;
 }
 
-#need-help-banner a
-{
+#need-help-banner a {
   color: #fff;
   text-decoration: underline;
 }
 
-#need-help-text
-{
+#need-help-text {
   width: 70px;
   height: 20px;
   position: relative;
@@ -955,8 +934,7 @@ div#sub-tabs {
   left: -5px;
 }
 
-#need-help-FAQ
-{
+#need-help-FAQ {
   background: url("/application/images/icon-FAQ.png") no-repeat 0 2px;
   width: 45px;
   height: 20px;
@@ -967,8 +945,7 @@ div#sub-tabs {
   left: 70px;
 }
 
-#need-help-phone
-{
+#need-help-phone {
   background: url("/application/images/icon-phone.png") no-repeat 0 2px;
   width: 118px;
   height: 20px;
@@ -979,8 +956,7 @@ div#sub-tabs {
   left: 128px;
 }
 
-#need-help-phone-hours
-{
+#need-help-phone-hours {
   font: 9px Arial, Helvetica, sans-serif;
   color: #dddddd;
   width: 100px;
@@ -1031,8 +1007,7 @@ div#sub-tabs {
 }
 
 /* notification messages */
-.notification-message-container
-{
+.notification-message-container {
   background-repeat: no-repeat;
   background-position: 12px 13px;
   margin-top: 20px;
@@ -1040,15 +1015,13 @@ div#sub-tabs {
   padding: 1.5em;
 }
 
-.notification-message-content
-{
+.notification-message-content {
   font-size: 14px;
   margin-left: 40px;
   margin-right: 20px;
 }
 
-.notification-message-x
-{
+.notification-message-x {
   float: right;
   font-family: sans-serif;
   font-weight: bolder;
@@ -1056,62 +1029,52 @@ div#sub-tabs {
   text-decoration: none;
 }
 
-.notification-message-x:hover
-{
+.notification-message-x:hover {
   background-color: #FFFFFF;
   border: inherit;
   padding: 0px 4px 0px 4px;
 }
 
-.notification-class-general
-{
+.notification-class-general {
   border: 1px solid #63AADE;
   background-color: #B0E0FF;
 }
 
-.notification-class-general .notification-message-x
-{
+.notification-class-general .notification-message-x {
   color: #63AADE;
 }
 
-.notification-class-general .notification-message-content
-{
+.notification-class-general .notification-message-content {
   margin-left: 0px;
 }
 
-.notification-class-success
-{
+.notification-class-success {
   border: 1px solid #40B740;
   background-color: #DBFFB5;
   background-image: url("/application/images/icon/noti_success.png");
 }
 
-.notification-class-success .notification-message-x
-{
+.notification-class-success .notification-message-x {
   color: #40B740;
 }
 
-.notification-class-warn
-{
+.notification-class-warn {
   border: 1px solid #FF9D2B;
   background-color: #FEFF88;
   background-image: url("/application/images/icon/noti_warn.png");
 }
 
-.notification-class-warn .notification-message-x
-{
+.notification-class-warn .notification-message-x {
   color: #FF9D2B;
 }
 
-.notification-class-error
-{
+.notification-class-error {
   border: 1px solid #FF313C;
   background-color: #FFC4AC;
   background-image: url("/application/images/icon/noti_error.png");
 }
 
-.notification-class-error .notification-message-x
-{
+.notification-class-error .notification-message-x {
   color: #FF313C;
 }
 
@@ -1136,13 +1099,11 @@ div#sub-tabs {
   padding: 10px 20px 10px 20px;
   margin: 0;
 }
-.hidden
-{
+.hidden {
   display: none;
 }
 
-.note
-{
+.note {
   border: 1px solid #609ED0;
   background-color: #B0E0FF;
   color: #222222 !important;
@@ -1155,14 +1116,12 @@ div#sub-tabs {
 .note p {
   margin-bottom: 0.5em;
 }
-a.action:hover, a.action-right:hover
-{
+a.action:hover, a.action-right:hover {
   color: #ffffff;
   cursor: pointer;
   text-decoration: underline;
 }
-a.action, a.action-right
-{
+a.action, a.action-right {
   background: #0978BE url('/application/images/header-CTA.png') repeat-x;
   text-decoration: none;
   color: #ffffff;
@@ -1175,13 +1134,11 @@ a.action, a.action-right
   margin-right: 10px;
   white-space: nowrap;
 }
-.align-right a.action, a.action-right
-{
+.align-right a.action, a.action-right {
   margin-right: 0;
   margin-left: 10px;
 }
-label.error
-{
+label.error {
   display:block;
   background: none;
   border: none;
@@ -1189,14 +1146,12 @@ label.error
   padding: 0;
 /*  float:left; This causes bug ref# 665 */
 }
-input.error,textarea.error,select.error
-{
+input.error,textarea.error,select.error {
   padding:0;
   border: 1px solid #8A1F11;
   margin: 0;
 }
-input.required.digits.phone.error
-{
+input.required.digits.phone.error {
   margin: 2px;
 }
 label span.char-count.error {
@@ -1244,14 +1199,12 @@ table.summary tbody {
   display: block;
   margin-top: 1em;
 }
-a.reject-offer
-{
+a.reject-offer {
   background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eeeeee;
   color: #0978BE !important;
   border: #c9c9c9 1px solid;
 }
-a.reject-offer:hover
-{
+a.reject-offer:hover {
   color: #0978BE !important;
   text-decoration: underline;
 }
@@ -1259,8 +1212,7 @@ a.reject-offer:hover
   cursor: pointer;
 }
 
-#top-list.approval_badge
-{
+#top-list.approval_badge {
   width: 21px;
   height: 21px;
   position: relative;
@@ -1268,15 +1220,12 @@ a.reject-offer:hover
   left: -15px;
   top: 5px;
 }
-.bold
-{
+.bold {
   font-weight: bold !important;
 }
-.align-center
-{
+.align-center {
   text-align: center;
 }
-a.extra-large
-{
+a.extra-large {
   font-size: 240%;
 }
