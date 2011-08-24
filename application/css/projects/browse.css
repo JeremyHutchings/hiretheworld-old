@@ -56,10 +56,10 @@
   margin-bottom: 10px;
 }
 #content .open {
-  background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99.5% 5% no-repeat;
+  background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99% 7% no-repeat;
 }
 #content .closed {
-  background: #f5f6f7 url('/application/images/employers-jobs-status-closed.png') 99.5% 5% no-repeat;
+  background: #f5f6f7 url('/application/images/employers-jobs-status-closed.png') 99% 7% no-repeat;
 }
 #content .result > div {
   width: 100%;
@@ -80,6 +80,9 @@
 }
 #content .project-info {
   margin-left: -15px;
+}
+#content .small {
+  vertical-align: top;
 }
 #content .giant {
   font-size: 24px;
