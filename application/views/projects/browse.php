@@ -34,7 +34,7 @@
               <? endforeach ?>
             </div>
             <h1>Contest Filters</h1>
-            <div class="options" id="categories">
+            <div class="options" id="contest-categories">
               <h1>Contest Categories</h1>
               <? foreach ( $contest_categories as $cat ): ?>
                 <?= form_label(form_checkbox('contest_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="contest-category-'.$cat->id.'"').$cat->label, 'contest-category-'.$cat->id) ?>
@@ -64,14 +64,16 @@
               <?= form_hidden('budget_range', $default[0].','.$default[1]) ?>
             </div>
             <h1>Job Filters</h1>
-            <div class="options">
+            <div class="options" id="job-categories">
               <h1>Job Categories</h1>
-              <?
-                foreach ( array(1=>'All Job Categories', 2=>'Administrative Support Jobs', 3=>'Design Jobs', 4=>'Software & Web Development', 5=>'Video and Multimedia Jobs') as $key=>$val )
-                {
-                  echo form_label(form_checkbox('job_category[]', $key, $key === 1, 'id="job-category-'.$key.'"').$val, 'job-category-'.$key);
-                }
-              ?>
+              <? foreach ( $job_categories as $cat ): ?>
+                <? $cat = $catObj->load($cat) ?>
+                <?= form_label(form_checkbox('job_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="job-category-'.$cat->id.'"').$cat->name, 'job-category-'.$cat->id) ?>
+                <? foreach($cat->subCategories(true) as $sub_cat): ?>
+                  <? $sub_cat = $subcatObj->load($sub_cat) ?>
+                  <?= form_label(form_checkbox('job_category['.$cat->id.']['.$sub_cat->id.']', $sub_cat->id, false, 'id="job-category-'.$cat->id.'-'.$sub_cat->id.'"').$sub_cat->name, 'job-category-'.$cat->id.'-'.$sub_cat->id, array('class'=>'nested-1 hidden')) ?>
+                <? endforeach ?>
+              <? endforeach ?>
             </div>
 <? if ( false ): // TODO: currently don't have these fields available ?>
             <div class="options">

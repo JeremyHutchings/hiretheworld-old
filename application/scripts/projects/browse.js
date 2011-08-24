@@ -101,7 +101,7 @@ $(function(){
     },
     change: update
   });
-  $('input[type="checkbox"]', $('#categories')).click(function(ev){
+  $('input[type="checkbox"]', $('#contest-categories, #job-categories')).click(function(ev){
     var nest = $(this).attr('id').split('-'), siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
       parents = nest.slice(0, 3).join('-');
