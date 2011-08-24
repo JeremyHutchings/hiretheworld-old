@@ -48,3 +48,10 @@ jQuery.validator.addMethod("accept", function(value, element, param) {
   if( params == '[a-zA-Z]+')
     return "Please enter letters only.";
 });
+
+// Return true if the string contains a specific value
+jQuery.validator.addMethod("contains", function(value, element, param) {
+  return value.toLowerCase().indexOf( param.toLowerCase() )!== -1;
+}, function(param) {
+    return "Your input must contain "+param;
+});

@@ -58,7 +58,7 @@
       </div>
       <div class="step-4" id="start-contest">
         <? if( $this->input->get('continue') >= 4 ): ?>
-          <? $this->load->view('designtourney/projects/project-types'); ?>
+          <? $this->load->view('designtourney/projects/start-contest'); ?>
         <? endif ?>
       </div>
       <? if( $step = $this->input->get('continue') ): ?>

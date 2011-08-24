@@ -1431,10 +1431,13 @@ class Projects extends CI_Controller {
       $this->project->project_type_id = $this->input->get('project_type_id');
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
       $this->project->status = project::$_STATUS['Draft'];
-      $this->project->length = 7;
+      $this->project->length = $this->project->budgetType('standard')->max_length;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,7) ];
       $this->project->save();
+      $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
       $this->project->savePrizes( array($this->project->budgetType('standard')->prize_multiplier * $this->project->projectType()->minimum_price) ); 
+      $budgetType = $this->project->budgetType();
+      $this->project->saveFeatures( $budgetType['features'] );
     }
     $contest_cookie_name = 'htw_design_contest';
     $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
@@ -1478,6 +1481,8 @@ class Projects extends CI_Controller {
       $this->load->view('designtourney/projects/create-brief', $data);
     elseif( $this->input->get('step') == 3 )
       $this->load->view('designtourney/projects/contest-details', $data);
+    elseif( $this->input->get('step') == 4 )
+      $this->load->view('designtourney/projects/start-contest', $data);
     else
       $this->load->view('includes/main', $data);
   }

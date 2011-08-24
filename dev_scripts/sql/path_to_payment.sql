@@ -122,8 +122,22 @@ UPDATE contest_features_available SET start_date = '2009-09-01', end_date = '201
 UPDATE contest_features_available SET start_date = '2011-08-23' WHERE id >= 8;
 UPDATE contest_budget_types_features_project_types SET `default` = 0 WHERE feature_id = 6 OR feature_id = 13;
 DROP TABLE contest_features_project_types;
-UPDATE contest_budget_types SET prize_multiplier = 1.5, fee = 125 WHERE id = 5;
+UPDATE contest_budget_types SET prize_multiplier = 1.75, fee = 125 WHERE id = 5;
 UPDATE contest_budget_types SET fee = 85 WHERE id = 4;
 UPDATE contest_budget_types SET fee = 165 WHERE id = 6;
 UPDATE contest_budget_types SET prize_multiplier = 3 WHERE id = 6;
+UPDATE contest_features_available SET price = 0 WHERE id IN ( 8,9,14 );
+UPDATE contest_features_available SET price = 39 WHERE id = 10;
+UPDATE contest_features_available SET price = 69 WHERE id = 11;
+UPDATE contest_features_available SET price = 19 WHERE id = 12;
+UPDATE contest_features_available SET price = 149 WHERE id = 13;
+UPDATE contest_features_available SET `name` = 'Stealth Mode' WHERE id = 11;
+UPDATE contest_features_available SET `name` = 'Blind Mode' WHERE id = 13;
+UPDATE contest_budget_types_features_project_types SET feature_included = 1 WHERE feature_id IN ( 8,9 );
+UPDATE contest_budget_types_features_project_types SET feature_included = 0 WHERE feature_id IN ( 10,11,12,13,14 );
+UPDATE contest_budget_types_features_project_types SET can_edit = 0 WHERE feature_id IN ( 8,9 );
+UPDATE contest_budget_types_features_project_types SET feature_included = 1 WHERE feature_id = 12 AND contest_budget_type_id IN ( 5,6 );
+INSERT INTO contest_features_available (`code`,`name`,`description`,`price`,`start_date`,`end_date`) VALUES ( 'tl','Flexible Timeline','Ability to have a contest shorter or longer than 7 days','19','2011-08-23',NULL);
+INSERT INTO contest_budget_types_features_project_types ( contest_budget_type_id, feature_id, project_type_id, feature_included, can_edit, `default` )
+SELECT 6, 15, project_type_id, 1, 0, 1 FROM contest_budget_types_features_project_types GROUP BY project_type_id;
 UPDATE contest_budget_types SET fee = 169 WHERE id = 6;
