@@ -22,7 +22,7 @@ $(function(){
     update();
   });
   $('h1', '.portalContent').click(function(ev){
-    $('label, div, span', $(this).closest('.options')).slideToggle('fast');
+    $(this).closest('.options').children().not($(this)).not('.nested-1').not('.nested-2').slideToggle('fast');
     $(this).toggleClass('up');
   });
   $( "#budget-range" ).slider({
