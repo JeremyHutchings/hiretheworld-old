@@ -30,7 +30,7 @@
             <div class="options">
               <h1>Status</h1>
               <? foreach ( array(1=>'Open', 2=>'Closed') as $key=>$val ): ?>
-                <?= form_label(form_checkbox('status[]', $key, $key === 1, 'id="status-'.$key.'"').$val, 'status'.$key) ?>
+                <?= form_label(form_checkbox('status[]', $key, $key === 1, 'id="status-'.$key.'"').$val, 'status-'.$key) ?>
               <? endforeach ?>
             </div>
             <h1>Contest Filters</h1>
