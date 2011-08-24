@@ -177,56 +177,56 @@
           <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', $ps->code); ?>
         </div>
 
-      <h3>Promotion Options</h3>
-      <hr class="space" />
-      
-      <div class="span-1">
-        <? $ptd = $project->feature('ptd', true) ?>
-        <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->is('ptd') ) ); ?>
-      </div>
-    <div class="span-22 append-bottom last">
-        <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'FREE' : money($ptd->price, true) ).')', $ptd->code); ?>
-        <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', $ptd->code); ?>
-    </div>
-      
+        <h3>Promotion Options</h3>
+        <hr class="space" />
+        
+        <div class="span-1">
+          <? $ptd = $project->feature('ptd', true) ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->is('ptd') ) ); ?>
+        </div>
+        <div class="span-22 append-bottom last">
+            <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'FREE' : money($ptd->price, true) ).')', $ptd->code); ?>
+            <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', $ptd->code); ?>
+        </div>
+          
 
-    <h3>Contest Timeline</h3>
-    <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
-     <div class="span-11 value-slider-container last">
-          <div id="length" class="span-8 value-slider ui-slider ui-slider-horizontal ui-widget ui-widget-content ui-corner-all">
-            <a href="#" class="ui-slider-handle ui-state-default ui-corner-all"></a>
-            <div class="value-labels label-count-5">
-              <span class="first">3</span>
-              <span>5</span>
-              <span>7</span>
-              <span>9</span>
-              <span class="last">11</span>
-            </div>
+        <h3>Contest Timeline</h3>
+        <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
+         <div class="span-11 value-slider-container last">
+              <div id="length" class="span-8 value-slider ui-slider ui-slider-horizontal ui-widget ui-widget-content ui-corner-all">
+                <a href="#" class="ui-slider-handle ui-state-default ui-corner-all"></a>
+                <div class="value-labels label-count-5">
+                  <span class="first">3</span>
+                  <span>5</span>
+                  <span>7</span>
+                  <span>9</span>
+                  <span class="last">11</span>
+                </div>
+              </div>
           </div>
-      </div>
 
-    <div class="span-11 contest-length"></div>
-    <?= form_hidden ('length', $project->length ) ?>
+        <div class="span-11 contest-length"></div>
+        <?= form_hidden ('length', $project->length ) ?>
 
-    <hr class="space" />
-    <h3>Bonus Prize Options</h3>
-    <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
-    <hr class="space" />
-    <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
+        <hr class="space" />
+        <h3>Bonus Prize Options</h3>
+        <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
+        <hr class="space" />
+        <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
-      <div class="span-11 prizes prepend-1">
-      <? $count = 1; ?>
-        <? foreach ($project->prizes() as $prize): ?>
-          <?= form_label( ordinal($count) . ' Place Prize $', 'prize_'.$count); ?>
-          <?= form_input( array('name'=>'prize[]', 'id'=>'prize_'.$count, 'value'=>$prize->amount ) ); ?><br />
-          <? $count++; ?>
-        <? endforeach ?>
-        <a id="add-prizes" href="#">Add more prizes</a>
+        <div class="span-11 prizes prepend-1">
+        <? $count = 1; ?>
+          <? foreach ($project->prizes() as $prize): ?>
+            <?= form_label( ordinal($count) . ' Place Prize $', 'prize_'.$count); ?>
+            <?= form_input( array('name'=>'prize[]', 'id'=>'prize_'.$count, 'value'=>$prize->amount ) ); ?><br />
+            <? $count++; ?>
+          <? endforeach ?>
+          <a id="add-prizes" href="#">Add more prizes</a>
+        </div>
+        <div class="span-10 last">
+          <img src="<?=HTW."application/images/gauge-low.png"?>"/>
+        </div>
       </div>
-      <div class="span-10 last">
-        <img src="<?=HTW."application/images/gauge-low.png"?>"/>
-      </div>
-    </div>
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-create-brief" class="action large confirm last">Continue</a>
         <a href="#" class="action large save silver cancel">Save for Later</a>

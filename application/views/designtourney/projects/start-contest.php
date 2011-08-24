@@ -13,18 +13,24 @@
       </div>
       <div class="button-container silver span-19 append-bottom">
       	<label for="name" class="span-10 last append-10">Contest Title:</label>
-        <span class="contest-name"><?= $project->name ?></span>
+        <span class="contest-name append-1"><?= $project->name ?></span>
       	<a href="#" id="edit-contest-name">Edit?</a>
         <br />
         <?= form_input('name',strip_tags( $project->name ),'class="hidden required span-15" contains="'.$project->projectType()->name.' Design"') ?>
       </div>
       <hr class="append-bottom"/>
       <div class="span-23 last">
-        <div class="span-2">
+        <div class="prepend-2 span-1">
           <?= form_radio(array('name'=>'payment_method_id','id'=>'add','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0)) ?>
         </div>
-        <div class="span-21 last">
-          <?= form_label('Add a new Card', 'add')  ?>
+        <div class="span-3">
+          <?= form_label('<img src="/application/images/visa.png"/><img src="/application/images/master.png"/>', 'add')  ?>
+        </div>
+        <div class="prepend-2 span-1">
+          <?= form_radio(array('name'=>'payment_method_id','id'=>'paypal','value'=>'','checked'=>false)) ?>
+        </div>
+        <div class ="span-4">
+          <?= form_label('<img src="/application/images/amex.png"/><img src="/application/images/paypal.png"/>', 'paypal')  ?>
         </div>
       </div>
       <div id="new-card" class="span-23 append-bottom">
@@ -111,7 +117,7 @@
             <?= form_input('postalCode','') ?>
           </div>
         </div>
-        <div class="span-23">
+        <div class="span-23 append-bottom">
           <div class="span-4 text-right">
             <?= form_label('Phone','phone') ?>
           </div>
@@ -119,6 +125,35 @@
             <?= form_input('phone','','class="digits"') ?>
           </div>
         </div>
+      </div>
+      <div class="price-summary span-6 append-bottom">
+        <div class="large text-right">
+          <div class="span-3">Sub-total</div>
+          <div class="span-3 last">$465</div>
+        </div>
+        <div class="tax text-right">
+          <div class="span-3">+ tax</div>
+          <div class="span-3 last">$50</div>
+        </div>
+        <hr class="span-7"/>
+        <div class="large text-right">
+          <div class="span-3">Total</div>
+          <div class="span-3 last"><strong>$515</strong></div>
+        </div>
+      </div>
+      <hr class="append-bottom"/>
+      <div class="large">Contact Information</div>
+      <div class="span-23 append-bottom">
+        <div class="span-2 text-right">
+          <?= form_label('Email:','email') ?>
+        </div>
+        <div class="span-19 last">
+          <?= form_input('email','') ?>
+        </div>
+      </div>
+      <div class="span-24 align-left prepend-top append-bottom">
+        <a href="#" id="from-start-contest" class="action large confirm last">Pay and Start Your Contest!</a>
+        <a href="#" class="action large save silver cancel">Save for Later</a>
       </div>
     </div>
     <div class="satisfaction-guaranteed-banner append-bottom span-24">

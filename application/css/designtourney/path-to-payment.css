@@ -340,6 +340,24 @@ label span {
 .center {
   text-align: center;
 }
+.contest-name {
+  font-size: 180%;
+}
+#edit-contest-name {
+  font-size: 80%;
+}
+#new-card div.span-23 {
+  padding: 5px 0;
+}
+label img {
+  margin: 0 1px;
+}
+.large {
+  font-size: 180%;
+}
+.price-summary hr {
+  margin: 0;
+}
   
   
 /**
