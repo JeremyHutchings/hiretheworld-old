@@ -68,7 +68,7 @@ class Projects extends CI_Controller
 
     // apply filter to SystemProject list
     $data['list'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
-    $data['data'] = json_encode($_POST);
+    $data['data'] = var_dump($_POST); //json_encode($_POST);
     $this->load->view('projects/update', $data);
   }
 

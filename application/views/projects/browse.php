@@ -40,14 +40,14 @@
             <div class="options" id="categories">
               <h1>Contest Categories</h1>
               <? foreach ( $contest_categories as $cat ): ?>
-                <?= form_label(form_checkbox('contest_category[]', $cat->id, $cat->id === 0, 'id="contest-category-'.$cat->id.'"').$cat->label, 'contest-category-'.$cat->id) ?>
+                <?= form_label(form_checkbox('contest_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="contest-category-'.$cat->id.'"').$cat->label, 'contest-category-'.$cat->id) ?>
                 <? foreach ( $cat->subcategories as $sub_cat ): ?>
                   <? $catObj->load($sub_cat) ?>
-                  <?= form_label(form_checkbox('contest_category['.$cat->id.'][]', $catObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'"').$catObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id, array('class'=>'nested-1 hidden')) ?>
+                  <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']', $catObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'"').$catObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id, array('class'=>'nested-1 hidden')) ?>
                   <? $projectTypes = $catObj->projectTypes() ?>
                   <? foreach ( $projectTypes as $projectType ): ?>
                     <? $projectTypeObj->load($projectType) ?>
-                    <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']', $projectTypeObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id, array('class'=>'nested-2 hidden')) ?>
+                    <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']['.$projectTypeObj->id.']', $projectTypeObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id, array('class'=>'nested-2 hidden')) ?>
                   <? endforeach ?>
                 <? endforeach ?>
               <? endforeach ?>
@@ -116,7 +116,7 @@
         </div>
       </div>
     </div>
-    <div class="span-18 last" id="list">
-    </div>
+    <pre><div class="span-18 last" id="list">
+    </div></pre>
   </div>
 </div>
