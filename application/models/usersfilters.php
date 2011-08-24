@@ -27,16 +27,6 @@ class UsersFilters extends BaseModel
   var $view_email;
   /** @var integer */
   var $view_rss;
-  /** @var bool */
-  var $show_fr;
-  /** @var bool */
-  var $show_dc;
-  /** @var bool */
-  var $show_ic;
-  /** @var bool */
-  var $show_vc;
-  /** @var bool */
-  var $show_sc;
   /** @var integer */
   var $global_status_mask;
   /** @var integer */
@@ -157,11 +147,6 @@ class UsersFilters extends BaseModel
     $this->view_notification = 0;
     $this->view_email = 0;
     $this->view_rss = 0;
-    $this->show_fr = 1;
-    $this->show_dc = 1;
-    $this->show_ic = 1;
-    $this->show_vc = 1;
-    $this->show_sc = 1;
     $this->global_status_mask = pow(2, 6) - 1;
     $this->modified_low = -1;
     $this->modified_high = -1;
@@ -193,6 +178,106 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * helper function for populateFromJSON
+   *
+   * Parse the contents of a category list.  Also validate category and
+   * subcategory ids.  Don't include invalid ids.
+   *
+   * Return a json encoded string that can be stored in the database.
+   *
+   * @param mixed array|object
+   * @return array
+   */
+  private function validateContestCategories($data)
+  {
+    if (($data === false) || (!count($data)))
+    {
+      return '';
+    }
+
+    // Casting to object works because numerical keys inside $data are
+    // really strings.  It won't work if the keys were typed as
+    // integers.
+    $data = (object)$data;
+
+    // check to see if 'all' has been checked
+    if (property_exists($data, 0))
+    {
+      return json_encode((object)array(0 => 0));
+    }
+
+    // we'll be validating against the category list
+    $ci = &get_instance();
+    $tempCategory = $ci->load->model_temp('Category', true);
+
+    // store the validated array in $newData
+    $newData = new stdClass();
+
+    foreach ($data as $job_type => $categories)
+    {
+      // validate job (contest) types
+      switch ($job_type)
+      {
+        case Category::$_TYPES['dt_project'] :
+        case Category::$_TYPES['idea_contest'] :
+        case Category::$_TYPES['video_contest'] :
+          break;
+        default :
+          continue 2; // invalid type, so go to next foreach
+      }
+
+      if (is_numeric($categories))
+      {
+        // all categories within this job type
+        $newData->$job_type = $job_type;
+      }
+      else
+      {
+        $allCategories = extract_subelements_from_array($tempCategory->all($job_type), 'id');
+
+        // selected categories within this job type
+        $newData->$job_type = new stdClass();
+        foreach ($categories as $category_id => $subcategories)
+        {
+          // invalid category?
+          if (!in_array($category_id, $allCategories))
+          {
+            continue;
+          }
+
+          if (is_numeric($subcategories))
+          {
+            // all subcategories within this category
+            $newData->$job_type->$category_id = $category_id;
+          }
+          else
+          {
+            $tempCategory->read($category_id);
+            $allSubcategories = extract_subelements_from_array($tempCategory->projectTypes(), 'id');
+
+            // selected subcategories within this category
+            $newData->$job_type->$category_id = new stdClass();
+            foreach ($subcategories as $subcategory_id => $subcategory_value)
+            {
+              if (in_array($subcategory_id, $allSubcategories))
+              {
+                $newData->$job_type->$category_id->$subcategory_id = $subcategory_id;
+              }
+
+            }
+
+          }
+
+        }
+
+      }
+
+    }
+
+    return json_encode($newData);
+  }
+
+  /**
    * populate from json data
    *
    * Populate this object from json $data.  If $data is a string, run it
@@ -201,16 +286,21 @@ class UsersFilters extends BaseModel
    *
    * Return true if successful parse.
    *
-   * @param mixed string|object
+   * @param mixed string|array|object
    * @return boolean
    */
   public function populateFromJSON($data)
   {
     $this->clear();
 
+    // convert $data into an object
     if (is_string($data))
     {
       $data = json_decode($data);
+    }
+    elseif (is_array($data))
+    {
+      $data = (object)$data;
     }
 
     if (!is_object($data))
@@ -236,80 +326,22 @@ class UsersFilters extends BaseModel
 
     }
 
-    // category and subcategory list
-    // - categories are prefixed with 'c'
-    $this->subcategory_list_contest = array();
-
-    $property = getObjProperty($data, 'contest_category', 'is_object', array());
-    if (count($property))
-    {
-      // contest types
-      foreach ($property as $key => $value)
-      {
-        if (!is_array($value))
-        {
-          switch ($value)
-          {
-            case 0 :
-            {
-              $this->show_dc = 1;
-              $this->show_ic = 1;
-              $this->show_sc = 1;
-              $this->show_vc = 1;
-            }; break;
-            case Category::$_TYPES['dt_project'] : $this->show_dc = 1; break;
-            case Category::$_TYPES['idea_contest'] : $this->show_ic = 1; break;
-            case Category::$_TYPES['video_contest'] : $this->show_vc = 1; break;
-          }
-
-        }
-
-      }
-
-    }
-
-    foreach (array('dt', 'it') as $type)
-    {
-      // design and idea contest categories
-      $property = getObjProperty($data, "${type}_category", 'is_array', array());
-      if (count($property))
-      {
-        foreach ($property as $key => $value)
-        {
-          $this->subcategory_list_contest[] = "c$value";
-        }
-
-      }
-
-      // design and idea contest subcategories
-      $property = getObjProperty($data, "${type}_project_type", 'is_array', array());
-      if (count($property))
-      {
-        foreach ($property as $key => $value)
-        {
-          $this->subcategory_list_contest[] = $value;
-        }
-
-      }
-
-    }
-
-    // finalize contest categories
-    $this->subcategory_list_contest = implode('|', $this->subcategory_list_contest);
+    $property = getObjProperty($data, 'contest_category', 'is_object');
+    $this->subcategory_list_contest = $this->validateContestCategories($property);
 
     // modified
     $this->modified_low = -1;
     $this->modified_high = getObjProperty($data, 'posted_since', 'is_numeric', -1);
 
-    // top end date should be infinite
-    $this->modified_high = ($this->modified_high < 30) ? $this->modified_high : -1;
+    // modified in seconds; top should be infinite
+    $this->modified_high = ($this->modified_high < 30) ? $this->modified_high * 60 * 60 * 24 : -1;
 
     // times
     $this->time_low = -1;
     $this->time_high = getObjProperty($data, 'end_date', 'is_numeric', -1);
 
-    // top end date should be infinite
-    $this->time_high = ($this->time_high < 30) ? $this->time_high : -1;
+    // end date in seconds; top should be infinite
+    $this->time_high = ($this->time_high < 30) ? $this->time_high * 60 * 60 * 24 : -1;
 
     // budgets
     $budget_range = getObjProperty($data, 'budget_range', null, '-1,-1');
@@ -500,10 +532,6 @@ class UsersFilters extends BaseModel
     {
       $valid = false;
     }
-    if ($this->invalidFlag(array('show_fr', 'show_dc', 'show_ic', 'show_vc', 'show_sc')))
-    {
-      $valid = false;
-    }
 
     // global status mask currently only goes up to 2^5
     if ($this->global_status_mask >= 64)
@@ -656,7 +684,6 @@ class UsersFilters extends BaseModel
     $this->sort_order = ($fixed_sort_order !== false) ? implode('|', $fixed_sort_order) : '';
 
     $this->fixFlag(array('view_notification', 'view_email', 'view_rss'));
-    $this->fixFlag(array('show_fr', 'show_dc', 'show_ic', 'show_vc', 'show_sc'));
 
     // global status mask currently only goes up to 2^5
     $this->global_status_mask &= 64 - 1;

@@ -124,28 +124,24 @@
    */
   function getObjProperty($data, $name, $validation_func = null, $default = false)
   {
-    if (is_array($data))
+    if (is_object($data))
     {
-      $data = (object)$data;
+      $data = (array)$data;
     }
-    elseif (!is_object($data))
+    elseif (!is_array($data))
     {
       return $default;
     }
 
-    if (!property_exists($data, $name))
+    if (!array_key_exists($name, $data))
     {
       return $default;
     }
 
     // check type
-    if (!function_exists($validation_func))
+    if ((!function_exists($validation_func)) || $validation_func($data[$name]))
     {
-      return $data->$name;
-    }
-    elseif ($validation_func($data->$name))
-    {
-      return $data->$name;
+      return $data[$name];
     }
 
     return $default;
