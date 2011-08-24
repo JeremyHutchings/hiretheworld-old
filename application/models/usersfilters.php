@@ -78,7 +78,7 @@ class UsersFilters extends BaseModel
 
     // need constants from the SystemProject class
     $ci = &get_instance();
-    $ci->load->model_only('SystemProject');
+    $ci->load->model_only(array('Category', 'SystemProject'));
     $ci->load->helper('array');
   }
 
@@ -236,20 +236,34 @@ class UsersFilters extends BaseModel
 
     }
 
-    // contest types
+    // category and subcategory list
+    // - categories are prefixed with 'c'
     $this->subcategory_list_contest = array();
 
-    $property = getObjProperty($data, 'contest_category', 'is_array', array());
-    if (count($property) == 0)
+    $property = getObjProperty($data, 'contest_category', 'is_object', array());
+    if (count($property))
     {
-      // default to all contests
-      $this->subcategory_list_contest[] = 'C0';
-    }
-    else
-    {
+      // contest types
       foreach ($property as $key => $value)
       {
-        $this->subcategory_list_contest[] = "C$value";
+        if (!is_array($value))
+        {
+          switch ($value)
+          {
+            case 0 :
+            {
+              $this->show_dc = 1;
+              $this->show_ic = 1;
+              $this->show_sc = 1;
+              $this->show_vc = 1;
+            }; break;
+            case Category::$_TYPES['dt_project'] : $this->show_dc = 1; break;
+            case Category::$_TYPES['idea_contest'] : $this->show_ic = 1; break;
+            case Category::$_TYPES['video_contest'] : $this->show_vc = 1; break;
+          }
+
+        }
+
       }
 
     }
