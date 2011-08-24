@@ -16,7 +16,7 @@
         <span class="contest-name append-1"><?= $project->name ?></span>
       	<a href="#" id="edit-contest-name">Edit?</a>
         <br />
-        <?= form_input('name',strip_tags( $project->name ),'class="hidden required span-15" contains="'.$project->projectType()->name.' Design"') ?>
+        <?= form_input('name',strip_tags( $project->name ),'class="hidden required span-15" has="'.$project->projectType()->name.' Design"') ?>
       </div>
       <hr class="append-bottom"/>
       <div class="span-23 last">
