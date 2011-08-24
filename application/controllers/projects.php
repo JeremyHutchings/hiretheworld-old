@@ -29,9 +29,15 @@ class Projects extends CI_Controller
   {
     $this->load->model('category', 'category', true);
     $this->load->model('projecttype', 'projectType', true);
-    $data['categories'] = Category::$_TYPES;
-    $data['dt_cats'] = $this->category->all(category::$_TYPES['dt_project']);
-    $data['it_cats'] = $this->category->all(category::$_TYPES['idea_contest']);
+    $dt_sub_cats = $this->category->all(category::$_TYPES['dt_project']);
+    $it_sub_cats = $this->category->all(category::$_TYPES['idea_contest']);
+    $data['contest_categories'] =
+      array(
+        (object)array('id'=>0, 'label'=>'All Contests', 'subcategories'=>array()),
+        (object)array('id'=>category::$_TYPES['dt_project'], 'label'=>'Design Contests', 'subcategories'=>$dt_sub_cats),
+        (object)array('id'=>category::$_TYPES['video_contest'], 'label'=>'Video Contests', 'subcategories'=>array()),
+        (object)array('id'=>category::$_TYPES['idea_contest'], 'label'=>'Viral Contests', 'subcategories'=>$it_sub_cats),
+      );
     $data['catObj'] = $this->category;
     $data['projectTypeObj'] = $this->projectType;
     $data['assets'] = get_assets('projects/browse');

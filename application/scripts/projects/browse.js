@@ -102,25 +102,10 @@ $(function(){
     change: update
   });
   $('input[type="checkbox"]', $('#categories')).click(function(ev){
-    if ( $(this).hasClass('all') ) {
-      if ( $(this).is(':checked') ) {
-        $('#categories input').not('.all').attr('checked', false);
-        $('label.nested-1, label.nested-2').slideUp();
-      }
+    if ( $(this).closest('label').hasClass('nested-1') ) {
+      $('.nested-2[for^='+$(this).attr('id')+']').removeClass('hidden');
     } else {
-      $('#categories input.all').attr('checked', false);
+      $('.nested-1[for^='+$(this).attr('id')+']').removeClass('hidden');
     }
-  });
-  $('#contest-category-3').click(function(ev){
-    $('label[for^="dt-category"]').toggleClass('hidden');
-  });
-  $('input[name="dt_category[]"]').click(function(ev){
-    $('label[for^="dt-project-type"]', 'span.' + $(this).attr('id')).toggleClass('hidden');
-  });
-  $('#contest-category-8').click(function(ev){
-    $('label[for^="it-category"]').toggleClass('hidden');
-  });
-  $('input[name="it_category[]"]').click(function(ev){
-    $('label[for^="it-project-type"]', 'span.' + $(this).attr('id')).toggleClass('hidden');
   });
 });

@@ -39,49 +39,18 @@
             <h1>Contest Filters</h1>
             <div class="options" id="categories">
               <h1>Contest Categories</h1>
-              <?
-                $category_num = 0;
-                echo form_label(form_checkbox('contest_category[]', $category_num, true, "id=\"contest-category-$category_num\" class=\"all\"").'All Contests', "contest-category-$category_num");
-
-                $category_num = $categories['dt_project'];
-                echo form_label(form_checkbox('contest_category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Design Contests', "contest-category-$category_num");
-
-                foreach ( $dt_cats as $dt_cat )
-                {
-                  $catObj->load($dt_cat);
-                  echo form_label(form_checkbox('dt_category[]', $catObj->id, false, 'id="dt-category-'.$catObj->id.'"').$catObj->name, 'dt-category-'.$catObj->id, array('class'=>'nested-1 hidden'));
-                  $projectTypes = $catObj->projectTypes();
-
-                  echo "<span class=\"dt-category-{$catObj->id}\">";
-                  foreach ( $projectTypes as $projectType )
-                  {
-                    $projectTypeObj->load($projectType);
-                    echo form_label(form_checkbox('dt_project_type[]', $projectTypeObj->id, false, 'id="dt-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'dt-project-type-'.$projectTypeObj->id, array('class'=>'nested-2 hidden'));
-                  }
-                  echo "</span>";
-                }
-
-                $category_num = $categories['video_contest'];
-                echo form_label(form_checkbox('contest_category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Video Contests', "contest-category-$category_num");
-
-                $category_num = $categories['idea_contest'];
-                echo form_label(form_checkbox('contest_category[]', $category_num, false, "id=\"contest-category-$category_num\"").'Idea Contests', "contest-category-$category_num");
-
-                foreach ( $it_cats as $it_cat )
-                {
-                  $catObj->load($it_cat);
-                  echo form_label(form_checkbox('it_category[]', $catObj->id, false, 'id="it-category-'.$catObj->id.'"').$catObj->name, 'it-category-'.$catObj->id, array('class'=>'nested-1 hidden'));
-                  $projectTypes = $catObj->projectTypes();
-
-                  echo "<span class=\"it-category-{$catObj->id}\">";
-                  foreach ( $projectTypes as $projectType )
-                  {
-                    $projectTypeObj->load($projectType);
-                    echo form_label(form_checkbox('it_project_type[]', $projectTypeObj->id, false, 'id="it-project-type-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'it-project-type-'.$projectTypeObj->id, array('class'=>'nested-2 hidden'));
-                  }
-                  echo "</span>";
-                }
-              ?>
+              <? foreach ( $contest_categories as $cat ): ?>
+                <?= form_label(form_checkbox('contest_category[]', $cat->id, $cat->id === 0, 'id="contest-category-'.$cat->id.'"').$cat->label, 'contest-category-'.$cat->id) ?>
+                <? foreach ( $cat->subcategories as $sub_cat ): ?>
+                  <? $catObj->load($sub_cat) ?>
+                  <?= form_label(form_checkbox('contest_category['.$cat->id.'][]', $catObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'"').$catObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id, array('class'=>'nested-1 hidden')) ?>
+                  <? $projectTypes = $catObj->projectTypes() ?>
+                  <? foreach ( $projectTypes as $projectType ): ?>
+                    <? $projectTypeObj->load($projectType) ?>
+                    <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']', $projectTypeObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id, array('class'=>'nested-2 hidden')) ?>
+                  <? endforeach ?>
+                <? endforeach ?>
+              <? endforeach ?>
             </div>
             <div class="options">
               <? $default = 14 ?>
