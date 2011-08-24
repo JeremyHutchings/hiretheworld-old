@@ -1,9 +1,9 @@
 <? if( isset( $error ) ): ?>
-<div class="span-24 last">
-  <div class="error text-center">
-    <?= $error ?>
+  <div class="span-24">
+    <div class="error text-center">
+      <?= $error ?>
+    </div>
   </div>
-</div>
 <? endif ?>
 <div class="span-17 prepend-4 prepend-top append-bottom">
   <? $this->load->view('freelance/jobs/search-by-keyword') ?>

@@ -22,7 +22,7 @@ $(function(){
     update();
   });
   $('h1', '.portalContent').click(function(ev){
-    $(this).closest('.options').children().not($(this)).not('.nested-1').not('.nested-2').slideToggle('fast');
+    $(this).closest('.options').children().not($(this)).slideToggle('fast');
     $(this).toggleClass('up');
   });
   $( "#budget-range" ).slider({
@@ -101,7 +101,7 @@ $(function(){
     },
     change: update
   });
-  $('input[type="checkbox"]', $('#contest-categories, #job-categories')).click(function(ev){
+  $('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]').click(function(ev){
     var nest = $(this).attr('id').split('-'), siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
       parents = nest.slice(0, 3).join('-');

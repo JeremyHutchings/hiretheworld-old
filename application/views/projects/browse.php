@@ -34,20 +34,22 @@
               <? endforeach ?>
             </div>
             <h1>Contest Filters</h1>
-            <div class="options" id="contest-categories">
+            <div class="options">
               <h1>Contest Categories</h1>
-              <? foreach ( $contest_categories as $cat ): ?>
-                <?= form_label(form_checkbox('contest_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="contest-category-'.$cat->id.'"').$cat->label, 'contest-category-'.$cat->id) ?>
-                <? foreach ( $cat->subcategories as $sub_cat ): ?>
-                  <? $catObj->load($sub_cat) ?>
-                  <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']', $catObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'"').$catObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id, array('class'=>'nested-1 hidden')) ?>
-                  <? $projectTypes = $catObj->projectTypes() ?>
-                  <? foreach ( $projectTypes as $projectType ): ?>
-                    <? $projectTypeObj->load($projectType) ?>
-                    <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']['.$projectTypeObj->id.']', $projectTypeObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id, array('class'=>'nested-2 hidden')) ?>
+              <div id="contest-categories">
+                <? foreach ( $contest_categories as $cat ): ?>
+                  <?= form_label(form_checkbox('contest_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="contest-category-'.$cat->id.'"').$cat->label, 'contest-category-'.$cat->id) ?>
+                  <? foreach ( $cat->subcategories as $sub_cat ): ?>
+                    <? $catObj->load($sub_cat) ?>
+                    <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']', $catObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'"').$catObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id, array('class'=>'nested-1 hidden')) ?>
+                    <? $projectTypes = $catObj->projectTypes() ?>
+                    <? foreach ( $projectTypes as $projectType ): ?>
+                      <? $projectTypeObj->load($projectType) ?>
+                      <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']['.$projectTypeObj->id.']', $projectTypeObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id, array('class'=>'nested-2 hidden')) ?>
+                    <? endforeach ?>
                   <? endforeach ?>
                 <? endforeach ?>
-              <? endforeach ?>
+              </div>
             </div>
             <div class="options">
               <? $default = 14 ?>
@@ -64,42 +66,44 @@
               <?= form_hidden('budget_range', $default[0].','.$default[1]) ?>
             </div>
             <h1>Job Filters</h1>
-            <div class="options" id="job-categories">
+            <div class="options">
               <h1>Job Categories</h1>
-              <? foreach ( $job_categories as $cat ): ?>
-                <? $cat = $catObj->load($cat) ?>
-                <?= form_label(form_checkbox('job_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="job-category-'.$cat->id.'"').$cat->name, 'job-category-'.$cat->id) ?>
-                <? foreach($cat->subCategories(true) as $sub_cat): ?>
-                  <? $sub_cat = $subcatObj->load($sub_cat) ?>
-                  <?= form_label(form_checkbox('job_category['.$cat->id.']['.$sub_cat->id.']', $sub_cat->id, false, 'id="job-category-'.$cat->id.'-'.$sub_cat->id.'"').$sub_cat->name, 'job-category-'.$cat->id.'-'.$sub_cat->id, array('class'=>'nested-1 hidden')) ?>
+              <div id="job-categories">
+                <? foreach ( $job_categories as $cat ): ?>
+                  <? $cat = $catObj->load($cat) ?>
+                  <?= form_label(form_checkbox('job_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="job-category-'.$cat->id.'"').$cat->name, 'job-category-'.$cat->id) ?>
+                  <? foreach($cat->subCategories(true) as $sub_cat): ?>
+                    <? $sub_cat = $subcatObj->load($sub_cat) ?>
+                    <?= form_label(form_checkbox('job_category['.$cat->id.']['.$sub_cat->id.']', $sub_cat->id, false, 'id="job-category-'.$cat->id.'-'.$sub_cat->id.'"').$sub_cat->name, 'job-category-'.$cat->id.'-'.$sub_cat->id, array('class'=>'nested-1 hidden')) ?>
+                  <? endforeach ?>
                 <? endforeach ?>
-              <? endforeach ?>
+              </div>
             </div>
-<? if ( false ): // TODO: currently don't have these fields available ?>
-            <div class="options">
-              <h1>Job Type</h1>
-              <?
-                foreach ( array(1=>'All Types', 2=>'Hourly Pricing', 3=>'Fixed Pricing') as $key=>$val )
-                {
-                  echo form_label(form_checkbox('job_type[]', $key, $key === 1, 'id="job-type-'.$key.'"').$val, 'job-type-'.$key);
-                }
-              ?>
-            </div>
-            <div class="options">
-              <? $default = 20 ?>
-              <h1>Workload</h1>
-              <div id="workload" class="value-slider"></div>
-              <span id="workload-values"><?= $default ?> hrs/week</span>
-              <?= form_hidden('workload', $default) ?>
-            </div>
-            <div class="options">
-              <? $default = 12 ?>
-              <h1>Duration</h1>
-              <div id="duration" class="value-slider"></div>
-              <span id="duration-values"><?= $default ?> hrs/week</span>
-              <?= form_hidden('duration', $default) ?>
-            </div>
-<? endif ?>
+            <? if ( false ): // TODO: currently don't have these fields available DAVID ?>
+              <div class="options">
+                <h1>Job Type</h1>
+                <?
+                  foreach ( array(1=>'All Types', 2=>'Hourly Pricing', 3=>'Fixed Pricing') as $key=>$val )
+                  {
+                    echo form_label(form_checkbox('job_type[]', $key, $key === 1, 'id="job-type-'.$key.'"').$val, 'job-type-'.$key);
+                  }
+                ?>
+              </div>
+              <div class="options">
+                <? $default = 20 ?>
+                <h1>Workload</h1>
+                <div id="workload" class="value-slider"></div>
+                <span id="workload-values"><?= $default ?> hrs/week</span>
+                <?= form_hidden('workload', $default) ?>
+              </div>
+              <div class="options">
+                <? $default = 12 ?>
+                <h1>Duration</h1>
+                <div id="duration" class="value-slider"></div>
+                <span id="duration-values"><?= $default ?> hrs/week</span>
+                <?= form_hidden('duration', $default) ?>
+              </div>
+            <? endif ?>
             <div class="options">
               <? $default = 14 ?>
               <h1>Last Modified</h1>
