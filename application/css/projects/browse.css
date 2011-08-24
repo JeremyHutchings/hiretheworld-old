@@ -52,23 +52,21 @@
 #content .result {
   border: 1px solid #ddd;
   border-radius: 5px;
-  background: #f5f6f7;
   padding: 10px;
   margin-bottom: 10px;
+}
+#content .open {
+  background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99.5% 5% no-repeat;
+}
+#content .closed {
+  background: #f5f6f7 url('/application/images/employers-jobs-status-closed.png') 99.5% 5% no-repeat;
 }
 #content .result > div {
   width: 100%;
 }
 #content .result > div > a {
   vertical-align: top;
-}
-#content .result .open {
-  background: url('/application/images/employers-jobs-status-open.png') top right no-repeat;
-  height: 50px;
-}
-#content .result .closed {
-  background: url('/application/images/employers-jobs-status-open.png') top right no-repeat;
-  height: 50px;
+  font-weight: bold;
 }
 #content img.project-icon {
   width: 40px;
@@ -78,4 +76,13 @@
 #content .project-info > div {
   display: inline-block;
   border-right: 1px solid grey;
+  padding: 0 15px;
+}
+#content .project-info {
+  margin-left: -15px;
+}
+#content .giant {
+  font-size: 24px;
+  line-height: 24px;
+  font-weight: bold;
 }

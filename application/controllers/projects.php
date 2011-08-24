@@ -29,6 +29,7 @@ class Projects extends CI_Controller
   {
     $this->load->model('category', 'category', true);
     $this->load->model('projecttype', 'projectType', true);
+    $this->load->model('subcategory', 'subcategory', true);
     $dt_sub_cats = $this->category->all(category::$_TYPES['dt_project']);
     $it_sub_cats = $this->category->all(category::$_TYPES['idea_contest']);
     $data['contest_categories'] =
@@ -38,7 +39,10 @@ class Projects extends CI_Controller
         (object)array('id'=>category::$_TYPES['video_contest'], 'label'=>'Video Contests', 'subcategories'=>array()),
         (object)array('id'=>category::$_TYPES['idea_contest'], 'label'=>'Idea Contests', 'subcategories'=>$it_sub_cats),
       );
+    $data['job_categories'] = $this->category->all(category::$_TYPES['category'], true);
+    array_unshift($data['job_categories'], (object)array('id'=>0, 'name'=>'All Jobs', 'type'=>category::$_TYPES['category'], 'fr_ready'=>1));
     $data['catObj'] = $this->category;
+    $data['subcatObj'] = $this->subcategory;
     $data['projectTypeObj'] = $this->projectType;
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';
