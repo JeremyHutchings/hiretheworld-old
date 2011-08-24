@@ -1,28 +1,28 @@
 <div id="report" class="span-24 prepend-top last">
   <div id="filter" class="span-24">
     <div id="checkbox">
-      <form id="filter-form" method="post" action="<?= HTW.'admin/jobs/' ?>">
-        <input type="hidden" name="ajax" id="ajax" value="true">
-        <input type="checkbox" name="all" id="all" <? if ($checkbox['all'] == 1) echo 'checked=true'; ?> >
-        <label for="all">All</label>
-        <input type="checkbox" name="draft" id="draft" <? if ($checkbox['draft'] == 1) echo 'checked=true'; ?> >
-        <label for="draft">Draft</label>
-        <input type="checkbox" name="open" id="open" <? if ($checkbox['open'] == 1) echo 'checked=true'; ?> >
-        <label for="open">Open</label>
-        <input type="checkbox" name="filled" id="filled" <? if ($checkbox['filled'] == 1) echo 'checked=true'; ?> >
-        <label for="filled">Filled</label>
-        <input type="checkbox" name="closed" id="closed" <? if ($checkbox['closed'] == 1) echo 'checked=true'; ?> >
-        <label for="closed">Closed</label>
-        <input type="checkbox" name="deleted" id="deleted" <? if ($checkbox['deleted'] == 1) echo 'checked=true'; ?> >
-        <label for="deleted">Show Deleted</label>
-        <input type="checkbox" for="live" name="live" id="live" <? if ($checkbox['live'] == 1) echo 'checked=true'; ?> >
-        <label for="live">Show Live</label>
+      <form id="filter-form" method="get" action="<?= HTW.'admin/jobs/' ?>">
+        <input type="checkbox" name="status[draft]" <?= ( isset($filter['status']['draft']) )?'checked=true':''; ?> >
+        <label for="status[draft]">Draft</label>
+        <input type="checkbox" name="status[open]" <?= ( isset($filter['status']['open']) )?'checked=true':''; ?> >
+        <label for="status[open]">Open</label>
+        <input type="checkbox" name="status[closed]" <?= ( isset($filter['status']['closed']) )?'checked=true':''; ?> >
+        <label for="status[closed]">Closed</label>
         &nbsp;|&nbsp;
-        <label for="from">From</label>
-        <input name="from" id="from" class="dateISO" <?= 'value='.$checkbox['from']; ?>>
-        <label for="to">To</label>
-        <input name="to" id="to" class="dateISO" <?= 'value='.$checkbox['to']; ?>>
-        <input type="button" name="update_date" id="update_date" value="Update">
+        <input type="checkbox" name="deleted" <?= ( isset($filter['deleted']) )?'checked=true':''; ?> >
+        <label for="deleted">Show Deleted</label>
+        <input type="checkbox" for="live" name="live" <?= ( isset($filter['live']) )?'checked=true':''; ?> >
+        <label for="live">Show Live</label>
+        <br/>
+        <label for="campaign_id">Campaign:</label>
+        <?= form_dropdown('campaign_id', $campaigns, ( isset($filter['campaign_id']) )?$filter['campaign_id']:0) ?>
+        &nbsp;|&nbsp;
+        <label for="publish_date[min]">Publish Date From</label>
+        <input name="publish_date[min]" class="dateISO" value="<?= ( isset($filter['publish_date']['min']) )?$filter['publish_date']['min']:'' ?>">
+        <label for="publish_date[max]">To</label>
+        <input name="publish_date[max]" class="dateISO" value="<?= ( isset($filter['publish_date']['max']) )?$filter['publish_date']['max']:'' ?>">
+        
+        <input type="button" name="update" id="update" value="Update"><br/>
       </form>
     </div>
   </div>

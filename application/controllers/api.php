@@ -48,8 +48,8 @@ class Api extends CI_Controller
     $this->user->readFromUsername($username);
     echo $this->user->avatar();
   }
-
-  function upload($file, $bucket='forum-files')
+  
+  /*function upload($file, $bucket='forum-files')
   {
     $this->load->library('s3');
     $this->load->helper('file');
@@ -57,7 +57,7 @@ class Api extends CI_Controller
     $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_extension(HTW.'forum/'.$file), null, true);
     $link = $this->get_link($bucket, $file);
     echo $link;
-  }
+  }*/
 
   function get_link($folder, $file)
   {
