@@ -149,8 +149,8 @@ $(function()
     $('#see').attr("disabled", $(this).attr("checked"));
   });
 
-  $('input[name="name"]').live('change', function(ev){
-    $('form#brief-form').validate();
+  $('input[name="name"]').live('blur', function(ev){
+    $('#brief-form').valid();
   });
 
   $('#contest-details a.confirm').live('click', function(ev){

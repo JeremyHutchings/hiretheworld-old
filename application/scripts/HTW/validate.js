@@ -50,8 +50,8 @@ jQuery.validator.addMethod("accept", function(value, element, param) {
 });
 
 // Return true if the string contains a specific value
-jQuery.validator.addMethod("contains", function(value, element, param) {
-  return value.toLowerCase().indexOf( param.toLowerCase() )!== -1;
+jQuery.validator.addMethod("has", function(value, element, param) {
+  return value.toLowerCase().indexOf( param.toLowerCase() ) !== -1;
 }, function(param) {
     return "Your input must contain "+param;
 });
