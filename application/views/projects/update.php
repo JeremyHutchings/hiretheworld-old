@@ -2,6 +2,12 @@
   <? $projects = array_slice($list, 0, 7) ?>
   <? foreach ( $projects as $proj ): ?>
     <? $proj = (object)$proj ?>
+    <?
+      $systemProject->read($proj->project_id);
+      $jobObj = $systemProject->project_factory();
+    var_dump($jobObj);
+    echo "<p>{$proj->project_id}</p>";
+    ?>
     <div class="result <?= $proj->project_status == 2 ? 'open' : 'closed' ?>">
       <img src="<?= site_url('application/images/employers-profile-icons-design.png') ?>" class="project-icon" />
       <a href="" class="large"><?= $proj->project_name ?></a>
