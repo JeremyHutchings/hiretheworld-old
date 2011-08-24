@@ -49,3 +49,8 @@
 #content .nested-2 {
   margin-left: 40px;
 }
+#content .result {
+  border: 1px solid #EEF0EF;
+  border-radius: 5px;
+  background: #F5F7F6;
+}

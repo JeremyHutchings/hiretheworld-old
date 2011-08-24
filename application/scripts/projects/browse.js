@@ -6,7 +6,7 @@ function update() {
   });
   $('#filter').ajaxSubmit({
     success: function(data){
-      $('#list').html(data + "<br>");
+      $('#list').html(data);
       $.modal.close();
     }
   });

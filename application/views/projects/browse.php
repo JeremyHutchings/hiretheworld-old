@@ -29,12 +29,9 @@
             </div>
             <div class="options">
               <h1>Status</h1>
-              <?
-                foreach ( array(1=>'Open', 2=>'Closed') as $key=>$val )
-                {
-                  echo form_label(form_checkbox('status[]', $key, $key === 1, 'id="status-'.$key.'"').$val, 'status'.$key);
-                }
-              ?>
+              <? foreach ( array(1=>'Open', 2=>'Closed') as $key=>$val ): ?>
+                <?= form_label(form_checkbox('status[]', $key, $key === 1, 'id="status-'.$key.'"').$val, 'status'.$key) ?>
+              <? endforeach ?>
             </div>
             <h1>Contest Filters</h1>
             <div class="options" id="categories">
@@ -76,8 +73,7 @@
                 }
               ?>
             </div>
-<!--
-<? // TODO: currently don't have these fields available ?>
+<? if ( false ): // TODO: currently don't have these fields available ?>
             <div class="options">
               <h1>Job Type</h1>
               <?
@@ -101,7 +97,7 @@
               <span id="duration-values"><?= $default ?> hrs/week</span>
               <?= form_hidden('duration', $default) ?>
             </div>
--->
+<? endif ?>
             <div class="options">
               <? $default = 14 ?>
               <h1>Last Modified</h1>
@@ -116,7 +112,11 @@
         </div>
       </div>
     </div>
-    <pre><div class="span-18 last" id="list">
-    </div></pre>
+    <div class="span-14" id="list">
+      hi
+    </div>
+    <div class="span-4 last" id="list">
+      hi
+    </div>
   </div>
 </div>
