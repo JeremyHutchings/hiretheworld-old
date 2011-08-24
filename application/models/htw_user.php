@@ -64,6 +64,8 @@ class HTW_User extends BaseModel
   var $description;
   /** @var integer */
   var $forum_flag;
+  /** @var integer */
+  var $reset_password;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -1397,6 +1399,18 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * changePassword
+   *
+   * sets a new password for the user
+   */
+  public function changePassword($newPassword)
+  {
+    $this->password = md5($newPassword);
+    $this->reset_password = 0;
+    $this->save();
+  }
+  
+  /**
    * returns the last login error if there is any
    *
    * @return integer|null
@@ -2480,9 +2494,12 @@ class HTW_User extends BaseModel
       $nameGenerated = true;
     }
     
-    // Generate random password if no password was specified in the input
+    // Generate a random password if no password was specified in the input
     if( !isset($this->password) )
+    {
       $password = randomString(5);
+      $this->reset_password = 1;
+    }
     else
       $password = $this->password;
     
