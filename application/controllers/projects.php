@@ -36,28 +36,9 @@ class Projects extends CI_Controller
     $this->load->model('UsersFilters', 'UsersFilters', true);
     $this->UsersFilters->readUserFilter($username, $filter);
 
-    //xyzzy - testing
-    $json_str = '{"filters":"1","status":["1"],"contest_category":{"3":{"20":{"5":"5","7":"7"}},"9":"9","8":{"32":"32"}},"end_date":"30","budget_range":"150,500","job_category":{"1":{"147":"147","148":"148"},"6":"6"},"posted_since":"30"}';
-    $this->UsersFilters->populateFromJSON($json_str);
-
-
     $this->load->model('category', 'category', true);
     $this->load->model('projecttype', 'projectType', true);
     $this->load->model('subcategory', 'subcategory', true);
-//    $dt_sub_cats = $this->category->all(category::$_TYPES['dt_project']);
-//    $it_sub_cats = $this->category->all(category::$_TYPES['idea_contest']);
-//    $data['contest_categories'] =
-//      array(
-//        (object)array('id'=>0, 'label'=>'All Contests', 'subcategories'=>array()),
-//        (object)array('id'=>category::$_TYPES['dt_project'], 'label'=>'Design Contests', 'subcategories'=>$dt_sub_cats),
-//        (object)array('id'=>category::$_TYPES['video_contest'], 'label'=>'Video Contests', 'subcategories'=>array()),
-//        (object)array('id'=>category::$_TYPES['idea_contest'], 'label'=>'Idea Contests', 'subcategories'=>$it_sub_cats),
-//      );
-//    $data['job_categories'] = $this->category->all(category::$_TYPES['category'], true);
-//    array_unshift($data['job_categories'], (object)array('id'=>0, 'name'=>'All Jobs', 'type'=>category::$_TYPES['category'], 'fr_ready'=>1));
-//    $data['catObj'] = $this->category;
-//    $data['subcatObj'] = $this->subcategory;
-//    $data['projectTypeObj'] = $this->projectType;
 
     $data['contest_categories'] = $this->UsersFilters->getContestStates();
     $data['job_categories'] = $this->UsersFilters->getFreelanceStates();
@@ -88,13 +69,13 @@ class Projects extends CI_Controller
 
     // apply filter to SystemProject list
     $data['post'] = $_POST;
-    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, (int)$this->input->get('per_page'));
     $data['systemProject'] = $this->SystemProject;
     $this->load->library('pagination');
-    $config['base_url'] = site_url('project/update');
-    $config['total_rows'] = count($data['projects']);
-    $config['per_page'] = 10;
+    $config['base_url'] = site_url('projects/update');
+    $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
     $config['num_links'] = 3;
+    $config['per_page'] = 1;
     $config['page_query_string'] = true;
     $this->pagination->initialize($config);
     $data['links'] = $this->pagination->create_links();
