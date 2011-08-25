@@ -535,6 +535,7 @@ function get_assets($path)
             'HTW/slider.css',
             'HTW/modal.css',
             'HTW/qtip.css',
+            'HTW/pagination.css',
             'projects/browse.css'
           );
         break;

@@ -11,23 +11,38 @@ function qtips() {
   });
 }
 
-function update() {
+function update(url) {
   $('#ajax-loader').modal({
     close: false,
     maxHeight: 70,
     maxWidth: 120
   });
-  $('#filter').ajaxSubmit({
-    success: function(data){
-      $('#list').html(data);
-      $.modal.close();
-      qtips();
-    }
-  });
+  if ( url ) {
+    $('#filter').ajaxSubmit({
+      success: function(data){
+        $('#list').html(data);
+        $.modal.close();
+        qtips();
+      }
+    });
+  } else {
+    $('#filter').ajaxSubmit({
+      url: url,
+      success: function(data){
+        $('#list').html(data);
+        $.modal.close();
+        qtips();
+      }
+    });
+  }
 }
 
 $(function(){
   update();
+  $('.pagination a').live('click', function(ev){
+    ev.preventDefault();
+    update($(this).attr('href'));
+  });
   $('.save').click(function(ev){
     ev.preventDefault();
     update();

@@ -80,25 +80,22 @@ class Projects extends CI_Controller
    * @param string
    * @return void
    */
-  public function update($username = null, $filter = null, $page = 1)
+  public function update($username = null, $filter = null)
   {
-    json_encode($_POST);
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
     $this->UsersFilters->readUserFilter($username, $filter);
 
     // apply filter to SystemProject list
-    print_r(json_encode($_POST));
     $data['post'] = $_POST;
-    $data['list'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);
     $data['systemProject'] = $this->SystemProject;
     $this->load->library('pagination');
-    $config['base_url'] = site_url();
-    $config['total_rows'] = 10;
-    $config['per_page'] = 3;
-    $config['uri_segment'] = 3;
-    $config['num_links'] = 2;
-    $config['cur_page'] = $page;
+    $config['base_url'] = site_url('project/update');
+    $config['total_rows'] = count($data['projects']);
+    $config['per_page'] = 10;
+    $config['num_links'] = 3;
+    $config['page_query_string'] = true;
     $this->pagination->initialize($config);
     $data['links'] = $this->pagination->create_links();
     $this->load->view('projects/update', $data);
