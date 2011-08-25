@@ -1348,25 +1348,32 @@ class Project extends BaseProject
    *
    * @param string $item : Used to get specific tax types. Currently will work with 'extension_tax' for getting the extension tax. Default null.
    */
-  public function tax($item=null)
+  public function tax($item=null, $state = null)
   {
     $tourney_tax = 0;
     $feature_tax = 0;
     $extension_tax = 0;
-    if( $this->owner()->address()->country()->code == 'CA' )
+
+    if( $this->published() )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
+      $state = $this->owner()->address($date)->state;
+    if( !empty( $state ) )
     {
       if( is_null($item) )
       {
-        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() + $this->adjustment() ) * $this->taxRate();
-        $feature_tax = $this->featuresFee() * $this->taxRate();
-        $extension_tax = $this->extensionFee() * $this->taxRate();
+        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() + $this->adjustment() ) * $this->taxRate( $state );
+        $feature_tax = $this->featuresFee() * $this->taxRate( $state );
+        $extension_tax = $this->extensionFee() * $this->taxRate( $state );
       }
       else
       {
         switch($item)
         {
           case 'extension_tax':
-            $extension_tax = self::$_EXTENSION_FEE * $this->taxRate();
+            $extension_tax = self::$_EXTENSION_FEE * $this->taxRate( $state );
             break;
         }
       }
@@ -2104,17 +2111,19 @@ class Project extends BaseProject
    *
    * @return float;
    */
-  public function taxRate()
+  public function taxRate( $state = null )
   {
     if( $this->published() )
       $date = $this->start_date;
     else
       $date = date('Y-m-d H:i:s');
-    if( $this->owner()->address($date)->country()->code == 'CA' )
+    if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
+      $state = $this->owner()->address($date)->state;
+    if( !empty( $state ) )
     {
       foreach( self::$_TAXES as $tax )
       {
-        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->owner()->address($date)->state )
+        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $state )
         {
           return $tax['rate'];
           break;

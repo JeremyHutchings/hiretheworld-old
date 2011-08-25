@@ -243,9 +243,21 @@ class Projects extends CI_Controller {
     $this->project->save();
     $this->session->set_userdata('project_id',$this->project->id);
     $data['project']['name'] = $this->project->_html->name;
-       
+    
+    // payment page
+    if( $this->input->post('step') == 4 )
+    {
+      $tax = $this->project->tax( null, $this->input->post('provinceCode') );
+      $subtotal =  $this->project->amount( false );
+      $total = $tax +  $subtotal;
+
+      $data['project']['tax'] = money( $tax );
+      $data['project']['subtotal'] = money( $subtotal );
+      $data['project']['total'] = money( $total );
+    }
+     
     // contest-details page
-    if ( $this->input->post('step') == 3 )
+    elseif ( $this->input->post('step') == 3 )
     {
       $paid_features = array();
       $free_features = array();
@@ -264,7 +276,7 @@ class Projects extends CI_Controller {
         $paid_features[] = $this->project->feature('tl', true)->id;
       $this->project->saveFeatures( $paid_features,$free_features );
       $this->project->savePrizes($this->input->post('prize'));
-      $data['project']['amount'] = money($this->project->amount( false ));
+      $data['project']['total'] = money( $this->project->amount( false ) );
     }
 
     // create-brief page
@@ -709,11 +721,20 @@ class Projects extends CI_Controller {
 
   function pay($id, $type = "credit card", $purpose = 'publish')
   {        
+    exit('works');
     $this->project->read($id);
     if( $this->session->userdata('project_id') )
     {
-      $this->auth_user->populate( $this->input );
-      $this->auth_user->createNew( $this->input->post('email_address'), $this->input );
+      $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+      $this->auth_user->first_name = $name[0];
+      $this->auth_user->last_name = $name[1];
+      $this->auth_user->email_address = $this->input->post('email');
+      $this->auth_user->company_name = $this->project->organization_name;
+
+      $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
+
+      $this->load->model('address');
+
     }
     if( $this->auth_user->owns($this->project) or $type == "paypal" or $this->session->userdata('project_id') )
     {
@@ -726,8 +747,10 @@ class Projects extends CI_Controller {
       {
         case 'credit card':
           // recalculate amount from data (and don't trust the browser)
-          //$amount = $this->project->amount();
-          $amount = $this->input->post('amount');
+          if( $purpose == 'publish' )
+            $amount = $this->project->amount();
+          else
+            $amount = $this->input->post('amount');
           $balance_credit = 0;
           if( $this->auth_user->loggedIn() )
             $balance_credit = $this->auth_user->balance(null, null, true);

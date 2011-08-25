@@ -64,10 +64,13 @@ function setup()
   
   $('#brief-form').validate();
   var collection = $('input, select, radio', '.payment-details');
-  for( var i = 0; i < collection.length; i++ ) {
-    $(collection[i]).rules('add', {required : true });
-  } 
-  $('input[name="email"]').rules('add', {required : true });
+  if( collection.length > 0 ) {
+    for( var i = 0; i < collection.length; i++ ) {
+      $(collection[i]).rules('add', {required : true });
+    } 
+    $('input[name="email"]').rules('add', {required : true });
+    $('input[name="address2"]').rules('remove','required');
+  }
 }
 
 function initBrief() {
@@ -125,7 +128,7 @@ $(function()
     showTab('project-type');
     });
 
-  $('input, textarea').live('change', function(ev){
+  $('input, textarea, select').live('change', function(ev){
     $('#brief-form').ajaxSubmit({
       dataType: 'json',
       success: function(data) {
@@ -139,8 +142,9 @@ $(function()
         });
         if( data.project)
         {
-          $('span.total-amount').text( data.project.amount );
-          $('span.contest-name').text( data.project.name );
+          $('.total-amount').text( data.project.total );
+          $('.tax-amount').text( data.project.tax );
+          $('.contest-name').text( data.project.name );
         }
       }
     }); 
@@ -196,8 +200,8 @@ $(function()
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
-
     if( $('#brief-form').valid() ) {
+      console.log('hi');
       var payment_form = '';
       if( $('input[name="payment_method_id"]').val() == '' ) {
         var project_id = $('input[name="project_id"]').val();
@@ -212,6 +216,8 @@ $(function()
         payment_form.submit();
       }
     }
+    else
+      console.log('invalid');
   });
 
   $('#add-prizes').live('click', function(ev){

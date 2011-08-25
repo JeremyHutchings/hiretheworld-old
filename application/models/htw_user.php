@@ -2509,7 +2509,6 @@ class HTW_User extends BaseModel
     if( $this->save() )
     {
       $ci->session->set_userdata('auth_user_id', $this->id);
-      $ci->auth_user = $this;
       
       // The user is a client by default
       if( $this->input->post('user_type_id', true) == 2)
@@ -2535,7 +2534,7 @@ class HTW_User extends BaseModel
       $ci->load->helper('campaign_tracking_helper');
       register_user_to_campaign($this);
 
-      return true;
+      return $this;
     }
     
     return false;

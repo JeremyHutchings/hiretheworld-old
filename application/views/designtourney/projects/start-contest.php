@@ -166,12 +166,12 @@
         </div>
         <div class="tax text-right">
           <div class="span-3">+ tax</div>
-          <div class="span-4"><?= money( $project->tax() ) ?></div>
+          <div class="span-4 tax-amount"><?= money( $project->tax() ) ?></div>
         </div>
         <hr class="span-7"/>
         <div class="large text-right">
           <div class="span-3">Total</div>
-          <div class="span-4"><strong><?= money( $project->amount() ) ?></strong></div>
+          <div class="span-4"><strong class="total-amount"><?= money( $project->amount() ) ?></strong></div>
         </div>
       </div>
       <hr class="append-bottom"/>
