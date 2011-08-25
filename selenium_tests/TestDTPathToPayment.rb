@@ -82,13 +82,13 @@ class TestDTPathToPayment < Test::Unit::TestCase
     new_project_form_fill_magic_more_magic
 
     $driver[:id => 'from-create-brief'].click
+    assert_no_error
     $wait.until { $driver[:id => 'standard'].displayed? }
 
     $driver[:id => 'from-contest-details'].click
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
     new_credit_card_form_fill_han_solo
-    $driver[:id => 'from-start-contest'].click
 
     # add asserts here to check final output
   end
@@ -118,5 +118,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   def wait_for_error
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
+  end
+
+  def assert_no_error
+    assert_raise(Selenium::WebDriver::Error::NoSuchElementError) {
+      $driver[:class => 'error'].displayed?
+    }
   end
 end
