@@ -37,6 +37,25 @@
             <div class="options">
               <h1>Contest Categories</h1>
               <div id="contest-categories">
+                <?
+                  foreach ($contest_categories as $type_id => $type)
+                  {
+                    echo form_label(form_checkbox('contest_category['.$type_id.']', $type_id, $type->state, 'id="contest-category-'.$type_id.'"').$type->label, 'contest-category-'.$type_id);
+
+                    foreach ($type->subcategories as $cat_id => $cat)
+                    {
+                      echo form_label(form_checkbox('contest_category['.$type_id.']['.$cat_id.']', $cat_id, $cat->state, 'id="contest-category-'.$type_id.'-'.$cat_id.'"').$cat->label, 'contest-category-'.$type_id.'-'.$cat_id, array('class'=>'nested-1 hidden'));
+
+                      foreach ($cat->subcategories as $subcat_id => $subcat)
+                      {
+                        echo form_label(form_checkbox('contest_category['.$type_id.']['.$cat_id.']['.$subcat_id.']', $subcat_id, $subcat->state, 'id="contest-category-'.$type_id.'-'.$cat_id.'-'.$subcat_id.'"').$subcat->label, 'contest-category-'.$type_id.'-'.$cat_id.'-'.$subcat_id, array('class'=>'nested-2 hidden'));
+                      }
+
+                    }
+
+                  }
+                ?>
+<? /*
                 <? foreach ( $contest_categories as $cat ): ?>
                   <?= form_label(form_checkbox('contest_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="contest-category-'.$cat->id.'"').$cat->label, 'contest-category-'.$cat->id) ?>
                   <? foreach ( $cat->subcategories as $sub_cat ): ?>
@@ -49,6 +68,7 @@
                     <? endforeach ?>
                   <? endforeach ?>
                 <? endforeach ?>
+*/ ?>
               </div>
             </div>
             <div class="options">
@@ -69,6 +89,19 @@
             <div class="options">
               <h1>Job Categories</h1>
               <div id="job-categories">
+              <?
+                foreach ($job_categories as $cat_id => $cat)
+                {
+                  echo form_label(form_checkbox('job_category['.$cat_id.']', $cat_id, $cat->state, 'id="job-category-'.$cat_id.'"').$cat->label, 'job-category-'.$cat_id);
+
+                  foreach($cat->subcategories as $subcat_id => $subcat)
+                  {
+                    echo form_label(form_checkbox('job_category['.$cat_id.']['.$subcat_id.']', $subcat_id, $subcat->state, 'id="job-category-'.$cat_id.'-'.$subcat_id.'"').$subcat->label, 'job-category-'.$cat_id.'-'.$subcat_id, array('class'=>'nested-1 hidden'));
+                  }
+
+                }
+              ?>
+<? /*
                 <? foreach ( $job_categories as $cat ): ?>
                   <? $cat = $catObj->load($cat) ?>
                   <?= form_label(form_checkbox('job_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="job-category-'.$cat->id.'"').$cat->name, 'job-category-'.$cat->id) ?>
@@ -77,6 +110,7 @@
                     <?= form_label(form_checkbox('job_category['.$cat->id.']['.$sub_cat->id.']', $sub_cat->id, false, 'id="job-category-'.$cat->id.'-'.$sub_cat->id.'"').$sub_cat->name, 'job-category-'.$cat->id.'-'.$sub_cat->id, array('class'=>'nested-1 hidden')) ?>
                   <? endforeach ?>
                 <? endforeach ?>
+*/ ?>
               </div>
             </div>
             <? if ( false ): // TODO: currently don't have these fields available DAVID ?>

@@ -665,7 +665,6 @@ class UsersFilters extends BaseModel
     }
 
     // handle categories
-    print_r($categories);
     foreach ($categories as $category_id => $subcategories)
     {
       if (!is_object($subcategories))
