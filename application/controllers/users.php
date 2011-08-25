@@ -49,8 +49,9 @@ class Users extends CI_Controller {
     redirect();
   }
 
-  /*
-   * Register:
+  /**
+   * Register
+   * 
    * is passed a string user_type_id designer or client,
    * it is then turned into an integer and passed to the form page.
    */
@@ -90,8 +91,6 @@ class Users extends CI_Controller {
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
-
-    //$this->history->push('home');
 
     if ($this->input->get('register_action') == 'start-a-contest')
     {
@@ -141,8 +140,9 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  /*
-   * Add:
+  /**
+   * Add
+   * 
    * runs the validation on the form inputs. If it passes, save the user in the
    * database, and send out confirmation email.
    * If validation fails, retrieve the user type from the submitted data and render
@@ -152,40 +152,12 @@ class Users extends CI_Controller {
   {
     $this->load->library('facebook');
     $this->load->library('tweet');
-    //echo $this->user->defaultNotifications();exit;
-    // load mailchimp api -- we'll need it whether or not the user is subscribing
-    $this->load->library('MCAPI');
-    $listID = htw_user::$_MAILING_LIST_ID['htw'];
-    $emailAddr = $this->input->post('email_address');
-
-    if ( $this->input->post('newsletter') )
-    {
-
-      //adds the newsletter notification (55) if the user wants them
-      $this->user->notifications = '55|';
-      $mergevars = array ('SOURCELOC'=>'HTW', 'HTWUSER'=>'1');
-      $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
-      if ( empty( $subscribed ) )
-      {
-        //set up notification and subscribe the user to our $listID list (from mailchimp account)
-        $this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
-      }
-      else
-      {
-        //update the current email address to have the "HTWUSER" field filled
-        $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
-      }
-    }
-    else
-    {
-      $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
-      if ( !empty( $subscribed ) )
-        $this->mcapi->listUnsubscribe( $listID, $emailAddr );
-    }
+    $this->load->helper('campaign_tracking_helper');
+    
     // disallow user_type_id = 3 during registration
     $this->form_validation->set_rules('user_type_id', 'User Type', 'in[1, 2]');
 
-    if (!$this->form_validation->run())
+    if( !$this->form_validation->run() )
     {
       // we should log this?
       $this->session->set_usermsg(4, 'You have supplied an invalid user type.');
@@ -202,11 +174,11 @@ class Users extends CI_Controller {
     $this->user->registration_date = date('Y-m-j');
     $this->user->password = md5( $this->input->post('password') );
     $this->user->last_active = date('Y-m-d H:i:s');
+    $this->user->notifications = $this->user->defaultNotifications();
 
     if( $this->user->save() )
     {
-      $this->user->notifications .= $this->user->defaultNotifications();
-      $this->user->saveNotifications();
+      if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
 
@@ -225,45 +197,6 @@ class Users extends CI_Controller {
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
 
-      // If a campaign cookie is found then make sure it's not expired. If the campaign is
-      // still valid then associate the user with the campaign, and send out any related
-      // emails if they exist.
-      if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
-      {
-        $this->load->model('campaign', 'campaign', true);
-        $this->campaign->readByCode($campaign->code);
-        if( $this->campaign->exists() and !$this->campaign->expired() )
-        {
-          $this->campaign->addUser($this->user);
-          if( $this->campaign->hasEmail() )
-          {
-            $data['user'] = $this->user;
-            $data['subject'] = $this->campaign->email_subject;
-            $data['view'] = campaign::$_EMAIL_FOLDER.$this->campaign->email_file;
-            if( isset( $this->campaign->email_attachment ) )
-            {
-              $this->load->library('s3');
-              $attachment = $this->s3->getObject($this->campaign->email_attachment, 'static');
-              $attachment_name = time().'-'.$this->campaign->email_attachment;
-              file_put_contents('./application/tmp/'.$attachment_name, $attachment);
-              $data['attachment'] = './application/tmp/'.$attachment_name;
-            }
-            sendEmail($data);
-            if( isset( $this->campaign->email_attachment ) )
-              unlink('./application/tmp/'.$attachment_name);
-          }
-
-          $promoCode = $this->campaign->promoCode(); // promo code
-          if( isset($promoCode) and $this->user->usePromoCode($promoCode) )
-          {
-            $this->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
-          }
-        }
-
-        //unset the cookie, because they've already been saved into the database now
-        $cookie = array('name'=>'campaign', 'value'=>$ci->campaign->id, 'expire'=>'');
-        $this->input->set_cookie($cookie);
-      }
       redirect();
     }
   }
@@ -290,8 +223,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->auth_user->password = md5($this->input->post('new_password'));
-      $this->auth_user->save();
+      $this->auth_user->changePassword( $this->input->post('new_password') );
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));

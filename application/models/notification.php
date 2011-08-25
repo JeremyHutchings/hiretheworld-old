@@ -524,7 +524,6 @@ class Notification extends BaseModel
   *
   *
   */
-
   function defaultFor($groupCode = null, $user = null)
   {
     return $this->allInGroup($groupCode, $user, true);
@@ -681,17 +680,7 @@ class Notification extends BaseModel
    */
   function user()
   {
-    $index = '_notification_user_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('htw_user', $name, true);
-      $ci->$name->read($this->user_id);
-      $this->$index = $ci->$name;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'user_id');
   }
 
   /**
