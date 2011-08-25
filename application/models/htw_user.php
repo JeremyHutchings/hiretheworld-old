@@ -2508,7 +2508,8 @@ class HTW_User extends BaseModel
     // Save the user 
     if( $this->save() )
     {
-      $this->session->set_userdata('auth_user_id', $this->id);
+      $ci->session->set_userdata('auth_user_id', $this->id);
+      $ci->auth_user = $this;
       
       // The user is a client by default
       if( $this->input->post('user_type_id', true) == 2)

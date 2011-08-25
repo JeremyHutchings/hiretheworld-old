@@ -241,6 +241,7 @@ class Projects extends CI_Controller {
     $project_name = str_replace('company_name', $this->project->organization_name, $project_name); 
     $this->project->name = $project_name;
     $this->project->save();
+    $this->session->set_userdata('project_id',$this->project->id);
     $data['project']['name'] = $this->project->_html->name;
        
     // contest-details page
@@ -709,7 +710,12 @@ class Projects extends CI_Controller {
   function pay($id, $type = "credit card", $purpose = 'publish')
   {        
     $this->project->read($id);
-    if( $this->auth_user->owns($this->project) or $type == "paypal" )
+    if( $this->session->userdata('project_id') )
+    {
+      $this->auth_user->populate( $this->input );
+      $this->auth_user->createNew( $this->input->post('email_address'), $this->input );
+    }
+    if( $this->auth_user->owns($this->project) or $type == "paypal" or $this->session->userdata('project_id') )
     {
       $paymentMethodExists = false;
 
@@ -722,7 +728,9 @@ class Projects extends CI_Controller {
           // recalculate amount from data (and don't trust the browser)
           //$amount = $this->project->amount();
           $amount = $this->input->post('amount');
-          $balance_credit = $this->auth_user->balance(null, null, true);
+          $balance_credit = 0;
+          if( $this->auth_user->loggedIn() )
+            $balance_credit = $this->auth_user->balance(null, null, true);
           if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
           if ( $amount <= $balance_credit ) 
           {

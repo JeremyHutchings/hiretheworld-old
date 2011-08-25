@@ -284,7 +284,8 @@ $(function()
       var payment_form = '';
       if( $('input[name="payment_method_id"]').val() == '' )
       {
-        var url = $('#base_url').val()+'designtourney/projects/pay/credit card/';
+        var project_id = $('input[name="project_id"]').val();
+        var url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit card/';
         var payment_form = $('<form id="payment-form" method="post" action="'+url+'" class="hide"></form>');
         $('input, select','div.payment-details').each( function(index, element) {
           var new_element = $(element).clone(true);
