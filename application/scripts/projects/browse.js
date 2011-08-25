@@ -17,7 +17,7 @@ function update(url) {
     maxHeight: 70,
     maxWidth: 120
   });
-  if ( !url ) {
+  if ( typeof(url) !== 'string' ) {
     $('#filter').ajaxSubmit({
       success: function(data){
         $('#list').html(data);
