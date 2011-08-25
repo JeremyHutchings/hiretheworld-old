@@ -181,7 +181,7 @@
           <?= form_label('Email:','email') ?>
         </div>
         <div class="span-19 last">
-          <?= form_input('email','') ?>
+          <?= form_input('email','','class="required"') ?>
         </div>
       </div>
       <div class="span-24 align-left prepend-top append-bottom">
