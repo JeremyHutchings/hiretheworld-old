@@ -32,9 +32,11 @@
 }
 #content .portalContent label {
   display: block;
+  padding-left: 26px;
 }
 #content .portalContent input[type="checkbox"] {
   vertical-align: bottom;
+  margin-left: -22px;
   margin-right: 8px;
 }
 #content .value-slider {
