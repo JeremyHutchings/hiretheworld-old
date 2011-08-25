@@ -1,3 +1,22 @@
+function qtips() {
+  $('#user-filters a').qtip({
+    content: {
+      text: 'asdf',
+      title: {
+        text: 'rename | delete',
+        button: true
+      }
+    },
+    position: {
+      my: 'right center',
+      at: 'left center'
+    },
+    hide: {
+      fixed: true
+    }
+  });
+}
+
 function update() {
   $('#ajax-loader').modal({
     close: false,
@@ -7,21 +26,8 @@ function update() {
   $('#filter').ajaxSubmit({
     success: function(data){
       $('#list').html(data);
-      $('#user-filters a').qtip({
-        content: {
-          text: 'delete',
-          title: {
-            text: 'rename',
-            button: true
-          }
-        },
-        position: {
-          my: 'right center',
-          at: 'left center'
-        },
-        hide: false
-      });
       $.modal.close();
+      qtips();
     }
   });
 }
