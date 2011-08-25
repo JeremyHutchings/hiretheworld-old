@@ -96,7 +96,7 @@ class UsersFilters extends BaseModel
    * @param string $name
    * @return integer
    */
-  private function getStatusGroup($name)
+  private function getStatusGroup($name = null)
   {
     if (isset(SystemProject::$_GLOBAL_STATUS[$name]))
     {
@@ -391,6 +391,7 @@ class UsersFilters extends BaseModel
   public function populateFromJSON($data)
   {
     $this->clear();
+    $this->defaultFilter();
 
     // convert $data into an object
     if (is_string($data))
@@ -469,6 +470,219 @@ class UsersFilters extends BaseModel
     $this->fixVars();
 
     return true;
+  }
+
+  /**
+   * Generates a list of contest categories and subcategories with the
+   * check state set to false.
+   *
+   * object format:
+   * key_id => label   = string
+   *           state   = boolean
+   *           sublist = array of objects
+   *
+   * @param object output of category->all
+   * @return array of objects
+   */
+  private function getContestStatesCategories($categories)
+  {
+    $data = array();
+    foreach ($categories as $category)
+    {
+      $ci = &get_instance();
+      $tempCategory = $ci->load->model_temp('Category', true);
+
+      $tempCategory->read($category->id);
+      $subdata = $tempCategory->projectTypes();
+
+      $subcategories = array();
+      foreach ($subdata as $subcategory)
+      {
+        $subcategories[$subcategory->id] = (object)array(
+          'label' => $subcategory->name,
+          'state' => false,
+          'description' => $subcategory->description
+        );
+      }
+
+      $data[$category->id] = (object)array(
+        'label' => $category->name,
+        'state' => false,
+        'subcategories' => $subcategories
+      );
+    }
+
+    return $data;
+  }
+
+  /**
+   * generates a list of contests with the check state of each category
+   *
+   * object format:
+   * key_id => label   = string
+   *           state   = boolean
+   *           sublist = array of objects
+   *
+   * @return array of objects
+   */
+  public function getContestStates()
+  {
+    $ci = &get_instance();
+    $tempCategory = $ci->load->model_temp('Category', true);
+
+    $data = array();
+
+    // populate the 'all' element
+    $data[0] = (object)array(
+      'label' => "All Contests",
+      'state' => false,
+      'subcategories' => array()
+    );
+
+    $data[Category::$_TYPES['dt_project']] = (object)array(
+      'label' => "Design Contests",
+      'state' => false,
+      'subcategories' => $this->getContestStatesCategories($tempCategory->all(category::$_TYPES['dt_project']))
+    );
+
+    $data[Category::$_TYPES['video_contest']] = (object)array(
+      'label' => "Video Contests",
+      'state' => false,
+      'subcategories' => array()
+    );
+
+    $data[Category::$_TYPES['idea_contest']] = (object)array(
+      'label' => "Idea Contests",
+      'state' => false,
+      'subcategories' => $this->getContestStatesCategories($tempCategory->all(category::$_TYPES['idea_contest']))
+    );
+
+    // populate check state
+    $contest_types = json_decode($this->subcategory_list_contest);
+    if (!is_object($contest_types))
+    {
+      // if no freelance jobs are selected as well, we want all contests
+      // and all freelance jobs
+      if ($this->subcategory_list_freelance == '')
+      {
+        $data[0]->state = true;
+      }
+
+      return $data;
+    }
+
+    // handle contest types
+    foreach ($contest_types as $contest_type => $categories)
+    {
+      if (!is_object($categories))
+      {
+        $data[$contest_type]->state = true;
+        continue;
+      }
+
+      // handle categories
+      foreach ($categories as $category_id => $subcategories)
+      {
+        if (!is_object($subcategories))
+        {
+          $data[$contest_type]->subcategories[$category_id]->state = true;
+          continue;
+        }
+
+        // handle subcategories
+        foreach ($subcategories as $subcategory_id => $subcategory_value)
+        {
+          $data[$contest_type]->subcategories[$category_id]->subcategories[$subcategory_id]->state = true;
+        }
+
+      }
+
+    }
+
+    return $data;
+  }
+
+  /**
+   * generates a list of jobs with the check state of each category
+   *
+   * object format:
+   * key_id => label   = string
+   *           state   = boolean
+   *           sublist = array of objects
+   *
+   * @return array of objects
+   */
+  public function getFreelanceStates()
+  {
+    $ci = &get_instance();
+    $tempCategory = $ci->load->model_temp('Category', true);
+
+    $data = array();
+
+    // populate the 'all' element
+    $data[0] = (object)array(
+      'label' => "All Contests",
+      'state' => false,
+      'subcategories' => array()
+    );
+
+    // populate from list of freelance categories
+    $categories = $tempCategory->all(category::$_TYPES['category'], true);
+    foreach ($categories as $category)
+    {
+      // handle subcategories
+      $tempCategory->read($category->id);
+      $subdata = $tempCategory->subCategories(true);
+
+      $subcategories = array();
+      foreach ($subdata as $subcategory)
+      {
+        $subcategories[$subcategory->id] = (object)array(
+          'label' => $subcategory->name,
+          'state' => false
+        );
+      }
+
+      $data[$category->id] = (object)array(
+        'label' => $category->name,
+        'state' => false,
+        'subcategories' => $subcategories
+      );
+    }
+
+    // populate check state
+    $categories = json_decode($this->subcategory_list_freelance);
+    if (!is_object($categories))
+    {
+      // if no contest jobs are selected as well, we want all contests
+      // and all freelance jobs
+      if ($this->subcategory_list_freelance == '')
+      {
+        $data[0]->state = true;
+      }
+
+      return $data;
+    }
+
+    // handle categories
+    print_r($categories);
+    foreach ($categories as $category_id => $subcategories)
+    {
+      if (!is_object($subcategories))
+      {
+        $data[$category_id]->state = true;
+        continue;
+      }
+
+      // handle subcategories
+      foreach ($subcategories as $subcategory_id => $subcategory_value)
+      {
+        $data[$category_id]->subcategories[$subcategory_id]->state = true;
+      }
+
+    }
+
+    return $data;
   }
 
   /**

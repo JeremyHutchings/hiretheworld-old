@@ -69,8 +69,7 @@ class Projects extends CI_Controller
    */
   public function update($username = null, $filter = null, $page = 1)
   {
-    echo '<pre>';
-    var_dump($_POST);exit;
+    json_encode($_POST);
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
     $this->UsersFilters->readUserFilter($username, $filter);
@@ -94,7 +93,8 @@ class Projects extends CI_Controller
 
   public function test()
   {
-    $json_str = '{"filters":"1","status":["1"],"contest_category":{"3":{"20":{"2":"2","4":"4","5":"5"}}},"end_date":"14","budget_range":"150,500","job_category":{"1":{"27":"27","30":"30"},"5":"5"},"posted_since":"14"}';
+    $json_str = '{"filters":"1","status":["1"],"contest_category":["0"],"end_date":"14","budget_range":"150,500","job_category":{"1":{"147":"147","3":"3"},"5":"5"},"posted_since":"14"}';
+    //$json_str = '';
 
   $this->load->model('UsersFilters', 'usersfilters');
 
@@ -102,6 +102,8 @@ echo "<pre>";
     print_r(json_decode($json_str));
     $this->usersfilters->populateFromJSON($json_str);
     print_r($this->usersfilters);
+    print_r($this->usersfilters->getFreelanceStates());
+    echo '.';
 
   }
 
