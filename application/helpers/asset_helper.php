@@ -526,6 +526,7 @@ function get_assets($path)
             'jquery/form.js',
             'jquery/slider.js',
             'jquery/modal.js',
+            'jquery/qtip.js',
             'projects/browse.js'
           );
         $assets['style_sheets']=
@@ -533,6 +534,7 @@ function get_assets($path)
             'HTW/portal.css',
             'HTW/slider.css',
             'HTW/modal.css',
+            'HTW/qtip.css',
             'projects/browse.css'
           );
         break;

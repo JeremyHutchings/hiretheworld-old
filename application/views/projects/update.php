@@ -14,7 +14,7 @@
             <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />
             Budget
           </div>
-          <div class="giant"><?= money($proj->project_total) ?></div>
+          <div class="giant"><?= money($proj->project_total, true) ?></div>
         </div>
         <div>
           <div class="small">
@@ -39,11 +39,11 @@
 </div>
 <div class="span-4 last" id="user-filters">
   <b>Default Filters</b><br>
-  <a href="">All</a><br>
-  <a href="">All Contests</a><br>
-  <a href="">All Jobs</a><br><br>
+  <a href="<?= site_url() ?>">All</a><br>
+  <a href="<?= site_url() ?>">All Contests</a><br>
+  <a href="<?= site_url() ?>">All Jobs</a><br><br>
   <b>Custom Filters</b><br>
-  <a href="">All</a><br>
-  <a href="">All Contests</a><br>
-  <a href="">All Jobs</a><br>
+  <a href="<?= site_url() ?>">All</a><br>
+  <a href="<?= site_url() ?>">All Contests</a><br>
+  <a href="<?= site_url() ?>">All Jobs</a><br>
 </div>

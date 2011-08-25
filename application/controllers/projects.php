@@ -69,8 +69,6 @@ class Projects extends CI_Controller
    */
   public function update($username = null, $filter = null, $page = 1)
   {
-    echo '<pre>';
-    var_dump($_POST);exit;
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
     $this->UsersFilters->readUserFilter($username, $filter);

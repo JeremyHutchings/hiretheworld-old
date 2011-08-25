@@ -7,6 +7,20 @@ function update() {
   $('#filter').ajaxSubmit({
     success: function(data){
       $('#list').html(data);
+      $('#user-filters a').qtip({
+        content: {
+          text: 'delete',
+          title: {
+            text: 'rename',
+            button: true
+          }
+        },
+        position: {
+          my: 'right center',
+          at: 'left center'
+        },
+        hide: false
+      });
       $.modal.close();
     }
   });
@@ -110,7 +124,8 @@ $(function(){
         $('.nested-2[for^='+$(this).attr('id')+']').addClass('hidden');
       }
     } else if ( $(this).closest('label').hasClass('nested-2') ) {
-      parents = nest.slice(0, 4).join('-'), grandparents = nest.slice(0, 3).join('-');
+      parents = nest.slice(0, 4).join('-');
+      grandparents = nest.slice(0, 3).join('-');
       if ( $(this).is(':checked') ) {
         $('input', 'label[for="' + parents + '"]').attr('checked', false);
         $('input', 'label[for="' + grandparents + '"]').attr('checked', false);
