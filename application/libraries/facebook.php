@@ -304,7 +304,6 @@
         return $this->__resp->data;
 			if ( is_string($this->__resp->data ) )
 			{
-        echo $this->__resp->data;exit;
 				parse_str($this->__resp->data, $result);
 				$this->__resp->data = (object) $result;
 			}
