@@ -187,6 +187,114 @@ $(function()
     });
   });
 
+  $('#start-contest a.confirm').live('click', function(ev){
+    ev.preventDefault();
+    $('#brief-form').validate(
+    {
+      rules: 
+      {
+        cardOwner:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        cardNumber:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        }, 
+        expMonth:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        expYear:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        CVDNumber:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        countryCode:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        address1:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        city:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        provinceCode:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        postalCode:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        phone:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        },
+        email:
+        {
+          required: function(element)
+          {
+            return $('input[name="payment_method_id"]').val() == ''; 
+          }
+        }
+      }
+    });
+    if( $('#brief-form').valid() )
+    {
+      var payment_form = '';
+      if( $('input[name="payment_method_id"]').val() == '' )
+      {
+        var url = $('#base_url').val()+'designtourney/projects/pay/credit card/';
+        var payment_form = $('<form id="payment-form" method="post" action="'+url+'" class="hide"></form>');
+        $('input, select','div.payment-details').each( function(index, element) {
+          var new_element = $(element).clone(true);
+          payment_form.append(new_element);
+        });
+        payment_form.submit();
+      }
+    }
+  });
+
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[name="prize[]"]').length + 1;
@@ -221,6 +329,71 @@ $(function()
       });
     }
   }); 
+
+  $('select[name="countryCode"]').change(function(ev)
+  {
+    var url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
+    $('#province').hide();
+    $('select[name="provinceCode"]').html('<option value="">Select One ...');
+    $.getJSON(url,function(data)
+    {
+      if( data.length > 0 )
+      {
+        for( var i = 0; i < data.length; i++ )
+          $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+        $('#province').show();
+      }
+      else
+        $('select[name="provinceCode"]').html('<option value="--">Select One ...');
+    });  
+  });
+	$('#pay-with-paypal').click(function(ev)
+	{
+		$('#new-card').hide();
+		$('#paypal-warning').show();
+	});
+  $('input[type="radio"][name="payment_method_id"]').change(function(ev)
+  {
+		$('#paypal-warning').hide();
+    if( $(this).val() == '' )
+      $('div#new-card').show();
+    else
+      $('div#new-card').hide();
+  });
+  $('a#publish-contest').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#publish-form').submit(); 
+  })
+  $('a#submit-payment').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#payment-form').submit(); 
+  })
+  $('select[name="countryCode"]').change();
+  $('input[type="radio"][name="payment_method_id"]:first').change(); 
+
+  $('a#add-promo-code').click(function(ev)
+  {
+    ev.preventDefault();
+    var td = $('input[name="promo_code"]').closest('td.hidden');
+    if( td.is(':visible') )
+    {
+      td.hide();
+      $(this).text('I have a promo code');
+    }
+    else
+    {
+      td.show();
+      $(this).text('I don\'t have a promo code');
+      $('input[name="promo_code"]',td).focus();
+    }
+  });
+  $('a#apply-code').click(function(ev)
+  {
+    ev.preventDefault();
+    $(this).closest('form').submit();
+  });
 
   setup();
  

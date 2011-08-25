@@ -42,7 +42,7 @@
     
     </div>
 
-    <form id="brief-form" action="<?= HTW.'designtourney/ajax/saveBrief' ?>" method="post" enctype="multipart/form-data">
+    <form id="brief-form" action="<?= HTW.'designtourney/projects/saveBrief' ?>" method="post" enctype="multipart/form-data">
       <div class="tabContent step-1" id="project-type">
         <? $this->load->view('designtourney/projects/project-types'); ?>
       </div>

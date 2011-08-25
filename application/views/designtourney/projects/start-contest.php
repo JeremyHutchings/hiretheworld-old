@@ -18,122 +18,139 @@
         <br />
         <?= form_input('name',strip_tags( $project->name ),'class="hidden required span-15" has="'.$project->projectType()->name.' Design"') ?>
       </div>
-      <hr class="append-bottom"/>
-      <div class="span-23 last">
-        <div class="prepend-2 span-1">
-          <?= form_radio(array('name'=>'payment_method_id','id'=>'add','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0)) ?>
-        </div>
-        <div class="span-3">
-          <?= form_label('<img src="/application/images/visa.png"/><img src="/application/images/master.png"/>', 'add')  ?>
-        </div>
-        <div class="prepend-2 span-1">
-          <?= form_radio(array('name'=>'payment_method_id','id'=>'paypal','value'=>'','checked'=>false)) ?>
-        </div>
-        <div class ="span-4">
-          <?= form_label('<img src="/application/images/amex.png"/><img src="/application/images/paypal.png"/>', 'paypal')  ?>
-        </div>
-      </div>
-      <div id="new-card" class="span-23 append-bottom">
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('Card Owner','cardOwner') ?>
+      <hr class="append-bottom" />
+      <div class="payment-details span-24 append-bottom">
+        <div class="span-23 last">
+          <div class="prepend-2 span-1">
+            <?= form_radio(array('name'=>'payment_method_id','id'=>'add','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0)) ?>
           </div>
-          <div class="span-19 last">
-            <?= form_input('cardOwner','') ?>
+          <div class="span-3">
+            <?= form_label('<img src="/application/images/visa.png"/><img src="/application/images/master.png"/>', 'add')  ?>
+          </div>
+          <div class="prepend-2 span-1">
+            <?= form_radio(array('name'=>'payment_method_id','id'=>'pay-with-paypal','value'=>'','checked'=>false)) ?>
+          </div>
+          <div class ="span-4">
+            <?= form_label('<img src="/application/images/amex.png"/><img src="/application/images/paypal.png"/>', 'paypal')  ?>
           </div>
         </div>
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('Card Number','cardNumber') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_input('cardNumber','','class="digits forget"') ?>
-          </div>
-        </div>
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('Expiry','expMonth') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_dropdown('expMonth',$months) ?>
-            <?= form_dropdown('expYear',$years) ?>
-          </div>
-        </div>
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('CVD / CVV','CVDNumber') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_input('CVDNumber','','class="digits forget"') ?>
-          </div>
-        </div>
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('Country','countryCode') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
-          </div>
-        </div>
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('Address 1','address1') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_input('address1','') ?>
-          </div>
-        </div>
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('Address 2','address2') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_input('address2','') ?>
-          </div>
-        </div>
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('City','city') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_input('city','') ?>
-          </div>
-        </div>
-        <div class="span-23">
-          <div id="province" class="hidden">
+        <div id="new-card" class="span-23 append-bottom">
+          <? $count = 1; ?>
+          <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
+            <div class="span-24 last">
+              <div class="span-2">
+                <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
+              </div>
+              <div class="span-22 last">
+                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
+              </div>
+            </div>
+            <? $count++ ?>
+          <? endforeach ?>
+          <div class="span-23">
             <div class="span-4 text-right">
-              <?= form_label('State / Province','provinceCode') ?>
+              <?= form_label('Card Owner','cardOwner') ?>
             </div>
             <div class="span-19 last">
-              <select name="provinceCode"></select>
+              <?= form_input('cardOwner','') ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('Card Number','cardNumber') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_input('cardNumber','','class="digits forget"') ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('Expiry','expMonth') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_dropdown('expMonth',$months) ?>
+              <?= form_dropdown('expYear',$years) ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('CVD / CVV','CVDNumber') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_input('CVDNumber','','class="digits forget"') ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('Country','countryCode') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('Address 1','address1') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_input('address1','') ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('Address 2','address2') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_input('address2','') ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('City','city') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_input('city','') ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div id="province" class="hidden">
+              <div class="span-4 text-right">
+                <?= form_label('State / Province','provinceCode') ?>
+              </div>
+              <div class="span-19 last">
+                <select name="provinceCode"></select>
+              </div>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('Zip / Postal Code','postalCode') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_input('postalCode','') ?>
+            </div>
+          </div>
+          <div class="span-23">
+            <div class="span-4 text-right">
+              <?= form_label('Phone','phone') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_input('phone','','class="digits"') ?>
             </div>
           </div>
         </div>
-        <div class="span-23">
-          <div class="span-4 text-right">
-            <?= form_label('Zip / Postal Code','postalCode') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_input('postalCode','') ?>
-          </div>
-        </div>
-        <div class="span-23 append-bottom">
-          <div class="span-4 text-right">
-            <?= form_label('Phone','phone') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_input('phone','','class="digits"') ?>
-          </div>
+        <div id="paypal-warning" class="hide span-23">
+          <strong>Please note that PayPal payments could take up to 5 minutes to process. If you are told by PayPal that your payment was successfully posted, Your contest may not start right away. Please allow up to 5 minutes for our systems to communicate with PayPal. Please do not pay twice.</strong>
         </div>
       </div>
-      <div class="price-summary span-7 append-bottom">
+      <div class="price-summary span-8 append-bottom">
         <? 
           $budgetType = $project->budgetType();
           $price = $project->projectType()->minimum_price * $budgetType['prize_multiplier'] + $budgetType['fee'];
         ?>
         <div class="large text-right">
           <div class="span-3">Sub-total</div>
-          <div class="span-3"><?= money( $project->amount(false) ) ?></div>
+          <div class="span-4"><?= money( $project->amount(false) ) ?></div>
         </div>
         <div class="span-1 last"><a href="#" class="help">( ? )</a></div>
         <div class="tooltip span-10">
@@ -148,12 +165,12 @@
         </div>
         <div class="tax text-right">
           <div class="span-3">+ tax</div>
-          <div class="span-4 last"><?= money( $project->tax() ) ?></div>
+          <div class="span-4"><?= money( $project->tax() ) ?></div>
         </div>
         <hr class="span-7"/>
         <div class="large text-right">
           <div class="span-3">Total</div>
-          <div class="span-4 last"><strong><?= money( $project->amount() ) ?></strong></div>
+          <div class="span-4"><strong><?= money( $project->amount() ) ?></strong></div>
         </div>
       </div>
       <hr class="append-bottom"/>
