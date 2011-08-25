@@ -107,18 +107,13 @@
         </a>
       </div>
       <div class="span-3">
-        <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/pending') . '#applicants' ?>" <?= ($filter == 'pending')? 'class="current"' : '' ?>>
-          Pending<? $cnt = $job->numberOfCandidates('pending'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-        </a>
-      </div>
-      <div class="span-3">
         <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/hired') . '#applicants' ?>" <?= ($filter == 'hired')? 'class="current"' : '' ?>>
           Hired<? $cnt = $job->numberOfCandidates('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </div>
       <div class="span-3">
         <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
-          Archived
+          Archive
           <? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </div>
