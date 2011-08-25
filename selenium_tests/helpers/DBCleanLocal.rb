@@ -1,5 +1,6 @@
 #!/usr/bin/ruby
 require "rubygems"
+require "optparse"
 require "mysql"
 require "yaml"
 require "erb"
@@ -101,15 +102,15 @@ tables = Array[
   'withdrawals'
 ]
 
-print "flushing tables..."
+#print "flushing tables..."
 dbh.query('FLUSH TABLES;');
-puts "OK"
+#puts "OK"
 
 tables.each do | table |
   begin
-    print "trucating #{table}... "
+    #print "trucating #{table}... "
     res = dbh.query("TRUNCATE TABLE #{table};")
-    puts "OK"
+    #puts "OK"
   rescue Mysql::Error => e
      puts "Error ##{e.errno}: #{e.error}"
   end
