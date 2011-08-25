@@ -1,6 +1,5 @@
 <div class="span-14" id="results">
-  <?= $links ?>
-  <? $projects = array_slice($list, 0, 7) ?>
+  <div class="pagination"><?= $links ?></div>
   <? foreach ( $projects as $proj ): ?>
     <? $proj = (object)$proj ?>
     <div class="result <?= $proj->project_status == 2 ? 'open' : 'closed' ?>">
