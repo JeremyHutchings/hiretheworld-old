@@ -4,6 +4,8 @@
       <form id="filter-form" method="get" action="<?= HTW.'admin/jobs/' ?>">
         <input type="checkbox" name="status[draft]" <?= ( isset($filter['status']['draft']) )?'checked=true':''; ?> >
         <label for="status[draft]">Draft</label>
+        <input type="checkbox" name="status[pending]" <?= ( isset($filter['status']['pending']) )?'checked=true':''; ?> >
+        <label for="status[pending]">Awaiting Moderation</label>
         <input type="checkbox" name="status[open]" <?= ( isset($filter['status']['open']) )?'checked=true':''; ?> >
         <label for="status[open]">Open</label>
         <input type="checkbox" name="status[closed]" <?= ( isset($filter['status']['closed']) )?'checked=true':''; ?> >

@@ -234,9 +234,10 @@ class Jobs extends CI_Controller {
           $this->job->owner_id = $this->auth_user->id;
           
           // Set the job status. Direct status change is not allowed
+          
           if( !is_null($prevStatus) and $prevStatus != job::$_STATUS['draft'] )
             $this->job->status = $prevStatus;
-          elseif( isNull($this->job->publish_date) )
+          elseif( isNull($this->job->publish_date, true) )
           {
             $this->job->publish_date = null;
             $this->job->status = job::$_STATUS['draft'];
