@@ -126,19 +126,34 @@
           </div>
         </div>
       </div>
-      <div class="price-summary span-6 append-bottom">
+      <div class="price-summary span-7 append-bottom">
+        <? 
+          $budgetType = $project->budgetType();
+          $price = $project->projectType()->minimum_price * $budgetType['prize_multiplier'] + $budgetType['fee'];
+        ?>
         <div class="large text-right">
           <div class="span-3">Sub-total</div>
-          <div class="span-3 last"><?= money( $project->amount(false) ) ?></div>
+          <div class="span-3"><?= money( $project->amount(false) ) ?></div>
+        </div>
+        <div class="span-1 last"><a href="#" class="help">( ? )</a></div>
+        <div class="tooltip span-10">
+          <div class="span-6"><?= $budgetType['name'] ?> package</div>
+          <div class="span-4 last"><?= money( $price ) ?></div>
+          <hr />
+          <? foreach( $project->features('paid') as $feature ): ?>
+            <div class="span-6"><?= $feature['name'] ?></div>
+            <div class="span-4 last"><?= money( $feature['price'] ) ?></div>
+            <hr />
+          <? endforeach ?>
         </div>
         <div class="tax text-right">
           <div class="span-3">+ tax</div>
-          <div class="span-3 last"><?= money( $project->tax() ) ?></div>
+          <div class="span-4 last"><?= money( $project->tax() ) ?></div>
         </div>
         <hr class="span-7"/>
         <div class="large text-right">
           <div class="span-3">Total</div>
-          <div class="span-3 last"><strong><?= money( $project->amount() ) ?></strong></div>
+          <div class="span-4 last"><strong><?= money( $project->amount() ) ?></strong></div>
         </div>
       </div>
       <hr class="append-bottom"/>

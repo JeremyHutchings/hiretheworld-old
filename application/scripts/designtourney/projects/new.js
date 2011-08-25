@@ -53,6 +53,14 @@ function setup()
         }
     });
   }
+  if( $('a.help').length >=1 )
+  {
+    $('a.help').tooltip();
+    $('a.help').live('click',function(ev)
+    {
+      ev.preventDefault(); 
+    }); 
+  }
 }
 
 function initBrief() {
