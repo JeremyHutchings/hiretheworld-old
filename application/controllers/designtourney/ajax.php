@@ -113,11 +113,11 @@ class Ajax extends CI_Controller {
     $this->project->populate( $this->input );
     $this->project->status = project::$_STATUS['Draft'];
     $this->project->saved = date('Y-m-d H:i:s');
-    $project_name = str_replace('project_type_name','<strong>'.$this->project->projectType()->name.' Design</strong>',$this->project->name); 
+    $project_name = str_replace('project_type_name',$this->project->projectType()->name,$this->project->name); 
     $project_name = str_replace('company_name', $this->project->organization_name, $project_name); 
     $this->project->name = $project_name;
     $this->project->save();
-    $data['project']['name'] = $this->project->name;
+    $data['project']['name'] = $this->project->_html->name;
        
     // contest-details page
     if ( $this->input->post('step') == 3 )
@@ -134,6 +134,9 @@ class Ajax extends CI_Controller {
         if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
           $paid_features[] = $feature['id'];
       }
+      $budgetType = (object) $this->project->budgetType();
+      if( $budgetType->min_length == $budgetType->max_length and ( $this->project->length > $budgetType->max_length or $this->project->length < $budgetType->min_length ) )
+        $paid_features[] = $this->project->feature('tl', true)->id;
       $this->project->saveFeatures( $paid_features,$free_features );
       $this->project->savePrizes($this->input->post('prize'));
       $data['project']['amount'] = money($this->project->amount( false ));

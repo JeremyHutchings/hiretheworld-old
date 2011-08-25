@@ -85,8 +85,8 @@ CALL `contest_question_values`;
 
 
 INSERT INTO dt_project_types (`category_id`, `name`, `description`, `minimum_price`)
-    VALUES  ('20', 'Web Page', '1-5 uncoded web pages', 250),
-        ('22', 'Clothing', 'T-shirt or other clothing design', 250);
+    VALUES  ('20', 'Web Page', '1-5 uncoded web pages', 400),
+        ('22', 'Clothing', 'T-shirt or other clothing design', 200);
 
 /* Fixing name of Ad Banner to Banner Ad */
 
@@ -140,4 +140,12 @@ UPDATE contest_budget_types_features_project_types SET feature_included = 1 WHER
 INSERT INTO contest_features_available (`code`,`name`,`description`,`price`,`start_date`,`end_date`) VALUES ( 'tl','Flexible Timeline','Ability to have a contest shorter or longer than 7 days','19','2011-08-23',NULL);
 INSERT INTO contest_budget_types_features_project_types ( contest_budget_type_id, feature_id, project_type_id, feature_included, can_edit, `default` )
 SELECT 6, 15, project_type_id, 1, 0, 1 FROM contest_budget_types_features_project_types GROUP BY project_type_id;
+INSERT INTO contest_budget_types_features_project_types ( contest_budget_type_id, feature_id, project_type_id, feature_included, can_edit, `default` )
+SELECT 5, 15, project_type_id, 0, 1, 0 FROM contest_budget_types_features_project_types GROUP BY project_type_id;
+INSERT INTO contest_budget_types_features_project_types ( contest_budget_type_id, feature_id, project_type_id, feature_included, can_edit, `default` )
+SELECT 4, 15, project_type_id, 0, 1, 0 FROM contest_budget_types_features_project_types GROUP BY project_type_id;
 UPDATE contest_budget_types SET fee = 169 WHERE id = 6;
+UPDATE dt_projects SET project_type_id = 33 WHERE project_type_id IN ( 2,4,5 );
+UPDATE contest_budget_types_features_project_types SET project_type_id = 33 WHERE project_type_id = 2;
+DELETE FROM contest_budget_types_features_project_types WHERE project_type_id IN ( 4, 5 );
+DELETE FROM dt_project_types WHERE id IN ( 2, 4, 5 );
