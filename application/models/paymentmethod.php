@@ -303,6 +303,21 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * markPrimary 
+   *
+   * Marks this payment method as the primary payment method 
+   */
+  public function markPrimary()
+  {
+    $this->primary = 1;
+    $this->date = date('Y-m-d H:i:s');
+    $this->save();
+
+    // Make sure all other payment methods that belong to this user are NOT primary
+    $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id, 'id !='=>$this->id));
+  }
+
+  /**
    * markVerified 
    *
    * Marks this payment method as a verified payment method 
