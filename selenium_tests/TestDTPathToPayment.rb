@@ -7,11 +7,12 @@ require "mysql"
 require "yaml"
 require "erb"
 # require all the helper files, but...
-Dir[File.dirname(__FILE__) + '/helpers/*.rb'].each {|file| require file }
+Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
 include SetupTeardownHelper
 include MainButtonHelper
 include FormFillHelper
+include DTP2PButtonHelper
 
 class TestDTPathToPayment < Test::Unit::TestCase
 
@@ -28,9 +29,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     make_browser
     $wait = Selenium::WebDriver::Wait.new(:timeout => 5)
-
-    $res = $dbh.query("SELECT * FROM users")
-    assert_equal 0, $res.num_rows, 'records expected in users table but was'
   end
 
   def browse_to_new_project
@@ -48,11 +46,12 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $dbh = nil
   end
 
-  def test_dt_p2p_save_for_later
+  def test_dtp2p_logo_save_for_later
     browse_to_new_project
 
-    $driver[:class => 'logo-design'].click
-    $wait.until { $driver[:name => 'organization_name'].displayed? }
+    click_logo_design
+    #assert_equal 'You are creating a: Logo Design Contest', $driver[:id => 'design-type'].text
+
     new_project_form_fill_magic_more_magic
     $driver[:class => 'save'].click
 
@@ -70,6 +69,51 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal 'Obviously, we make magic and more magic.', $driver[:name => 'organization_description'].attribute('value')
     assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
     assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
+  end
+
+  def test_dtp2p_logo_bad_create_brief
+    # do stuff here to break the create brief form, either by exceeding text limit or by writing nothing and clicking 'continue'
+  end
+
+  def test_dtp2p_logo_default_success
+    browse_to_new_project
+
+    click_logo_design
+    new_project_form_fill_magic_more_magic
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    new_credit_card_form_fill_han_solo
+    $driver[:id => 'from-start-contest'].click
+
+    # add asserts here to check final output
+  end
+
+  def test_dtp2p_logo_bad_contest_details
+    browse_to_new_project
+
+    click_logo_design
+    new_project_form_fill_magic_more_magic
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    # do stuff here to break contest_details forms. ideas:
+    # - non-numeric prizes
+    # - 2nd prize > 1st prize
+    # - empty in-between prizes
+    # - ridiculous number of prizes
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    new_credit_card_form_fill_han_solo
+    $driver[:id => 'from-start-contest'].click
+
   end
 
   def wait_for_error
