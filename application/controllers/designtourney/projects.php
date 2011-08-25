@@ -1432,12 +1432,17 @@ class Projects extends CI_Controller {
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
       $this->project->status = project::$_STATUS['Draft'];
       $this->project->length = $this->project->budgetType('standard')->max_length;
-      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,7) ];
+      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,5) ];
       $this->project->save();
       $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
       $this->project->savePrizes( array($this->project->budgetType('standard')->prize_multiplier * $this->project->projectType()->minimum_price) ); 
       $budgetType = $this->project->budgetType();
-      $this->project->saveFeatures( $budgetType['features'] );
+      $this->project->saveFeatures( NULL, $budgetType['features'] );
+    }
+    elseif( $this->input->get('project_type_id') )
+    {
+      $this->project->project_type_id = $this->input->get('project_type_id');
+      $this->project->save();
     }
     $contest_cookie_name = 'htw_design_contest';
     $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;

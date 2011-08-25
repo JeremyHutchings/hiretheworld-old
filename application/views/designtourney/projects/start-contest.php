@@ -129,16 +129,16 @@
       <div class="price-summary span-6 append-bottom">
         <div class="large text-right">
           <div class="span-3">Sub-total</div>
-          <div class="span-3 last">$465</div>
+          <div class="span-3 last"><?= money( $project->amount(false) ) ?></div>
         </div>
         <div class="tax text-right">
           <div class="span-3">+ tax</div>
-          <div class="span-3 last">$50</div>
+          <div class="span-3 last"><?= money( $project->tax() ) ?></div>
         </div>
         <hr class="span-7"/>
         <div class="large text-right">
           <div class="span-3">Total</div>
-          <div class="span-3 last"><strong>$515</strong></div>
+          <div class="span-3 last"><strong><?= money( $project->amount() ) ?></strong></div>
         </div>
       </div>
       <hr class="append-bottom"/>

@@ -17,7 +17,7 @@
             Total: <span class="total-amount"><?= money( $project->amount() ) ?></span>
           </div>
           <div class="span-5 last">
-            <a href="#" class="action go-right right">Start Your Contest</a>
+            <a href="#" class="action confirm go-right right">Start Your Contest</a>
           </div>
         </div>
       </div>
@@ -191,7 +191,8 @@
           
 
         <h3>Contest Timeline</h3>
-        <p>In a Standard Contest, the contest length is 7 days.  However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (+19)</p>
+        <? $tl = $project->feature('tl', true); ?>
+        <p>In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (<?= ( $project->inBudgetType('tl')? 'FREE' : money($tl->price, true) ) ?>)</p>
          <div class="span-11 value-slider-container last">
               <div id="length" class="span-8 value-slider ui-slider ui-slider-horizontal ui-widget ui-widget-content ui-corner-all">
                 <a href="#" class="ui-slider-handle ui-state-default ui-corner-all"></a>
