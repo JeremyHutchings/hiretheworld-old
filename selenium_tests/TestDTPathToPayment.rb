@@ -63,7 +63,13 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
 
     assert_true $driver[:class => 'notification-message-content'].displayed?
-    
+
+    $driver[:link_text => 'Yes'].click
+
+    assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
+    assert_equal 'Obviously, we make magic and more magic.', $driver[:name => 'organization_description'].attribute('value')
+    assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
+    assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
   end
 
   def wait_for_error
