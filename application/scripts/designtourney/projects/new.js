@@ -1,4 +1,5 @@
 var project_type_id;
+var validator;
 
 function ordinal(n) {
   var rem = n % 10, str = "";
@@ -189,7 +190,8 @@ $(function()
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
-    var validator = $('#brief-form').validate(
+    delete( validator );
+    $('#brief-form').validate(
     {
       rules: 
       {
@@ -276,7 +278,6 @@ $(function()
         }
       }
     });
-    console.log(validator); 
     if( $('#brief-form').valid() )
     {
       /*var payment_form = '';
@@ -311,7 +312,7 @@ $(function()
   
   $('#create-brief a.confirm').live('click', function(ev){
     ev.preventDefault();
-    $('form#brief-form').validate();
+    validator = $('form#brief-form').validate();
     if($('form#brief-form').valid()) {
       $.ajax({
         url: $('#base_url').val() + 'designtourney/projects/new/',
