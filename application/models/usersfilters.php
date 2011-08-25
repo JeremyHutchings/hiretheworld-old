@@ -33,9 +33,9 @@ class UsersFilters extends BaseModel
   var $modified_low;
   /** @var integer */
   var $modified_high;
-  /** @var string */
+  /** @var string - json object */
   var $subcategory_list_contest;
-  /** @var string */
+  /** @var string - json object */
   var $subcategory_list_freelance;
   /** @var integer */
   var $time_low;

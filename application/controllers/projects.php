@@ -88,6 +88,8 @@ class Projects extends CI_Controller
     $this->UsersFilters->readUserFilter($username, $filter);
 
     // apply filter to SystemProject list
+    var_dump($this->SystemProject->countJobsByFilter($this->UsersFilters));
+    var_dump(count($this->SystemProject->loadJobsByFilter($this->UsersFilters)));
     print_r(json_encode($_POST));
     $data['post'] = $_POST;
     $data['list'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters);

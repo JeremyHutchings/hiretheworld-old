@@ -404,12 +404,14 @@ class SystemProject extends BaseModel
   }
 
   /**
-   * loads jobs that match $filter
+   * create job filter query
+   *
+   * Modifies $this->db directly; mainly adds where conditions.
    *
    * @param object filter object
-   * @return array - code igniter db result array
+   * @return void
    */
-  public function loadJobsByFilter($filter)
+  private function createJobFilterQuery($filter)
   {
     // handle show_* flags
     $show_array = array();
@@ -437,6 +439,8 @@ class SystemProject extends BaseModel
     }
 
     $global_status_mask = (int)$filter->global_status_mask;
+
+    $this->db->from($this->_table);
 
     $this->db
       ->where('project_visible', 1)
@@ -495,13 +499,52 @@ class SystemProject extends BaseModel
       $this->db->where('project_entries <=', $filter->entries_high);
     }
 
+    return $this->db;
+  }
+
+  /**
+   * loads jobs that match $filter
+   *
+   * @param object filter object
+   * @return array - code igniter db result array
+   */
+  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null)
+  {
+    $this->createJobFilterQuery($filter);
+
+    // process order
+    // TODO: may not want to "order by" if we combine filters?
     $sort_order = $filter->getSQLOrder();
     if ($sort_order)
     {
       $this->db->order_by($sort_order);
     }
 
-    return $this->db->get($this->_table)->result_array();
+    // pass limits directly into query
+    if (!isnull($limit_count))
+    {
+      $limit_count = (int)$limit_count;
+      $limit_offset = (!is_null($limit_offset)) ? (int)$limit_offset : '';
+
+      $this->db->limit($limit_count, $limit_offset);
+    }
+
+    return $this->db->get()->result_array();
+  }
+
+  /**
+   * count jobs that match $filter
+   *
+   * @param object filter object
+   * @return int
+   */
+  public function countJobsByFilter($filter)
+  {
+    $this->createJobFilterQuery($filter);
+
+    $this->db->select('COUNT(*) AS num_rows');
+
+    return (int)$this->db->get()->row()->num_rows;
   }
 
   /**
