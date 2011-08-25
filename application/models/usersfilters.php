@@ -621,7 +621,7 @@ class UsersFilters extends BaseModel
 
     // populate the 'all' element
     $data[0] = (object)array(
-      'label' => "All Contests",
+      'label' => "All Jobs",
       'state' => false,
       'subcategories' => array()
     );

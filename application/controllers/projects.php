@@ -69,6 +69,7 @@ class Projects extends CI_Controller
 
     // apply filter to SystemProject list
     $data['post'] = $_POST;
+    $this->UsersFilters->populateFromJSON(json_encode($_POST));
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, (int)$this->input->get('per_page'));
     $data['systemProject'] = $this->SystemProject;
     $this->load->library('pagination');
