@@ -1,3 +1,16 @@
+function qtips() {
+  $('#user-filters a').qtip({
+    content: '<a href="#">Rename</a> | <a href="#">Delete</a> | <a href=#">RSS</a> | <a href=#">Email</a>',
+    position: {
+      my: 'right center',
+      at: 'left center'
+    },
+    hide: {
+      fixed: true
+    }
+  });
+}
+
 function update() {
   $('#ajax-loader').modal({
     close: false,
@@ -8,6 +21,7 @@ function update() {
     success: function(data){
       $('#list').html(data);
       $.modal.close();
+      qtips();
     }
   });
 }
@@ -110,7 +124,8 @@ $(function(){
         $('.nested-2[for^='+$(this).attr('id')+']').addClass('hidden');
       }
     } else if ( $(this).closest('label').hasClass('nested-2') ) {
-      parents = nest.slice(0, 4).join('-'), grandparents = nest.slice(0, 3).join('-');
+      parents = nest.slice(0, 4).join('-');
+      grandparents = nest.slice(0, 3).join('-');
       if ( $(this).is(':checked') ) {
         $('input', 'label[for="' + parents + '"]').attr('checked', false);
         $('input', 'label[for="' + grandparents + '"]').attr('checked', false);
