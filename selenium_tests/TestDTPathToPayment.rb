@@ -71,7 +71,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
   end
 
-  def test_dtp2p_logo_default_checkout
+  def test_dtp2p_logo_bad_create_brief
+    # do stuff here to break the create brief form, either by exceeding text limit or by writing nothing and clicking 'continue'
+  end
+
+  def test_dtp2p_logo_default_success
     browse_to_new_project
 
     click_logo_design
@@ -79,6 +83,29 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $driver[:id => 'from-create-brief'].click
     $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    new_credit_card_form_fill_han_solo
+    $driver[:id => 'from-start-contest'].click
+
+  end
+
+  def test_dtp2p_logo_bad_contest_details
+    browse_to_new_project
+
+    click_logo_design
+    new_project_form_fill_magic_more_magic
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    # do stuff here to break contest_details forms. ideas:
+    # - non-numeric prizes
+    # - 2nd prize > 1st prize
+    # - empty in-between prizes
+    # - ridiculous number of prizes
 
     $driver[:id => 'from-contest-details'].click
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
