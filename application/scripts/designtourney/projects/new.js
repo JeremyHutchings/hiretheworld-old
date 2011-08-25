@@ -1,5 +1,4 @@
 var project_type_id;
-var validator;
 
 function ordinal(n) {
   var rem = n % 10, str = "";
@@ -62,6 +61,13 @@ function setup()
       ev.preventDefault(); 
     }); 
   }
+  
+  $('#brief-form').validate();
+  var collection = $('input, select, radio', '.payment-details');
+  for( var i = 0; i < collection.length; i++ ) {
+    $(collection[i]).rules('add', {required : true });
+  } 
+  $('input[name="email"]').rules('add', {required : true });
 }
 
 function initBrief() {
@@ -169,11 +175,11 @@ $(function()
     $('#see').attr("disabled", $(this).attr("checked"));
   });
 
-  $('input[name="name"]').live('blur', function(ev){
+  $('input[name="name"]').live('blur', function(ev) {
     $('#brief-form').valid();
   });
 
-  $('#contest-details a.confirm').live('click', function(ev){
+  $('#contest-details a.confirm').live('click', function(ev) {
      ev.preventDefault();
      $.ajax({
         url: $('#base_url').val() + 'designtourney/projects/new/',
@@ -190,99 +196,10 @@ $(function()
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
-    delete( validator );
-    $('#brief-form').validate(
-    {
-      rules: 
-      {
-        cardOwner:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        cardNumber:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        }, 
-        expMonth:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        expYear:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        CVDNumber:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        countryCode:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        address1:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        city:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        provinceCode:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        postalCode:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        phone:
-        {
-          required: function(element)
-          {
-            return $('input[name="payment_method_id"]:checked').val() == ''; 
-          }
-        },
-        email:
-        {
-          required: true
-        }
-      }
-    });
-    if( $('#brief-form').valid() )
-    {
-      /*var payment_form = '';
-      if( $('input[name="payment_method_id"]').val() == '' )
-      {
+
+    if( $('#brief-form').valid() ) {
+      var payment_form = '';
+      if( $('input[name="payment_method_id"]').val() == '' ) {
         var project_id = $('input[name="project_id"]').val();
         var url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit card/';
         var payment_form = $('<form id="payment-form" method="post" action="'+url+'" class="hide"></form>');
@@ -293,8 +210,7 @@ $(function()
         var email_address = $('input[name="email"]').clone(true);
         payment_form.append(email_address);
         payment_form.submit();
-      }*/
-      console.log('yes'); 
+      }
     }
   });
 
@@ -312,7 +228,7 @@ $(function()
   
   $('#create-brief a.confirm').live('click', function(ev){
     ev.preventDefault();
-    validator = $('form#brief-form').validate();
+    $('form#brief-form').validate();
     if($('form#brief-form').valid()) {
       $.ajax({
         url: $('#base_url').val() + 'designtourney/projects/new/',
