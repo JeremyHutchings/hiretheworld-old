@@ -157,4 +157,29 @@ $(function(){
   $('input[type="checkbox"]').not($('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]')).click(function(ev){
     update();
   });
+
+  // auto-expand categories on load
+  $('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]').each(function(ev){
+    var nest = $(this).attr('id').split('-'), siblings, parents, grandparents;
+    if ( $(this).closest('label').hasClass('nested-1') ) {
+      parents = nest.slice(0, 3).join('-');
+      if ( $(this).is(':checked') ) {
+        $('[for^='+parents+']').removeClass('hidden');
+        $('.nested-2[for^='+$(this).attr('id')+']').removeClass('hidden');
+      }
+    } else if ( $(this).closest('label').hasClass('nested-2') ) {
+      parents = nest.slice(0, 4).join('-');
+      grandparents = nest.slice(0, 3).join('-');
+      if ( $(this).is(':checked') ) {
+        $('[for^='+parents+']').removeClass('hidden');
+        $('.nested-1[for^='+grandparents+']').removeClass('hidden');
+      }
+    } else {
+      siblings = nest.slice(0, 2).join('-');
+      if ( $(this).is(':checked') ) {
+        $('.nested-1[for^='+$(this).attr('id')+']').removeClass('hidden');
+      }
+    }
+  });
+
 });
