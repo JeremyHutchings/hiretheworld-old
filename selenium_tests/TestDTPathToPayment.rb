@@ -90,6 +90,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     new_credit_card_form_fill_han_solo
     $driver[:id => 'from-start-contest'].click
 
+    # add asserts here to check final output
   end
 
   def test_dtp2p_logo_bad_contest_details
