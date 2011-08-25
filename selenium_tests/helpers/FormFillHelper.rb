@@ -41,6 +41,38 @@ module FormFillHelper
     $driver[:name => 'organization_description'].send_keys 'Obviously, we make magic and more magic.'
     $driver[:name => 'question_38'].send_keys 'As mentioned above, we make magic and more magic.'
     $driver[:name => 'question_39'].send_keys 'People who like magic and more magic, as opposed to less magic.'
+    $driver[:name => 'question_40'].send_keys 'aoeu'
+  end
+
+  def new_credit_card_form_fill_han_solo
+    $driver[:name => 'cardOwner'].send_keys 'Han Solo'
+    $driver[:name => 'cardNumber'].send_keys '5100000010001004'
+    
+    expMonth = $driver[:name => 'expMonth']
+    expMonth.click
+    expMonth.find_elements( :tag_name => 'option' ).find do |option|
+      option.text == '7'
+    end.click
+    
+    expYear = $driver[:name => 'expYear']
+    expYear.click
+    expYear.find_elements( :tag_name => 'option' ).find do |option|
+      option.text == '2015'
+    end.click
+
+    $driver[:name => 'CVDNumber'].send_keys '123'
+
+    countryCode = $driver[:name => 'countryCode']
+    countryCode.click
+    countryCode.find_elements( :tag_name => 'option' ).find do |option|
+      option.text == 'Bermuda'
+    end.click
+
+    $driver[:name => 'address1'].send_keys '123 Somewhere'
+    $driver[:name => 'city'].send_keys 'Some City'
+    $driver[:name => 'postalCode'].send_keys 'abc'
+    $driver[:name => 'phone'].send_keys '123 456 789'
+    # $driver[:name => 'email'].send_keys 'htw+hansolo@mailinator.com' # don't think this is required yet
   end
 
 end

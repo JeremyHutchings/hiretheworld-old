@@ -7,11 +7,12 @@ require "mysql"
 require "yaml"
 require "erb"
 # require all the helper files, but...
-Dir[File.dirname(__FILE__) + '/helpers/*.rb'].each {|file| require file }
+Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
 include SetupTeardownHelper
 include MainButtonHelper
 include FormFillHelper
+include DTP2PButtonHelper
 
 class TestDTPathToPayment < Test::Unit::TestCase
 
@@ -48,11 +49,12 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $dbh = nil
   end
 
-  def test_dt_p2p_save_for_later
+  def test_dtp2p_logo_save_for_later
     browse_to_new_project
 
-    $driver[:class => 'logo-design'].click
-    $wait.until { $driver[:name => 'organization_name'].displayed? }
+    click_logo_design
+    #assert_equal 'You are creating a: Logo Design Contest', $driver[:id => 'design-type'].text
+
     new_project_form_fill_magic_more_magic
     $driver[:class => 'save'].click
 
@@ -70,6 +72,22 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal 'Obviously, we make magic and more magic.', $driver[:name => 'organization_description'].attribute('value')
     assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
     assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
+  end
+
+  def test_dtp2p_logo_default_checkout
+    browse_to_new_project
+
+    click_logo_design
+    new_project_form_fill_magic_more_magic
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:name => 'budget_type_id'].displayed? }
+
+    $driver[:id => 'from-create-brief'].click
+
+    new_credit_card_form_fill_han_solo
+    $driver[:id => 'from-start-contest'].click
+
   end
 
   def wait_for_error
