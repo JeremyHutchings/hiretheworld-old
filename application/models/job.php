@@ -457,11 +457,13 @@ class Job extends BaseProject
       {
         $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
         $str  = 'Contract Started';
+        if( $format == 'short' ) return 'Filled';
       }
       elseif( $this->is('open') )
       {
         $diff = diffToString(diff($now, $this->publish_date));
-        $str  = 'Published';
+        $str  = 'Open';
+        if( $format == 'full' ) return 'Published '.$diff;
       }
       elseif( $this->is('closed') )
       {

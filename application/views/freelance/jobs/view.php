@@ -24,19 +24,72 @@
     <div class="span-6 last">
       <div id="note" class="span-6 last note">
         <div class="span-6 last append-bottom header-lg">Job Is <?= $job->status('short') ?></div>
-        <div class="span-6 last header-lg">Number of Applicants: <?= $job->numberOfCandidates() ?></div>
+        <div class="span-6 last header-lg">Total Applicants: <?= $job->numberOfCandidates() ?></div>
         
         <? if( $job->allowInvitation($this->auth_user) ): ?>
           <div class="span-6 last prepend-top">
             <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Contractors</a>
           </div>
+        <? else: ?>
+          <? // USER WAS INVITED FOR THIS JOB ?>
+          <? if ($candidate->isInvited($job)): ?>
+            <div class="span-6 last prepend-top">
+              <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Accept Invitation</a>
+            </div>
+            <div class="span-6 prepend-top">
+              <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large reject">Reject Invitation</a>
+            </div>
+          <? // USER APPLIED FOR THIS JOB ?>
+          <? elseif ( $candidate->hasApplied($job) or $candidate->isInterviewing($job) ): ?>
+            <div class="span-6 last prepend-top header-lg">You applied for this job</div>
+            <? if( !$candidate->isHired($job) && !$candidate->isRejected($job) ): ?>
+              <div class="span-6 last prepend-top">
+                <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large withdraw">Withdraw Your Application</a>
+              </div>
+            <? endif ?>
+          <? // USER DID NOT APPLY FOR THIS JOB ?>
+          <? else: ?>
+            <div class="span-6 last prepend-top">
+              <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Apply to this Job</a>
+            </div>
+          <? endif ?>
         <? endif ?>
       </div>
+      <? if (!$this->auth_user->owns($job)): ?>
+      <div id="facts" class="span-6 last facts prepend-top">
+        <div class="span-6 last header-lg append-bottom">Employer Facts</div>
+        <div class="span-3">Location:</div>
+        <div class="span-2 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
+        <div class="span-1 last"><img src="<?= HTW.'application/images/flags/'.$job->owner()->address()->country()->_html->flag() ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
+        <div class="span-3">Feedback:</div>
+        <div class="span-3 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
+        <div class="span-3">Spent:</div>
+        <div class="span-3 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
+        <div class="span-3">Jobs Posted:</div>
+        <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
+        <div class="span-3">Jobs Filled:</div>
+        <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
+        <div class="span-6 last">
+          <strong>
+          <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
+            <span class="green">Verified payment method</span>
+          <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
+            <span class="blue">Payment method verification in progress</span>
+          <? else: ?>
+            <span class="red">No payment method</span>
+          <? endif ?>
+          </strong>
+        </div>
+        <div class="span-6 prepend-top last">
+          <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
+        </div>
+      </div>
+      <? endif ?>
     </div>
 
-    <? // POSTING OWNER ONLY ?>
-    <? // CANDIDATES WERE MOVED HERE ONLY IF POSTING OWNER ?>
-    <? if( $job->allowInterview($this->auth_user) ): ?>
+  <? // POSTING OWNER ONLY ?>
+  <? // CANDIDATES WERE MOVED HERE ONLY IF POSTING OWNER ?>
+  <? if( $job->allowInterview($this->auth_user) ): ?>
     <div class="span-24 listFilter prepend-top append-bottom" name="applicants">
       <div class="span-3">
         <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/all') . '#applicants' ?>" <?= ($filter == 'all')? 'class="current"' : '' ?>>
@@ -118,71 +171,10 @@
       </div>
       <? endforeach ?>
     </div>
-
-    <? // EVERYONE ELSE ?>
-    <? else: ?>
-      <? // USER WAS INVITED FOR THIS JOB ?>
-      <? if ($candidate->isInvited($job)): ?>
-        <div class="span-6 last prepend-top">
-          <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Accept Invitation</a>
-        </div>
-        <div class="span-6 prepend-top">
-          <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large reject">Reject Invitation</a>
-        </div>
-      <? // USER APPLIED FOR THIS JOB ?>
-      <? elseif ( $candidate->hasApplied($job) or $candidate->isInterviewing($job) ): ?>
-        <div class="span-6 last prepend-top header-lg">You applied for this job</div>
-        <div class="span-6 last prepend-top">
-          <?= $candidate->status() ?>
-        </div>
-        <? if( !$candidate->isHired($job) && !$candidate->isRejected($job) ): ?>
-          <div class="span-6 last prepend-top">
-            <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large withdraw">Withdraw Your Application</a>
-          </div>
-        <? endif ?>
-      <? // USER DID NOT APPLY FOR THIS JOB ?>
-      <? else: ?>
-        <div class="span-6 last prepend-top">
-          <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Apply to this Job</a>
-        </div>
-      <? endif ?>
-    <? endif ?>
-    </div>
-      <? // OTHER USERS ?>
-      <? if (!$this->auth_user->owns($job)): ?>
-      <div id="facts" class="span-6 last facts prepend-top">
-        <div class="span-6 last header-lg append-bottom">Employer Facts</div>
-        <div class="span-3">Location:</div>
-        <div class="span-2 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
-        <div class="span-1 last"><img src="<?= HTW.'application/images/flags/'.$job->owner()->address()->country()->_html->flag() ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
-        <div class="span-3">Feedback:</div>
-        <div class="span-3 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
-        <div class="span-3">Spent:</div>
-        <div class="span-3 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
-        <div class="span-3">Jobs Posted:</div>
-        <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
-        <div class="span-3">Jobs Filled:</div>
-        <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
-        <div class="span-6 last">
-          <strong>
-          <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
-            <span class="green">Verified payment method</span>
-          <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
-            <span class="blue">Payment method verification in progress</span>
-          <? else: ?>
-            <span class="red">No payment method</span>
-          <? endif ?>
-          </strong>
-        </div>
-        <div class="span-6 prepend-top last">
-          <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
-        </div>
-      </div>
-      <? endif ?>
-    </div>
+  <? endif ?>
+  </div>
     <? // FREELANCER APPLICATION VIEW ?>
     <? if ( !$this->auth_user->owns($job) and ($candidate->hasApplied($job) or $candidate->isHired($job) or $candidate->isInterviewing($job)) and !$candidate->isInvited($job)): ?>
-      <hr class="span-24 prepend-top" />
       <div class="span-24 last header-xlg"><strong>Your Application</strong></div>
       <div class="span-23 box last prepend-top">
         <div id="applicationCover" class="span-16">
