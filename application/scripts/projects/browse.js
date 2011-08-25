@@ -1,12 +1,6 @@
 function qtips() {
   $('#user-filters a').qtip({
-    content: {
-      text: 'asdf',
-      title: {
-        text: 'rename | delete',
-        button: true
-      }
-    },
+    content: '<a href="#">Rename</a> | <a href="#">Delete</a> | <a href=#">RSS</a> | <a href=#">Email</a>',
     position: {
       my: 'right center',
       at: 'left center'
