@@ -29,9 +29,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     make_browser
     $wait = Selenium::WebDriver::Wait.new(:timeout => 5)
-
-    $res = $dbh.query("SELECT * FROM users")
-    assert_equal 0, $res.num_rows, 'records expected in users table but was'
   end
 
   def browse_to_new_project
@@ -81,9 +78,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
     new_project_form_fill_magic_more_magic
 
     $driver[:id => 'from-create-brief'].click
-    $wait.until { $driver[:name => 'budget_type_id'].displayed? }
+    $wait.until { $driver[:id => 'standard'].displayed? }
 
-    $driver[:id => 'from-create-brief'].click
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
     new_credit_card_form_fill_han_solo
     $driver[:id => 'from-start-contest'].click

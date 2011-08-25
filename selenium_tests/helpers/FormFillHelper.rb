@@ -49,9 +49,11 @@ module FormFillHelper
     $driver[:name => 'cardNumber'].send_keys '5100000010001004'
     
     expMonth = $driver[:name => 'expMonth']
+    puts 'found expMonth'
     expMonth.click
+    puts 'clicked on expMonth'
     expMonth.find_elements( :tag_name => 'option' ).find do |option|
-      option.text == '7'
+      option.text == '07'
     end.click
     
     expYear = $driver[:name => 'expYear']
