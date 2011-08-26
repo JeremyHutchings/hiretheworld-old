@@ -67,17 +67,25 @@ function setup()
   var i, collection = $('input, select, radio', '.payment-details');
   if( collection.length > 0 ) {
     for( i = 0; i < collection.length; i++ ) {
-      $(collection[i]).rules('add', {required : true });
+      $(collection[i]).rules('add', {required : function(element) {
+        return $(element).is(':visible') 
+      }});
     } 
-    $('input[name="email"]').rules('add', {
-      required : true, 
-      email: true,
-      remote: $('#base_url').val()+'validate/unique/email_address',
-      messages : {
-        remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
-      }
-    });
+    if( $('input[name="email"]').length > 0) {
+      $('input[name="email"]').rules('add', {
+        required : true, 
+        email: true,
+        remote: $('#base_url').val()+'validate/unique/email_address',
+        messages : {
+          remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
+        }
+      });
+    }
     $('input[name="address2"]').rules('remove','required');
+    if( $('#payment_method_id1').length > 0 ) {
+      $('#payment_method_id1').attr('checked','checked');
+      $('#new-card').hide();
+    }
   }
 }
 
@@ -212,25 +220,36 @@ $(function()
     $('#brief-form').validate();
     if( $('#brief-form').valid() ) {
       var payment_form = '', collection, i, new_element, email_address;
-      if( $('input[name="payment_method_id"]').val() == '' ) {
+      if( $('#pay-with-cc:checked').length > 0 ) {
         var project_id = $('input[name="project_id"]').val();
         var url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
         payment_form = $('<form id="payment-form" method="post" action="'+url+'"></form>');
         
-        collection = $('input, select','div.payment-details');
-        for( i = 0; i < collection.length; i++ ) {
-          new_element = $(collection[i]).clone(true, true);
-          payment_form.append(new_element);
+        if( $('input[name="payment_method_id"]').val() == '' ) {
+          collection = $('input, select','div.payment-details');
+          for( i = 0; i < collection.length; i++ ) {
+            new_element = $(collection[i]).clone(true, true);
+            payment_form.append(new_element);
+          }
+          $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
+          $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
+          $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
+          $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', 'div.payment-details').val() );
+
+          email_address = $('input[name="email"]').clone(true);
+          payment_form.append(email_address);
         }
-        email_address = $('input[name="email"]').clone(true);
-        $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
-        $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
-        $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
-        $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', 'div.payment-details').val() );
-        payment_form.append(email_address);
-        $('body').append($(payment_form).hide());
-        $('#payment-form').submit();
+        else {
+          new_element = $('input[name="payment_method_id"]:checked').clone(true);
+          payment_form.append( new_element ); 
+        }
       }
+      else
+      {
+        console.log('paypal form');
+      }
+      $('body').append($(payment_form).hide());
+      $('#payment-form').submit();
     }
   });
 
@@ -288,17 +307,20 @@ $(function()
   });
 	$('#pay-with-paypal').live('click',function(ev)
 	{
-		$('#new-card').hide();
+		$('#cc-section').hide();
 		$('#paypal-warning').show();
 	});
+  $('#pay-with-cc').live('click', function(ev) {
+    $('#cc-section').show();
+    $('#paypal-warning').hide(); 
+  });
   $('input[type="radio"][name="payment_method_id"]').live('change',function(ev)
   {
-		$('#paypal-warning').hide();
     if( $(this).val() == '' ) {
-      $('div#new-card').show();
+      $('#new-card').show();
     }
     else {
-      $('div#new-card').hide();
+      $('#new-card').hide();
     }
   });
   $('a#publish-contest').live('click',function(ev)

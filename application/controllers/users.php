@@ -398,6 +398,14 @@ class Users extends CI_Controller {
     {
       $this->session->set_userdata('auth_user_id', $this->auth_user->id);
 
+      if( $this->session->userdata('project_id') )
+      {
+        $this->load->model('project');
+        $this->project->read( $this->session->userdata('project_id') );
+        $this->project->owner_id = $this->auth_user->id;
+        $this->project->save();
+        redirect('projects/payment/'.$this->project->id); 
+      }
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
         redirect('admin/users');

@@ -723,9 +723,9 @@ class Projects extends CI_Controller {
   {        
     $this->project->read($id);
 
-    // If there is a project_id in the session, that means there is a user
-    // who hasn't logged in that's starting the contest.
-    if( $this->session->userdata('project_id') )
+    // If there is a project_id in the session and the auth_user is not logged in, 
+    // that means there is a user who hasn't logged in that's starting the contest.
+    if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
     {
       $name = explode( ' ', $this->input->post('cardOwner'), 2 );
       $this->auth_user->first_name = $name[0];
@@ -734,26 +734,40 @@ class Projects extends CI_Controller {
       $this->auth_user->company_name = $this->project->organization_name;
 
       $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
-      if( $this->auth_user and $this->auth_user->exists() )
-      {
-        $this->project->owner_id = $this->auth_user->id;
-        $this->project->save();
-        $this->session->unset_userdata('project_id'); 
-        $this->load->model('address');
-        $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode'));
-        $this->address->phone_number = $this->input->post('phone');
-        $this->address->street = $this->input->post('address1').' '.$this->input->post('address2');
-        $this->address->city = $this->input->post('city');
-        $this->address->state = $this->input->post('provinceCode');
-        $this->address->zip_code = $this->input->post('postalCode');
-        $this->address->country_id = $this->country->id;
-        $this->address->date = date('Y-m-d H:i:s');
-        $this->address->user_id = $this->auth_user->id;
-        $this->address->save();
-      }
     }
-    if( $this->auth_user->owns($this->project) or $type == "paypal" or $this->session->userdata('project_id') )
+
+    // If an auth_user exists ( it's either created above, or they're already logged in )
+    // and there is a project_id in the session, then make sure to save the owner for that
+    // project. Then clear the proejct_id in the session and also the cookie.
+    if( $this->auth_user and $this->auth_user->loggedIn() and $this->session->userdata('project_id') )
+    {
+      $this->project->owner_id = $this->auth_user->id;
+      $this->project->save();
+      $this->session->unset_userdata('project_id'); 
+      $contest_cookie_name = 'htw_design_contest';
+      $contest_cookie_expire = 0;
+      $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+    }
+    // If the user has not completed their contact information, 
+    // but they've submitted a credit card, let's get that info
+    // from their credit card and fill the database with it
+    if( !$this->auth_user->hasCompleted('company') and $this->input->post('cardOwner') )
+    {
+      $this->load->model('address');
+      $this->load->model('country');
+      $this->country->readByCode( $this->input->post('countryCode'));
+      $this->address->phone_number = $this->input->post('phone');
+      $this->address->street = $this->input->post('address1').' '.$this->input->post('address2');
+      $this->address->city = $this->input->post('city');
+      $this->address->state = $this->input->post('provinceCode');
+      $this->address->zip_code = $this->input->post('postalCode');
+      $this->address->country_id = $this->country->id;
+      $this->address->date = date('Y-m-d H:i:s');
+      $this->address->user_id = $this->auth_user->id;
+      $this->address->save();
+    }
+    if( $this->auth_user->owns($this->project) or $type == "paypal" )
     {
       $paymentMethodExists = false;
 
@@ -1545,7 +1559,7 @@ class Projects extends CI_Controller {
         $this->session->set_usermsg(2, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
       }
     } 
-
+      
     if( !$this->project->exists() and $this->input->get('step') )
     {
       $this->project->saved = date('Y-m-d H:i:s');
@@ -1566,7 +1580,10 @@ class Projects extends CI_Controller {
       $this->project->save();
     }
     $contest_cookie_name = 'htw_design_contest';
-    $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+    if( $this->input->get('clear_old_contest') )
+      $contest_cookie_expire = 0;
+    else
+      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
     $cookie_object->id = $this->project->id;
     if( $this->input->get('step') )
       $cookie_object->step = $this->input->get('step');
@@ -1576,6 +1593,11 @@ class Projects extends CI_Controller {
       $cookie_object->step = 1;
     $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
     setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+
+    if( $this->input->get('clear_old_contest') ) {
+      redirect('designtourney/projects/new');
+      exit;
+    }
 
     $data['project'] = $this->project;
     $data['fileObj'] = $this->file;
