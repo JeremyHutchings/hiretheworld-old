@@ -261,7 +261,7 @@ class Applications extends CI_Controller {
     $provider_id = $this->input->post('provider_id');
     $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
 
-    if (!$this->candidate->is('pending'))
+    if( !$this->candidate->is('pending') )
     {
       // sanitize bid amount
       $this->form_validation->set_rules('bid', 'Bid', 'required|abs');
@@ -269,14 +269,7 @@ class Applications extends CI_Controller {
 
       if ($this->form_validation->run())
       {
-        // recalculate
-        $_POST['upfront_payment'] = $_POST['bid'] * ($_POST['upfront_percent'] / 100);
-
-        $this->candidate->load($job_id, $provider_id);
-        //@todo how is this correct? shouldn't it be read($provider_id, $job_id)?
-        //why does it need to be loaded again?
-        $this->candidate->populate($this->input);
-        $this->candidate->reapply();
+        $this->candidate->apply($job_id, $provider_id, $this->input);
         $this->load->model('notification', 'notification', true);
 
         //$this->notification->updatedCandidate( $this->candidate );

@@ -136,6 +136,30 @@ class Candidate extends BaseModel
   }
 
   /**
+   * Returns a list of rejected (open) jobs for the current user
+   *
+   * @param integer $provider_id
+   *
+   * @return {array} : a list of jobs satisfying given filters
+   */
+  public function open_rejected($provider_id)
+  {
+    $xlist = $this->db
+      ->select('fr_candidates.job_id')
+      ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
+      ->where('fr_job.deleted=0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
+      ->get()->result();
+
+    $arr = array();
+    foreach ($xlist as $obj)
+    {
+      $arr[] = $obj->job_id;
+    }
+
+    return $arr;
+  }
+
+  /**
    * Returns the freelancer of the application
    *
    * @return fr_user object
@@ -258,6 +282,40 @@ class Candidate extends BaseModel
   }
 
   /**
+   * returns the candidate's status and status' length of time
+   *
+   * @return integer
+   */
+  public function status()
+  {
+    $index = '_status_'.$this->job_id.'_'.$this->provider_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $now = date('Y-m-d H:i:s');
+      if( $this->status == self::$_STATUS['hired'] )
+      {
+        $diff = diffToString(diff($now, $this->assignment()->start_date));
+        $ret = 'Hired '.$diff;
+      }
+      else
+      {
+        $diff = diffToString(diff($now, $this->activity_date));
+
+        if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Interview started '.$diff;
+        elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
+        elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
+        elseif( $this->status == self::$_STATUS['accepted'] ) $ret = 'Accepted '.$diff;
+        elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
+        elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
+        else $ret = 'Applied '.$diff;
+      }
+      $this->_custom_vars[$index] = $ret;
+      return $ret;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * Returns 'true' if a the application has the given status.
    * If the applcation doesn't exist it has no status
    *
@@ -330,46 +388,6 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of the candidate to "interviewing" (represented as 2) in the fr_candidates table
-   */
-  public function interview()
-  {
-    $this->db->where('provider_id ='.$this->id);
-    $this->db->update('fr_candidates', array('status'=>self::$_STATUS['interviewing']));
-    $this->updateSystemProject();
-  }
-
-  /**
-   * updates the status of the candidate to 'invited'
-   */
-  public function invite()
-  {
-    // invite a candidate if not already invited, but if already invited and rejected, reset the status to invited
-    $candidate = $this->db->where( array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id) )->get('fr_candidates');
-    if ($candidate->num_rows() == 0)
-    {
-      $this->db->insert('fr_candidates', $this->values());
-    }
-    elseif ($candidate->row(0)->status == self::$_STATUS['rejected'])
-    {
-      $this->db->update('fr_candidates', array('status'=>self::$_STATUS['invited'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
-    }
-
-    $this->updateSystemProject();
-  }
-
-  /**
-   * updates the status of the candidate for a job to "rejected" (represented as 3) and the activity date in the fr_candidates table
-   */
-  public function reject()
-  {
-    $this->db->where('provider_id ='.$this->provider_id);
-    $this->db->where('job_id = '.$this->job_id);
-    $this->db->update('fr_candidates', array('status'=>self::$_STATUS['rejected'], 'activity_date'=>date('Y-m-d H:i:s')));
-    $this->updateSystemProject();
-  }
-
-  /**
    * returns the amount of money to be paid to the contractor
    *
    * @return float
@@ -432,60 +450,100 @@ class Candidate extends BaseModel
   }
 
   /**
-   * creates a new application for a given user and a given job
+   * createNew
+   *
+   * creates a new application for a given user and a given job.
    *
    * @param {integer} $jobId : a job ID
-   * @param {integer} $userId : an ID of the user who applies for a job
-   * @param {object} $input : data
+   * @param {mixed} $user : a model objec or an ID of the user who applies for a job
+   * @param {object} $input : data to be populated (optional)
+   * @param {string} $startStatus : an application status to start from (optional).
    *
    * @return {object}
    */
-  public function appcreateNewly()
+  public function createNew($jobId, $user, $input = null, $startStatus = null)
   {
     $ci = &get_instance();
-    $ci->load->model('htw_user', 'htw_user');
-    $ci->htw_user->read($this->provider_id);
-
-    if( !$ci->htw_user->hasCompleted('registration') )
+    
+    // Create a model for the application's provider if an ID is all we have so far
+    if( !is_object($user) )
     {
-      $this->status = self::$_STATUS['draft'];
-    }
-    else
-    {
-      $this->status = self::$_STATUS['applied'];
+      $ci->load->model('htw_user', 'htw_user');
+      $ci->htw_user->read($user);
+      $user = $ci->htw_user;
     }
 
-    $this->activity_date = date('Y-m-d H:i:s');
-
-    $current_application = $this->db->where( array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id) )->get('fr_candidates');
+    // We don't keep a log of all the applications for now, so whenever a new application
+    // is created, if there is a previous application for the same user and the same job,
+    // we just use that one and rewrite it's content.
+    $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
     if( $current_application->num_rows() == 1 )
     {
-      $current_application = $current_application->row();
-      if( $current_application->status == self::$_STATUS['invited'] )
-      {
-        $this->status = self::$_STATUS['interviewing'];
-      }
+      $this->read($current_application->row()->id);
+      $previousStatus = $this->status;
     }
-    if( isset($current_application->invite_msg) ) // if invitation msg exists
-      // updates table with application info (otherwise invite_msg gets deleted)
-      $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
     else
     {
-      $this->db->delete('fr_candidates', array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
-      $this->db->insert('fr_candidates', $this->values());
+      // For completely new applications: clear the application content 
+      $this->clear();
     }
 
-    $this->updateSystemProject();
-  }
+    // Populate application with new data
+    if( !is_null($input) ) $this->populate($input);  
+    
+    // IDs should be set explicitly. No real reason, though... Just in case
+    $this->job_id = $jobId;
+    $this->provider_id = $user->id;   
+
+    // If the initial status was specified - start with it
+    if( !is_null($startStatus) )
+      $this->status = self::$_STATUS[$startStatus];
+    // If the freelancer was previously invited for this job, the status changes straight to 'interviewing'
+    elseif( $previousStatus == self::$_STATUS['invited'] )
+      $this->status = self::$_STATUS['interviewing'];
+    // Generally, the application initial status depends on the freelancer's profile: 
+    // he can't really aply for jobs until he reaches the certain percent of profile completeness
+    elseif( !$ci->htw_user->hasCompleted('registration') )
+      $this->status = self::$_STATUS['draft'];
+    else
+      $this->status = self::$_STATUS['applied'];
+    
+    // For some reason we store an actual dollar amount for upfront payments while changing a persent on the front-end...
+    if( $input->post('upfront_percent') !== false )
+      $this->upfront_payment = round($this->bid * $input->post('upfront_percent') / 100, 2);
+
+    $this->save();
+    
+    return $this;
+  } // createNew
 
   /**
+   * apply
+   * 
+   * creates a new application for a given user and a given job.
+   * A local synonym for the conventional method createNew()
    *
+   * @param {integer} $jobId : a job ID
+   * @param {mixed} $user : a model objec or an ID of the user who applies for a job
+   * @param {object} $input : data to be populated
+   *
+   * @return {object}
    */
-  public function reapply()
+  public function apply($jobId, $user, $input = null)
   {
-    $this->activity_date = date('Y-m-d H:i:s');
-    $this->db->update('fr_candidates', array('upfront_payment'=>$this->upfront_payment, 'delivery'=>$this->delivery, 'bid'=>$this->bid, 'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
-    $this->updateSystemProject();
+    return $this->createNew($jobId, $user, $input);    
+  } // apply
+
+  /**
+   * invites a freelancer to work
+   * 
+   * @param {integer} $jobId : a job ID
+   * @param {mixed} $user : a model objec or an ID of the user who applies for a job
+   */
+  public function invite($jobId, $user)
+  {
+    // @todo invite a candidate if not already invited, but if already invited and rejected, reset the status to invited
+    $this->apply($jobId, $user, null, 'invited');
   }
 
   /**
@@ -493,108 +551,47 @@ class Candidate extends BaseModel
    */
   public function delete()
   {
-    $this->db->update('fr_candidates', array('status'=>self::$_STATUS['withdrawn'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
-    $this->updateSystemProject();
+    $this->status = self::$_STATUS['withdrawn'];
+    $this->save();
   }
 
   /**
-   * returns the candidate's status and status' length of time
-   *
-   * @return integer
+   * updates the status of this aplication to "interviewing"
    */
-  public function status()
+  public function interview()
   {
-    $index = '_status_'.$this->job_id.'_'.$this->provider_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $now = date('Y-m-d H:i:s');
-      if( $this->status == self::$_STATUS['hired'] )
-      {
-        $diff = diffToString(diff($now, $this->assignment()->start_date));
-        $ret = 'Hired '.$diff;
-      }
-      else
-      {
-        $diff = diffToString(diff($now, $this->activity_date));
-
-        if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Interview started '.$diff;
-        elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
-        elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
-        elseif( $this->status == self::$_STATUS['accepted'] ) $ret = 'Accepted '.$diff;
-        elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
-        elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
-        else $ret = 'Applied '.$diff;
-      }
-      $this->_custom_vars[$index] = $ret;
-      return $ret;
-    }
-    return $this->_custom_vars[$index];
+    $this->status = self::$_STATUS['interviewing'];
+    $this->save();
   }
 
   /**
-   * Returns a list of rejected (open) jobs for the current user
-   *
-   * @param integer $provider_id
-   *
-   * @return {array} : a list of jobs satisfying given filters
+   * updates the status of this aplication for a job to "rejected" 
    */
-  public function open_rejected($provider_id)
+  public function reject()
   {
-    $xlist = $this->db
-      ->select('fr_candidates.job_id')
-      ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('fr_job.deleted=0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
-      ->get()->result();
-
-    $arr = array();
-    foreach ($xlist as $obj)
-    {
-      $arr[] = $obj->job_id;
-    }
-
-    return $arr;
+    $this->status = self::$_STATUS['rejected'];
+    $this->save();
   }
 
   /**
-   * updates records in the fr_candidates table
-   *
-   * @return boolean true
-   */
-  protected function update()
-  {
-    $this->db->protect_identifiers('fr_candidates', true);
-    $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
-    return true;
-  }
-
-  /**
-   * adds a new record into the fr_candidates table
-   *
-   * @return boolean true
-   */
-  protected function create()
-  {
-    $this->db->insert('fr_candidates', $this->values());
-    $this->updateSystemProject();
-
-    return true;
-  }
-
-  /**
-   * update SystemProject model whenever the candidate model changes
-   *
+   * Passes the save call up to parent::save().
+   * 
    * Because the candidate model is independent of the job model and
    * does its own updates to the database, we need to hook onto the
    * places where it does updates to also update the SystemProject model
    * too.
-   *
-   * Currently called by: apply, create, delete, interview, invite,
-   * reapply, reject.
-   *
-   * @return void
+   * 
+   * @return boolean 
    */
-  private function updateSystemProject()
+  public function save()
   {
+    // Last activity date is now
+    $this->activity_date = date('Y-m-d H:i:s');
+    
+    // Save the record
+    $ret = parent::save();
+
+    // update SystemProject model whenever the candidate model changes
     $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
 
     $CI = & get_instance();

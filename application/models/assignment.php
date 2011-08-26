@@ -61,6 +61,41 @@ class Assignment extends BaseModel
     parent::__construct();
     $this->_table = 'fr_assignments';
   }
+  
+  /**
+   * returns a list of assignments related to a given user filtered by a given assignment status.
+   *
+   * @param object $user
+   * @param string $status
+   * @return array: stdObject
+   */
+  public function all($user, $status = 'all', $userType = 'both')
+  {
+    if (!is_numeric($status) and isset(self::$_STATUS[$status])) $status = self::$_STATUS[$status];
+    if (is_object($user)) $user_id = $user->id; else $user_id = $user;
+
+    $this->load->model('candidate', 'candidate', true);
+    $this->db->order_by('end_date', 'desc')->order_by('start_date', 'desc');
+    if ($userType == 'client')
+      $this->db->where('fr_jobs.owner_id = '.$user_id);
+    elseif ($userType == 'provider')
+      $this->db->where('fr_assignments.provider_id = '.$user_id);
+    else
+      $this->db->where('(fr_jobs.owner_id = '.$user_id.' OR fr_assignments.provider_id = '.$user_id.')');
+
+    if( $status == self::$_STATUS['active'] )
+      $this->db->where('fr_assignments.end_date IS null')
+               ->where('fr_candidates.status not in ('.candidate::$_STATUS['rejected'].', '.candidate::$_STATUS['withdrawn'].', '.candidate::$_STATUS['pending'].', '.candidate::$_STATUS['draft'].')');
+    elseif( $status == self:: $_STATUS['pending'] )
+      $this->db->where('fr_assignments.end_date IS null')
+               ->where('fr_candidates.status = '.candidate::$_STATUS['pending']);
+    elseif( $status == self:: $_STATUS['ended'] )
+      $this->db->where('fr_assignments.end_date IS NOT null');
+
+     return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
+           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')->where('(fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)')
+           ->get('fr_assignments')->result();
+  }
 
   /**
    * returns the status (active or ended) of the assignment
@@ -140,40 +175,163 @@ class Assignment extends BaseModel
   {
     return $this->reason_id == self:: $_STATUS['rejected'];
   }
-  
+
   /**
-   * returns a list of assignments related to a given user filtered by a given assignment status.
+   * returns the amount of money corresponding to a term for a job
    *
    * @param object $user
-   * @param string $status
-   * @return array: stdObject
+   * @param string $type 'short' by default
+   * @return string
    */
-  public function all($user, $status = 'all', $userType = 'both')
+  public function terms($user, $type='short')
   {
-    if (!is_numeric($status) and isset(self::$_STATUS[$status])) $status = self::$_STATUS[$status];
-    if (is_object($user)) $user_id = $user->id; else $user_id = $user;
+    $amount = 0;
+    if( $user->id == $this->client()->id )
+    {
+      $amount = $this->application()->bid / ( 1 - $this->feeRate() );
+    }
+    elseif( $user->id == $this->provider_id )
+    {
+      $amount = $this->application()->bid;
+    }
 
-    $this->load->model('candidate', 'candidate', true);
-    $this->db->order_by('end_date', 'desc')->order_by('start_date', 'desc');
-    if ($userType == 'client')
-      $this->db->where('fr_jobs.owner_id = '.$user_id);
-    elseif ($userType == 'provider')
-      $this->db->where('fr_assignments.provider_id = '.$user_id);
+    switch( $type )
+    {
+      case 'full':
+        if( $this->job()->isFixed() )
+        {
+          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->provider()->upfront_payment, 2).' Upfront, Delivery in '.$this->provider()->delivery().')';
+        }
+        elseif( $this->job()->isHourly() )
+        {
+          return 'Hourly - '.money($amount).' USD per hour ( Delivery in '.$this->provider()->delivery().')';
+        }
+        break;
+      case 'money':
+        if( $this->job()->isFixed() )
+        {
+          return money($amount).' USD';
+        }
+        elseif( $this->job()->isHourly() )
+        {
+          return money($amount).' USD per hour';
+        }
+        break;
+      case 'number':
+        return $amount;
+        break;
+      case 'short':
+      default:
+        if( $this->job()->isFixed() )
+        {
+          return 'Fixed price - '.money($amount).' USD';
+        }
+        elseif( $this->job()->isHourly() )
+        {
+          return 'Hourly - '.money($amount).' USD per hour';
+        }
+        break;
+    }
+  }
+
+  /**
+   * returns the fee
+   *
+   * @param object $payment
+   * @return float
+   */
+  public function fee( $payment )
+  {
+    $index = '_fee_'.$payment->date.'_'.$payment->amount;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = true;
+      $this->$index = $payment->amount * $this->feeRate();
+    }
+    return $this->$index;
+  }
+
+  /**
+   * returns the tax
+   *
+   * @param object $payment
+   * @return float
+   */
+  public function tax( $payment )
+  {
+    $index = '_tax_'.$payment->date.'_'.$payment->amount;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      if( strtolower( $this->job()->owner()->address()->country()->code ) == 'ca' )
+      {
+        $this->$index = $this->fee($payment) * $this->taxRate();
+      }
+      else
+      {
+        $this->$index = 0;
+      }
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  /**
+   * returns the tax rate
+   *
+   * @return float
+   */
+  public function taxRate()
+  {
+    if( !is_null($this->start_date) )
+    {
+      $date = $this->start_date;
+    }
     else
-      $this->db->where('(fr_jobs.owner_id = '.$user_id.' OR fr_assignments.provider_id = '.$user_id.')');
+    {
+      $date = date('Y-m-d H:i:s');
+    }
 
-    if( $status == self::$_STATUS['active'] )
-      $this->db->where('fr_assignments.end_date IS null')
-               ->where('fr_candidates.status not in ('.candidate::$_STATUS['rejected'].', '.candidate::$_STATUS['withdrawn'].', '.candidate::$_STATUS['pending'].', '.candidate::$_STATUS['draft'].')');
-    elseif( $status == self:: $_STATUS['pending'] )
-      $this->db->where('fr_assignments.end_date IS null')
-               ->where('fr_candidates.status = '.candidate::$_STATUS['pending']);
-    elseif( $status == self:: $_STATUS['ended'] )
-      $this->db->where('fr_assignments.end_date IS NOT null');
+    if( $this->job()->owner()->address($date)->country()->code == 'CA' )
+    {
+      foreach( self::$_TAXES as $tax )
+      {
+        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->job()->owner()->address($date)->state )
+        {
+          return $tax['rate'];
+          break;
+        }
+      }
+    }
+    else
+    {
+      return 0;
+    }
+  }
 
-     return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
-           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')->where('(fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)')
-           ->get('fr_assignments')->result();
+  /**
+   * returns the fee rate
+   *
+   * @return float
+   */
+  public function feeRate()
+  {
+    if( !is_null($this->start_date) )
+    {
+      $date = $this->start_date;
+    }
+    else
+    {
+      $date = date('Y-m-d');
+    }
+
+    foreach( self::$_FEES as $fee )
+    {
+      if( strtotime($fee['start_date']) <= strtotime($date) and ( is_null($fee['end_date']) or strtotime($fee['end_date']) >= strtotime($date) ) )
+      {
+        return $fee['rate'];
+        break;
+      }
+    }
   }
 
   /**
@@ -259,12 +417,10 @@ class Assignment extends BaseModel
    */
   public function finalPaymentIsWithheld()
   {
-    if ($this->withheldPayment() > 0)
-    {
+    if( $this->withheldPayment() > 0 )
       return true;
-    }
-
-    return false;
+    else
+      return false;
   }
 
   /**
@@ -377,64 +533,6 @@ class Assignment extends BaseModel
     foreach($ratings as $key=>$value)
     {
       $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
-    }
-  }
-
-  /**
-   * returns the amount of money corresponding to a term for a job
-   *
-   * @param object $user
-   * @param string $type 'short' by default
-   * @return string
-   */
-  public function terms($user, $type='short')
-  {
-    $amount = 0;
-    if( $user->id == $this->client()->id )
-    {
-      $amount = $this->application()->bid / ( 1 - $this->feeRate() );
-    }
-    elseif( $user->id == $this->provider_id )
-    {
-      $amount = $this->application()->bid;
-    }
-
-    switch( $type )
-    {
-      case 'full':
-        if( $this->job()->isFixed() )
-        {
-          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->provider()->upfront_payment, 2).' Upfront, Delivery in '.$this->provider()->delivery().')';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return 'Hourly - '.money($amount).' USD per hour ( Delivery in '.$this->provider()->delivery().')';
-        }
-        break;
-      case 'money':
-        if( $this->job()->isFixed() )
-        {
-          return money($amount).' USD';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return money($amount).' USD per hour';
-        }
-        break;
-      case 'number':
-        return $amount;
-        break;
-      case 'short':
-      default:
-        if( $this->job()->isFixed() )
-        {
-          return 'Fixed price - '.money($amount).' USD';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return 'Hourly - '.money($amount).' USD per hour';
-        }
-        break;
     }
   }
 
@@ -611,106 +709,6 @@ class Assignment extends BaseModel
     else
     {
       return $this->feedbackComments('client_comments');
-    }
-  }
-
-  /**
-   * returns the fee
-   *
-   * @param object $payment
-   * @return float
-   */
-  public function fee( $payment )
-  {
-    $index = '_fee_'.$payment->date.'_'.$payment->amount;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      $this->_custom_vars[$index] = true;
-      $this->$index = $payment->amount * $this->feeRate();
-    }
-    return $this->$index;
-  }
-
-  /**
-   * returns the tax
-   *
-   * @param object $payment
-   * @return float
-   */
-  public function tax( $payment )
-  {
-    $index = '_tax_'.$payment->date.'_'.$payment->amount;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      if( strtolower( $this->job()->owner()->address()->country()->code ) == 'ca' )
-      {
-        $this->$index = $this->fee($payment) * $this->taxRate();
-      }
-      else
-      {
-        $this->$index = 0;
-      }
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * returns the tax rate
-   *
-   * @return float
-   */
-  public function taxRate()
-  {
-    if( !is_null($this->start_date) )
-    {
-      $date = $this->start_date;
-    }
-    else
-    {
-      $date = date('Y-m-d H:i:s');
-    }
-
-    if( $this->job()->owner()->address($date)->country()->code == 'CA' )
-    {
-      foreach( self::$_TAXES as $tax )
-      {
-        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->job()->owner()->address($date)->state )
-        {
-          return $tax['rate'];
-          break;
-        }
-      }
-    }
-    else
-    {
-      return 0;
-    }
-  }
-
-  /**
-   * returns the fee rate
-   *
-   * @return float
-   */
-  public function feeRate()
-  {
-    if( !is_null($this->start_date) )
-    {
-      $date = $this->start_date;
-    }
-    else
-    {
-      $date = date('Y-m-d');
-    }
-
-    foreach( self::$_FEES as $fee )
-    {
-      if( strtotime($fee['start_date']) <= strtotime($date) and ( is_null($fee['end_date']) or strtotime($fee['end_date']) >= strtotime($date) ) )
-      {
-        return $fee['rate'];
-        break;
-      }
     }
   }
 
