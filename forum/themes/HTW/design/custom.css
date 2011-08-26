@@ -89,9 +89,12 @@ div.MorePager a, div.MorePager a:link, div.MorePager a:hover, div.MorePager a:ac
 div.Tabs li a:hover {
   background: white;
 }
-div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category, #Menu a span, #Menu li.Active a span, #Menu li.Highlight a:hover span, div.Breadcrumbs a {
+div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category, #Menu a span, #Menu li.Highlight a:hover span, div.Breadcrumbs a {
   background: #FECB02 url('/application/images/button-yellow.png') repeat-x !important;
   color: black;
+}
+#Menu li.Active a span {
+  background: #3a3130;
 }
 div.Box {
   border-radius: 7px;
