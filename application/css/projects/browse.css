@@ -1,87 +1,87 @@
-#content .portalHeader {
+#browse .portalHeader {
   background: url('/application/images/header-yellow.jpg') repeat-x;
 }
-#content .portalHeader h1 {
+#browse .portalHeader h1 {
   color: black;
   font: normal 16px/30px Arial;
   margin: 0 0 0 15px;
 }
-#content .portalContent select {
+#browse .portalContent select {
   width: 100%;
 }
-#content .portalContent a {
+#browse .portalContent a {
   font: bold 12px/26px Arial;
 }
-#content .portalContent h1 {
+#browse .portalContent h1 {
   color: black;
   font: normal 15px/20px Arial;
 }
-#content .portalContent .options {
+#browse .portalContent .options {
   width: 100%;
   border-top: 1px solid #999;
   margin-bottom: 10px;
 }
-#content .portalContent .options h1 {
+#browse .portalContent .options h1 {
   font: bold 13px/28px Arial;
   margin: 0;
   background: url('/application/images/navigation/nav-profile-active.png') right no-repeat;
   cursor: pointer;
 }
-#content .portalContent .options h1.up {
+#browse .portalContent .options h1.up {
   background: url('/application/images/navigation/nav-profile-active-up.png') right no-repeat;
 }
-#content .portalContent label {
+#browse .portalContent label {
   display: block;
   padding-left: 26px;
 }
-#content .portalContent input[type="checkbox"] {
+#browse .portalContent input[type="checkbox"] {
   vertical-align: bottom;
   margin-left: -22px;
   margin-right: 8px;
 }
-#content .value-slider {
+#browse .value-slider {
   margin-top: 20px;
 }
-#content .portalContent label.hidden {
+#browse .portalContent label.hidden {
   display: none;
 }
-#content .nested-1 {
+#browse .nested-1 {
   margin-left: 20px;
 }
-#content .nested-2 {
+#browse .nested-2 {
   margin-left: 40px;
 }
-#content .result {
+#browse .result {
   border: 1px solid #ddd;
   border-radius: 5px;
   padding: 10px;
-  margin-bottom: 10px;
+  margin-top: 10px;
   float: left;
 }
-#content .open {
+#browse .open {
   background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99% 7% no-repeat;
 }
-#content .closed {
+#browse .closed {
   background: #f5f6f7 url('/application/images/employers-jobs-status-closed.png') 99% 7% no-repeat;
 }
-#content .result > div > a {
+#browse .result > div > a {
   vertical-align: top;
   font-weight: bold;
 }
-#content img.project-icon {
+#browse img.project-icon {
   width: 40px;
-  margin-right: 5px;
+  margin-right: 10px;
   float: left;
 }
-#content .small {
+#browse .small {
   vertical-align: top;
 }
-#content .giant {
+#browse .giant {
   font-size: 24px;
   line-height: 24px;
   font-weight: bold;
 }
-#content .hourly {
+#browse .hourly {
   font-size: 13px;
   color: grey;
 }
