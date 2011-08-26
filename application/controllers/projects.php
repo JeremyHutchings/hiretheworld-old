@@ -36,8 +36,6 @@ class Projects extends CI_Controller
   private function getUpdateData()
   {
     // apply filter to SystemProject list
-    $this->UsersFilters->populateFromJSON($this->input->post());
-
     $per_page = (int)$this->input->get('per_page');
     $per_page += ($per_page <= 0) ? 0 : -1;
 
@@ -77,6 +75,9 @@ class Projects extends CI_Controller
     $data['contest_categories'] = $this->UsersFilters->getContestStates();
     $data['job_categories'] = $this->UsersFilters->getFreelanceStates();
 
+    // clear post data because we don't post to the browse page
+    $this->session->set_userdata('current_filter', '');
+
     // data for function update
     $data['update_data'] = $this->getUpdateData();
     $data['update_view'] = 'projects/update';
@@ -99,7 +100,21 @@ class Projects extends CI_Controller
   {
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UsersFilters', 'UsersFilters', true);
+
+    // update loads from last postdata if new postdata isn't available
+    $postdata = $this->input->post();
+    if (count($postdata))
+    {
+      $postdata = json_encode($postdata);
+      $this->session->set_userdata('current_filter', $postdata);
+    }
+    else
+    {
+      $postdata = $this->session->userdata('current_filter');
+    }
+
     $this->UsersFilters->readUserFilter($username, $filter);
+    $this->UsersFilters->populateFromJSON($postdata);
 
     $data = $this->getUpdateData();
 
