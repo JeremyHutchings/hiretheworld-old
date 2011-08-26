@@ -19,6 +19,8 @@ class Assignment extends BaseModel
   /** @var integer */
   var $job_id;
   /** @var integer */
+  var $application_id;
+  /** @var integer */
   var $provider_id;
   /** @var integer */
   var $reason_id;
@@ -81,43 +83,23 @@ class Assignment extends BaseModel
   }
 
   /**
-   * returns an application that was the base for this contract (assignment)
+   * returns an application that this contract (assignment) is based on
    *
    * @return object
    */
   public function application()
   {
-    $index = '_application_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('candidate', $name, true);
-      $CI->$name->read($this->provider_id, $this->job_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('candidate', 'application_id');
   }
 
   /**
-   * returns an instance of the candidate model object for the assignment's provider
+   * returns an instance of the fr_user model object for the assignment's provider
    *
    * @return object
    */
   public function provider()
   {
-    $index = '_provider_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('candidate', $name, true);
-      $CI->$name->read($this->provider_id, $this->job_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('fr_user', 'provider_id');
   }
 
   /**
@@ -410,11 +392,11 @@ class Assignment extends BaseModel
     $amount = 0;
     if( $user->id == $this->client()->id )
     {
-      $amount = $this->provider()->bid / ( 1 - $this->feeRate() );
+      $amount = $this->application()->bid / ( 1 - $this->feeRate() );
     }
     elseif( $user->id == $this->provider_id )
     {
-      $amount = $this->provider()->bid;
+      $amount = $this->application()->bid;
     }
 
     switch( $type )

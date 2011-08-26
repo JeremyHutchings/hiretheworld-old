@@ -27,7 +27,7 @@ class Applications extends CI_Controller {
       $this->history->push('freelance/applications/'.$tab.'/');
       
       $data['applicationObject'] = $this->candidate;
-      $data['applications'] = $this->candidate->allForUser( $this->auth_user, $tab );
+      $data['applications'] = $this->candidate->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
 
       $data['page'] = 'applications';
       $data['view'] = 'list-view';
@@ -75,6 +75,38 @@ class Applications extends CI_Controller {
   public function archive()
   {
     $this->myList('archive', 'Archive');
+  }
+
+  public function view($job_id, $provider_id = null)
+  {
+    if( is_null($provider_id) ) $this->candidate->read($job_id);
+    else $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+    
+    $job = $this->candidate->job();
+    if( $this->auth_user->owns($job) )
+    {
+      $this->load->model('dt_user', 'dt_user', true);
+      $this->load->model('comment', 'comment', true);
+      $this->dt_user->read($provider_id);
+      $data['candidate'] = $this->candidate;
+      $data['dt_user'] = $this->dt_user;
+      $data['job'] = $job;
+      $data['comments'] = $this->comment->application( $this->candidate );
+      $data['commentObject'] = $this->comment;
+
+      $data['view'] = 'applications/view';
+      $data['page'] = 'candidate';
+      $data['page_title'] = $job->title.' &raquo Candidates';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/applications/view');
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before viewing the contractor\'s application.');
+      redirect('users/login');  // checked message and aware of problems
+    }
   }
 
   function create($jobID)
@@ -181,7 +213,7 @@ class Applications extends CI_Controller {
       {
         $this->candidate->populate( $this->input );
         $this->candidate->provider_id = $this->auth_user->id;
-        $this->candidate->apply();
+        $this->candidate->createNew( $this->job->id, $this->auth_user->id, $this->input );
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
         if ($invited)
@@ -302,38 +334,6 @@ class Applications extends CI_Controller {
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a contractor before withdrawing your application for this job.');
-      redirect('users/login');  // checked message and aware of problems
-    }
-  }
-
-  public function view($job_id, $provider_id = null)
-  {
-    if( is_null($provider_id) ) $this->candidate->read($job_id);
-    else $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
-    
-    $job = $this->candidate->job();
-    if( $this->auth_user->owns($job) )
-    {
-      $this->load->model('dt_user', 'dt_user', true);
-      $this->load->model('comment', 'comment', true);
-      $this->dt_user->read($provider_id);
-      $data['candidate'] = $this->candidate;
-      $data['dt_user'] = $this->dt_user;
-      $data['job'] = $job;
-      $data['comments'] = $this->comment->application( $this->candidate );
-      $data['commentObject'] = $this->comment;
-
-      $data['view'] = 'applications/view';
-      $data['page'] = 'candidate';
-      $data['page_title'] = $job->title.' &raquo Candidates';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('freelance/applications/view');
-
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before viewing the contractor\'s application.');
       redirect('users/login');  // checked message and aware of problems
     }
   }

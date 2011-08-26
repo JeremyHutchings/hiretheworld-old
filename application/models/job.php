@@ -55,6 +55,8 @@ class Job extends BaseProject
   var $deleted;
   /** @var boolean */
   var $notification_sent;
+  /** @var date */
+  var $start_date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -76,9 +78,9 @@ class Job extends BaseProject
     'draft'    => 3,   // Visible for the owner only. Owner can edit/delete/publish
     'pending'  => 5,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
     'open'     => 1,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-    'active'   => 8,   // Visible for the owner only. Owner can close/invite freelancers. Freelancers can apply
+    'active'   => 8,   // Has an assignment started. Visible for the owner only. Owner can close/invite freelancers.
     'canceled' => 2,   // Visible for the owner only. Owner can repost (create another job posting with the same content)
-    'done'     => 9    // Visible for the owner only. Owner can repost (create another job posting with the same content)
+    'done'     => 9    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
                        // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
   );
 
@@ -140,7 +142,7 @@ class Job extends BaseProject
           return array($status);
       }
     }
-    return null;
+    return array();
   }
 
   /**
@@ -216,7 +218,7 @@ class Job extends BaseProject
    *
    * @param {array} $conditions : filters
    *
-   * @return {array} : a list of jobs satisfying giving filters
+   * @return {integer} 
    */
   public function count( $conditions = null )
   {
@@ -381,7 +383,7 @@ class Job extends BaseProject
     {
       $ci = &get_instance();
       $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->allForJob($this->id, $status);
+      $this->_custom_vars[$index] = $ci->candidate->get( array('job_id' => $this->id, 'status' => $status) );
     }
     return $this->_custom_vars[$index];
   }
@@ -400,7 +402,7 @@ class Job extends BaseProject
     {
       $ci = &get_instance();
       $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->countForJob($this->id, $status);
+      $this->_custom_vars[$index] = $ci->candidate->count( array('job_id' => $this->id, 'status' => $status) );
     }
     return $this->_custom_vars[$index];
   }
@@ -445,9 +447,9 @@ class Job extends BaseProject
     else
     {
       $now = date('Y-m-d H:i:s');
-      if( $this->isFilled() )
+      if( $this->is('active') )
       {
-        $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
+        $diff = diffToString(diff($now, $this->start_date));
         $str  = 'Contract Started';
         if( $format == 'short' ) return 'Filled';
       }
@@ -700,25 +702,6 @@ class Job extends BaseProject
     $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
     
     return $CI->$index;
-  }
-
-  /** @todo
-   *
-   * @return @todo
-   */
-  public function lastAssignment()
-  {
-    $index = 'last_assignment_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('assignment', $name, true);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->from('fr_assignments')->where('fr_assignments.job_id = '.$this->id)->order_by('fr_assignments.start_date', 'DESC')->get()->row();
-      $this->$index = $CI->$name->load($this->$index);
-    }
-    return $this->$index;
   }
 
   /**

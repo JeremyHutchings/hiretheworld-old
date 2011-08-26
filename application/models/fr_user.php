@@ -230,12 +230,14 @@ class FR_User extends HTW_User
    */
   public function recentApplications()
   {
-    $this->db->limit(5);
-    // don't use multiton to cache as this result can change frequently
-    return $this->db->select('fr_candidates.*, users.*')
-      ->join('users', 'users.id=fr_candidates.provider_id')
-      ->where( 'fr_candidates.provider_id = '.$this->id )
-      ->get('fr_candidates')->result();
+    $index = '_recent_applications_'.$this->id.'_'.$status;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'candidate', true);
+      $this->_custom_vars[$index] = $ci->candidate->get(array('provider_id' => $this->id, 'status' => $status), array('activity_date' => 'DESC'), 5);
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -251,7 +253,7 @@ class FR_User extends HTW_User
     {
       $ci = &get_instance();
       $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->countForUser($this->id, $status);
+      $this->_custom_vars[$index] = $ci->candidate->count(array('provider_id' => $this->id, 'status' => $status));
     }
     return $this->_custom_vars[$index];
   }

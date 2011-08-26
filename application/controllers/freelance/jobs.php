@@ -363,7 +363,7 @@ class Jobs extends CI_Controller {
     // read the job
     $this->job->read($id);
 
-    $candidates = $this->candidate->allForJob($this->job, 'active');
+    $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
 
     foreach( $candidates as $candidate )
     {

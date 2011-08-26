@@ -25,7 +25,8 @@
         <? elseif( $candidate->is('hired') ): ?>
           <div class="span-23 hired-notice append-bottom">
             <div class="span-22 header-lg">
-              <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> accepted your offer for <strong><? echo $job->_html->title ?></strong>. <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>">Click here to view the contract</a>.
+              <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> accepted your offer for <strong><? echo $job->_html->title ?></strong>.
+              <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>">Click here to view the contract</a>.
             </div>
           </div>
       <? endif ?>

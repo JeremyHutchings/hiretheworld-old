@@ -5,7 +5,7 @@ update fr_jobs set status = 1 where status in (5, 6) and approved=1 and deleted=
 update fr_jobs set status = 5 where status = 6 and approved=0 and deleted=0;
 update fr_jobs set status = 1 where status = 4;
 
-/* Anthony, 08/19 */
+/* Related changes in summary views */
 
 /* Design contests summary views */
 create or replace view dt_combined_prizes as select project_id, sum(amount) amount from dt_prizes group by project_id;

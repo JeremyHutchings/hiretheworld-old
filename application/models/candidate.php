@@ -60,6 +60,82 @@ class Candidate extends BaseModel
   }
 
   /**
+   * prepares an application status for the filter
+   *
+   * @param {mixed} $status null by default
+   * @return {integer}
+   */
+  protected static function statusFilter( $status )
+  {
+    if( $status == 'archive' )
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
+    elseif( $status == 'active' )
+      return array(self::$_STATUS['draft'], self::$_STATUS['invited'], self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
+    elseif( isset( $status ) and ($status != 'all') )
+    {
+      if (is_array($status))
+      {
+        $filter = array();
+        foreach ($status as $cur)
+        {
+          $ret = self::statusFilter($cur);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
+        }
+        return $filter;
+      }
+      else
+      {
+        if( isset(self::$_STATUS[$status]) )
+          return array(self::$_STATUS[$status]);
+        elseif (is_numeric($status))
+          return array($status);
+      }
+    }
+    
+    return array();
+  }
+
+  /**
+   * returns a list of all applications filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of activity dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
+   *
+   * @return {array} : a list of applications satisfying giving filters
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+      
+    $this->db->group_by($this->_table.'.id');
+    if ( is_null($order_by) ) $order_by = array( 'activity_date' => 'DESC' );
+    if ( !is_null($limit) )
+    {
+      if ( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+    return parent::get( $conditions, $order_by );
+  }
+
+  /**
+   * returns the number of applications filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {integer} 
+   */
+  public function count( $conditions = null )
+  {
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+    
+    return parent::count( $conditions );
+  }
+
+  /**
    * Returns the freelancer of the application
    *
    * @return fr_user object
@@ -86,21 +162,12 @@ class Candidate extends BaseModel
    */
   public function assignment()
   {
-    $index = '_assignment_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('assignment', $name, true);
-      $this->$index = $this->db->select_max('id')
-        ->where( 'job_id = '.$this->job_id)
-        ->where( 'provider_id ='.$this->provider_id)
-        ->get('fr_assignments')
-        ->row();
-      $CI->$name->read( $this->$index->id );
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    if( !$this->exists() ) return false;
+    $name = '_assignment_for_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('assignment', $name, true);
+    $CI->$name->read( array('application_id' => $this->id) );
+    return $CI->$name;
   }
 
   /**
@@ -365,9 +432,15 @@ class Candidate extends BaseModel
   }
 
   /**
+   * creates a new application for a given user and a given job
    *
+   * @param {integer} $jobId : a job ID
+   * @param {integer} $userId : an ID of the user who applies for a job
+   * @param {object} $input : data
+   *
+   * @return {object}
    */
-  public function apply()
+  public function appcreateNewly()
   {
     $ci = &get_instance();
     $ci->load->model('htw_user', 'htw_user');
@@ -437,7 +510,7 @@ class Candidate extends BaseModel
       $now = date('Y-m-d H:i:s');
       if( $this->status == self::$_STATUS['hired'] )
       {
-        $diff = diffToString(diff($now, $this->Assignment()->start_date));
+        $diff = diffToString(diff($now, $this->assignment()->start_date));
         $ret = 'Hired '.$diff;
       }
       else
@@ -456,130 +529,6 @@ class Candidate extends BaseModel
       return $ret;
     }
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * prepares an application status for the filter
-   *
-   * @param {mixed} $status null by default
-   * @return {integer}
-   */
-  protected function filterStatus($status)
-  {
-    if( isset( $status ) and ($status != 'all') )
-    {
-      if (isset(self::$_STATUS[$status]))
-      {
-        $status = self::$_STATUS[$status];
-      }
-
-      if ($status == 'archive')
-      {
-        return 'status in ('.self::$_STATUS['withdrawn'].', '.self::$_STATUS['rejected'].')';
-      }
-      elseif ($status == 'active')
-      {
-        return 'status not in ('.self::$_STATUS['draft'].', '.self::$_STATUS['rejected'].', '.self::$_STATUS['withdrawn'].', '.self::$_STATUS['invited'].')';
-      }
-      // elseif ($status == self::$_STATUS['applied']) return 'status in ('.self::$_STATUS['applied'].', '.self::$_STATUS['pending'].')';
-      elseif (is_numeric($status))
-      {
-        return 'status = '.$status;
-      }
-    }
-    return '';
-  }
-
-  /**
-   * counts the number of job applications created by the given user (optionally
-   * filtered by a given status)
-   *
-   * @param {mixed} $user
-   * @param {mixed} $status null by default
-   * @return {integer}
-   */
-  public function countForUser($user, $status = null)
-  {
-    $where = $this->filterStatus($status);
-    if ($where) $this->db->where($where);
-
-    if (is_object($user)) $userId = $user->id;
-    else $userId = $user;
-
-    return $this->db
-      ->select('count(*) cnt')
-      ->where('fr_candidates.provider_id', $userId)
-      ->get('fr_candidates')->row()->cnt;
-  }
-
-  /**
-   * counts the number of applications for the given job (optionally
-   * filtered by a given status)
-   *
-   * @param {mixed} $job
-   * @param {mixed} $status null by default
-   * @return {integer}
-   */
-  public function countForJob($job, $status = null)
-  {
-    $where = $this->filterStatus($status);
-    if ($where) $this->db->where($where);
-
-    if (is_object($job)) $jobId = $job->id;
-    else $jobId = $job;
-
-    return $this->db
-      ->select('count(*) cnt')
-      ->where('fr_candidates.job_id', $jobId)
-      ->get('fr_candidates')->row()->cnt;
-  }
-
-  /**
-   * generates a list of job applications created by the given user (optionally
-   * filtered by a given status)
-   *
-   * @param {mixed} $user
-   * @param {mixed} $status null by default
-   * @return {array: stdObject}
-   */
-  public function allForUser($user, $status=null)
-  {
-    $where = $this->filterStatus($status);
-    if ($where) $this->db->where($where);
-
-    if (is_object($user)) $userId = $user->id;
-    else $userId = $user;
-
-    return $this->db
-      ->select('fr_candidates.*, users.*')
-      ->join('users', 'users.id=fr_candidates.provider_id')
-      ->where( 'fr_candidates.provider_id = '.$userId )
-      ->order_by('fr_candidates.activity_date', 'desc')
-      ->get('fr_candidates')->result();
-  }
-
-  /**
-   * generates a list of candidates for the given job (optionally filtered by a given status)
-   *
-   * @param {mixed} $job : job object or id
-   * @param {mixed} $status : null by default
-   * @return {array: stdObject}
-   */
-  public function allForJob($job, $status=null)
-  {
-    $where = $this->filterStatus($status);
-    if ($where) $this->db->where($where);
-
-    if (is_object($job)) $jobId = $job->id;
-    else $jobId = $job;
-
-    return $this->db
-      ->select('fr_candidates.*, users.*, fr_users.*')
-      ->join('users', 'users.id=fr_candidates.provider_id')
-      ->join('fr_users', 'users.id=fr_users.user_id')
-      ->where( 'fr_candidates.job_id = '.$jobId )
-      ->order_by('fr_candidates.activity_date', 'desc')
-      ->get('fr_candidates')->result();
   }
 
   /**
@@ -646,7 +595,7 @@ class Candidate extends BaseModel
    */
   private function updateSystemProject()
   {
-    $entries = $this->countForJob($this->job_id, 'active');
+    $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
 
     $CI = & get_instance();
     $CI->load->model_only('SystemProject');
