@@ -13,17 +13,16 @@
     </div>
   </div>
 </div>
-<div id="content" class="prepend-top">
+<div id="browse" class="prepend-top">
   <div class="container">
     <div class="span-6">
-      <div class="portalBlock prepend-top span-6">
+      <div class="portalBlock span-6">
         <div class="portalHeader">
           <h1>Filter</h1>
         </div>
         <div class="portalContent">
           <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>
             <div class="align-right">
-              <?= form_dropdown('filters', array(1=>'View Saved Search Filter')) ?>
               <a href="#" class="save">Save Search Filter</a>
             </div>
             <div class="options">

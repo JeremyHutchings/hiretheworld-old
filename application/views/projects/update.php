@@ -1,23 +1,34 @@
 <html><body>
-<div class="span-14" id="results">
-  <div class="pagination"><?= $links ?></div>
-    <a href="#">Expand All</a>
-    <a href="#">Collapse All</a>
+<div class="span-14 append-bottom" id="results">
+  <div class="span-7">
+    <a href="#" class="action small">Expand All</a>
+    <a href="#" class="action small">Collapse All</a>
+  </div>
+  <div class="span-7 align-right last">
+    <div class="pagination right"><?= $links ?></div>
+  </div>
   <? foreach ( $projects as $proj ): ?>
     <? $proj = $system_project->load($proj) ?>
     <? $proj->obj = $proj->project_factory() ?>
     <? $class = get_class($proj->obj) ?>
     <div class="result <?= $user_filter->inStatusGroup('OPEN', $proj->project_global_status) ? 'open' : 'closed' ?>">
       <? if ( $class == 'Project' ): ?>
+        <? if ( $proj->obj->getContestTypeString() == 'Design Contest' ): ?>
+          <? $icon_src = site_url('application/images/job-type-design.png') ?>
+          <? $proj_url = site_url('designtourney/project/'.url_title($proj->project_name).'/brief/'.$proj->obj->id) ?>
+          <? $submit_url = site_url('designtourney/entries/add/'.$proj->obj->id) ?>
+        <? elseif ( $proj->obj->getContestTypeString() == 'Idea Contest' ): ?>
+          <? $icon_src = site_url('application/images/job-type-idea.png') ?>
+          <? $proj_url = site_url('idea-contests/project/'.url_title($proj->project_name).'/brief/'.$proj->obj->id) ?>
+          <? $submit_url = site_url('idea-contests/entries/add/'.$proj->obj->id) ?>
+        <? elseif ( $proj->obj->getContestTypeString() == 'Video Contest' ): ?>
+          <? $icon_src = site_url('application/images/job-type-video.png') ?>
+          <? $proj_url = site_url('viral-contests/brief/'.url_title($proj->project_name).'/'.$proj->obj->id) ?>
+          <? $submit_url = site_url('viral-contests/contests/upload-entry/'.$proj->obj->id) ?>
+        <? endif ?>
         <div class="span-13">
-          <? if ( $proj->obj->getContestTypeString() == 'Design Contest' ): ?>
-            <img src="<?= site_url('application/images/job-type-design.png') ?>" class="project-icon" />
-          <? elseif ( $proj->obj->getContestTypeString() == 'Idea Contest' ): ?>
-            <img src="<?= site_url('application/images/job-type-idea.png') ?>" class="project-icon" />
-          <? elseif ( $proj->obj->getContestTypeString() == 'Video Contest' ): ?>
-            <img src="<?= site_url('application/images/job-type-video.png') ?>" class="project-icon" />
-          <? endif ?>
-          <a href="" class="large"><?= $proj->project_name ?></a>
+          <img src="<?= $icon_src ?>" class="project-icon" />
+          <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
             <a href="#">Contest</a> &raquo;
             <a href="#"><?= $proj->obj->getContestTypeString() ?></a> &raquo;
@@ -26,36 +37,40 @@
           </div>
         </div>
         <div class="span-13 prepend-top">
-          <div class="span-2">
+          <div class="span-3">
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />Prize
+              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />
+              Prize
             </div>
             <div class="giant"><?= money($proj->project_total, true) ?></div>
           </div>
           <div class="span-4">
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />Time Remaining
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
+              Time Remaining
             </div>
             <div class="giant"><?= $proj->obj->remainingTime() ?></div>
           </div>
           <div class="span-3">
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />Entries
+              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />
+              Entries
             </div>
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
-          <div class="span-4 last">
-            <a href="<?= site_url() ?>" class="small action right span-2 last">Submit Entry</a>
+          <div class="span-3 last">
+            <a href="<?= $submit_url ?>" class="small action right span-2 last">Submit Entry</a>
           </div>
         </div>
       <? else: ?>
         <div class="span-13">
           <? if ( $proj->obj->isHourly() ): ?>
-            <img src="<?= site_url('application/images/job-type-hourly.png') ?>" class="project-icon" />
+            <? $icon_src = site_url('application/images/job-type-hourly.png') ?>
           <? elseif ( $proj->obj->isFixed() ): ?>
-            <img src="<?= site_url('application/images/job-type-fixed.png') ?>" class="project-icon" />
+            <? $icon_src = site_url('application/images/job-type-fixed.png') ?>
           <? endif ?>
-          <a href="" class="large"><?= $proj->project_name ?></a>
+          <img src="<?= $icon_src ?>" class="project-icon" />
+          <a href="<? site_url('freelance/jobs/view/'.$proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
             <a href="#">Job</a> &raquo;
             <a href="#"><?= $proj->obj->subcategory()->category()->name ?></a> &raquo;
@@ -63,7 +78,7 @@
           </div>
         </div>
         <div class="span-13 prepend-top">
-          <div class="span-2">
+          <div class="span-3">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />Budget
             </div>
@@ -86,8 +101,8 @@
             </div>
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
-          <div class="span-4 last">
-            <a href="<?= site_url() ?>" class="small action right last span-2">Apply</a>
+          <div class="span-3 last">
+            <a href="<? site_url('freelance/applications/create/'.$proj->obj->id) ?>" class="small action right last span-2">Apply</a>
           </div>
         </div>
       <? endif ?>
