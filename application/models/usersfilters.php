@@ -236,7 +236,7 @@ class UsersFilters extends BaseModel
     $data = (object)$data;
 
     // check to see if 'all' has been checked
-    if (property_exists($data, 0))
+    if (array_key_exists(0, (array)$data))
     {
       return json_encode((object)array(0 => 0));
     }
@@ -336,7 +336,7 @@ class UsersFilters extends BaseModel
     $data = (object)$data;
 
     // check to see if 'all' has been checked
-    if (property_exists($data, 0))
+    if (array_key_exists(0, (array)$data))
     {
       return json_encode((object)array(0 => 0));
     }
@@ -439,11 +439,11 @@ class UsersFilters extends BaseModel
     }
 
     // contest categories
-    $property = getObjProperty($data, 'contest_category', 'is_object');
+    $property = getObjProperty($data, 'contest_category', 'is_object|is_array');
     $this->subcategory_list_contest = $this->validateContestCategories($property);
 
     // freelance categories
-    $property = getObjProperty($data, 'job_category', 'is_object');
+    $property = getObjProperty($data, 'job_category', 'is_object|is_array');
     $this->subcategory_list_freelance = $this->validateFreelanceCategories($property);
 
     // modified
@@ -694,6 +694,134 @@ class UsersFilters extends BaseModel
     }
 
     return $data;
+  }
+
+  /**
+   * get list of all contest subcategories matched in this filter
+   *
+   * @return array
+   */
+  public function getContestSubcategories()
+  {
+    $contest_types = json_decode($this->subcategory_list_contest);
+    if (!is_object($contest_types))
+    {
+      return array();
+    }
+
+    $ci = &get_instance();
+    $tempCategory = $ci->load->model_temp('Category', true);
+
+    if (isset($contest_types->{0}))
+    {
+      // want all types
+      $contest_types = array();
+      $contest_types[category::$_TYPES['dt_project']] = category::$_TYPES['dt_project'];
+      $contest_types[category::$_TYPES['video_contest']] = category::$_TYPES['video_contest'];
+      $contest_types[category::$_TYPES['idea_contest']] = category::$_TYPES['idea_contest'];
+    }
+
+    $list = array();
+    foreach ($contest_types as $contest_type => $categories)
+    {
+      if (!is_object($categories))
+      {
+        // want all categories
+        $categories = array();
+        $data = $tempCategory->all($contest_type);
+        foreach ($data as $category)
+        {
+          $categories[$category->id] = $category->id;
+        }
+
+      }
+
+      // handle categories
+      foreach ($categories as $category_id => $subcategories)
+      {
+        if (!is_object($subcategories))
+        {
+          // want all subcategories
+          $tempCategory->read($category_id);
+          $allSubcategories = $tempCategory->projectTypes();
+
+          $subcategories = array();
+          foreach ($allSubcategories as $subcategory)
+          {
+            $list[] = $subcategory->id;
+          }
+
+          continue;
+        }
+
+        // handle individual subcategories
+        foreach ($subcategories as $subcategory_id => $subcategory_value)
+        {
+          $list[] = $subcategory_id;
+        }
+
+      }
+
+    }
+
+    return $list;
+  }
+
+  /**
+   * get list of all job subcategories matched in this filter
+   *
+   * @return array
+   */
+  public function getFreelanceSubcategories()
+  {
+    $categories = json_decode($this->subcategory_list_freelance);
+    if (!is_object($categories))
+    {
+      return array();
+    }
+
+    $ci = &get_instance();
+    $tempCategory = $ci->load->model_temp('Category', true);
+
+    if (isset($categories->{0}))
+    {
+      // want all categories
+      $categories = array();
+      $allCategories = $tempCategory->all(category::$_TYPES['category'], true);
+      foreach ($allCategories as $category)
+      {
+        $categories[$category->id] = $category->id;
+      }
+
+    }
+
+    // handle categories
+    $list = array();
+    foreach ($categories as $category_id => $subcategories)
+    {
+      if (!is_object($subcategories))
+      {
+        // handle subcategories
+        $tempCategory->read($category_id);
+        $subdata = $tempCategory->subCategories(true);
+
+        foreach ($subdata as $subcategory)
+        {
+          $list[] = $subcategory->id;
+        }
+
+        continue;
+      }
+
+      // handle individual subcategories
+      foreach ($subcategories as $subcategory_id => $subcategory_value)
+      {
+        $list[] = $subcategory_id;
+      }
+
+    }
+
+    return $list;
   }
 
   /**

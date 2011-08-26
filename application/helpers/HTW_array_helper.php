@@ -112,9 +112,11 @@
    * Return the property $name from object $data.  Return $default if
    * the property is not available.
    *
-   * also check for the correct type by running the function name passed
-   * in through $validation_func.  The validation function takes a
+   * Also check for the correct type by running the function name passed
+   * in through $validation_func_list.  A validation function takes a
    * single parameter and is passed the member variable $data->$name.
+   *
+   * $validation_func_list is a pipe-separated list.
    *
    * @param mixed (object|array)
    * @param string
@@ -122,7 +124,7 @@
    * @param mixed
    * @return mixed
    */
-  function getObjProperty($data, $name, $validation_func = null, $default = false)
+  function getObjProperty($data, $name, $validation_func_list = null, $default = false)
   {
     if (is_object($data))
     {
@@ -139,9 +141,14 @@
     }
 
     // check type
-    if ((!function_exists($validation_func)) || $validation_func($data[$name]))
+    $validation_func_list = explode('|', $validation_func_list);
+    foreach ($validation_func_list as $validation_func)
     {
-      return $data[$name];
+      if (function_exists($validation_func) && $validation_func($data[$name]))
+      {
+        return $data[$name];
+      }
+
     }
 
     return $default;

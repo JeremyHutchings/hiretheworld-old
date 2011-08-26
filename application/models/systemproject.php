@@ -413,46 +413,43 @@ class SystemProject extends BaseModel
    */
   private function createJobFilterQuery($filter)
   {
-    // handle show_* flags
-    $show_array = array();
+    // Need to load subcategory lists first because they interfere with
+    // $this->db.
 
-    $subcategory_list_contest = new stdClass();
-    if ($filter->subcategory_list_contest)
-    {
-      $subcategory_list_contest = json_decode($filter->subcategory_list_contest);
-      foreach ($subcategory_list_contest as $key => $value)
-      {
-        // $key is a string
-        if ($key == 0)
-        {
-          // preset to all contests
-          $show_array = array(2, 4, 5);
-          break;
-        }
-        else
-        {
-          $show_array[] = $key;
-        }
+    // filter by categories
+    $contest_subcategories = $filter->getContestSubcategories();
+    $freelance_subcategories = $filter->getFreelanceSubcategories();
 
-      }
-
-    }
-
+    // create query from filter data
     $global_status_mask = (int)$filter->global_status_mask;
 
     $this->db->from($this->_table);
+
+    // project subcategories are implemented as an IN condition to avoid a join
+    if (count($contest_subcategories) && count($freelance_subcategories))
+    {
+      $where = '';
+      $where .= '((`project_subcategory_id` IN (' . implode(',', $contest_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(2, 4, 5)) . ')))';
+      $where .= ' OR ';
+      $where .= '((`project_subcategory_id` IN (' . implode(',', $freelance_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(3)) . ')))';
+
+      $this->db->where($where);
+    }
+    elseif (count($contest_subcategories))
+    {
+      $this->db->where_in('project_subcategory_id', $contest_subcategories);
+      $this->db->where_in('project_type', array(2, 4, 5));
+    }
+    elseif (count($freelance_subcategories))
+    {
+      $this->db->where_in('project_subcategory_id', $freelance_subcategories);
+      $this->db->where_in('project_type', array(3));
+    }
 
     $this->db
       ->where('project_visible', 1)
       ->where('project_deleted', 0)
       ->where("(project_global_status & $global_status_mask) > 0");
-
-    // Only care about project types if at least one is given; otherwise
-    // we should show all project types.
-    if (count($show_array))
-    {
-      $this->db->where_in('project_type', $show_array);
-    }
 
     if ($filter->modified_low != -1)
     {
