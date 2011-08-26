@@ -4,38 +4,78 @@
     <a href="#">Expand All</a>
     <a href="#">Collapse All</a>
   <? foreach ( $projects as $proj ): ?>
-    <? $proj = (object)$proj ?>
+    <? $proj = $system_project->load($proj) ?>
+    <? $proj->obj = $proj->project_factory() ?>
+    <? $class = get_class($proj->obj) ?>
     <div class="result <?= $user_filter->inStatusGroup('OPEN', $proj->project_global_status) ? 'open' : 'closed' ?>">
-      <img src="<?= site_url('application/images/job-type-design.png') ?>" class="project-icon" />
-      <a href="" class="large"><?= $proj->project_name ?></a>
-      <div class="small">Design Contest: Logo</div>
-      <br>
-      <div class="project-info">
-        <div>
+      <? if ( $class == 'Project' ): ?>
+        <div class="project span-13">
+          <img src="<?= site_url('application/images/job-type-design.png') ?>" class="project-icon" />
+          <a href="" class="large"><?= $proj->project_name ?></a>
           <div class="small">
-            <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />
-            Budget
+            <a href="#"><?= get_class($proj->obj) ?></a> > 
+            <a href="#"><?= $proj->obj->projectType()->name ?></a>
           </div>
-          <div class="giant"><?= money($proj->project_total, true) ?></div>
         </div>
-        <div>
+        <div class="project-info span-13">
+          <div class="span-2">
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />Prize
+            </div>
+            <div class="giant"><?= money($proj->project_total, true) ?></div>
+          </div>
+          <div class="span-4">
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />Time Remaining
+            </div>
+            <div class="giant"><?= $proj->obj->remainingTime() ?></div>
+          </div>
+          <div class="span-3">
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />Entries
+            </div>
+            <div class="giant"><?= $proj->project_entries ?></div>
+          </div>
+          <div class="span-4 last">
+            <a href="<?= site_url() ?>" class="small action right last">Submit Entry</a>
+          </div>
+        </div>
+      <? else: ?>
+        <div class="job">
+          <img src="<?= site_url('application/images/job-type-design.png') ?>" class="project-icon" />
+          <a href="" class="large"><?= $proj->project_name ?></a>
           <div class="small">
-            <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
-            Estimated End Date
+            <a href="#"><?= get_class($proj->obj) ?></a>
+            <a href="#">asdf</a>
           </div>
-          <div class="giant">June of never</div>
         </div>
-        <div>
-          <div class="small">
-            <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />
-            Entries
+        <div class="project-info">
+          <div>
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />
+              Budget
+            </div>
+            <div class="giant"><?= money($proj->project_total, true) ?></div>
           </div>
-          <div class="giant"><?= $proj->project_entries ?></div>
+          <div>
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
+              Estimated End Date
+            </div>
+            <div class="giant"><?= date('M j, Y', strtotime($proj->obj->estimated_end_date)) ?></div>
+          </div>
+          <div>
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />
+              Entries
+            </div>
+            <div class="giant"><?= $proj->project_entries ?></div>
+          </div>
+          <a href="<?= site_url() ?>" class="small action right last">
+            Submit Entry
+          </a>
         </div>
-        <a href="<?= site_url() ?>" class="small action right last">
-          Submit Entry
-        </a>
-      </div>
+      <? endif ?>
     </div>
   <? endforeach ?>
 </div>
