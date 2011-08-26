@@ -39,6 +39,12 @@ function update(url) {
 }
 
 $(function(){
+  $('.expand-all').click(function(ev){
+    $('.public-description').slideDown();
+  });
+  $('.collapse-all').click(function(ev){
+    $('.public-description').slideUp();
+  });
   $('.pagination a').live('click', function(ev){
     ev.preventDefault();
     update($(this).attr('href'));

@@ -1,8 +1,8 @@
 <html><body>
 <div class="span-14 append-bottom" id="results">
   <div class="span-7">
-    <a href="#" class="action small">Expand All</a>
-    <a href="#" class="action small">Collapse All</a>
+    <a href="#" class="action small expand-all">Expand All</a>
+    <a href="#" class="action small collapse-all">Collapse All</a>
   </div>
   <div class="span-7 align-right last">
     <div class="pagination right"><?= $links ?></div>
@@ -10,9 +10,8 @@
   <? foreach ( $projects as $proj ): ?>
     <? $proj = $system_project->load($proj) ?>
     <? $proj->obj = $proj->project_factory() ?>
-    <? $class = get_class($proj->obj) ?>
     <div class="result <?= $user_filter->inStatusGroup('OPEN', $proj->project_global_status) ? 'open' : 'closed' ?>">
-      <? if ( $class == 'Project' ): ?>
+      <? if ( $proj->project_type != $this->config->item('sites')->freelance ): ?>
         <? if ( $proj->obj->getContestTypeString() == 'Design Contest' ): ?>
           <? $icon_src = site_url('application/images/job-type-design.png') ?>
           <? $proj_url = site_url('designtourney/project/'.url_title($proj->project_name).'/brief/'.$proj->obj->id) ?>
@@ -61,6 +60,9 @@
           <div class="span-3 last">
             <a href="<?= $submit_url ?>" class="small action right span-2 last">Submit Entry</a>
           </div>
+          <div class="prepend-top span-13 last hidden public-description">
+            <?= $proj->obj->public_description ?>
+          </div>
         </div>
       <? else: ?>
         <div class="span-13">
@@ -70,7 +72,7 @@
             <? $icon_src = site_url('application/images/job-type-fixed.png') ?>
           <? endif ?>
           <img src="<?= $icon_src ?>" class="project-icon" />
-          <a href="<? site_url('freelance/jobs/view/'.$proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
+          <a href="<?= site_url('freelance/jobs/view/'.$proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
             <a href="#">Job</a> &raquo;
             <a href="#"><?= $proj->obj->subcategory()->category()->name ?></a> &raquo;
