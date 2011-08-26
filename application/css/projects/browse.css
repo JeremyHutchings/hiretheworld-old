@@ -16,6 +16,9 @@
   color: black;
   font: normal 15px/20px Arial;
 }
+#browse .portalContent .filter-form {
+  width: 100%;
+}
 #browse .portalContent .options {
   width: 100%;
   border-top: 1px solid #999;

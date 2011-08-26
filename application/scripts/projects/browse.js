@@ -39,6 +39,16 @@ function update(url) {
 }
 
 $(function(){
+  $('.save-filter').click(function(ev){
+    ev.preventDefault();
+    $.post(
+      $(this).attr('href'), {
+        filter_name: $('input', $(this).closest('.filter-form')).val()
+      }, function(data) {
+        console.log(data);
+      }
+    );
+  });
   $('.description-toggler').live('click', function(ev){
     var toggler = $(this);
     $('.public-description', $(this).closest('.result')).slideToggle('fast', function(){
