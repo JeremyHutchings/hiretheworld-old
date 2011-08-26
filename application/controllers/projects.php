@@ -132,7 +132,7 @@ class Projects extends CI_Controller
     $this->UsersFilters->save();
     redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UsersFilters->name);
   }
-  
+
   public function test()
   {
     $json_str = '{"filters":"1","status":["1"],"contest_category":{"3":{"20":{"5":"5","7":"7"}},"9":"9","8":{"32":"32"}},"end_date":"30","budget_range":"150,500","job_category":{"1":{"147":"147","148":"148"},"6":"6"},"posted_since":"30"}';
