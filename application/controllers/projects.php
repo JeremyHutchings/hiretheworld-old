@@ -113,7 +113,9 @@ class Projects extends CI_Controller
     $this->UsersFilters->name = $this->input->post('filter_name');
     $this->UsersFilters->user_id = $this->auth_user->id;
     $this->UsersFilters->save();
-    echo 'asdf';
+    $data['filters'] = $this->auth_user->filters();
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
   
   public function test()

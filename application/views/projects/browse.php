@@ -165,7 +165,6 @@
               ?>
             </div>
             <div class="filter-form">
-              <?= form_input('filter_name') ?>
               <a href="<?= site_url('projects/saveFilter') ?>" class="save-filter">Save Search Filter</a>
             </div>
           <?= form_close() ?>

@@ -2409,6 +2409,11 @@ class HTW_User extends BaseModel
     }
   }
 
+  public function filters()
+  {
+    return $this->db->get_where('users_filters', array('user_id'=>$this->id))->result();
+  }
+  
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

@@ -41,13 +41,13 @@ function update(url) {
 $(function(){
   $('.save-filter').click(function(ev){
     ev.preventDefault();
-    $.post(
-      $(this).attr('href'), {
-        filter_name: $('input', $(this).closest('.filter-form')).val()
-      }, function(data) {
+    var url = $(this).attr('href');
+    $('#filter').ajaxSubmit({
+      url: url,
+      success: function(data) {
         console.log(data);
       }
-    );
+    });
   });
   $('.description-toggler').live('click', function(ev){
     var toggler = $(this);
