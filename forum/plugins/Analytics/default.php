@@ -34,7 +34,7 @@ class analyticsPlugin extends Gdn_Plugin
     // IS BELOW, BUT I ASSURE YOU THAT ALL ZEROES WILL NOT MAKE MR.
     // GOOGLE A HAPPY CAMPER!
     // ************************************************************
-    $WebId = 'UA-0000000-0';
+    $WebId = 'UA-16971460-2';
 
     // Now we're just going to add our javascript to the head.  It's not
     // super pretty formatted, but it works and working is half the battle.
