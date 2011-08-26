@@ -81,3 +81,7 @@
   line-height: 24px;
   font-weight: bold;
 }
+#content .hourly {
+  font-size: 13px;
+  color: grey;
+}

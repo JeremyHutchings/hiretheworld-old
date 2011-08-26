@@ -19,9 +19,9 @@
           <? endif ?>
           <a href="" class="large"><?= $proj->project_name ?></a>
           <div class="small">
-            <a href="#">Contest</a> > 
-            <a href="#"><?= $proj->obj->getContestTypeString() ?></a> > 
-            <a href="#"><?= $proj->obj->projectType()->category()->name ?></a> >
+            <a href="#">Contest</a> &raquo;
+            <a href="#"><?= $proj->obj->getContestTypeString() ?></a> &raquo;
+            <a href="#"><?= $proj->obj->projectType()->category()->name ?></a> &raquo;
             <a href="#"><?= $proj->obj->projectType()->name ?></a>
           </div>
         </div>
@@ -50,16 +50,16 @@
         </div>
       <? else: ?>
         <div class="span-13">
-          <? if ( $proj->obj->type == 'h' ): ?>
+          <? if ( $proj->obj->isHourly() ): ?>
             <img src="<?= site_url('application/images/job-type-hourly.png') ?>" class="project-icon" />
-          <? elseif ( $proj->obj->type == 'f' ): ?>
+          <? elseif ( $proj->obj->isFixed() ): ?>
             <img src="<?= site_url('application/images/job-type-fixed.png') ?>" class="project-icon" />
           <? endif ?>
           <a href="" class="large"><?= $proj->project_name ?></a>
           <div class="small">
-            <a href="#">Job</a> > 
-            <a href="#"><?= $proj->obj->type ?></a> >
-            <a href="#">asdf</a>
+            <a href="#">Job</a> &raquo;
+            <a href="#"><?= $proj->obj->subcategory()->category()->name ?></a> &raquo;
+            <a href="#"><?= $proj->obj->subcategory()->name ?></a>
           </div>
         </div>
         <div class="span-13 prepend-top">
@@ -67,7 +67,12 @@
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />Budget
             </div>
-            <div class="giant"><?= money($proj->project_total, true) ?></div>
+            <div class="giant">
+              <?= money($proj->obj->budget, true) ?>
+              <? if ( $proj->obj->isHourly() ): ?>
+                <span class="hourly">/hr</span>
+              <? endif ?>
+            </div>
           </div>
           <div class="span-4">
             <div class="small">
