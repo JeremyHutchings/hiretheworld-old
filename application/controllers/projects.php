@@ -42,11 +42,6 @@ class Projects extends CI_Controller
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UsersFilters;
 
-    echo "<pre>";
-    print_r($this->input->post());
-    print_r($this->UsersFilters);
-    echo "</pre>";
-
     $this->load->library('pagination');
     $config['base_url'] = site_url('projects/update');
     $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
