@@ -140,6 +140,11 @@
       return $default;
     }
 
+    if (is_null($validation_func_list))
+    {
+      return $data[$name];
+    }
+
     // check type
     $validation_func_list = explode('|', $validation_func_list);
     foreach ($validation_func_list as $validation_func)

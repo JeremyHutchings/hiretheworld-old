@@ -433,7 +433,8 @@ class SystemProject extends BaseModel
       $where .= ' OR ';
       $where .= '((`project_subcategory_id` IN (' . implode(',', $freelance_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(3)) . ')))';
 
-      $this->db->where($where);
+      // enclosing parentheses are important because of the 'OR'!
+      $this->db->where("($where)");
     }
     elseif (count($contest_subcategories))
     {
