@@ -41,7 +41,14 @@ function update(url) {
 $(function(){
   $('.save-filter').click(function(ev){
     ev.preventDefault();
-    $('#filter').attr('action', $(this).attr('href')).submit();
+    var $input = $('input[name="filter_name"]');
+    if ( $input.hasClass('hidden') ) {
+      $input.removeClass('hidden')
+      $input.focus();
+      $(this).html('<br />Click here to save');
+    } else {
+      $('#filter').attr('action', $(this).attr('href')).submit();
+    }
   });
   $('.description-toggler').live('click', function(ev){
     var toggler = $(this);

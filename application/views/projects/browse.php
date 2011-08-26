@@ -23,7 +23,7 @@
         <div class="portalContent">
           <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>
             <div class="filter-form">
-              <?= form_input('filter_name') ?>
+              <?= form_input(array('name'=>'filter_name', 'class'=>'hidden')) ?>
               <a href="<?= site_url('projects/saveFilter') ?>" class="save-filter">Save Search Filter</a>
             </div>
             <div class="options">
@@ -163,9 +163,6 @@
                   echo form_label(form_checkbox('status[]', $key, $user_filter->inStatusGroup($key), 'id="status-'.$key.'"').$val, 'status-'.$key);
                 }
               ?>
-            </div>
-            <div class="filter-form">
-              <a href="<?= site_url('projects/saveFilter') ?>" class="save-filter">Save Search Filter</a>
             </div>
           <?= form_close() ?>
         </div>
