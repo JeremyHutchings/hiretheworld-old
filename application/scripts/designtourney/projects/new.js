@@ -69,7 +69,14 @@ function setup()
     for( i = 0; i < collection.length; i++ ) {
       $(collection[i]).rules('add', {required : true });
     } 
-    $('input[name="email"]').rules('add', {required : true });
+    $('input[name="email"]').rules('add', {
+      required : true, 
+      email: true,
+      remote: $('#base_url').val()+'validate/unique/email_address',
+      messages : {
+        remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
+      }
+    });
     $('input[name="address2"]').rules('remove','required');
   }
 }
@@ -202,28 +209,28 @@ $(function()
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
+    $('#brief-form').validate();
     if( $('#brief-form').valid() ) {
-      var payment_form = '';
+      var payment_form = '', collection, i, new_element, email_address;
       if( $('input[name="payment_method_id"]').val() == '' ) {
         var project_id = $('input[name="project_id"]').val();
-        alert(project_id);
         var url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
-        alert(url);
         payment_form = $('<form id="payment-form" method="post" action="'+url+'"></form>');
-        alert(payment_form);
-        $('input, select','div.payment-details').each( function(index, element) {
-          var new_element = $(element).clone(true);
+        
+        collection = $('input, select','div.payment-details');
+        for( i = 0; i < collection.length; i++ ) {
+          new_element = $(collection[i]).clone(true, true);
           payment_form.append(new_element);
-        });
-        var email_address = $('input[name="email"]').clone(true);
+        }
+        email_address = $('input[name="email"]').clone(true);
+        $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
+        $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
+        $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
+        $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', 'div.payment-details').val() );
         payment_form.append(email_address);
-        alert('holy moly');
         $('body').append($(payment_form).hide());
         $('#payment-form').submit();
       }
-    }
-    else {
-      console.log('suck it');
     }
   });
 
@@ -265,7 +272,6 @@ $(function()
 
   $('select[name="countryCode"]').live('change', function(ev) {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    console.log(url);
     $('#province').hide();
     $('select[name="provinceCode"]').html('<option value="">Select One ...</option>');
     $.getJSON(url,function(data) {

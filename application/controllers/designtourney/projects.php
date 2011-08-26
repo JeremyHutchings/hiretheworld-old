@@ -721,8 +721,10 @@ class Projects extends CI_Controller {
 
   function pay($id, $type = "credit card", $purpose = 'publish')
   {        
-    exit('works');
     $this->project->read($id);
+
+    // If there is a project_id in the session, that means there is a user
+    // who hasn't logged in that's starting the contest.
     if( $this->session->userdata('project_id') )
     {
       $name = explode( ' ', $this->input->post('cardOwner'), 2 );
@@ -732,9 +734,24 @@ class Projects extends CI_Controller {
       $this->auth_user->company_name = $this->project->organization_name;
 
       $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
-
-      $this->load->model('address');
-
+      if( $this->auth_user and $this->auth_user->exists() )
+      {
+        $this->project->owner_id = $this->auth_user->id;
+        $this->project->save();
+        $this->session->unset_userdata('project_id'); 
+        $this->load->model('address');
+        $this->load->model('country');
+        $this->country->readByCode( $this->input->post('countryCode'));
+        $this->address->phone_number = $this->input->post('phone');
+        $this->address->street = $this->input->post('address1').' '.$this->input->post('address2');
+        $this->address->city = $this->input->post('city');
+        $this->address->state = $this->input->post('provinceCode');
+        $this->address->zip_code = $this->input->post('postalCode');
+        $this->address->country_id = $this->country->id;
+        $this->address->date = date('Y-m-d H:i:s');
+        $this->address->user_id = $this->auth_user->id;
+        $this->address->save();
+      }
     }
     if( $this->auth_user->owns($this->project) or $type == "paypal" or $this->session->userdata('project_id') )
     {
@@ -1510,6 +1527,7 @@ class Projects extends CI_Controller {
     $this->load->model('file');
     $this->load->model('country');
     $this->load->model('category');
+    $this->load->model('paymentmethod');
     
     if( !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
     {
@@ -1583,6 +1601,7 @@ class Projects extends CI_Controller {
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
       $data['optionalQuestions'] = $this->project->questions('optional');
       $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+      $data['paymentMethodObject'] = $this->paymentmethod;
     }
 
     if( $this->input->get('step') == 2 )

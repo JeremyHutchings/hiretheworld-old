@@ -178,7 +178,7 @@
       <div class="large">Contact Information</div>
       <div class="span-23 append-bottom">
         <div class="span-2 text-right">
-          <?= form_label('Email:','email') ?>
+          <?= form_label('Email:','email','class="forget"') ?>
         </div>
         <div class="span-19 last">
           <?= form_input('email','') ?>

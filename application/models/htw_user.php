@@ -419,6 +419,8 @@ class HTW_User extends BaseModel
    */
   public function paymentMethods($status = null)
   {
+    if( !$this->exists() )
+      return array();
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
     return $CI->paymentMethod->get( $this->id, $status );
@@ -2536,8 +2538,8 @@ class HTW_User extends BaseModel
 
       return $this;
     }
-    
-    return false;
+    $this->clear(); 
+    return $this;
   }
   
   /**

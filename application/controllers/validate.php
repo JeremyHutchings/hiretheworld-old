@@ -56,7 +56,9 @@ class Validate extends CI_Controller {
           $data['data'] = true;
       break;
       case 'email_address':
-        if( $this->db->where( "email_address = '".$this->input->get('email_address')."'" )->from('users')->get()->num_rows() == 0 )
+        if( !$email = $this->input->get('email_address') )
+          $email = $this->input->get('email');
+        if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
           $data['data'] = true;
       break;
       case 'promo_code':
