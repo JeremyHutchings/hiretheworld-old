@@ -1,3 +1,5 @@
+<?= form_hidden('expand-img', site_url('application/images/expand.png')) ?>
+<?= form_hidden('collapse-img', site_url('application/images/collapse.png')) ?>
 <html><body>
 <div class="span-14 append-bottom" id="results">
   <div class="span-7">
@@ -63,6 +65,7 @@
           <div class="prepend-top span-13 last hidden public-description">
             <?= $proj->obj->public_description ?>
           </div>
+          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" />
         </div>
       <? else: ?>
         <div class="span-13">
@@ -106,6 +109,10 @@
           <div class="span-3 last">
             <a href="<? site_url('freelance/applications/create/'.$proj->obj->id) ?>" class="small action right last span-2">Apply</a>
           </div>
+          <div class="prepend-top span-13 last hidden public-description">
+            <?= $proj->obj->description ?>
+          </div>
+          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" />
         </div>
       <? endif ?>
     </div>

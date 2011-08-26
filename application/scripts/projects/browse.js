@@ -39,11 +39,25 @@ function update(url) {
 }
 
 $(function(){
-  $('.expand-all').click(function(ev){
-    $('.public-description').slideDown();
+  $('.description-toggler').live('click', function(ev){
+    var toggler = $(this);
+    $('.public-description', $(this).closest('.result')).slideToggle('fast', function(){
+      if ($(this).is(':visible')) {
+        toggler.attr('src', $('input[name="collapse-img"]').val());
+      } else {
+        toggler.attr('src', $('input[name="expand-img"]').val());
+      }
+    });
   });
-  $('.collapse-all').click(function(ev){
-    $('.public-description').slideUp();
+  $('.expand-all').live('click', function(ev){
+    $('.public-description').slideDown('fast', function(){
+      $('.description-toggler').attr('src', $('input[name="collapse-img"]').val());
+    });
+  });
+  $('.collapse-all').live('click', function(ev){
+    $('.public-description').slideUp('fast', function(){
+      $('.description-toggler').attr('src', $('input[name="expand-img"]').val());
+    });
   });
   $('.pagination a').live('click', function(ev){
     ev.preventDefault();
