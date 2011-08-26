@@ -1,10 +1,12 @@
 <html><body>
 <div class="span-14" id="results">
   <div class="pagination"><?= $links ?></div>
+    <a href="#">Expand All</a>
+    <a href="#">Collapse All</a>
   <? foreach ( $projects as $proj ): ?>
     <? $proj = (object)$proj ?>
     <div class="result <?= UsersFilters::inStatusGroup($proj->project_global_status, 'OPEN') ? 'open' : 'closed' ?>">
-      <img src="<?= site_url('application/images/employers-profile-icons-design.png') ?>" class="project-icon" />
+      <img src="<?= site_url('application/images/job-type-design.png') ?>" class="project-icon" />
       <a href="" class="large"><?= $proj->project_name ?></a>
       <div class="small">Design Contest: Logo</div>
       <br>

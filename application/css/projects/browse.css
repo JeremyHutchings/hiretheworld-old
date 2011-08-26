@@ -91,3 +91,7 @@
   line-height: 24px;
   font-weight: bold;
 }
+#content .pagination {
+  float: none;
+  text-align: right;
+}
