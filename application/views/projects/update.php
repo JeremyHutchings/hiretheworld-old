@@ -124,6 +124,7 @@
   <a href="<?= site_url('asdf') ?>">All Contests</a><br>
   <a href="<?= site_url('asdf') ?>">All Jobs</a><br><br>
   <b>Custom Filters</b><br>
+  <?= empty($filters) ? 'Your custom filters will go here!' : '' ?>
   <? foreach ( $filters as $f ): ?>
     <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>"><?= $f->name ?></a><br>
   <? endforeach ?>
