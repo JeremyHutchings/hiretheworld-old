@@ -39,6 +39,8 @@ class Projects extends CI_Controller
     $per_page = (int)$this->input->get('per_page');
     $per_page += ($per_page <= 0) ? 0 : -1;
 
+    $data['filters'] = $this->auth_user->filters();
+    
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, $per_page * 10);
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UsersFilters;
@@ -81,7 +83,7 @@ class Projects extends CI_Controller
     // data for function update
     $data['update_data'] = $this->getUpdateData();
     $data['update_view'] = 'projects/update';
-
+    
     $this->load->view('includes/main', $data);
   }
 
@@ -128,9 +130,7 @@ class Projects extends CI_Controller
     $this->UsersFilters->name = $this->input->post('filter_name');
     $this->UsersFilters->user_id = $this->auth_user->id;
     $this->UsersFilters->save();
-    $data['filters'] = $this->auth_user->filters();
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UsersFilters->name);
   }
   
   public function test()

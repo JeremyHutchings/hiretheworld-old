@@ -60,7 +60,7 @@
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
           <div class="span-3 last">
-            <a href="<?= $submit_url ?>" class="small action right span-2 last">Submit Entry</a>
+            <a href="<?= $submit_url ?>" class="small action right span-2">Submit Entry</a>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
             <?= $proj->obj->public_description ?>
@@ -107,7 +107,7 @@
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
           <div class="span-3 last">
-            <a href="<? site_url('freelance/applications/create/'.$proj->obj->id) ?>" class="small action right last span-2">Apply</a>
+            <a href="<? site_url('freelance/applications/create/'.$proj->obj->id) ?>" class="small action right span-2">Apply</a>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
             <?= $proj->obj->description ?>
@@ -124,8 +124,8 @@
   <a href="<?= site_url('asdf') ?>">All Contests</a><br>
   <a href="<?= site_url('asdf') ?>">All Jobs</a><br><br>
   <b>Custom Filters</b><br>
-  <a href="<?= site_url('asdf') ?>">All</a><br>
-  <a href="<?= site_url('asdf') ?>">All Contests</a><br>
-  <a href="<?= site_url('asdf') ?>">All Jobs</a><br>
+  <? foreach ( $filters as $f ): ?>
+    <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>"><?= $f->name ?></a><br>
+  <? endforeach ?>
 </div>
 </body></html>
