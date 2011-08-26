@@ -1,26 +1,30 @@
 $(function() {
   var i, ct;
-  $('#email .action').click(function(ev) {
+  $('#email').validate({
+    rules: {
+      email_address: {
+        required: true,
+        remote: $('#base_url').val()+'validate/unique/email_address/' 
+      },
+      password: {
+        required: true,
+        remote: $('#base_url').val()+'validate/password' 
+      }
+    },
+    messages: {
+      email_address: {
+        remote: 'This email address is already in use' 
+      },
+      password: {
+        remote: 'Invalid password' 
+      }
+    }
+  })
+
+  $('#email .action').click( function(ev) {
     ev.preventDefault();
-    $('#ajax-loader').modal({
-      close: false,
-      maxHeight: 70,
-      maxWidth: 120
-    });
-    $.post(
-      $('#email').attr('action'), {
-        email: $('input[name="email"]').val(),
-        password: $('input[name="password"]').val()
-      }, function(data) {
-        if ( data.response === true ) {
-          window.location.href = data.redirect;
-        } else {
-          alert('Invalid password or email.');
-        }
-        $.modal.close();
-      }, 'json'
-    );
-  });
+    $('#email').submit(); 
+  })
   $('#contact-form').validate({
     rules: {
       first_name: {

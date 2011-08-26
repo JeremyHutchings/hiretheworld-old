@@ -501,8 +501,15 @@ class Users extends CI_Controller {
           $this->auth_user->email_address === $decrypted_items->old_email_address and
           !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
+        // Save the old email address here, because we'll need it to
+        // update the forum with it
+        $old_email_address = $this->auth_user->email_address;
         $this->auth_user->email_address = $decrypted_items->email_address;
         $this->auth_user->save();
+
+        // If We were able to save the email address, let's make sure we 
+        // Also change it in the forum.
+        $this->db->update('GDN_User', array('Email'=>$this->auth_user->email_address), array('Email'=>$old_email_address));
         $this->session->set_usermsg(2, 'Your email has been changed.');
         redirect();
         return;
@@ -533,12 +540,11 @@ class Users extends CI_Controller {
     $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password'));
 
     // New email addresses are only valid if they do not already exist.
-    $new_email = $this->input->post('email');
+    $new_email = $this->input->post('email_address');
     $valid_email = ( $this->form_validation->email($new_email) && !$this->auth_user->checkEmailExists($new_email) );
 
     if ( $authenticated and $valid_email )
     {
-      $data['response'] = true;
       $old_email_addr = $this->auth_user->email_address;
 
       // temporarily store the posted email into the auth_user object so
@@ -562,14 +568,12 @@ class Users extends CI_Controller {
       sendEmail($email);
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
+    elseif( !$authenticated )
+      $this->session->set_usermsg(4, 'Invalid password');
     else
-    {
-      $data['response'] = false;
-      $this->session->set_usermsg(4, 'Invalid information.');
-    }
-    $data['redirect'] = site_url('users/contactInformation');
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+      $this->session->set_usermsg(4, 'Invalid email address.');
+    
+    redirect('users/contactInformation'); 
   }
 
   function processContact()
