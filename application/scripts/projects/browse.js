@@ -41,13 +41,7 @@ function update(url) {
 $(function(){
   $('.save-filter').click(function(ev){
     ev.preventDefault();
-    var url = $(this).attr('href');
-    $('#filter').ajaxSubmit({
-      url: url,
-      success: function(data) {
-        console.log(data);
-      }
-    });
+    $('#filter').attr('action', $(this).attr('href')).submit();
   });
   $('.description-toggler').live('click', function(ev){
     var toggler = $(this);
