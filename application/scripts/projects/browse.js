@@ -215,7 +215,6 @@ $(function(){
           $('input', 'label[for^="' + siblings + '"]').not($(this)).attr('checked', false);
         } else {
           $('input', 'label[for="' + siblings + '-0"]').removeAttr('checked');
-          console.log($('input', 'label[for="' + siblings + '-0"]').attr('checked'));
         }
         $('.nested-1[for^='+$(this).attr('id')+']').removeClass('hidden');
         $('input', '.nested-1[for^='+$(this).attr('id')+']').attr('checked', false);
