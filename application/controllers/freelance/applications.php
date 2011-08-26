@@ -202,7 +202,7 @@ class Applications extends CI_Controller {
 
       $msg = 'Success! You have submitted your application.'.$msg_addendum;
       
-      if ( $this->candidate->isDraft() )
+      if ( $this->candidate->is('draft') )
         $this->session->set_usermsg(3, $msg);
       else
         $this->session->set_usermsg(2, $msg);
@@ -229,7 +229,7 @@ class Applications extends CI_Controller {
     $provider_id = $this->input->post('provider_id');
     $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
 
-    if (!$this->candidate->isPending())
+    if (!$this->candidate->is('pending'))
     {
       // sanitize bid amount
       $this->form_validation->set_rules('bid', 'Bid', 'required|abs');
@@ -495,9 +495,9 @@ class Applications extends CI_Controller {
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->toApplication($this->candidate);
-        if (!$this->candidate->isHired($this->job) and !$this->candidate->isPending($this->job) and !$this->candidate->isInterviewing($this->job))
+        if( !$this->candidate->is('hired') and !$this->candidate->is('pending') and !$this->candidate->is('interviewing'))
           $this->candidate->interview();
-        if( $this->candidate->isHired($this->job) ) // if the candidate is hired for this job
+        if( $this->candidate->is('hired') ) // if the candidate is hired for this job
         {
           $this->notification->commentOnContract($this->comment, $this->candidate->assignment());
           $redirect_link = 'freelance/assignments/view/'.$this->candidate->assignment()->id.'/#interview-thread';

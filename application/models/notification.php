@@ -1078,7 +1078,7 @@ class Notification extends BaseModel
     }
 
     $redirect_link = '';
-    if( $candidate->isHired($job) )
+    if( $candidate->is('hired') )
       $redirect_link = 'freelance/assignments/view/'.$candidate->assignment()->id.'/#interview-thread';
     elseif($author->owns($job))
       $redirect_link = 'freelance/jobs/view/'.$job->id.'/#interview-thread';

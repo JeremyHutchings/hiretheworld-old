@@ -138,20 +138,20 @@
           </div>
           <div class="span-19 last container">
             <div class="span-10 last header-lg">
-              <? if (!$candidate->isHired($job)):  ?>
+            <? if( !$candidate->is('hired') ):  ?>
               <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-              <? else: ?>
+            <? else: ?>
               <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-              <? endif ?>
+            <? endif ?>
               <strong class="header-sm"><?= $candidate->_html->title ?></strong>
             </div>
             <div class="span-9 align-right last">
-              <? if( !$candidate->isHired($job) and !$candidate->isInvited($job) and !$candidate->isArchived($job) ): ?>
+              <? if( !$candidate->is('hired') and !$candidate->is('invited') and !$candidate->isArchived($job) ): ?>
                 <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id) ?>" title="interview candidate" class="interview preface action">View Full Application</a>
                 <a href="<?= site_url('freelance/applications/reject/'.$job->id.'/'.$candidate->provider_id) ?>" title="reject application" class="action reject">Reject</a>
                 <?= form_hidden('candidate_name',$candidate->displayName()) ?>
                 <?= form_hidden('candidate_id',$candidate->id) ?>
-              <? elseif( $candidate->isHired($job) ): ?>
+              <? elseif( $candidate->is('hired') ): ?>
                 <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id.'/') ?>" title="View Contract" class="action">View Contract</a>
               <? endif ?>
             </div>

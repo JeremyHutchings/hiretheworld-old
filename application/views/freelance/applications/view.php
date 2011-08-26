@@ -8,21 +8,21 @@
   <div class="white-background span-24 last" id="view_applications">
     <div id="profileTop" class="span-24">
       <? // USER REJECTED THE OFFER ?>
-        <? if ($candidate->isWithdrawn() and $candidate->assignment()->reason_id == 4): // 4 represents a rejected job offer ?>
+        <? if ($candidate->is('withdrawn') and $candidate->assignment()->reason_id == 4): // 4 represents a rejected job offer ?>
           <div class="span-23 hired-notice append-bottom">
             <div class="span-22 header-lg">
               <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> did not accept your offer for <strong><? echo $job->_html->title ?></strong>.
             </div>
           </div>
       <? // USER IS OFFERED A JOB BUT NOT HIRED YET ?>
-        <? elseif ($candidate->isPending()): ?>
+        <? elseif( $candidate->is('ending') ): ?>
           <div class="span-23 hired-notice append-bottom">
             <div class="span-22 header-lg">
               <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> has not replied to your offer for <strong><? echo $job->_html->title ?></strong>.
             </div>
           </div>
       <? // USER IS HIRED ?>
-        <? elseif ($candidate->isHired($job)): ?>
+        <? elseif( $candidate->is('hired') ): ?>
           <div class="span-23 hired-notice append-bottom">
             <div class="span-22 header-lg">
               <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> accepted your offer for <strong><? echo $job->_html->title ?></strong>. <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>">Click here to view the contract</a>.
@@ -105,7 +105,11 @@
     </div>
     <? // RIGHT SECTION ?>
     <div id="profileRight" class="span-16 box last prepend-1">
-      <? if ( ! $candidate->isInvited($job) or $candidate->isWithdrawn() ): ?>
+      <? if( $candidate->is('invited') ): ?>
+        <p>This candidate has not yet accepted your invitation.</p>
+      <? if( $candidate->is('withdrawn') ): ?>
+        <p>This application has been withdrawn.</p>
+      <? else: ?>
         <div class="span-16 last header-lg">Cover Letter:</div>
         <div class="span-16 last header-sm"><?= nl2br($candidate->_html->cover_letter) ?></div>
         <? if( !isNull($candidate->file) ): ?>
@@ -135,13 +139,11 @@
             <? endif ?>
           </div>
         </div>
-      <? else: ?>
-        <p>This candidate has not yet accepted your invitation.</p>
       <? endif ?>
-      <? if ( !$candidate->isWithdrawn() ): ?>
-        <? if ( $page == 'candidate' and ! $candidate->isInvited($job) ): ?>
+      <? if ( !$candidate->is('withdrawn') ): ?>
+        <? if ( $page == 'candidate' and ! $candidate->is('invited') ): ?>
         <div class="span-16 last prepend-top right" id="actions">
-          <? if( !$candidate->isHired($job) and !$candidate->isPending() ): ?>
+          <? if( !$candidate->is('hired') and !$candidate->is('pending') ): ?>
             <div class="span-3 prepend-6">
               <a href="#" title="Interview Candidate" class="interview action">Interview</a>
             </div>
@@ -149,7 +151,7 @@
               <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->provider_id ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
             </div>
           <? endif ?>
-          <? if( !$candidate->isHired($job) and !$candidate->isRejected($job) ): ?>
+          <? if( !$candidate->is('hired') and !$candidate->is('rejected') ): ?>
             <div class="span-3">
               <a href="<?= HTW.'freelance/applications/reject/'.$job->id.'/'.$candidate->provider_id ?>" title="Decline Application" class="action reject">Reject</a>
               <?= form_hidden('candidate_name',$candidate->displayName()) ?>

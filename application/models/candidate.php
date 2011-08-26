@@ -80,158 +80,27 @@ class Candidate extends BaseModel
   }
 
   /**
-   * Returns 'true' if a the application has the given status.
-   * If the applcation doesn't exist it has no status
+   * returns an instance of the assignment model object for the candidate's assignment
    *
-   * @param {mixed} $status 
-   *
-   * @return boolean
+   * @return object
    */
-  public function is($status)
+  public function assignment()
   {
-    if( !$this->exists() ) return false;
-    if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
-    return ( $this->status == $status );
-  }
-
-  /**
-   * Returns true if this candidate applied for this job
-   * (candidate's status is not "rejected", "invited" or "withdrawn")
-   *
-   * @return boolean
-   */
-  public function isApplied()
-  {
-    return ($this->exists()
-        and $this->status != self::$_STATUS['rejected']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['invited']);
-  }
-
-  /**
-   * Returns true if this candidate has "interviewing" status
-   *
-   * @return boolean
-   */
-  public function isInterviewing($job = null)
-  {
-    return $this->status == self::$_STATUS['interviewing'];
-  }
-
-  /**
-   * Returns true if this candidate has "rejected" status
-   *
-   * @return boolean
-   */
-  public function isRejected($job = null)
-  {
-    return $this->status == self::$_STATUS['rejected'];
-  }
-
-  /**
-   * Returns true if this candidate has "withdrawn" status
-   *
-   * @return boolean
-   */
-  public function isWithdrawn($job = null)
-  {
-    return $this->status == self::$_STATUS['withdrawn'];
-  }
-
-  /**
-   * Returns true if this candidate has "archived" status
-   * (rejected or withdrawn, represented as 3 or 6)
-   *
-   * @return boolean
-   */
-  public function isArchived($job = null)
-  {
-    return $this->isRejected() or $this->isWithdrawn();
-  }
-
-  /**
-   * Returns true if this candidate has "hired" status
-   *
-   * @return boolean
-   */
-  public function isHired($job = null)
-  {
-    return $this->status == self::$_STATUS['hired'];
-  }
-
-  /**
-   * Returns a status of "pending" (represented as 8) for the candidate.
-   * Pending is the state where the employer has hired the freelancer, and is
-   * awaiting the freelancer's confirmation.
-   *
-   * @return boolean
-   */
-  public function isPending()
-  {
-    return $this->status == self::$_STATUS['pending'];
-  }
-
-  /**
-   * Returns true if this candidate has "invited" status
-   *
-   * @return boolean
-   */
-  public function isInvited($job = null)
-  {
-    return $this->status == self::$_STATUS['invited'];
-  }
-
-  /**
-   * Returns true if this candidate has "accepted" status
-   *
-   * @return boolean
-
-   */
-  public function isAccepted($job = null)
-  {
-    return $this->status == self::$_STATUS['accepted'];
-  }
-
-  /**
-   * Returns a status of "draft" (represented as 9) for the candidate.
-   * Draft is the state where the freelancer has applied to a job, but
-   * hasn't completed registration yet.
-   *
-   * @return integer
-   */
-  public function isDraft()
-  {
-    return $this->status == self::$_STATUS['draft'];
-  }
-
-  /**
-   * Checks if this application can be withdrawn.
-   * Draft, withdrawn, rejected and hired applications cannot be withdrawn
-   *
-   * @return boolean
-
-   */
-  public function allowWithdraw()
-  {
-    return ($this->status != self::$_STATUS['draft']
-        and $this->status != self::$_STATUS['hired']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['rejected']);
-  }
-
-  /**
-   * Checks if the bid for this application can be changed.
-   * Pending, withdrawn, rejected and hired applications cannot be changed
-   *
-   * @return boolean
-
-   */
-  public function allowBidChange()
-  {
-    return ($this->status != self::$_STATUS['pending']
-        and $this->status != self::$_STATUS['hired']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['rejected']);
+    $index = '_assignment_'.$this->provider_id.'_'.$this->job_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $CI = & get_instance();
+      $CI->load->model('assignment', $name, true);
+      $this->$index = $this->db->select_max('id')
+        ->where( 'job_id = '.$this->job_id)
+        ->where( 'provider_id ='.$this->provider_id)
+        ->get('fr_assignments')
+        ->row();
+      $CI->$name->read( $this->$index->id );
+      $this->$index = $CI->$name;
+    }
+    return $this->$index;
   }
 
   /**
@@ -263,6 +132,134 @@ class Candidate extends BaseModel
   {
     if (!array_key_exists($this->delivery, self::$_DELIVERY)) return "";
     return self::$_DELIVERY[$this->delivery];
+  }
+  
+  /**
+   * returns the bid description
+   *
+   * @return string
+   */
+  public function bidDescription()
+  {
+    if( $this->job()->isFixed() )
+      return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
+    else
+      return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
+  }
+
+  /**
+   * returns the bid
+   *
+   * @param string $type "number" by default
+   * @return string
+   */
+  public function bid($type='number')
+  {
+    switch($type)
+    {
+      case 'short':
+        if( $this->job()->isFixed() )
+          return money($this->bid).' USD';
+        else
+          return money($this->bid).' USD / hour';
+      default:
+        return number_format($this->bid, 2, '.', '');
+    }
+  }
+  
+  /**
+   * returns the upfront payment percent
+   *
+   * @return float
+   */
+  public function upfrontPaymentPercent()
+  {
+    return round($this->upfront_payment / $this->bid * 100, 0);
+  }
+
+  /**
+   * returns the upfront payment amount
+   *
+   * @return float
+   */
+  public function upfrontPayment()
+  {
+    if ($this->upfront_payment)
+      return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
+    else
+      return ' ';
+  }
+
+  /**
+   * Returns 'true' if a the application has the given status.
+   * If the applcation doesn't exist it has no status
+   *
+   * @param {mixed} $status 
+   *
+   * @return boolean
+   */
+  public function is($status)
+  {
+    if( !$this->exists() ) return false;
+    if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
+    return ( $this->status == $status );
+  }
+
+  /**
+   * Returns true if this candidate applied for this job
+   * (candidate's status is not "rejected", "invited" or "withdrawn")
+   *
+   * @return boolean
+   */
+  public function isApplied()
+  {
+    return ($this->exists()
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['invited']);
+  }
+
+  /**
+   * Returns true if this candidate has "archived" status
+   * (rejected or withdrawn, represented as 3 or 6)
+   *
+   * @return boolean
+   */
+  public function isArchived($job = null)
+  {
+    return ($this->exists()
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['withdrawn']);
+  }
+
+  /**
+   * Checks if this application can be withdrawn.
+   * Draft, withdrawn, rejected and hired applications cannot be withdrawn
+   *
+   * @return boolean
+
+   */
+  public function allowWithdraw()
+  {
+    return ($this->status != self::$_STATUS['draft']
+        and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['rejected']);
+  }
+
+  /**
+   * Checks if the bid for this application can be changed.
+   * Pending, withdrawn, rejected and hired applications cannot be changed
+   *
+   * @return boolean
+
+   */
+  public function allowBidChange()
+  {
+    return ($this->status != self::$_STATUS['pending']
+        and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['rejected']);
   }
 
   /**
@@ -306,63 +303,6 @@ class Candidate extends BaseModel
   }
 
   /**
-   * returns an instance of the assignment model object for the candidate's assignment
-   *
-   * @return object
-   */
-  public function assignment()
-  {
-    $index = '_assignment_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('assignment', $name, true);
-      $this->$index = $this->db->select_max('id')
-        ->where( 'job_id = '.$this->job_id)
-        ->where( 'provider_id ='.$this->provider_id)
-        ->get('fr_assignments')
-        ->row();
-      $CI->$name->read( $this->$index->id );
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * returns the bid description
-   *
-   * @return string
-   */
-  public function bidDescription()
-  {
-    if( $this->job()->isFixed() )
-      return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
-    else
-      return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
-  }
-
-  /**
-   * returns the bid
-   *
-   * @param string $type "number" by default
-   * @return string
-   */
-  public function bid($type='number')
-  {
-    switch($type)
-    {
-      case 'short':
-        if( $this->job()->isFixed() )
-          return money($this->bid).' USD';
-        else
-          return money($this->bid).' USD / hour';
-      default:
-        return number_format($this->bid, 2, '.', '');
-    }
-  }
-
-  /**
    * returns the amount of money to be paid to the contractor
    *
    * @return float
@@ -388,29 +328,6 @@ class Candidate extends BaseModel
     $CI = &get_instance();
     $CI->load->model('assignment', $name, true);
     return round($this->bid * (1 + $CI->$name->feeRate() * $CI->$name->taxRate()), 2);
-  }
-
-  /**
-   * returns the upfront payment percent
-   *
-   * @return float
-   */
-  public function upfrontPaymentPercent()
-  {
-    return round($this->upfront_payment / $this->bid * 100, 0);
-  }
-
-  /**
-   * returns the upfront payment amount
-   *
-   * @return float
-   */
-  public function upfrontPayment()
-  {
-    if ($this->upfront_payment)
-      return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
-    else
-      return ' ';
   }
 
   /**
@@ -518,7 +435,7 @@ class Candidate extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $now = date('Y-m-d H:i:s');
-      if( $this->isHired() )
+      if( $this->status == self::$_STATUS['hired'] )
       {
         $diff = diffToString(diff($now, $this->Assignment()->start_date));
         $ret = 'Hired '.$diff;
@@ -527,12 +444,12 @@ class Candidate extends BaseModel
       {
         $diff = diffToString(diff($now, $this->activity_date));
 
-        if( $this->isInterviewing() ) $ret = 'Interview started '.$diff;
-        elseif( $this->isRejected() ) $ret = 'Rejected '.$diff;
-        elseif( $this->isInvited() ) $ret = 'Invited '.$diff;
-        elseif( $this->isAccepted() ) $ret = 'Accepted '.$diff;
-        elseif( $this->isWithdrawn() ) $ret = 'Withdrawn '.$diff;
-        elseif( $this->isDraft() ) $ret = 'Application Draft';
+        if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Interview started '.$diff;
+        elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
+        elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
+        elseif( $this->status == self::$_STATUS['accepted'] ) $ret = 'Accepted '.$diff;
+        elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
+        elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
         else $ret = 'Applied '.$diff;
       }
       $this->_custom_vars[$index] = $ret;

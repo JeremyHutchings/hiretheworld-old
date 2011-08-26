@@ -60,7 +60,7 @@ class Assignments extends CI_Controller {
       $this->job->read($this->assignment->job_id);
       $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-      if ($this->candidate->isPending($this->job))
+      if ($this->candidate->is('pending'))
       {
         redirect('freelance/jobs/view/'.$this->job->id);
       }
@@ -284,7 +284,7 @@ class Assignments extends CI_Controller {
     $this->assignment->read($id);
     $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-    if( $this->candidate->isHired($this->assignment->job()) )
+    if( $this->candidate->is('hired') )
     {
       if( !$this->auth_user->rated($this->assignment) )
       {

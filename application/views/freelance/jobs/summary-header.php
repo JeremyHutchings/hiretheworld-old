@@ -41,7 +41,7 @@
     </div>
     <? endif ?>
     <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
-    <? if (isset($candidate) and $candidate->isPending()): ?>
+    <? if( isset($candidate) and $candidate->is('pending') ): ?>
       <div id="notification-message-container">
         <div class="notification-message-container notification-class-general">
           <div class="notification-message-content">
