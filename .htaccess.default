@@ -120,3 +120,13 @@ RewriteRule users/registration-dashboard / [R=301,L]
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
 # 1. index.html in profile urls is a baddie
 RewriteRule profile/(.*)/index.html /profile/$1 [R=301,L]
+
+# Redirect mkt static pages
+RewriteRule how-it-works/design-contests /graphic-design [R=301,L]
+RewriteRule how-it-works/design/book-cover-contests /book-cover-design [R=301,L]
+RewriteRule how-it-works/design/icons-and-buttons-contests /icons-buttons-design [R=301,L]
+RewriteRule how-it-works/design/logo-contests /logo-design [R=301,L]
+RewriteRule how-it-works/design/packaging-graphics-contests /packaging-design [R=301,L]
+RewriteRule how-it-works/design/print-contests /print-design [R=301,L]
+RewriteRule how-it-works/design/stationery-contests /stationery-design [R=301,L]
+RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L]
