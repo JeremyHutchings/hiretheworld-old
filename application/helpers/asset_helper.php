@@ -754,7 +754,7 @@ function get_assets($path)
     /* assets for freelance lists */
     case 'freelance/list':
       $assets['style_sheets'] = array('HTW/portal.css');
-      $assets['scripts'] = array('freelance/jobs/list.js');
+      $assets['scripts'] = array();
       $assets['category'] = 'my jobs';
     break;
 

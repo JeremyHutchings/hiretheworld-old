@@ -1144,12 +1144,12 @@ class HTW_User extends BaseModel
           ->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')
           ->where('reason_id IS null')->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
           ->join('fr_candidates', 'fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
-          ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
+          ->where('fr_candidates.status != '.candidate::$_STATUS['invited'])
           ->order_by('fr_assignments.start_date', 'desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
 
         $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
           ->join('fr_jobs', 'fr_jobs.id=fr_candidates.job_id')
-          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
+          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>candidate::$_STATUS['invited']))
           ->order_by('fr_candidates.activity_date', 'desc')->get('fr_candidates')->result();
 
         $this->$index = $relationship;
@@ -2094,13 +2094,6 @@ class HTW_User extends BaseModel
     return $values;
   }
 
-  public function values_candidate($allow_nulls = false)
-  {
-    $values = parent::values($allow_nulls);
-    unset($values['notifications']);
-    return $values;
-  }
-
   public function isActive()
   {
     $index = '_is_active_'.$this->id;
@@ -2305,11 +2298,11 @@ class HTW_User extends BaseModel
     $ci->load->model('candidate', $name, true);
     $ci->load->model('notification', $notification_name);
 
-    $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_APP_STATUS['draft']))->result();
+    $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_STATUS['draft']))->result();
     foreach ( $candidates as $c )
     {
       $ci->$name->load($c);
-      $ci->$name->status = candidate::$_APP_STATUS['applied'];
+      $ci->$name->status = candidate::$_STATUS['applied'];
       $ci->$name->save();
       $ci->$notification_name->newCandidate($ci->$name);
     }

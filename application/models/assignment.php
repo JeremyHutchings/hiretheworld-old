@@ -182,10 +182,10 @@ class Assignment extends BaseModel
 
     if( $status == self::$_STATUS['active'] )
       $this->db->where('fr_assignments.end_date IS null')
-               ->where('fr_candidates.status not in ('.candidate::$_APP_STATUS['rejected'].', '.candidate::$_APP_STATUS['withdrawn'].', '.candidate::$_APP_STATUS['pending'].', '.candidate::$_APP_STATUS['draft'].')');
+               ->where('fr_candidates.status not in ('.candidate::$_STATUS['rejected'].', '.candidate::$_STATUS['withdrawn'].', '.candidate::$_STATUS['pending'].', '.candidate::$_STATUS['draft'].')');
     elseif( $status == self:: $_STATUS['pending'] )
       $this->db->where('fr_assignments.end_date IS null')
-               ->where('fr_candidates.status = '.candidate::$_APP_STATUS['pending']);
+               ->where('fr_candidates.status = '.candidate::$_STATUS['pending']);
     elseif( $status == self:: $_STATUS['ended'] )
       $this->db->where('fr_assignments.end_date IS NOT null');
 

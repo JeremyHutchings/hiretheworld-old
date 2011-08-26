@@ -12,7 +12,7 @@
       <? else : ?>
         <h2 class="align-left">Conversation between you and <?= $job->owner()->_html->displayName() ?></h2>
       <? endif ?>
-    <? elseif ( $candidate->hasApplied($job) ): ?>
+    <? elseif ( $candidate->isApplied() ): ?>
       <? if( $this->auth_user->owns($job) ): ?>
         <h2 class="align-left">Interview <?= $candidate->_html->displayName() ?></h2>
       <? else : ?>
@@ -26,7 +26,7 @@
       <? else : ?>
         <h2 class="align-left">Send message to <?= $job->owner()->_html->displayName() ?></h2>
       <? endif ?>
-    <? elseif( $candidate->hasApplied($job) and $this->auth_user->owns($job) ): ?>
+    <? elseif( $candidate->isApplied() and $this->auth_user->owns($job) ): ?>
       <h2 class="align-left">Interview <?= $candidate->_html->displayName() ?></h2>
     <? endif ?>
   <? endif ?>

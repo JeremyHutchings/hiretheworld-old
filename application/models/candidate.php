@@ -1,15 +1,15 @@
-<?
+<?php
 /**
- * the candidate model
+ * the candidate (fr_application) model
  *
- * This class manages the table of candidates.
+ * This class manages the table of freelancers' job applications.
  *
  * @package Application
  * @subpackage Models
  * @todo verification of documentation;
  *   check functions with $job = null as parameter ($job never called); document all functions that call the values function
  */
-class Candidate extends FR_User
+class Candidate extends BaseModel
 {
   var $id;
   /** @var integer */
@@ -34,20 +34,18 @@ class Candidate extends FR_User
   var $file;
 
   /** @var array */
-  static $_DB_FIELDS = array('job_id', 'provider_id', 'cover_letter', 'activity_date', 'status', 'invite_msg', 'bid', 'upfront_payment', 'delivery', 'file');
-  /** @var array */
   static $_DELIVERY = array(1=>'Less than 1 week', 2=>'Less than 1 month', 3=>'1 to 3 months', 4=>'3 to 6 months', 5=>'More than 6 months');
   /** @var array */
-  static $_APP_STATUS = array(
-    'applied' => 1,
-    'interviewing' => 2,
-    'rejected' => 3,
-    'invited' => 4,
-    'accepted' => 5,
-    'withdrawn' => 6,
-    'hired' => 7,
-    'pending' => 8,
-    'draft' => 9
+  static $_STATUS = array(
+    'applied'       => 1,
+    'interviewing'  => 2,
+    'rejected'      => 3,
+    'invited'       => 4,
+    'accepted'      => 5,
+    'withdrawn'     => 6,
+    'hired'         => 7,
+    'pending'       => 8,
+    'draft'         => 9
   );
   /** @var string */
   static $_FILE_BUCKET = 'fr-candidates-files';
@@ -58,39 +56,43 @@ class Candidate extends FR_User
   function __construct()
   {
     parent::__construct();
+    $this->_table = 'fr_candidates';
   }
 
   /**
-   * reads row from fr_candidates based on id, and creates an object from it
+   * Returns the freelancer of the application
    *
-   * @param integer $provider_id
-   * @param integer $job_id
-   * @return boolean true if object is created, otherwise false
+   * @return fr_user object
    */
-  public function read($provider_id, $job_id=null, $read_parent = true)
+  public function provider()
   {
-    $ret = true;
-    if( $read_parent )
-      $ret = parent::read($provider_id);
-
-    if (is_null($job_id))
-    {
-      $query = $this->db->get_where('fr_candidates', array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
-    }
-    else
-    {
-      $query = $this->db->get_where('fr_candidates', array('provider_id'=>$provider_id, 'job_id'=>$job_id));
-    }
-
-    if( $query->num_rows() == 1 )
-    {
-      $this->populate( $query->row_array() );
-      $this->id = $provider_id;
-      return $ret;
-    }
-    return false;
+    return $this->getRelatedModel('fr_user', 'provider_id');
   }
 
+  /**
+   * returns an instance of the job model object for the candidate's job
+   *
+   * @return string
+   */
+  public function job()
+  {
+    return $this->getRelatedModel('job', 'job_id');
+  }
+
+  /**
+   * Returns 'true' if a the application has the given status.
+   * If the applcation doesn't exist it has no status
+   *
+   * @param {mixed} $status 
+   *
+   * @return boolean
+   */
+  public function is($status)
+  {
+    if( !$this->exists() ) return false;
+    if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
+    return ( $this->status == $status );
+  }
 
   /**
    * Returns true if this candidate applied for this job
@@ -100,9 +102,10 @@ class Candidate extends FR_User
    */
   public function isApplied()
   {
-    return ($this->status != self::$_APP_STATUS['rejected']
-        and $this->status != self::$_APP_STATUS['withdrawn']
-        and $this->status != self::$_APP_STATUS['invited']);
+    return ($this->exists()
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['invited']);
   }
 
   /**
@@ -112,7 +115,7 @@ class Candidate extends FR_User
    */
   public function isInterviewing($job = null)
   {
-    return $this->status == self::$_APP_STATUS['interviewing'];
+    return $this->status == self::$_STATUS['interviewing'];
   }
 
   /**
@@ -122,7 +125,7 @@ class Candidate extends FR_User
    */
   public function isRejected($job = null)
   {
-    return $this->status == self::$_APP_STATUS['rejected'];
+    return $this->status == self::$_STATUS['rejected'];
   }
 
   /**
@@ -132,7 +135,7 @@ class Candidate extends FR_User
    */
   public function isWithdrawn($job = null)
   {
-    return $this->status == self::$_APP_STATUS['withdrawn'];
+    return $this->status == self::$_STATUS['withdrawn'];
   }
 
   /**
@@ -153,7 +156,7 @@ class Candidate extends FR_User
    */
   public function isHired($job = null)
   {
-    return $this->status == self::$_APP_STATUS['hired'];
+    return $this->status == self::$_STATUS['hired'];
   }
 
   /**
@@ -165,7 +168,7 @@ class Candidate extends FR_User
    */
   public function isPending()
   {
-    return $this->status == self::$_APP_STATUS['pending'];
+    return $this->status == self::$_STATUS['pending'];
   }
 
   /**
@@ -175,7 +178,7 @@ class Candidate extends FR_User
    */
   public function isInvited($job = null)
   {
-    return $this->status == self::$_APP_STATUS['invited'];
+    return $this->status == self::$_STATUS['invited'];
   }
 
   /**
@@ -186,7 +189,7 @@ class Candidate extends FR_User
    */
   public function isAccepted($job = null)
   {
-    return $this->status == self::$_APP_STATUS['accepted'];
+    return $this->status == self::$_STATUS['accepted'];
   }
 
   /**
@@ -198,7 +201,37 @@ class Candidate extends FR_User
    */
   public function isDraft()
   {
-    return $this->status == self::$_APP_STATUS['draft'];
+    return $this->status == self::$_STATUS['draft'];
+  }
+
+  /**
+   * Checks if this application can be withdrawn.
+   * Draft, withdrawn, rejected and hired applications cannot be withdrawn
+   *
+   * @return boolean
+
+   */
+  public function allowWithdraw()
+  {
+    return ($this->status != self::$_STATUS['draft']
+        and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['rejected']);
+  }
+
+  /**
+   * Checks if the bid this application 
+   * Draft, withdrawn, rejected and hired applications cannot be withdrawn
+   *
+   * @return boolean
+
+   */
+  public function allowBidChange()
+  {
+    return ($this->status != self::$_STATUS['draft']
+        and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['rejected']);
   }
 
   /**
@@ -238,7 +271,7 @@ class Candidate extends FR_User
   public function interview()
   {
     $this->db->where('provider_id ='.$this->id);
-    $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['interviewing']));
+    $this->db->update('fr_candidates', array('status'=>self::$_STATUS['interviewing']));
     $this->updateSystemProject();
   }
 
@@ -253,9 +286,9 @@ class Candidate extends FR_User
     {
       $this->db->insert('fr_candidates', $this->values());
     }
-    elseif ($candidate->row(0)->status == self::$_APP_STATUS['rejected'])
+    elseif ($candidate->row(0)->status == self::$_STATUS['rejected'])
     {
-      $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['invited'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
+      $this->db->update('fr_candidates', array('status'=>self::$_STATUS['invited'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
     }
 
     $this->updateSystemProject();
@@ -268,28 +301,8 @@ class Candidate extends FR_User
   {
     $this->db->where('provider_id ='.$this->provider_id);
     $this->db->where('job_id = '.$this->job_id);
-    $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['rejected'], 'activity_date'=>date('Y-m-d H:i:s')));
+    $this->db->update('fr_candidates', array('status'=>self::$_STATUS['rejected'], 'activity_date'=>date('Y-m-d H:i:s')));
     $this->updateSystemProject();
-  }
-
-  /**
-   * returns an instance of the job model object for the candidate's job
-   *
-   * @return string
-   */
-  public function job()
-  {
-    return $this->getRelatedModel('job', 'job_id');
-  }
-
-  /**
-   * returns an instance of the fr_user model object for the candidate's provider
-   *
-   * @return string
-   */
-  public function provider()
-  {
-    return $this->getRelatedModel('fr_user', 'provider_id');
   }
 
   /**
@@ -445,11 +458,11 @@ class Candidate extends FR_User
 
     if( !$ci->htw_user->hasCompleted('registration') )
     {
-      $this->status = self::$_APP_STATUS['draft'];
+      $this->status = self::$_STATUS['draft'];
     }
     else
     {
-      $this->status = self::$_APP_STATUS['applied'];
+      $this->status = self::$_STATUS['applied'];
     }
 
     $this->activity_date = date('Y-m-d H:i:s');
@@ -458,9 +471,9 @@ class Candidate extends FR_User
     if( $current_application->num_rows() == 1 )
     {
       $current_application = $current_application->row();
-      if( $current_application->status == self::$_APP_STATUS['invited'] )
+      if( $current_application->status == self::$_STATUS['invited'] )
       {
-        $this->status = self::$_APP_STATUS['interviewing'];
+        $this->status = self::$_STATUS['interviewing'];
       }
     }
     if( isset($current_application->invite_msg) ) // if invitation msg exists
@@ -490,7 +503,7 @@ class Candidate extends FR_User
    */
   public function delete()
   {
-    $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['withdrawn'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
+    $this->db->update('fr_candidates', array('status'=>self::$_STATUS['withdrawn'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
     $this->updateSystemProject();
   }
 
@@ -538,20 +551,20 @@ class Candidate extends FR_User
   {
     if( isset( $status ) and ($status != 'all') )
     {
-      if (isset(self::$_APP_STATUS[$status]))
+      if (isset(self::$_STATUS[$status]))
       {
-        $status = self::$_APP_STATUS[$status];
+        $status = self::$_STATUS[$status];
       }
 
       if ($status == 'archive')
       {
-        return 'status in ('.self::$_APP_STATUS['withdrawn'].', '.self::$_APP_STATUS['rejected'].')';
+        return 'status in ('.self::$_STATUS['withdrawn'].', '.self::$_STATUS['rejected'].')';
       }
       elseif ($status == 'active')
       {
-        return 'status not in ('.self::$_APP_STATUS['draft'].', '.self::$_APP_STATUS['rejected'].', '.self::$_APP_STATUS['withdrawn'].', '.self::$_APP_STATUS['invited'].')';
+        return 'status not in ('.self::$_STATUS['draft'].', '.self::$_STATUS['rejected'].', '.self::$_STATUS['withdrawn'].', '.self::$_STATUS['invited'].')';
       }
-      // elseif ($status == self::$_APP_STATUS['applied']) return 'status in ('.self::$_APP_STATUS['applied'].', '.self::$_APP_STATUS['pending'].')';
+      // elseif ($status == self::$_STATUS['applied']) return 'status in ('.self::$_STATUS['applied'].', '.self::$_STATUS['pending'].')';
       elseif (is_numeric($status))
       {
         return 'status = '.$status;
@@ -650,30 +663,6 @@ class Candidate extends FR_User
       ->where( 'fr_candidates.job_id = '.$jobId )
       ->order_by('fr_candidates.activity_date', 'desc')
       ->get('fr_candidates')->result();
-  }
-
-  /**
-   * returns an array of this model's variables that have related database fields;
-   * prepares values for being used with the database;
-   * this function is needed because this model extends from FR_User
-   *
-   * @param boolean $allow_nulls false by default
-   * @return array
-   */
-  public function values($allow_nulls = false)
-  {
-    $values = parent::values_candidate($allow_nulls);
-    return $values;
-  }
-
-  /**
-   * checks if the job_id and provider_id exist
-   *
-   * @return boolean true if both exist
-   */
-  public function exists()
-  {
-    return is_numeric($this->job_id) and is_numeric($this->provider_id);
   }
 
   /**

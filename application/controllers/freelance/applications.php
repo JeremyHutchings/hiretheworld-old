@@ -82,7 +82,7 @@ class Applications extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       // check if user has already applied or been rejected
-      $this->candidate->read( $this->auth_user->id, $jobID );
+      $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $jobID) );
 
       if( !$this->candidate->status or !$this->candidate->isApplied() ) // If withdrawn, can still re-apply
       {
@@ -160,7 +160,7 @@ class Applications extends CI_Controller {
     if ($this->form_validation->run())
     {
       $this->load->model('candidate', 'candidate', true);
-      $invited = ($this->job->applicationStatus($this->auth_user->id) == candidate::$_APP_STATUS['invited'] );
+      $invited = $this->job->candidate($this->auth_user->id)->is('invited');
       if( $_FILES['attachment']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
@@ -182,14 +182,13 @@ class Applications extends CI_Controller {
         $this->candidate->populate( $this->input );
         $this->candidate->provider_id = $this->auth_user->id;
         $this->candidate->apply();
-        $this->candidate->read($this->candidate->provider_id, $this->candidate->job_id, false);
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
         if ($invited)
           $this->notification->invitationAccepted($this->candidate);
         else
         {
-          if ($this->candidate->hasCompleted('contact'))
+          if ($this->candidate->provider()->hasCompleted('contact'))
           {
             $this->notification->newCandidate($this->candidate);
           }
@@ -228,7 +227,7 @@ class Applications extends CI_Controller {
     $this->job->read($job_id);
     $this->load->model('candidate', 'candidate', true);
     $provider_id = $this->input->post('provider_id');
-    $this->candidate->read($provider_id, $job_id);
+    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
 
     if (!$this->candidate->isPending())
     {
@@ -278,13 +277,10 @@ class Applications extends CI_Controller {
   {
     $this->job->read($job_id);
     $this->load->model('candidate', 'candidate', true);
-    $this->candidate->read( $this->auth_user->id, $this->job->id);
+    $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $this->job->id) );
     if( $this->auth_user->owns($this->candidate) )
     {
-      $this->load->model('candidate', 'candidate', true);
-      $this->candidate->read($this->auth_user->id, $this->job->id);
-
-      if ($this->candidate->status == candidate::$_APP_STATUS['pending'])
+      if ($this->candidate->status == candidate::$_STATUS['pending'])
       {
         $this->load->model('assignment', 'assignment', true);
 
@@ -310,24 +306,26 @@ class Applications extends CI_Controller {
     }
   }
 
-  public function view($job_id, $provider_id)
+  public function view($job_id, $provider_id = null)
   {
-    $this->job->read($job_id);
-    if( $this->auth_user->owns($this->job) )
+    if( is_null($provider_id) ) $this->candidate->read($job_id);
+    else $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+    
+    $job = $this->candidate->job();
+    if( $this->auth_user->owns($job) )
     {
       $this->load->model('dt_user', 'dt_user', true);
       $this->load->model('comment', 'comment', true);
       $this->dt_user->read($provider_id);
-      $this->candidate->read($provider_id, $job_id);
       $data['candidate'] = $this->candidate;
       $data['dt_user'] = $this->dt_user;
-      $data['job'] = $this->job;
+      $data['job'] = $job;
       $data['comments'] = $this->comment->application( $this->candidate );
       $data['commentObject'] = $this->comment;
 
       $data['view'] = 'applications/view';
       $data['page'] = 'candidate';
-      $data['page_title'] = $this->job->title.' &raquo Candidates';
+      $data['page_title'] = $job->title.' &raquo Candidates';
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/applications/view');
 
@@ -343,7 +341,7 @@ class Applications extends CI_Controller {
   public function hire($job_id, $provider_id)
   {
     $this->job->read($job_id);
-    $this->candidate->read($provider_id, $job_id);
+    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
     if( $this->auth_user->owns($this->job) )
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
@@ -396,8 +394,8 @@ class Applications extends CI_Controller {
       $this->assignment->start_date = date('Y-m-d H:i:s');
       $this->assignment->save();
 
-      $this->candidate->read($provider_id, $job_id);
-      $this->candidate->status = candidate::$_APP_STATUS['pending'];
+      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+      $this->candidate->status = candidate::$_STATUS['pending'];
       // $this->candidate->save();
       $this->db->update('fr_candidates', array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'cover_letter'=>$this->candidate->cover_letter, 'activity_date'=>$this->candidate->activity_date, 'status'=>$this->candidate->status, 'bid'=>$this->candidate->bid, 'upfront_payment'=>$this->candidate->upfront_payment, 'delivery'=>$this->candidate->delivery, 'file'=>$this->candidate->file), array('job_id'=>$job_id, 'provider_id'=>$provider_id));
 
@@ -423,14 +421,14 @@ class Applications extends CI_Controller {
   {
     $this->job->read($job_id);
     $provider_id = $this->auth_user->id;
-    $this->candidate->read($provider_id, $job_id);
+    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
 
-    if( $this->candidate->status = candidate::$_APP_STATUS['pending'] )
+    if( $this->candidate->status = candidate::$_STATUS['pending'] )
     {
       $this->load->model('assignment', 'assignment', true);
       $this->assignment->load($this->db->from('fr_assignments')->where( array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'reason_id' => null) )->get()->row());
-      $this->candidate->read($provider_id, $job_id);
-      $this->candidate->status = candidate::$_APP_STATUS['hired'];
+      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+      $this->candidate->status = candidate::$_STATUS['hired'];
       $this->candidate->activity_date = date('Y-m-d H:i:s'); // Updating activity date to the date the job offer is accepted
       // $this->candidate->save();
       $this->db->update('fr_candidates', array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'cover_letter'=>$this->candidate->cover_letter, 'activity_date'=>$this->candidate->activity_date, 'status'=>$this->candidate->status, 'bid'=>$this->candidate->bid, 'upfront_payment'=>$this->candidate->upfront_payment, 'delivery'=>$this->candidate->delivery, 'file'=>$this->candidate->file), array('job_id'=>$job_id, 'provider_id'=>$provider_id));
@@ -467,7 +465,7 @@ class Applications extends CI_Controller {
     $redirect_link = $_SERVER['HTTP_REFERER'];
     
     $this->job->read($this->input->post('job_id'));
-    $this->candidate->read($this->input->post('provider_id'), $this->job->id);
+    $this->candidate->read( array('provider_id' => $this->input->post('provider_id'), 'job_id' => $this->job->id) );
     $this->load->model('comment', 'comment', true);
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
@@ -544,7 +542,7 @@ class Applications extends CI_Controller {
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      $this->candidate->read($provider_id, $job_id, false);
+      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
       $this->candidate->reject();
       $this->load->model('notification', 'notification', true);
       $this->notification->rejectApplication($this->candidate, $this->auth_user);

@@ -216,11 +216,10 @@ class FR_User extends HTW_User
     {
       $ci = &get_instance();
       $ci->load->model('candidate', 'candidate', true);
-      $num = $this->db->where( array('job_id'=>$job->id, 'provider_id'=>$this->id, 'status !='=>candidate::$_APP_STATUS['invited'], 'status !='=>candidate::$_APP_STATUS['withdrawn']) )->get('fr_candidates')->num_rows();
-      $this->$index = ($num >= 1);
-      $this->_custom_vars[$index] = true;
+      $ci->candidate->read( array('job_id'=>$job->id, 'provider_id'=>$this->id) );
+      $this->_custom_vars[$index] = $ci->candidate->isApplied();
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -268,30 +267,8 @@ class FR_User extends HTW_User
   {
     $ci = & get_instance();
     $ci->load->model('candidate');
-    $this->db->where('provider_id', $this->id)->where('status', candidate::$_APP_STATUS['draft'])
-      ->update('fr_candidates', array( 'status' => candidate::$_APP_STATUS['applied']));
-  }
-
-  /**
-   * returns a candidate's job application status from an instance of the candidate model object
-   *
-   * @param object $job
-   * @return integer
-   */
-  public function applicationStatus($job)
-  {
-    $index = '_app_status_'.$this->id.'_'.$job->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('candidate', $name, true);
-      $CI->$name->read($this->id, $job->id);
-
-      $this->$index = $CI->$name->status($job);
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    $this->db->where('provider_id', $this->id)->where('status', candidate::$_STATUS['draft'])
+      ->update('fr_candidates', array( 'status' => candidate::$_STATUS['applied']));
   }
 
   /**

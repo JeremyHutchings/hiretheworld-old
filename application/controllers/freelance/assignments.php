@@ -58,7 +58,7 @@ class Assignments extends CI_Controller {
 
       $this->assignment->read($id);
       $this->job->read($this->assignment->job_id);
-      $this->candidate->read($this->assignment->provider_id, $this->assignment->job_id);
+      $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
       if ($this->candidate->isPending($this->job))
       {
@@ -282,7 +282,7 @@ class Assignments extends CI_Controller {
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
     $this->assignment->read($id);
-    $this->candidate->read($this->assignment->provider_id, $this->assignment->job()->id);
+    $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
     if( $this->candidate->isHired($this->assignment->job()) )
     {

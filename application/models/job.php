@@ -73,10 +73,13 @@ class Job extends BaseProject
   static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
   /** @var static array */
   static $_STATUS = array(
-    'draft'   => 3,   // Visible for the owner only. Owner can edit/delete/publish
-    'pending' => 5,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
-    'open'    => 1,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-    'closed'  => 2    // Visible on the browse page. Owner can repost (create another job posting with the same content)
+    'draft'    => 3,   // Visible for the owner only. Owner can edit/delete/publish
+    'pending'  => 5,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
+    'open'     => 1,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
+    'active'   => 8,   // Visible for the owner only. Owner can close/invite freelancers. Freelancers can apply
+    'canceled' => 2,   // Visible for the owner only. Owner can repost (create another job posting with the same content)
+    'done'     => 9    // Visible for the owner only. Owner can repost (create another job posting with the same content)
+                       // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
   );
 
   // All the select filters applicable to this model
@@ -270,6 +273,61 @@ class Job extends BaseProject
   }
 
   /**
+   * Returns a string indicating the duration of the job.
+   * The model may have 1, 2, 3, 4, 5 as possible duration values.
+   * Calling the function with any other duration value will return an 'Undefined index' error.
+   *
+   * @return string|error
+   */
+  public function duration()
+  {
+    $this->load->model_only('candidate');
+    return candidate:: $_DELIVERY[$this->duration];
+  }
+
+  /**
+   * Returns a string indicating the workload for the job.
+   * The model may have 1, 2, 3 as possible duration values.
+   * Calling the function with any other duration value will return an 'Undefined index' error.
+   *
+   * @return string|error
+   */
+  public function workload()
+  {
+    return self:: $_WORK_LOADS[$this->workload];
+  }
+
+  /**
+   * Returns 'true' if the job is private.
+   *
+   * @return boolean
+   */
+  public function isPrivate()
+  {
+    return $this->private == 1;
+  }
+
+  /**
+   * Returns 'true' if the job is paid at an hourly rate.
+   *
+   * @return boolean
+   */
+  public function isHourly()
+  {
+    return ($this->type == self:: $_HOURLY_TYPE);
+  }
+
+  /**
+   * Returns 'true' if the job is paid by a fixed price.
+   *
+   * @return boolean
+   */
+  public function isFixed()
+  {
+    return ($this->type == self:: $_FIXED_BUDGET_TYPE)||(!$this->type);
+  }
+
+  /**
    * Returns a list of exclusions to open jobs owned by a given user
    *
    * this is used to prevent an employer from inviting a candidate who
@@ -307,74 +365,6 @@ class Job extends BaseProject
     }
 
     return $arr;
-  }
-
-  /**
-   * Saves any new skills from $skills to the skills db table.
-   *
-   * @param string $skills
-   */
-  public function saveSkills($skills)
-  {
-    if( trim($skills) != '' )
-    {
-      $CI = & get_instance();
-      $CI->load->model('skill', 'skill', true);
-      $skills = explode(', ', $skills);
-      foreach( $skills as $skill )
-      {
-        $skill = trim($skill);
-        if( $skill != '')
-        {
-          $CI->skill->clear();
-          $CI->skill->readByName( $skill );
-          if( !$CI->skill->exists() )
-          {
-            $CI->skill->name = $skill;
-            $CI->skill->save();
-          }
-          $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
-          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
-        }
-      }
-    }
-  }
-
-  /**
-   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. @todo unsure
-   *
-   * @param array $file_data: file data to be saved
-   *
-   * @return bool
-   */
-  public function saveFile($file_data)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $contents = file_get_contents($file_data['full_path']);
-
-    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
-  }
-
-  /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */
-  public function deleteFile()
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
-    {
-      $this->file = '(null)';
-      $this->save();
-    }
   }
 
   /**
@@ -416,7 +406,8 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns 'true' if a the job posting has the given status.
+   * Returns 'true' if a the job has the given status.
+   * If the job doesn't exist it has no status
    *
    * @param {mixed} $status 
    *
@@ -424,6 +415,7 @@ class Job extends BaseProject
    */
   public function is($status)
   {
+    if( !$this->exists() ) return false;
     if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
     return ( $this->status == $status );
   }
@@ -490,6 +482,22 @@ class Job extends BaseProject
   public function numberOfInterviews()
   {
     return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num;
+  }
+
+  /**
+   * Returns 'true' if a candidate has been hired for the job.
+   *
+   * @return boolean
+   */
+  public function isFilled()
+  {
+    $index = '_is_filled_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS null)')->get('fr_assignments')->num_rows() > 0;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
   }
 
   /**
@@ -572,75 +580,39 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns a string indicating the duration of the job.
-   * The model may have 1, 2, 3, 4, 5 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
+   * Saves any new skills from $skills to the skills db table.
    *
-   * @return string|error
+   * @param string $skills
    */
-  public function duration()
+  public function saveSkills($skills)
   {
-    $this->load->model_only('candidate');
-    return candidate:: $_DELIVERY[$this->duration];
-  }
-
-  /**
-   * Returns a string indicating the workload for the job.
-   * The model may have 1, 2, 3 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
-   *
-   * @return string|error
-   */
-  public function workload()
-  {
-    return self:: $_WORK_LOADS[$this->workload];
-  }
-
-  /**
-   * Returns 'true' if the job is private.
-   *
-   * @return boolean
-   */
-  public function isPrivate()
-  {
-    return $this->private == 1;
-  }
-
-  /**
-   * Returns 'true' if the job is paid at an hourly rate.
-   *
-   * @return boolean
-   */
-  public function isHourly()
-  {
-    return ($this->type == self:: $_HOURLY_TYPE);
-  }
-
-  /**
-   * Returns 'true' if the job is paid by a fixed price.
-   *
-   * @return boolean
-   */
-  public function isFixed()
-  {
-    return ($this->type == self:: $_FIXED_BUDGET_TYPE)||(!$this->type);
-  }
-
-  /**
-   * Returns 'true' if a candidate has been hired for the job.
-   *
-   * @return boolean
-   */
-  public function isFilled()
-  {
-    $index = '_is_filled_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    if( trim($skills) != '' )
     {
-      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS null)')->get('fr_assignments')->num_rows() > 0;
-      $this->_custom_vars[$index] = true;
+      $CI = & get_instance();
+      $CI->load->model('skill', 'skill', true);
+      $skills = explode(', ', $skills);
+      foreach( $skills as $skill )
+      {
+        $skill = trim($skill);
+        if( $skill != '')
+        {
+          $CI->skill->clear();
+          $CI->skill->readByName( $skill );
+          if( !$CI->skill->exists() )
+          {
+            $CI->skill->name = $skill;
+            $CI->skill->save();
+          }
+          $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+        }
+      }
     }
-    return $this->$index;
   }
+  
+  /*
+   ATTACHMENTS
+   */
 
   /**
    * Returns the file corresponding to the job. @todo unverified
@@ -669,52 +641,65 @@ class Job extends BaseProject
     return self::$_FILE_BUCKET;
   }
 
+  /**
+   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. @todo unsure
+   *
+   * @param array $file_data: file data to be saved
+   *
+   * @return bool
+   */
+  public function saveFile($file_data)
+  {
+    $CI = &get_instance();
+    $CI->load->library('s3');
+    $contents = file_get_contents($file_data['full_path']);
+
+    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
+    {
+      $this->file = $file_data['file_name'];
+      unlink($file_data['full_path']);
+      return true;
+    }
+    else
+    {
+      return false;
+    }
+  }
+
+  /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */
+  public function deleteFile()
+  {
+    $CI = &get_instance();
+    $CI->load->library('s3');
+    if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
+    {
+      $this->file = '(null)';
+      $this->save();
+    }
+  }
+
   /*
    APPLICATIONS & ASSIGNMENTS
    */
 
   /**
-   * Returns the a candidate of this job with $candidate_id.
+   * Returns a model object for the user's application for this job
    *
-   * @param integer $candidate_id
+   * $param {integer|object} $user
    *
-   * @return array : stdClass (fr_candidates JOIN users)
+   * @return {object}
    */
-  public function candidate($candidate_id)
+  public function candidate($user)
   {
-    $index = '_candidate_'.$this->id.'_'.$candidate_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('candidate', $name, true);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->from('fr_candidates')->join('users', 'users.id = fr_candidates.provider_id')->where('fr_candidates.job_id = '.$this->id.' AND fr_candidates.provider_id = '.$candidate_id)->get()->row();
-      $this->$index = $CI->$name->load($this->$index);
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns the a status code of the user's application for this job
-   *
-   * $param integer|object $user
-   *
-   * @return integer
-   */
-  public function applicationStatus($user)
-  {
-    if (is_object($user)) $user_id = $user->id; else $user_id = $user;
-    $index = '_app_status_'.$this->id.'_'.$user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('candidate', $name, true);
-      $CI->$name->read($user_id, $this->id);
-      $this->_custom_vars[$index] = $CI->$name->status;
-    }
-    return $this->_custom_vars[$index];
+    if (is_object($user)) $user_id = $user->id;
+    else $user_id = $user;
+    
+    $CI= & get_instance();
+    $index = '_job_application';
+    $CI->load->model('candidate', $index, true);
+    $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
+    
+    return $CI->$index;
   }
 
   /** @todo

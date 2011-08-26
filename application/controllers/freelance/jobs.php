@@ -70,10 +70,10 @@ class Jobs extends CI_Controller {
       $this->load->model('candidate', 'candidate', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
-      $this->candidate->read($this->auth_user->id, $id);
+      $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $id) );
 
       $data['job'] = $this->job;
-      $data['candidate'] = $this->candidate;
+      $data['application'] = $this->candidate;
       $data['comments'] = $this->comment->application( $this->candidate );
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
@@ -526,10 +526,10 @@ class Jobs extends CI_Controller {
       $this->candidate->job_id = $job_id;
       $this->candidate->provider_id = $candidate_id;
       $this->candidate->activity_date = date('Y-m-d H:i:s');
-      $this->candidate->status = candidate::$_APP_STATUS['invited'];
+      $this->candidate->status = candidate::$_STATUS['invited'];
       $this->candidate->invite_msg = $msg;
       $this->candidate->invite();
-      $this->candidate->read($candidate_id, $job_id, $msg);
+      $this->candidate->read( array('provider_id' => $candidate_id, 'job_id' => $job_id) );
       $this->load->model('notification', 'notification', true);
       $this->notification->jobInvitation($this->job, $this->candidate);
       $data['data'] = true;
