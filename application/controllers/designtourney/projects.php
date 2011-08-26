@@ -240,6 +240,7 @@ class Projects extends CI_Controller {
     $project_name = str_replace('project_type_name',$this->project->projectType()->name,$this->project->name); 
     $project_name = str_replace('company_name', $this->project->organization_name, $project_name); 
     $this->project->name = $project_name;
+    $this->project->owner_id = $this->auth_user->id;
     $this->project->save();
     $this->session->set_userdata('project_id',$this->project->id);
     $data['project']['name'] = $this->project->_html->name;
