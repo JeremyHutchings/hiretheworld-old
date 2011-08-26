@@ -31,4 +31,4 @@ setPermissions "application" "tmp"
 setPermissions "mkt/blog/wp-content/" "uploads"
 
 # forum
-setPermissions "tether" "cache conf uploads"
+setPermissions "forum" "cache conf uploads"
