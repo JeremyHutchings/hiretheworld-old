@@ -8,7 +8,6 @@
         <li><a href="<?= site_url('projects') ?>">Video Contests</a></li>
         <li><a href="<?= site_url('projects') ?>">Idea Contests</a></li>
         <li><a href="<?= site_url('projects') ?>">Browse Freelancers</a></li>
-        <li><a href="<?= site_url('projects') ?>">Custom Filter</a></li>
       </ul>
     </div>
   </div>

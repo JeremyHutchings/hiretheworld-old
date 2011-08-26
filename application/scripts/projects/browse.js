@@ -1,6 +1,6 @@
 function qtips() {
   $('#user-filters a').qtip({
-    content: '<a href="#">Rename</a> | <a href="#">Delete</a> | <a href=#">RSS</a> | <a href=#">Email</a>',
+    content: '<div><a class="rename-filter" href="#">Rename</a> | <a class="rename-filter" href="#">Delete</a></div><form class="rename-form hidden"><input type="text" /></form>',
     position: {
       my: 'right center',
       at: 'left center'
@@ -39,6 +39,11 @@ function update(url) {
 }
 
 $(function(){
+  $('.rename-filter').live('click', function(ev){
+    ev.preventDefault();
+    $('form', $(this).closest('.ui-tooltip-content')).show();
+  });
+  qtips();
   $('.save-filter').click(function(ev){
     ev.preventDefault();
     var $input = $('input[name="filter_name"]');
