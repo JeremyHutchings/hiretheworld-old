@@ -57,6 +57,7 @@
   padding: 10px;
   margin-top: 10px;
   float: left;
+  position: relative;
 }
 #browse .open {
   background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99% 7% no-repeat;
@@ -84,4 +85,10 @@
 #browse .hourly {
   font-size: 13px;
   color: grey;
+}
+#browse .description-toggler {
+  cursor: pointer;
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
 }
