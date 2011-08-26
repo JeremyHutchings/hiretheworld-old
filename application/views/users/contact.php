@@ -18,7 +18,7 @@
             </tr>
             <tr>
               <th>Change your email:</th>
-              <td><?= form_input('email', $this->auth_user->email_address, 'class="span-7"') ?></td>
+              <td><?= form_input('email_address', $this->auth_user->email_address, 'class="span-7"') ?></td>
             </tr>
             <tr>
               <th>Your HiretheWorld password:</th>
