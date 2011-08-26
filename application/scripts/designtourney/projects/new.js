@@ -135,7 +135,7 @@ function setup()
       min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val()
     });
   }
-  else
+  else if( $('#prize_1').length > 0 )
     $('#prize_1').rules('remove','required min');
 }
 
@@ -309,14 +309,13 @@ $(function()
 
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
-    var prize_count = $('input[name="prize[]"]').length + 1;
-    $('input[name="prize[]"]:last').next('br').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize[]" value><br />');
+    var prize_count = $('input[type="text"]','.prizes').length + 1;
+    $('input[type="text"]:last', '.prizes').next('br').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'"><br />'); 
   });
 
   $('input[name="budget_type_id"]').live('change', function(ev){
     var prize_amount = $(this).next('input[name="prize_amount"]').val();
 
-    $('input[name="prize[]"]:first').val( prize_amount ).attr('min', prize_amount ).addClass('required');
     if( $(this).attr('id') == 'budget' ) {
       $('label[for="ptd"]:first').html('Email notification to our top designers ($19)');
       $('#ptd').removeAttr('checked');

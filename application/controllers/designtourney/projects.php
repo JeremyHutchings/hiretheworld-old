@@ -277,7 +277,7 @@ class Projects extends CI_Controller {
         $paid_features[] = $this->project->feature('tl', true)->id;
       $this->project->saveFeatures( $paid_features,$free_features );
       $this->project->savePrizes($this->input->post('prize'));
-      $data['project']['total'] = money( $this->project->amount( false ) );
+      $data['project']['subtotal'] = money( $this->project->amount( false ) );
     }
 
     // create-brief page
