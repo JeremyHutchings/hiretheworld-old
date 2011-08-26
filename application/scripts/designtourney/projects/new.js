@@ -218,8 +218,8 @@ $(function()
         var email_address = $('input[name="email"]').clone(true);
         payment_form.append(email_address);
         alert('holy moly');
-        $('body').append($(payment_form));
-        $('#payment-form').hide().submit();
+        $('body').append($(payment_form).hide());
+        $('#payment-form').submit();
       }
     }
     else {
