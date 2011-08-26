@@ -697,6 +697,63 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * get list of project types matched in this filter
+   *
+   * @return array
+   */
+  public function getJobTypes()
+  {
+    $list = array();
+
+    // map project model types to category types
+    // - mapping found in config[sites] in config.php
+    //  'designtourney'   => 2,
+    //  'freelance'       => 3,
+    //  'idea_contests'   => 4,
+    //  'viral_contests'  => 5,
+    $project_types = array(
+      2 => 3, // design contest
+      3 => 1, // freelance
+      4 => 8, // idea contest
+      5 => 9, // video contests
+    );
+
+    // contest
+    if ($this->subcategory_list_contest)
+    {
+      $contest_types = json_decode($this->subcategory_list_contest);
+      if (isset($contest_types->{0}))
+      {
+        // all contests
+        $list = array(2, 4, 5);
+      }
+      else
+      {
+        // individual contests
+        foreach ($contest_types as $contest_type => $categories)
+        {
+          $key = array_search($contest_type, $project_types);
+          if ($key)
+          {
+            $list[] = $key;
+          }
+
+        }
+
+      }
+
+    }
+
+    // freelance
+    if ($this->subcategory_list_freelance)
+    {
+      $list[] = 3;
+    }
+
+    return $list;
+  }
+
+  /**
    * get list of all contest subcategories matched in this filter
    *
    * @return array

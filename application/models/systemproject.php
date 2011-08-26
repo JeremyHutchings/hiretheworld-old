@@ -425,6 +425,13 @@ class SystemProject extends BaseModel
 
     $this->db->from($this->_table);
 
+    // job types
+    $job_types = $filter->getJobTypes();
+    if (count($job_types))
+    {
+      $this->db->where_in('project_type', $job_types);
+    }
+
     // project subcategories are implemented as an IN condition to avoid a join
     if (count($contest_subcategories) && count($freelance_subcategories))
     {
