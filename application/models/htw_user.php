@@ -1789,7 +1789,7 @@ class HTW_User extends BaseModel
   public function getsCreditedFor($payment)
   {
     $source = $payment->source();
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
+    if( $payment->is('assignment') )
       return $this->id == $source->provider_id;
     elseif( $payment->is('refund') )
       return $this->id == $source->job()->owner_id;
