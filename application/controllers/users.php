@@ -561,8 +561,15 @@ class Users extends CI_Controller {
           $this->auth_user->email_address === $decrypted_items->old_email_address and
           !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
+        // Save the old email address here, because we'll need it to
+        // update the forum with it
+        $old_email_address = $this->auth_user->email_address;
         $this->auth_user->email_address = $decrypted_items->email_address;
         $this->auth_user->save();
+
+        // If We were able to save the email address, let's make sure we 
+        // Also change it in the forum.
+        $this->db->update('GDN_User', array('Email'=>$this->auth_user->email_address), array('Email'=>$old_email_address));
         $this->session->set_usermsg(2, 'Your email has been changed.');
         redirect();
         return;
@@ -621,8 +628,10 @@ class Users extends CI_Controller {
       sendEmail($email);
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
+    elseif( !$authenticated )
+      $this->session->set_usermsg(4, 'Invalid password');
     else
-      $this->session->set_usermsg(4, 'Invalid email address or password');
+      $this->session->set_usermsg(4, 'Invalid email address.');
     
     redirect('users/contactInformation'); 
   }
