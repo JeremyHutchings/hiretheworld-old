@@ -29,9 +29,12 @@
             </div>
             <div class="options">
               <h1>Status</h1>
-              <? foreach ( array(1=>'Open', 2=>'Closed') as $key=>$val ): ?>
-                <?= form_label(form_checkbox('status[]', $key, $key === 1, 'id="status-'.$key.'"').$val, 'status-'.$key) ?>
-              <? endforeach ?>
+              <?
+                foreach ( array(1 => 'Open', 2 => 'Closed') as $key=>$val )
+                {
+                  echo form_label(form_checkbox('status[]', $key, $user_filter->inStatusGroup($key), 'id="status-'.$key.'"').$val, 'status-'.$key);
+                }
+              ?>
             </div>
             <h1>Contest Filters</h1>
             <div class="options">
@@ -55,20 +58,6 @@
 
                   }
                 ?>
-<? /*
-                <? foreach ( $contest_categories as $cat ): ?>
-                  <?= form_label(form_checkbox('contest_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="contest-category-'.$cat->id.'"').$cat->label, 'contest-category-'.$cat->id) ?>
-                  <? foreach ( $cat->subcategories as $sub_cat ): ?>
-                    <? $catObj->load($sub_cat) ?>
-                    <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']', $catObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'"').$catObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id, array('class'=>'nested-1 hidden')) ?>
-                    <? $projectTypes = $catObj->projectTypes() ?>
-                    <? foreach ( $projectTypes as $projectType ): ?>
-                      <? $projectTypeObj->load($projectType) ?>
-                      <?= form_label(form_checkbox('contest_category['.$cat->id.']['.$catObj->id.']['.$projectTypeObj->id.']', $projectTypeObj->id, false, 'id="contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id.'"').$projectTypeObj->name, 'contest-category-'.$cat->id.'-'.$catObj->id.'-'.$projectTypeObj->id, array('class'=>'nested-2 hidden')) ?>
-                    <? endforeach ?>
-                  <? endforeach ?>
-                <? endforeach ?>
-*/ ?>
               </div>
             </div>
             <div class="options">
@@ -101,16 +90,6 @@
 
                 }
               ?>
-<? /*
-                <? foreach ( $job_categories as $cat ): ?>
-                  <? $cat = $catObj->load($cat) ?>
-                  <?= form_label(form_checkbox('job_category['.$cat->id.']', $cat->id, $cat->id === 0, 'id="job-category-'.$cat->id.'"').$cat->name, 'job-category-'.$cat->id) ?>
-                  <? foreach($cat->subCategories(true) as $sub_cat): ?>
-                    <? $sub_cat = $subcatObj->load($sub_cat) ?>
-                    <?= form_label(form_checkbox('job_category['.$cat->id.']['.$sub_cat->id.']', $sub_cat->id, false, 'id="job-category-'.$cat->id.'-'.$sub_cat->id.'"').$sub_cat->name, 'job-category-'.$cat->id.'-'.$sub_cat->id, array('class'=>'nested-1 hidden')) ?>
-                  <? endforeach ?>
-                <? endforeach ?>
-*/ ?>
               </div>
             </div>
             <? if ( false ): // TODO: currently don't have these fields available DAVID ?>
@@ -153,6 +132,11 @@
       </div>
     </div>
     <div class="span-18 last" id="list">
+    <?
+      // include the first page in the original render instead of
+      // pulling it in through ajax
+      $this->load->view($update_view, $update_data);
+    ?>
     </div>
   </div>
 </div>

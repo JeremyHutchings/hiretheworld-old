@@ -5,7 +5,7 @@
     <a href="#">Collapse All</a>
   <? foreach ( $projects as $proj ): ?>
     <? $proj = (object)$proj ?>
-    <div class="result <?= UsersFilters::inStatusGroup($proj->project_global_status, 'OPEN') ? 'open' : 'closed' ?>">
+    <div class="result <?= $user_filter->inStatusGroup('OPEN', $proj->project_global_status) ? 'open' : 'closed' ?>">
       <img src="<?= site_url('application/images/job-type-design.png') ?>" class="project-icon" />
       <a href="" class="large"><?= $proj->project_name ?></a>
       <div class="small">Design Contest: Logo</div>

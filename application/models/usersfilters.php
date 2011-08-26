@@ -119,10 +119,13 @@ class UsersFilters extends BaseModel
    *
    * Calls getStatusGroup to get the (aggregate) status group.
    *
+   * @param string
+   * @param int
    * @return boolean
    */
-  public static function inStatusGroup($status, $name = null)
+  public function inStatusGroup($name = null, $status = null)
   {
+    $status = is_null($status) ? $this->global_status_mask : $status;
     return (bool)($status & self::getStatusGroup($name));
   }
 
