@@ -26,6 +26,7 @@ function updateViews( data ) {
   });
   if( data.project)
   {
+    $('.subtotal-amount').text( data.project.subtotal );
     $('.total-amount').text( data.project.total );
     $('.tax-amount').text( data.project.tax );
     $('.contest-name').text( data.project.name );
@@ -324,6 +325,8 @@ $(function()
       $('label[for="ptd"]:first').html('Email notification to our top designers (FREE)');
       $('#ptd').attr('checked', 'checked');
     }
+
+    $('#prize_1').val( prize_amount );
     setup();
   });
   

@@ -14,7 +14,7 @@
         <div class="span-11 last button-container silver">
           <div class="span-5">
             <h5>Standard Contest</h5>
-            Total: <span class="subtototal-amount"><?= money( $project->amount( false ) ) ?></span>
+            Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span>
           </div>
           <div class="span-5 last">
             <a href="#" class="action confirm go-right right">Start Your Contest</a>
