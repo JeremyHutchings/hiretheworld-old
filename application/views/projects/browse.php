@@ -22,8 +22,9 @@
         </div>
         <div class="portalContent">
           <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>
-            <div class="align-right">
-              <a href="#" class="save">Save Search Filter</a>
+            <div class="filter-form">
+              <?= form_input('filter_name') ?>
+              <a href="<?= site_url('projects/saveFilter') ?>" class="save-filter">Save Search Filter</a>
             </div>
             <div class="options">
               <h1>Contests</h1>
@@ -51,18 +52,18 @@
             <div class="options">
               <h1>Jobs</h1>
               <div id="job-categories">
-              <?
-                foreach ($job_categories as $cat_id => $cat)
-                {
-                  echo form_label(form_checkbox('job_category['.$cat_id.']', $cat_id, $cat->state, 'id="job-category-'.$cat_id.'"').$cat->label, 'job-category-'.$cat_id);
-
-                  foreach($cat->subcategories as $subcat_id => $subcat)
+                <?
+                  foreach ($job_categories as $cat_id => $cat)
                   {
-                    echo form_label(form_checkbox('job_category['.$cat_id.']['.$subcat_id.']', $subcat_id, $subcat->state, 'id="job-category-'.$cat_id.'-'.$subcat_id.'"').$subcat->label, 'job-category-'.$cat_id.'-'.$subcat_id, array('class'=>'nested-1 hidden'));
-                  }
+                    echo form_label(form_checkbox('job_category['.$cat_id.']', $cat_id, $cat->state, 'id="job-category-'.$cat_id.'"').$cat->label, 'job-category-'.$cat_id);
 
-                }
-              ?>
+                    foreach($cat->subcategories as $subcat_id => $subcat)
+                    {
+                      echo form_label(form_checkbox('job_category['.$cat_id.']['.$subcat_id.']', $subcat_id, $subcat->state, 'id="job-category-'.$cat_id.'-'.$subcat_id.'"').$subcat->label, 'job-category-'.$cat_id.'-'.$subcat_id, array('class'=>'nested-1 hidden'));
+                    }
+
+                  }
+                ?>
               </div>
             </div>
             <div class="options">
@@ -163,19 +164,20 @@
                 }
               ?>
             </div>
-            <div class="align-right">
-              <a href="#" class="save">Save Search Filter</a>
+            <div class="filter-form">
+              <?= form_input('filter_name') ?>
+              <a href="<?= site_url('projects/saveFilter') ?>" class="save-filter">Save Search Filter</a>
             </div>
           <?= form_close() ?>
         </div>
       </div>
     </div>
     <div class="span-18 last" id="list">
-    <?
-      // include the first page in the original render instead of
-      // pulling it in through ajax
-      $this->load->view($update_view, $update_data);
-    ?>
+      <?
+        // include the first page in the original render instead of
+        // pulling it in through ajax
+        $this->load->view($update_view, $update_data);
+      ?>
     </div>
   </div>
 </div>

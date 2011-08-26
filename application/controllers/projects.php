@@ -107,6 +107,16 @@ class Projects extends CI_Controller
     $this->load->view('projects/update', $data);
   }
 
+  public function saveFilter()
+  {
+    $this->load->model('UsersFilters', 'UsersFilters', true);
+    $this->UsersFilters->populateFromJSON($this->input->post());
+    $this->UsersFilters->name = $this->input->post('filter_name');
+    $this->UsersFilters->user_id = $this->auth_user->id;
+    $this->UsersFilters->save();
+    echo 'asdf';
+  }
+  
   public function test()
   {
     $json_str = '{"filters":"1","status":["1"],"contest_category":{"3":{"20":{"5":"5","7":"7"}},"9":"9","8":{"32":"32"}},"end_date":"30","budget_range":"150,500","job_category":{"1":{"147":"147","148":"148"},"6":"6"},"posted_since":"30"}';

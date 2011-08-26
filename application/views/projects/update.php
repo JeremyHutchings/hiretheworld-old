@@ -120,12 +120,12 @@
 </div>
 <div class="span-4 last" id="user-filters">
   <b>Default Filters</b><br>
-  <a href="<?= site_url() ?>">All</a><br>
-  <a href="<?= site_url() ?>">All Contests</a><br>
-  <a href="<?= site_url() ?>">All Jobs</a><br><br>
+  <a href="<?= site_url('asdf') ?>">All</a><br>
+  <a href="<?= site_url('asdf') ?>">All Contests</a><br>
+  <a href="<?= site_url('asdf') ?>">All Jobs</a><br><br>
   <b>Custom Filters</b><br>
-  <a href="<?= site_url() ?>">All</a><br>
-  <a href="<?= site_url() ?>">All Contests</a><br>
-  <a href="<?= site_url() ?>">All Jobs</a><br>
+  <a href="<?= site_url('asdf') ?>">All</a><br>
+  <a href="<?= site_url('asdf') ?>">All Contests</a><br>
+  <a href="<?= site_url('asdf') ?>">All Jobs</a><br>
 </div>
 </body></html>
