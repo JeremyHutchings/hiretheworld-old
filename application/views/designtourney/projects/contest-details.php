@@ -216,12 +216,16 @@
         <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
         <div class="span-11 prizes prepend-1">
-        <? $count = 1; ?>
+          <? $count = 1; ?>
           <? foreach ($project->prizes() as $prize): ?>
             <?= form_label( ordinal($count) . ' Place Prize $', 'prize_'.$count); ?>
-            <?= form_input( array('name'=>'prize[]', 'id'=>'prize_'.$count, 'value'=>$prize->amount ) ); ?><br />
+            <?= form_input( array('name'=>'prize[]', 'id'=>'prize_'.$count, 'value'=>'' ) ); ?><br />
             <? $count++; ?>
           <? endforeach ?>
+          <? if( count( $project->prizes() ) == 0 ): ?>
+            <?= form_label( '1st Place Prize $', 'prize_'.$count); ?>
+            <?= form_input( array('name'=>'prize[]', 'id'=>'prize_1', 'value'=>'' ) ); ?><br />
+          <? endif ?>
           <a id="add-prizes" href="#">Add more prizes</a>
         </div>
         <div class="span-10 last">

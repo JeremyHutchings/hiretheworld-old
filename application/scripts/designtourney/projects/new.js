@@ -14,6 +14,24 @@ function ordinal(n) {
   return str;
 }
 
+function updateViews( data ) {
+  if( data.file ) {
+    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
+  }
+  $('input[type="file"]').each( function(index, element)
+  {
+    $(element).wrap('<span id="temp-form">');
+    $("input", "#temp-form").val("");
+    $("#temp-form").replaceWith($("#temp-form").contents());
+  });
+  if( data.project)
+  {
+    $('.total-amount').text( data.project.total );
+    $('.tax-amount').text( data.project.tax );
+    $('.contest-name').text( data.project.name );
+  } 
+}
+
 function setup()
 { 
   $('.value-slider:not(#length)').each( function(){
@@ -27,7 +45,12 @@ function setup()
         $('input[name="'+id+'"]').val(ui.value);
       },
       stop: function(event, ui) {
-        $('form#brief-form').ajaxSubmit();
+        $('#brief-form').ajaxSubmit({
+          dataType: 'json',
+          success: function(data) {
+            updateViews( data ); 
+          }
+        });
       }
     });
   }); 
@@ -48,11 +71,17 @@ function setup()
       step: 1,
       value: $('input[name="length"]').val(),
       slide: function(event, ui) {
-          $('input[name="length"]').val(ui.value);
-        },
+        $('input[name="length"]').val(ui.value);
+      },
       stop: function(event, ui) {
-          $('form#brief-form').ajaxSubmit();
-        }
+        $('#brief-form').ajaxSubmit({
+          dataType: 'json',
+          success: function(data) {
+            updateViews( data ); 
+          }
+        });
+      }
+
     });
   }
   if( $('a.help').length >=1 )
@@ -65,28 +94,49 @@ function setup()
   }
   $('#brief-form').validate();
   var i, collection = $('input, select, radio', '.payment-details');
-  if( collection.length > 0 ) {
-    for( i = 0; i < collection.length; i++ ) {
-      $(collection[i]).rules('add', {required : function(element) {
-        return $(element).is(':visible') 
-      }});
-    } 
-    if( $('input[name="email"]').length > 0) {
-      $('input[name="email"]').rules('add', {
-        required : true, 
-        email: true,
-        remote: $('#base_url').val()+'validate/unique/email_address',
-        messages : {
-          remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
-        }
-      });
-    }
-    $('input[name="address2"]').rules('remove','required');
-    if( $('#payment_method_id1').length > 0 ) {
-      $('#payment_method_id1').attr('checked','checked');
-      $('#new-card').hide();
+
+  if( $('input[name="step"]').val() == 4 ) {
+    if( collection.length > 0 ) {
+      for( i = 0; i < collection.length; i++ ) {
+        $(collection[i]).rules('add', {required : function(element) {
+          return $(element).is(':visible') 
+        }});
+      } 
+      if( $('input[name="email"]').length > 0) {
+        $('input[name="email"]').rules('add', {
+          required : true, 
+          email: true,
+          remote: $('#base_url').val()+'validate/unique/email_address',
+          messages : {
+            remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
+          }
+        });
+      }
+      $('input[name="address2"]').rules('remove','required');
+      if( $('#payment_method_id1').length > 0 ) {
+        $('#payment_method_id1').attr('checked','checked');
+        $('#new-card').hide();
+      }
     }
   }
+  else {
+    if( collection.length > 0 ) {
+      for( i = 0; i < collection.length; i++ ) {
+        $(collection[i]).rules('remove', 'required');
+      } 
+      if( $('input[name="email"]').length > 0) {
+        $('input[name="email"]').rules('remove', 'required email remote');
+      }
+    }
+  }
+  if( $('input[name="step"]').val() == 3 ) {
+    $('#prize_1').rules('add', { 
+      required: true,
+      min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val()
+    });
+  }
+  else
+    $('#prize_1').rules('remove','required min');
 }
 
 function initBrief() {
@@ -115,10 +165,26 @@ $(function()
     displayTab('create-brief');
   });
 
-  $('#tab2').click(function(ev){ $('input[name="step"]').val(2);});
-  $('#tab3').click(function(ev){ $('input[name="step"]').val(3);});
-  $('#tab4').click(function(ev){ $('input[name="step"]').val(4);});
-  $('#tab1').click(function(ev){ $('input[name="step"]').val(1);});
+  $('#tab1').click(function(ev) { 
+    $('input[name="step"]').val(1); 
+    setup();
+  });
+  $('#tab2').click(function(ev) { 
+    $('input[name="step"]').val(2); 
+    setup();
+  });
+  $('#tab3').click(function(ev) { 
+    $('input[name="step"]').val(3);
+    setup();
+  });
+  $('#tab4').click(function(ev) { 
+    $('input[name="step"]').val(4);
+    setup();
+  });
+  $('#tab1').click(function(ev){ 
+    $('input[name="step"]').val(1);
+    setup();
+  });
 
 
   $('#tabs li.past').live('click', function(ev){
@@ -148,21 +214,7 @@ $(function()
     $('#brief-form').ajaxSubmit({
       dataType: 'json',
       success: function(data) {
-        if( data.file ) {
-          $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
-        }
-        $('input[type="file"]').each( function(index, element)
-        {
-          $(element).wrap('<span id="temp-form">');
-          $("input", "#temp-form").val("");
-          $("#temp-form").replaceWith($("#temp-form").contents());
-        });
-        if( data.project)
-        {
-          $('.total-amount').text( data.project.total );
-          $('.tax-amount').text( data.project.tax );
-          $('.contest-name').text( data.project.name );
-        }
+        updateViews( data );
       }
     }); 
   });
@@ -202,17 +254,19 @@ $(function()
 
   $('#contest-details a.confirm').live('click', function(ev) {
      ev.preventDefault();
-     $.ajax({
-        url: $('#base_url').val() + 'designtourney/projects/new/',
-        data: {project_type_id : project_type_id, step : 4},
-        success: function (data){
-          $('#start-contest').html(data);
-          displayTab('start-contest');
-          $('input[name="step"]').val(4);
-          $('html,body').animate({scrollTop:0}, 1000);
-          setup();
-      }
-    });
+     if( $('#brief-form').valid() ) {
+       $.ajax({
+          url: $('#base_url').val() + 'designtourney/projects/new/',
+          data: {project_type_id : project_type_id, step : 4},
+          success: function (data){
+            $('#start-contest').html(data);
+            displayTab('start-contest');
+            $('input[name="step"]').val(4);
+            $('html,body').animate({scrollTop:0}, 1000);
+            setup();
+        }
+      });
+     }
   });
 
   $('#start-contest a.confirm').live('click', function(ev){
@@ -262,7 +316,16 @@ $(function()
   $('input[name="budget_type_id"]').live('change', function(ev){
     var prize_amount = $(this).next('input[name="prize_amount"]').val();
 
-    $('input[name="prize[]"]:first').val( prize_amount );
+    $('input[name="prize[]"]:first').val( prize_amount ).attr('min', prize_amount ).addClass('required');
+    if( $(this).attr('id') == 'budget' ) {
+      $('label[for="ptd"]:first').html('Email notification to our top designers ($19)');
+      $('#ptd').removeAttr('checked');
+    }
+    else {
+      $('label[for="ptd"]:first').html('Email notification to our top designers (FREE)');
+      $('#ptd').attr('checked', 'checked');
+    }
+    setup();
   });
   
   $('#create-brief a.confirm').live('click', function(ev){
@@ -280,7 +343,6 @@ $(function()
             $('#standard').attr('checked','checked').change();
           }
           $('input[name="project_type_id"]').val( project_type_id );
-          var new_project_name = $('input[name="project_generated_name"]').val().replace('project_type_name',$('input[name="project_type_name"]').val() ).replace('company_name',$('input[name="organization_name"]').val() );
           displayTab('contest-details');
           setup();
           $('html,body').animate({scrollTop:0}, 1000);
