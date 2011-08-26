@@ -169,35 +169,35 @@
     <? endif ?>
     </div>
     <? // FREELANCER APPLICATION VIEW ?>
-    <? if ( !$this->auth_user->owns($job) and ($candidate->isApplied() or $candidate->isHired($job) or $candidate->isInterviewing($job)) and !$candidate->isInvited($job)): ?>
+    <? if( $this->auth_user->hasApplied($job) ): ?>
       <div class="span-24 last header-xlg"><strong>Your Application</strong></div>
       <div class="span-23 box last prepend-top">
         <div id="applicationCover" class="span-16">
           <div class="span-16 header-lg">Cover Letter:</div>
-          <div class="span-16 header-sm"><?= nl2br($candidate->_html->cover_letter) ?></div>
-          <? if( !isNull($candidate->file) ): ?>
+          <div class="span-16 header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
+          <? if( !isNull($application->file) ): ?>
           <div class="span-16 last header-sm">
-            <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$candidate->file) ?>" title="file">
-              <?= $candidate->file ?>
+            <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$application->file) ?>" title="file">
+              <?= $application->file ?>
             </a>
           </div>
           <? endif ?>
         </div>
         <div class="span-6 right last note">
           <div class="span-6 header-lg"><strong>Estimated Delivery:</strong></div>
-          <div class="span-6 header-xlg append-bottom"><?= $candidate->delivery() ?></div>
-          <div class="span-6 header-lg">Your Bid:&nbsp;&nbsp;<strong class="header-xlg"><?= $candidate->bid('short') ?></strong></div>
-          <div class="span-6 header-sm append-bottom"><strong>Paid to you:&nbsp;&nbsp;<?= money($candidate->paidToContractor()) ?> USD</strong></div>
+          <div class="span-6 header-xlg append-bottom"><?= $application->delivery() ?></div>
+          <div class="span-6 header-lg">Your Bid:&nbsp;&nbsp;<strong class="header-xlg"><?= $application->bid('short') ?></strong></div>
+          <div class="span-6 header-sm append-bottom"><strong>Paid to you:&nbsp;&nbsp;<?= money($application->paidToContractor()) ?> USD</strong></div>
           <? if ($job->isFixed()): ?>
             <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
-            <div class="span-4 big-text header-xlg"><?= $candidate->upfrontPayment() ?></div>
+            <div class="span-4 big-text header-xlg"><?= $application->upfrontPayment() ?></div>
           <? endif ?>
         </div>
       </div>
       <? if( $application->isApplied() ): ?>
         <? $this->load->view('freelance/jobs/interview-thread') ?>
         <? // UPDATE BID IF NOT PENDING OR HIRED ?>
-          <? if (!$application->is('pending') and !$application->is('hired')): ?>
+          <? if( $application->allowBidChange() ): ?>
           <div class="span-24 header-lg">If the employer and you have proposed new terms, please change it here:</div>
           <? $this->load->view('freelance/applications/form-bid') ?>
         <? endif ?>

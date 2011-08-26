@@ -33,7 +33,7 @@
     
     <div id="bid-change-right" class="span-14">
       <?= form_hidden('job_id',$job->id) ?>
-      <?= form_hidden('provider_id',$candidate->id) ?>
+      <?= form_hidden('provider_id',$application->id) ?>
       <?= form_hidden('upfront_payment','','class="forget"') ?>
       <?= form_hidden('htw-fee-percent',$assignment->feeRate()) ?>
 
@@ -42,7 +42,7 @@
           <?= form_label('Your Bid $','bid') ?>
         </div>
         <div class="span-5 append-3 last">
-          <?= form_input('bid',number_format($candidate->bid, 2, '.', ''),'class="span-3 required number"') ?>
+          <?= form_input('bid',number_format($application->bid, 2, '.', ''),'class="span-3 required number"') ?>
         </div>
       </div>
 
@@ -65,7 +65,7 @@
           <?= form_label('Paid to You') ?>
         </div>
         <div class="span-3" id="paid-to-contractor">
-          <?= money($candidate->paidToContractor()) ?>
+          <?= money($application->paidToContractor()) ?>
         </div>
       </div>
 
@@ -77,7 +77,7 @@
             <span class="hint">(optional)</span>
           </div>
           <div class="span-6 last">
-            <?= form_input('upfront_percent',$candidate->bid == 0 ? 0 : $candidate->upfrontPaymentPercent(),'class="span-3 digits"') ?><strong>%</strong>
+            <?= form_input('upfront_percent',$application->bid == 0 ? 0 : $application->upfrontPaymentPercent(),'class="span-3 digits"') ?><strong>%</strong>
             <br />
             <span class="hint left">You can limit your risk by requiring an upfront payment. <!--a href="#" title="help text here">What is an upfront payment</a></span-->
           </div>
@@ -92,7 +92,7 @@
           <?= form_label('Estimated Delivery','delivery') ?>
         </div>
         <div class="span-10 last">
-          <?= form_dropdown('delivery',$deliveries,$candidate->delivery,'class="span-7 last required"') ?>
+          <?= form_dropdown('delivery',$deliveries,$application->delivery,'class="span-7 last required"') ?>
         </div>
       </div>
 
