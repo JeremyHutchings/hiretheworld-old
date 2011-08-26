@@ -39,7 +39,6 @@ function update(url) {
 }
 
 $(function(){
-  update();
   $('.pagination a').live('click', function(ev){
     ev.preventDefault();
     update($(this).attr('href'));

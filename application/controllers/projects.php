@@ -26,6 +26,40 @@ class Projects extends CI_Controller
   }
 
   /**
+   * populate $data[] for function update
+   *
+   * Called by both functions browse and update.  Assumes that both the
+   * SystemProject and UsersFilters models are already loaded.
+   *
+   * @return array
+   */
+  private function getUpdateData()
+  {
+    // apply filter to SystemProject list
+    $this->UsersFilters->populateFromJSON($this->input->post());
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, (int)$this->input->get('per_page'));
+
+    $data['system_project'] = $this->SystemProject;
+    $data['user_filter'] = $this->UsersFilters;
+
+    echo "<pre>";
+    print_r($this->input->post());
+    print_r($this->UsersFilters);
+    echo "</pre>";
+
+    $this->load->library('pagination');
+    $config['base_url'] = site_url('projects/update');
+    $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
+    $config['num_links'] = 3;
+    $config['per_page'] = 1;
+    $config['page_query_string'] = true;
+    $this->pagination->initialize($config);
+    $data['links'] = $this->pagination->create_links();
+
+    return $data;
+  }
+
+  /**
    * integrated browse list of all projects in the system
    *
    * see method 'update' for behaviour of $username and $filter
@@ -36,17 +70,19 @@ class Projects extends CI_Controller
     $this->load->model('UsersFilters', 'UsersFilters', true);
     $this->UsersFilters->readUserFilter($username, $filter);
 
-    $this->load->model('category', 'category', true);
-    $this->load->model('projecttype', 'projectType', true);
-    $this->load->model('subcategory', 'subcategory', true);
-
-    $data['contest_categories'] = $this->UsersFilters->getContestStates();
-    $data['job_categories'] = $this->UsersFilters->getFreelanceStates();
-
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';
     $data['page_description'] = 'Find Work';
     $data['view'] = 'projects/browse';
+
+    $data['user_filter'] = $this->UsersFilters;
+    $data['contest_categories'] = $this->UsersFilters->getContestStates();
+    $data['job_categories'] = $this->UsersFilters->getFreelanceStates();
+
+    // data for function update
+    $data['update_data'] = $this->getUpdateData();
+    $data['update_view'] = 'projects/update';
+
     $this->load->view('includes/main', $data);
   }
 
@@ -67,18 +103,7 @@ class Projects extends CI_Controller
     $this->load->model('UsersFilters', 'UsersFilters', true);
     $this->UsersFilters->readUserFilter($username, $filter);
 
-    // apply filter to SystemProject list
-    $this->UsersFilters->populateFromJSON($this->input->post());
-    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, (int)$this->input->get('per_page'));
-
-    $this->load->library('pagination');
-    $config['base_url'] = site_url('projects/update');
-    $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
-    $config['num_links'] = 3;
-    $config['per_page'] = 1;
-    $config['page_query_string'] = true;
-    $this->pagination->initialize($config);
-    $data['links'] = $this->pagination->create_links();
+    $data = $this->getUpdateData();
 
     $this->load->view('projects/update', $data);
   }

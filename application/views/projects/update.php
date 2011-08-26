@@ -2,8 +2,8 @@
 <div class="span-14" id="results">
   <div class="pagination"><?= $links ?></div>
   <? foreach ( $projects as $proj ): ?>
-    <? $proj = (object)$proj ?>
-    <div class="result <?= UsersFilters::inStatusGroup($proj->project_global_status, 'OPEN') ? 'open' : 'closed' ?>">
+    <? $proj = (object)$proj; ?>
+    <div class="result <?= $user_filter->inStatusGroup('OPEN', $proj->project_global_status) ? 'open' : 'closed' ?>">
       <img src="<?= site_url('application/images/employers-profile-icons-design.png') ?>" class="project-icon" />
       <a href="" class="large"><?= $proj->project_name ?></a>
       <div class="small">Design Contest: Logo</div>
