@@ -1,3 +1,4 @@
+<html><body>
 <div class="span-14" id="results">
   <div class="pagination"><?= $links ?></div>
   <? foreach ( $projects as $proj ): ?>
@@ -46,3 +47,4 @@
   <a href="<?= site_url() ?>">All Contests</a><br>
   <a href="<?= site_url() ?>">All Jobs</a><br>
 </div>
+</body></html>
