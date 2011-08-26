@@ -172,7 +172,7 @@ class UsersFilters extends BaseModel
   public function defaultFilter($name = null)
   {
     // load default setting
-    $this->name = "all";
+    $this->name = "ALL";
     $this->display_order = 0;
     $this->sort_order = "time|amount|total|entries|type";
     $this->view_notification = 0;
@@ -193,22 +193,18 @@ class UsersFilters extends BaseModel
     // load specified setting
     switch ($name)
     {
-      case "all" :
+      case "ALL" :
         break;
-      case "open" :
+      case "OPEN" :
+      case "CLOSE" :
       {
         $this->name = $name;
-        $this->global_status_mask = self::getStatusGroup('OPEN');
-      }; break;
-      case "close" :
-      {
-        $this->name = $name;
-        $this->global_status_mask = self::getStatusGroup('CLOSE');
+        $this->global_status_mask = self::getStatusGroup($name);
       }; break;
       default :
       {
         // default is currently the same as open
-        $this->name = "default";
+        $this->name = "DEFAULT";
         $this->global_status_mask = self::getStatusGroup('OPEN');
       }
 
@@ -395,8 +391,8 @@ class UsersFilters extends BaseModel
    * populate from json data
    *
    * Populate this object from json $data.  If $data is a string, run it
-   * through json_decode to get an object.  Clear the object even if the
-   * decode is not successful.
+   * through json_decode to get an object.  Clear the object only if
+   * $data is not invalid or empty.
    *
    * Return true if successful parse.
    *
@@ -405,9 +401,6 @@ class UsersFilters extends BaseModel
    */
   public function populateFromJSON($data)
   {
-    $this->clear();
-    $this->defaultFilter();
-
     // convert $data into an object
     if (is_string($data))
     {
@@ -418,10 +411,13 @@ class UsersFilters extends BaseModel
       $data = (object)$data;
     }
 
-    if (!is_object($data))
+    if ((!is_object($data)) || (!count((array)$data)))
     {
       return false;
     }
+
+    $this->clear();
+    $this->defaultFilter();
 
     // status: 1=open; 2=close
     $property = getObjProperty($data, 'status', 'is_array', array());
@@ -433,6 +429,7 @@ class UsersFilters extends BaseModel
     }
     else
     {
+      $this->global_status_mask = 0;
       foreach ($property as $key => $value)
       {
         // we want all the specified status groups, so make sure to '|='

@@ -16,7 +16,6 @@
 <div id="content" class="prepend-top">
   <div class="container">
     <div class="span-6">
-      <h3>All Open Contests and Jobs</h3>
       <div class="portalBlock prepend-top span-6">
         <div class="portalHeader">
           <h1>Filter</h1>
@@ -28,17 +27,7 @@
               <a href="#" class="save">Save Search Filter</a>
             </div>
             <div class="options">
-              <h1>Status</h1>
-              <?
-                foreach ( array(1 => 'Open', 2 => 'Closed') as $key=>$val )
-                {
-                  echo form_label(form_checkbox('status[]', $key, $user_filter->inStatusGroup($key), 'id="status-'.$key.'"').$val, 'status-'.$key);
-                }
-              ?>
-            </div>
-            <h1>Contest Filters</h1>
-            <div class="options">
-              <h1>Contest Categories</h1>
+              <h1>Contests</h1>
               <div id="contest-categories">
                 <?
                   foreach ($contest_categories as $type_id => $type)
@@ -61,22 +50,7 @@
               </div>
             </div>
             <div class="options">
-              <? $default = 14 ?>
-              <h1>End Date</h1>
-              <div id="end-date" class="value-slider"></div>
-              <span id="end-date-values">< <?= $default ?> Days Left</span>
-              <?= form_hidden('end_date', $default) ?>
-            </div>
-            <div class="options">
-              <? $default = array(150, 500) ?>
-              <h1>Budget Range</h1>
-              <div id="budget-range" class="value-slider"></div>
-              <span id="budget-range-values">$<?= $default[0] ?> - $<?= $default[1] ?></span>
-              <?= form_hidden('budget_range', $default[0].','.$default[1]) ?>
-            </div>
-            <h1>Job Filters</h1>
-            <div class="options">
-              <h1>Job Categories</h1>
+              <h1>Jobs</h1>
               <div id="job-categories">
               <?
                 foreach ($job_categories as $cat_id => $cat)
@@ -91,6 +65,70 @@
                 }
               ?>
               </div>
+            </div>
+            <div class="options">
+              <?
+                $default_low = $user_filter->amount_low;
+                $default_low = ($default_low > 0) ? $default_low : 150;
+
+                $default_high = $user_filter->amount_high;
+                $default_high = ($default_high > 0) ? $default_high : 500;
+
+                $minlbl = '$' . $default_low;
+                $maxlbl = ($default_high < 500) ? '$' . $default_high : 'unlimited';
+              ?>
+              <h1>Budget Range</h1>
+              <div id="budget-range" class="value-slider" minval="<?= $default_low ?>" maxval="<?= $default_high ?>"></div>
+              <span id="budget-range-values"><?= $minlbl ?> - <?= $maxlbl ?></span>
+              <?= form_hidden('budget_range', $default_low.','.$default_high) ?>
+            </div>
+            <div class="options">
+              <?
+                $default = $user_filter->time_high;
+                $default = ($default > 0) ? $default / (24 * 60 * 60) : 30;
+
+                $maxlbl = '';
+                if ($default <= 1)
+                {
+                  $maxlbl = '< 1 Day Left';
+                }
+                else if ($default < 30)
+                {
+                  $maxlbl = '< ' . $default . ' Days Left';
+                }
+                else
+                {
+                  $maxlbl = 'all future dates';
+                }
+              ?>
+              <h1>End Date</h1>
+              <div id="end-date" class="value-slider" maxval="<?= $default ?>"></div>
+              <span id="end-date-values"><?= $maxlbl ?></span>
+              <?= form_hidden('end_date', $default) ?>
+            </div>
+            <div class="options">
+              <?
+                $default = $user_filter->modified_high;
+                $default = ($default > 0) ? $default / (24 * 60 * 60) : 30;
+
+                $maxlbl = '';
+                if ($default <= 1)
+                {
+                  $maxlbl = 'Yesterday';
+                }
+                else if ($default < 30)
+                {
+                  $maxlbl = 'Last ' + $default + ' Days';
+                }
+                else
+                {
+                  $maxlbl = 'all past dates';
+                }
+              ?>
+              <h1>Last Modified</h1>
+              <div id="posted-since" class="value-slider" maxval="<?= $default ?>"></div>
+              <span id="posted-since-values"><?= $maxlbl ?></span>
+              <?= form_hidden('posted_since', $default) ?>
             </div>
             <? if ( false ): // TODO: currently don't have these fields available DAVID ?>
               <div class="options">
@@ -118,11 +156,13 @@
               </div>
             <? endif ?>
             <div class="options">
-              <? $default = 14 ?>
-              <h1>Last Modified</h1>
-              <div id="posted-since" class="value-slider"></div>
-              <span id="posted-since-values">Last <?= $default ?> Days</span>
-              <?= form_hidden('posted_since', $default) ?>
+              <h1>Status</h1>
+              <?
+                foreach ( array(1 => 'Open', 2 => 'Closed') as $key=>$val )
+                {
+                  echo form_label(form_checkbox('status[]', $key, $user_filter->inStatusGroup($key), 'id="status-'.$key.'"').$val, 'status-'.$key);
+                }
+              ?>
             </div>
             <div class="align-right">
               <a href="#" class="save">Save Search Filter</a>

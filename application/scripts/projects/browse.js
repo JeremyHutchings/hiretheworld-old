@@ -51,47 +51,95 @@ $(function(){
     $(this).closest('.options').children().not($(this)).slideToggle('fast');
     $(this).toggleClass('up');
   });
-  $( "#budget-range" ).slider({
+  $('#budget-range').slider({
     range: true,
     min: 150,
     max: 500,
-    values: [150, 500],
+    values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
     slide: function(event, ui) {
       $('input[name="budget_range"]').val(ui.values[0] + ',' + ui.values[1]);
-      $('#budget-range-values').html('$' + ui.values[0]+' - $' + ui.values[1]);
+
+      minlbl = ui.values[0];
+      maxlbl = ui.values[1];
+
+      minlbl = '$' + minlbl;
+      maxlbl = (maxlbl < 500) ? '$' + maxlbl : 'unlimited';
+
+      $('#budget-range-values').html(minlbl + ' - ' + maxlbl);
     },
     change: update
   });
-  $( "#end-date" ).slider({
-    range: "min",
-    value: 14,
+  $('#end-date').slider({
+    range: 'min',
+    value: $('#end-date').attr('maxval'),
     min: 1,
     max: 30,
     slide: function(event, ui) {
       $('input[name="end_date"]').val(ui.value);
-      $( "#end-date-values" ).html('< ' + ui.value + ' Day' + (ui.value > 1 ? 's' : '') +  ' Left');
+
+      maxlbl = '';
+      if (ui.value <= 1)
+      {
+        maxlbl = '< 1 Day Left';
+      }
+      else if (ui.value < 30)
+      {
+        maxlbl = '< ' + ui.value + ' Days Left';
+      }
+      else
+      {
+        maxlbl = 'all future dates';
+      }
+
+      $('#end-date-values').html(maxlbl);
     },
     change: update
   });
-  $( "#workload" ).slider({
-    range: "min",
+  $('#posted-since').slider({
+    range: 'min',
+    value: $('#posted-since').attr('maxval'),
+    min: 1,
+    max: 30,
+    slide: function(event, ui) {
+      $('input[name="posted_since"]').val(ui.value);
+
+      maxlbl = '';
+      if (ui.value <= 1)
+      {
+        maxlbl = 'Yesterday';
+      }
+      else if (ui.value < 30)
+      {
+        maxlbl = 'Last ' + ui.value + ' Days';
+      }
+      else
+      {
+        maxlbl = 'all past dates';
+      }
+
+      $('#posted-since-values').html(maxlbl);
+    },
+    change: update
+  });
+  $('#workload').slider({
+    range: 'min',
     value: 20,
     min: 10,
     max: 30,
     slide: function(event, ui) {
       $('input[name="workload"]').val(ui.value);
       if ( ui.value === 10) {
-        $( "#workload-values" ).html('< ' + ui.value + ' hrs / week');
+        $('#workload-values').html('< ' + ui.value + ' hrs / week');
       } else if ( ui.value === 30) {
-        $( "#workload-values" ).html(ui.value + '+ hrs / week');
+        $('#workload-values').html(ui.value + '+ hrs / week');
       } else {
-        $( "#workload-values" ).html(ui.value + ' hrs / week');
+        $('#workload-values').html(ui.value + ' hrs / week');
       }
     },
     change: update
   });
-  $( "#duration" ).slider({
-    range: "min",
+  $('#duration').slider({
+    range: 'min',
     value: 12,
     min: 1,
     max: 24,
@@ -99,30 +147,15 @@ $(function(){
     slide: function(event, ui) {
       $('input[name="duration"]').val(ui.value);
       if ( ui.value <= 1 ) {
-        $( "#duration-values" ).html('< 1 week');
+        $('#duration-values').html('< 1 week');
       } else if ( ui.value > 1 && ui.value <= 4 ) {
-        $( "#duration-values" ).html('< 1 month');
+        $('#duration-values').html('< 1 month');
       } else if ( ui.value > 4 && ui.value <= 12 ) {
-        $( "#duration-values" ).html('1 to 3 month');
+        $('#duration-values').html('1 to 3 month');
       } else if ( ui.value > 12 && ui.value < 24 ) {
-        $( "#duration-values" ).html('3 to 6 month');
+        $('#duration-values').html('3 to 6 month');
       } else if ( ui.value >= 24 ) {
-        $( "#duration-values" ).html('6+ months');
-      }
-    },
-    change: update
-  });
-  $( "#posted-since" ).slider({
-    range: "min",
-    value: 14,
-    min: 1,
-    max: 30,
-    slide: function(event, ui) {
-      $('input[name="posted_since"]').val(ui.value);
-      if ( ui.value > 1 ) {
-        $( "#posted-since-values" ).html('Last ' + ui.value + ' Days');
-      } else {
-        $( "#posted-since-values" ).html('Last Day');
+        $('#duration-values').html('6+ months');
       }
     },
     change: update
