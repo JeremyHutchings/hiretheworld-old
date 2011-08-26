@@ -202,21 +202,24 @@ $(function()
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
-    console.log($('#brief-form').valid());
     if( $('#brief-form').valid() ) {
-      alert('hi');
       var payment_form = '';
       if( $('input[name="payment_method_id"]').val() == '' ) {
         var project_id = $('input[name="project_id"]').val();
-        var url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit card/';
-        payment_form = $('<form id="payment-form" method="post" action="'+url+'" class="hide"></form>');
+        alert(project_id);
+        var url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
+        alert(url);
+        payment_form = $('<form id="payment-form" method="post" action="'+url+'"></form>');
+        alert(payment_form);
         $('input, select','div.payment-details').each( function(index, element) {
           var new_element = $(element).clone(true);
           payment_form.append(new_element);
         });
         var email_address = $('input[name="email"]').clone(true);
         payment_form.append(email_address);
-        payment_form.submit();
+        alert('holy moly');
+        $('body').append($(payment_form));
+        $('#payment-form').hide().submit();
       }
     }
     else {
