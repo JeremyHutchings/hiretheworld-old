@@ -35,8 +35,6 @@ class Assignment extends BaseModel
   /** @var string table name */
   var $_table;
   /** @var array */
-  static $_STATUS = array('active'=>1, 'ended'=>2, 'pending'=>3, 'rejected'=>4);
-  /** @var array */
   static $_FEES = array( array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15) );
   /** @var array */
   static $_TAXES = array(
@@ -53,6 +51,14 @@ class Assignment extends BaseModel
     array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
     array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
     array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05) );
+  /** @var array */
+  static $_STATUS = array(
+    'active'    => 1,
+    'ended'     => 2,
+    'pending'   => 3,
+    'rejected'  => 4
+  );
+  
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -63,38 +69,95 @@ class Assignment extends BaseModel
   }
   
   /**
-   * returns a list of assignments related to a given user filtered by a given assignment status.
+   * prepares assignment status for the filter
    *
-   * @param object $user
-   * @param string $status
-   * @return array: stdObject
+   * @param {mixed} $status null by default
+   * 
+   * @return {array}
    */
-  public function all($user, $status = 'all', $userType = 'both')
+  protected static function statusFilter( $status )
   {
-    if (!is_numeric($status) and isset(self::$_STATUS[$status])) $status = self::$_STATUS[$status];
-    if (is_object($user)) $user_id = $user->id; else $user_id = $user;
+    if( isset( $status ) and ($status != 'all') )
+    {
+      if (is_array($status))
+      {
+        $filter = array();
+        foreach ($status as $cur)
+        {
+          $ret = self::statusFilter($cur);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
+        }
+        return $filter;
+      }
+      else
+      {
+        if( isset(self::$_STATUS[$status]) )
+          return array(self::$_STATUS[$status]);
+        elseif (is_numeric($status))
+          return array($status);
+      }
+    }
+    
+    return array();
+  }
 
-    $this->load->model('candidate', 'candidate', true);
-    $this->db->order_by('end_date', 'desc')->order_by('start_date', 'desc');
-    if ($userType == 'client')
-      $this->db->where('fr_jobs.owner_id = '.$user_id);
-    elseif ($userType == 'provider')
-      $this->db->where('fr_assignments.provider_id = '.$user_id);
-    else
-      $this->db->where('(fr_jobs.owner_id = '.$user_id.' OR fr_assignments.provider_id = '.$user_id.')');
+  /**
+   * prepares an array of filters for get/count functions
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {array}
+   */
+  protected function parseConditions($conditions = null)
+  {
+    if ( !is_array($conditions) ) $conditions = array();
+    
+    if( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+    
+    if( isset($conditions['owner_id']) )
+    {
+      $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'job_id', 'LEFT');
+      $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
+      unset($conditions['owner_id']);
+    }    
+  } 
 
-    if( $status == self::$_STATUS['active'] )
-      $this->db->where('fr_assignments.end_date IS null')
-               ->where('fr_candidates.status not in ('.candidate::$_STATUS['rejected'].', '.candidate::$_STATUS['withdrawn'].', '.candidate::$_STATUS['pending'].', '.candidate::$_STATUS['draft'].')');
-    elseif( $status == self:: $_STATUS['pending'] )
-      $this->db->where('fr_assignments.end_date IS null')
-               ->where('fr_candidates.status = '.candidate::$_STATUS['pending']);
-    elseif( $status == self:: $_STATUS['ended'] )
-      $this->db->where('fr_assignments.end_date IS NOT null');
+  /**
+   * returns a list of all assignments filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of activity dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
+   *
+   * @return {array} : a list of applications satisfying giving filters
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
+    $conditions = $this->parseConditions($conditions);
+    
+    $this->db->group_by($this->_table.'.id');
+    if( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC', 'start_date' => 'DESC' );
+    if( !is_null($limit) )
+    {
+      if( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+    return parent::get( $conditions, $order_by );
+  }
 
-     return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
-           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')->where('(fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)')
-           ->get('fr_assignments')->result();
+  /**
+   * returns the number of assignments filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {integer} 
+   */
+  public function count( $conditions = null )
+  {
+    $conditions = $this->parseConditions($conditions);
+    return parent::count( $conditions );
   }
 
   /**

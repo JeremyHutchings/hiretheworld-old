@@ -241,16 +241,18 @@ class HTW_User extends BaseModel
    */
   public function isHired($job)
   {
-    if (!$this->id) return false;
+    if( !$this->exists() ) return false;
 
-    if (is_object($job)) $job_id = $job->id;
+    if( is_object($job) ) $job_id = $job->id;
     else $job_id = $job;
 
-    return $this->db
-      ->select('count(*) cnt')
-      ->where('provider_id = '.$this->id)
-      ->where('job_id = '.$job_id)
-      ->get('fr_assignments')->row()->cnt > 0;
+    if( !$job_id ) return false;
+    
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
+    
+    return ( $cnt > 0 );
   }
 
   /**
@@ -260,30 +262,20 @@ class HTW_User extends BaseModel
    */
   public function inContract($contract)
   {
-    if (!$this->id) return false;
+    if( !$this->exists() ) return false;
 
     if (is_object($contract)) $contract_id = $contract->id;
     else $contract_id = $contract;
 
-    return $this->db
-      ->select('count(fr_assignments.id) cnt')
-      ->from('fr_assignments')
-      ->join('fr_jobs', 'fr_assignments.job_id = fr_jobs.id')
-      ->where('fr_assignments.id = '.$contract_id)
-      ->where('(fr_assignments.provider_id = '.$this->id.' or fr_jobs.owner_id = '.$this->id.')')
-      ->get()->row()->cnt > 0;
-  }
-
-  /**
-   * returns an array of assignment objects for a provider or user in a descending order of end dates
-   *
-   * @return array: stdObject
-   */
-  public function assignments($status = 'all', $userType = 'both')
-  {
+    if( !$contract_id ) return false;
+    
     $CI = &get_instance();
     $CI->load->model('assignment', 'assignment', true);
-    return $CI->assignment->all($this->id, $status, $userType);
+    $CI->assignment->read( $contract_id );
+    
+    if( $CI->assignment->provider_id == $this->id ) return true;
+    elseif( $CI->assignment->job()->owner_id == $this->id ) return true;
+    else return false;
   }
 
   /**

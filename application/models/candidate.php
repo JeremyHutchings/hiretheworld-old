@@ -63,7 +63,8 @@ class Candidate extends BaseModel
    * prepares an application status for the filter
    *
    * @param {mixed} $status null by default
-   * @return {integer}
+   * 
+   * @return {array}
    */
   protected static function statusFilter( $status )
   {
