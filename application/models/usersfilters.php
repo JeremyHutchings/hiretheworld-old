@@ -96,7 +96,7 @@ class UsersFilters extends BaseModel
    * @param string $name
    * @return integer
    */
-  private function getStatusGroup($name = null)
+  private static function getStatusGroup($name = null)
   {
     if (isset(SystemProject::$_GLOBAL_STATUS[$name]))
     {
@@ -112,6 +112,18 @@ class UsersFilters extends BaseModel
       default      : return SystemProject::$_GLOBAL_STATUS['stage'] + SystemProject::$_GLOBAL_STATUS['open'];
     }
 
+  }
+
+  /**
+   * is project_status in the named status group?
+   *
+   * Calls getStatusGroup to get the (aggregate) status group.
+   *
+   * @return boolean
+   */
+  public static function inStatusGroup($status, $name = null)
+  {
+    return (bool)($status & self::getStatusGroup($name));
   }
 
   /**
@@ -183,18 +195,18 @@ class UsersFilters extends BaseModel
       case "open" :
       {
         $this->name = $name;
-        $this->global_status_mask = $this->getStatusGroup('OPEN');
+        $this->global_status_mask = self::getStatusGroup('OPEN');
       }; break;
       case "close" :
       {
         $this->name = $name;
-        $this->global_status_mask = $this->getStatusGroup('CLOSE');
+        $this->global_status_mask = self::getStatusGroup('CLOSE');
       }; break;
       default :
       {
         // default is currently the same as open
         $this->name = "default";
-        $this->global_status_mask = $this->getStatusGroup('OPEN');
+        $this->global_status_mask = self::getStatusGroup('OPEN');
       }
 
     }
@@ -414,14 +426,14 @@ class UsersFilters extends BaseModel
     {
       // display all open jobs by default (even if no status is
       // specified)
-      $this->global_status_mask |= $this->getStatusGroup();
+      $this->global_status_mask |= self::getStatusGroup();
     }
     else
     {
       foreach ($property as $key => $value)
       {
         // we want all the specified status groups, so make sure to '|='
-        $this->global_status_mask |= $this->getStatusGroup($value);
+        $this->global_status_mask |= self::getStatusGroup($value);
       }
 
     }

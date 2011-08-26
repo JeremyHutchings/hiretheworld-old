@@ -70,7 +70,7 @@ class Projects extends CI_Controller
     // apply filter to SystemProject list
     $this->UsersFilters->populateFromJSON($this->input->post());
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, (int)$this->input->get('per_page'));
-    $data['systemProject'] = $this->SystemProject;
+
     $this->load->library('pagination');
     $config['base_url'] = site_url('projects/update');
     $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
@@ -79,6 +79,7 @@ class Projects extends CI_Controller
     $config['page_query_string'] = true;
     $this->pagination->initialize($config);
     $data['links'] = $this->pagination->create_links();
+
     $this->load->view('projects/update', $data);
   }
 

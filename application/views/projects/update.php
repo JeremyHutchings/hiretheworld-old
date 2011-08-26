@@ -3,7 +3,7 @@
   <div class="pagination"><?= $links ?></div>
   <? foreach ( $projects as $proj ): ?>
     <? $proj = (object)$proj ?>
-    <div class="result <?= $proj->project_status == 0 ? 'open' : 'closed' ?>">
+    <div class="result <?= UsersFilters::inStatusGroup($proj->project_global_status, 'OPEN') ? 'open' : 'closed' ?>">
       <img src="<?= site_url('application/images/employers-profile-icons-design.png') ?>" class="project-icon" />
       <a href="" class="large"><?= $proj->project_name ?></a>
       <div class="small">Design Contest: Logo</div>
