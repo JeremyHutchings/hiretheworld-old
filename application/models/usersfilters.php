@@ -181,6 +181,8 @@ class UsersFilters extends BaseModel
     $this->global_status_mask = pow(2, 6) - 1;
     $this->modified_low = -1;
     $this->modified_high = -1;
+    $this->subcategory_list_contest = '';
+    $this->subcategory_list_freelance = '';
     $this->time_low = -1;
     $this->time_high = -1;
     $this->amount_low = -1;
@@ -195,6 +197,46 @@ class UsersFilters extends BaseModel
     {
       case "ALL" :
         break;
+      case "DESIGN" :
+      {
+        $this->name = $name;
+        $this->global_status_mask = self::getStatusGroup('OPEN');
+
+        $type = Category::$_TYPES['dt_project'];
+        $this->subcategory_list_contest = json_encode(array($type => $type));
+      }; break;
+      case "IDEA" :
+      {
+        $this->name = $name;
+        $this->global_status_mask = self::getStatusGroup('OPEN');
+
+        $type = Category::$_TYPES['idea_contest'];
+        $this->subcategory_list_contest = json_encode(array($type => $type));
+      }; break;
+      case "VIDEO" :
+      {
+        $this->name = $name;
+        $this->global_status_mask = self::getStatusGroup('OPEN');
+
+        $type = Category::$_TYPES['video_contest'];
+        $this->subcategory_list_contest = json_encode(array($type => $type));
+      }; break;
+      case "CONTESTS" :
+      {
+        $this->name = $name;
+        $this->global_status_mask = self::getStatusGroup('OPEN');
+
+        $type = 0;
+        $this->subcategory_list_contest = json_encode(array($type => $type));
+      }; break;
+      case "FREELANCE" :
+      {
+        $this->name = $name;
+        $this->global_status_mask = self::getStatusGroup('OPEN');
+
+        $type = 0;
+        $this->subcategory_list_freelance = json_encode(array($type => $type));
+      }; break;
       case "OPEN" :
       case "CLOSE" :
       {
@@ -668,7 +710,7 @@ class UsersFilters extends BaseModel
     {
       // if no contest jobs are selected as well, we want all contests
       // and all freelance jobs
-      if ($this->subcategory_list_freelance == '')
+      if ($this->subcategory_list_contest == '')
       {
         $data[0]->state = true;
       }

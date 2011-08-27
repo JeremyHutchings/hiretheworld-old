@@ -40,7 +40,7 @@ class Projects extends CI_Controller
     $per_page += ($per_page <= 0) ? 0 : -1;
 
     $data['filters'] = $this->auth_user->filters();
-    
+
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, $per_page * 10);
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UsersFilters;
@@ -83,7 +83,7 @@ class Projects extends CI_Controller
     // data for function update
     $data['update_data'] = $this->getUpdateData();
     $data['update_view'] = 'projects/update';
-    
+
     $this->load->view('includes/main', $data);
   }
 
@@ -135,17 +135,11 @@ class Projects extends CI_Controller
 
   public function test()
   {
-    $json_str = '{"filters":"1","status":["1"],"contest_category":{"3":{"20":{"5":"5","7":"7"}},"9":"9","8":{"32":"32"}},"end_date":"30","budget_range":"150,500","job_category":{"1":{"147":"147","148":"148"},"6":"6"},"posted_since":"30"}';
-    //$json_str = '';
-
-  $this->load->model('UsersFilters', 'usersfilters');
-
+$a = json_encode(array(1 => 1));
+$b = json_decode($a);
 echo "<pre>";
-    print_r(json_decode($json_str));
-    $this->usersfilters->populateFromJSON($json_str);
-    print_r($this->usersfilters);
-    print_r($this->usersfilters->getFreelanceStates());
-    echo '.';
+var_dump($a);
+var_dump($b);
 
   }
 
