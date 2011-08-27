@@ -1030,6 +1030,128 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * breadcrumb helper
+   *
+   * Create an array of objects that holds information necessary to
+   * create a breadcrumb trail.
+   *
+   * Each object in the return array has the following members:
+   * - text - text to display
+   * - auto - automatic category parameter that can be used in a url
+   *
+   * The type of job and subcategory id are available from the projects
+   * table.
+   *
+   * @param int - type of job
+   * @param int - subcategory id of job
+   * @return array
+   */
+  public static function subcategoryBreadcrumbs($type, $subcategory_id)
+  {
+    $ci = &get_instance();
+    $sites = $ci->config->item('sites');
+
+    $data = array();
+
+    // - mapping found in config[sites] in config.php
+    //  'designtourney'   => 2,
+    //  'freelance'       => 3,
+    //  'idea_contests'   => 4,
+    //  'viral_contests'  => 5,
+    switch ($type)
+    {
+      case $sites->designtourney :
+      case $sites->idea_contests :
+      {
+        $data[] = (object)array(
+          'text' => 'Contest',
+          'auto' => 'All-Contests:(CONTESTS)'
+        );
+
+        switch ($type)
+        {
+          case $sites->designtourney :
+            $data[] = (object)array(
+              'text' => 'Design Contests',
+              'auto' => 'Design-Contests:(DESIGN)'
+            ); break;
+          case $sites->idea_contests :
+            $data[] = (object)array(
+              'text' => 'Idea Contests',
+              'auto' => 'Idea-Contests:(IDEA)'
+            ); break;
+        }
+
+        $tempCategory = $ci->load->model_temp('Category', true);
+        $tempSubcategory = $ci->load->model_temp('ProjectType', true);
+
+        if ($tempSubcategory->read(array('id' => $subcategory_id)))
+        {
+          if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 0)))
+          {
+            $data[] = (object)array(
+              'text' => $tempCategory->name,
+              'auto' => url_title($tempCategory->name) . ":(C{$tempCategory->id})"
+            );
+
+            $data[] = (object)array(
+              'text' => $tempSubcategory->name,
+              'auto' => url_title($tempSubcategory->name) . ":(c{$tempSubcategory->id})"
+            );
+
+          }
+
+        }
+
+      }; break;
+      case $sites->viral_contests :
+      {
+        $data[] = (object)array(
+          'text' => 'Contest',
+          'auto' => 'All-Contests:(CONTESTS)'
+        );
+
+        $data[] = (object)array(
+          'text' => 'Video Contests',
+          'auto' => 'Video-Contests:(VIDEO)'
+        );
+      }; break;
+      case $sites->freelance :
+      {
+        $data[] = (object)array(
+          'text' => 'Freelance Jobs',
+          'auto' => 'Freelance-Jobs:(FREELANCE)'
+        );
+
+        $tempCategory = $ci->load->model_temp('Category', true);
+        $tempSubcategory = $ci->load->model_temp('SubCategory', true);
+
+        if ($tempSubcategory->read(array('id' => $subcategory_id, 'fr_ready' => 1)))
+        {
+          if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 1)))
+          {
+            $data[] = (object)array(
+              'text' => $tempCategory->name,
+              'auto' => url_title($tempCategory->name) . ":(F{$tempCategory->id})"
+            );
+
+            $data[] = (object)array(
+              'text' => $tempSubcategory->name,
+              'auto' => url_title($tempSubcategory->name) . ":(f{$tempSubcategory->id})"
+            );
+
+          }
+
+        }
+
+      }; break;
+
+    }
+
+    return $data;
+  }
+
+  /**
    * update display order
    *
    * The display order fields for all filter objects that have the same

@@ -11,8 +11,20 @@
   </div>
   <?= empty($projects) ? '<div>Sorry, returned 0 results</div>' : '' ?>
   <? foreach ( $projects as $proj ): ?>
-    <? $proj = $system_project->load($proj) ?>
-    <? $proj->obj = $proj->project_factory() ?>
+    <?
+      $proj = $system_project->load($proj);
+      $proj->obj = $proj->project_factory();
+
+      $breadcrumbs = UsersFilters::subcategoryBreadcrumbs($proj->project_type, $proj->project_subcategory_id);
+      $breadcrumbStr = '';
+      foreach ($breadcrumbs as $breadcrumb)
+      {
+        $url = site_url('browse/' . $breadcrumb->auto);
+
+        $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo ' : '';
+        $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
+      }
+    ?>
     <div class="result <?= $user_filter->inStatusGroup('OPEN', $proj->project_global_status) ? 'open' : 'closed' ?>">
       <? if ( $proj->project_type != $this->config->item('sites')->freelance ): ?>
         <? if ( $proj->obj->getContestTypeString() == 'Design Contest' ): ?>
@@ -32,10 +44,7 @@
           <img src="<?= $icon_src ?>" class="project-icon" />
           <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
-            <a href="#">Contest</a> &raquo;
-            <a href="#"><?= $proj->obj->getContestTypeString() ?></a> &raquo;
-            <a href="#"><?= $proj->obj->projectType()->category()->name ?></a> &raquo;
-            <a href="#"><?= $proj->obj->projectType()->name ?></a>
+            <?= $breadcrumbStr ?>
           </div>
         </div>
         <div class="span-13 prepend-top">
@@ -78,9 +87,7 @@
           <img src="<?= $icon_src ?>" class="project-icon" />
           <a href="<?= site_url('freelance/jobs/view/'.$proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
-            <a href="#">Job</a> &raquo;
-            <a href="#"><?= $proj->obj->subcategory()->category()->name ?></a> &raquo;
-            <a href="#"><?= $proj->obj->subcategory()->name ?></a>
+            <?= $breadcrumbStr ?>
           </div>
         </div>
         <div class="span-13 prepend-top">

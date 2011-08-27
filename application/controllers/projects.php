@@ -77,6 +77,8 @@ class Projects extends CI_Controller
     $data['page_description'] = 'Find Work';
     $data['view'] = 'projects/browse';
 
+    $data['uri'] = $this->uri->uri_string;
+
     $data['user_filter'] = $this->UsersFilters;
     $data['contest_categories'] = $this->UsersFilters->getContestStates();
     $data['job_categories'] = $this->UsersFilters->getFreelanceStates();
@@ -139,12 +141,9 @@ class Projects extends CI_Controller
 
   public function test()
   {
-$a = json_encode(array(1 => 1));
-$b = json_decode($a);
-echo "<pre>";
-var_dump($a);
-var_dump($b);
-
+    echo "<pre>";
+    $this->load->model('UsersFilters', 'UsersFilters', true);
+    print_r(UsersFilters::createSubcategoryBreadcrumbs(2, 9));
   }
 
 }

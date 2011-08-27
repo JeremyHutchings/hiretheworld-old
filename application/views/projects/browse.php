@@ -1,13 +1,41 @@
+<?
+  $auto_design = UsersFilters::subcategoryBreadcrumbs(2, 0);
+  $auto_video = UsersFilters::subcategoryBreadcrumbs(5, 0);
+  $auto_idea = UsersFilters::subcategoryBreadcrumbs(4, 0);
+  $auto_freelance = UsersFilters::subcategoryBreadcrumbs(3, 0);
+
+  $tabs = array();
+  $tabs[] = (object)array('text' => 'All Jobs', 'auto' => '');
+  $tabs[] = $auto_design[1];
+  $tabs[] = $auto_video[1];
+  $tabs[] = $auto_idea[1];
+  $tabs[] = $auto_freelance[0];
+  $tabs[] = (object)array('text' => 'Custom Filter', 'auto' => '');
+?>
 <div id="header-yellow">
   <div class="container">
     <h1>Find Work</h1>
     <div id="sub-tabs">
       <ul>
-        <li class="current"><a href="<?= site_url('browse') ?>">All Contests</a></li>
-        <li><a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>">Design Contests</a></li>
-        <li><a href="<?= site_url('browse/Video-Contests:(VIDEO)') ?>">Video Contests</a></li>
-        <li><a href="<?= site_url('browse/Idea-Contests:(IDEA)') ?>">Idea Contests</a></li>
-        <li><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)') ?>">Freelance Jobs</a></li>
+      <?
+        $hasCurrent = false;
+        foreach ($tabs as $tab)
+        {
+          $url = site_url('browse/' . $tab->auto);
+          $text = $tab->text;
+          $cur_url = site_url($uri);
+
+          $current = '';
+          if (!$hasCurrent &&
+              (($url == $cur_url) || ($text == 'Custom Filter')))
+          {
+            $hasCurrent = true;
+            $current = ' class="current"';
+          }
+
+          echo "<li$current><a href=\"$url\">$text</a></li>";
+        }
+      ?>
       </ul>
     </div>
   </div>
