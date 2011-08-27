@@ -103,7 +103,7 @@ $(function(){
       minlbl = ui.values[0];
       maxlbl = ui.values[1];
 
-      minlbl = '$' + minlbl;
+      minlbl = (minlbl > 150) ? '$' + minlbl : '$0';
       maxlbl = (maxlbl < 500) ? '$' + maxlbl : 'unlimited';
 
       $('#budget-range-values').html(minlbl + ' - ' + maxlbl);

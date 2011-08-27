@@ -203,7 +203,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['dt_project'];
-        $this->subcategory_list_contest = json_encode(array($type => $type));
+        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
       }; break;
       case "IDEA" :
       {
@@ -211,7 +211,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['idea_contest'];
-        $this->subcategory_list_contest = json_encode(array($type => $type));
+        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
       }; break;
       case "VIDEO" :
       {
@@ -219,7 +219,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['video_contest'];
-        $this->subcategory_list_contest = json_encode(array($type => $type));
+        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
       }; break;
       case "CONTESTS" :
       {
@@ -227,7 +227,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = 0;
-        $this->subcategory_list_contest = json_encode(array($type => $type));
+        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
       }; break;
       case "FREELANCE" :
       {
@@ -235,7 +235,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = 0;
-        $this->subcategory_list_freelance = json_encode(array($type => $type));
+        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
       }; break;
       case "OPEN" :
       case "CLOSE" :
@@ -509,6 +509,8 @@ class UsersFilters extends BaseModel
     $this->amount_low = getObjProperty($budget_range, 0, 'is_numeric', -1);
     $this->amount_high = getObjProperty($budget_range, 1, 'is_numeric', -1);
 
+    // bottom end of budget range should be 0
+    $this->amount_low = ($this->amount_low > 150) ? $this->amount_low : -1;
     // top end of budget range should be infinite
     $this->amount_high = ($this->amount_high < 500) ? $this->amount_high : -1;
 

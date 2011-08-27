@@ -73,7 +73,7 @@
                 $default_high = $user_filter->amount_high;
                 $default_high = ($default_high > 0) ? $default_high : 500;
 
-                $minlbl = '$' . $default_low;
+                $minlbl = ($default_low > 150) ? '$' . $default_low : '$0';
                 $maxlbl = ($default_high < 500) ? '$' . $default_high : 'unlimited';
               ?>
               <h1>Budget Range</h1>
