@@ -57,6 +57,8 @@ class Job extends BaseProject
   var $notification_sent;
   /** @var date */
   var $start_date;
+  /** @var date */
+  var $activity_date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -75,13 +77,15 @@ class Job extends BaseProject
   static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
   /** @var static array */
   static $_STATUS = array(
-    'draft'    => 3,   // Visible for the owner only. Owner can edit/delete/publish
-    'pending'  => 5,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
-    'open'     => 1,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-    'active'   => 8,   // Has an assignment started. Visible for the owner only. Owner can close/invite freelancers.
-    'canceled' => 2,   // Visible for the owner only. Owner can repost (create another job posting with the same content)
-    'done'     => 9    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
-                       // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
+    'draft'        => 3,   // Visible for the owner only. Owner can edit/delete/publish
+    'pending'      => 5,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
+    'open'         => 1,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
+    'interviewing' => 7,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
+                           // @todo: do we really need this status?
+    'active'       => 8,   // Has an assignment started. Visible for the owner only. Owner can close/invite freelancers.
+    'canceled'     => 2,   // Visible for the owner only. Owner can repost (create another job posting with the same content)
+    'ended'        => 9    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
+                           // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
   );
 
   // All the select filters applicable to this model
@@ -426,90 +430,58 @@ class Job extends BaseProject
    * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
    *
    * @param {bool} $format : status description format
-   *      'full'  - return status + time description
-   *      'short' - return status only
-   *      'diff'  - return time description only
+   *      'full'  - status + time description
+   *      'short' - a status description ('This job is...')
+   *      'status'- status only
+   *      'time'  - time description only
    *
    * @return string
    */
   public function status($format = 'full')
   {
-    if( $this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin' )
+    $now = date('Y-m-d H:i:s');
+    
+    if( $this->status == self::$_STATUS['draft'] )
     {
-      if( $this->isFilled() and $this->is('open') ) return 'Open (Hired)';
-      elseif( $this->isFilled() and $this->is('closed') ) return 'Closed (Hired)';
-      elseif( $this->isInterviewing() ) return 'Open (Interview)';
-      elseif( $this->is('draft') ) return 'Draft';
-      elseif( $this->is('closed') ) return 'Closed';
-      elseif( $this->is('open') ) return 'Open';
-      elseif( $this->is('pending') ) return 'Awaiting Moderation';
+      $diff = diffToString(diff($now, $this->activity_date));
+      $short = 'Draft Created';
+      $statusDescription = 'Draft job (Not published)';
     }
-    else
+    elseif( $this->status == self::$_STATUS['pending'] )
     {
-      $now = date('Y-m-d H:i:s');
-      if( $this->is('active') )
-      {
-        $diff = diffToString(diff($now, $this->start_date));
-        $str  = 'Contract Started';
-        if( $format == 'short' ) return 'Filled';
-      }
-      elseif( $this->is('open') )
-      {
-        $diff = diffToString(diff($now, $this->publish_date));
-        $str  = 'Open';
-        if( $format == 'full' ) return 'Published '.$diff;
-      }
-      elseif( $this->is('closed') )
-      {
-        $diff = diffToString(diff($now, $this->close_date));
-        $str  = 'Closed';
-      }
-      elseif( $this->is('pending') )
-      {
-        $diff = diffToString(diff($now, $this->publish_date));
-        $str  = 'Awaiting moderation';
-        if( $format == 'full' ) return $str.'. Posted '.$diff;
-      }
-      elseif( $this->is('draft') )
-      {
-        return 'Draft (Not Published)';
-      }
+      $diff = diffToString(diff($now, $this->publish_date));
+      $short = 'Awaiting moderation';
+      $statusDescription = 'This job is been awaiting moderation';
+    }
+    elseif( ($this->status == self::$_STATUS['open']) or ($this->status == self::$_STATUS['interviewing']) )
+    {
+      $diff = diffToString(diff($now, $this->publish_date));
+      $short = 'Job Open';
+      $statusDescription = 'This Job is Open';
+    }
+    elseif( $this->status == self::$_STATUS['active'] )
+    {
+      $diff = diffToString(diff($now, $this->start_date));
+      $short = 'Job Started';
+      $statusDescription = 'This job has started';
+    }
+    elseif( $this->status == self::$_STATUS['ended'] )
+    {
+      $diff = diffToString(diff($now, $this->close_date));
+      $short = 'Job Completed';
+      $statusDescription = 'This job has been completed';
+    }
+    elseif( $this->status == self::$_STATUS['canceled'] )
+    {
+      $diff = diffToString(diff($now, $this->close_date));
+      $short = 'Job Canceled';
+      $statusDescription = 'This job has been canceled';
     }
     
-    if( $format == 'short' ) return $str;
-    elseif( $format == 'full' ) return $str.' '.$diff;
-    else return $diff;
-  }
-
-  public function numberOfInterviews()
-  {
-    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num;
-  }
-
-  /**
-   * Returns 'true' if a candidate has been hired for the job.
-   *
-   * @return boolean
-   */
-  public function isFilled()
-  {
-    $index = '_is_filled_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS null)')->get('fr_assignments')->num_rows() > 0;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns 'true' if a the job posting is currently interviewing.
-   *
-   * @return boolean
-   */
-  public function isInterviewing()
-  {
-    return $this->numberOfInterviews() > 0;
+    if( $format == 'short' ) return $short;
+    elseif( $format == 'full' ) return $short.' '.$diff;
+    elseif( $format == 'time' ) return $diff;
+    else return $statusDescription;
   }
 
   /**
@@ -579,37 +551,6 @@ class Job extends BaseProject
         $this->_skills = array();
     }
     return $this->_skills;
-  }
-
-  /**
-   * Saves any new skills from $skills to the skills db table.
-   *
-   * @param string $skills
-   */
-  public function saveSkills($skills)
-  {
-    if( trim($skills) != '' )
-    {
-      $CI = & get_instance();
-      $CI->load->model('skill', 'skill', true);
-      $skills = explode(', ', $skills);
-      foreach( $skills as $skill )
-      {
-        $skill = trim($skill);
-        if( $skill != '')
-        {
-          $CI->skill->clear();
-          $CI->skill->readByName( $skill );
-          if( !$CI->skill->exists() )
-          {
-            $CI->skill->name = $skill;
-            $CI->skill->save();
-          }
-          $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
-          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
-        }
-      }
-    }
   }
   
   /*
@@ -752,7 +693,41 @@ class Job extends BaseProject
     if( $this->estimated_end_date )
       $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
   
+    // Last activity date is now
+    $this->activity_date = date('Y-m-d H:i:s');
+    
     return parent::save();
+  }
+
+  /**
+   * Saves any new skills from $skills to the skills db table.
+   *
+   * @param string $skills
+   */
+  public function saveSkills($skills)
+  {
+    if( trim($skills) != '' )
+    {
+      $CI = & get_instance();
+      $CI->load->model('skill', 'skill', true);
+      $skills = explode(', ', $skills);
+      foreach( $skills as $skill )
+      {
+        $skill = trim($skill);
+        if( $skill != '')
+        {
+          $CI->skill->clear();
+          $CI->skill->readByName( $skill );
+          if( !$CI->skill->exists() )
+          {
+            $CI->skill->name = $skill;
+            $CI->skill->save();
+          }
+          $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+        }
+      }
+    }
   }
 
   /**
@@ -765,18 +740,57 @@ class Job extends BaseProject
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
-      $this->save();
-      return true;
+      return $this->save();
     }
     else return false;
   }
 
-  /** Closes the job, updates the job status to 'closed' and sets the close date. */
+  /**
+   * Closes the job, updates the job status to 'canceled' and sets the close date.
+   *
+   * @return {boolean}
+   */
   public function close()
   {
-    $this->status = self::$_STATUS['closed'];
+    $this->status = self::$_STATUS['canceled'];
     $this->close_date = date('Y-m-d H:i:s');
-    $this->save();
+    return $this->save();
+  }
+
+  /**
+   * Changes the job status to 'interviewing'.
+   * @todo do we need this status and this function?
+   *
+   * @return {boolean}
+   */
+  public function interview()
+  {
+    $this->status = self::$_STATUS['interviewing'];
+    return $this->save();
+  }
+
+  /**
+   * Changes the job status to 'active' and sets the start date.
+   *
+   * @return {boolean}
+   */
+  public function start()
+  {
+    $this->status = self::$_STATUS['active'];
+    $this->start_date = date('Y-m-d H:i:s');
+    return $this->save();
+  }
+
+  /**
+   * Changes the job status to 'ended' and sets the close date.
+   *
+   * @return {boolean}
+   */
+  public function end()
+  {
+    $this->status = self::$_STATUS['ended'];
+    $this->close_date = date('Y-m-d H:i:s');
+    return $this->save();
   }
 
   /**
@@ -914,126 +928,6 @@ class Job extends BaseProject
       }
     }
     return false;
-  }
-
-  /**
-   * Checks $query for illegal search syntax, strips off illegal syntax and return.
-   *
-   * @param string $query
-   *
-   * @return string $result
-   */
-  public function strip_query($query)
-  {
-    $result = '';
-    $keywords = explode(' ', $query);
-    foreach ($keywords as $keyword)
-    {
-      $i = 0; // wildcard conflict resolution
-      while ($keyword[$i] == '*' || $keyword[$i] == '?')
-      {
-        // removing leading wildcards
-        $keyword = substr($keyword, $i+1);
-      }
-
-      $keyword_filter = str_replace('?', '', $keyword); // removing all wildcard characters
-      $keyword_filter = str_replace('*', '', $keyword_filter);
-      $keyword_filter = str_replace('~', '', $keyword_filter);
-
-      if (strlen($keyword_filter) < 3)
-      {
-        // if less than 3 non-wildcard characters, cannot use wildcard
-        $keyword = $keyword_filter;
-      }
-      else
-      {
-        // $keyword .= '~'; // attach one in case there are no wildcards
-        for ($i=0;$i<strlen($keyword);$i++)
-        {
-          if ($keyword[$i] == '?' || $keyword[$i] == '*')
-          {
-            str_replace('~', '', $keyword);
-          }
-        }
-      }
-      $result .= ' '.$keyword;
-    }
-    return $result;
-  }
-
-  /**
-   * Returns the number of jobs found using Zend Lucene Search.
-   *
-   * @param string $keyword
-   * @param {mixed} $category_id
-   *
-   * @return integer
-   */
-  public function zend_numberOfJobs($keyword = null, $category_id = null)
-  {
-    // return count( $this->zend_jobs($keyword, $category_id) );
-  }
-
-  /**
-   * Searches for jobs using Zend Lucene Search. note: unfinished; commented out for now
-   *
-   * @param string $keyword
-   * @param {mixed} $category_id
-   * @param integer $page
-   *
-   * @return array : stdClass (fr_jobs)
-   */
-  public function zend_jobs($keyword = null, $category_id = null, $page = null)
-  {
-    // $this->load->library('zend');
-    // $this->zend->load('Zend/Search/Lucene');
-    // $this->indexPath = APPPATH.'search/index';
-    // $index = Zend_Search_Lucene::open($this->indexPath.'/fr_jobs');
-    //
-    // $query = '';
-    //
-    // if( !isNull($keyword) && is_string($keyword) && strlen($keyword) ) { // filter by keyword
-    // $keyword = $this->strip_query($keyword); // query conflict resolution
-    // $query .= "(title:".$keyword." OR description:".$keyword." OR skills:".$keyword.") ";
-    // }
-    // if ( sizeof($category_id) ) {
-    // if (is_array($category_id)) { // filtering by subcategory
-    // $query .= "(";
-    // foreach($category_id as $subcategory_id) {
-    // $query .= "subcategory_id:".$subcategory_id." OR ";
-    // }
-    // $query = substr($query, 0, -4); // getting rid of the OR at the end
-    // $query .= ") ";
-    // } else // filtering by category
-    // $query .= " category_id:".$category_id." ";
-    // }
-    // if (strlen($query)<1) { // return all (done via the categories id)
-    // $categories = $this->db->from('categories')->select_max('id')->get()->result_array();
-    // for ($i=1; $i<=$categories[0]['id']; $i++) {
-    // $query .= "AND (category_id:".$i.") ";
-    // }
-    // }
-    // $jobs = array();
-    // $result = $index->find($query);
-    //
-    // foreach ($result as $i => $item) { // converting from zend queryhit object to std object
-    // $jobs[$i] = new stdClass();
-    // $doc = $item->getDocument();
-    // foreach($doc->getFieldNames() as $field){
-    // if (!strcmp($field, 'job_id')) // resolving index id; the actual fr_jobs.id is stored as job_id
-    // $jobs[$i]->{'id'} = $item->{$field};
-    // else if (strcmp($field, 'id'))
-    // $jobs[$i]->{$field} = $item->{$field};
-    // }
-    // }
-    // if( is_numeric($page) ) { // pagination
-    // for ($i = ( ($page - 1) * 20 ); $i < ( ($page - 1) * 20 ) + 20; $i++) {
-    // if (count($jobs) > $i)
-    // $limited_jobs[] = $jobs[$i];
-    // }
-    // if (count($jobs) > 0)
-    // return $limited_jobs;
-    // }
   }
 
   /**

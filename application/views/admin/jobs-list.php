@@ -26,12 +26,12 @@
         <? if ($job->isPrivate()) echo 'Private'; else echo 'Public'; ?><br />
         <? if ($job->deleted): ?><strong class="red">[deleted]</strong><br /><? endif ?>
         <?= $job->status() ?>
-        <? if ($job->status() == 'Interviewing')
+        <? /*if ($job->status() == 'Interviewing')
           {
             $plural = ' Candidate';
             if ($job->numberOfInterviews() > 1) $plural = ' Candidates';
             echo $job->numberOfInterviews().$plural;
-          }
+          }*/
         ?>
       </td>      
       <td>

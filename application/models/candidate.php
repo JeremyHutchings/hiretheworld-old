@@ -563,6 +563,7 @@ class Candidate extends BaseModel
   {
     $this->status = self::$_STATUS['interviewing'];
     $this->save();
+    $this->job()->interview();
   }
 
   /**
@@ -598,6 +599,8 @@ class Candidate extends BaseModel
     $CI = & get_instance();
     $CI->load->model_only('SystemProject');
     SystemProject::update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
+    
+    return $ret;
   }
 
   public function validateChild()
