@@ -1,12 +1,17 @@
 function qtips() {
   $('#user-filters a').qtip({
-    content: '<a href="#">Rename</a> | <a href="#">Delete</a> | <a href=#">RSS</a> | <a href=#">Email</a>',
+    content: '<div><a class="rename-filter" href="#">Rename</a> | <a class="rename-filter" href="#">Delete</a></div><input class="hidden" type="text" />',
     position: {
       my: 'right center',
       at: 'left center'
     },
     hide: {
       fixed: true
+    },
+    events: {
+      hide: function() {
+        $('input', $(this)).hide();
+      }
     }
   });
 }
@@ -39,9 +44,21 @@ function update(url) {
 }
 
 $(function(){
+  qtips();
+  $('.rename-filter').live('click', function(ev){
+    ev.preventDefault();
+    $('input', $(this).closest('.ui-tooltip-content')).show();
+  });
   $('.save-filter').click(function(ev){
     ev.preventDefault();
-    $('#filter').attr('action', $(this).attr('href')).submit();
+    var $input = $('input[name="filter_name"]');
+    if ( $input.hasClass('hidden') ) {
+      $input.removeClass('hidden')
+      $input.focus();
+      $(this).html('<br />Click here to save');
+    } else {
+      $('#filter').attr('action', $(this).attr('href')).submit();
+    }
   });
   $('.description-toggler').live('click', function(ev){
     var toggler = $(this);

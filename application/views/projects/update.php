@@ -9,6 +9,7 @@
   <div class="span-7 align-right last">
     <div class="pagination right"><?= $links ?></div>
   </div>
+  <?= empty($projects) ? '<div>Sorry, returned 0 results</div>' : '' ?>
   <? foreach ( $projects as $proj ): ?>
     <? $proj = $system_project->load($proj) ?>
     <? $proj->obj = $proj->project_factory() ?>
@@ -119,10 +120,6 @@
   <? endforeach ?>
 </div>
 <div class="span-4 last" id="user-filters">
-  <b>Default Filters</b><br>
-  <a href="<?= site_url('asdf') ?>">All</a><br>
-  <a href="<?= site_url('asdf') ?>">All Contests</a><br>
-  <a href="<?= site_url('asdf') ?>">All Jobs</a><br><br>
   <b>Custom Filters</b><br>
   <?= empty($filters) ? 'Your custom filters will go here!' : '' ?>
   <? foreach ( $filters as $f ): ?>
