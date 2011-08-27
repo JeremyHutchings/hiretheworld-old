@@ -208,9 +208,9 @@ $(function(){
       if ( $(this).is(':checked') ) {
         $('input', 'label[for="' + parents + '"]').attr('checked', false);
         $('input', 'label[for^="' + $(this).attr('id') + '"].nested-2').attr('checked', false);
-        $('.nested-2[for^='+$(this).attr('id')+']').removeClass('hidden');
+        $('.nested-2[for^=' + $(this).attr('id') + ']').removeClass('hidden');
       } else {
-        $('.nested-2[for^='+$(this).attr('id')+']').addClass('hidden');
+        $('.nested-2[for^=' + $(this).attr('id') + ']').addClass('hidden');
       }
     } else if ( $(this).closest('label').hasClass('nested-2') ) {
       parents = nest.slice(0, 4).join('-');
@@ -227,16 +227,16 @@ $(function(){
         } else {
           $('input', 'label[for="' + siblings + '-0"]').removeAttr('checked');
         }
-        $('.nested-1[for^='+$(this).attr('id')+']').removeClass('hidden');
-        $('input', '.nested-1[for^='+$(this).attr('id')+']').attr('checked', false);
-        $('input', '.nested-2[for^='+$(this).attr('id')+']').attr('checked', false);
+        $('.nested-1[for^=' + $(this).attr('id') + ']').removeClass('hidden');
+        $('input', '.nested-1[for^=' + $(this).attr('id') + ']').attr('checked', false);
+        $('input', '.nested-2[for^=' + $(this).attr('id') + ']').attr('checked', false);
       } else {
         if ( nest[2] == 0 ) {
-          $('.nested-1').addClass('hidden');
-          $('.nested-2').addClass('hidden');
+          $('.nested-1[for^=' + siblings + ']').addClass('hidden');
+          $('.nested-2[for^=' + siblings + ']').addClass('hidden');
         } else {
-          $('.nested-1[for^='+$(this).attr('id')+']').addClass('hidden');
-          $('.nested-2[for^='+$(this).attr('id')+']').addClass('hidden');
+          $('.nested-1[for^=' + $(this).attr('id') + ']').addClass('hidden');
+          $('.nested-2[for^=' + $(this).attr('id') + ']').addClass('hidden');
         }
       }
     }
