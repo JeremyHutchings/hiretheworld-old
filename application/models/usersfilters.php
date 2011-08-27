@@ -165,12 +165,79 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * automatically create a filter based on category/subcategory
+   *
+   * Recognizes Contest and Freelance categories and subcategories with
+   * the following prefix format:
+   * - C: contest categories
+   *   - c: contest subcategories
+   * - F: freelance categories
+   *   - f: freelance subcategories
+   *
+   * @return boolean true if automatic filter was applied
+   */
+  private function autoFilter($name)
+  {
+    if (preg_match('/(\w)(\d+)/', $name, $matches))
+    {
+      $ci = &get_instance();
+      $tempCategory = $ci->load->model_temp('Category', true);
+
+      $type = $matches[1];
+      $number = (int)$matches[2];
+
+      switch ($type)
+      {
+        case 'C' :
+        {
+          if ($tempCategory->read(array('id' => $number, 'fr_ready' => 0)))
+          {
+            $this->name = $tempCategory->name;
+            $this->global_status_mask = self::getStatusGroup('OPEN');
+            $this->subcategory_list_contest = json_encode((object)array($tempCategory->type => array($number => $number)));
+
+            return true;
+          }
+
+        }; break;
+        case 'c' :
+        case 'F' :
+        {
+          if ($tempCategory->read(array('id' => $number, 'fr_ready' => 1)))
+          {
+            $this->name = $tempCategory->name;
+            $this->global_status_mask = self::getStatusGroup('OPEN');
+            $this->subcategory_list_freelance = json_encode((object)array($number => $number));
+
+            return true;
+          }
+
+        }; break;
+        case 'f' :
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
    * load default filter settings
+   *
+   * Default filters can be embedded inside longer strings.  In that
+   * case, the default filter name will be enclosed inside parentheses.
    *
    * @param string name of default setting
    */
   public function defaultFilter($name = null)
   {
+    // check for an embedded filter
+    $name = html_entity_decode($name);
+    if (preg_match('/\((.+)\)/', $name, $matches))
+    {
+      $name = $matches[1];
+    }
+
     // load default setting
     $this->name = "ALL";
     $this->display_order = 0;
@@ -203,7 +270,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['dt_project'];
-        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
+        $this->subcategory_list_contest = json_encode((object)array($type => $type));
       }; break;
       case "IDEA" :
       {
@@ -211,7 +278,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['idea_contest'];
-        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
+        $this->subcategory_list_contest = json_encode((object)array($type => $type));
       }; break;
       case "VIDEO" :
       {
@@ -219,7 +286,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['video_contest'];
-        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
+        $this->subcategory_list_contest = json_encode((object)array($type => $type));
       }; break;
       case "CONTESTS" :
       {
@@ -227,7 +294,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = 0;
-        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
+        $this->subcategory_list_contest = json_encode((object)array($type => $type));
       }; break;
       case "FREELANCE" :
       {
@@ -245,9 +312,14 @@ class UsersFilters extends BaseModel
       }; break;
       default :
       {
-        // default is currently the same as open
-        $this->name = "DEFAULT";
-        $this->global_status_mask = self::getStatusGroup('OPEN');
+        // try creating an automatic filter
+        if (!$this->autoFilter($name))
+        {
+          // default is currently the same as open
+          $this->name = "DEFAULT";
+          $this->global_status_mask = self::getStatusGroup('OPEN');
+        }
+
       }
 
     }

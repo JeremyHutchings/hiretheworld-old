@@ -252,7 +252,7 @@ $(function(){
     if ( $(this).closest('label').hasClass('nested-1') ) {
       parents = nest.slice(0, 3).join('-');
       if ( $(this).is(':checked') ) {
-        $('[for^='+parents+']').removeClass('hidden');
+        $('.nested-1[for^='+parents+']').removeClass('hidden');
         $('.nested-2[for^='+$(this).attr('id')+']').removeClass('hidden');
       }
     } else if ( $(this).closest('label').hasClass('nested-2') ) {
