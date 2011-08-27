@@ -17,6 +17,10 @@ function qtips() {
 }
 
 function update(url) {
+  // switch to custom filter tab
+  $('#sub-tabs li').removeClass('current');
+  $('#sub-tabs li:last').addClass('current');
+
   $('#ajax-loader').modal({
     close: false,
     maxHeight: 70,
