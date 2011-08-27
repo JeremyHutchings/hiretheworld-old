@@ -201,6 +201,22 @@ class UsersFilters extends BaseModel
 
         }; break;
         case 'c' :
+        {
+          $tempSubcategory = $ci->load->model_temp('ProjectType', true);
+          if ($tempSubcategory->read($number))
+          {
+            if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 0)))
+            {
+              $this->name = $tempCategory->name . ' - ' . $tempSubcategory->name;
+              $this->global_status_mask = self::getStatusGroup('OPEN');
+              $this->subcategory_list_contest = json_encode((object)array($tempCategory->type => array($tempCategory->id => array($number => $number))));
+
+              return true;
+            }
+
+          }
+
+        }; break;
         case 'F' :
         {
           if ($tempCategory->read(array('id' => $number, 'fr_ready' => 1)))
@@ -214,6 +230,22 @@ class UsersFilters extends BaseModel
 
         }; break;
         case 'f' :
+        {
+          $tempSubcategory = $ci->load->model_temp('SubCategory', true);
+          if ($tempSubcategory->read(array('id' => $number, 'fr_ready' => 1)))
+          {
+            if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 1)))
+            {
+              $this->name = $tempCategory->name . ' - ' . $tempSubcategory->name;
+              $this->global_status_mask = self::getStatusGroup('OPEN');
+              $this->subcategory_list_freelance = json_encode((object)array($tempSubcategory->category_id => array($number => $number)));
+
+              return true;
+            }
+
+          }
+
+        }; break;
       }
 
     }
