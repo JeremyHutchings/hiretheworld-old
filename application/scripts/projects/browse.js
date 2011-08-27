@@ -17,10 +17,6 @@ function qtips() {
 }
 
 function update(url) {
-  // switch to custom filter tab
-  $('#sub-tabs li').removeClass('current');
-  $('#sub-tabs li:last').addClass('current');
-
   $('#ajax-loader').modal({
     close: false,
     maxHeight: 70,
@@ -30,6 +26,11 @@ function update(url) {
     $('#filter').ajaxSubmit({
       success: function(data){
         $('#list').html(data);
+
+        // switch to custom filter tab
+        $('#sub-tabs li').removeClass('current');
+        $('#sub-tabs li:last').addClass('current');
+
         $.modal.close();
         qtips();
       }
