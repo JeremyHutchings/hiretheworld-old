@@ -1,12 +1,17 @@
 function qtips() {
   $('#user-filters a').qtip({
-    content: '<div><a class="rename-filter" href="#">Rename</a> | <a class="rename-filter" href="#">Delete</a></div><form class="rename-form hidden"><input type="text" /></form>',
+    content: '<div><a class="rename-filter" href="#">Rename</a> | <a class="rename-filter" href="#">Delete</a></div><input class="hidden" type="text" />',
     position: {
       my: 'right center',
       at: 'left center'
     },
     hide: {
       fixed: true
+    },
+    events: {
+      hide: function() {
+        $('input', $(this)).hide();
+      }
     }
   });
 }
@@ -39,11 +44,11 @@ function update(url) {
 }
 
 $(function(){
+  qtips();
   $('.rename-filter').live('click', function(ev){
     ev.preventDefault();
-    $('form', $(this).closest('.ui-tooltip-content')).show();
+    $('input', $(this).closest('.ui-tooltip-content')).show();
   });
-  qtips();
   $('.save-filter').click(function(ev){
     ev.preventDefault();
     var $input = $('input[name="filter_name"]');
