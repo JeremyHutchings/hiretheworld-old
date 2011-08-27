@@ -4,10 +4,10 @@
     <div id="sub-tabs">
       <ul>
         <li class="current"><a href="<?= site_url('browse') ?>">All Contests</a></li>
-        <li><a href="<?= site_url('browse/Design-Contests_(DESIGN)') ?>">Design Contests</a></li>
-        <li><a href="<?= site_url('browse/Video-Contests_(VIDEO)') ?>">Video Contests</a></li>
-        <li><a href="<?= site_url('browse/Idea-Contests_(IDEA)') ?>">Idea Contests</a></li>
-        <li><a href="<?= site_url('browse/Freelance-Jobs_(FREELANCE)') ?>">Freelance Jobs</a></li>
+        <li><a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>">Design Contests</a></li>
+        <li><a href="<?= site_url('browse/Video-Contests:(VIDEO)') ?>">Video Contests</a></li>
+        <li><a href="<?= site_url('browse/Idea-Contests:(IDEA)') ?>">Idea Contests</a></li>
+        <li><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)') ?>">Freelance Jobs</a></li>
       </ul>
     </div>
   </div>
