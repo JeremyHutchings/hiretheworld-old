@@ -69,6 +69,7 @@ $(function(){
     ev.preventDefault();
     var id = $(this).attr('href');
     $('#' + id).replaceWith('<input type="text" name="filter-'+id+'" value="'+$('#' + id).html()+'" class="span-3" /><a href="'+id+'" class="new-name-filter span-1 last"><img src="'+$('#base_url').val()+'application/images/icon/pencil.png" /></a>');
+    $('input[name="filter-'+id+'"]').focus();
   });
   $('a.new-name-filter').live('click', function(ev){
     ev.preventDefault();
@@ -94,7 +95,27 @@ $(function(){
       $input.focus();
       $(this).html('<br />Click here to save');
     } else {
-      $('#filter').attr('action', $(this).attr('href')).submit();
+      $('#filter').validate({
+        rules: {
+          filter_name: {
+            remote: $('#base_url').val() + 'validate/filterName'
+          }
+        },
+        messages: {
+          filter_name: {
+            remote: 'You already have a filter with that name.'
+          }
+        }
+      });
+      if ( $('#filter').valid() ) {
+        $('#filter').attr('action', $(this).attr('href')).submit();
+      }
+    }
+  });
+  $('input[name="filter_name"]').live('keypress', function(ev) {
+    if ( ev.which == 13 ) {
+      ev.preventDefault();
+      $('.save-filter').click();
     }
   });
   $('.description-toggler').live('click', function(ev){

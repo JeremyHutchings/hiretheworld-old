@@ -140,5 +140,12 @@ class Validate extends CI_Controller {
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }
+  
+  function filterName()
+  {
+    $data['data'] = $this->db->get_where('users_filters', array('user_id'=>$this->auth_user->id, 'name'=>$this->input->get('filter_name')))->num_rows == 0;
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response', $data);
+  }
 
 }
