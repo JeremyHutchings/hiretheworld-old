@@ -129,10 +129,10 @@
 <? if ($this->auth_user->exists()): ?>
   <?= form_open('edit-filter-form') ?>
     <div class="span-4 last" id="user-filters">
-      <b>Custom Filters</b><br>
+      <h4 class="span-4"><b>Custom Filters</b></h4>
       <?= empty($filters) ? 'Your custom filters will go here!' : '' ?>
       <? foreach ( $filters as $f ): ?>
-        <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" id="<?= $f->id ?>"><?= $f->name ?></a>
+        <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" class="span-4" id="<?= $f->id ?>"><?= $f->name ?></a>
       <? endforeach ?>
     </div>
   <?= form_close() ?>

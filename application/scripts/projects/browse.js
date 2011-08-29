@@ -7,7 +7,8 @@ function qtips() {
         at: 'left center'
       },
       hide: {
-        fixed: true
+        fixed: true,
+        delay: 333
       },
       events: {
         hide: function() {
@@ -80,7 +81,7 @@ $(function(){
       name: input.val()
     }, function(data) {
       if (data.response === true) {
-        input.replaceWith('<a href="'+data.new_url+'" id="'+id+'">'+input.val()+'</a>');
+        input.replaceWith('<a href="'+data.new_url+'" class="span-4" id="'+id+'">'+input.val()+'</a>');
         self.remove();
         qtips();
       }
