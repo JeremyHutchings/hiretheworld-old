@@ -126,11 +126,13 @@
     </div>
   <? endforeach ?>
 </div>
-<div class="span-4 last" id="user-filters">
-  <b>Custom Filters</b><br>
-  <?= empty($filters) ? 'Your custom filters will go here!' : '' ?>
-  <? foreach ( $filters as $f ): ?>
-    <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" id="<?= $f->id ?>"><?= $f->name ?></a><br>
-  <? endforeach ?>
-</div>
+<? if ($this->auth_user->exists()): ?>
+  <div class="span-4 last" id="user-filters">
+    <b>Custom Filters</b><br>
+    <?= empty($filters) ? 'Your custom filters will go here!' : '' ?>
+    <? foreach ( $filters as $f ): ?>
+      <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" id="<?= $f->id ?>"><?= $f->name ?></a><br>
+    <? endforeach ?>
+  </div>
+<? endif ?>
 </body></html>
