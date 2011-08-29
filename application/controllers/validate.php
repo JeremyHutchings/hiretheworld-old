@@ -140,18 +140,5 @@ class Validate extends CI_Controller {
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }
-  
-  function captcha()
-  {
-    require_once('./application/libraries/recaptchalib.php');
-    $resp = recaptcha_check_answer(
-      $this->config->item('recaptcha_priv_key'),
-      $_SERVER['REMOTE_ADDR'],
-      $this->input->get('recaptcha_challenge_field'),
-      $this->input->get('recaptcha_response_field')
-    );
-    $data['data'] = $resp->is_valid ? true : recaptcha_get_html($this->config->item('recaptcha_pub_key'));
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
-  }
+
 }
