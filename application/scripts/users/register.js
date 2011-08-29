@@ -35,6 +35,10 @@ $(function()
   });
   
   $('a.btn-submit').click(function(ev) {
+    /* 
+     * adds a copy of their email address to jscheck to be checked on the server
+     * if email address === jscheck, then the users has submited the form with javascript
+     */
     $('form#register-form').append($('<input type="hidden" name="jscheck" />').val($('#email_address').val()));
     $('form#register-form').submit();
   });
