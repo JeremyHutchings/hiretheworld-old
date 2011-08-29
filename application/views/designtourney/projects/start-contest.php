@@ -167,6 +167,10 @@
         <div class="tooltip span-10">
           <div class="span-6"><?= $budgetType['name'] ?> package</div>
           <div class="span-4 last"><?= money( $price ) ?></div>
+          <? for( $i = 1; $i < count( $project->prizes() ); $i++ ): ?>
+            <div class="span-6"><?= ordinal( $i + 1 ) ?> place prize</div>
+            <div class="span-4 last"><?= money( $project->prize( $i + 1 )->amount ) ?></div>
+          <? endfor ?>
           <hr />
           <? foreach( $project->features('paid') as $feature ): ?>
             <div class="span-6"><?= $feature['name'] ?></div>
