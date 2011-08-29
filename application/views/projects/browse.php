@@ -49,10 +49,12 @@
         </div>
         <div class="portalContent">
           <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>
+            <? if ($this->auth_user->exists()): ?>
             <div class="filter-form">
               <?= form_input(array('name'=>'filter_name', 'class'=>'hidden')) ?>
               <a href="<?= site_url('projects/saveFilter') ?>" class="save-filter">Save Search Filter</a>
             </div>
+            <? endif ?>
             <div class="options">
               <h1>Contests</h1>
               <div id="contest-categories">
