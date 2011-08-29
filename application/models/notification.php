@@ -1186,7 +1186,7 @@ class Notification extends BaseModel
     $data['project'] = $entry->project();
     $data['prize_rank'] = $entry->rank();
     $budget = $entry->project()->budgetType();
-    $data['minimum_prize'] = $entry->project()->projectType()->minimum_price * $budget['prize_multiplier'];
+    $data['minimum_prize'] = $entry->project()->minimumPrize() * $budget['prize_multiplier'];
     $data['source_id'] = $entry->project()->id;
     $data['body'] = 'You Won the "' . $entry->project()->name .'" Contest';
     $data['subject'] = 'You Won the "' . $entry->project()->name .'" Contest';

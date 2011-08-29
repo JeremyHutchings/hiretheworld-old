@@ -100,15 +100,15 @@
                       </div>
                       <div class="span-3">
                         <? if( $index == 1 ): ?>
-                          <?= form_input('prize['.$index.']',$project->prize($index)->amount,'class="span-3 required number help" min="'.$project->projectType()->minimum_price * $budgetType['prize_multiplier'].'"') ?>
+                          <?= form_input('prize['.$index.']',$project->prize($index)->amount,'class="span-3 required number help" min="'.$project->minimumPrize() * $budgetType['prize_multiplier'].'"') ?>
                         <? else: ?>
                           <?= form_input('prize['.$index.']',$project->prize($index)->amount,'class="span-3 number help" min="0"') ?>
                         <? endif ?>
                         <div class="tooltip">
                           <ul>
                             <li>Contests with multiple or higher value awards receive the best results.</li>
-                            <li>Minimum prize for a <?= $project->projectType()->_html->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
-                            <li>You may grant additional awards below the <?=  money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?> level for incentive purposes only.</li>
+                            <li>Minimum prize for a <?= $project->projectType()->_html->name ?> contest is <?= money($project->minimumPrize() * $budgetType['prize_multiplier'],true) ?></li>
+                            <li>You may grant additional awards below the <?=  money($project->minimumPrize() * $budgetType['prize_multiplier'],true) ?> level for incentive purposes only.</li>
                           </ul>
                         </div>
                       </div>
@@ -126,12 +126,12 @@
                       <span class="prize-label">Prize 1</span>
                     </div>
                     <div class="span-10 last">
-                      <?= form_input('prize[1]','','class="span-3 required number help" min="'.$project->projectType()->minimum_price * $budgetType['prize_multiplier'].'"') ?>
+                      <?= form_input('prize[1]','','class="span-3 required number help" min="'.$project->minimumPrize() * $budgetType['prize_multiplier'].'"') ?>
                       <div class="tooltip">
                         <ul>
                           <li>Contests with multiple or higher value awards receive the best results.</li>
-                          <li>Minimum prize for a <?= $project->projectType()->_html->name ?> contest is <?= money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?></li>
-                          <li>You may grant additional awards below the <?=  money($project->projectType()->minimum_price * $budgetType['prize_multiplier'],true) ?> level for incentive purposes only.</li>
+                          <li>Minimum prize for a <?= $project->projectType()->_html->name ?> contest is <?= money($project->minimumPrize() * $budgetType['prize_multiplier'],true) ?></li>
+                          <li>You may grant additional awards below the <?=  money($project->minimumPrize() * $budgetType['prize_multiplier'],true) ?> level for incentive purposes only.</li>
                         </ul>
                       </div>
                     </div>

@@ -157,7 +157,7 @@
       <div class="price-summary span-8 append-bottom">
         <? 
           $budgetType = $project->budgetType();
-          $price = $project->projectType()->minimum_price * $budgetType['prize_multiplier'] + $budgetType['fee'];
+          $price = $project->minimumPrize() * $budgetType['prize_multiplier'] + $budgetType['fee'];
         ?>
         <div class="large text-right">
           <div class="span-3">Sub-total</div>

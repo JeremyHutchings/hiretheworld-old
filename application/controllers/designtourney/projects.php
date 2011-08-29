@@ -120,7 +120,7 @@ class Projects extends CI_Controller {
 
     $this->load->model('budget_types');
     $budgetType = $this->budget_types->get($this->input->post('budget_type_id'));
-    $projectMinPrice = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+    $projectMinPrice = $this->project->minimumPrize() * $budgetType['prize_multiplier'];
     $projectMinLength = $budgetType['min_length'];
     $projectMaxLength = $budgetType['max_length'];
 
@@ -1571,7 +1571,7 @@ class Projects extends CI_Controller {
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,5) ];
       $this->project->save();
       $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
-      $this->project->savePrizes( array($this->project->budgetType('standard')->prize_multiplier * $this->project->projectType()->minimum_price) ); 
+      $this->project->savePrizes( array($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ); 
       $budgetType = $this->project->budgetType();
       $this->project->saveFeatures( NULL, $budgetType['features'] );
     }

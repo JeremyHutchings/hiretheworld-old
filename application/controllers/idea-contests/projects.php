@@ -51,7 +51,7 @@ class Projects extends CI_Controller
   {
     $this->project->initializeProject($project_type_id, $budget_type_id);
     if (
-        is_null($this->project->projectTypeMinimumPrice($project_type_id)) ||
+        is_null($this->project->minimumPrize($project_type_id)) ||
         !$this->project->budgetTypeExists($budget_type_id)
        )
     {
@@ -115,7 +115,7 @@ class Projects extends CI_Controller
 
     $this->load->model('budget_types');
     $budgetType = $this->budget_types->get($this->input->post('budget_type_id'));
-    $projectMinPrice = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+    $projectMinPrice = $this->project->minimumPrize() * $budgetType['prize_multiplier'];
     $projectMinLength = $budgetType['min_length'];
     $projectMaxLength = $budgetType['max_length'];
 
@@ -130,7 +130,7 @@ class Projects extends CI_Controller
          ($this->input->post('draft') == 1) ||
          (
            $this->form_validation->run() &&
-        !is_null($this->project->projectTypeMinimumPrice($this->input->post('project_type_id'))) &&
+        !is_null($this->project->minimumPrize($this->input->post('project_type_id'))) &&
         $this->project->budgetTypeExists($this->input->post('budget_type_id'))
          )
        )

@@ -1664,39 +1664,40 @@ class Project extends BaseProject
    *
    * @return ProjectType Object
    */
-  public function projectType()
+  public function projectType( $typeId = null )
   {
-    $CI = &get_instance();
-    $CI->load->model('projectType', 'projectType', true);
-    $CI->projectType->read( $this->project_type_id );
-    return $CI->projectType;
+    if( is_null($typeId) )
+      $typeId = $this->project_type_id;
+    $index = '_project_type'.$typeId;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $CI = &get_instance();
+      $this->$index = $CI->load->model_temp('projectType', false, true);
+      $this->$index->read( $typeId );
+    }
+    return $this->$index;
   }
 
   /**
-   * Returns the minimum price of the project type.
+   * Returns the minimum price of the project.
    *
+   * @param: $typeId int
    * @return double
    */
-  public function projectTypeMinimumPrice($typeId)
+  public function minimumPrize( $typeId = null )
   {
-    $index = '_projectType_'.$typeId;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('projectType', $name, true);
-      $this->_custom_vars[$index] = ($CI->$name->read( $typeId ));
-      $this->$index = $CI->$name;
-    }
 
-    if ($this->$index === false)
+    // If wer'e dealing with a project that's of type web page,
+    // then the minimum prize amount is the minimum of the project type
+    // + $150 for each additional pages.
+    if( strtolower( $this->projectType( $typeId )->name ) == 'web page' )
     {
-      return null;
+      $question_id = $this->db->where('question_name', 'number_of_pages')->where('project_type_id', $typeId)->get('contest_questions')->row()->id;
+      $number_of_pages = $this->getAnswer( $question_id );
+      return $this->projectType( $typeId )->minimum_price + ( $number_of_pages - 1 ) * 150;
     }
     else
-    {
-      return $this->$index->minimum_price;
-    }
+      return $this->projectType( $typeId )->minimum_price;
   }
 
   /**
