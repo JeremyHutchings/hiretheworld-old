@@ -277,7 +277,7 @@ class UsersFilters extends BaseModel
     $this->view_notification = 0;
     $this->view_email = 0;
     $this->view_rss = 0;
-    $this->global_status_mask = pow(2, 6) - 1;
+    $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
     $this->modified_low = -1;
     $this->modified_high = -1;
     $this->subcategory_list_contest = '';
@@ -911,7 +911,7 @@ class UsersFilters extends BaseModel
     $contest_types = json_decode($this->subcategory_list_contest);
     if (!is_object($contest_types))
     {
-      return array();
+      $contest_types = json_decode(json_encode((object)array(0)));
     }
 
     $ci = &get_instance();
@@ -982,7 +982,7 @@ class UsersFilters extends BaseModel
     $categories = json_decode($this->subcategory_list_freelance);
     if (!is_object($categories))
     {
-      return array();
+      $categories = json_decode(json_encode((object)array(0)));
     }
 
     $ci = &get_instance();
@@ -1545,7 +1545,7 @@ class UsersFilters extends BaseModel
     else
       return false;
   }
-  
+
   public function rename($id, $new_name, $user_id)
   {
     $this->read($id);

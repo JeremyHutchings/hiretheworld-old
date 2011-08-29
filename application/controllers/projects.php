@@ -45,10 +45,6 @@ class Projects extends CI_Controller
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UsersFilters;
 
-//echo "<pre>";
-//echo $this->db->last_query();
-//echo "</pre>";
-
     $this->load->library('pagination');
     $config['base_url'] = site_url('projects/update');
     $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
@@ -154,13 +150,6 @@ class Projects extends CI_Controller
       $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
-  }
-
-  public function test()
-  {
-    echo "<pre>";
-    $this->load->model('UsersFilters', 'UsersFilters', true);
-    print_r(UsersFilters::createSubcategoryBreadcrumbs(2, 9));
   }
 
 }

@@ -446,10 +446,12 @@ class SystemProject extends BaseModel
     elseif (count($contest_subcategories))
     {
       $this->db->where_in('project_subcategory_id', $contest_subcategories);
+      $this->db->where_in('project_type', array(2, 4, 5));
     }
     elseif (count($freelance_subcategories))
     {
       $this->db->where_in('project_subcategory_id', $freelance_subcategories);
+      $this->db->where_in('project_type', array(3));
     }
 
     $this->db
