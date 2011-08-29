@@ -2,14 +2,14 @@
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
-      <h1>You are creating a: <?=_htmltransform($project_type->name)?> Design Contest</h1>
+      <h1>You are creating a: <?=_htmltransform( strtolower( $project_type->name) ) ?> Design Contest</h1>
       <p>Not what what you want? <a href="#" id="go-back">Go back and choose a different design contest.</a></p>
       <span class="ribbon-img-right"></span>
     </div>
     <div class="boxContent">
       <div class="prepend-top span-22 best-logo append-bottom">
         <h3> Describe the best <?=_htmltransform($project_type->name)?> design for your brand. </h3>
-        <p> To get a great logo for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Clarity helps attract the world's best designers. </p>
+        <p> To get a great <?= strtolower( $project_type->name ) ?> for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Clarity helps attract the world's best designers. </p>
       </div>
       <?= form_hidden('project_type_id', $project_type->id ); ?>
       <?= form_hidden('project_type_name', $project_type->name ); ?>
@@ -57,7 +57,7 @@
       <hr/>
       <? endif ?>
       <div class="span-24 values append-bottom">
-        <h3> What values should your <?=$project_type->name ?> should communicate </h3>
+        <h3> What values should your <?= strtolower( $project_type->name ) ?> communicate </h3>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
             <div class="span-22 last prepend-top prepend-2">
               <div class="span-3"><?=$label[0]?></div>

@@ -149,3 +149,5 @@ UPDATE dt_projects SET project_type_id = 33 WHERE project_type_id IN ( 2,4,5 );
 UPDATE contest_budget_types_features_project_types SET project_type_id = 33 WHERE project_type_id = 2;
 DELETE FROM contest_budget_types_features_project_types WHERE project_type_id IN ( 4, 5 );
 DELETE FROM dt_project_types WHERE id IN ( 2, 4, 5 );
+UPDATE contest_questions SET project_type_id = 33 WHERE project_type_id = 5;
+DELETE FROM contest_questions WHERE project_type_id IN ( 2, 4, 5 );
