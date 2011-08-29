@@ -23,11 +23,15 @@ cursor = conn.cursor ()
 
 # Get winners for contest id list passed in
 winners_sql = """select 
-    w.project_id,
-    w.entry_id
-    from dt_projects_winners as w
-    where w.project_id in (%s)
-    and prize_rank = 1;""" % contest_ids
+w.project_id,
+w.entry_id,
+concat('dt-',lower(c.name)) as bucket
+from dt_projects_winners as w
+inner join dt_projects as p on w.project_id = p.id
+inner join dt_project_types as t on p.project_type_id = t.id
+inner join categories as c on t.category_id = c.id
+where w.project_id in (%s)
+and prize_rank = 1;""" % contest_ids
 
 cursor.execute (winners_sql)
 r_winners = cursor.fetchall ()
@@ -36,15 +40,16 @@ r_winners = cursor.fetchall ()
 for r_winner in r_winners:
     c_id = r_winner[0]
     c_winner_id = r_winner[1]
+    c_winner_bucket = r_winner[2]
 
 #    w_url = 'https://s3.amazonaws.com/htw/dt-identity/' + str(c_winner_id) + '.png?AWSAccessKeyId=AKIAJEQUNA5JPPDTAGTA&Expires=1313099596&Signature=R31hIMLPOSgyTrJXBdVkcFx%2FrOQ%3D'
 
     s3 = boto.connect_s3()
     filetype = 'png'
-    key = s3.get_bucket('htw').get_key('dt-identity/%d.%s' % (c_winner_id, filetype))
+    key = s3.get_bucket('htw').get_key('%s/%d.%s' % (c_winner_bucket, c_winner_id, filetype))
     if not key:
         filetype = 'jpg'
-        key = s3.get_bucket('htw').get_key('dt-identity/%d.%s' % (c_winner_id, filetype))
+        key = s3.get_bucket('htw').get_key('%s/%d.%s' % (c_winner_bucket, c_winner_id, filetype))
 
     if key:
         key.get_contents_to_filename('%s%s.%s' % (image_path, c_id, filetype))
