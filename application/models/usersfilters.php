@@ -1537,4 +1537,28 @@ class UsersFilters extends BaseModel
     return ($value < 0) ? -1 : $value;
   }
 
+  public function delete($id, $user_id)
+  {
+    $this->read($id);
+    if ($this->user_id == $user_id)
+      return parent::delete();
+    else
+      return false;
+  }
+  
+  public function rename($id, $new_name, $user_id)
+  {
+    $this->read($id);
+    if ($this->user_id == $user_id)
+    {
+      if ( $this->name != $new_name )
+      {
+        $this->name = $new_name;
+        $this->save();
+      }
+      return true;
+    }
+    else
+      return false;
+  }
 }

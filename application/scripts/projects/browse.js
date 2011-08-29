@@ -1,18 +1,20 @@
 function qtips() {
-  $('#user-filters a').qtip({
-    content: '<div><a class="rename-filter" href="#">Rename</a> | <a class="rename-filter" href="#">Delete</a></div><input class="hidden" type="text" />',
-    position: {
-      my: 'right center',
-      at: 'left center'
-    },
-    hide: {
-      fixed: true
-    },
-    events: {
-      hide: function() {
-        $('input', $(this)).hide();
+  $('#user-filters a').each(function(){
+    $(this).qtip({
+      content: '<div><a class="rename-filter" href="'+$(this).attr('id')+'">Rename</a> | <a class="delete-filter" href="'+$(this).attr('id')+'">Delete</a></div><input class="hidden" type="text" />',
+      position: {
+        my: 'right center',
+        at: 'left center'
+      },
+      hide: {
+        fixed: true
+      },
+      events: {
+        hide: function() {
+          $('input', $(this)).hide();
+        }
       }
-    }
+    });
   });
 }
 
@@ -50,9 +52,38 @@ function update(url) {
 
 $(function(){
   qtips();
-  $('.rename-filter').live('click', function(ev){
+  $('a.delete-filter').live('click', function(ev) {
     ev.preventDefault();
-    $('input', $(this).closest('.ui-tooltip-content')).show();
+    var id = $(this).attr('href');
+    $.getJSON(
+      $('#base_url').val() + 'projects/deleteFilter', {
+        id: id
+      }, function(data) {
+        if (data === true) {
+          $('#' + id).remove();
+        }
+      });
+  });
+  $('a.rename-filter').live('click', function(ev){
+    ev.preventDefault();
+    var id = $(this).attr('href');
+    $('#' + id).replaceWith('<input type="text" name="filter-'+id+'" value="'+$('#' + id).html()+'" class="span-3" /><a href="'+id+'" class="new-name-filter span-1 last"><img src="'+$('#base_url').val()+'application/images/icon/pencil.png" /></a>');
+  });
+  $('a.new-name-filter').live('click', function(ev){
+    ev.preventDefault();
+    var id = $(this).attr('href'),
+        self = $(this),
+        input = $('input[name="filter-'+id+'"]');
+    $.getJSON($('#base_url').val() + 'projects/renameFilter', {
+      id: id,
+      name: input.val()
+    }, function(data) {
+      if (data.response === true) {
+        input.replaceWith('<a href="'+data.new_url+'" id="'+id+'">'+input.val()+'</a>');
+        self.remove();
+        qtips();
+      }
+    });
   });
   $('.save-filter').click(function(ev){
     ev.preventDefault();

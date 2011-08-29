@@ -139,6 +139,23 @@ class Projects extends CI_Controller
     redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UsersFilters->name);
   }
 
+  public function deleteFilter()
+  {
+    $this->load->model('UsersFilters', 'UsersFilters', true);
+    $data['data'] = json_encode($this->UsersFilters->delete($this->input->get('id'), $this->auth_user->id));
+    $this->load->view('ajax-response', $data);
+  }
+
+  public function renameFilter()
+  {
+    $this->load->model('UsersFilters', 'UsersFilters', true);
+    $data['response'] = $this->UsersFilters->rename($this->input->get('id'), $this->input->get('name'), $this->auth_user->id);
+    if ( $data['response'] )
+      $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   public function test()
   {
     echo "<pre>";
