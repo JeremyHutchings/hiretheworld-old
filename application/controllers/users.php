@@ -837,55 +837,68 @@ class Users extends CI_Controller {
   }
 
   /**
-   * Sets a section of the freelancer profile. This is used in the AJAX call to set things on the profile page.
+   * Sets a section of the freelancer profile. Used in the form_submits on the provider profile pages
    *
    * @param $section : The section to be setting
-   * @param $value : The value to be set; not used for title nor objective (about me); Default null.
    */
-  function setFreelancerProfile($section, $value = null)
+  function setFreelancerProfile($section)
   {
     if($this->auth_user->loggedIn())
     {
-      if (is_numeric($value))
+      switch ($section)
       {
-        switch ($section)
-        {
-          case 'primary_role':
-            $this->db->update('users', array('role_id'=>$value), array('id'=>$this->auth_user->id));
-            $this->auth_user->searchAcceptance();
-          break;
-          case 'availability':
-            $value = round($value, 2);
+        case 'primary_role':
+          $value = $this->input->post('role_id');
+          $this->db->update('users', array('role_id'=>$value), array('id'=>$this->auth_user->id));
+          $this->auth_user->searchAcceptance();
+        break;
+        case 'availability':
+          $value = $this->input->post('availability');
+          if ( is_numeric($value) )
+          {
             $this->db->update('users', array('availability'=>$value), array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
-          break;
-          case 'hourly_rate':
-            $value = round($value, 2);
+          }
+        break;
+        case 'hourly_rate':
+          $value = $this->input->post('hourly_rate');
+          if ( is_numeric($value) )
+          {
             $this->db->update('users', array('hourly_rate'=>$value), array('id'=>$this->auth_user->id));
             $this->auth_user->searchAcceptance();
-          break;
-          case 'english_proficiency':
-            $this->db->update('users', array('english_lvl'=>$value), array('id'=>$this->auth_user->id));
-            $this->auth_user->searchAcceptance();
-          break;
-        }
+          }
+        break;
+        case 'english_proficiency':
+          $value = $this->input->post('english_lvl');
+          $this->db->update('users', array('english_lvl'=>$value), array('id'=>$this->auth_user->id));
+          $this->auth_user->searchAcceptance();
+        break;
+        case 'title':
+          $value = $this->input->post('title');
+          if ( strlen($value) > 0 and strlen($value) <= 75 )
+          {
+          $this->db->update('users', array('title'=>$value), array('id'=>$this->auth_user->id));
+          $this->auth_user->searchAcceptance();
+          }
+        break;
+        case 'objective':
+          $value = $this->input->post('objective');
+          if ( strlen($value) > 0 and strlen($value) <= 200 )
+          {
+          $this->db->update('users', array('description'=>$value), array('id'=>$this->auth_user->id));
+          $this->auth_user->searchAcceptance();
+          }
+        break;
       }
-
-      $title = $this->input->post('data');
-      if( ($section == "title") and ( strlen($title) > 0) )
-      {
-        $this->db->update('users', array('title'=>$title), array('id'=>$this->auth_user->id));
-      }
-
-      $description = $this->input->post('data');
-      if( ($section == "objective") and ( strlen($description) > 0) and ( strlen($description) <= 200) )
-      {
-        $this->db->update('users', array('description'=>$description), array('id'=>$this->auth_user->id));
-        $this->auth_user->searchAcceptance();
-      }
+      redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
-  }
-
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in to edit your profile.');
+      redirect('users/login');
+    }
+  }  
+  
   function edit_skills($skillId = '')
   {
     if( $this->auth_user->loggedIn() )

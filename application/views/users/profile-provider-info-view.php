@@ -71,9 +71,12 @@
           <? endif ?>
         </span>
       </div>
-      <?= form_textarea(array("name"=>"title","id"=>"title_edit_box",'class'=>'span-15',"style"=>"resize: none","value"=>"Enter your new position title here...")); ?>
-      <a href="#" class="profile-provider-button left" id="save-title">Save</a>
-      <a href="#" class="profile-provider-button" id="cancel-title">Cancel</a>
+      <form id="title_form" action="<?= HTW.'users/setFreelancerProfile/title' ?>" method="post">
+        <?= form_textarea(array("name"=>"title","id"=>"title_edit_box",'class'=>'span-15',"style"=>"resize: none","value"=>"Enter your new position title here...","maxlength"=>"75")); ?>
+        <a href="#" class="profile-provider-button left" id="save-title">Save</a>
+        <a href="#" class="profile-provider-button" id="cancel-title">Cancel</a>
+        <span class="span-15 left" id="title_caption">You have 75 characters remaining.</span>
+      </form>
     </div>
     <? // uncommented if statement below to allow preferences to show, regardless if user is freelancer or not ?>
     <? // if( $user->isInterestedIn('freelance') ): ?>
@@ -92,10 +95,12 @@
           <? endif ?>
         </span>
       </div>
-      <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new description here...","maxlength"=>"200")); ?>
-      <span class="span-15 left" id="objective_caption">You have 200 characters remaining.</span>
-      <a href="#" class="profile-provider-button" id="cancel-objective">Cancel</a>
-      <a href="#" class="profile-provider-button left" id="save-objective">Save</a>
+      <form id="objective_form" action="<?= HTW.'users/setFreelancerProfile/objective' ?>" method="post">
+        <?= form_textarea(array("name"=>"objective","id"=>"objective_edit_box","style"=>"resize: none","value"=>"Enter your new description here...","maxlength"=>"200")); ?>
+        <span class="span-15 left" id="objective_caption">You have 200 characters remaining.</span>
+        <a href="#" class="profile-provider-button" id="cancel-objective">Cancel</a>
+        <a href="#" class="profile-provider-button left" id="save-objective">Save</a>
+      </form>
     </div>
     <dl id="fact-list" class="span-24">
       <div id="view_primary_role" class="profile-provider-<?=$editable?>">
@@ -112,12 +117,14 @@
           </dd>
         </div>
         <? if( $edit ): ?>
-        <a href="#" class="profile-provider-editable-button" id="edit-primary_role">
-          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
-        </a>
-        <a href="#" class="profile-provider-button left" id="save-primary_role">Save</a>
-        <a href="#" class="profile-provider-button left" id="cancel-primary_role">Cancel</a>
-        <?= form_dropdown('role_id',$roles,$user->role_id,'id="primary_role_edit_box"') ?>
+          <a href="#" class="profile-provider-editable-button" id="edit-primary_role">
+            <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
+          </a>
+          <form id="primary_role_form" action="<?= HTW.'users/setFreelancerProfile/primary_role' ?>" method="post">
+            <a href="#" class="profile-provider-button left" id="save-primary_role">Save</a>
+            <a href="#" class="profile-provider-button left" id="cancel-primary_role">Cancel</a>
+            <?= form_dropdown('role_id',$roles,$user->role_id,'id="primary_role_edit_box"') ?>
+          </form>
         <? endif ?>
       </div>
       <div id="view_availability" class="profile-provider-<?=$editable?>">
@@ -134,13 +141,15 @@
           </dd>
        </div>
        <? if( $edit ): ?>
-       <a href="#" class="profile-provider-editable-button" id="edit-availability">
-         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
-       </a>
-       <?= form_input(array('name' => 'availability_hours', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')) ?>
-       <a href="#" class="profile-provider-button left" id="save-availability">Save</a>
-       <a href="#" class="profile-provider-button left" id="cancel-availability">Cancel</a>
-       <div id="availability_caption"> hrs / week</div>
+         <a href="#" class="profile-provider-editable-button" id="edit-availability">
+           <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
+         </a>
+         <form id="availability_form" action="<?= HTW.'users/setFreelancerProfile/availability' ?>" method="post">
+           <?= form_input(array('name' => 'availability', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')) ?>
+           <a href="#" class="profile-provider-button left" id="save-availability">Save</a>
+           <a href="#" class="profile-provider-button left" id="cancel-availability">Cancel</a>
+           <div id="availability_caption"> hrs / week</div>
+         </form>
        <? endif ?>
       </div>
       <div id="view_hourly_rate" class="profile-provider-<?=$editable?>">
@@ -157,13 +166,15 @@
           </dd>
         </div>
         <? if( $edit ): ?>
-        <a href="#" class="profile-provider-editable-button" id="edit-hourly_rate">
-          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
-        </a>
-        <?= form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')) ?>
-        <div id="hourly_rate_caption"> USD</div>
-        <a href="#" class="profile-provider-button left" id="save-hourly_rate">Save</a>
-        <a href="#" class="profile-provider-button left" id="cancel-hourly_rate">Cancel</a>
+          <a href="#" class="profile-provider-editable-button" id="edit-hourly_rate">
+            <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
+          </a>
+          <form id="hourly_rate_form" action="<?= HTW.'users/setFreelancerProfile/hourly_rate' ?>" method="post">
+            <?= form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')) ?>
+            <div id="hourly_rate_caption"> USD</div>
+            <a href="#" class="profile-provider-button left" id="save-hourly_rate">Save</a>
+            <a href="#" class="profile-provider-button left" id="cancel-hourly_rate">Cancel</a>
+          </form>
         <? endif ?>
       </div>
       <div id="view_english_proficiency" class="profile-provider-<?=$editable?>">
@@ -172,12 +183,14 @@
           <dd id="english_proficiency_text"><?= $fr_user->displayEnglishLevel() ?></dd>
         </div>
         <? if( $edit ): ?>
-        <a href="#" class="profile-provider-editable-button" id="edit-english_proficiency">
-          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
-        </a>
-        <?= form_dropdown('english_proficiency',fr_user::$_ENGLISH_LEVEL['values'],$user->english_lvl,'id = "english_proficiency_edit_box"') ?>
-        <a href="#" class="profile-provider-button left" id="save-english_proficiency">Save</a>
-        <a href="#" class="profile-provider-button left" id="cancel-english_proficiency">Cancel</a>
+          <a href="#" class="profile-provider-editable-button" id="edit-english_proficiency">
+            <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
+          </a>
+          <form id="english_proficiency_form" action="<?= HTW.'users/setFreelancerProfile/english_proficiency' ?>" method="post">
+            <?= form_dropdown('english_lvl',fr_user::$_ENGLISH_LEVEL['values'],$user->english_lvl,'id = "english_proficiency_edit_box"') ?>
+            <a href="#" class="profile-provider-button left" id="save-english_proficiency">Save</a>
+            <a href="#" class="profile-provider-button left" id="cancel-english_proficiency">Cancel</a>
+          </form>
         <? endif ?>
       </div>
     </dl>

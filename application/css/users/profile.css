@@ -235,7 +235,7 @@ dl#fact-list div dd
 #view_objective.profile-provider-editable:hover, #view_objective.profile-provider-editable-highlighted-box
 {
   position: relative;
-  padding: 0px 5px 2px 0px;
+  padding: 1px 5px 1px 0px;
   font-size: 14px;
 }
 #view_objective.profile-provider-editable-highlighted-box
@@ -373,21 +373,17 @@ dl#fact-list div dd
   font: 13px Arial, Helvetica, sans-serif;
 }
 
-#objective_caption
+#objective_caption, #title_caption
 {
   position: relative;
   margin-top: 6px;
   left: 12px;
   display: none;
-}
-
-#objective_caption
-{
   font-size: 12px;
   font-weight: bold;
 }
 
-#objective_caption.char-count-error
+#objective_caption.char-count-error, #title_caption.char-count-error
 {
   color: #8A1F11;
 }
@@ -437,7 +433,7 @@ dl#fact-list div dd
 
 #view_title.profile-provider-editable-highlighted-box
 {
-  height: 83px;
+  height: 65px;
 }
 
 #view_title.profile-provider-editable:hover span
