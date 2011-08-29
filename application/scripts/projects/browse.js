@@ -60,6 +60,7 @@ $(function(){
         id: id
       }, function(data) {
         if (data === true) {
+          $('#' + id).prev('br').remove();
           $('#' + id).remove();
         }
       });
