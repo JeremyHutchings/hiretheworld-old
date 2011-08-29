@@ -33,9 +33,9 @@ $(function()
       }
     }
   });
-  $('a.btn-submit').click(function(ev)
-  {
-    ev.preventDefault();
+  
+  $('a.btn-submit').click(function(ev) {
+    $('form#register-form').append($('<input type="hidden" name="jscheck" />').val($('#email_address').val()));
     $('form#register-form').submit();
   });
   
