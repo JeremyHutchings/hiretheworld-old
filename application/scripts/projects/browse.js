@@ -112,6 +112,12 @@ $(function(){
       }
     }
   });
+  $('input[name="filter_name"]').live('keypress', function(ev) {
+    if ( ev.which == 13 ) {
+      ev.preventDefault();
+      $('.save-filter').click();
+    }
+  });
   $('.description-toggler').live('click', function(ev){
     var toggler = $(this);
     $('.public-description', $(this).closest('.result')).slideToggle('fast', function(){
