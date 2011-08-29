@@ -112,18 +112,18 @@
       <? // Browse section ?>
       <li class="<?= ($assets['category'] == 'browse')? 'nav-active' : 'nav-inactive' ?>">
         <? if( $this->auth_user->isProvider() ): ?>
-          <a class="aTop" href="<?= site_url('designtourney/projects/open/') ?>">Browse</a>
+          <a class="aTop" href="<?= site_url('browse/OPEN') ?>">Browse</a>
         <? else: ?>
-          <a class="aTop" href="<?= site_url('designtourney/projects/') ?>">Browse</a>
+          <a class="aTop" href="<?= site_url('browse/ALL') ?>">Browse</a>
         <? endif ?>
         <ul>
-          <li><a href="<?= site_url('freelance/jobs/browse-by-category/') ?>">Find Jobs</a></li>
+          <li><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>">Find Jobs</a></li>
           <li><a href="<?= site_url('contractors/browse-by-category/') ?>">Find Contractors</a></li>
           <li>
             <? if( $this->auth_user->isProvider() ): ?>
-              <a href="<?= site_url('designtourney/projects/open/') ?>">Browse Contests</a>
+              <a href="<?= site_url('browse/OPEN') ?>">Browse Contests</a>
             <? else: ?>
-              <a href="<?= site_url('designtourney/projects/') ?>">Browse Contests</a>
+              <a href="<?= site_url('browse/ALL') ?>">Browse Contests</a>
             <? endif ?>
           </li>
         </ul>
