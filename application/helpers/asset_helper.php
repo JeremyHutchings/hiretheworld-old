@@ -527,6 +527,7 @@ function get_assets($path)
             'jquery/slider.js',
             'jquery/modal.js',
             'jquery/qtip.js',
+            'jquery/validate.js',
             'projects/browse.js'
           );
         $assets['style_sheets']=
