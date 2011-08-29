@@ -2,7 +2,7 @@
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
-      <h1>You are creating a: <?=_htmltransform( strtolower( $project_type->name) ) ?> Design Contest</h1>
+      <h1>You are creating a: <?=_htmltransform( $project_type->name ) ?> Design Contest</h1>
       <p>Not what what you want? <a href="#" id="go-back">Go back and choose a different design contest.</a></p>
       <span class="ribbon-img-right"></span>
     </div>
@@ -73,10 +73,22 @@
       <hr/>
       <div id="mandatory-questions" class="span-23 last">
       <? foreach ( $mandatoryQuestions as $mquestion ): ?>
-        <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
-          <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
-          <?= form_textarea( array('name'=>'question_'.$mquestion->id,'id'=>$mquestion->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $mquestion->id)) ); ?>
-        </div>
+        <? if( $mquestion->type != project::$_QUESTION_TYPES['radio'] ): ?>
+          <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
+            <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
+            <?= form_textarea( array('name'=>'question_'.$mquestion->id,'id'=>$mquestion->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $mquestion->id)) ); ?>
+          </div>
+        <? else: ?>
+          <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
+            <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
+            <? $options = (object) json_decode( $mquestion->options ); ?>
+            <? foreach( $options as $option ): ?>
+              <br />
+              <?= form_radio( array('name'=>'question_'.$mquestion->id, 'id'=>'option_'.$option->value, 'class'=>'required contest_question', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $mquestion->id ) == $option->value)) ) ?>
+              <?= form_label( $option->text, 'option_'.$option->value ) ?>
+            <? endforeach ?>
+          </div>
+        <? endif ?>
       <? endforeach ?>
       </div>
       <div class="show-more span-23 last"><a href="#" id ="show-more">Want to be more descriptive?</a></div>

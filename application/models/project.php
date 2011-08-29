@@ -96,7 +96,7 @@ class Project extends BaseProject
   /** @var static array */
   static $_FEATURE_TYPES = array();
   /** @var static array */
-  static $_QUESTION_TYPES = array('text'=>1,'slider'=>2);
+  static $_QUESTION_TYPES = array('text'=>1,'slider'=>2, 'radio'=>3);
   /** @var static array */
   static $_GENERATED_TITLES = array(
     1 => 'Fun project_type_name Design for company_name',
@@ -2028,7 +2028,7 @@ class Project extends BaseProject
    * @param void
    * @return array of objects or empty on failure
    */
-  public function questions( $where = null, $type = 'text' )
+  public function questions( $where = null, $type = 'text, radio' )
   {
     if ( $where )
       switch ( $where )
@@ -2042,11 +2042,15 @@ class Project extends BaseProject
         default:
           break;
       }
-  
-    if ($type)
-      $this->db->where('type', self::$_QUESTION_TYPES[$type]);
+     
+    if ($type) {
+      $types_array = explode(',', $type);
+      foreach( $types_array as $type )
+        $types[] = self::$_QUESTION_TYPES[ trim( $type ) ];
+      $this->db->where_in('type', $types);
+    }
       
-    return $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get()->result();  
+    return $this->db->select('question_name, question_text, id, brief_statement, max_length, options, type')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get()->result();  
     
   }
 
