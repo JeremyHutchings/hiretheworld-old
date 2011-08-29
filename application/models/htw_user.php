@@ -706,7 +706,7 @@ class HTW_User extends BaseModel
       $this->db->insert('users_promo_codes', array( 'user_id'=>$this->id, 'promo_code_id'=>$promoCode->id ));
 
       $ci->load->model('payment');
-      $ci->payment->source_id = $promoCode->id;
+      $ci->payment->source_id = $this->db->insert_id();
       $ci->payment->date = date('Y-m-d H:i:s');
       $ci->payment->type = payment::$_TYPES['promo code credit'];
       $ci->payment->amount = $promoCode->amount;
@@ -742,7 +742,7 @@ class HTW_User extends BaseModel
       // CLIENT PART
       if ($include_promo_credits)
       {
-        $promo_codes1 = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
+        $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
       }
       $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
 
@@ -813,7 +813,7 @@ class HTW_User extends BaseModel
     $CI = & get_instance();
     $CI->load->model('payment');
 
-    $query = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
+    $query = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
 
     $promo_credits = $this->db->query($query)->result();
 
@@ -1089,7 +1089,7 @@ class HTW_User extends BaseModel
       $CI->load->model('payment', $name, true);
 
       // Client part
-      $promo_codes1 = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
+      $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].')';
       $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['refund'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].' ) )';
       $dt_projects1 = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) )';
       $vt_contests1 = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) )';
