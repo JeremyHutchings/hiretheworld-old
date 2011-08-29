@@ -2,7 +2,7 @@ body ul div.Comment blockquote.UserQuote {
    padding: 5px 10px;
    margin-right: 10px;
    font-style: italic;
-   background-color: #ABDAFB;
+   background-color: #e5e6e6;
 }
 
 div.Comment blockquote.UserQuote div.QuoteAuthor {
