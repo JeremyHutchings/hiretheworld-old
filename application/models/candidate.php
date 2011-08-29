@@ -37,15 +37,15 @@ class Candidate extends BaseModel
   static $_DELIVERY = array(1=>'Less than 1 week', 2=>'Less than 1 month', 3=>'1 to 3 months', 4=>'3 to 6 months', 5=>'More than 6 months');
   /** @var array */
   static $_STATUS = array(
-    'applied'       => 1,
-    'interviewing'  => 2,
-    'rejected'      => 3,
-    'invited'       => 4,
-    'accepted'      => 5,
-    'withdrawn'     => 6,
-    'hired'         => 7,
-    'pending'       => 8,
-    'draft'         => 9
+    'draft'          => 1,  // A draft application visible only for the contractor
+    'declined'       => 2,  // A job offer was declined by the contractor
+    'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
+    'rejected'       => 4,  // Rejected by the employer
+    'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
+    'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
+    'interviewing'   => 7,  // An interview process has started. @todo: do we need this status?
+    'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
+    'hired'          => 9   // A job offer was accepted
   );
   /** @var string */
   static $_FILE_BUCKET = 'fr-candidates-files';
@@ -69,9 +69,9 @@ class Candidate extends BaseModel
   protected static function statusFilter( $status )
   {
     if( $status == 'archive' )
-      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['declined']);
     elseif( $status == 'active' )
-      return array(self::$_STATUS['draft'], self::$_STATUS['invited'], self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
+      return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['hired'], self::$_STATUS['pending']);
     elseif( isset( $status ) and ($status != 'all') )
     {
       if (is_array($status))
@@ -305,7 +305,6 @@ class Candidate extends BaseModel
         if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Interview started '.$diff;
         elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
         elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
-        elseif( $this->status == self::$_STATUS['accepted'] ) $ret = 'Accepted '.$diff;
         elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
         elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
         else $ret = 'Applied '.$diff;
@@ -351,11 +350,11 @@ class Candidate extends BaseModel
    *
    * @return boolean
    */
-  public function isArchived($job = null)
+  public function isArchived()
   {
-    return ($this->exists()
-        and $this->status != self::$_STATUS['rejected']
-        and $this->status != self::$_STATUS['withdrawn']);
+    return ($this->exists() 
+       and ($this->status == self::$_STATUS['rejected']
+         or $this->status == self::$_STATUS['withdrawn']));
   }
 
   /**
@@ -363,7 +362,6 @@ class Candidate extends BaseModel
    * Draft, withdrawn, rejected and hired applications cannot be withdrawn
    *
    * @return boolean
-
    */
   public function allowWithdraw()
   {
@@ -375,17 +373,39 @@ class Candidate extends BaseModel
 
   /**
    * Checks if the bid for this application can be changed.
-   * Pending, withdrawn, rejected and hired applications cannot be changed
+   * Applied, pending, withdrawn, rejected and hired applications cannot be changed
    *
    * @return boolean
-
    */
   public function allowBidChange()
   {
-    return ($this->status != self::$_STATUS['pending']
+    return ($this->status != self::$_STATUS['applied']
+        and $this->status != self::$_STATUS['pending']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']);
+  }
+
+  /**
+   * Checks if the user can send messages on this application.
+   * Employers can send messages on every stage of the application process except for the 'draft' status.
+   * Contractors cannot send messages on 'draft' and 'applied' applications
+   *
+   * @return boolean
+   */
+  public function allowMessage($user)
+  {
+    if( !$this->exists() ) return false;
+    
+    if( is_object($user) ) $userId = $user->id;
+    else $userId = $user;
+    
+    if( $this->job()->owner_id ==  $userId )
+      return ($this->status != self::$_STATUS['draft']);
+    elseif( $this->provider_id ==  $userId )
+      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['applied']);
+    else
+      return false;
   }
 
   /**
@@ -465,7 +485,7 @@ class Candidate extends BaseModel
   public function createNew($jobId, $user, $input = null, $startStatus = null)
   {
     $ci = &get_instance();
-    
+   
     // Create a model for the application's provider if an ID is all we have so far
     if( !is_object($user) )
     {
@@ -477,10 +497,11 @@ class Candidate extends BaseModel
     // We don't keep a log of all the applications for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
     // we just use that one and rewrite it's content.
+    $previousStatus = 0;
     $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
-    if( $current_application->num_rows() == 1 )
+    if( $currentApplication->num_rows() == 1 )
     {
-      $this->read($current_application->row()->id);
+      $this->read($currentApplication->row()->id);
       $previousStatus = $this->status;
     }
     else
@@ -510,7 +531,7 @@ class Candidate extends BaseModel
       $this->status = self::$_STATUS['applied'];
     
     // For some reason we store an actual dollar amount for upfront payments while changing a persent on the front-end...
-    if( $input->post('upfront_percent') !== false )
+    if( !is_null($input) and $input->post('upfront_percent') !== false )
       $this->upfront_payment = round($this->bid * $input->post('upfront_percent') / 100, 2);
 
     $this->save();
@@ -541,19 +562,10 @@ class Candidate extends BaseModel
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job
    */
-  public function invite($jobId, $user)
+  public function invite($jobId, $user, $input = null)
   {
     // @todo invite a candidate if not already invited, but if already invited and rejected, reset the status to invited
-    $this->apply($jobId, $user, null, 'invited');
-  }
-
-  /**
-   * sets the candidate's status to "withdrawn" (represented as 6)
-   */
-  public function delete()
-  {
-    $this->status = self::$_STATUS['withdrawn'];
-    $this->save();
+    $this->createNew($jobId, $user, $input, 'invited');
   }
 
   /**
@@ -572,6 +584,39 @@ class Candidate extends BaseModel
   public function reject()
   {
     $this->status = self::$_STATUS['rejected'];
+    $this->save();
+  }
+
+  /**
+   * updates the status of this aplication for a job to "withdrawn" 
+   */
+  public function withdraw()
+  {
+    if( $this->status == self::$_STATUS['pending'] )
+      $this->declineJobOffer();
+    else
+    {
+      $this->status = self::$_STATUS['withdrawn'];
+      $this->save();
+    }
+  }
+
+  /**
+   * updates the status of this aplication for a job to "declined" 
+   */
+  public function declineJobOffer()
+  {
+    $CI = &get_instance();
+
+    $CI->load->model('notification', 'notification', true);
+    $CI->notification->rejectJobOffer($this, $this->provider());
+
+    $assignment = $this->assignment();
+    $assignment->reason_id = assignment:: $_STATUS['rejected'];
+    $assignment->end_date = date('Y-m-d H:i:s');
+    $assignment->save();
+
+    $this->status = self::$_STATUS['declined'];
     $this->save();
   }
 

@@ -204,20 +204,47 @@ class FR_User extends HTW_User
   }
 
   /**
-   * checks if a candidate has applied for a job
+   * checks if this user is invited to apply for a job
    *
-   * @param object $job
-   * @return boolean true if the candidate has applied for the job, otherwise false
+   * @param {mixed} $job
+   * 
+   * @return {boolean}
    */
-  public function hasApplied($job)
+  public function isInvitedTo($job)
   {
-    $index = '_hasApplied_'.$this->id.'_'.$job->id;
+    if( is_object($job) ) $jobId = $job->id;
+    else $jobId = $job;
+    
+    $index = '_isInvitedTo_'.$this->id.'_'.$jobId;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $ci->candidate->read( array('job_id'=>$job->id, 'provider_id'=>$this->id) );
-      $this->_custom_vars[$index] = $ci->candidate->isApplied();
+      $ci->load->model('candidate', 'application', true);
+      $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status' => 'invited') );
+      $this->_custom_vars[$index] = ($cnt > 0);
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * checks if this user has applied for a job
+   *
+   * @param {mixed} $job
+   * 
+   * @return {boolean}
+   */
+  public function hasApplied($job)
+  {
+    if( is_object($job) ) $jobId = $job->id;
+    else $jobId = $job;
+    
+    $index = '_hasApplied_'.$this->id.'_'.$jobId;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $ci->application->read( array('job_id' => $jobId, 'provider_id' => $this->id) );
+      $this->_custom_vars[$index] = $ci->application->isApplied();
     }
     return $this->_custom_vars[$index];
   }
@@ -228,7 +255,7 @@ class FR_User extends HTW_User
    * @param {mixed} $user
    * @return {array: stdObject}
    */
-  public function recentApplications()
+  public function recentApplications($status = null)
   {
     $index = '_recent_applications_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )

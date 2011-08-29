@@ -4,31 +4,31 @@
     <?= nl2br(excerpt($job->_html->description,300)) ?> ...
     <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>">( view job posting )</a>
   </div>
-  <div class="span-24 prepend-top last"><hr /></div>
+  <div class="span-24 prepend-top append-bottom last"><hr /></div>
   <div class="white-background span-24 last" id="view_applications">
     <div id="profileTop" class="span-24">
-      <? // USER REJECTED THE OFFER ?>
-        <? if ($candidate->is('withdrawn') and $candidate->assignment()->reason_id == 4): // 4 represents a rejected job offer ?>
-          <div class="span-23 hired-notice append-bottom">
-            <div class="span-22 header-lg">
-              <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> did not accept your offer for <strong><? echo $job->_html->title ?></strong>.
-            </div>
+      <? // CONTRACTOR REJECTED THE OFFER ?>
+      <? if ($application->is('withdrawn') and $application->assignment()->reason_id == 4): // 4 represents a rejected job offer ?>
+        <div class="span-23 hired-notice append-bottom">
+          <div class="span-22 header-lg">
+            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> did not accept your offer for <strong><? echo $job->_html->title ?></strong>.
           </div>
-      <? // USER IS OFFERED A JOB BUT NOT HIRED YET ?>
-        <? elseif( $candidate->is('ending') ): ?>
-          <div class="span-23 hired-notice append-bottom">
-            <div class="span-22 header-lg">
-              <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> has not replied to your offer for <strong><? echo $job->_html->title ?></strong>.
-            </div>
+        </div>
+      <? // CONTRACTOR IS OFFERED A JOB BUT NOT HIRED YET ?>
+      <? elseif( $application->is('pending') ): ?>
+        <div class="span-23 hired-notice append-bottom">
+          <div class="span-22 header-lg">
+            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> has not replied to your offer for <strong><? echo $job->_html->title ?></strong>.
           </div>
-      <? // USER IS HIRED ?>
-        <? elseif( $candidate->is('hired') ): ?>
-          <div class="span-23 hired-notice append-bottom">
-            <div class="span-22 header-lg">
-              <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> accepted your offer for <strong><? echo $job->_html->title ?></strong>.
-              <a href="<?= site_url('freelance/assignments/view/'.$candidate->assignment()->id) ?>">Click here to view the contract</a>.
-            </div>
+        </div>
+      <? // CONTRACTOR IS HIRED ?>
+      <? elseif( $application->is('hired') ): ?>
+        <div class="span-23 hired-notice append-bottom">
+          <div class="span-22 header-lg">
+            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> accepted your offer for <strong><? echo $job->_html->title ?></strong>.
+            <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>">Click here to view the contract</a>.
           </div>
+        </div>
       <? endif ?>
     
       <div class="span-3 comment-profile-box">
@@ -50,7 +50,7 @@
           <img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" />
         </div>
         <div class="span-8 profileLocation last align-right">
-          <span class="header-lg"><?= $candidate->status() ?></span>
+          <span class="header-lg"><?= $application->status() ?></span>
         </div>
         <div class="span-21 last prepend-top">
           <b class="header-lg">About:</b>&nbsp;
@@ -106,16 +106,16 @@
     </div>
     <? // RIGHT SECTION ?>
     <div id="profileRight" class="span-16 box last prepend-1">
-      <? if( $candidate->is('invited') ): ?>
+      <? if( $application->is('invited') ): ?>
         <p>This candidate has not yet accepted your invitation.</p>
-      <? if( $candidate->is('withdrawn') ): ?>
+      <? elseif( $application->is('withdrawn') ): ?>
         <p>This application has been withdrawn.</p>
       <? else: ?>
         <div class="span-16 last header-lg">Cover Letter:</div>
-        <div class="span-16 last header-sm"><?= nl2br($candidate->_html->cover_letter) ?></div>
-        <? if( !isNull($candidate->file) ): ?>
+        <div class="span-16 last header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
+        <? if( !isNull($application->file) ): ?>
           <div class="span-16 last header-sm">
-            <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$candidate->file) ?>" title="file">
+            <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$application->file) ?>" title="file">
               <?= $candidate->file ?>
             </a>
           </div>
@@ -131,36 +131,36 @@
             <? endif ?>
           </div>
           <div class="span-15 append-bottom">
-            <div class="span-6 header-xlg"><?= $candidate->delivery() ?></div>
-            <? if($job->isFixed()): ?>
-              <div class="span-4 header-xlg"><?= $candidate->bid('short') ?></div>
-              <div class="span-4 big-text header-xlg"><?= $candidate->upfrontPayment() ?></div>
+            <div class="span-6 header-xlg"><?= $application->delivery() ?></div>
+            <? if( $job->isFixed() ): ?>
+              <div class="span-4 header-xlg"><?= $application->bid('short') ?></div>
+              <div class="span-4 big-text header-xlg"><?= $application->upfrontPayment() ?></div>
             <? else: ?>
-              <div class="span-8 header-xlg"><?= $candidate->bid('short') ?></div>
+              <div class="span-8 header-xlg"><?= $application->bid('short') ?></div>
             <? endif ?>
           </div>
         </div>
       <? endif ?>
-      <? if ( !$candidate->is('withdrawn') ): ?>
-        <? if ( $page == 'candidate' and ! $candidate->is('invited') ): ?>
+      <? if( !$application->is('withdrawn') ): ?>
+        <? if( $page == 'candidate' and ! $application->is('invited') ): ?>
         <div class="span-16 last prepend-top right" id="actions">
-          <? if( !$candidate->is('hired') and !$candidate->is('pending') ): ?>
+          <? if( !$application->is('hired') and !$application->is('pending') ): ?>
             <div class="span-3 prepend-6">
               <a href="#" title="Interview Candidate" class="interview action">Interview</a>
             </div>
             <div class="span-3">
-              <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->provider_id ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
+              <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->id ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
             </div>
           <? endif ?>
-          <? if( !$candidate->is('hired') and !$candidate->is('rejected') ): ?>
+          <? if( !$application->is('hired') and !$application->is('rejected') ): ?>
             <div class="span-3">
-              <a href="<?= HTW.'freelance/applications/reject/'.$job->id.'/'.$candidate->provider_id ?>" title="Decline Application" class="action reject">Reject</a>
+              <a href="<?= HTW.'freelance/applications/reject/'.$job->id.'/'.$candidate->id ?>" title="Decline Application" class="action reject">Reject</a>
               <?= form_hidden('candidate_name',$candidate->displayName()) ?>
-              <?= form_hidden('candidate_id',$candidate->id) ?>
+              <?= form_hidden('candidate_id',$application->id) ?>
             </div>
           <? endif ?>
         </div>
-        <? elseif ( $page == 'hire' ): ?>
+        <? elseif( $page == 'hire' ): ?>
         <div class="container">
           <? $this->load->view('freelance/applications/form-hire'); ?>
         </div>

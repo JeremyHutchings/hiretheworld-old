@@ -88,7 +88,8 @@ class Applications extends CI_Controller {
       $this->load->model('dt_user', 'dt_user', true);
       $this->load->model('comment', 'comment', true);
       $this->dt_user->read($provider_id);
-      $data['candidate'] = $this->candidate;
+      $data['application'] = $this->candidate;
+      $data['candidate'] = $this->candidate->provider();
       $data['dt_user'] = $this->dt_user;
       $data['job'] = $job;
       $data['comments'] = $this->comment->application( $this->candidate );
@@ -301,28 +302,19 @@ class Applications extends CI_Controller {
   public function withdraw($job_id)
   {
     $this->job->read($job_id);
-    $this->load->model('candidate', 'candidate', true);
-    $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $this->job->id) );
-    if( $this->auth_user->owns($this->candidate) )
+    $this->load->model('candidate', 'application', true);
+    $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $this->job->id) );
+    if( $this->auth_user->owns($this->application) )
     {
-      if ($this->candidate->status == candidate::$_STATUS['pending'])
+      if( $this->application->allowWithdraw() )
       {
-        $this->load->model('assignment', 'assignment', true);
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->rejectJobOffer($this->candidate, $this->auth_user);
-
-        $this->assignment->load($this->db->from('fr_assignments')->where( array('job_id'=>$job_id, 'provider_id'=>$this->candidate->id) )->get()->row());
-        $this->assignment->reason_id = assignment:: $_STATUS['rejected'];
-        $this->assignment->end_date = date('Y-m-d H:i:s');
-        $this->assignment->save();
-
-        $this->job->status = job::$_STATUS['open'];
-        $this->job->save();
+        $this->application->withdraw();
+        $this->session->set_usermsg(2, 'You have successfully withdrawn your application.');
       }
-      $this->candidate->delete();
-      $this->session->set_usermsg(2, 'You have successfully withdrawn your application.');
-      redirect($this->history->pop());
+      else
+        $this->session->set_usermsg(9, 'You can\'t withdraw this application.');
+      
+      redirect();
     }
     else
     {

@@ -47,7 +47,7 @@ class Home extends CI_Controller {
       else
       {
         $this->load->model('candidate', 'candidate', true);
-        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
+        $data['applications'] = $this->fr_user->recentApplications();
         $data['applicationObject'] = $this->candidate;
       }
 

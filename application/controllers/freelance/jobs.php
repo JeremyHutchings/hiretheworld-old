@@ -45,7 +45,7 @@ class Jobs extends CI_Controller {
     }
   }
   
-  public function view($id, $filter = 'applied')
+  public function view($id, $filter = 'active')
   {
     $this->job->read($id);
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -53,32 +53,31 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
       redirect();
     }
-    elseif( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job)
-       or (($this->job->is('open') or $this->job->is('closed')) and !$this->job->private) )
+    elseif( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) or $this->auth_user->isInvitedTo($this->job)
+       or (($this->job->is('open') or $this->job->is('interviewing') or $this->job->is('closed')) and !$this->job->private) )
     {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
       if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) { $this->create(null); return; }
-      
-      if( $this->auth_user->owns($this->job) )
+
+      if( $this->job->allowInterview($this->auth_user) )
       {
         $data['candidates'] = $this->job->candidates( $filter );
-        $data['candidateObject'] = $this->candidate;
         $data['page'] = 'candidates';
         $data['filter'] = $filter;
       }
-
-      $this->load->model('candidate', 'candidate', true);
+      
+      $this->load->model('candidate', 'application', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
-      $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $id) );
+      $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $id) );
 
       $data['job'] = $this->job;
-      $data['application'] = $this->candidate;
-      $data['comments'] = $this->comment->application( $this->candidate );
+      $data['application'] = $this->application;
+      $data['comments'] = $this->comment->application( $this->application );
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $this->candidate->_html->inviteMsg();
+      $data['invMsg'] = $this->application->_html->inviteMsg();
 
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
@@ -522,16 +521,12 @@ class Jobs extends CI_Controller {
     if( $this->job->allowInvitation($this->auth_user) )
     {
       $msg = $this->input->get('msg');
-      $this->load->model('candidate', 'candidate', true);
-      $this->candidate->job_id = $job_id;
-      $this->candidate->provider_id = $candidate_id;
-      $this->candidate->activity_date = date('Y-m-d H:i:s');
-      $this->candidate->status = candidate::$_STATUS['invited'];
-      $this->candidate->invite_msg = $msg;
-      $this->candidate->invite();
-      $this->candidate->read( array('provider_id' => $candidate_id, 'job_id' => $job_id) );
+      $this->load->model('candidate', 'application', true);
+      $this->application->invite_msg = $msg;
+      $this->application->invite($job_id, $candidate_id);
+      $this->application->read( array('provider_id' => $candidate_id, 'job_id' => $job_id) );
       $this->load->model('notification', 'notification', true);
-      $this->notification->jobInvitation($this->job, $this->candidate);
+      $this->notification->jobInvitation($this->job, $this->application);
       $data['data'] = true;
     }
     else

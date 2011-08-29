@@ -140,7 +140,9 @@ class Job extends BaseProject
       }
       else
       {
-        if( isset(self::$_STATUS[$status]) )
+        if( $status == 'open' )
+          return array(self::$_STATUS['open'], self::$_STATUS['interviewing']);
+        elseif( isset(self::$_STATUS[$status]) )
           return array(self::$_STATUS[$status]);
         elseif (is_numeric($status))
           return array($status);
@@ -350,14 +352,15 @@ class Job extends BaseProject
     if (is_object($owner)) $ownerId = $owner->id;
     else $ownerId = $owner;
 
-    if ($ownerId) $this->db->where( 'owner_id = '.$ownerId );
+    if( !$ownerId ) return array();
 
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
-      ->from($this->_table)->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3)) or fr_candidates.status=4') // or the status is invited already
+      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0) )
+      ->where_in( 'fr_jobs.status', array(1, 7) )
+      ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
       ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
-      ->get()->result();
+      ->get($this->_table)->result();
 
     $arr = array();
     foreach ($xlist as $obj)
@@ -387,7 +390,7 @@ class Job extends BaseProject
     {
       $ci = &get_instance();
       $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->get( array('job_id' => $this->id, 'status' => $status) );
+      $this->_custom_vars[$index] = $ci->candidate->get( array('job_id' => $this->id, 'status' => $status), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
     }
     return $this->_custom_vars[$index];
   }
@@ -498,7 +501,10 @@ class Job extends BaseProject
     if( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
     
-    return (!$this->deleted and $this->owner_id == $user_id and ($this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['open']));
+    return (!$this->deleted
+        and $this->owner_id == $user_id
+        and ($this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['open']
+          or $this->status == self::$_STATUS['interviewing']));
   }
 
   /**
