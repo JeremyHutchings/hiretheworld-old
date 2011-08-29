@@ -140,5 +140,5 @@ class Validate extends CI_Controller {
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }
+
 }
-?>
