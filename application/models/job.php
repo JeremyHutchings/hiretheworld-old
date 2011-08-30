@@ -43,10 +43,6 @@ class Job extends BaseProject
   var $status;
   /** @var integer */
   var $private;
-  /** @var datetime */
-  var $publish_date;
-  /** @var datetime */
-  var $close_date;
   /** @var @todo */
   var $hours_billed;
   /** @var string */
@@ -55,10 +51,14 @@ class Job extends BaseProject
   var $deleted;
   /** @var boolean */
   var $notification_sent;
+  /** @var datetime */
+  var $publish_date;
   /** @var date */
   var $start_date;
   /** @var date */
   var $activity_date;
+  /** @var datetime */
+  var $close_date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -77,14 +77,14 @@ class Job extends BaseProject
   static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
   /** @var static array */
   static $_STATUS = array(
-    'draft'        => 3,   // Visible for the owner only. Owner can edit/delete/publish
-    'pending'      => 5,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
-    'open'         => 1,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-    'interviewing' => 7,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-                           // @todo: do we really need this status?
-    'hired'        => 8,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
+    'draft'        => 1,   // Visible for the owner only. Owner can edit/delete/publish
     'canceled'     => 2,   // Visible for the owner only. Owner can repost (create another job posting with the same content)
-    'ended'        => 9    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
+    'pending'      => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
+    'open'         => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
+    'interviewing' => 5,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
+                           // @todo: do we really need this status?
+    'hired'        => 6,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
+    'ended'        => 7    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
                            // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
   );
 

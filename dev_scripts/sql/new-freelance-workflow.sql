@@ -1,9 +1,52 @@
-/* Anthony, 08/24 */
+/* Anthony, 08/30 */
 
+/* Extra dates in fr_jobs */
+alter table fr_jobs add activity_date date;
+alter table fr_jobs add start_date date;
+update fr_jobs set start_date=(select start_date from fr_assignments where fr_assignments.job_id=fr_jobs.id);
+
+/* Link applications to assignments */
+alter table fr_assignments add application_id int(11);
+update fr_assignments set application_id=(select id from fr_candidates
+ where fr_assignments.job_id=fr_candidates.job_id and fr_assignments.provider_id=fr_candidates.provider_id);
+ 
+/* move provider_title to the application model */
+alter table fr_candidates add provider_title varchar(100);
+update fr_candidates set provider_title = (select fr_assignments.provider_title from fr_assignments where fr_assignments.application_id = fr_candidates.id);
+alter table fr_assignments drop provider_title;
+
+/* fr_candidates status changes */
+update fr_candidates set status = 10 where status = 9;
+update fr_candidates set status = 9 where status = 7;
+update fr_candidates set status = 7 where status = 8;
+update fr_candidates set status = 5 where status = 1;
+update fr_candidates set status = 1 where status = 2;
+update fr_candidates set status = 2 where status = 6;
+update fr_candidates set status = 6 where status = 1;
+update fr_candidates set status = 1 where status = 10;
+update fr_candidates set status = status+1 where status > 1 and status < 9;
+
+/* Getting rid of extra 'pending' statuses */
 update fr_jobs set status = 3 where status = 6 and deleted=1;
 update fr_jobs set status = 1 where status in (5, 6) and approved=1 and deleted=0;
 update fr_jobs set status = 5 where status = 6 and approved=0 and deleted=0;
 update fr_jobs set status = 1 where status = 4;
+
+/* fr_jobs status changes
+'draft'       3 => 1, 
+'canceled'    2 => 2,   
+'pending'     5 => 3,  
+'open'        1 => 4, 
+'interviewing'7 => 5,  
+'hired'       8 => 6,  
+'ended'       9 => 7
+*/
+update fr_jobs set status = 4 where status = 1;
+update fr_jobs set status = 1 where status = 3;
+update fr_jobs set status = 3 where status = 5;
+update fr_jobs set status = 5 where status = 7;
+update fr_jobs set status = 6 where status = 8;
+update fr_jobs set status = 7 where status = 9;
 
 /* Related changes in summary views */
 
