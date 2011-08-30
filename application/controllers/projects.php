@@ -125,6 +125,12 @@ class Projects extends CI_Controller
     $this->load->view('projects/update', $data);
   }
 
+  /**
+   * create a new filter
+   *
+   * The new filter name comes from the post parameter 'filter_name'.
+   * Filter settings are pulled in from the rest of the post parameters.
+   */
   public function saveFilter()
   {
     $this->load->model('UsersFilters', 'UsersFilters', true);
@@ -135,17 +141,28 @@ class Projects extends CI_Controller
     redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UsersFilters->name);
   }
 
+  /**
+   * delete an existing filter
+   *
+   * Delete an existing filter by id.
+   */
   public function deleteFilter()
   {
     $this->load->model('UsersFilters', 'UsersFilters', true);
-    $data['data'] = json_encode($this->UsersFilters->delete($this->input->get('id'), $this->auth_user->id));
+    $data['data'] = json_encode($this->UsersFilters->delete($this->auth_user->id, $this->input->get('id')));
     $this->load->view('ajax-response', $data);
   }
 
+  /**
+   * rename an existing filter
+   *
+   * Rename an existing filter by id.  If the given filter name is
+   * blank, delete the filter.
+   */
   public function renameFilter()
   {
     $this->load->model('UsersFilters', 'UsersFilters', true);
-    $data['response'] = $this->UsersFilters->rename($this->input->get('id'), $this->input->get('name'), $this->auth_user->id);
+    $data['response'] = $this->UsersFilters->rename($this->auth_user->id, $this->input->get('id'), $this->input->get('name'));
     if ( $data['response'] )
       $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));
     $data['data'] = json_encode($data);

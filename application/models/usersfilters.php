@@ -74,6 +74,8 @@ class UsersFilters extends BaseModel
 
   /**
    * fix vars before save
+   *
+   * @return boolean
    */
   public function save()
   {
@@ -1307,6 +1309,11 @@ class UsersFilters extends BaseModel
   {
     $valid = true;
 
+    if (empty($this->user_id))
+    {
+      $valid = false;
+    }
+
     $length = strlen($this->name);
     if (($length <= 0) || ($length > 60) || preg_match('/^#/', $this->name) || preg_match('/\//', $this->name))
     {
@@ -1516,7 +1523,8 @@ class UsersFilters extends BaseModel
   /**
    * force to positive values or -1
    *
-   * Return positive value (or -1) if $value is not an array, else return null.
+   * Return positive value (or -1) if $value is not an array, else
+   * return null.
    *
    * @param mixed value (value|array of member value names)
    * @return integer -1 or positive integer or null
@@ -1543,28 +1551,52 @@ class UsersFilters extends BaseModel
     return ($value < 0) ? -1 : $value;
   }
 
-  public function delete($id, $user_id)
-  {
-    $this->read($id);
-    if ($this->user_id == $user_id)
-      return parent::delete();
-    else
-      return false;
-  }
-
-  public function rename($id, $new_name, $user_id)
+  /**
+   * delete filter
+   *
+   * Delete filter owned by $user_id by $id.  Return true if delete
+   * succeeded.
+   *
+   * @return boolean
+   */
+  public function delete($user_id, $id)
   {
     $this->read($id);
     if ($this->user_id == $user_id)
     {
-      if ( $this->name != $new_name )
+      return parent::delete();
+    }
+
+    return false;
+  }
+
+  /**
+   * rename filter
+   *
+   * Rename filter owned by $user_id.  If $new_name is blank, then
+   * delete the filter.  Return true if rename (or delete) succeeded.
+   *
+   * @return boolean
+   */
+  public function rename($user_id, $id, $new_name)
+  {
+    $new_name = trim($new_name);
+
+    $this->read($id);
+    if ($this->user_id == $user_id)
+    {
+      if ($new_name === '')
+      {
+        return $this->delete($user_id, $id);
+      }
+      elseif ($this->name != $new_name)
       {
         $this->name = $new_name;
-        $this->save();
+        return $this->save();
       }
-      return true;
+
     }
-    else
-      return false;
+
+    return false;
   }
 }
