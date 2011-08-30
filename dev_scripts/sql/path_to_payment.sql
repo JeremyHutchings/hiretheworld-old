@@ -154,4 +154,4 @@ UPDATE contest_questions SET project_type_id = 33 WHERE project_type_id = 5;
 DELETE FROM contest_questions WHERE project_type_id IN ( 2, 4, 5 );
 UPDATE contest_questions SET `type` = 3 WHERE id = 103;
 ALTER TABLE `contest_questions`     ADD COLUMN `options` VARCHAR(1000) NULL AFTER `type`;
-UPDATE contest_questions SET `options` = '[{"value":1,"text":"One Page concept"},{"value":2,"text":"Two Page concept"},{"value":3,"text":"Three Page concept"},{"value":4,"text":"Four page concept","0":{"value":5,"text":"Five page concept"}}]' WHERE id = 103;
+UPDATE contest_questions SET `options` = '[{"value":1,"text":"One Page concept"},{"value":2,"text":"Two Page concept"},{"value":3,"text":"Three Page concept"},{"value":4,"text":"Four page concept"},{"value":5,"text":"Five page concept"}]' WHERE id = 103;

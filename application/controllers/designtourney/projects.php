@@ -285,6 +285,7 @@ class Projects extends CI_Controller {
     {
       $this->project->saveAnswers();
       $this->project->saveStyles( $this->input->post('style_id') );
+      $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
       $config['upload_path'] = './application/tmp/';
       $config['max_size'] = '51200';
       $config['encrypt_name'] = true;
@@ -1571,7 +1572,7 @@ class Projects extends CI_Controller {
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,5) ];
       $this->project->save();
       $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
-      $this->project->savePrizes( array($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ); 
+      $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
       $budgetType = $this->project->budgetType();
       $this->project->saveFeatures( NULL, $budgetType['features'] );
     }

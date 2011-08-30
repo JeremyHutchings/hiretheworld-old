@@ -1692,7 +1692,7 @@ class Project extends BaseProject
     // + $150 for each additional pages.
     if( strtolower( $this->projectType( $typeId )->name ) == 'web page' )
     {
-      $question_id = $this->db->where('question_name', 'number_of_pages')->where('project_type_id', $typeId)->get('contest_questions')->row()->id;
+      $question_id = $this->db->where('question_name', 'number_of_pages')->where('project_type_id', $this->projectType( $typeId )->id)->get('contest_questions')->row()->id;
       $number_of_pages = $this->getAnswer( $question_id );
       return $this->projectType( $typeId )->minimum_price + ( $number_of_pages - 1 ) * 150;
     }
