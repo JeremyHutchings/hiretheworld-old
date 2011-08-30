@@ -242,6 +242,7 @@ dl#fact-list div dd
   position: relative;
   padding: 1px 5px 1px 0px;
   font-size: 14px;
+  width: 825px;
 }
 #view_objective.profile-provider-editable-highlighted-box
 {
@@ -439,6 +440,7 @@ dl#fact-list div dd
 #view_title.profile-provider-editable-highlighted-box
 {
   height: 65px;
+  margin-bottom: 10px;
 }
 
 #view_title.profile-provider-editable:hover span

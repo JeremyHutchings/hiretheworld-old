@@ -841,55 +841,24 @@ class Users extends CI_Controller {
    *
    * @param $section : The section to be setting
    */
-  function setFreelancerProfile($section)
+  function setFreelancerProfile()
   {
     if($this->auth_user->loggedIn())
     {
-      switch ($section)
-      {
-        case 'primary_role':
-          $value = $this->input->post('role_id');
-          $this->db->update('users', array('role_id'=>$value), array('id'=>$this->auth_user->id));
-          $this->auth_user->searchAcceptance();
-        break;
-        case 'availability':
-          $value = $this->input->post('availability');
-          if ( is_numeric($value) )
-          {
-            $this->db->update('users', array('availability'=>$value), array('id'=>$this->auth_user->id));
-            $this->auth_user->searchAcceptance();
-          }
-        break;
-        case 'hourly_rate':
-          $value = $this->input->post('hourly_rate');
-          if ( is_numeric($value) )
-          {
-            $this->db->update('users', array('hourly_rate'=>$value), array('id'=>$this->auth_user->id));
-            $this->auth_user->searchAcceptance();
-          }
-        break;
-        case 'english_proficiency':
-          $value = $this->input->post('english_lvl');
-          $this->db->update('users', array('english_lvl'=>$value), array('id'=>$this->auth_user->id));
-          $this->auth_user->searchAcceptance();
-        break;
-        case 'title':
-          $value = $this->input->post('title');
-          if ( strlen($value) > 0 and strlen($value) <= 75 )
-          {
-          $this->db->update('users', array('title'=>$value), array('id'=>$this->auth_user->id));
-          $this->auth_user->searchAcceptance();
-          }
-        break;
-        case 'objective':
-          $value = $this->input->post('objective');
-          if ( strlen($value) > 0 and strlen($value) <= 200 )
-          {
-          $this->db->update('users', array('description'=>$value), array('id'=>$this->auth_user->id));
-          $this->auth_user->searchAcceptance();
-          }
-        break;
+      $this->load->model('htw_user');
+      $this->htw_user->read($this->auth_user->id);
+      $this->htw_user->populate($this->input);
+      
+      if ( // validation is here because form_validation has not been added in
+        $this->form_validation->valid_positive_money_not_required($this->htw_user->hourly_rate) and
+        $this->form_validation->is_numeric_not_required($this->htw_user->availability) and
+        $this->form_validation->max_length($this->htw_user->title, 75) and
+        $this->form_validation->max_length($this->htw_user->description, 200) 
+      ){
+        $this->htw_user->save();
+        $this->session->set_usermsg(2, 'Your profile has been updated.');
       }
+      else $this->session->set_usermsg(4, 'Sorry, an error has occured. Please try again with correct values.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
     else
