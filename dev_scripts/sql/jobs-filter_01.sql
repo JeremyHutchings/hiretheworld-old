@@ -2,7 +2,7 @@ DROP TABLE IF EXISTS `users_filters`;
 CREATE TABLE `users_filters` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL COMMENT 'owner of the filter',
-  `name` varchar(32) DEFAULT NULL COMMENT 'name of the filter',
+  `name` varchar(64) DEFAULT NULL COMMENT 'name of the filter',
   `display_order` tinyint(4) NOT NULL DEFAULT '0' COMMENT 'display order of this filter (useful if we have more than one filter)',
   `sort_order` varchar(64) DEFAULT NULL COMMENT 'sort order of fields: {type, time, prize, entries}; pipe separated; ascending if uppercase, descending if lower case',
   `view_notification` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'is this filter used in a notification?',

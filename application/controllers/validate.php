@@ -3,7 +3,7 @@ class Validate extends CI_Controller {
 
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->config->setSite('hiretheworld');
   }
 
@@ -31,14 +31,14 @@ class Validate extends CI_Controller {
       $this->session->set_usermsg(4, 'Please complete your personal information first.');
       $data['data'] = site_url('users/contact-information');
     }
-    $this->load->view('ajax-response', $data); 
+    $this->load->view('ajax-response', $data);
   }
 
   function loggedIn()
   {
     if( !$this->auth_user->loggedIn() )
     {
-      $this->session->set_usermsg(9, 'Please log in first.'); 
+      $this->session->set_usermsg(9, 'Please log in first.');
     }
     $data['data'] = $this->auth_user->loggedIn();
     $this->load->view('ajax-response', $data);
@@ -60,7 +60,7 @@ class Validate extends CI_Controller {
           $data['data'] = true;
       break;
       case 'promo_code':
-        if( $this->db->where('code', $this->input->get('code'))->get('promo_codes')->num_rows() == 0 ) 
+        if( $this->db->where('code', $this->input->get('code'))->get('promo_codes')->num_rows() == 0 )
           $data['data'] = true;
       break;
     }
@@ -70,7 +70,7 @@ class Validate extends CI_Controller {
 
   function username()
   {
-    //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);    
+    //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);
     $user_name = $this->input->get('user_name');
     $permitted_chars = 'a-z0-9';
     $extra_chars = ' ~.:_-';
@@ -140,10 +140,28 @@ class Validate extends CI_Controller {
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }
-  
+
+  /**
+   * Filter name
+   * - may not begin with '#'.
+   * - must not contain '/'.
+   * - must be between 1 and 60 characters.
+   */
   function filterName()
   {
-    $data['data'] = $this->db->get_where('users_filters', array('user_id'=>$this->auth_user->id, 'name'=>$this->input->get('filter_name')))->num_rows == 0;
+    $data['data'] = false;
+    if ($this->auth_user->exists())
+    {
+      $filterName = trim($this->input->get('filter_name'));
+
+      $length = strlen($filterName);
+      if (($length > 0) && ($length <= 60) && (!preg_match('/^#/', $filterName)) && (!preg_match('/\//', $filterName)))
+      {
+        $data['data'] = ($this->db->get_where('users_filters', array('user_id' => $this->auth_user->id, 'name' => $filterName))->num_rows == 0);
+      }
+
+    }
+
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }

@@ -141,7 +141,7 @@ class UsersFilters extends BaseModel
    */
   public function readUserFilter($user_name = null, $filter_name = null)
   {
-    if (is_null($filter_name))
+    if (is_null($filter_name) || preg_match('/^#/', $filter_name))
     {
       $this->defaultFilter($user_name);
       return;
@@ -1306,6 +1306,12 @@ class UsersFilters extends BaseModel
   public function validateChild()
   {
     $valid = true;
+
+    $length = strlen($this->name);
+    if (($length <= 0) || ($length > 60) || preg_match('/^#/', $this->name) || preg_match('/\//', $this->name))
+    {
+      $valid = false;
+    }
 
     if ($this->validateSortOrder() === false)
     {

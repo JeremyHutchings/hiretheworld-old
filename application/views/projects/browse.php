@@ -5,11 +5,11 @@
   $auto_freelance = UsersFilters::subcategoryBreadcrumbs(3, 0);
 
   $tabs = array();
-  $tabs[] = (object)array('text' => 'All Jobs', 'auto' => '');
+  $tabs[] = (object)array('text' => 'All Jobs & Contests', 'auto' => '');
   $tabs[] = $auto_design[1];
+  $tabs[] = $auto_freelance[0];
   $tabs[] = $auto_video[1];
   $tabs[] = $auto_idea[1];
-  $tabs[] = $auto_freelance[0];
   $tabs[] = (object)array('text' => 'Custom Filter', 'auto' => '');
 ?>
 <div id="header-yellow">
