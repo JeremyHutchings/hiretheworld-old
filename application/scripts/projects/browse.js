@@ -42,7 +42,7 @@ function update(url) {
     $('#filter').ajaxSubmit({
       url: url,
       success: function(data){
-        data = data.replace(/<html><body>([\s\S]*)<\/body><\/html>/, '$1');
+        data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
         $('#list').html(data);
         $.modal.close();
         qtips();
