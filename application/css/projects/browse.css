@@ -98,3 +98,8 @@
 #user-filters a {
   margin-bottom: 5px;
 }
+#user-filters-rename {
+  display: none;
+  margin: -2px;
+  position: absolute;
+}

@@ -65,28 +65,80 @@ $(function(){
         }
       });
   });
+
+  var form = $('#user-filters').closest('form');
+  form.submit(function(ev) {
+    ev.preventDefault();
+    $('#user-filters-rename a.new-name-filter').click();
+  });
+  form.validate({
+    rules: {
+      filter_name: {
+        remote: $('#base_url').val() + 'validate/filterName'
+      }
+    },
+    messages: {
+      filter_name: {
+        remote: 'You already have a filter with that name.'
+      }
+    }
+  });
+
   $('a.rename-filter').live('click', function(ev){
     ev.preventDefault();
+    qtips();
+
     var id = $(this).attr('href');
-    $('#' + id).replaceWith('<input type="text" name="filter-'+id+'" value="'+$('#' + id).html()+'" class="span-3" /><a href="'+id+'" class="new-name-filter span-1 last"><img src="'+$('#base_url').val()+'application/images/icon/pencil.png" /></a>');
-    $('input[name="filter-'+id+'"]').focus();
+    var rename_filter = $('#' + id);
+    var rename_filter_offset = rename_filter.offset();
+
+    $('#user-filters a').css('visibility', 'visible');
+    rename_filter.css('visibility', 'hidden');
+    $('#user-filters-rename').css('left', rename_filter_offset.left).css('top', rename_filter_offset.top).attr('_id', id).show();
+    $('#user-filters-rename input[type=text]').val(rename_filter.text()).focus();
   });
+
   $('a.new-name-filter').live('click', function(ev){
     ev.preventDefault();
-    var id = $(this).attr('href'),
-        self = $(this),
-        input = $('input[name="filter-'+id+'"]');
-    $.getJSON($('#base_url').val() + 'projects/renameFilter', {
-      id: id,
-      name: input.val()
-    }, function(data) {
-      if (data.response === true) {
-        input.replaceWith('<a href="'+data.new_url+'" class="span-4" id="'+id+'">'+input.val()+'</a>');
-        self.remove();
-        qtips();
-      }
-    });
+    var self = $(this);
+    var parent = self.closest('div');
+    var id = parent.attr('_id');
+    var input = $('input[name=filter_name]', parent);
+
+    if ( form.valid() ) {
+      $.getJSON($('#base_url').val() + 'projects/renameFilter', {
+        id: id,
+        name: input.val()
+      },
+      function(data) {
+        if (data.response === true) {
+          var id = parent.attr('_id');
+          var rename_filter = $('#' + id);
+
+          rename_filter.text(input.val()).attr('href', data.new_url).css('visibility', 'visible');
+          parent.hide();
+
+          qtips();
+        }
+      });
+    }
+
   });
+
+  $('#user-filters-rename input').keyup(function(ev) {
+    // handle escape key
+    if (ev.which == 27)
+    {
+      var self = $(this);
+      var parent = self.closest('div');
+      var id = parent.attr('_id');
+      var rename_filter = $('#' + id);
+
+      parent.hide();
+      rename_filter.css('visibility', 'visible');
+    }
+  });
+
   $('.save-filter').click(function(ev){
     ev.preventDefault();
     var $input = $('input[name="filter_name"]');
@@ -112,12 +164,14 @@ $(function(){
       }
     }
   });
+
   $('input[name="filter_name"]').live('keypress', function(ev) {
     if ( ev.which == 13 ) {
       ev.preventDefault();
       $('.save-filter').click();
     }
   });
+
   $('.description-toggler').live('click', function(ev){
     var toggler = $(this);
     $('.public-description', $(this).closest('.result')).slideToggle('fast', function(){
@@ -128,28 +182,34 @@ $(function(){
       }
     });
   });
+
   $('.expand-all').live('click', function(ev){
     $('.public-description').slideDown('fast', function(){
       $('.description-toggler').attr('src', $('input[name="collapse-img"]').val());
     });
   });
+
   $('.collapse-all').live('click', function(ev){
     $('.public-description').slideUp('fast', function(){
       $('.description-toggler').attr('src', $('input[name="expand-img"]').val());
     });
   });
+
   $('.pagination a').live('click', function(ev){
     ev.preventDefault();
     update($(this).attr('href'));
   });
+
   $('.save').click(function(ev){
     ev.preventDefault();
     update();
   });
+
   $('h1', '.portalContent').click(function(ev){
     $(this).closest('.options').children().not($(this)).slideToggle('fast');
     $(this).toggleClass('up');
   });
+
   $('#budget-range').slider({
     range: true,
     min: 150,
@@ -168,6 +228,7 @@ $(function(){
     },
     change: update
   });
+
   $('#end-date').slider({
     range: 'min',
     value: $('#end-date').attr('maxval'),
@@ -194,6 +255,7 @@ $(function(){
     },
     change: update
   });
+
   $('#posted-since').slider({
     range: 'min',
     value: $('#posted-since').attr('maxval'),
@@ -220,6 +282,7 @@ $(function(){
     },
     change: update
   });
+
   $('#workload').slider({
     range: 'min',
     value: 20,
@@ -237,6 +300,7 @@ $(function(){
     },
     change: update
   });
+
   $('#duration').slider({
     range: 'min',
     value: 12,
@@ -259,6 +323,7 @@ $(function(){
     },
     change: update
   });
+
   $('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]').click(function(ev){
     var nest = $(this).attr('id').split('-'), siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
@@ -300,6 +365,7 @@ $(function(){
     }
     update();
   });
+
   $('input[type="checkbox"]').not($('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]')).click(function(ev){
     update();
   });
