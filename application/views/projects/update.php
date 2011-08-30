@@ -1,6 +1,10 @@
+<html>
+  <head>
+  </head>
+<body>
 <?= form_hidden('expand-img', site_url('application/images/expand.png')) ?>
 <?= form_hidden('collapse-img', site_url('application/images/collapse.png')) ?>
-<html><body>
+<!-- BEGIN CONTENT -->
 <div class="span-14 append-bottom" id="results">
   <div class="span-7">
     <a href="#" class="action small expand-all">Expand All</a>
@@ -141,4 +145,6 @@
     </div>
   <?= form_close() ?>
 <? endif ?>
-</body></html>
+<!-- END CONTENT -->
+</body>
+</html>
