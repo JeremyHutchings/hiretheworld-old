@@ -25,6 +25,7 @@ function update(url) {
     maxHeight: 70,
     maxWidth: 120
   });
+  $('#filter').attr('action', $('#base_url').val() + 'projects/update');
   if ( typeof(url) !== 'string' ) {
     $('#filter').ajaxSubmit({
       success: function(data){
