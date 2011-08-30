@@ -144,9 +144,10 @@ a#edit-avatar:hover {
   opacity: 0.5;
 }
 
-a#edit-avatar img {
-  max-width: 80px;
-  max-height: 80px;
+img.avatar {
+  display: block;
+  width: 80px;
+  height: 80px;
 }
 
 li.add-portfolio-item

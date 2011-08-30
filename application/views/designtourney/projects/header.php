@@ -51,6 +51,36 @@
           <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action-right right">Register and Start Your Contest Now!</a>
         </div>
       <? endif ?>
+      <div class="links container">
+        <ul class="links">
+          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
+            <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask your friends</a></li>
+            <div id="ask_div" class="tooltip">
+              Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
+              <br /><br />
+              <a href="<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>">
+                <?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>
+              </a>
+            </div>
+            <? if( !$project->ended() ): ?>
+              <li><a href="#" class="close">End Contest</a></li>
+              <div id="close_div" class="tooltip">
+                Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
+                <br /><br />
+                <a href="<?= HTW.'designtourney/projects/closeContest/'.$project->id ?>" class="action right">
+                  End Contest
+                </a>
+              </div>
+            <?endif ?>
+          <? endif ?>
+          <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
+            <li><a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="update">Update brief</a>
+          <? endif ?>
+          <? if( $project->published() ): ?>
+            <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
+          <? endif ?>
+        </ul>
+      </div>
       <div id="sub-tabs" class="span-24">
         <ul>
           <? if( $this->project->published() ): ?>
@@ -79,36 +109,6 @@
             <li <?= ($page== "wrapup")? 'class="current"' : '' ?>>
               <a href="<?= HTW.'designtourney/projects/wrap-up/'.$project->id ?>">Wrap Up</a>
             </li>
-          <? endif ?>
-        </ul>
-      </div>
-      <div class="links container">
-        <ul class="links">
-          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
-            <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask your friends</a></li>
-            <div id="ask_div" class="tooltip">
-              Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
-              <br /><br />
-              <a href="<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>">
-                <?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>
-              </a>
-            </div>
-            <? if( !$project->ended() ): ?>
-              <li><a href="#" class="close">End Contest</a></li>
-              <div id="close_div" class="tooltip">
-                Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-                <br /><br />
-                <a href="<?= HTW.'designtourney/projects/closeContest/'.$project->id ?>" class="action right">
-                  End Contest
-                </a>
-              </div>
-            <?endif ?>
-          <? endif ?>
-          <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
-            <li><a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="update">Update brief</a>
-          <? endif ?>
-          <? if( $project->published() ): ?>
-            <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
           <? endif ?>
         </ul>
       </div>

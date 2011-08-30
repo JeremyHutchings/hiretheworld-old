@@ -30,6 +30,7 @@
   font-weight: bold;
 }
 #project-header #header-yellow div.links {
+  display: inline;
   display: inline-block;
   width: 200px;
   overflow: visible;
@@ -38,6 +39,7 @@
   list-style: none;
   padding: 10px 0;
   float: left;
+  font-size: 100%;
   width: 500px;
 }
 #project-header #header-yellow ul.links li {

@@ -46,25 +46,6 @@
           </li>
         </ul>
       </div>
-      <div id="sub-tabs" class="span-24">
-        <ul>
-          <? if( $this->project->published() ): ?>
-            <li <?= ($page== "entries")? 'class="current"' : '' ?>><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/entries/'.$project->id) ?>">Entries</a></li>
-          <? endif ?>
-          <li <?= ($page== "brief")? 'class="current"' : '' ?>><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Idea Brief</a></li>
-          <? if( $this->auth_user->owns($project) ): ?>
-            <? if( $project->published() and !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
-              <li <?= ($page == 'addons')? 'class="current"' : '' ?>>
-                <a href="<?= site_url('idea-contests/projects/add-ons/'.$project->id) ?>">Add-Ons</a>
-              </li>
-            <? endif ?>
-          <? elseif( $project->published() and !$this->auth_user->owns($project) and !$project->ended() ): ?>
-            <li <?= ($page == "add")? 'class="current"' : '' ?>>
-              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit Entry</a>
-            </li>
-          <? endif ?>
-        </ul>
-      </div>
       <div class="links container">
         <ul class="links">
           <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
@@ -88,6 +69,25 @@
           <? endif ?>
           <? if( $project->published() ): ?>
             <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
+          <? endif ?>
+        </ul>
+      </div>
+      <div id="sub-tabs" class="span-24">
+        <ul>
+          <? if( $this->project->published() ): ?>
+            <li <?= ($page== "entries")? 'class="current"' : '' ?>><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/entries/'.$project->id) ?>">Entries</a></li>
+          <? endif ?>
+          <li <?= ($page== "brief")? 'class="current"' : '' ?>><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Idea Brief</a></li>
+          <? if( $this->auth_user->owns($project) ): ?>
+            <? if( $project->published() and !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
+              <li <?= ($page == 'addons')? 'class="current"' : '' ?>>
+                <a href="<?= site_url('idea-contests/projects/add-ons/'.$project->id) ?>">Add-Ons</a>
+              </li>
+            <? endif ?>
+          <? elseif( $project->published() and !$this->auth_user->owns($project) and !$project->ended() ): ?>
+            <li <?= ($page == "add")? 'class="current"' : '' ?>>
+              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit Entry</a>
+            </li>
           <? endif ?>
         </ul>
       </div>
