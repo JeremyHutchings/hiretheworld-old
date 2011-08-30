@@ -261,64 +261,6 @@ class Assignment extends BaseModel
   }
 
   /**
-   * returns the amount of money corresponding to a term for a job
-   *
-   * @param object $user
-   * @param string $type 'short' by default
-   * @return string
-   */
-  public function terms($user, $type='short')
-  {
-    $amount = 0;
-    if( $user->id == $this->client()->id )
-    {
-      $amount = $this->application()->bid / ( 1 - $this->feeRate() );
-    }
-    elseif( $user->id == $this->provider_id )
-    {
-      $amount = $this->application()->bid;
-    }
-
-    switch( $type )
-    {
-      case 'full':
-        if( $this->job()->isFixed() )
-        {
-          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->application()->upfront_payment, 2).' Upfront, Delivery in '.$this->application()->delivery().')';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return 'Hourly - '.money($amount).' USD per hour ( Delivery in '.$this->application()->delivery().')';
-        }
-        break;
-      case 'money':
-        if( $this->job()->isFixed() )
-        {
-          return money($amount).' USD';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return money($amount).' USD per hour';
-        }
-        break;
-      case 'number':
-        return $amount;
-        break;
-      case 'short':
-      default:
-        if( $this->job()->isFixed() )
-        {
-          return 'Fixed price - '.money($amount).' USD';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return 'Hourly - '.money($amount).' USD per hour';
-        }
-        break;
-    }
-  }
-
-  /**
    * returns the fee
    *
    * @param object $payment
@@ -597,6 +539,40 @@ class Assignment extends BaseModel
     foreach($ratings as $key=>$value)
     {
       $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
+    }
+  }
+
+  /**
+   * returns the amount of money corresponding to a term for a job
+   *
+   * @param object $user
+   * @param string $type 'short' by default
+   * @return string
+   */
+  public function terms($user, $type='short')
+  {
+    switch( $type )
+    {
+      case 'full':
+        return $this->application()->bidDescription();
+        break;
+      case 'money':
+        return $this->application()->bid('short');
+        break;
+      case 'number':
+        return $this->application()->bid();
+        break;
+      case 'short':
+      default:
+        if( $this->job()->isFixed() )
+        {
+          return 'Fixed price - '.$this->application()->bid('short');
+        }
+        elseif( $this->job()->isHourly() )
+        {
+          return 'Hourly - '.$this->application()->bid('short');
+        }
+        break;
     }
   }
 
