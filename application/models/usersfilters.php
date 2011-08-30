@@ -1070,19 +1070,21 @@ class UsersFilters extends BaseModel
           'auto' => 'All-Contests:(CONTESTS)'
         );
 
+        $type_data = new stdClass;
         switch ($type)
         {
           case $sites->designtourney :
-            $data[] = (object)array(
+            $type_data = (object)array(
               'text' => 'Design Contests',
               'auto' => 'Design-Contests:(DESIGN)'
             ); break;
           case $sites->idea_contests :
-            $data[] = (object)array(
+            $type_data = (object)array(
               'text' => 'Idea Contests',
               'auto' => 'Idea-Contests:(IDEA)'
             ); break;
         }
+        $data[] = $type_data;
 
         $tempCategory = $ci->load->model_temp('Category', true);
         $tempSubcategory = $ci->load->model_temp('ProjectType', true);
@@ -1092,13 +1094,8 @@ class UsersFilters extends BaseModel
           if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 0)))
           {
             $data[] = (object)array(
-              'text' => $tempCategory->name,
-              'auto' => url_title($tempCategory->name) . ":(C{$tempCategory->id})"
-            );
-
-            $data[] = (object)array(
               'text' => $tempSubcategory->name,
-              'auto' => url_title($tempSubcategory->name) . ":(c{$tempSubcategory->id})"
+              'auto' => url_title("{$tempSubcategory->name} {$type_data->text}") . ":(c{$tempSubcategory->id})"
             );
 
           }
