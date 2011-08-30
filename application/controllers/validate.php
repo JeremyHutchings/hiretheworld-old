@@ -153,11 +153,27 @@ class Validate extends CI_Controller {
     if ($this->auth_user->exists())
     {
       $filterName = trim($this->input->get('filter_name'));
-
       $length = strlen($filterName);
-      if (($length > 0) && ($length <= 60) && (!preg_match('/^#/', $filterName)) && (!preg_match('/\//', $filterName)))
+
+      if ($length == 0)
       {
-        $data['data'] = ($this->db->get_where('users_filters', array('user_id' => $this->auth_user->id, 'name' => $filterName))->num_rows == 0);
+        $data['data'] = "a filter may not be blank";
+      }
+      elseif ($length > 60)
+      {
+        $data['data'] = "a filter must contain less than 60 characters";
+      }
+      elseif (preg_match('/[#\/]/', $filterName))
+      {
+        $data['data'] = "a filter may not contain the following characters: '#,/'";
+      }
+      elseif ($this->db->get_where('users_filters', array('user_id' => $this->auth_user->id, 'name' => $filterName))->num_rows > 0)
+      {
+        $data['data'] = "a filter with this name already exists";
+      }
+      else
+      {
+        $data['data'] = true;
       }
 
     }
