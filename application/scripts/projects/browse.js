@@ -82,7 +82,7 @@ $(function(){
       }
     },
     errorPlacement: function(error, element) {
-      error.appendTo($('#user-filters-rename'));
+      error.appendTo($('#user-filters-rename').closest('div'));
     }
   });
 
