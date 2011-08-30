@@ -69,7 +69,6 @@ $(function(){
   var form = $('#user-filters').closest('form');
   form.submit(function(ev) {
     ev.preventDefault();
-    $('#user-filters-rename a.new-name-filter').click();
   });
   form.validate({
     rules: {
@@ -95,7 +94,7 @@ $(function(){
     $('#user-filters a').css('visibility', 'visible');
     rename_filter.css('visibility', 'hidden');
     $('#user-filters-rename').css('left', rename_filter_offset.left).css('top', rename_filter_offset.top).attr('_id', id).show();
-    $('#user-filters-rename input[type=text]').val(rename_filter.text()).focus();
+    $('#user-filters-rename input[type=text]').val(rename_filter.text()).attr('original', rename_filter.text()).focus();
   });
 
   $('a.new-name-filter').live('click', function(ev){
@@ -105,7 +104,7 @@ $(function(){
     var id = parent.attr('_id');
     var input = $('input[name=filter_name]', parent);
 
-    if ( form.valid() ) {
+    if ( form.valid() && (input.val() != input.attr('original')) ) {
       $.getJSON($('#base_url').val() + 'projects/renameFilter', {
         id: id,
         name: input.val()
@@ -137,14 +136,20 @@ $(function(){
       parent.hide();
       rename_filter.css('visibility', 'visible');
     }
+    else if (ev.which == 13)
+    {
+      ev.preventDefault();
+      $('#user-filters-rename a.new-name-filter').click();
+    }
+
   });
 
   $('.save-filter').click(function(ev){
     ev.preventDefault();
-    var $input = $('input[name="filter_name"]');
-    if ( $input.hasClass('hidden') ) {
-      $input.removeClass('hidden')
-      $input.focus();
+    var input = $('input[name="filter_name"]');
+    if ( input.hasClass('hidden') ) {
+      input.removeClass('hidden')
+      input.focus();
       $(this).html('<br />Click here to save');
     } else {
       $('#filter').validate({
@@ -159,13 +164,13 @@ $(function(){
           }
         }
       });
-      if ( $('#filter').valid() ) {
+      if ( $('#filter').valid() && (input.val() != '') ) {
         $('#filter').attr('action', $(this).attr('href')).submit();
       }
     }
   });
 
-  $('input[name="filter_name"]').live('keypress', function(ev) {
+  $('.filter-form input[name="filter_name"]').live('keypress', function(ev) {
     if ( ev.which == 13 ) {
       ev.preventDefault();
       $('.save-filter').click();
