@@ -692,6 +692,7 @@ class Projects extends CI_Controller {
       $this->load->view('includes/main', $data);
     }
   }
+  
   function statistics($project_id)
   {
     $this->project->read($project_id);
