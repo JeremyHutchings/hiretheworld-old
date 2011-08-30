@@ -115,6 +115,7 @@ $(function(){
           var rename_filter = $('#' + id);
 
           rename_filter.text(input.val()).attr('href', data.new_url).css('visibility', 'visible');
+          input.removeData("previousValue");
           parent.hide();
 
           qtips();
