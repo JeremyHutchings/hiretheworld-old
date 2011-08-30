@@ -6,41 +6,29 @@ $(function()
       ev.preventDefault(); 
   })
 
-  var submit = function() 
-  {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    $("form#filter-form").ajaxSubmit(
-    {
-      success: function(data){
-        $.modal.close();
-        $('#jobs_list').html(data);
-      }
-    });
+  var submit = function(){
+    $("form#filter-form").submit();
   };
   
-  $(':checkbox').live('change',function(ev){
-    
-    var context = $(this).parents('div#filter_options');
-    if ($(this).is('#all')) 
-    {
-      var name = $(this).attr('name').split('[');
-      name = name[0];
-
-      $(':checkbox',context).not(this).attr('checked',!$(this).attr('checked'));
-      $(':checkbox#live').attr('checked',true);
-      $(':checkbox#deleted').attr('checked',true);
-      $(':checkbox[parent="'+name+'"]').attr('checked','checked').change();
-    }
-    else
-    {
-      if ( $(this).attr('name') != 'live' && $(this).attr('name') != 'deleted' )
-      {
-        $(':checkbox#all',context).attr('checked',false);
-      }
-		}
-  });
+  var sort = function(ev){
+    ev.preventDefault();
+    $('#sort_by').val(ev.target.id);
+    var direction = $('#sort_order').val();
+    if (direction == 'ASC') direction = 'DESC';
+    else direction = 'ASC';
+    $('#sort_order').val(direction);
+    submit();
+  }
   
-  $('#update_date').live('click',submit);
+  var paging = function(ev){
+    ev.preventDefault();
+    $('#page_number').val(ev.target.getAttribute("data"));
+    submit();
+  }
+  
+  $('#update').live('click',submit);
+  $('a.sort').live('click',sort);
+  $('a.pagination').live('click',paging);
   
   $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
 });

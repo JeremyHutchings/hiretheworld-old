@@ -19,32 +19,4 @@ $(function()
     
     location.href = $('#base_url').val()+'admin/users/'+start_date+'/'+end_date+'/'; 
   })
-  
-  $('a.expand').live('click', function(ev){
-		ev.preventDefault();
-		$('.users-subcategories').removeClass('hidden');
-		$(this).addClass('hidden');
-		$('a.collapse').removeClass('hidden');
-	});
-	
-	$('a.collapse').live('click', function(ev){
-		ev.preventDefault();
-		$('.users-subcategories').addClass('hidden');
-		$(this).addClass('hidden');
-		$('a.expand').removeClass('hidden');
-	});
-	
-	$('a.collapse-list').live('click', function(ev){
-		ev.preventDefault();
-		$('.user-list').addClass('hidden');
-		$(this).addClass('hidden');
-		$('a.expand-list').removeClass('hidden');
-	});
-	
-	$('a.expand-list').live('click', function(ev){
-		ev.preventDefault();
-		$('.user-list').removeClass('hidden');
-		$(this).addClass('hidden');
-		$('a.collapse-list').removeClass('hidden');
-	});	
 });

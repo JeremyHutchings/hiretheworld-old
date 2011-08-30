@@ -113,7 +113,7 @@
 
   // backup database before running .sql scripts
   $backup_name = "$backup_dir/" . date('Ymd_Hi') . "_$db_database.sql.bz2";
-  $dbdump_cmd = "$MYSQLDUMP $db_hostname $db_username $db_password --create-options $db_database | $BZIP > $backup_name";
+  $dbdump_cmd = "$MYSQLDUMP $db_hostname $db_username $db_password --force --create-options $db_database | $BZIP > $backup_name";
 
   echo "backing up database $db_database into $backup_name\n";
   system("$MKDIR -p $backup_dir; $dbdump_cmd");

@@ -36,7 +36,17 @@ $(function()
         }
         */
         required: true,
-        parseFloatMin: 5,
+        parseFloatMin: function(element)
+        {
+          if ( $('#job_type_dropdown option:selected').val() == 'h' ) // if hourly job
+          {
+            return 1; // minimum budget is 1 dollar
+          }
+          else if ( $('#job_type_dropdown option:selected').val() == 'f' ) // if fixed job
+          {
+            return 5; // minimum budget is 5 dollars
+          }
+        },
         parseFloatMax: 1000000
       },
       estimated_end_date:
@@ -147,7 +157,7 @@ $(function()
   $('a.btn-save').click(function(ev)
   {
     ev.preventDefault();
-    $('input[name="publish_date"]').val('(NULL)');
+    $('input[name="publish_date"]').val('(null)');
     $('input[name="draft"]').val('1');
     $('form#job').validate().cancelSubmit = true;
     if ($('input[name="budget"]').val() == "")
@@ -236,7 +246,17 @@ $(function()
       $('.fixed_form').removeClass('hidden');
       $('#budget_label').html('Estimated Budget:');
     }
+    $('form#job').validate().element('#budget_input');
   };
+
+  $('select[name="heard-about-us"]').change( function(ev){
+    if ( $('option:last',this).val() == $(this).val() ){
+     $('div.heard-about-us').after('<input type="text" name="heard-elsewhere" id="other-input" class="span-5 last">'); 
+    } else {
+      $('#other-input').remove();
+    }
+  });
+
   switch_job_type(); // this is used to show the correct form when editing an existing job
   $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
   

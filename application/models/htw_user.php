@@ -109,7 +109,7 @@ class HTW_User extends BaseModel
 
   /**
    * prepares an array of filters for get/count functions
-   * 
+   *
    * @param {array} $conditions : filters
    * @param {boolean} $withStats :  if set to true - the stats tabble (user_activity) will be joined to the get query
    *
@@ -141,7 +141,7 @@ class HTW_User extends BaseModel
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
-    
+
     // Activity filters
     if( isset($conditions['activity']) )
     {
@@ -155,12 +155,12 @@ class HTW_User extends BaseModel
       $conditions['('.$fullKey.') > '] = 0;
       unset( $conditions['activity'] );
     }
-    
+
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
       $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left');
-    
+
     //if ( isset($conditions['search']) )
     //{
     //  $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
@@ -208,7 +208,7 @@ class HTW_User extends BaseModel
     $conditions = $this->parseConditions( $conditions );
     return parent::count( $conditions );
   }
-  
+
   /**
    * call parent::populate
    *
@@ -577,7 +577,7 @@ class HTW_User extends BaseModel
   {
     return ($this->balance(null, 1, true) >= $payment);
   }
-  
+
   /**
    * Saves the notifications subscription for the user
    */
@@ -702,11 +702,11 @@ class HTW_User extends BaseModel
     if( $promoCode->exists() and !$promoCode->expired() and !$promoCode->usedBy($this) and $promoCode->type == promocode::$_TYPES['credit'] )
     {
       $ci = &get_instance();
-      
+
       $this->db->insert('users_promo_codes', array( 'user_id'=>$this->id, 'promo_code_id'=>$promoCode->id ));
-      
-      $ci->load->model('payment');      
-      $ci->payment->source_id = $promoCode->id;
+
+      $ci->load->model('payment');
+      $ci->payment->source_id = $this->db->insert_id();
       $ci->payment->date = date('Y-m-d H:i:s');
       $ci->payment->type = payment::$_TYPES['promo code credit'];
       $ci->payment->amount = $promoCode->amount;
@@ -717,7 +717,7 @@ class HTW_User extends BaseModel
     }
     return false;
   }
-    
+
   /**
    * Returns the credits the user has over a period of time.
    *
@@ -742,10 +742,10 @@ class HTW_User extends BaseModel
       // CLIENT PART
       if ($include_promo_credits)
       {
-        $promo_codes1 = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
+        $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
       }
       $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
-      
+
       // PROVIDER PART
       $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' ) '.$funded_string.' )';
 
@@ -756,7 +756,7 @@ class HTW_User extends BaseModel
 
       if ($include_promo_credits) $query = $promo_codes1.' UNION '.$assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
       else $query = $assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
-      
+
       if( isset($limit) )
         $query .=' LIMIT '.$limit;
       $this->_custom_vars[$index] = true;
@@ -764,7 +764,7 @@ class HTW_User extends BaseModel
     }
     return $this->$index;
   }
-  
+
   /*
    * Returns the amount of credits that are withdrawable.
    * @return float
@@ -772,7 +772,7 @@ class HTW_User extends BaseModel
   public function withdrawable()
   {
       $end_date = date('Y-m-d H:i:s');
-      
+
       // The equation for calculating how much you can withdraw:
       // credits = ( earned_credits + withdrawal_debits )
       // debits = ( promo_credits + spent_debits )
@@ -782,16 +782,16 @@ class HTW_User extends BaseModel
       //          if withdrawable < 0; withdrawable = 0
       //
       // * withdrawable_debits, spent_debits, debits are negative numbers
-      
+
       $earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
       $promo_credits = $this->promoCredits();
-      
+
       $spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
       $withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
-      
+
       $max_withdrawable = $earned_credits + $withdrawal_debits;
       if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
-      
+
       $remaining_promo_credits = $promo_credits + $spent_debits;
       if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
 
@@ -799,7 +799,7 @@ class HTW_User extends BaseModel
       // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
       $withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
       if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
-      
+
       return $withdrawable_balance;
   }
 
@@ -812,11 +812,11 @@ class HTW_User extends BaseModel
     $total = 0;
     $CI = & get_instance();
     $CI->load->model('payment');
-    
-    $query = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
-    
+
+    $query = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
+
     $promo_credits = $this->db->query($query)->result();
- 
+
     foreach( $promo_credits as $credit )
     {
       $CI->payment->load($credit);
@@ -826,7 +826,7 @@ class HTW_User extends BaseModel
 
     return round($total, 2);
   }
-  
+
   /**
    * Returns the total number of credits over a period of time.
    *
@@ -852,7 +852,7 @@ class HTW_User extends BaseModel
     }
     return round($total, 2);
   }
-  
+
   /**
    * Returns the total number of debits over a period of time.
    *
@@ -930,7 +930,7 @@ class HTW_User extends BaseModel
       else
         $funded_string = '';
       // CLIENT PART
-      $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' ) '.$funded_string.' )';
+      $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].'  ) '.$funded_string.' )';
 
       $dt_projects_fees = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) '.$funded_string.' )';
 
@@ -939,19 +939,19 @@ class HTW_User extends BaseModel
       $assignments1 = $assignments1.' UNION '.$dt_projects_fees.' UNION '.$vt_contests_fees;
       // PROVIDER PART
       $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
-      
+
       if ($include_withdrawal)
       {
         $withdrawals = '( SELECT payments.* FROM payments JOIN withdrawals ON payments.source_id = withdrawals.id WHERE withdrawals.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['withdrawal'].' '.$funded_string.' )';
       }
-      
+
       if ($include_withdrawal) $query = $assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' ORDER BY date ASC';
       else $query = $assignments1.' UNION '.$assignments2.' ORDER BY date ASC';
-      
+
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->query($query)->result();
     }
-    
+
     return $this->$index;
   }
 
@@ -1089,7 +1089,7 @@ class HTW_User extends BaseModel
       $CI->load->model('payment', $name, true);
 
       // Client part
-      $promo_codes1 = '( SELECT payments.* FROM payments JOIN promo_codes ON promo_codes.id = payments.source_id JOIN users_promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' GROUP BY promo_codes.id )';
+      $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].')';
       $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['refund'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].' ) )';
       $dt_projects1 = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) )';
       $vt_contests1 = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) )';
@@ -1583,23 +1583,23 @@ class HTW_User extends BaseModel
         and !empty($this->english_lvl) );
   }
 
-	/**
-	 * Updates the user's search acceptance flag in the 'users' table:
-	 * 1 means can be searched; 0 means cannot be sesarched
-	 *
-	 * search_accept is for the purpose of filtering out, in search, freelancers who don't meet
-	 * the search acceptance criteria as defined in Feature #1073
-	 */
-	public function searchAcceptance()
-	{
-		if( ($this->minProfileCompleteness()) and ($this->preferencesCompleteness()) )
-			$accepted = 1;
-		else
-			$accepted = 0;
-		$profile = $this->profileCompleteness() * 100; // Also saving profile completeness index for the search/sort 
+  /**
+   * Updates the user's search acceptance flag in the 'users' table:
+   * 1 means can be searched; 0 means cannot be sesarched
+   *
+   * search_accept is for the purpose of filtering out, in search, freelancers who don't meet
+   * the search acceptance criteria as defined in Feature #1073
+   */
+  public function searchAcceptance()
+  {
+    if( ($this->minProfileCompleteness()) and ($this->preferencesCompleteness()) )
+      $accepted = 1;
+    else
+      $accepted = 0;
+    $profile = $this->profileCompleteness() * 100; // Also saving profile completeness index for the search/sort
 
-		$this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
-	}
+    $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
+  }
 
   /**
    * returns list of skills of user; can be optionally filtered by category
@@ -1789,7 +1789,7 @@ class HTW_User extends BaseModel
   public function getsCreditedFor($payment)
   {
     $source = $payment->source();
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
+    if( $payment->is('assignment') )
       return $this->id == $source->provider_id;
     elseif( $payment->is('refund') )
       return $this->id == $source->job()->owner_id;
@@ -2267,7 +2267,7 @@ class HTW_User extends BaseModel
       select 'job' activity_type, fr_assignments.id as `source_id`, fr_jobs.id as `project_id`, 0 as `entry_id`, fr_jobs.owner_id as `user_id`, ifnull( ifnull(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) as `date`
       from fr_jobs
       left join fr_assignments on fr_jobs.id = fr_assignments.job_id
-      where status not in (3,5) ) as activities
+      where status not in (3,5) and (fr_assignments.reason_id is null or fr_assignments.reason_id <> 4) ) as activities
       where user_id = $this->id
       group by project_id
       order by date desc
@@ -2288,7 +2288,7 @@ class HTW_User extends BaseModel
       union
 
       select 'job' activity_type, fr_assignments.id as `source_id`, fr_assignments.job_id as `project_id`, 0 as `entry_id`, fr_assignments.provider_id as `user_id`, fr_assignments.end_date as `date`
-      from fr_assignments) as activities
+      from fr_assignments where (fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)) as activities
       where user_id = $this->id
       order by date desc
       "
@@ -2341,6 +2341,72 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $ci->$name;
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns whether or not the email provided to the function is in use
+   *
+   * @return bool
+   */
+  public function checkEmailExists($email)
+  {
+    return count($this->db->get_where('users', array('email_address'=>$email))->row()) > 0;
+  }
+
+  /**
+   * returns the array of objects to populate the dropdown field for 'heard about us' options
+   *
+   * @return array of objects
+   */
+
+  public static function heardAboutSources()
+  {
+    $ci = & get_instance();
+    return $ci->db->select('id, name')->where('show', 1)->get('heard_about_us_sources')->result();
+  }
+
+  /**
+   * returns whether or not the user has told us before where they heard about HireTheWorld
+   *
+   * @return bool
+   */
+
+  public function hasHeardSource()
+  {
+    return $this->db->where('user_id',$this->id)->get('users_heard_about_us')->num_rows > 0;
+  }
+
+  /**
+   * saves the user's chosen source of where they heard about HireTheWorld if there isn't an existing record --
+   *
+   *
+   * @param mixed $source: Int if it's a default dropdown, or string if it's 'other'
+   */
+
+  public function saveHeardSource( $source )
+  {
+
+    // Make sure we have max one row per user
+    if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
+    {
+      // if the client did not choose the "other" option, and the number corresponds to an actual entry in the table, then save it.
+      if ( is_numeric( $source ) and $this->db->where('id',$source)->get('heard_about_us_sources')->num_rows == 1 ) 
+      {
+        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id,'heard_id'=>$source ) );
+      }
+      else
+      {
+        if ( $this->db->where('name', $source)->get('heard_about_us_sources')->num_rows === 0 )
+        {
+          $this->db->insert('heard_about_us_sources', array('name'=>$source) );
+          $heard_new_id = $this->db->insert_id();
+        }
+        // If we didn't JUST insert this into the table, then 
+        if( !isset($heard_new_id) )
+          $heard_new_id = $this->db->select('id')->from('heard_about_us_sources')->where('name',$source)->get()->row()->id;
+        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$heard_new_id ) );
+      }
+    }
   }
 
   /**********************************************

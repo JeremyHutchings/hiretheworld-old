@@ -22,6 +22,12 @@ class Home extends CI_Controller {
     $this->history->push('home');
     if( $this->auth_user->loggedIn() )
     {
+      if( $this->auth_user->isAdministrator() )
+      {
+        redirect('/admin');
+        exit;
+      }
+      
       $this->session->unset_userdata('action', null);
 
       $this->load->model('fr_user', 'fr_user', true);
@@ -35,7 +41,7 @@ class Home extends CI_Controller {
       if( $this->auth_user->isClient() )
       {
         $this->load->model('job', 'job', true);
-        $data['jobs'] = $this->fr_user->recentJobs('all', true, true);
+        $data['jobs'] = $this->fr_user->recentJobs('open', true, true);
         $data['jobObject'] = $this->job;
       }
       else

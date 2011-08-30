@@ -155,7 +155,7 @@ class Project extends BaseProject
 
     $this->initializeBudgetTypes();
   }
-
+  
   /**
    * Overrides the read method from the Application model and runs initializeProject() as well
    *
@@ -900,7 +900,6 @@ class Project extends BaseProject
     {
       $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
       $this->db->select('count(dt_entries_votes.name) as total');
-      $this->db->group_by('dt_entries.id');
       $this->db->order_by($sort_sql[$order]);
     }
     elseif( $user->designedFor($this) )
@@ -942,7 +941,7 @@ class Project extends BaseProject
     }
     $this->db->select('dt_entries.*, users.user_name as designer');
     $this->db->where('dt_entries.project_id = '.$this->id);
-    return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
+    return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();
   }
 
   /**
@@ -1179,6 +1178,7 @@ class Project extends BaseProject
     if( !is_array($feature) )
       $feature = $this->feature($feature);
     $index = '_is_'.$this->id.'_'.$feature['id'];
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $this->exists() )
@@ -2038,16 +2038,6 @@ class Project extends BaseProject
     return $this->db->query($query)->row()->type;
   }
 
-  /**
-   * Returns the category ID of this project object
-   * @return integer
-   */
-  public function getCategoryId()
-  {
-    $query = 'select `category_id` from dt_project_types join dt_projects on dt_project_types.id = dt_projects.project_type_id where dt_projects.id = '.$this->id;
-    return $this->db->query($query)->row();
-  }
-
   public function getContestTypeImg()
   {
     $CI =& get_instance();
@@ -2313,6 +2303,11 @@ class Project extends BaseProject
     $ci = &get_instance();
     $ci->load->model_only('SystemProject');
 
+    if (is_null($this->start_date))
+    {
+      return SystemProject::$_GLOBAL_STATUS['draft'];
+    }
+
     switch ((int)$this->status)
     {
       case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
@@ -2323,6 +2318,16 @@ class Project extends BaseProject
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->project_type_id;
   }
 
   /**

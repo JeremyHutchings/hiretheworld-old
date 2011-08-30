@@ -74,7 +74,7 @@ class Job extends BaseProject
   /** @var static array */
   static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
   /** @var static array */
-  static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'filled'=>4, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
+  static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
 
   // All the select filters applicable to this model
   /** @var static array */
@@ -122,15 +122,13 @@ class Job extends BaseProject
         foreach ($status as $cur)
         {
           $ret = self::statusFilter($cur);
-          $filter = array_merge($filter, $ret);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
         }
         return $filter;
       }
       else
       {
-        if ($status == 'applicable')
-          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail'], self::$_STATUS['filled']);
-        elseif ($status == 'open')
+        if ($status == 'open')
           return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
         elseif (isset(self::$_STATUS[$status]))
           return array(self::$_STATUS[$status]);
@@ -143,7 +141,7 @@ class Job extends BaseProject
 
   /**
    * prepares an array of filters for get/count functions
-   * 
+   *
    * @param {array} $conditions : filters
    *
    * @return {array} : a prepared list of filters
@@ -231,7 +229,7 @@ class Job extends BaseProject
   {
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
-  
+
   /**
    * Returns a subcategory object matching the job.
    *
@@ -271,7 +269,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns a list of exclusions to open jobs (including filled jobs that are not closed) owned by a given user
+   * Returns a list of exclusions to open jobs owned by a given user
    *
    * this is used to prevent an employer from inviting a candidate who
    * has applied already, is being interviewed with the employer, has been invited already,
@@ -417,7 +415,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns the status of the job (Filled, Open/Posted, Closed, Draft/Not Published).
+   * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
    *
    * @param {bool} $diffOnly : if true the function will omit a status description
    *
@@ -429,9 +427,11 @@ class Job extends BaseProject
     {
       if ($this->isDraft()) return 'Draft';
       else if ($this->isClosed()) return 'Closed';
-      else if ($this->isFilled()) return 'Filled';
+      else if ($this->isFilled()) return 'Open (Filled)';
       else if ($this->isInterviewing()) return 'Interviewing';
       else if ($this->isOpen()) return 'Open';
+      else if ($this->isAwaitingEmail()) return 'Awaiting Email Confirmation';
+      else if ($this->isAwaitingConfirmation()) return 'Draft (Awaiting Confirmation)';
     }
     else
     {
@@ -522,11 +522,11 @@ class Job extends BaseProject
   {
     if( $this->isFixed() )
     {
-      return 'Fixed price - $'.number_format($this->budget, 2).' USD. Estimated end date: '.format($this->estimated_end_date, 'M j, Y');
+      return 'Fixed price - '.money($this->budget).' USD. Estimated end date: '.format($this->estimated_end_date, 'M j, Y');
     }
     elseif( $this->isHourly() )
     {
-      return 'Hourly - '.$this->duration().', '.$this->workload();
+      return 'Hourly - '.money($this->budget).' USD per hour. Estimated duration: '.$this->duration().', '.$this->workload();
     }
   }
 
@@ -610,7 +610,6 @@ class Job extends BaseProject
    */
   public function isFilled()
   {
-
     $index = '_is_filled_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -1071,12 +1070,21 @@ class Job extends BaseProject
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['filled'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['awaitingCompany'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['awaitingEmail'] : return SystemProject::$_GLOBAL_STATUS['open'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->subcategory_id;
   }
 
   /**

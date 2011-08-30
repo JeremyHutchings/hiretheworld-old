@@ -140,7 +140,7 @@
       return FALSE;
     }
 
-    $dec = base64_decode($string);
+    $dec = pre_ci_base64url_decode($string);
     if (($dec = pre_ci_mcrypt_decode($dec, $key)) === FALSE)
     {
       return FALSE;
@@ -503,7 +503,7 @@
     // the hash of that field
     unset($data->hmac);
     $hmac = hash_hmac($crypt_params->hmac, json_encode($data), $key, true);
-    $data->hmac = base64_encode($hmac);
+    $data->hmac = pre_ci_base64url_encode($hmac);
 
     // JSON encode $data before encryption
     $data = json_encode($data);
@@ -514,7 +514,7 @@
     {
       // add the 'strength' marker to the beginning of the string to
       // return
-      return $crypt_params->strength . base64_encode($data);
+      return $crypt_params->strength . pre_ci_base64url_encode($data);
     }
 
     return FALSE;
@@ -554,7 +554,7 @@
     $config = (object)pre_ci_load_config();
     $key = md5($config->encryption_key);
 
-    $data = base64_decode($data);
+    $data = pre_ci_base64url_decode($data);
     $data = pre_ci_decrypt_data($data, $key, $crypt_params->strength);
     if ($data)
     {
@@ -566,7 +566,7 @@
         $hmac = $data->hmac;
         unset($data->hmac);
 
-        if (base64_encode(hash_hmac($crypt_params->hmac, json_encode($data), $key, true)) === $hmac)
+        if (pre_ci_base64url_encode(hash_hmac($crypt_params->hmac, json_encode($data), $key, true)) === $hmac)
         {
           return $data;
         }
@@ -577,4 +577,36 @@
 
     return FALSE;
   }
+
+  /**
+   * Base64 encode (URL variant)
+   *
+   * This is a standard base64 encoding that substitues "-_" for "+/"
+   * and removes trailing padding.
+   *
+   * @access  public
+   * @param string
+   * @return  string
+   */
+  function pre_ci_base64url_encode($str)
+  {
+    return strtr(rtrim(base64_encode($str), '='), '+/', '-_');
+  }
+
+  /**
+   * Base64 decode (URL variant)
+   *
+   * This is a standard base64 decoding that substitues "-_" for "+/"
+   * and removes trailing padding.  This is backward compatible with
+   * standard base64 encoding.
+   *
+   * @access  public
+   * @param string
+   * @return  string
+   */
+  function pre_ci_base64url_decode($str)
+  {
+    return base64_decode(strtr($str, '-_', '+/'));
+  }
+
 ?>

@@ -89,7 +89,7 @@
               <label for="newsletter">Send me the HireTheWorld Newsletter!</label>
             </div>
           </div>
-
+          
           <div class="span-10 prepend-9 append-bottom">
           <div class="span-1" style="margin-top: 5px;">
             <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement', 'value'=>0, 'class'=>'required')); ?>

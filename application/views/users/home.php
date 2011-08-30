@@ -340,11 +340,7 @@
     <? endif ?>
     <? if( $this->auth_user->hasCompleted('registration')): // MY CONTRACTS ?>
       <div id="wgtContracts" class="portalBlock span-9">
-        <div class="portalHeader">
-          <h3>
-            Recent Contracts
-          </h3>
-        </div>
+        <div class="portalHeader"><h3>Current Contracts</h3></div>
         <div class="portalContent">
           <? if( count($assignments) > 0 ): ?>
             <? $hr = false; ?>
@@ -389,7 +385,7 @@
             You have no active contracts.
           <? endif ?>
           <div class="span-8">
-            <a class="bottomLink append-bottom" href="<?= site_url('freelance/assignments/active') ?>">View Contracts</a>
+            <a class="bottomLink append-bottom" href="<?= site_url('freelance/assignments') ?>">View Contracts</a>
           </div>
         </div>
       </div>

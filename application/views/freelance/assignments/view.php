@@ -56,6 +56,7 @@
     </div>
     <? // RIGHT SECTION ?>
     <div class="span-16 last">
+      <? // CONTRACT TERMS ?>
       <div class="span-15 last note">
         <div class="span-15">
           <div class="span-4 header-xlg"><strong>Contract Terms</strong></div>
@@ -64,7 +65,7 @@
           <div class="span-4 align-right last">
             <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="action" title="End Contract">End Contract</a>
           </div>
-          <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$this->auth_user->rated($assignment, 'user')): ?>
+          <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$assignment->isRejected() and !$this->auth_user->rated($assignment, 'user')): ?>
           <div class="span-4 align-right last">
             <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="action" title="Give Feedback">Give Feedback</a>
           </div>
@@ -113,98 +114,123 @@
         </div>
         <? endif ?>
       </div>
+      <? // PAYMENTS BOX ?>
       <div class="span-15 box prepend-top">
-        <div class="span-15 last">
-          <div class="span-11 header-xlg"><strong>Payments</strong></div>
-          <? if( $application->isPending() ): ?>
-            <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has not accepted your job offer yet.' ?></div>
-          <? elseif( $application->isWithdrawn() ): ?>
-            <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has withdrawn from this assignment.' ?></div>
-          <? elseif( $application->isHired() ): ?>
-            <? if( $this->auth_user->owns($job) and !$assignment->isEnded() ): ?>
-            <div class="span-4 align-right last">
-              <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action" id="pay-link" title="Make Payment">Make Payment</a>
-            </div>
-            <? endif ?>
-          <? endif ?>
-          <hr />
-          <div id="pay-outerbox" class="span-15"></div>
-          <div class="span-15">
-            <div class="span-5 header-1g"><strong>Agreed Amount:</strong></div>
-            <div class="span-5 header-1g"><strong>Paid to Date:</strong></div>
-            <? if($assignment->job()->isFixed()): ?>
-              <div class="span-4 header-1g"><strong>Remaining:</strong></div>
-            <? endif ?>
-          </div>
-          <? if( $application->provider_id == $this->auth_user->id ): ?>
-          <div class="span-15 append-bottom">
-            <div class="span-5"><?= money($application->bid * (1-$assignment->feeRate())) ?></div>
-            <div class="span-5"><?= money($assignment->receivedToDate()) ?></div>
-            <? if($assignment->job()->isFixed()): ?>
-              <div class="span-4"><?= money($application->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?></div>
-            <? endif ?>
-          </div>
-          <? else: ?>
-          <div class="span-15 append-bottom">
-            <div class="span-5"><?= $application->bid('short') ?></div>
-            <div class="span-5"><?= money($assignment->paidToDate()) ?></div>
-            <? if($assignment->job()->isFixed()): ?>
-              <div class="span-4"><?= money($application->bid - $assignment->paidToDate()) ?></div>
-            <? endif ?>
+        <div class="span-11 header-xlg"><strong>Payment Log</strong></div>
+        <? if( $application->isPending() ): ?>
+          <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has not accepted your job offer yet.' ?></div>
+        <? elseif( $application->isWithdrawn() ): ?>
+          <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has withdrawn from this assignment.' ?></div>
+        <? elseif( $application->isHired() ): ?>
+          <? if( $this->auth_user->owns($job) and !$assignment->isEnded() ): ?>
+          <div class="span-4 align-right last">
+            <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action" id="pay-link" title="Make Payment">Make Payment</a>
           </div>
           <? endif ?>
-        </div>
+        <? endif ?>
+        <hr />
+        <div id="pay-outerbox" class="span-15"></div> <? // THE PAYMENT FORM ?>
+        <table class="span-15" id="payment_log_table"> <? // PAYMENT LOG TABLE ?>
+          <thead>
+            <tr>
+              <th class="span-5 header-1g">Transaction</th>
+              <th class="span-4 header-1g">Date</th>
+              <th colspan=2 class="span-5 header-1g">
+                Amount <? if (!$this->auth_user->owns($assignment)): ?> Paid to You <? endif ?>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+          <? foreach( $assignment->payments() as $payment ): $payment = $paymentObject->load($payment); ?>
+            <tr>
+              <td><?= $payment->getSubtype() ?></td>     
+              <td><?= date_format(new DateTime($payment->date), 'Y-m-d, h:i A') ?></td>
+              <td colspan=2>
+                <? if ($this->auth_user->owns($assignment)) echo money($payment->amount);
+                  else echo money($payment->amount * ( 1 - $assignment->feeRate() )); ?>
+              </td>
+            </tr>
+          <? endforeach ?>
+          </tbody>
+          <thead>
+            <tr>
+              <th class="hidden-cell">&nbsp;</th>
+              <th class="hidden-cell">&nbsp;</th>
+              <th class="span-3 header-lg">Total</th>
+              <? if($assignment->job()->isFixed()): ?>
+                <th class="header-lg">Remaining</th>
+              <? endif ?>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="hidden-cell">&nbsp;</td>
+              <td class="hidden-cell">&nbsp;</td>
+              <td>
+              <? if( $application->provider_id == $this->auth_user->id ): ?>
+                <?= money($assignment->receivedToDate()) ?>
+              <? else: ?>
+                <?= money($assignment->paidToDate()) ?>
+              <? endif ?>
+              </td>
+              <? if($assignment->job()->isFixed()): ?> 
+                <td>
+                <? if( $application->provider_id == $this->auth_user->id ): ?>
+                  <?= money($application->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?>
+                <? else: ?>
+                  <?= money($application->bid - $assignment->paidToDate()) ?>
+                <? endif ?>      
+                </td>
+              <? endif ?>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <? if( $assignment->isEnded() and $assignment->reason_id != 4 ): // 4 stands for assignments ended when freelancers withdraw / reject the job ?>
+    <? if( $assignment->isEnded() and !$assignment->isRejected() ): ?>
     <div id="feedback-box">
-      <? if( $assignment->client()->rated($assignment) ): ?>
-
-      <div class="portalBlock span-24 prepend-top" id="feedback">
-        <div class="portalHeader span-24">
-          <h3>Contractor Feedback for Employer</h3>
-        </div>
-        <div class="span-8 prepend-1 prepend-top append-bottom">
-          <? foreach ($client_ratings as $cur): ?>
-          <div class="span-7">
-            <div class="span-3"><?= _htmltransform($cur->name) ?></div>
-            <div class="span-3 align-right"><?= starRating($cur->value) ?></div>
+      <? if( $assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment) ): ?>
+        <div class="portalBlock span-24 prepend-top" id="feedback">
+          <div class="portalHeader span-24">
+            <h3>Contractor Feedback for Employer</h3>
           </div>
-          <? endforeach ?>
-        </div>
-        <div class="span-13 prepend-top last">
-          <div class="span-13 header-lg">Comments:</div>
-          <div class="span-13 append-bottom last">
-            <?= nl2br($client_comments) ?>
+          <div class="span-8 prepend-1 prepend-top append-bottom">
+            <? foreach ($client_ratings as $cur): ?>
+            <div class="span-7">
+              <div class="span-3"><?= _htmltransform($cur->name) ?></div>
+              <div class="span-3 align-right"><?= starRating($cur->value) ?></div>
+            </div>
+            <? endforeach ?>
           </div>
-        </div>
-      </div>
-
-      <? endif ?>
-
-      <? if( $assignment->provider()->rated($assignment) ): ?>
-
-      <div class="portalBlock span-24 prepend-top" id="feedback">
-        <div class="portalHeader span-24">
-          <h3>Employer Feedback for Contractor</h3>
-        </div>
-        <div class="span-8 prepend-1 prepend-top append-bottom">
-          <? foreach ($provider_ratings as $cur): ?>
-          <div class="span-7">
-            <div class="span-3"><?= _htmltransform($cur->name) ?></div>
-            <div class="span-3 align-right"><?= starRating($cur->value) ?></div>
-          </div>
-          <? endforeach ?>
-        </div>
-        <div class="span-13 prepend-top last">
-          <div class="span-13 header-lg">Comments:</div>
-          <div class="span-13 append-bottom last">
-            <?= nl2br($provider_comments) ?>
+          <div class="span-13 prepend-top last">
+            <div class="span-13 header-lg">Comments:</div>
+            <div class="span-13 append-bottom last">
+              <?= nl2br($client_comments) ?>
+            </div>
           </div>
         </div>
-      </div>
-
+        <? endif ?>
+        <? if( ( $assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment) ) or $this->auth_user->owns($assignment) ): ?>
+        <div class="portalBlock span-24 prepend-top" id="feedback">
+          <div class="portalHeader span-24">
+            <h3>Employer Feedback for Contractor</h3>
+          </div>
+          <div class="span-8 prepend-1 prepend-top append-bottom">
+            <? foreach ($provider_ratings as $cur): ?>
+            <div class="span-7">
+              <div class="span-3"><?= _htmltransform($cur->name) ?></div>
+              <div class="span-3 align-right"><?= starRating($cur->value) ?></div>
+            </div>
+            <? endforeach ?>
+          </div>
+          <div class="span-13 prepend-top last">
+            <div class="span-13 header-lg">Comments:</div>
+            <div class="span-13 append-bottom last">
+              <?= nl2br($provider_comments) ?>
+            </div>
+          </div>
+        </div>
       <? endif ?>
     </div>
     <? endif ?>

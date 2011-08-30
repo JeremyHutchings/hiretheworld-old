@@ -4,7 +4,6 @@
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
             http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
 
 <url>
   <loc>https://www.hiretheworld.com/</loc>
@@ -14,7 +13,7 @@
 <url>
   <loc>https://www.hiretheworld.com/users/register/</loc>
   <changefreq>monthly</changefreq>
-  <priority>0.80</priority>
+  <priority>0.50</priority>
 </url>
 <url>
   <loc>https://www.hiretheworld.com/designtourney/projects/</loc>
@@ -52,7 +51,7 @@
   <priority>0.50</priority>
 </url>
 <url>
-  <loc>https://www.hiretheworld.com/how-it-works/freelance</loc>
+  <loc>https://www.hiretheworld.com/how-it-works/hire-a-freelance-contractor</loc>
   <changefreq>weekly</changefreq>
   <priority>0.50</priority>
 </url>
@@ -60,5 +59,10 @@
   <loc>https://www.hiretheworld.com/nanaimo-logo-contest</loc>
   <changefreq>weekly</changefreq>
   <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/forum/</loc>
+  <changefreq>daily</changefreq>
+  <priority>0.70</priority>
 </url>
 </urlset>

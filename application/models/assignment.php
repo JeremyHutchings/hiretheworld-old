@@ -151,6 +151,15 @@ class Assignment extends BaseModel
   }
 
   /**
+   * returns true if the assignment was rejected
+   * @return boolean
+   */
+  public function isRejected()
+  {
+    return $this->reason_id == self:: $_STATUS['rejected'];
+  }
+  
+  /**
    * returns a list of assignments related to a given user filtered by a given assignment status.
    *
    * @param object $user
@@ -180,8 +189,8 @@ class Assignment extends BaseModel
     elseif( $status == self:: $_STATUS['ended'] )
       $this->db->where('fr_assignments.end_date IS NOT null');
 
-    return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
-           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')
+     return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
+           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')->where('(fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)')
            ->get('fr_assignments')->result();
   }
 
@@ -339,7 +348,8 @@ class Assignment extends BaseModel
         $this->db->where('payments.funded = 0');
       }
 
-      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND (type = '.payment::$_TYPES['assignment'].' OR type = '.payment::$_TYPES['freelance final payment'].')')->get()->result();
+      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date','desc')->get()->result();
+
     }
     return $this->$index;
   }
@@ -397,50 +407,26 @@ class Assignment extends BaseModel
    */
   public function terms($user, $type='short')
   {
-    $amount = 0;
-    if( $user->id == $this->client()->id )
-    {
-      $amount = $this->provider()->bid / ( 1 - $this->feeRate() );
-    }
-    elseif( $user->id == $this->provider_id )
-    {
-      $amount = $this->provider()->bid;
-    }
-
     switch( $type )
     {
       case 'full':
-        if( $this->job()->isFixed() )
-        {
-          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->provider()->upfront_payment, 2).' Upfront, Delivery in '.$this->provider()->delivery().')';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return 'Hourly - '.money($amount).' USD per hour ( Delivery in '.$this->provider()->delivery().')';
-        }
+        return $this->application()->bidDescription();
         break;
       case 'money':
-        if( $this->job()->isFixed() )
-        {
-          return money($amount).' USD';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return money($amount).' USD per hour';
-        }
+        return $this->application()->bid('short');
         break;
       case 'number':
-        return $amount;
+        return $this->application()->bid();
         break;
       case 'short':
       default:
         if( $this->job()->isFixed() )
         {
-          return 'Fixed price - '.money($amount).' USD';
+          return 'Fixed price - '.$this->application()->bid('short');
         }
         elseif( $this->job()->isHourly() )
         {
-          return 'Hourly - '.money($amount).' USD per hour';
+          return 'Hourly - '.$this->application()->bid('short');
         }
         break;
     }

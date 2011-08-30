@@ -402,5 +402,8 @@ $config['expert_rating']['partner_password'] = 'munich';
 $config['expert_rating']['key'] = '3434333334343333';
 $config['expert_rating']['api_url'] = 'http://dev.expertrating.com/HiretheWorld/webservices/';
 
+$config['recaptcha_pub_key'] = '6LeKkscSAAAAAINCPJXYxW38hHbkGt800CmuF1tf';
+$config['recaptcha_priv_key'] = '6LeKkscSAAAAACgPFKSVyHlGsNhVS1-BXivpD_Sd';
+
 /* End of file config.php */
 /* Location: ./application/config/config.php */
