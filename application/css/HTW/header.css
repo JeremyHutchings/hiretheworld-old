@@ -30,16 +30,18 @@
 	color: #362e2d;
 	font-weight: bold;
 }
+#project-header #header-yellow div.links {
+  display: inline-block;
+  width: 200px;
+  overflow: visible;
+}
 #project-header #header-yellow ul.links {
 	list-style: none;
-	margin: -85px 0 0 0;	
-	padding: 0;
-	float: left;
 	width: 336px;
+  padding-top: 10px;
 }
 #project-header #header-yellow ul.links li {
-	margin: 0 10px 5px 0;	
-	padding: 0;
+	margin: 0 10px 5px 0;
 	float: left;
 	width: 158px;
 }
