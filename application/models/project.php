@@ -2012,6 +2012,21 @@ class Project extends BaseProject
   }
 
   /**
+   * Gets the corresponding question (if they exist) for a given question text or id
+   *
+   * @param $question_id mixed
+   *
+   * @return $question stdObject
+   */
+  public function question( $question_id )
+  {
+    if( is_numeric( $question_id ) )
+      return $this->db->from('contest_questions')->where( 'id', $question_id )->get()->row();
+    else
+      return $this->db->from('contest_questions')->where( 'question_name', $question_id )->where( 'project_type_id', $this->project_type_id )->get()->row();
+  }
+
+  /**
    * Queries database for all questions with the display_side set to $side
    *
    * @param tinyint(1) $side

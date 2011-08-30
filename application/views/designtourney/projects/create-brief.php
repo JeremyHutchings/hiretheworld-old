@@ -9,7 +9,7 @@
     <div class="boxContent">
       <div class="prepend-top span-22 best-logo append-bottom">
         <h3> Describe the best <?=_htmltransform($project_type->name)?> design for your brand. </h3>
-        <p> To get a great <?= strtolower( $project_type->name ) ?> for your business or brand, we need to know exactly what you want.  For the best logo make sure to be as specific as you can.  Clarity helps attract the world's best designers. </p>
+        <p> To get a great <?= strtolower( $project_type->name ) ?> for your business or brand, we need to know exactly what you want.  For the best <?= strtolower( $project_type->name ) ?> make sure to be as specific as you can.  Clarity helps attract the world's best designers. </p>
       </div>
       <?= form_hidden('project_type_id', $project_type->id ); ?>
       <?= form_hidden('project_type_name', $project_type->name ); ?>
@@ -18,12 +18,13 @@
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
         <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field'), $project->organization_name ); ?>
       </div>
-      <div class="organization_description append-bottom span-13 append-10">
-        <?= form_label('Briefly describe what your organization or brand does in one or two sentences:','organization_description'); ?>
-        <?= form_textarea( array('id'=>'organization_description','name'=>'organization_description', 'class'=>'required project_field'), $project->organization_description ); ?>
+      <div class="append-bottom span-13 append-10">
+        <? $org_desc = $project->question( 'organization_description' ); ?>
+        <?= form_label( $org_desc->question_text, $org_desc->id ); ?>
+        <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $org_desc->id)) ); ?>
       </div>
       <hr/>
-      <? if ( $project->project_type_id == 1 ): ?>
+      <? if ( strtolower( $project_type->name ) == 'logo' ): ?>
       <div class="logo-style span-24 append-bottom">
         <span class="span-24 append-bottom"><h3> What style of logo would you like?</h3></span>
         <div class="span-11">            
@@ -70,27 +71,12 @@
             <input type="hidden" name="<?='question_'.$slider->id?>" value="<?=$slider_val?>">
         <? endforeach ?>
       </div>
-      <hr/>
-      <div id="mandatory-questions" class="span-23 last">
-      <? foreach ( $mandatoryQuestions as $mquestion ): ?>
-        <? if( $mquestion->type != project::$_QUESTION_TYPES['radio'] ): ?>
-          <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
-            <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
-            <?= form_textarea( array('name'=>'question_'.$mquestion->id,'id'=>$mquestion->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $mquestion->id)) ); ?>
-          </div>
-        <? else: ?>
-          <div class="<?= $mquestion->id ?> span-10 append-13 last append-bottom">
-            <?= form_label( $mquestion->question_text, $mquestion->id ); ?>
-            <? $options = (object) json_decode( $mquestion->options ); ?>
-            <? foreach( $options as $option ): ?>
-              <br />
-              <?= form_radio( array('name'=>'question_'.$mquestion->id, 'id'=>'option_'.$option->value, 'class'=>'required contest_question', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $mquestion->id ) == $option->value)) ) ?>
-              <?= form_label( $option->text, 'option_'.$option->value ) ?>
-            <? endforeach ?>
-          </div>
-        <? endif ?>
-      <? endforeach ?>
+      <div class="append-bottom span-13 append-10">
+        <? $targ_aud = $project->question( 'audience_description' ); ?>
+        <?= form_label( $targ_aud->question_text, $targ_aud->id ); ?>
+        <?= form_textarea( array('name'=>'question_'.$targ_aud->id,'id'=>$targ_aud->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $targ_aud->id)) ); ?>
       </div>
+      <hr/>
       <div class="show-more span-23 last"><a href="#" id ="show-more">Want to be more descriptive?</a></div>
       <div id="optional-questions" class="hidden span-23 last">
       <? foreach ( $optionalQuestions as $oquestion ): ?>
@@ -102,7 +88,7 @@
       </div>
       <div class="files span-13 append-10 last">
         <?= form_label('Upload File(s)') ?>
-        <span> <br/>Upload any files you think would help our designers understand what you would like in a logo. <br/> </span>
+        <span> <br/>Upload any files you think would help our designers understand what you would like in a <?= strtolower( $project_type->name ) ?>. <br/> </span>
         <? foreach($project->files() as $file): $file = $fileObj->load($file) ?>
           <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
           <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
