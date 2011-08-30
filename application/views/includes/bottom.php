@@ -1,5 +1,5 @@
 <?
-  if ($this->auth_user->loggedIn())
+  if ($this->auth_user->loggedIn() and false)
   {
     // if logged in...
 ?>
