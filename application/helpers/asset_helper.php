@@ -50,8 +50,8 @@ function get_assets($path)
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
 			break;
 			case 'projects/viewBrief':
-				$assets['style_sheets'] = array('HTW/tooltip.css','designtourney/header.css','designtourney/discussion.css');
-				$assets['scripts'] = array('jquery/reverseorder.js','jquery/modal.js','jquery/validate.js','jquery/form.js', 'jquery/tooltip.js', 'designtourney/projects/view.js','jquery/timeago.js');
+				$assets['style_sheets'] = array('HTW/tooltip.css','designtourney/header.css','designtourney/discussion.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css');
+				$assets['scripts'] = array('jquery/reverseorder.js','jquery/modal.js','jquery/validate.js','jquery/form.js', 'jquery/tooltip.js', 'designtourney/projects/view.js','jquery/timeago.js', 'jquery/slider.js');
 				$assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;
