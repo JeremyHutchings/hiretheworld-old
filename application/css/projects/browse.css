@@ -103,3 +103,7 @@
   margin: -2px;
   position: absolute;
 }
+#pencil {
+  margin-left: 5px;
+  vertical-align: middle;
+}

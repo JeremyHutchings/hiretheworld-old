@@ -80,6 +80,9 @@ $(function(){
       filter_name: {
         remote: 'You already have a filter with that name.'
       }
+    },
+    errorPlacement: function(error, element) {
+      error.appendTo($('.new-name-filter').closest('div').height('100px'));
     }
   });
 

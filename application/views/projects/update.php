@@ -129,15 +129,15 @@
 <? if ($this->auth_user->exists()): ?>
   <?= form_open('edit-filter-form') ?>
     <div class="span-4 last" id="user-filters">
-      <h4 class="span-4"><b>Custom Filters</b></h4>
+      <h4 class="span-4 last"><b>Custom Filters</b></h4>
       <?= empty($filters) ? 'Your custom filters will go here!' : '' ?>
       <? foreach ( $filters as $f ): ?>
-        <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" class="span-4" id="<?= $f->id ?>"><?= $f->name ?></a>
+        <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" class="span-4 last" id="<?= $f->id ?>"><?= $f->name ?></a>
       <? endforeach ?>
     </div>
-    <div id="user-filters-rename">
+    <div id="user-filters-rename" class="span-4 last">
       <?= form_input('filter_name', '', 'class="span-3"') ?>
-      <a href="#" class="new-name-filter span-1 last"><img src="<?= site_url('application/images/icon/pencil.png') ?>" /></a>
+      <a href="#" class="new-name-filter span-1 last"><img id="pencil" src="<?= site_url('application/images/icon/pencil.png') ?>" /></a>
     </div>
   <?= form_close() ?>
 <? endif ?>
