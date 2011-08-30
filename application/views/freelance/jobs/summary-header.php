@@ -41,7 +41,7 @@
     </div>
     <? endif ?>
     <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
-    <? if( isset($application) and $application->is('pending') ): ?>
+    <? if( $this->auth_user->hasApplied($job) and isset($application) and $application->is('pending') ): ?>
       <div id="notification-message-container">
         <div class="notification-message-container notification-class-general">
           <div class="notification-message-content">
@@ -51,24 +51,24 @@
             </div>
             <div style="padding-bottom:39px">
               <a href="<?= HTW.'freelance/applications/hireConfirm/'.$job->id ?>" class="action span-1 large">Yes</a>
-              <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action span-1 large reject-offer withdraw">No</a>
+              <a href="<?= HTW.'freelance/applications/declineJobOffer/'.$job->id ?>" class="action span-1 large reject-offer withdraw">No</a>
             </div>
           </div>
         </div>
       </div>
     <? endif ?>
     <? // EMPLOYER INCLUDED MESSAGE WHEN S/HE INVITED FREELANCER ?>
-      <? if( isset($invMsg) ): ?>
-        <div id="notification-message-container">
-          <div class="notification-message-container notification-class-general">
-            <a class="notification-message-x" href="#">X</a>
-            <div class="notification-message-content">
-              <strong>When <?= $job->owner()->_html->displayName() ?> invited you to apply for this job, they added the following message:</strong><br />
-              <?= $invMsg ?>
-            </div>
+    <? if( isset($invMsg) ): ?>
+      <div id="notification-message-container">
+        <div class="notification-message-container notification-class-general">
+          <a class="notification-message-x" href="#">X</a>
+          <div class="notification-message-content">
+            <strong>When <?= $job->owner()->_html->displayName() ?> invited you to apply for this job, they added the following message:</strong><br />
+            <?= $invMsg ?>
           </div>
         </div>
-      <? endif ?>
+      </div>
+    <? endif ?>
     <div class="span-24 prepend-top">
       <div class="span-5"><strong>Category:</strong></div>
       <div class="span-4"><strong>Visibility:</strong></div>

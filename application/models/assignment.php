@@ -25,8 +25,6 @@ class Assignment extends BaseModel
   /** @var integer */
   var $reason_id;
   /** @var string */
-  var $provider_title;
-  /** @var string */
   var $start_date;
   /** @var string */
   var $end_date;
@@ -50,7 +48,8 @@ class Assignment extends BaseModel
     array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
     array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
     array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05) );
+    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
+  );
   /** @var array */
   static $_STATUS = array(
     'active'    => 1,
@@ -801,16 +800,6 @@ class Assignment extends BaseModel
     elseif( !$this->_ov->is_natural_no_zero( $this->provider_id ) )
     {
       $this->session->set_validationmsg('Invalid Contractor');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->provider_title ) )
-    {
-      $this->session->set_validationmsg('Contractor title is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->provider_title, 100 ) )
-    {
-      $this->session->set_validationmsg('Contractor title cannot exceed max length of 100');
       $valid = false;
     }
     if( !$this->_ov->required( $this->start_date ) )

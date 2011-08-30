@@ -24,6 +24,8 @@ class Candidate extends BaseModel
   var $status;
   /** @var string */
   var $invite_msg;
+  /** @var string */
+  var $provider_title;
   /** @var float */
   var $bid;
   /** @var float */
@@ -592,13 +594,17 @@ class Candidate extends BaseModel
    */
   public function withdraw()
   {
-    if( $this->status == self::$_STATUS['pending'] )
-      $this->declineJobOffer();
-    else
-    {
-      $this->status = self::$_STATUS['withdrawn'];
-      $this->save();
-    }
+    $this->status = self::$_STATUS['withdrawn'];
+    $this->save();
+  }
+
+  /**
+   * updates the status of this aplication for a job to "rejected" 
+   */
+  public function makeJobOffer()
+  {
+    $this->status = self::$_STATUS['pending'];
+    $this->save();
   }
 
   /**
@@ -606,18 +612,29 @@ class Candidate extends BaseModel
    */
   public function declineJobOffer()
   {
-    $CI = &get_instance();
-
-    $CI->load->model('notification', 'notification', true);
-    $CI->notification->rejectJobOffer($this, $this->provider());
-
-    $assignment = $this->assignment();
-    $assignment->reason_id = assignment:: $_STATUS['rejected'];
-    $assignment->end_date = date('Y-m-d H:i:s');
-    $assignment->save();
-
     $this->status = self::$_STATUS['declined'];
     $this->save();
+  }
+
+  /**
+   * updates the status of this aplication to 'hired';
+   * creates an assignment for this applictaion's provider and job;
+   * changes the job status to 'started'
+   */
+  public function acceptJobOffer()
+  {
+    $this->status = self::$_STATUS['hired'];
+    $this->save();
+    
+    $assignment = $this->assignment();
+    $assignment->job_id = $this->job_id;
+    $assignment->provider_id = $this->provider_id;
+    $assignment->application_id = $this->id;
+    $assignment->start_date = date('Y-m-d H:i:s');
+    $assignment->end_date = null;
+    $assignment->save();
+
+    $this->job()->start();
   }
 
   /**
@@ -705,6 +722,11 @@ class Candidate extends BaseModel
     if( !$this->_ov->max_length( $this->file, 50) )
     {
       $this->session->set_validationmsg('File cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->provider_title, 100 ) )
+    {
+      $this->session->set_validationmsg('Contractor title cannot exceed max length of 100');
       $valid = false;
     }
     return $valid;

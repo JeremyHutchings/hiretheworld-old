@@ -480,7 +480,7 @@ class Job extends BaseProject
       $short = 'Job Canceled';
       $statusDescription = 'This job has been canceled';
     }
-    
+
     if( $format == 'short' ) return $short;
     elseif( $format == 'full' ) return $short.' '.$diff;
     elseif( $format == 'time' ) return $diff;
@@ -948,13 +948,15 @@ class Job extends BaseProject
 
     switch ((int)$this->status)
     {
-      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
-      case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['interviewing'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['active'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['archive'];
+      case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['archive'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
-
   }
 
   /**

@@ -323,126 +323,25 @@ class Applications extends CI_Controller {
     }
   }
 
-  public function hire($job_id, $provider_id)
+  public function reject($job_id, $provider_id)
   {
     $this->job->read($job_id);
-    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
     if( $this->auth_user->owns($this->job) )
     {
-      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
-      // of the job budget on his account
-      if ($this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->candidate->bid, 2)))
-      {
-        $this->load->model('dt_user', 'dt_user', true);
-        $this->load->model('assignment', 'assignment', true);
-        $this->assignment->job_id = $job_id;
-  
-        $this->dt_user->read($provider_id);
-        $data['candidate'] = $this->candidate;
-        $data['dt_user'] = $this->dt_user;
-        $data['job'] = $this->job;
-        $data['taxRate'] = $this->assignment->taxRate();
-        $data['feeRate'] = $this->assignment->feeRate();
-  
-        $data['view'] = 'applications/view';
-        $data['page'] = 'hire';
-        $data['page_title'] = $this->job->title.' &raquo Hire Candidate';
-        $data['page_description'] = '';
-        $data['assets'] = get_assets('freelance/applications/hire');
-  
-        $this->load->view('includes/main', $data);
-      }
-      else
-      {
-        $a = '<a href="' . HTW . '/financials/payments/">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> and start a '.$a.'payment method verification</a> process before hiring the contractor.');
-        redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
-      }
+      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+      $this->candidate->reject();
+      
+      $this->load->model('notification', 'notification', true);
+      $this->notification->rejectApplication($this->candidate, $this->auth_user);
+      
+      $this->session->set_usermsg(2, 'You have successfully rejected the contractor\'s application.');
+      redirect('freelance/jobs/view/'.$this->job->id);
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before hiring the contractor.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the contractor\'s application.');
       redirect('users/login');  // checked message and aware of problems
     }
-  }
-
-  public function hireSubmit()
-  {
-    $job_id = $this->input->post('job_id');
-    $provider_id = $this->input->post('provider_id');
-    $this->job->read($job_id);
-
-    if( $this->auth_user->owns($this->job) )
-    {
-      $this->load->model('assignment', 'assignment', true);
-      $this->assignment->populate($this->input);
-      $this->assignment->start_date = date('Y-m-d H:i:s');
-      $this->assignment->save();
-
-      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
-      $this->candidate->status = candidate::$_STATUS['pending'];
-      // $this->candidate->save();
-      $this->db->update('fr_candidates', array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'cover_letter'=>$this->candidate->cover_letter, 'activity_date'=>$this->candidate->activity_date, 'status'=>$this->candidate->status, 'bid'=>$this->candidate->bid, 'upfront_payment'=>$this->candidate->upfront_payment, 'delivery'=>$this->candidate->delivery, 'file'=>$this->candidate->file), array('job_id'=>$job_id, 'provider_id'=>$provider_id));
-
-      $this->load->model('notification', 'notification', true);
-      $this->notification->jobOffer($this->job, $this->candidate);
-
-      $this->job->status = $this->input->post('status');
-      if( $this->job->status == job::$_STATUS['closed'] ) {
-          $this->job->close_date = date('Y-m-d H:i:s');
-      }
-      $this->job->save();
-
-      $data['data'] = true;
-      $this->session->set_usermsg(2, 'You have successfully sent a job offer to '.$this->candidate->displayName().'.');
-    }
-    else
-      $data['data'] = false;
-
-    redirect("freelance/applications/view/$job_id/$provider_id");
-  }
-
-  public function hireConfirm($job_id)
-  {
-    $this->job->read($job_id);
-    $provider_id = $this->auth_user->id;
-    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
-
-    if( $this->candidate->status = candidate::$_STATUS['pending'] )
-    {
-      $this->load->model('assignment', 'assignment', true);
-      $this->assignment->load($this->db->from('fr_assignments')->where( array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'reason_id' => null) )->get()->row());
-      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
-      $this->candidate->status = candidate::$_STATUS['hired'];
-      $this->candidate->activity_date = date('Y-m-d H:i:s'); // Updating activity date to the date the job offer is accepted
-      // $this->candidate->save();
-      $this->db->update('fr_candidates', array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'cover_letter'=>$this->candidate->cover_letter, 'activity_date'=>$this->candidate->activity_date, 'status'=>$this->candidate->status, 'bid'=>$this->candidate->bid, 'upfront_payment'=>$this->candidate->upfront_payment, 'delivery'=>$this->candidate->delivery, 'file'=>$this->candidate->file), array('job_id'=>$job_id, 'provider_id'=>$provider_id));
-
-      $this->load->model('notification', 'notification', true);
-      $this->notification->assignmentStarted($this->assignment);
-
-      if( $this->assignment->provider()->upfront_payment > 0 )
-      {
-        $this->load->model('payment', 'payment', true);
-        $this->payment->amount = $this->assignment->provider()->upfront_payment;
-        $this->payment->source_id = $this->assignment->id;
-        $this->payment->date = date('Y-m-d H:i:s');
-        $this->payment->type = payment::$_TYPES['assignment'];
-        $this->payment->site = payment::$_SITES['freelance'];
-        $this->payment->note = 'Upfront payment to '.$this->assignment->provider()->displayName().' for '.$this->assignment->provider_title;
-        $this->payment->save();
-        if( $this->assignment->provider()->prefers(8) )
-          $this->notification->creditReceived($this->payment);
-        if( $this->assignment->job()->owner()->prefers(7) )
-          $this->notification->creditSent($this->payment);
-      }
-      $this->job->save();
-      $data['data'] = true;
-    }
-    else
-      $data['data'] = false;
-    $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
-    redirect('freelance/assignments');
   }
 
   public function interview()
@@ -522,21 +421,149 @@ class Applications extends CI_Controller {
     }
   }
 
-  public function reject($job_id, $provider_id)
+  public function hire($job_id, $provider_id)
   {
     $this->job->read($job_id);
+    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
     if( $this->auth_user->owns($this->job) )
     {
-      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
-      $this->candidate->reject();
-      $this->load->model('notification', 'notification', true);
-      $this->notification->rejectApplication($this->candidate, $this->auth_user);
-      $this->session->set_usermsg(2, 'You have successfully rejected the contractor\'s application.');
-      redirect('freelance/jobs/view/'.$this->job->id);
+      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
+      // of the job budget on his account
+      if ($this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->candidate->bid, 2)))
+      {
+        $this->load->model('dt_user', 'dt_user', true);
+        $this->load->model('comment', 'comment', true);
+        $this->load->model('assignment', 'assignment', true);
+        $this->assignment->job_id = $job_id;
+  
+        $this->dt_user->read($provider_id);
+        $data['assignment'] = $this->assignment;
+        $data['application'] = $this->candidate;
+        $data['candidate'] = $this->candidate->provider();
+        $data['comments'] = $this->comment->application( $this->candidate );
+        $data['commentObject'] = $this->comment;
+        $data['dt_user'] = $this->dt_user;
+        $data['job'] = $this->job;
+        $data['taxRate'] = $this->assignment->taxRate();
+        $data['feeRate'] = $this->assignment->feeRate();
+  
+        $data['view'] = 'applications/view';
+        $data['page'] = 'hire';
+        $data['page_title'] = $this->job->title.' &raquo Hire Candidate';
+        $data['page_description'] = '';
+        $data['assets'] = get_assets('freelance/applications/hire');
+  
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $a = '<a href="' . HTW . '/financials/payments/">';
+        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> and start a '.$a.'payment method verification</a> process before hiring the contractor.');
+        redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+      }
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the contractor\'s application.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before hiring the contractor.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function hireSubmit()
+  {
+    $job_id = $this->input->post('job_id');
+    $this->job->read($job_id);
+
+    if( $this->auth_user->owns($this->job) )
+    {
+      $provider_id = $this->input->post('provider_id');
+      $title = $this->input->post('provider_title');
+
+      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+
+      if( $title ) $this->candidate->provider_title = $title;
+      $this->candidate->makeJobOffer();
+
+      $this->load->model('notification', 'notification', true);
+      $this->notification->jobOffer($this->job, $this->candidate);
+
+      $data['data'] = true;
+      $this->session->set_usermsg(2, 'You have successfully sent a job offer to '.$this->candidate->provider()->displayName().'.');
+    }
+    else
+      $data['data'] = false;
+
+    redirect("freelance/applications/view/$job_id/$provider_id");
+  }
+
+  public function declineJobOffer($job_id)
+  {
+    $this->job->read($job_id);
+    $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $this->job->id) );
+    if( $this->auth_user->owns($this->candidate) )
+    {
+      if( $this->candidate->is('pending') )
+      {
+        $this->candidate->declineJobOffer();
+    
+        $this->load->model('notification', 'notification', true);
+        $this->notification->declineJobOffer($this->candidate, $this->auth_user);
+
+        $this->session->set_usermsg(2, 'You have declined this job offer.');
+      }
+      else
+        $this->session->set_usermsg(9, 'Invalid application status');
+      
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a contractor before declining this job offer.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function hireConfirm($job_id)
+  {
+    $this->job->read($job_id);
+    $provider_id = $this->auth_user->id;
+    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+
+    if( $this->auth_user->owns($this->candidate) )
+    {
+      if( $this->candidate->is('pending') )
+      {
+        $this->candidate->acceptJobOffer();
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->assignmentStarted($this->candidate->assignment());
+        
+        if( $this->candidate->upfront_payment > 0 )
+        {
+          $this->load->model('payment', 'payment', true);
+          $this->payment->amount = $this->candidate->upfront_payment;
+          $this->payment->source_id = $this->candidate->assignment()->id;
+          $this->payment->date = date('Y-m-d H:i:s');
+          $this->payment->type = payment::$_TYPES['assignment'];
+          $this->payment->site = payment::$_SITES['freelance'];
+          $this->payment->note = 'Upfront payment to '.$this->candidate->provider()->displayName().' for '.$this->candidate->provider_title;
+          $this->payment->save();
+  
+          $this->notification->creditReceived($this->payment);
+          $this->notification->creditSent($this->payment);
+        }
+        
+        $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
+        redirect('freelance/assignments');
+      }
+      else
+        $this->session->set_usermsg(9, 'Invalid application status');
+      
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a contractor before accepting this job offer.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
