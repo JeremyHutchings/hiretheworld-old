@@ -19,20 +19,22 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  function index()
+  protected function myList($tab = 'active', $subTitle = 'Active Jobs')
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->history->push('freelance/jobs/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => 'all', 'deleted' => 0), array('publish_date' => 'DESC'));
+      $data['assignmentObject'] = $this->assignment;
+      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0), array('start_date' => 'DESC', 'publish_date' => 'DESC'));
 
       $data['view'] = 'list-view';
-      $data['view_tab'] = 'jobs/all';
-      $data['page'] = 'jobs';
+      $data['view_tab'] = 'jobs/list';
+      $data['page'] = 'jobs/'.$tab;
 
       $data['page_title'] = 'My Job Postings';
+      $data['page_subtitle'] = $subTitle;
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
 
@@ -40,11 +42,36 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log as an employer before viewing your jobs.');
+      $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
     }
   }
-  
+
+  function index($tab = 'active')
+  {
+    $this->$tab();
+  }
+
+  public function draft()
+  {
+    $this->myList('draft', 'Draft Job Postings');
+  }
+
+  public function archive()
+  {
+    $this->myList('archive', 'Archive');
+  }
+
+  public function all()
+  {
+    $this->myList('all', 'All Jobs');
+  }
+
+  public function active()
+  {
+    $this->myList('active', 'Active Jobs');
+  }
+
   public function view($id, $filter = 'active')
   {
     $this->job->read($id);

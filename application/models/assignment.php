@@ -182,6 +182,26 @@ class Assignment extends BaseModel
   }
 
   /**
+   * checks if the assignment is active
+   *
+   * @return boolean true if the assignment is active
+   */
+  public function isActive()
+  {
+    return( isset($this->start_date) and is_null($this->end_date) );
+  }
+
+  /**
+   * checks if the assignment has ended
+   *
+   * @return boolean true if the assignment has ended
+   */
+  public function isEnded()
+  {
+    return ( isset( $this->end_date) );
+  }
+
+  /**
    * returns an application that this contract (assignment) is based on
    *
    * @return object
@@ -396,26 +416,6 @@ class Assignment extends BaseModel
         break;
       }
     }
-  }
-
-  /**
-   * checks if the assignment is active
-   *
-   * @return boolean true if the assignment is active
-   */
-  public function isActive()
-  {
-    return( isset($this->start_date) and is_null($this->end_date) );
-  }
-
-  /**
-   * checks if the assignment has ended
-   *
-   * @return boolean true if the assignment has ended
-   */
-  public function isEnded()
-  {
-    return ( isset( $this->end_date) );
   }
 
   /**

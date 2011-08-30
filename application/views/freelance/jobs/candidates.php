@@ -65,7 +65,7 @@
       <div class="span-8 align-right prepend-top last">
       <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
         <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id) ?>" title="interview candidate" class="interview preface action">View Full Application</a>
-        <a href="<?= site_url('freelance/applications/reject/'.$job->id.'/'.$candidate->id) ?>" title="reject application" class="action reject">Reject</a>
+        <a href="<?= site_url('freelance/applications/reject/'.$job->id.'/'.$candidate->id) ?>" title="reject application" class="action rejectApplication">Reject</a>
         <?= form_hidden('candidate_name',$candidate->displayName()) ?>
         <?= form_hidden('candidate_id',$application->id) ?>
       <? elseif( $application->is('hired') ): ?>

@@ -20,7 +20,7 @@ class Applications extends CI_Controller {
     $this->load->model('fr_user', 'fr_user', true);
   }
 
-  protected function myList($tab = 'all', $description = 'All Applications')
+  protected function myList($tab = 'all', $subTitle = 'All Applications')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -35,7 +35,8 @@ class Applications extends CI_Controller {
       $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Applications';
-      $data['page_description'] = $description;
+      $data['page_subtitle'] = $subTitle;
+      $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);

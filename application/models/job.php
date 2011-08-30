@@ -82,7 +82,7 @@ class Job extends BaseProject
     'open'         => 1,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
     'interviewing' => 7,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
                            // @todo: do we really need this status?
-    'active'       => 8,   // Has an assignment started. Visible for the owner only. Owner can close/invite freelancers.
+    'hired'        => 8,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
     'canceled'     => 2,   // Visible for the owner only. Owner can repost (create another job posting with the same content)
     'ended'        => 9    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
                            // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
@@ -142,6 +142,10 @@ class Job extends BaseProject
       {
         if( $status == 'open' )
           return array(self::$_STATUS['open'], self::$_STATUS['interviewing']);
+        elseif( $status == 'active' )
+          return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['interviewing'], self::$_STATUS['hired']);
+        elseif( $status == 'archive' )
+          return array(self::$_STATUS['canceled'], self::$_STATUS['ended']);
         elseif( isset(self::$_STATUS[$status]) )
           return array(self::$_STATUS[$status]);
         elseif (is_numeric($status))
@@ -462,7 +466,7 @@ class Job extends BaseProject
       $short = 'Job Open';
       $statusDescription = 'This Job is Open';
     }
-    elseif( $this->status == self::$_STATUS['active'] )
+    elseif( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->start_date));
       $short = 'Job Started';
@@ -652,6 +656,19 @@ class Job extends BaseProject
   }
 
   /**
+   * returns a list of assignments created for this job
+   *
+   * @return array
+   */
+  public function assignments()
+  {
+    if( !$this->exists() ) return false;
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+    return $CI->assignment->get( array('job_id' => $this->id) );
+  }
+
+  /**
    * returns the feedback score for the given user on the current job
    *
    * @param {string} $userType : 'client' or 'provider'
@@ -776,13 +793,13 @@ class Job extends BaseProject
   }
 
   /**
-   * Changes the job status to 'active' and sets the start date.
+   * Changes the job status to 'hired' and sets the start date.
    *
    * @return {boolean}
    */
   public function start()
   {
-    $this->status = self::$_STATUS['active'];
+    $this->status = self::$_STATUS['hired'];
     $this->start_date = date('Y-m-d H:i:s');
     return $this->save();
   }
@@ -952,7 +969,7 @@ class Job extends BaseProject
       case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['interviewing'] : return SystemProject::$_GLOBAL_STATUS['open'];
-      case self::$_STATUS['active'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['hired'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['archive'];
       case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['archive'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
