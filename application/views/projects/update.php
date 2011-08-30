@@ -132,7 +132,7 @@
       <h4 class="span-4 last"><b>Custom Filters</b></h4>
       <?= empty($filters) ? 'Your custom filters will go here!' : '' ?>
       <? foreach ( $filters as $f ): ?>
-        <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" class="span-4 last" id="<?= $f->id ?>"><?= $f->name ?></a>
+        <a href="<?= site_url('browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" class="span-4 last" id="<?= $f->id ?>"><?= $f->name ?></a>
       <? endforeach ?>
     </div>
     <div id="user-filters-rename" class="span-4 last hidden">
