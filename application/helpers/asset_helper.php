@@ -617,11 +617,6 @@ function get_assets($path)
       $assets['scripts'] = array('home/help.js');
       $assets['category'] = 'help';
       break;
-    case 'home/features':
-      $assets['style_sheets'] = array('home/index.css');
-      $assets['scripts'] = array('home/features.js');
-      $assets['category'] = 'home';
-      break;
 
      /* assets for messages controller */
     case 'messages/index':
