@@ -1129,7 +1129,7 @@ class Notification extends BaseModel
     $data['user'] = $assignment->client();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
-    $data['body'] = 'Assignment '.$assignment->provider_title.' has started';
+    $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Assigment Started';
     $this->event('13', 'freelance', $data);
 
@@ -1139,18 +1139,20 @@ class Notification extends BaseModel
 
   function assignmentEnded($assignment, $commentText)
   {
+    $provider_title = $assignment->application()->provider_title;
+    
     $data['user'] = $assignment->client();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['reason'] = $assignment->reason();
-    $data['body'] = 'Assignment '.$assignment->provider_title.' has ended';
-    $data['subject'] = 'Assignment "'.$assignment->provider_title.'" Ended';
+    $data['body'] = 'Assignment '.$provider_title.' has ended';
+    $data['subject'] = 'Assignment "'.$provider_title.'" Ended';
     $this->event('39', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
     $data['ratings'] = $assignment->feedbackRatings('provider');
     $data['comment'] = $commentText;
-    $data['body'] = 'Assignment '.$assignment->provider_title.' has ended. Please provide feedback to receive your final payment.';
+    $data['body'] = 'Assignment '.$provider_title.' has ended. Please provide feedback to receive your final payment.';
     $this->event('14', 'freelance', $data);
   }
 

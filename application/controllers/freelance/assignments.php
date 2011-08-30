@@ -27,7 +27,7 @@ class Assignments extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      $data['assignments'] = $this->assignment->all($this->auth_user, null);
+      $data['assignments'] = $this->assignment->get(array('provider_id' => $this->auth_user));
 
       $data['page'] = 'assignments';
       $data['view'] = 'list-view';
@@ -192,9 +192,9 @@ class Assignments extends CI_Controller {
 
 
         if ($this->input->post('amount') > 0)
-          $this->session->set_usermsg(2, 'You have successfully made a payment and ended the assignment "'.$this->assignment->provider_title.'".');
+          $this->session->set_usermsg(2, 'You have successfully made a payment and ended the assignment "'.$this->assignment->application()->provider_title.'".');
         else
-          $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->provider_title.'".');
+          $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
       }
       else
       {

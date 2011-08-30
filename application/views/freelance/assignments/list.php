@@ -7,7 +7,6 @@
       <thead>
         <tr>
           <th class="span-1">ID</th>
-          <th class="span-4">Status</th>
           <th class="span-8">
             <? if ($user->isProvider()): ?>
             Employer
@@ -16,6 +15,7 @@
             <? endif ?>
             &nbsp;/&nbsp;Job
           </th>
+          <th class="span-4">Status</th>
           <th class="span-11">Terms</th>
         </tr>
       </thead>
@@ -24,27 +24,19 @@
           $assignmentObject->load($assignment);
           $jobObject->read($assignment->job_id);
       ?>
-        <? if ( $user->isProvider() and !$user->owns($jobObject) ) : ?>
-          <tr>
-            <td><?= $assignmentObject->id ?></td>
-            <td><?= $assignmentObject->status() ?></td>
-            <td>
-              <? echo $assignmentObject->client()->_html->displayName(); ?><br/>
-              <b><a href="<?= HTW. 'freelance/assignments/view/'.$assignment->id ?>" title="View Contract Summary"><?= $assignmentObject->job()->_html->title ?></a></b>
-            </td>
-            <td><?= $assignmentObject->terms($this->auth_user,'full') ?></td>
-          </tr>
-        <? elseif ( $user->isClient() and $user->owns($jobObject) ): ?>
-          <tr>
-            <td><?= $assignmentObject->id ?></td>
-            <td><?= $assignmentObject->status() ?></td>
-            <td>
-              <? echo $assignmentObject->provider()->_html->displayName(); ?><br/>
-              <b><a href="<?= HTW. 'freelance/assignments/view/'.$assignment->id ?>" title="View Contract Summary"><?= $assignmentObject->job()->_html->title ?></a></b>
-            </td>
-            <td><?= $assignmentObject->terms($this->auth_user,'full') ?></td>
-          </tr>   
-        <? endif ?>
+        <tr>
+          <td><?= $assignmentObject->id ?></td>
+          <td>
+          <? if ( $user->isProvider() and !$user->owns($jobObject) ) : ?>
+          <?  echo $assignmentObject->client()->_html->displayName(); ?>
+          <? elseif ( $user->isClient() and $user->owns($jobObject) ): ?>
+          <?  echo $assignmentObject->provider()->_html->displayName(); ?>
+          <? endif ?>
+            <br/><b><a href="<?= HTW. 'freelance/assignments/view/'.$assignment->id ?>" title="View Contract Summary"><?= $jobObject->_html->title ?></a></b>
+          </td>
+          <td><?= $assignmentObject->status() ?></td>
+          <td><?= $assignmentObject->terms($this->auth_user,'full') ?></td>
+        </tr>
       <? endforeach ?>
       </tbody>
     </table>

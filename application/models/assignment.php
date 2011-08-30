@@ -119,7 +119,9 @@ class Assignment extends BaseModel
       $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'job_id', 'LEFT');
       $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
       unset($conditions['owner_id']);
-    }    
+    }
+    
+    return $conditions;
   } 
 
   /**
@@ -262,11 +264,11 @@ class Assignment extends BaseModel
       case 'full':
         if( $this->job()->isFixed() )
         {
-          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->provider()->upfront_payment, 2).' Upfront, Delivery in '.$this->provider()->delivery().')';
+          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->application()->upfront_payment, 2).' Upfront, Delivery in '.$this->application()->delivery().')';
         }
         elseif( $this->job()->isHourly() )
         {
-          return 'Hourly - '.money($amount).' USD per hour ( Delivery in '.$this->provider()->delivery().')';
+          return 'Hourly - '.money($amount).' USD per hour ( Delivery in '.$this->application()->delivery().')';
         }
         break;
       case 'money':
