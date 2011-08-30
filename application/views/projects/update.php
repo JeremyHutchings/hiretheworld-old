@@ -135,7 +135,7 @@
         <a href="<?= site_url('projects/browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" class="span-4 last" id="<?= $f->id ?>"><?= $f->name ?></a>
       <? endforeach ?>
     </div>
-    <div id="user-filters-rename" class="span-4 last">
+    <div id="user-filters-rename" class="span-4 last hidden">
       <?= form_input('filter_name', '', 'class="span-3"') ?>
       <a href="#" class="new-name-filter span-1 last"><img id="pencil" src="<?= site_url('application/images/icon/pencil.png') ?>" /></a>
     </div>

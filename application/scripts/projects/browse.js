@@ -1,5 +1,5 @@
 function qtips() {
-  $('#user-filters a').each(function(){
+  $('#user-filters a[id]').each(function(){
     $(this).qtip({
       content: '<div><a class="rename-filter" href="'+$(this).attr('id')+'">Rename</a> | <a class="delete-filter" href="'+$(this).attr('id')+'">Delete</a></div><input class="hidden" type="text" />',
       position: {
@@ -82,30 +82,28 @@ $(function(){
       }
     },
     errorPlacement: function(error, element) {
-      error.appendTo($('.new-name-filter').closest('div').height('100px'));
+      error.appendTo($('#user-filters-rename'));
     }
   });
 
   $('a.rename-filter').live('click', function(ev){
     ev.preventDefault();
-    qtips();
 
     var id = $(this).attr('href');
     var rename_filter = $('#' + id);
     var rename_filter_offset = rename_filter.offset();
 
-    $('#user-filters a').css('visibility', 'visible');
-    rename_filter.css('visibility', 'hidden');
-    $('#user-filters-rename').css('left', rename_filter_offset.left).css('top', rename_filter_offset.top).attr('_id', id).show();
+    $('#user-filters a').show();
+    rename_filter.hide().after($('#user-filters-rename').attr('_id', id).show());
     $('#user-filters-rename input[type=text]').val(rename_filter.text()).attr('original', rename_filter.text()).focus();
   });
 
   $('a.new-name-filter').live('click', function(ev){
     ev.preventDefault();
     var self = $(this);
-    var parent = self.closest('div');
+    var parent = $('#user-filters-rename');
     var id = parent.attr('_id');
-    var input = $('input[name=filter_name]', parent);
+    var input = $('#user-filters-rename input[type=text]');
 
     if ( form.valid() && (input.val() != input.attr('original')) ) {
       $.getJSON($('#base_url').val() + 'projects/renameFilter', {
@@ -117,10 +115,9 @@ $(function(){
           var id = parent.attr('_id');
           var rename_filter = $('#' + id);
 
-          rename_filter.text(input.val()).attr('href', data.new_url).css('visibility', 'visible');
+          rename_filter.html(input.val()).attr('href', data.new_url).show();
           input.removeData("previousValue");
           parent.hide();
-
           qtips();
         }
       });
