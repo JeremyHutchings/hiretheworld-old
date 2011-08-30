@@ -407,50 +407,26 @@ class Assignment extends BaseModel
    */
   public function terms($user, $type='short')
   {
-    $amount = 0;
-    if( $user->id == $this->client()->id )
-    {
-      $amount = $this->provider()->bid / ( 1 - $this->feeRate() );
-    }
-    elseif( $user->id == $this->provider_id )
-    {
-      $amount = $this->provider()->bid;
-    }
-
     switch( $type )
     {
       case 'full':
-        if( $this->job()->isFixed() )
-        {
-          return 'Fixed price - '.money($amount).' USD ( $'.number_format($this->provider()->upfront_payment, 2).' Upfront, Delivery in '.$this->provider()->delivery().')';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return 'Hourly - '.money($amount).' USD per hour ( Delivery in '.$this->provider()->delivery().')';
-        }
+        return $this->application()->bidDescription();
         break;
       case 'money':
-        if( $this->job()->isFixed() )
-        {
-          return money($amount).' USD';
-        }
-        elseif( $this->job()->isHourly() )
-        {
-          return money($amount).' USD per hour';
-        }
+        return $this->application()->bid('short');
         break;
       case 'number':
-        return $amount;
+        return $this->application()->bid();
         break;
       case 'short':
       default:
         if( $this->job()->isFixed() )
         {
-          return 'Fixed price - '.money($amount).' USD';
+          return 'Fixed price - '.$this->application()->bid('short');
         }
         elseif( $this->job()->isHourly() )
         {
-          return 'Hourly - '.money($amount).' USD per hour';
+          return 'Hourly - '.$this->application()->bid('short');
         }
         break;
     }
