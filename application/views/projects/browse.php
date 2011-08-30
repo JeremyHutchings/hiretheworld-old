@@ -65,11 +65,12 @@
 
                     foreach ($type->subcategories as $cat_id => $cat)
                     {
-                      echo form_label(form_checkbox('contest_category['.$type_id.']['.$cat_id.']', $cat_id, $cat->state, 'id="contest-category-'.$type_id.'-'.$cat_id.'"').$cat->label, 'contest-category-'.$type_id.'-'.$cat_id, array('class'=>'nested-1 hidden'));
+                      // we don't want to show contest categories anymore
+                      //echo form_label(form_checkbox('contest_category['.$type_id.']['.$cat_id.']', $cat_id, $cat->state, 'id="contest-category-'.$type_id.'-'.$cat_id.'"').$cat->label, 'contest-category-'.$type_id.'-'.$cat_id, array('class'=>'nested-1 hidden'));
 
                       foreach ($cat->subcategories as $subcat_id => $subcat)
                       {
-                        echo form_label(form_checkbox('contest_category['.$type_id.']['.$cat_id.']['.$subcat_id.']', $subcat_id, $subcat->state, 'id="contest-category-'.$type_id.'-'.$cat_id.'-'.$subcat_id.'"').$subcat->label, 'contest-category-'.$type_id.'-'.$cat_id.'-'.$subcat_id, array('class'=>'nested-2 hidden'));
+                        echo form_label(form_checkbox('contest_category['.$type_id.']['.$cat_id.']['.$subcat_id.']', $subcat_id, $subcat->state, 'id="contest-category-'.$type_id.'-'.$cat_id.'-'.$subcat_id.'"').$subcat->label, 'contest-category-'.$type_id.'-'.$cat_id.'-'.$subcat_id, array('class'=>'nested-1 hidden'));
                       }
 
                     }
