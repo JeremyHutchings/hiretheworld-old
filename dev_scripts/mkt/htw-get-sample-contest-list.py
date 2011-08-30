@@ -16,7 +16,7 @@ if len(sys.argv) != 2:
 
 contest_ids = sys.argv[1]
 
-conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw")
+conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw_p2p")
 cursor = conn.cursor ()
 
 # Get contests from id list passed in
