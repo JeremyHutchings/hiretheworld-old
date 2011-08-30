@@ -1340,9 +1340,10 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open', true)>0 )
+      
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open', true, true) > 0 )
       {
-        $openJobs = $this->auth_user->jobs('open', true);
+        $openJobs = $this->auth_user->jobs('open', true, true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
