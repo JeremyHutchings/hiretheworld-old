@@ -46,8 +46,7 @@ class Scripts extends CI_Controller {
    */
   function revertImages( $limit )
   {
-    //set_time_limit(120);
-    $this->config->set_item('container_bucket', 'htw');
+    set_time_limit(120);
 
     $this->load->model('entry', 'entry', true);
     $this->load->library('s3');
