@@ -11,11 +11,11 @@ class Scripts extends CI_Controller {
 
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->config->setSite('hiretheworld');
     ini_set('memory_limit', '64M');
   }
-  
+
   function images()
   {
     $this->load->model('entry', 'entry', true);
@@ -39,13 +39,38 @@ class Scripts extends CI_Controller {
     }
   }
 
+  /*
+   * To show original contest entries without the deprecated "Not interested" watermark
+   *
+   * @param int $limit limits the amount of entries to revert
+   */
+  function revertImages( $limit )
+  {
+    set_time_limit(120);
+
+    $this->load->model('entry', 'entry', true);
+    $this->load->library('s3');
+    $ents = $this->db->select('dt_entries.*')->where(array('rating'=>-1, 'deleted'=>0))->limit( $limit )->order_by('dt_entries.id','desc')->get('dt_entries')->result();
+    $ent_obj = $this->entry;
+    foreach($ents as $ent)
+    {
+      $ent_obj->load($ent);
+      $image = $this->s3->getObject($ent_obj->name(), $ent_obj->project()->thumbsBucket());
+      file_put_contents('./application/tmp/'.$ent_obj->name(), $image);
+      $ent_obj->createThumb('./application/tmp/'.$ent_obj->name());
+      unlink('./application/tmp/'.$ent_obj->name());
+      $ent_obj->rating = 0;
+      $ent_obj->save();
+    }
+  }
+
   function sendMail()
   {
     $this->load->helper('email');
     $this->load->model('htw_user', 'user', true);
     $users = $this->user->db->query('
       select users.*
-        from users 
+        from users
         join users_types on users_types.user_id = users.id
         where users_types.type = 2
         group by users.id')->result();
@@ -60,7 +85,7 @@ class Scripts extends CI_Controller {
     }
     sendMassEmail('emails/tips', $data);
   }
-  
+
   function prefs()
   {
     $this->load->model('htw_user', 'user', true);
@@ -70,7 +95,7 @@ class Scripts extends CI_Controller {
       if( $prefs->num_rows == 1 )
       {
         $prefs = $prefs->row()->notifications;
-        $this->user->db->update('fr_users', array('notifications'=>$prefs.'in|'), array('user_id'=>$user->id)); 
+        $this->user->db->update('fr_users', array('notifications'=>$prefs.'in|'), array('user_id'=>$user->id));
       }
     }
   }
@@ -142,7 +167,7 @@ class Scripts extends CI_Controller {
         break;
         case 168:
           $this->withdrawalMethod->credential1 = $this->withdrawalMethod->owner()->first_name.' '.$this->withdrawalMethod->owner()->last_name;
-        break; 
+        break;
         case 173:
           $this->withdrawalMethod->credential1 = 'Syed Shahzad Asim';
         break;
@@ -187,7 +212,7 @@ class Scripts extends CI_Controller {
     $remaining = $this->withdrawalMethod->db->query('SELECT * FROM withdrawal_methods WHERE type = 2 and id NOT IN (75, 77, 96, 98, 124, 167, 174)')->result();
     var_dump($remaining);
   }
-  
+
   function addresses()
   {
     $this->load->model('htw_user', 'user', true);
@@ -221,7 +246,7 @@ class Scripts extends CI_Controller {
         if( is_numeric($feature_id) )
         {
           $feature_type = $this->project->featureType('paid')->id;
-          $this->project->db->insert('dt_projects_features', array('project_id'=>$this->project->id, 'feature_id'=>$feature_id, 'feature_type'=>$feature_type, 'date'=>$this->project->start_date)); 
+          $this->project->db->insert('dt_projects_features', array('project_id'=>$this->project->id, 'feature_id'=>$feature_id, 'feature_type'=>$feature_type, 'date'=>$this->project->start_date));
         }
       }
       $free_features = explode('|', $project->free_features);
@@ -230,10 +255,10 @@ class Scripts extends CI_Controller {
         if( is_numeric($feature_id) )
         {
           $feature_type = $this->project->featureType('free')->id;
-          $this->project->db->insert('dt_projects_features', array('project_id'=>$this->project->id, 'feature_id'=>$feature_id, 'feature_type'=>$feature_type, 'date'=>$this->project->start_date)); 
+          $this->project->db->insert('dt_projects_features', array('project_id'=>$this->project->id, 'feature_id'=>$feature_id, 'feature_type'=>$feature_type, 'date'=>$this->project->start_date));
         }
       }
-    } 
+    }
   }
 
   function financials()
@@ -243,14 +268,14 @@ class Scripts extends CI_Controller {
     $this->load->model('project', 'project', true);
     $this->load->model('payment', 'payment', true);
     $projects = $this->project->get( array('start_date IS NOT null'=>null) );
-  
+
     foreach( $projects as $project )
     {
       $this->project->load( $project );
       $winners = $this->project->winners();
       if( count($this->project->winners()) > 0 )
       {
-        //$this->winner->load($winner); 
+        //$this->winner->load($winner);
         $prize = $this->project->combinedPrizeAmounts();
         $payment = $this->payment->db->where( array('source_id'=>$this->project->id, 'type'=>payment::$_TYPES['design contest fee']) )->get('payments')->row();
         if( $prize > $payment->amount )
@@ -267,7 +292,7 @@ class Scripts extends CI_Controller {
       $this->user->load($user);
       if( ($balance = $this->user->balance(null, 1) ) > 0 )
       {
-        echo $user->user_name.' Has '.$balance.'<br />'; 
+        echo $user->user_name.' Has '.$balance.'<br />';
       }
     }
   }
@@ -276,11 +301,11 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('htw_user', 'user', true);
     $users = $this->user->db->limit(500, $start)->get('users')->result();
-    
+
     foreach( $users as $user )
     {
       $this->user->load($user);
-      if( ($balance = $this->user->balance(null, 1)) < 0 ) 
+      if( ($balance = $this->user->balance(null, 1)) < 0 )
         echo $this->user->user_name.' owes '.$balance.'<br />';
     }
   }
@@ -292,7 +317,7 @@ class Scripts extends CI_Controller {
     foreach( $projects as $project )
     {
       $this->project = $this->project->load($project);
-      $this->project->db->update('dt_prizes', array('date'=>$this->project->start_date), array('project_id'=>$this->project->id)); 
+      $this->project->db->update('dt_prizes', array('date'=>$this->project->start_date), array('project_id'=>$this->project->id));
     }
   }
 
@@ -308,18 +333,18 @@ class Scripts extends CI_Controller {
         $this->project->date = $this->project->start_date;
         $this->project->save();
       }
-    } 
+    }
   }
 
   function entries()
   {
     $this->load->model('project', 'project', true);
-    
+
     foreach($this->project->all() as $project)
     {
       $this->project = $this->project->load($project);
       if( $this->project->is( $this->project->feature('see') ) )
-        $this->project->db->update('dt_entries', array('private'=>1), array('project_id'=>$this->project->id)); 
+        $this->project->db->update('dt_entries', array('private'=>1), array('project_id'=>$this->project->id));
     }
   }
 
@@ -331,7 +356,7 @@ class Scripts extends CI_Controller {
     {
       $notification = $this->user->db->where('user_id = '.$user->id )->get('dt_users')->row()->notifications;
       $notification .= 'cc|';
-      $this->user->db->update('dt_users', array('notifications'=>$notification), array('user_id'=>$user->id)); 
+      $this->user->db->update('dt_users', array('notifications'=>$notification), array('user_id'=>$user->id));
     }
   }
 
@@ -343,7 +368,7 @@ class Scripts extends CI_Controller {
     {
       $this->projectWinner = $this->projectWinner->load($projectWinner);
       if( $projectWinner->confirmed )
-        $this->projectWinner->date = $this->projectWinner->project()->end_date(); 
+        $this->projectWinner->date = $this->projectWinner->project()->end_date();
       else
         $this->projectWinner->date = '(null)';
       $this->projectWinner->save();
@@ -354,7 +379,7 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('project', 'project', true);
     $this->load->model('projectwinner', 'projectWinner', true);
-    
+
     foreach( $this->project->all() as $project )
     {
       $this->project->load($project);
@@ -443,21 +468,21 @@ class Scripts extends CI_Controller {
     $this->load->model('project', 'project', true);
     $file_types = array('Vector EPS', 'JPG', 'Layered PSD', 'PNG');
     foreach( $file_types as $file_type)
-      $this->project->db->insert('dt_file_formats', array('name'=>$file_type)); 
+      $this->project->db->insert('dt_file_formats', array('name'=>$file_type));
     $project_types = $this->project->db->get('dt_project_types')->result();
     foreach( $project_types as $project_type )
     {
       if( strtolower($project_type->name) == 'small website' or strtolower($project_type->name) == 'large website' or strtolower($project_type->name) == 'landing page' )
       {
         $file_format_id = $this->project->db->where(array('name'=>'layered psd'))->get('dt_file_formats')->row()->id;
-        $this->project->db->insert('dt_project_types_file_formats', array('file_format_id'=>$file_format_id, 'project_type_id'=>$project_type->id)); 
+        $this->project->db->insert('dt_project_types_file_formats', array('file_format_id'=>$file_format_id, 'project_type_id'=>$project_type->id));
         $file_format_id = $this->project->db->where(array('name'=>'JPG'))->get('dt_file_formats')->row()->id;
         $this->project->db->insert('dt_project_types_file_formats', array('file_format_id'=>$file_format_id, 'project_type_id'=>$project_type->id));
       }
       else
       {
         $file_format_id = $this->project->db->where(array('name'=>'Vector EPS'))->get('dt_file_formats')->row()->id;
-        $this->project->db->insert('dt_project_types_file_formats', array('file_format_id'=>$file_format_id, 'project_type_id'=>$project_type->id)); 
+        $this->project->db->insert('dt_project_types_file_formats', array('file_format_id'=>$file_format_id, 'project_type_id'=>$project_type->id));
         $file_format_id = $this->project->db->where(array('name'=>'JPG'))->get('dt_file_formats')->row()->id;
         $this->project->db->insert('dt_project_types_file_formats', array('file_format_id'=>$file_format_id, 'project_type_id'=>$project_type->id));
       }
@@ -468,26 +493,26 @@ class Scripts extends CI_Controller {
   {
     set_time_limit(300);
     $this->load->model('htw_user', 'user', true);
-    
+
     foreach( $this->user->all() as $user )
     {
-      $this->db->insert('users_types', array('user_id'=>$user->id, 'type'=>$user->user_type_id)); 
+      $this->db->insert('users_types', array('user_id'=>$user->id, 'type'=>$user->user_type_id));
       if( $user->user_type_id == 4 )
       {
         $this->db->update('users_types', array('type'=>2), array('user_id'=>$user->id));
-        $this->db->insert('users_types', array('user_id'=>$user->id, 'type'=>$user->user_type_id)); 
+        $this->db->insert('users_types', array('user_id'=>$user->id, 'type'=>$user->user_type_id));
       }
     }
   }
-  
+
   public function calculateRatings()
   {
     set_time_limit(3000);
     $this->load->model('rating', 'rating', true);
-    
+
     $users = $this->db->query('
      select u.id, v.user_type,
-            SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) positive, 
+            SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) positive,
             SUM(5*r.weight*v.project_weight/20)/SUM(v.project_weight) total
        from summary_rating v, users u, ratings r
       where v.user_id=u.id and r.id=v.rating_id
@@ -507,7 +532,7 @@ class Scripts extends CI_Controller {
   {
     set_time_limit(3000);
     $this->load->model('htw_user', 'user', true);
-    
+
     $list = $this->user->all();
     foreach( $list as $user )
     {
@@ -516,7 +541,7 @@ class Scripts extends CI_Controller {
       $this->user->searchAcceptance();
     }
   }
-  
+
   function mailChimpSubscribeAll()
   {
     $this->load->model('htw_user', 'user', true);
@@ -525,15 +550,15 @@ class Scripts extends CI_Controller {
       ->where('id in ( SELECT users_types.user_id FROM users_types WHERE users_types.type = 1 )', null, false)
       ->order_by('lname asc')
       ->limit('100')->get()->result();
-     
+
     echo "<pre>";
     var_export( $result );
     echo "</pre>";
-      
+
     $this->load->library('MCAPI');
     $listID = htw_user::$_MAILING_LIST_ID['htw'];
     $this->mcapi->listBatchSubscribe( $listID, $result, false, true);
-    
+
     if ( $this->mcapi->errorCode )
       echo $this->mcapi->errorCode . "\n" . $this->mcapi->errorMessage;
   }

@@ -1,7 +1,7 @@
-ul
+#content ul
 {
-  margin:0 !important; 
-  list-style-type: none !important;
+  margin:0; 
+  list-style-type: none;
 }
 li.new div.body
 {
@@ -20,10 +20,6 @@ div.box
 ul div.wrapper
 {
   padding: 0 0 10px !important;
-}
-ul 
-{
-  list-style-type: none !important; 
 }
 li.done
 {

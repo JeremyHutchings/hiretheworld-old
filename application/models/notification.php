@@ -663,11 +663,11 @@ class Notification extends BaseModel
   /**
    * Loads the email helper library. Is needed so unit tests can intercept the
    * sendEmail function so that emails aren't sent during tests.
-   *
-   * @access protected
+   * 
+   * @access public
    * @return void
    */
-  protected function loadEmailHelper()
+  public function loadEmailHelper()
   {
     $ci = &get_instance();
     $ci->load->helper('email');

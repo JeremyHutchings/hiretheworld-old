@@ -2,7 +2,8 @@
   
 	function sendEmail($data, $bcc = TRUE)
 	{
-    if ( ENVIRONMENT == 'production' )
+    //if ( ENVIRONMENT == 'production' )
+    if( false )
       $config = array(
         'mailtype'=>'html',
         'newline' => "\r\n"

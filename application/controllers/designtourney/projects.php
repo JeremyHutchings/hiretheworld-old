@@ -1,7 +1,7 @@
 <?
 /**
- * Projects 
- * 
+ * Projects
+ *
  * @uses CI_Controller
  * @package Designtourney
  */
@@ -426,7 +426,14 @@ class Projects extends CI_Controller {
         $this->load->library('pagination');
         $config['per_page'] = 1;
         $config['uri_segment'] = 7;
-        $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
+        if( $this->project->winnersSelected() )
+        {
+          $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 12 + 1);
+        }
+        else
+        {
+          $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1);
+        }
         $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
 
@@ -465,10 +472,24 @@ class Projects extends CI_Controller {
           $data['page'] = 'entries';
         $data['content_file'] = 'projects/entriesList';
         $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
+
+        $data['mktBanner'] = true;
+        $this->load->model('project','projectObject',true);
+        $data['projectObject'] = $this->projectObject;
+        $data['mkt_logos'] = $this->project->mktProjects( 'logo' );
+        $data['featured_logos'] = $this->project->featuredProjects( 'logo' );
+        $data['mkt_stationeries'] = $this->project->mktProjects( 'stationery' );
+        $data['mkt_prints'] = $this->project->mktProjects( 'print' );
+        $data['mkt_bookCovers'] = $this->project->mktProjects( 'book cover' );
+        $data['mkt_iconsButtons'] = $this->project->mktProjects( 'icons and buttons' );
+        $data['mkt_packages'] = $this->project->mktProjects( 'package graphics' );
+        $data['mkt_websites'] = $this->project->mktProjects( 'website' );
+        $data['featured_websites'] = $this->project->featuredProjects( 'website' );
+
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/viewEntries');
-        $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Entries page '.$page_number;
+        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
 
         $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
@@ -547,10 +568,10 @@ class Projects extends CI_Controller {
       $addOns_exist = $addons;
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
-      
+
       $balance_credit = $this->auth_user->balance(null, null, true);
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-      
+
       if( $addons )
       {
         $budgetType = $this->project->budgetType();
@@ -623,7 +644,7 @@ class Projects extends CI_Controller {
         {
           $this->load->model('promocode', 'promoCode', true);
           $this->promoCode->readByCode($code);
-          if( $this->project->savePromoCode($this->promoCode) ) 
+          if( $this->project->savePromoCode($this->promoCode) )
             $this->session->set_usermsg(2, 'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage().'% off the listing fee!');
         }
         elseif( $this->auth_user->promoCode()->exists() )
@@ -645,8 +666,8 @@ class Projects extends CI_Controller {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
       }
-      
-      $data['addOns_exist'] = $addOns_exist; 
+
+      $data['addOns_exist'] = $addOns_exist;
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
@@ -688,10 +709,24 @@ class Projects extends CI_Controller {
       $data['project'] = $this->project;
       $data['page'] = 'brief';
       $data['content_file'] = 'projects/default-brief';
+
+      $data['mktBanner'] = true;
+      $this->load->model('project','projectObject',true);
+      $data['projectObject'] = $this->projectObject;
+      $data['mkt_logos'] = $this->project->mktProjects( 'logo' );
+      $data['featured_logos'] = $this->project->featuredProjects( 'logo' );
+      $data['mkt_stationeries'] = $this->project->mktProjects( 'stationery' );
+      $data['mkt_prints'] = $this->project->mktProjects( 'print' );
+      $data['mkt_bookCovers'] = $this->project->mktProjects( 'book cover' );
+      $data['mkt_iconsButtons'] = $this->project->mktProjects( 'icons and buttons' );
+      $data['mkt_packages'] = $this->project->mktProjects( 'package graphics' );
+      $data['mkt_websites'] = $this->project->mktProjects( 'website' );
+      $data['featured_websites'] = $this->project->featuredProjects( 'website' );
+
       $data['view'] = 'projects/view';
 
       $data['assets'] = get_assets('projects/viewBrief');
-      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
+      $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
       $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
       $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
       if( $numberOfComments > 0 )
@@ -732,7 +767,7 @@ class Projects extends CI_Controller {
   }
 
   function pay($id, $type = "credit card", $purpose = 'publish')
-  {        
+  {
     $this->project->read($id);
 
     // If there is a project_id in the session and the auth_user is not logged in, 
@@ -785,7 +820,7 @@ class Projects extends CI_Controller {
 
       $paymentMethodAdded = false;
       $paymentReceived = false;
-            
+
       switch( $type )
       {
         case 'credit card':
@@ -798,7 +833,7 @@ class Projects extends CI_Controller {
           if( $this->auth_user->loggedIn() )
             $balance_credit = $this->auth_user->balance(null, null, true);
           if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-          if ( $amount <= $balance_credit ) 
+          if ( $amount <= $balance_credit )
           {
             $paymentReceived = true; // we don't need payment; set it to true
           }
@@ -824,7 +859,7 @@ class Projects extends CI_Controller {
                 $paymentMethodExists = true;
                 $paymentMethodAdded = true;
                 $this->load->model('notification', 'notification', true);
-                // send out a notification about the new payment method that was added 
+                // send out a notification about the new payment method that was added
                 $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
               }
             }
@@ -841,12 +876,12 @@ class Projects extends CI_Controller {
             $amount = $this->paypal_lib->ipn_data['custom'];
             $amount = json_decode( $amount );
             $amount = $amount->amount;
-            
+
             $amount_paid = $this->paypal_lib->ipn_data['mc_gross'];
             $balance_credit = $amount - $amount_paid;
-            
+
             $this->auth_user->read($this->project->owner()->id);
-            
+
             $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
             $paymentReceived = true;
           }
@@ -877,7 +912,7 @@ class Projects extends CI_Controller {
         $this->payment->save();
         $date = $this->payment->date;
         $this->payment->clear();
-        
+
         // Payment for paying for the contest
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->designtourney;
@@ -1470,18 +1505,18 @@ class Projects extends CI_Controller {
       $this->project->save();
 
       // Now that the project is saved, let's make sure it's
-      // a complete project before we try to auto-verify 
+      // a complete project before we try to auto-verify
       // the payment method that was used to start it.
       if( $this->project->status('Complete') )
       {
         // get the paymentMethod that was used to start this project.
         $this->load->model('systemproject', 'systemProject');
         $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id );
-        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false ); 
-        
+        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false );
+
         // Now if the payment method is unverified and the user does not have
         // another verified primary payment methods, then let's mark this one
-        // a primary verified payment method and notify them. 
+        // a primary verified payment method and notify them.
         if( $paymentMethod->is('unverified') and !$paymentMethod->owner()->hasVerifiedPaymentMethod() )
         {
           $paymentMethod->markPrimaryVerified();
@@ -1539,7 +1574,7 @@ class Projects extends CI_Controller {
    * @access public
    * @return string
    */
-  public function getBudgetBox($new_project_type_id) 
+  public function getBudgetBox($new_project_type_id)
   {
     $this->project->project_type_id = $new_project_type_id;
     $this->project->initializeProject($new_project_type_id);

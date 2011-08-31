@@ -1,4 +1,5 @@
 <!-- project description and comment part -->
+<? if( !$project->winnersSelected() ): ?>
 <div class="content">
   <div id="container">
     <input type="hidden" id="current_sorter" />
@@ -58,4 +59,4 @@
     <? endif ?>
   </div>
 </div>
-
+<? endif ?>

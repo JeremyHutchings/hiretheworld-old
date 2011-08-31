@@ -19,24 +19,26 @@
         </h1>
   
         <? if ($this->auth_user->owns($job) and $this->auth_user->isClient()): ?>
-        <ul class="links right span-5">
-          <? if ($job->isFilled() && !$job->isClosed()): ?>
-            <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
-          <? elseif ($job->isOpen()): ?>
-            <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
-            <? if( $job->private ): ?>
-              <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id.'/candidates' ?>" class="private">Make Public</a></li>
-            <? else: ?>
-              <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id.'/candidates' ?>" class="private">Make Private</a></li>
-            <? endif ?>
-            <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
-          <? elseif ($job->isDraft()): ?>
-            <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
-            <li><a href="<?= HTW.'freelance/jobs/delete/'.$job->id ?>" class="delete">Delete</a></li>
-          <? elseif($job->isClosed()): ?>
-            <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
-          <? endif ?>
-        </ul>
+          <div class="links container">
+            <ul class="links">
+              <? if ($job->isFilled() && !$job->isClosed()): ?>
+                <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
+              <? elseif ($job->isOpen()): ?>
+                <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
+                <? if( $job->private ): ?>
+                  <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id.'/candidates' ?>" class="private">Make Public</a></li>
+                <? else: ?>
+                  <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id.'/candidates' ?>" class="private">Make Private</a></li>
+                <? endif ?>
+                <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
+              <? elseif ($job->isDraft()): ?>
+                <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit</a></li>
+                <li><a href="<?= HTW.'freelance/jobs/delete/'.$job->id ?>" class="delete">Delete</a></li>
+              <? elseif($job->isClosed()): ?>
+                <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
+              <? endif ?>
+            </ul>
+          </div>
         <? endif ?>
       </div>
     </div>
