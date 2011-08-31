@@ -41,6 +41,7 @@ a.action.large {
   font-weight: bold;
 }
 
+/* does the same as mkt/css/mkt.css' a.action.large */
 a.extra-large {
   font-size: 240%;
 }
