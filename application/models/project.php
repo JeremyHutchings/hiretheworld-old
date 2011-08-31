@@ -745,7 +745,7 @@ class Project extends BaseProject
   {
     if( $projectType == 'website' )
     {
-      return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id')
+      return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
         ->where('mkt_material',1)
         ->like('dt_project_types.name','website')
@@ -756,7 +756,7 @@ class Project extends BaseProject
         ->result();
     }
     
-    return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id')
+    return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('mkt_material'=>1, 'dt_project_types.name'=>$projectType))
       ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
@@ -777,7 +777,7 @@ class Project extends BaseProject
   {
     if( $projectType == 'website' )
     {
-      return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
+      return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
         ->where('status',4)
         ->like('dt_project_types.name','website')
@@ -788,7 +788,7 @@ class Project extends BaseProject
         ->get('dt_projects')
         ->result();
     }
-    return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
+    return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('status'=>4, 'dt_project_types.name'=>$projectType))
       ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
