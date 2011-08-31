@@ -2,7 +2,7 @@
 /**
  * the entries controller
  *
- * Manages design contest entries 
+ * Manages design contest entries
  *
  * @uses CI_Controller
  * @package Designtourney
@@ -12,13 +12,13 @@ class Entries extends CI_Controller {
 
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->config->setSite('designtourney');
     $this->load->helper(array('form', 'date', 's3_auth'));
     $this->load->library(array('upload'));
     $this->load->model('entry', 'entry', true);
   }
-  
+
   function add($project_id)
   {
     if( $this->auth_user->loggedIn() )
@@ -26,7 +26,7 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read( $project_id );
 
-      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 ) 
+      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 )
       {
         $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
@@ -73,7 +73,7 @@ class Entries extends CI_Controller {
     else
     {
       $this->session->set_usermsg(9, 'Please log in to submit an entry.');
-      redirect('users/login');  
+      redirect('users/login');
     }
   }
 
@@ -84,8 +84,8 @@ class Entries extends CI_Controller {
       $this->load->helper(array('path', 'file'));
       $this->load->model('project', 'project', true);
       $this->project->read($this->input->post('project_id'));
-         
-      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 ) 
+
+      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 )
       {
         $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
@@ -160,7 +160,7 @@ class Entries extends CI_Controller {
     else
     {
       $this->session->set_usermsg(9, 'Please log in to submit an entry.');
-      redirect('users/login');  
+      redirect('users/login');
     }
   }
 
@@ -203,10 +203,11 @@ class Entries extends CI_Controller {
       $data['project'] = $this->project;
       $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
       $data['page'] = 'entries';
+      $data['mktBanner'] = false;
       $data['assets'] = get_assets('entries/view');
       $data['view'] = 'entries/view';
-      $data['page_title'] = $this->entry->project()->name.' &raquo; Design Entry #'.$this->entry->number;
-      $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->user_name.' for &quot;'.$this->entry->project()->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->name.' - '.$this->entry->project()->projectType()->name.'.';
+      $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design by '.$this->entry->designer()->_html->user_name;
+      $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
       $this->load->view('includes/main', $data);
     }
   }
@@ -323,7 +324,7 @@ class Entries extends CI_Controller {
         redirect('designtourney/entries/rate/'.$this->project->id);
     }
   }
-  
+
   public function voteUp()
   {
     $this->entry->read( $this->input->post('id') );

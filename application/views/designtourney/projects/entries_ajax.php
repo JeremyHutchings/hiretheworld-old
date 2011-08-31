@@ -146,24 +146,36 @@
         <? $entry = $entryObject->load($entry) ?>
         <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
           <li class="entries-block">
-            <div class="hd">
+            <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
               <ul class="list-items">
-                <li class="num-div">
+                <li class="num-div <?= $project->winnersSelected() ? 'closed-contests-num-div' : '' ?>">
                   <? $bucket = $entry->project()->thumbsBucket() ?>
                   <? $container = $this->config->item('container_bucket') ?>
                   <? $rel = $entry->deleted ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
                   <? $href = $entry->deleted ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
-                  <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>">#<?= $entry->number?></a>
+                  <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>">
+                    <? // in closed contests pages: if the contest type and "Design" is too wide for the entry box, display only the contest type ?>
+                    <? $contestType = $project->projectType()->_html->name.' Design' ?>
+                    <? if( strlen($contestType) > 22 ): ?>
+                      <? $contestType = substr($contestType, 0, strlen($contestType)-7); ?>
+                    <? endif ?>
+                    <?= $project->winnersSelected() ? $contestType.' ' : '' ?>#<?= $entry->number ?>
+                  </a>
                 </li>
-                <li class="name-title-div">
-                  <span class="no-link">by: </span>
+                <? if( $project->winnersSelected() ): ?>
+                  <br />
+                <? endif ?>
+                <li class="name-title-div <?= $project->winnersSelected() ? 'closed-contests-name-title-div' : '' ?>">
+                  <span class="no-link <?= $project->winnersSelected() ? '' : 'open-contests-name-title-div-span' ?>">by<?= !$project->winnersSelected() ? ':' : '' ?></span>
                 </li>
-                <li class="name-div">
-                  <a href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile"><?= $entry->designer()->_html->trimmedUsername() ?></a>
+                <li class="name-div <?= $project->winnersSelected() ? 'closed-contests-name-div' : '' ?>">
+                  <a href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile">
+                    <?= $project->winnersSelected() ? $entry->designer()->_html->user_name : $entry->designer()->_html->trimmedUsername() ?>
+                  </a>
                 </li>
                 <? if ( $entry->designer()->address()->country()->_html->name != '' ): ?>
                   <li class="country-div" title="<?= $entry->designer()->address()->country()->_html->name ?>">
-                    <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->flag() ?>" />
+                    <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_html->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->name ?>" />
                   </li>
                 <? endif ?>
                 <li class="del-div" onClick ="return confirm('Are you sure you wish to delete this entry?')">
@@ -174,7 +186,19 @@
               </ul>
             </div>
             <div class="bd">
-              <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" ><img class="image_preview" src="<?= $rel ?>" alt="#<?= $entry->number ?>" /></a>
+              <? $name = strtolower($project->projectType()->_html->name) ?>
+              <? if( $entry->rank() ): ?>
+                <? $ratingDescription = 'Best '.$name.' design' ?>
+              <? elseif( $entry->rating == 5 ): ?>
+                <? $ratingDescription = 'Amazing '.$name.' design' ?>
+              <? elseif( $entry->rating == 4 ): ?>
+                <? $ratingDescription = 'Great '.$name.' design' ?>
+              <? elseif( $entry->rating == 3 ): ?>
+                <? $ratingDescription = 'Good '.$name.' design' ?>
+              <? else: ?>
+                <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
+              <? endif ?>
+              <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" ><img class="image_preview" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" /></a>
               <div class="tooltip gray18_tooltip_adapter">
                 <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                 <div class="text-left font-white word-wrap">
@@ -191,7 +215,7 @@
                   </div>
                 <? endif ?>
               <? endif ?>
-              <ul class="list-items">
+              <ul class="list-items <?= $project->winnersSelected() ? 'closed-contests-list-items' : 'open-contests-list-items' ?>">
                 <? if ( $canViewRatings || $this->auth_user->id == $entry->designer_id ): ?>
                   <? if ( isset($project) ): ?>
                     <li class="thumb-div up-img">
