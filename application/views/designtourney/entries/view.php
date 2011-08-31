@@ -13,14 +13,29 @@
         <a href="#" id="comment" class="action">Leave a comment</a>
       </div>
     <? endif ?>
+
+    <h1 class="prepend-top"><?= $entry->project()->projectType()->_html->name ?> Design by <?= $entry->designer()->_html->user_name ?></h1>
+
+    <? $name = strtolower($project->projectType()->_html->name) ?>
+    <? if( $entry->rank() ): ?>
+      <? $ratingDescription = 'Best '.$name.' design' ?>
+    <? elseif( $entry->rating == 5 ): ?>
+      <? $ratingDescription = 'Amazing '.$name.' design' ?>
+    <? elseif( $entry->rating == 4 ): ?>
+      <? $ratingDescription = 'Great '.$name.' design' ?>
+    <? elseif( $entry->rating == 3 ): ?>
+      <? $ratingDescription = 'Good '.$name.' design' ?>
+    <? else: ?>
+      <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
+    <? endif ?>
     <?
       $bucket = $entry->project()->bucket();
       $container = $this->config->item('container_bucket');
     ?>
-    <img src="<?= get_link($container,$bucket.'/'.$entry->name()) ?>" alt="Entry" class="prepend-top append-bottom entry hidden" />
+    <img src="<?= get_link($container,$bucket.'/'.$entry->name()) ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name : 'Entry' ?>" class="prepend-top append-bottom entry hidden" />
 
     <? if(!empty($entry->description)): ?>
-      <h5>Description:</h5>
+      <h5><?= $entry->project()->projectType()->_html->name ?> Description:</h5>
       <p><?= $entry->_html->description ?></p>
     <? endif ?>
 
@@ -29,8 +44,17 @@
       <p><?= $entry->_html->disclaimer ?></p>
     <? endif ?>
 
-    <div class="discussion-div span-24 last">
-      <?= $entry_discussion ?>
-    </div>
+    <? if( !$entry->project()->winnersSelected() ): ?>
+      <div class="discussion-div span-24 last">
+        <?= $entry_discussion ?>
+      </div>
+    <? endif ?>
+
+    <? if( $entry->project()->winnersSelected() ): ?>
+      <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
+      <div class="span-18 prepend-2 center last">
+        <a class="action span-18 prepend-3 large" href="/users/register/?register_action=start-a-contest">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+      </div>
+    <? endif ?>
   </div>
 </div>
