@@ -1,8 +1,44 @@
-ul
-{
-  margin:0; 
+#dashboard ul {
+  margin: 0;
   list-style-type: none;
 }
+#dashboard li {
+  margin: 0 0 6px 16px;
+  padding: 0 0 0 24px;
+  line-height: 24px;
+}
+#dashboard li.done {
+  background: url('/application/images/check.png') no-repeat;
+}
+#dashboard li.new {
+  background: url('/application/images/checkbox.png') no-repeat;
+}
+#completeness-bar {
+  border: 1px solid black;
+  height: 16px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+  background-color: white;
+  -moz-box-shadow: inset 0 0 6px black;
+  -webkit-box-shadow: inset 0 0 6px black;
+  box-shadow: inset 0 0 6px black;
+}
+#completeness-progress {
+  padding: 1px;
+  height: 14px;
+  -moz-border-radius: 2px;
+  border-radius: 2px;
+  background-color: #01a5e6;
+  -moz-box-shadow: inset 0 0 4px black;
+  -webkit-box-shadow: inset 0 0 4px black;
+  box-shadow: inset 0 0 4px black;
+}
+p.small {
+  line-height: 1.4em;
+}
+
+
+
 li.new div.body
 {
   font-weight: bold !important;
@@ -20,22 +56,6 @@ div.box
 ul div.wrapper
 {
   padding: 0 0 10px !important;
-}
-li.done
-{
-  background: url('/application/images/check.png') no-repeat 0 2px !important;
-  padding: 3px 20px !important;
-  margin-bottom:10px !important;
-  font-weight: bold !important;
-  opacity: 0.5 !important;
-}
-li.new
-{
-  background: url('/application/images/checkbox.png') no-repeat 0 4px !important;
-  padding: 3px 20px !important; 
-  margin-bottom:10px !important;
-  font-weight: bold !important;
-  font-size: 12px !important;
 }
 
 div.button.yellow
@@ -61,7 +81,7 @@ span.wrap-up, span.almost
 }
 #myJobApplications a, #wgtJobPostings a, #wgtContests .contests, .urgent p
 {
-	font-weight: bold;
+  font-weight: bold;
 }
 a.otheraction
 {
@@ -91,8 +111,4 @@ img.freelancer-avatar
 {
   float: left;
   padding-right: 5px;
-}
-.bold
-{
-	font-weight: bold;
 }

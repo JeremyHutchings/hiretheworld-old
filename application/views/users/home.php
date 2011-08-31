@@ -1,3 +1,56 @@
+<div id="dashboard" class="container prepend-top">
+  <div class="span-15 append-9 last">
+    <div class="portalBlock span-15">
+      <div class="portalHeader">
+        <h3>Create your account!</h3>
+      </div>
+      <div class="portalContent">
+        <p class="span-14">
+          Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.
+        <p>
+        <div class="span-7">
+          <ul>
+            <li class="done">
+              <a href="">Step 1: Fill out your personal information.</a>
+            </li>
+            <li class="new">
+              <a href="">Step 2: Confirm your email.</a>
+            </li>
+          </ul>
+        </div>
+        <div class="span-7">
+          <a href="" class="action right">Compete in Contests</a>
+        </div>
+        <hr class="span-14" />
+        <div class="span-14">
+          <ul>
+            <li class="done">
+              <a href="">Step 3: Create an attractive profile to work with the best employers.</a>
+            </li>
+          </ul>
+        </div>
+        <div class="span-6 prepend-1">
+          <div id="completeness-bar">
+            <div id="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+          </div>
+          <p class="small">
+            Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
+            Minimum 75% is required.
+          </p>
+        </div>
+        <div class="span-7">
+          <a href="" class="action right">Find Work</a>
+        </div>
+        <hr class="span-14" />
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
 <? if ($this->auth_user->isProvider()) $completeness = $this->auth_user->profileCompleteness(); else $completeness = 1; ?>
 <input id="completeness" type="hidden" value="<?= $completeness ?>" />
 <div id="confirm-email-box" class="hidden">
