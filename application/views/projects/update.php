@@ -64,7 +64,15 @@
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
               Time Remaining
             </div>
-            <div class="giant"><?= $proj->obj->remainingTime() ?></div>
+            <?
+              // only use the first bit of remaining time
+              $remainingTime = $proj->obj->remainingTime();
+              if (preg_match('/^(\d+)\s*(\w+)/', $remainingTime, $matches))
+              {
+                $remainingTime = "{$matches[1]} {$matches[2]}";
+              }
+            ?>
+            <div class="giant"><?= $remainingTime ?></div>
           </div>
           <div class="span-3">
             <div class="small">
