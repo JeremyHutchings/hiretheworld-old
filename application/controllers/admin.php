@@ -32,7 +32,7 @@ class Admin extends CI_Controller {
    */
   function index()
   {
-    $this->unpaidProjects();
+    $this->listUsers();
   }
 
   /**
