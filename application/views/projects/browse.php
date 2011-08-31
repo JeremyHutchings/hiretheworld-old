@@ -33,7 +33,8 @@
             $current = ' class="current"';
           }
 
-          echo "<li$current><a href=\"$url\">$text</a></li>";
+          $custom_id = ($text == 'Custom Filter') ? ' id="custom_filter_tab"' : '';
+          echo "<li$current$custom_id><a href=\"$url\">$text</a></li>";
         }
       ?>
       </ul>

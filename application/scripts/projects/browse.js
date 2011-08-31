@@ -32,9 +32,8 @@ function update(url) {
         $('#list').html(data);
 
         // switch to custom filter tab
-        // TODO: make with IDs so you don't have to rely on the :last pseudo selector
         $('#sub-tabs li').removeClass('current');
-        $('#sub-tabs li:last').addClass('current');
+        $('#custom_filter_tab').addClass('current');
 
         $.modal.close();
         qtips();
