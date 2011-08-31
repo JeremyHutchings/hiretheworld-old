@@ -142,7 +142,6 @@ $(function(){
   });
 
   $('#user-filters-rename input').keyup(function(ev) {
-    // handle escape key TODO: does not currently work
     if (ev.which == 27)
     {
       var parent = $(this).closest('div');
@@ -150,7 +149,7 @@ $(function(){
       var rename_filter = $('#' + id);
 
       parent.hide();
-      rename_filter.css('visibility', 'visible');
+      rename_filter.show();
     }
     else if (ev.which == 13)
     {
