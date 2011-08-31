@@ -72,24 +72,52 @@
 	word-wrap: break-word;
 }
 
-#brief .gray-box {
-  border: 1px solid #ddd;
+/*----------------------------------------
+ *
+ * Basic Frame Styles
+ *
+ ----------------------------------------*/
+.frame {
+  padding: 1.2em 1.2em 0 1.2em;
+  border: 1px solid #dee0e0;
+  background-color: #f2f5f4;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
   border-radius: 5px;
-	-moz-border-radius: 5px;
-  padding: 15px;
-  float: left;
-  position: relative;
-	background: #f5f6f7
+}
+.frame hr {
+  background-color: #cecece;
+  border-bottom: 1px solid #fff;
 }
 
-#brief .gray-box h3 {
-	font-size: 19px;
-	color: #222;
-}
 
-#brief .white-box h3 {
-	font-size: 19px;
-	color: #222;
+/*----------------------------------------
+ *
+ * Frame typography
+ *
+ ----------------------------------------*/
+.frame h3 {
+  color: #12181f;
+  font-weight: bold;
+  margin-bottom: 0.2em;
+}
+.frame p {
+  color: #434343;
+}
+h3 {
+  color: #12181f;
+  font-weight: bold;
+  margin-bottom: 0.2em;
+}
+/*----------------------------------------
+ *
+ * Frame Color variants
+ *
+ ----------------------------------------*/
+.frame.grey {
+  border: 1px solid #dee0e0;
+  background-color: #f2f5f4;
 }
 
 /*-----------------------------

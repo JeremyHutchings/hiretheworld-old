@@ -5,31 +5,24 @@
 <? endif ?>
 <div id="brief" class="span-24 last">
 	<? // LEFT SECTION ?>
-	<div class="span-6 gray-box">
+	<div class="span-6 frame grey">
 		<h3>Project Type</h3>
-		<div class="span-6 font-dark last append-bottom">
-			<?= ($project->projectType()->_html->description == '')? $project->projectType()->_html->name : $project->projectType()->_html->description ?>
-		</div>
+		<p><?= ($project->projectType()->_html->description == '')? $project->projectType()->_html->name : $project->projectType()->_html->description ?></p>
 		<hr/>
 		<h3>Project Name</h3>
-		<div class="span-6 font-dark append-bottom last">
-			<?= $project->_html->name ?>
-		</div>
+		<p><?= $project->_html->name ?></p>
 		<? $leftquestions = $project->briefQuestions(0); ?>
 		<? foreach( $leftquestions as $question ): ?>
 			<? if( $project->getAnswer($question->id ) != null): ?>
 				<hr/>
 				<h3><? echo _htmltransform($question->brief_statement) ?></h3>
-				<div class="span-6 font-dark append-bottom last">
-					<?= $project->_html->getAnswer($question->id) ?>
-				</div>
+				<p><?= $project->_html->getAnswer($question->id) ?></p>
 			<? endif?>
 		<? endforeach?>
 		<? if( $project->file() ): ?>
+			<hr/>
 			<h3>Files</h3>
-			<div class="span-6 font-dark append-bottom last">
-				<a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
-			</div>
+			<p><a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a></p>
 		<? endif ?>
 	</div>
 	<? // RIGHT SECTION ?>
