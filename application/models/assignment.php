@@ -97,6 +97,7 @@ class Assignment extends BaseModel
     
     $this->db->group_by($this->_table.'.id');
     if( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC', 'start_date' => 'DESC' );
+    
     if( !is_null($limit) )
     {
       if( !is_null($start) ) $this->db->limit( $limit, $start );
