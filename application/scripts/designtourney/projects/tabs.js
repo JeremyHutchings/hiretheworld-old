@@ -27,7 +27,7 @@ function init() {
   var i = 0;
 
   for ( var id in tabLinks ) {
-    tabLinks[id].onclick = showTab;
+    $(tabLinks[id]).click(showTab);
     tabLinks[id].onfocus = function() { this.blur() };
     if ( i == 0 ) tabLinks[id].className = 'selected';
     i++;

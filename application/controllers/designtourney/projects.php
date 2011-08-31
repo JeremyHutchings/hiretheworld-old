@@ -255,6 +255,8 @@ class Projects extends CI_Controller {
       $data['project']['tax'] = money( $tax );
       $data['project']['subtotal'] = money( $subtotal );
       $data['project']['total'] = money( $total );
+
+      $data['step'] = 4;
     }
      
     // contest-details page
@@ -278,6 +280,8 @@ class Projects extends CI_Controller {
       $this->project->saveFeatures( $paid_features,$free_features );
       $this->project->savePrizes($this->input->post('prize'));
       $data['project']['subtotal'] = money( $this->project->amount( false ) );
+
+      $data['step'] = 3;
     }
 
     // create-brief page
@@ -285,7 +289,10 @@ class Projects extends CI_Controller {
     {
       $this->project->saveAnswers();
       $this->project->saveStyles( $this->input->post('style_id') );
-      $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
+      if( is_null( $this->project->prize(1)->amount ) )
+        $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
+      elseif( $this->input->post('prize') )
+        $this->project->savePrizes( $this->input->post('prize') );
       $config['upload_path'] = './application/tmp/';
       $config['max_size'] = '51200';
       $config['encrypt_name'] = true;
@@ -311,6 +318,8 @@ class Projects extends CI_Controller {
         }
       }
       $data['project']['subtotal'] = money( $this->project->amount( false ) );
+
+      $data['step'] = 2;
     }
     
     $data['data'] = json_encode ( $data );

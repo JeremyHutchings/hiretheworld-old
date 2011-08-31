@@ -15,6 +15,11 @@ function ordinal(n) {
 }
 
 function updateViews( data ) {
+  if( data.step ) {
+    var index = data.step - 1;
+    console.log(index);
+    $('#tabs li:gt('+index+')').removeClass('past').addClass('future');
+  }
   if( data.file ) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
   }
@@ -100,7 +105,7 @@ function setup()
     if( collection.length > 0 ) {
       for( i = 0; i < collection.length; i++ ) {
         $(collection[i]).rules('add', {required : function(element) {
-          return $(element).is(':visible') 
+          return $(element).is(':visible'); 
         }});
       } 
       if( $('input[name="email"]').length > 0) {
@@ -167,31 +172,58 @@ $(function()
   });
 
   $('#tab1').click(function(ev) { 
-    $('input[name="step"]').val(1); 
-    setup();
+    if( $(this).parent().hasClass('future') ) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+    else {
+      $('input[name="step"]').val(1); 
+      setup();
+    }
   });
+
   $('#tab2').click(function(ev) { 
-    $('input[name="step"]').val(2); 
-    setup();
+    if( $(this).parent().hasClass('future') ) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+    else {
+      $('input[name="step"]').val(2); 
+      setup();
+    }
   });
   $('#tab3').click(function(ev) { 
-    $('input[name="step"]').val(3);
-    setup();
+    if( $(this).parent().hasClass('future') ) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+    else {
+      $('input[name="step"]').val(3);
+      setup();
+    }
   });
   $('#tab4').click(function(ev) { 
-    $('input[name="step"]').val(4);
-    setup();
-  });
-  $('#tab1').click(function(ev){ 
-    $('input[name="step"]').val(1);
-    setup();
+    if( $(this).parent().hasClass('future') ) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+    else {
+      $('input[name="step"]').val(4);
+      setup();
+    }
   });
 
 
-  $('#tabs li.past').live('click', function(ev){
-    $('#tabs li.current').removeClass('current').addClass('past');
-    $(this).removeClass('past').addClass('current');   
+  $('#tabs li').live('click', function(ev){
+    if( $(this).hasClass('past') ) {
+      $('#tabs li.current').removeClass('current').addClass('past');
+      $(this).removeClass('past').addClass('current');   
+    }
+    else if( $(this).hasClass('future') )
+      ev.preventDefault();
   });
+
+
 
   $('input#pref').live('click', function(ev) {
     $('#all-styles').removeClass('hidden');
