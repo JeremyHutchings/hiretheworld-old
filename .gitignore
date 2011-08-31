@@ -4,7 +4,7 @@
 /.htaccess
 /application/config/config.php
 /application/config/database.php
-/application/tests/TEMPLATE*
+/application/phpunit_tests/artefacts/*
 /application/tmp
 /app_paths.php
 /index.php

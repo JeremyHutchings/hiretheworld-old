@@ -25,12 +25,13 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <h1><?= $project->_html->name ?></h1>
-      <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
-        <a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project">
-          <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
-        </a>
-      <? endif ?>
+      <div class="span-15">
+        <h1 class="word-wrap"><?= $project->_html->name ?></h1>
+        <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
+          <a href="<?= HTW.'designtourney/projects/delete/'.$project->id ?>" title="delete project" class="delete-project">
+            <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
+          </a>
+        <? endif ?>
         <ul class="project-info">
           <li>Contest Holder: <a href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>"><?= $project->owner()->_html->displayName() ?></a>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
@@ -44,12 +45,43 @@
             </a>
           </li>
         </ul>
-        <? if( !$this->auth_user->loggedIn() ): ?>
-          <div class="span-24">
-            <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action-right right">Register and Start Your Contest Now!</a>
-          </div>
-        <? endif ?>
-        <div id="sub-tabs">
+      </div>
+      <? if( !$this->auth_user->loggedIn() ): ?>
+        <div class="span-24">
+          <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action-right right">Register and Start Your Contest Now!</a>
+        </div>
+      <? endif ?>
+      <div class="links container">
+        <ul class="links">
+          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
+            <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask your friends</a></li>
+            <div id="ask_div" class="tooltip">
+              Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
+              <br /><br />
+              <a href="<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>">
+                <?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>
+              </a>
+            </div>
+            <? if( !$project->ended() ): ?>
+              <li><a href="#" class="close">End Contest</a></li>
+              <div id="close_div" class="tooltip">
+                Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
+                <br /><br />
+                <a href="<?= HTW.'designtourney/projects/closeContest/'.$project->id ?>" class="action right">
+                  End Contest
+                </a>
+              </div>
+            <?endif ?>
+          <? endif ?>
+          <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
+            <li><a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="update">Update brief</a>
+          <? endif ?>
+          <? if( $project->published() ): ?>
+            <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
+          <? endif ?>
+        </ul>
+      </div>
+      <div id="sub-tabs" class="span-24">
         <ul>
           <? if( $this->project->published() ): ?>
             <li <?= ($page== "entries")? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">Entries</a></li>
@@ -80,34 +112,6 @@
           <? endif ?>
         </ul>
       </div>
-      <ul class="links right">
-        <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
-          <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask your friends</a></li>
-          <div id="ask_div" class="tooltip">
-            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
-            <br /><br />
-            <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>">
-              <?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>
-            </a>
-          </div>
-          <? if( !$project->ended() ): ?>
-            <li><a href="#" class="close">End Contest</a></li>
-            <div id="close_div" class="tooltip">
-              Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-              <br /><br />
-              <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" class="action right">
-                End Contest
-              </a>
-            </div>
-          <?endif ?>
-        <? endif ?>
-        <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
-          <li><a href="<?= site_url('designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="update">Update brief</a>
-        <? endif ?>
-        <? if( $project->published() ): ?>
-          <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
-        <? endif ?>
-      </ul>
     </div>
   </div>
   <div class="container">
