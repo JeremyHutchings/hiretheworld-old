@@ -41,7 +41,7 @@ class Home extends CI_Controller {
       if( $this->auth_user->isClient() )
       {
         $this->load->model('job', 'job', true);
-        $data['jobs'] = $this->fr_user->recentJobs('open', true, true);
+        $data['jobs'] = $this->fr_user->recentJobs('active', true);
         $data['jobObject'] = $this->job;
       }
       else

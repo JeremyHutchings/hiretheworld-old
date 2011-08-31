@@ -297,7 +297,7 @@ class HTW_User extends BaseModel
    * @access protected
    * @return array
    */
-  protected function jobFilter($status, $includePrivate, $includeNotApproved)
+  protected function jobFilter($status, $includePrivate)
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
@@ -307,7 +307,6 @@ class HTW_User extends BaseModel
       'deleted'   => 0
     );
     if ( !$includePrivate ) $filter['private'] = 0;
-    if ( !$includeNotApproved ) $filter['approved'] = 1;
     return $filter;
   }
 
@@ -318,10 +317,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function jobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
+  public function jobs($status = 'all', $includePrivate = false)
   {
     $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate, $includeNotApproved);
+    $filter = $this->jobFilter($status, $includePrivate);
     return $CI->job->get($filter);
   }
 
@@ -332,10 +331,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return integer
    */
-  public function numberOfJobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
+  public function numberOfJobs($status = 'all', $includePrivate = false)
   {
     $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate, $includeNotApproved);
+    $filter = $this->jobFilter($status, $includePrivate);
     return $CI->job->count($filter);
   }
 
@@ -346,10 +345,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function recentJobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
+  public function recentJobs($status = 'all', $includePrivate = false)
   {
     $this->db->limit(5);
-    return $this->jobs($status, $includePrivate, $includeNotApproved);
+    return $this->jobs($status, $includePrivate);
   }
 
   /**

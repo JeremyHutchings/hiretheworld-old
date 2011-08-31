@@ -1341,9 +1341,9 @@ class Users extends CI_Controller {
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
       
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open', true, true) > 0 )
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('allow invitation', true) > 0 )
       {
-        $openJobs = $this->auth_user->jobs('open', true, true);
+        $openJobs = $this->auth_user->jobs('allow invitation', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
@@ -1474,13 +1474,13 @@ class Users extends CI_Controller {
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
     $data['pagination'] = $this->pagination;
-
+    
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('open', true, true) > 0 )
+    if( $this->auth_user->numberOfJobs('allow invitation', true) > 0 )
     {
-      $openJobs = $this->auth_user->jobs('open', true, true);
+      $openJobs = $this->auth_user->jobs('allow invitation', true);
       $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }

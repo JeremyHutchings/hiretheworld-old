@@ -295,7 +295,7 @@ class Jobs extends CI_Controller {
           if( $this->job->is('draft') )
           {
             $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
-            $this->history->push('freelance/jobs');
+            $this->history->push('freelance/jobs/draft');
           }
           else
           {
@@ -552,8 +552,10 @@ class Jobs extends CI_Controller {
       $this->application->invite_msg = $msg;
       $this->application->invite($job_id, $candidate_id);
       $this->application->read( array('provider_id' => $candidate_id, 'job_id' => $job_id) );
+      
       $this->load->model('notification', 'notification', true);
       $this->notification->jobInvitation($this->job, $this->application);
+      
       $data['data'] = true;
     }
     else

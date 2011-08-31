@@ -47,6 +47,21 @@ update fr_jobs set status = 3 where status = 5;
 update fr_jobs set status = 5 where status = 7;
 update fr_jobs set status = 6 where status = 8;
 update fr_jobs set status = 7 where status = 9;
+ 
+/* make the jobs 'ended' if they have finished assignments */
+update fr_jobs set status = 7 where id in (select job_id from fr_assignments where end_date is not null and reason_id!=3);
+ 
+/* make the jobs 'hired' if they have started assignments */
+update fr_jobs set status = 6 where id in (select job_id from fr_assignments where end_date is null);
+
+/* make the open jobs 'interviewing' if they have candidates in the 'interviewing' status */
+update fr_jobs set status = 5 where id in (select job_id from fr_candidates where status>=7) and status=4;
+
+/* make the applications 'hired' if they are related to finished assignments */
+update fr_candidates set status=9 where id in (select application_id from fr_assignments where end_date is not null) and status!=9;
+
+/* make the applications 'hired' if they are not pending and are related to started assignments */
+update fr_candidates set status=9 where id in (select application_id from fr_assignments where end_date is null ) and status not in (8,9);
 
 /* Related changes in summary views */
 

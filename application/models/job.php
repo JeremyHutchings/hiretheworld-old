@@ -142,6 +142,8 @@ class Job extends BaseProject
       {
         if( $status == 'open' )
           return array(self::$_STATUS['open'], self::$_STATUS['interviewing']);
+        elseif( $status == 'allow invitation' )
+          return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['interviewing']);
         elseif( $status == 'active' )
           return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['interviewing'], self::$_STATUS['hired']);
         elseif( $status == 'archive' )
@@ -361,7 +363,7 @@ class Job extends BaseProject
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
       ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0) )
-      ->where_in( 'fr_jobs.status', array(1, 7) )
+      ->where_in( 'fr_jobs.status', array(3, 4, 5) )
       ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
       ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
       ->get($this->_table)->result();
@@ -438,8 +440,7 @@ class Job extends BaseProject
    *
    * @param {bool} $format : status description format
    *      'full'  - status + time description
-   *      'short' - a status description ('This job is...')
-   *      'status'- status only
+   *      'short' - status description only
    *      'time'  - time description only
    *
    * @return string
@@ -451,44 +452,39 @@ class Job extends BaseProject
     if( $this->status == self::$_STATUS['draft'] )
     {
       $diff = diffToString(diff($now, $this->activity_date));
-      $short = 'Draft Created';
-      $statusDescription = 'Draft job (Not published)';
+      $short = 'Draft';
+      if( $format == 'full' ) return $short.' Created '.$diff;
     }
     elseif( $this->status == self::$_STATUS['pending'] )
     {
       $diff = diffToString(diff($now, $this->publish_date));
-      $short = 'Awaiting moderation';
-      $statusDescription = 'This job is been awaiting moderation';
+      $short = 'Awaiting Moderation';
+      if( $format == 'full' ) return $short.'. Posted '.$diff;
     }
     elseif( ($this->status == self::$_STATUS['open']) or ($this->status == self::$_STATUS['interviewing']) )
     {
       $diff = diffToString(diff($now, $this->publish_date));
-      $short = 'Job Open';
-      $statusDescription = 'This Job is Open';
-    }
+      $short = 'Open';
+   }
     elseif( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->start_date));
-      $short = 'Job Started';
-      $statusDescription = 'This job has started';
+      $short = 'Started';
     }
     elseif( $this->status == self::$_STATUS['ended'] )
     {
       $diff = diffToString(diff($now, $this->close_date));
-      $short = 'Job Completed';
-      $statusDescription = 'This job has been completed';
+      $short = 'Completed';
     }
     elseif( $this->status == self::$_STATUS['canceled'] )
     {
       $diff = diffToString(diff($now, $this->close_date));
-      $short = 'Job Canceled';
-      $statusDescription = 'This job has been canceled';
+      $short = 'Canceled';
     }
 
     if( $format == 'short' ) return $short;
     elseif( $format == 'full' ) return $short.' '.$diff;
     elseif( $format == 'time' ) return $diff;
-    else return $statusDescription;
   }
 
   /**

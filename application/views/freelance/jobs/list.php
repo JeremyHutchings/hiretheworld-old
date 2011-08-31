@@ -1,6 +1,6 @@
 <? // THE POST A JOB BUTTON ON THE TOP ?>
 <div class="span-24">
-  <div class="prepend-20 span-4 right">
+  <div class="prepend-21 span-3 right last">
     <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
   </div>
 </div>

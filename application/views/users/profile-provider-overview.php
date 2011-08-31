@@ -58,7 +58,7 @@
   <? endif ?>
   
   <? // Invitation Display ?>  
-  <? if ($this->auth_user->numberOfJobs('open', true, true) > 0  and $user->id != $this->auth_user->id): ?>
+  <? if ($this->auth_user->numberOfJobs('allow invitation', true) > 0  and $user->id != $this->auth_user->id): ?>
     <?
       // manually create the dropdown list here because we want to exclude users who have withdrawn
       $filteredJobs = array();

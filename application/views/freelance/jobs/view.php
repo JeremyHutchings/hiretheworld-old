@@ -23,7 +23,7 @@
   
       <div class="span-6 last">
         <div id="note" class="span-6 last note">
-          <div class="span-6 last append-bottom header-lg">Job Is <?= $job->status('short') ?></div>
+          <div class="span-6 last append-bottom header-lg">Job is <?= $job->status('short') ?></div>
           <div class="span-6 last header-lg">Total Applicants: <?= $job->numberOfCandidates() ?></div>
           
           <? if( $job->allowInvitation($this->auth_user) ): ?>

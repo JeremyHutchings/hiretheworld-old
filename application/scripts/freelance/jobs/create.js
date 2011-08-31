@@ -236,7 +236,6 @@ $(function()
       $('.fixed_form').removeClass('hidden');
       $('#budget_label').html('Estimated Budget:');
     }
-    $('form#job').validate().element('#budget_input');
   };
 
   $('select[name="heard-about-us"]').change( function(ev){

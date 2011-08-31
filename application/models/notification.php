@@ -1010,55 +1010,54 @@ class Notification extends BaseModel
     $this->event('8', 'hiretheworld', $data);
   }
 
-  function jobInvitation($job, $candidate)
+  function jobInvitation($job, $application)
   {
-    $data['user'] = $candidate;
+    $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been invited to apply for '.$job->title;
     $data['subject'] = 'Job Invitation';
-    $data['msg'] = $candidate->inviteMsg();
+    $data['msg'] = $application->inviteMsg();
     $this->event('20', 'freelance', $data);
   }
 
-  function invitationAccepted($candidate)
+  function invitationAccepted($application)
   {
-    $data['user'] = $candidate->job()->owner();
-    $data['job'] = $candidate->job();
-    $data['sender'] = $candidate;
-    $data['source_id'] = $candidate->id;
-    $data['body'] = $candidate->displayName().' has accepted your invitation for '.$candidate->job()->title;
+    $data['user'] = $application->job()->owner();
+    $data['job'] = $application->job();
+    $data['sender'] = $application;
+    $data['source_id'] = $application->id;
+    $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
     $data['subject'] = 'Job Invitation Accepted';
     $this->event('33', 'freelance', $data);
   }
 
-  function newCandidate($candidate)
+  function newCandidate($application)
   {
-    $job = $candidate->job();
+    $job = $application->job();
     $data['user'] = $job->owner();
     $data['job'] = $job;
-    $data['candidate'] = $candidate;
+    $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
     $this->event('2', 'freelance', $data, true);
   }
 
-  function rejectApplication($candidate, $author)
+  function rejectApplication($application, $author)
   {
-    $data['user'] = $candidate->provider();
-    $data['candidate'] = $candidate;
-    $data['job'] = $candidate->job();
-    $data['source_id'] = $candidate->id;
-    $data['body'] = $author->displayName().' has rejected your application for '.$candidate->job()->title;
-    $data['subject'] = 'Application for "'.$candidate->job()->title.'" was Rejected';
+    $data['user'] = $application->provider();
+    $data['job'] = $application->job();
+    $data['source_id'] = $application->id;
+    $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
+    $data['subject'] = 'Application for "'.$application->job()->title.'" was Rejected';
     $this->event('18', 'freelance', $data, true);
   }
 
-  function interview($comment, $candidate)
+  function interview($comment, $application)
   {
-    $job = $candidate->job();
+    $job = $application->job();
     $author = $comment->author();
     $data['job'] = $job;
     $data['comment'] = $comment;
@@ -1068,7 +1067,7 @@ class Notification extends BaseModel
 
     if( $author->owns($job) )
     {
-      $data['user'] = $candidate;
+      $data['user'] = $application->provider();
       $data['body'] = $author->displayName().' has asked you an interview question for '.$job->title;
     }
     else
@@ -1078,12 +1077,12 @@ class Notification extends BaseModel
     }
 
     $redirect_link = '';
-    if( $candidate->is('hired') )
-      $redirect_link = 'freelance/assignments/view/'.$candidate->assignment()->id.'/#interview-thread';
+    if( $application->is('hired') )
+      $redirect_link = 'freelance/assignments/view/'.$application->assignment()->id.'/#interview-thread';
     elseif($author->owns($job))
       $redirect_link = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
     else
-      $redirect_link = 'freelance/applications/view/'.$job->id.'/'.$candidate->id.'/#interview-thread';
+      $redirect_link = 'freelance/applications/view/'.$job->id.'/'.$application->provider_id.'/#interview-thread';
 
     $data['redirect_link'] = $redirect_link;
     $this->event('17', 'freelance', $data);
@@ -1091,9 +1090,9 @@ class Notification extends BaseModel
     return $redirect_link;
   }
 
-  function jobCriteriaChange($job, $candidate)
+  function jobCriteriaChange($job, $application)
   {
-    $data['user'] = $candidate;
+    $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
@@ -1102,25 +1101,25 @@ class Notification extends BaseModel
     $this->event('50', 'freelance', $data);
   }
 
-  function jobOffer($job, $candidate)
+  function jobOffer($job, $application)
   {
-    $data['user'] = $candidate;
+    $data['user'] = $application->provider;
     $data['job'] = $job;
-    $data['sender'] = $candidate->job()->owner();
+    $data['sender'] = $application->job()->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been offered the job '.$job->title;
     $data['subject'] = 'Job Offer';
     $this->event('40', 'freelance', $data);
   }
 
-  function rejectJobOffer($candidate, $author)
+  function rejectJobOffer($application, $author)
   {
-    $data['user'] = $candidate->job()->owner();
-    $data['job'] = $candidate->job();
+    $data['user'] = $application->job()->owner();
+    $data['job'] = $application->job();
     $data['sender'] = $author;
-    $data['source_id'] = $candidate->job()->id;
-    $data['body'] = $author->displayName().' has rejected your job offer for '.$candidate->job()->title;
-    $data['subject'] = 'Offer for "'.$candidate->job()->title.'" was Rejected';
+    $data['source_id'] = $application->job()->id;
+    $data['body'] = $author->displayName().' has rejected your job offer for '.$application->job()->title;
+    $data['subject'] = 'Offer for "'.$application->job()->title.'" was Rejected';
     $this->event('41', 'freelance', $data);
   }
 
