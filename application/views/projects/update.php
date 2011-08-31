@@ -77,7 +77,7 @@
             <a href="<?= $submit_url ?>" class="small action right span-2">Submit Entry</a>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
-            <?= $proj->obj->public_description ?>
+            <?= nl2br($proj->obj->_html->public_description) ?>
           </div>
           <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" />
         </div>
@@ -122,7 +122,7 @@
             <a href="<? site_url('freelance/applications/create/'.$proj->obj->id) ?>" class="small action right span-2">Apply</a>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
-            <?= $proj->obj->description ?>
+            <?= nl2br($proj->obj->_html->description) ?>
           </div>
           <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" />
         </div>
