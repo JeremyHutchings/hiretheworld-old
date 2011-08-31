@@ -42,6 +42,9 @@
   </div>
 </div>
 <div id="browse" class="prepend-top">
+  <div class="confirm-delete-dialog">
+    Do you really want to delete this filter?
+  </div>
   <div class="container">
     <div class="span-6">
       <div class="portalBlock span-6">

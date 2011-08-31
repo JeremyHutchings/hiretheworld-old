@@ -57,16 +57,31 @@ $(function(){
   qtips();
   $('a.delete-filter').live('click', function(ev) {
     ev.preventDefault();
-    // TODO: Confirm delete before actually deleting pls
+
     var id = $(this).attr('href');
-    $.getJSON(
-      $('#base_url').val() + 'projects/deleteFilter', {
-        id: id
-      }, function(data) {
-        if (data === true) {
-          $('#' + id).remove();
+    $("#browse .confirm-delete-dialog").dialog({
+      resizable: false,
+      modal: true,
+      buttons: {
+        Cancel: function() {
+          $( this ).dialog( "close" );
+        },
+        Ok: function() {
+          $.getJSON(
+            $('#base_url').val() + 'projects/deleteFilter', {
+              id: id
+            },
+            function(data) {
+              if (data === true) {
+                $('#' + id).remove();
+              }
+            });
+
+          $( this ).dialog( "close" );
         }
-      });
+      }
+    });
+
   });
 
   var form = $('#user-filters').closest('form');

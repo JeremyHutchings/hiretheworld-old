@@ -1,3 +1,7 @@
+#browse .confirm-delete-dialog
+{
+  display: none;
+}
 #browse .portalHeader {
   background: url('/application/images/header-yellow.jpg') repeat-x;
 }
