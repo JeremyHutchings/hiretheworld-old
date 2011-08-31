@@ -720,8 +720,8 @@ class UsersFilters extends BaseModel
     );
 
     // populate check state
-    $contest_types = json_decode($this->subcategory_list_contest);
-    if (!is_object($contest_types))
+    $contest_types = json_decode($this->subcategory_list_contest, true);
+    if (!is_array($contest_types))
     {
       // if no freelance jobs are selected as well, we want all contests
       // and all freelance jobs
@@ -736,7 +736,7 @@ class UsersFilters extends BaseModel
     // handle contest types
     foreach ($contest_types as $contest_type => $categories)
     {
-      if (!is_object($categories))
+      if (!is_array($categories))
       {
         $data[$contest_type]->state = true;
         continue;
@@ -745,7 +745,7 @@ class UsersFilters extends BaseModel
       // handle categories
       foreach ($categories as $category_id => $subcategories)
       {
-        if (!is_object($subcategories))
+        if (!is_array($subcategories))
         {
           $data[$contest_type]->subcategories[$category_id]->state = true;
           continue;
@@ -813,8 +813,8 @@ class UsersFilters extends BaseModel
     }
 
     // populate check state
-    $categories = json_decode($this->subcategory_list_freelance);
-    if (!is_object($categories))
+    $categories = json_decode($this->subcategory_list_freelance, true);
+    if (!is_array($categories))
     {
       // if no contest jobs are selected as well, we want all contests
       // and all freelance jobs
@@ -829,7 +829,7 @@ class UsersFilters extends BaseModel
     // handle categories
     foreach ($categories as $category_id => $subcategories)
     {
-      if (!is_object($subcategories))
+      if (!is_array($subcategories))
       {
         $data[$category_id]->state = true;
         continue;
@@ -871,8 +871,8 @@ class UsersFilters extends BaseModel
     // contest
     if ($this->subcategory_list_contest)
     {
-      $contest_types = json_decode($this->subcategory_list_contest);
-      if (isset($contest_types->{0}))
+      $contest_types = json_decode($this->subcategory_list_contest, true);
+      if (isset($contest_types[0]))
       {
         // all contests
         $list = array(2, 4, 5);
@@ -910,17 +910,22 @@ class UsersFilters extends BaseModel
    */
   public function getContestSubcategories()
   {
-    $contest_types = json_decode($this->subcategory_list_contest);
-    if (!is_object($contest_types))
+    $contest_types = json_decode($this->subcategory_list_contest, true);
+    if (!is_array($contest_types))
     {
-      // HERPA DERP lolphp TODO: should probably fix this
-      $contest_types = json_decode(json_encode((object)array(0)));
+      // force blank to all if there's nothing in freelance either
+      if ($this->subcategory_list_freelance != '')
+      {
+        return array();
+      }
+
+      $contest_types = array(0);
     }
 
     $ci = &get_instance();
     $tempCategory = $ci->load->model_temp('Category', true);
 
-    if (isset($contest_types->{0}))
+    if (isset($contest_types[0]))
     {
       // want all types
       $contest_types = array();
@@ -932,7 +937,7 @@ class UsersFilters extends BaseModel
     $list = array();
     foreach ($contest_types as $contest_type => $categories)
     {
-      if (!is_object($categories))
+      if (!is_array($categories))
       {
         // want all categories
         $categories = array();
@@ -947,7 +952,7 @@ class UsersFilters extends BaseModel
       // handle categories
       foreach ($categories as $category_id => $subcategories)
       {
-        if (!is_object($subcategories))
+        if (!is_array($subcategories))
         {
           // want all subcategories
           $tempCategory->read($category_id);
@@ -982,17 +987,22 @@ class UsersFilters extends BaseModel
    */
   public function getFreelanceSubcategories()
   {
-    $categories = json_decode($this->subcategory_list_freelance);
-    if (!is_object($categories))
+    $categories = json_decode($this->subcategory_list_freelance, true);
+    if (!is_array($categories))
     {
-      // HERPA DERP lolphp TODO: should probably fix this
-      $categories = json_decode(json_encode((object)array(0)));
+      // force blank to all if there's nothing in contests either
+      if ($this->subcategory_list_contest != '')
+      {
+        return array();
+      }
+
+      $categories = array(0);
     }
 
     $ci = &get_instance();
     $tempCategory = $ci->load->model_temp('Category', true);
 
-    if (isset($categories->{0}))
+    if (isset($categories[0]))
     {
       // want all categories
       $categories = array();
@@ -1008,7 +1018,7 @@ class UsersFilters extends BaseModel
     $list = array();
     foreach ($categories as $category_id => $subcategories)
     {
-      if (!is_object($subcategories))
+      if (!is_array($subcategories))
       {
         // handle subcategories
         $tempCategory->read($category_id);
