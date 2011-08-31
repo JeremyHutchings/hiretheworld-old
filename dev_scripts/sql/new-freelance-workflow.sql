@@ -3,7 +3,7 @@
 /* Extra dates in fr_jobs */
 alter table fr_jobs add activity_date date;
 alter table fr_jobs add start_date date;
-update fr_jobs set start_date=(select start_date from fr_assignments where fr_assignments.job_id=fr_jobs.id);
+update fr_jobs set start_date=(select max(start_date) from fr_assignments where fr_assignments.job_id=fr_jobs.id);
 
 /* Link applications to assignments */
 alter table fr_assignments add application_id int(11);

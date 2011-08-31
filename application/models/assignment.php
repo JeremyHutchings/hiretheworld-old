@@ -50,13 +50,6 @@ class Assignment extends BaseModel
     array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
     array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
   );
-  /** @var array */
-  static $_STATUS = array(
-    'active'    => 1,
-    'ended'     => 2,
-    'pending'   => 3,
-    'rejected'  => 4
-  );
   
   /**
    * calls parent constructor to construct a table named fr_assignments
@@ -68,39 +61,6 @@ class Assignment extends BaseModel
   }
   
   /**
-   * prepares assignment status for the filter
-   *
-   * @param {mixed} $status null by default
-   * 
-   * @return {array}
-   */
-  protected static function statusFilter( $status )
-  {
-    if( isset( $status ) and ($status != 'all') )
-    {
-      if (is_array($status))
-      {
-        $filter = array();
-        foreach ($status as $cur)
-        {
-          $ret = self::statusFilter($cur);
-          if( is_array($ret) ) $filter = array_merge($filter, $ret);
-        }
-        return $filter;
-      }
-      else
-      {
-        if( isset(self::$_STATUS[$status]) )
-          return array(self::$_STATUS[$status]);
-        elseif (is_numeric($status))
-          return array($status);
-      }
-    }
-    
-    return array();
-  }
-
-  /**
    * prepares an array of filters for get/count functions
    *
    * @param {array} $conditions : filters
@@ -110,9 +70,6 @@ class Assignment extends BaseModel
   protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
-    
-    if( isset($conditions['status']) )
-      $conditions['status'] = self::statusFilter($conditions['status']);
     
     if( isset($conditions['owner_id']) )
     {
@@ -249,15 +206,6 @@ class Assignment extends BaseModel
   public function reason()
   {
     return $this->getRelatedModel('reason', 'reason_id');
-  }
-
-  /**
-   * returns true if the assignment was rejected
-   * @return boolean
-   */
-  public function isRejected()
-  {
-    return $this->reason_id == self:: $_STATUS['rejected'];
   }
 
   /**
