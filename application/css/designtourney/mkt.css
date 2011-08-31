@@ -1,0 +1,114 @@
+/* marketing footer for closed contests */
+
+h3 {
+  font-size: 150%;
+  font-weight: bold;
+  line-height: 1.2;
+  color: #3a3130;
+  margin: 0.5em 0 0.8em 0;
+}
+
+a.action.medium {
+  font-size: 150%;
+}
+
+a.action.large {
+  font-size: 240%;
+  font-weight: bold;
+}
+
+.examples {
+  text-align: center;
+}
+
+.examples div.example-design img {
+  margin-bottom: 10px;
+  border: thin solid #E6E6E6;
+  position: relative;
+}
+
+table.design-contests {
+  font-size: 110%;
+}
+.design-contests th {
+  background: #3A3130;
+  color: white;
+  font-size: 110%;
+  padding: 5px 0;
+}
+.design-contests th.prize, .design-contests th.entries {
+  text-align: center;
+}
+.design-contests td.prize, .design-contests td.entries {
+  text-align: center;
+  font-weight: bold;
+  font-size: 140%;
+  height: 66px;
+}
+.design-contests .first {
+  padding-left: 20px;
+}
+.design-contests td div.title {
+  font-size: 105%;
+  font-weight: bold;
+}
+.design-contests img {
+  margin-top: 3px;
+}
+.design-contests a {
+  text-decoration: none;
+  color: #3A3130;
+}
+
+.questions div strong {
+  font-size: 120%;
+  line-height: 0.9;
+}
+.blue-exclamation {
+  color: #0978BE;
+  float: left;
+  margin-right: 10px;
+  font-weight: bold;
+  font-size: 200%;
+}
+
+a.action.silver, a.action-right.silver {
+  background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  color: #017fc4;
+  border: 1px solid #ccc;
+}
+#content .button-container {
+  margin: 3em auto 4em auto;
+}
+#content .button-container.silver {
+  background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  border: 1px solid #ccc;
+  padding: 15px 0;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+#content .button-container.silver.more {
+  padding: 20px;
+}
+#content .button-container.silver.more em {
+  font-size: 200%;
+  font-weight: bold;
+  font-style: normal;
+}
+ul.links {
+  list-style-type: none;
+  list-style-position: inside;
+  font-size: 180%;
+  margin: 0;
+  padding: 0;
+}
+ul.links li {
+  margin-bottom: 0.5em;
+  display: inline;
+  list-style-type: none;
+}
+ul.links li a {
+  padding: 0 0.8em 0 0;
+}
