@@ -54,7 +54,7 @@
       <? foreach( $featured_logos as $featured_logo ): $featured_logo = $projectObject->load($featured_logo) ?>
         <tr>
           <td class="span-2 center">
-            <a href="<?= site_url('designtourney/project/'.$featured_logo->_html->name.'/entries/'.$featured_logo->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->bucket().'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
+            <a href="<?= site_url('designtourney/project/'.$featured_logo->_html->name.'/entries/'.$featured_logo->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket().'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
           </td>
           <td class="span-16 last">
             <div class="title"><a href="<?= site_url('designtourney/project/'.$featured_logo->_html->name.'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->_html->name ?></a></div>
@@ -108,7 +108,7 @@
       <? foreach( $featured_websites as $featured_website ): $featured_website = $projectObject->load($featured_website) ?>
         <tr>
           <td class="span-2 center">
-            <a href="<?= site_url('designtourney/project/'.$featured_website->_html->name.'/entries/'.$featured_website->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_website->bucket().'/'.$featured_website->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_website->owner()->_html->user_name ?>'s new website" /></a>
+            <a href="<?= site_url('designtourney/project/'.$featured_website->_html->name.'/entries/'.$featured_website->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_website->thumbsBucket().'/'.$featured_website->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_website->owner()->_html->user_name ?>'s new website" /></a>
           </td>
           <td class="span-16 last">
             <div class="title"><a href="<?= site_url('designtourney/project/'.$featured_website->_html->name.'/entries/'.$featured_website->id) ?>"><?= $featured_website->_html->name ?></a></div>
@@ -126,7 +126,7 @@
   <? endif ?>
 
   <div class="span-18 prepend-2 center last prepend-top">
-    <a class="action span-18 prepend-3 large" href="/users/register/?register_action=start-a-contest">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+    <a class="action span-18 prepend-3 extra-large" href="/users/register/?register_action=start-a-contest">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
   </div>
   <div class="span-23 prepend-top button-container silver more append-bottom">
     <em>Did you know?</em>  You can also use design contests for your:
