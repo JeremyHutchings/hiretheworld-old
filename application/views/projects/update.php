@@ -140,8 +140,11 @@
       <? endforeach ?>
     </div>
     <div id="user-filters-rename" class="span-4 last hidden">
-      <?= form_input('filter_name', '', 'class="span-3"') ?>
-      <a href="#" class="new-name-filter span-1 last"><img id="pencil" src="<?= site_url('application/images/icon/pencil.png') ?>" /></a>
+      <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
+      <div class="span-4">
+        <a href="#" class="action small narrow new-name-filter">Save</a>
+        <a href="#" class="action small narrow new-name-cancel">Cancel</a>
+      </div>
     </div>
   <?= form_close() ?>
 <? endif ?>

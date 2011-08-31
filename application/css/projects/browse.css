@@ -105,3 +105,32 @@
 label[for="filter_name"] {
   float: left;
 }
+.user-filter-icon-divider
+{
+  display: block;
+  float: left;
+  height: 16px;
+  font-size: 12px;
+  padding: 2px 6px 2px 6px;
+}
+#user-filters-rename .span-4
+{
+  padding-top: 2px;
+}
+.user-filter-pencil-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/pencil.png') no-repeat;
+  width: 12px;
+  height: 16px;
+}
+.user-filter-delete-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/list-item-delete.png') no-repeat;
+  background-position:center;
+  width: 12px;
+  height: 16px;
+}

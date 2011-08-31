@@ -1130,6 +1130,9 @@ a.action, a.action-right {
   margin-right: 0;
   margin-left: 10px;
 }
+a.action.narrow, a.action-right.narrow {
+  padding: 0.2em 0.6em;
+}
 label.error {
   display:block;
   background: none;

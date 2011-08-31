@@ -1,7 +1,7 @@
 function qtips() {
   $('#user-filters a[id]').each(function(){
     $(this).qtip({
-      content: '<div><a class="rename-filter" href="'+$(this).attr('id')+'">Rename</a> | <a class="delete-filter" href="'+$(this).attr('id')+'">Delete</a></div><input class="hidden" type="text" />',
+      content: '<div class="user-filter-tooltip"><a class="delete-filter" href="'+$(this).attr('id')+'"><span class="user-filter-delete-icon-placeholder" /></a><span class="user-filter-icon-divider">|</span><a class="rename-filter" href="'+$(this).attr('id')+'"><span class="user-filter-pencil-icon-placeholder" /></a></div>',
       position: {
         my: 'right center',
         at: 'left center'
@@ -109,9 +109,17 @@ $(function(){
 
     var id = $(this).attr('href');
     var rename_filter = $('#' + id);
+    var input = $('#user-filters-rename input[type=text]');
+    var rename_filter_block = $('#user-filters-rename');
+    var last_id = rename_filter_block.attr('_id');
 
-    rename_filter.hide().after($('#user-filters-rename').attr('_id', id).show());
-    $('#user-filters-rename input[type=text]').val(rename_filter.text()).focus();
+    if (last_id)
+    {
+      $('#' + last_id).show();
+    }
+
+    rename_filter.hide().after(rename_filter_block.attr('_id', id).show());
+    input.val(rename_filter.text()).removeData('previousValue').valid().focus();
   });
 
   $('a.new-name-filter').live('click', function(ev){
@@ -127,17 +135,27 @@ $(function(){
       },
       function(data) {
         if (data.response === true) {
-          var id = parent.attr('_id');
           var rename_filter = $('#' + id);
 
           rename_filter.html(input.val()).attr('href', data.new_url).show();
-          input.removeData("previousValue");
           parent.hide();
           qtips();
         }
       });
     }
 
+  });
+
+  $('a.new-name-cancel').live('click', function(ev) {
+    ev.preventDefault();
+
+    var parent = $('#user-filters-rename');
+    var id = parent.attr('_id');
+    var rename_filter = $('#' + id);
+
+    rename_filter.show();
+    parent.hide();
+    qtips();
   });
 
   $('#user-filters-rename input').keyup(function(ev) {

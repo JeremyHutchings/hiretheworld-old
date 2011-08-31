@@ -52,7 +52,7 @@
           <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>
             <? if ($this->auth_user->exists()): ?>
               <div class="filter-form">
-                <?= form_input(array('name'=>'filter_name', 'class'=>'hidden')) ?>
+                <?= form_input(array('name'=>'filter_name', 'class'=>'hidden', 'maxlength' => 60)) ?>
                 <a href="<?= site_url('projects/saveFilter') ?>" class="save-filter">Save Search Filter</a>
               </div>
             <? endif ?>
