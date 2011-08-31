@@ -18,6 +18,26 @@
  * NOTE: If you change these, also change the error_reporting() code below
  *
  */
+
+  // Check to see if we are actually on production and accessed directly
+  // by ip address.  If we are, do a rewrite of $_SERVER['HTTP_HOST'] to
+  // allow the rest of the application to proceed.
+  if ($_SERVER['HTTP_HOST'] === $_SERVER['SERVER_ADDR'])
+  {
+    switch ($_SERVER['SERVER_ADDR'])
+    {
+      case '50.57.110.189' :
+        if (!isset($_SERVER['HTTPS']))
+        {
+          header('Location: https://www.hiretheworld.com/');
+          exit();
+        }
+        $_SERVER['HTTP_HOST'] = 'www.hiretheworld.com';
+        break;
+    }
+
+  }
+
   switch( $_SERVER['HTTP_HOST'] )
   {
     case 'www.hiretheworld.com':
