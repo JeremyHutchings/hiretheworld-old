@@ -180,7 +180,7 @@ class UsersFilters extends BaseModel
    */
   private function autoFilter($name)
   {
-    if (preg_match('/\((\w)(\d+)\)/', $name, $matches))
+    if (preg_match('/(\w)(\d+)/', $name, $matches))
     {
       $ci = &get_instance();
       $tempCategory = $ci->load->model_temp('Category', true);
