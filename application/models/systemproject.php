@@ -459,6 +459,9 @@ class SystemProject extends BaseModel
       ->where('project_deleted', 0)
       ->where("(project_global_status & $global_status_mask) > 0");
 
+    // project date should not be null
+    $this->db->where('project_date IS NOT NULL');
+
     if ($filter->modified_low != -1)
     {
       $this->db->where('project_modified >=', date('Y-m-d H:i:s', time() + $filter->modified_low));
