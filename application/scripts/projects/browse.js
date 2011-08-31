@@ -77,7 +77,22 @@ $(function(){
   form.validate({
     rules: {
       filter_name: {
-        remote: $('#base_url').val() + 'validate/filterName'
+        remote:
+        {
+          url: $('#base_url').val() + 'validate/filterName',
+          type: 'get',
+          data:
+          {
+            filter_id: function()
+            {
+              return $('#user-filters-rename').attr('_id');
+            },
+            filter_name: function()
+            {
+              return $('#user-filters input[name="filter_name"]').val();
+            }
+          }
+        }
       }
     },
     messages: {

@@ -1305,8 +1305,8 @@ class UsersFilters extends BaseModel
   }
 
   /**
-   * validateChild 
-   * 
+   * validateChild
+   *
    * @access public
    * @return void
    */
@@ -1581,6 +1581,9 @@ class UsersFilters extends BaseModel
    * Rename filter owned by $user_id.  If $new_name is blank, then
    * delete the filter.  Return true if rename (or delete) succeeded.
    *
+   * Succeed, but don't do anything if the new name is the same as the
+   * existing name.
+   *
    * @return boolean
    */
   public function rename($user_id, $id, $new_name)
@@ -1599,9 +1602,15 @@ class UsersFilters extends BaseModel
         $this->name = $new_name;
         return $this->save();
       }
+      else
+      {
+        // new name is the same as the existing name
+        return true;
+      }
 
     }
 
     return false;
   }
+
 }

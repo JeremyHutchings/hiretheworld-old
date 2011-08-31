@@ -166,10 +166,19 @@ class Validate extends CI_Controller {
       {
         $data['data'] = "a filter may not contain the following characters: '#,/,?'";
       }
-      // TODO: add case to check if user clicks on "rename" but doesn't actually change name
       elseif ($this->db->get_where('users_filters', array('user_id' => $this->auth_user->id, 'name' => $filterName))->num_rows > 0)
       {
-        $data['data'] = "a filter with this name already exists";
+        $filterId = $this->input->get('filter_id');
+        if ((!empty($filterId)) && ($this->db->get_where('users_filters', array('id' => $filterId, 'name' => $filterName))->num_rows > 0))
+        {
+          // ok if the name is the same as what it already is
+          $data['data'] = true;
+        }
+        else
+        {
+          $data['data'] = "a filter with this name already exists";
+        }
+
       }
       else
       {

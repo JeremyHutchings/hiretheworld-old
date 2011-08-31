@@ -161,8 +161,11 @@ class Projects extends CI_Controller
   public function renameFilter()
   {
     $data['response'] = $this->UsersFilters->rename($this->auth_user->id, $this->input->get('id'), $this->input->get('name'));
-    if ( $data['response'] )
+    if ($data['response'])
+    {
       $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));
+    }
+
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
