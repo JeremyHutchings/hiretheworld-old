@@ -2,7 +2,7 @@
 <div id="content" class="container">
   <div class="span-23 prepend-top last note">
     <strong>Card Verification:</strong><br/>
-    When you decide to verify your credit card, you are charged a temporary deposit of a random amount between $9-$10 USD. Insert the exact amounts of that charge to verify your card. Read more about the entire verification process
+    When you decide to verify your credit card, you are charged a temporary deposit of a random amount between $9-$10 USD. Insert the exact amounts of that charge to verify your card. The process may take several days to complete. Read more about the entire verification process
     <a target="blank" href="http://hiretheworld.zendesk.com/entries/504863-what-does-it-meant-to-verify-my-payment-method">here</a>.
   </div>
   <div class="span-24 prepend-top append-bottom last">

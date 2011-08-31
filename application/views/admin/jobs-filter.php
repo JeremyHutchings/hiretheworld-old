@@ -2,6 +2,10 @@
   <div id="filter" class="span-24">
     <div id="checkbox">
       <form id="filter-form" method="get" action="<?= HTW.'admin/jobs/' ?>">
+        <input type="hidden" name="sort_by" id="sort_by" value="<?= $sort_by ?>"/>
+        <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
+        <input type="hidden" name="page_number" id="page_number" value="1"/>
+      
         <input type="checkbox" name="status[draft]" <?= ( isset($filter['status']['draft']) )?'checked=true':''; ?> >
         <label for="status[draft]">Draft</label>
         <input type="checkbox" name="status[open]" <?= ( isset($filter['status']['open']) )?'checked=true':''; ?> >
