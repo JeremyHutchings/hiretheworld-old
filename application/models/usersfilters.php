@@ -1072,7 +1072,7 @@ class UsersFilters extends BaseModel
           'auto' => 'All-Contests:(CONTESTS)'
         );
 
-        $type_data = new stdClass;
+        $type_data = new stdClass();
         switch ($type)
         {
           case $sites->designtourney :
