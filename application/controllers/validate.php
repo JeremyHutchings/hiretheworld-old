@@ -143,8 +143,7 @@ class Validate extends CI_Controller {
 
   /**
    * Filter name
-   * - may not begin with '#'.
-   * - must not contain '/'.
+   * - must not contain '#', '/', or '?'.
    * - must be between 1 and 60 characters.
    */
   function filterName()
@@ -163,10 +162,11 @@ class Validate extends CI_Controller {
       {
         $data['data'] = "a filter must contain less than 60 characters";
       }
-      elseif (preg_match('/[#\/]/', $filterName))
+      elseif (preg_match('/[#\/\?]/', $filterName))
       {
-        $data['data'] = "a filter may not contain the following characters: '#,/'";
+        $data['data'] = "a filter may not contain the following characters: '#,/,?'";
       }
+      // TODO: add case to check if user clicks on "rename" but doesn't actually change name
       elseif ($this->db->get_where('users_filters', array('user_id' => $this->auth_user->id, 'name' => $filterName))->num_rows > 0)
       {
         $data['data'] = "a filter with this name already exists";

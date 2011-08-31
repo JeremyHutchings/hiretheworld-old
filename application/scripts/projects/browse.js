@@ -32,6 +32,7 @@ function update(url) {
         $('#list').html(data);
 
         // switch to custom filter tab
+        // TODO: make with IDs so you don't have to rely on the :last pseudo selector
         $('#sub-tabs li').removeClass('current');
         $('#sub-tabs li:last').addClass('current');
 
@@ -43,6 +44,7 @@ function update(url) {
     $('#filter').ajaxSubmit({
       url: url,
       success: function(data){
+        // javascript doesn't support dots.  to catch all characters, we have to use a character class and its negation. DERP DERP DERP
         data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
         $('#list').html(data);
         $.modal.close();
@@ -56,6 +58,7 @@ $(function(){
   qtips();
   $('a.delete-filter').live('click', function(ev) {
     ev.preventDefault();
+    // TODO: Confirm delete before actually deleting pls
     var id = $(this).attr('href');
     $.getJSON(
       $('#base_url').val() + 'projects/deleteFilter', {
@@ -92,21 +95,18 @@ $(function(){
 
     var id = $(this).attr('href');
     var rename_filter = $('#' + id);
-    var rename_filter_offset = rename_filter.offset();
 
-    $('#user-filters a').show();
     rename_filter.hide().after($('#user-filters-rename').attr('_id', id).show());
-    $('#user-filters-rename input[type=text]').val(rename_filter.text()).attr('original', rename_filter.text()).focus();
+    $('#user-filters-rename input[type=text]').val(rename_filter.text()).focus();
   });
 
   $('a.new-name-filter').live('click', function(ev){
     ev.preventDefault();
-    var self = $(this);
     var parent = $('#user-filters-rename');
     var id = parent.attr('_id');
     var input = $('#user-filters-rename input[type=text]');
 
-    if ( form.valid() && (input.val() != input.attr('original')) ) {
+    if ( form.valid() ) {
       $.getJSON($('#base_url').val() + 'projects/renameFilter', {
         id: id,
         name: input.val()
@@ -127,11 +127,10 @@ $(function(){
   });
 
   $('#user-filters-rename input').keyup(function(ev) {
-    // handle escape key
+    // handle escape key TODO: does not currently work
     if (ev.which == 27)
     {
-      var self = $(this);
-      var parent = self.closest('div');
+      var parent = $(this).closest('div');
       var id = parent.attr('_id');
       var rename_filter = $('#' + id);
 
@@ -173,6 +172,7 @@ $(function(){
   });
 
   $('.filter-form input[name="filter_name"]').live('keypress', function(ev) {
+    // catching return carriage key
     if ( ev.which == 13 ) {
       ev.preventDefault();
       $('.save-filter').click();
@@ -205,11 +205,6 @@ $(function(){
   $('.pagination a').live('click', function(ev){
     ev.preventDefault();
     update($(this).attr('href'));
-  });
-
-  $('.save').click(function(ev){
-    ev.preventDefault();
-    update();
   });
 
   $('h1', '.portalContent').click(function(ev){
@@ -331,8 +326,10 @@ $(function(){
     change: update
   });
 
+  // david: "fairly convoluted way of checking and unchecking and showing and hiding subcats"
   $('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]').click(function(ev){
-    var nest = $(this).attr('id').split('-'), siblings, parents, grandparents;
+    var nest = $(this).attr('id').split('-');
+    var siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
       parents = nest.slice(0, 3).join('-');
       if ( $(this).is(':checked') ) {
@@ -379,7 +376,8 @@ $(function(){
 
   // auto-expand categories on load
   $('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]').each(function(ev){
-    var nest = $(this).attr('id').split('-'), siblings, parents, grandparents;
+    var nest = $(this).attr('id').split('-');
+    var siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
       parents = nest.slice(0, 3).join('-');
       if ( $(this).is(':checked') ) {

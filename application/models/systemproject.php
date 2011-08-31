@@ -435,8 +435,8 @@ class SystemProject extends BaseModel
     // project subcategories are implemented as an IN condition to avoid a join
     if (count($contest_subcategories) && count($freelance_subcategories))
     {
-      $where = '';
-      $where .= '((`project_subcategory_id` IN (' . implode(',', $contest_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(2, 4, 5)) . ')))';
+      // the numbers are taken from config.php $config['sites']
+      $where  = '((`project_subcategory_id` IN (' . implode(',', $contest_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(2, 4, 5)) . ')))';
       $where .= ' OR ';
       $where .= '((`project_subcategory_id` IN (' . implode(',', $freelance_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(3)) . ')))';
 

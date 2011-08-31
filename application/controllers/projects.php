@@ -14,6 +14,8 @@ class Projects extends CI_Controller
     parent::__construct();
     $this->config->setSite('hiretheworld');
     $this->load->model('htw_user', 'user', true);
+    $this->load->model('SystemProject', 'SystemProject', true);
+    $this->load->model('UsersFilters', 'UsersFilters', true);
     $this->load->helper('form');
   }
 
@@ -64,8 +66,6 @@ class Projects extends CI_Controller
    */
   public function browse($username = null, $filter = null)
   {
-    $this->load->model('SystemProject', 'SystemProject', true);
-    $this->load->model('UsersFilters', 'UsersFilters', true);
     $this->UsersFilters->readUserFilter($username, $filter);
 
     $data['assets'] = get_assets('projects/browse');
@@ -84,7 +84,7 @@ class Projects extends CI_Controller
 
     // for mkt as indication the user is on the browse page
     $data['current'] = 'browse';
-    
+
     // data for function update
     $data['update_data'] = $this->getUpdateData();
     $data['update_view'] = 'projects/update';
@@ -105,9 +105,6 @@ class Projects extends CI_Controller
    */
   public function update($username = null, $filter = null)
   {
-    $this->load->model('SystemProject', 'SystemProject', true);
-    $this->load->model('UsersFilters', 'UsersFilters', true);
-
     // update loads from last postdata if new postdata isn't available
     $postdata = $this->input->post();
     if (count($postdata))
@@ -136,7 +133,7 @@ class Projects extends CI_Controller
    */
   public function saveFilter()
   {
-    $this->load->model('UsersFilters', 'UsersFilters', true);
+    $this->UsersFilters->defaultFilter();
     $this->UsersFilters->populateFromJSON($this->input->post());
     $this->UsersFilters->name = $this->input->post('filter_name');
     $this->UsersFilters->user_id = $this->auth_user->id;
@@ -151,7 +148,6 @@ class Projects extends CI_Controller
    */
   public function deleteFilter()
   {
-    $this->load->model('UsersFilters', 'UsersFilters', true);
     $data['data'] = json_encode($this->UsersFilters->delete($this->auth_user->id, $this->input->get('id')));
     $this->load->view('ajax-response', $data);
   }
@@ -164,7 +160,6 @@ class Projects extends CI_Controller
    */
   public function renameFilter()
   {
-    $this->load->model('UsersFilters', 'UsersFilters', true);
     $data['response'] = $this->UsersFilters->rename($this->auth_user->id, $this->input->get('id'), $this->input->get('name'));
     if ( $data['response'] )
       $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));

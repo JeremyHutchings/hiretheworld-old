@@ -138,12 +138,12 @@ class UsersFilters extends BaseModel
    * does not exist, try loading the filter name from the default
    * filters.
    *
-   * @param string
-   * @param string
+   * @param string $user_name
+   * @param string $filter_name
    */
   public function readUserFilter($user_name = null, $filter_name = null)
   {
-    if (is_null($filter_name) || preg_match('/^#/', $filter_name))
+    if (is_null($filter_name) || preg_match('/#\/\?/', $filter_name))
     {
       $this->defaultFilter($user_name);
       return;
@@ -180,7 +180,7 @@ class UsersFilters extends BaseModel
    */
   private function autoFilter($name)
   {
-    if (preg_match('/(\w)(\d+)/', $name, $matches))
+    if (preg_match('/\((\w)(\d+)\)/', $name, $matches))
     {
       $ci = &get_instance();
       $tempCategory = $ci->load->model_temp('Category', true);
@@ -196,7 +196,7 @@ class UsersFilters extends BaseModel
           {
             $this->name = $tempCategory->name;
             $this->global_status_mask = self::getStatusGroup('OPEN');
-            $this->subcategory_list_contest = json_encode((object)array($tempCategory->type => array($number => $number)));
+            $this->subcategory_list_contest = json_encode(array($tempCategory->type => array($number => $number)));
 
             return true;
           }
@@ -211,7 +211,7 @@ class UsersFilters extends BaseModel
             {
               $this->name = $tempCategory->name . ' - ' . $tempSubcategory->name;
               $this->global_status_mask = self::getStatusGroup('OPEN');
-              $this->subcategory_list_contest = json_encode((object)array($tempCategory->type => array($tempCategory->id => array($number => $number))));
+              $this->subcategory_list_contest = json_encode(array($tempCategory->type => array($tempCategory->id => array($number => $number))));
 
               return true;
             }
@@ -225,7 +225,7 @@ class UsersFilters extends BaseModel
           {
             $this->name = $tempCategory->name;
             $this->global_status_mask = self::getStatusGroup('OPEN');
-            $this->subcategory_list_freelance = json_encode((object)array($number => $number));
+            $this->subcategory_list_freelance = json_encode(array($number => $number));
 
             return true;
           }
@@ -240,7 +240,7 @@ class UsersFilters extends BaseModel
             {
               $this->name = $tempCategory->name . ' - ' . $tempSubcategory->name;
               $this->global_status_mask = self::getStatusGroup('OPEN');
-              $this->subcategory_list_freelance = json_encode((object)array($tempSubcategory->category_id => array($number => $number)));
+              $this->subcategory_list_freelance = json_encode(array($tempSubcategory->category_id => array($number => $number)));
 
               return true;
             }
@@ -273,25 +273,25 @@ class UsersFilters extends BaseModel
     }
 
     // load default setting
-    $this->name = "ALL";
-    $this->display_order = 0;
-    $this->sort_order = "time|amount|total|entries|type";
-    $this->view_notification = 0;
-    $this->view_email = 0;
-    $this->view_rss = 0;
+    $this->name               = "ALL";
+    $this->display_order      = 0;
+    $this->sort_order         = "time|amount|total|entries|type";
+    $this->view_notification  = 0;
+    $this->view_email         = 0;
+    $this->view_rss           = 0;
     $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
-    $this->modified_low = -1;
-    $this->modified_high = -1;
-    $this->subcategory_list_contest = '';
+    $this->modified_low       = -1;
+    $this->modified_high      = -1;
+    $this->subcategory_list_contest   = '';
     $this->subcategory_list_freelance = '';
-    $this->time_low = -1;
-    $this->time_high = -1;
-    $this->amount_low = -1;
-    $this->amount_high = -1;
-    $this->total_low = -1;
-    $this->total_high = -1;
-    $this->entries_low = -1;
-    $this->entries_high = -1;
+    $this->time_low           = -1;
+    $this->time_high          = -1;
+    $this->amount_low         = -1;
+    $this->amount_high        = -1;
+    $this->total_low          = -1;
+    $this->total_high         = -1;
+    $this->entries_low        = -1;
+    $this->entries_high       = -1;
 
     // load specified setting
     switch ($name)
@@ -304,7 +304,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['dt_project'];
-        $this->subcategory_list_contest = json_encode((object)array($type => $type));
+        $this->subcategory_list_contest = json_encode(array($type => $type));
       }; break;
       case "IDEA" :
       {
@@ -312,7 +312,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['idea_contest'];
-        $this->subcategory_list_contest = json_encode((object)array($type => $type));
+        $this->subcategory_list_contest = json_encode(array($type => $type));
       }; break;
       case "VIDEO" :
       {
@@ -320,7 +320,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = Category::$_TYPES['video_contest'];
-        $this->subcategory_list_contest = json_encode((object)array($type => $type));
+        $this->subcategory_list_contest = json_encode(array($type => $type));
       }; break;
       case "CONTESTS" :
       {
@@ -328,7 +328,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = 0;
-        $this->subcategory_list_contest = json_encode((object)array($type => $type));
+        $this->subcategory_list_contest = json_encode(array($type => $type));
       }; break;
       case "FREELANCE" :
       {
@@ -336,7 +336,7 @@ class UsersFilters extends BaseModel
         $this->global_status_mask = self::getStatusGroup('OPEN');
 
         $type = 0;
-        $this->subcategory_list_freelance = json_encode((object)array($type => $type));
+        $this->subcategory_list_freelance = json_encode(array($type => $type));
       }; break;
       case "OPEN" :
       case "CLOSE" :
@@ -913,6 +913,7 @@ class UsersFilters extends BaseModel
     $contest_types = json_decode($this->subcategory_list_contest);
     if (!is_object($contest_types))
     {
+      // HERPA DERP lolphp TODO: should probably fix this
       $contest_types = json_decode(json_encode((object)array(0)));
     }
 
@@ -923,9 +924,9 @@ class UsersFilters extends BaseModel
     {
       // want all types
       $contest_types = array();
-      $contest_types[category::$_TYPES['dt_project']] = category::$_TYPES['dt_project'];
+      $contest_types[category::$_TYPES['dt_project']]    = category::$_TYPES['dt_project'];
       $contest_types[category::$_TYPES['video_contest']] = category::$_TYPES['video_contest'];
-      $contest_types[category::$_TYPES['idea_contest']] = category::$_TYPES['idea_contest'];
+      $contest_types[category::$_TYPES['idea_contest']]  = category::$_TYPES['idea_contest'];
     }
 
     $list = array();
@@ -984,6 +985,7 @@ class UsersFilters extends BaseModel
     $categories = json_decode($this->subcategory_list_freelance);
     if (!is_object($categories))
     {
+      // HERPA DERP lolphp TODO: should probably fix this
       $categories = json_decode(json_encode((object)array(0)));
     }
 
@@ -1302,6 +1304,12 @@ class UsersFilters extends BaseModel
     return $this->sort_order;
   }
 
+  /**
+   * validateChild 
+   * 
+   * @access public
+   * @return void
+   */
   public function validateChild()
   {
     $valid = true;
@@ -1312,7 +1320,7 @@ class UsersFilters extends BaseModel
     }
 
     $length = strlen($this->name);
-    if (($length <= 0) || ($length > 60) || preg_match('/^#/', $this->name) || preg_match('/\//', $this->name))
+    if (($length <= 0) || ($length > 60) || preg_match('/#\/\?/', $this->name))
     {
       $valid = false;
     }
