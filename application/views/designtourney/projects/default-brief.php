@@ -26,19 +26,15 @@
 		<? endif ?>
 	</div>
 	<? // RIGHT SECTION ?>
-  <div class="span-17 last white-box">
+  <div class="span-17 last">
     <h3>Contest summary</h3>
-    <div class="span-17 append-bottom">
-      <?= $project->_html->public_description ?>
-    </div>
+    <p><?= $project->_html->public_description ?></p>
 		<? $rightquestions = $project->briefQuestions(1); ?>
 		<? foreach ($rightquestions as $question): ?>
 		<? if ($project->getAnswer($question->id) != null): ?>
 		<div class="span-17 append-bottom">
 			<h3><? echo _htmltransform($question->brief_statement) ?></h3>
-			<div class="span-17">
-				<?= nl2br(auto_link($project->_html->getAnswer($question->id),'url',true)) ?>
-			</div>
+			<p><?= nl2br(auto_link($project->_html->getAnswer($question->id),'url',true)) ?></p>
 		</div>
 		<? endif ?>
 		<? endforeach ?>
