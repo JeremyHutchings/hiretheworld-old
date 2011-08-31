@@ -155,7 +155,7 @@ class Project extends BaseProject
 
     $this->initializeBudgetTypes();
   }
-  
+
   /**
    * Overrides the read method from the Application model and runs initializeProject() as well
    *
@@ -735,6 +735,71 @@ class Project extends BaseProject
   }
 
   /**
+   * Returns the manually hand-picked marketing-ready contests
+   *
+   * @param string $projectType contest type
+   * @param int $limit the number of marketing-ready contest objects in the array (default is 4)
+   * @return array :stdClass
+   */
+  public function mktProjects( $projectType, $limit=5 )
+  {
+    if( $projectType == 'website' )
+    {
+      return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
+        ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
+        ->where('mkt_material',1)
+        ->like('dt_project_types.name','website')
+        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
+        ->order_by("start_date", "desc")
+        ->limit($limit)
+        ->get('dt_projects')
+        ->result();
+    }
+    
+    return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
+      ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
+      ->where(array('mkt_material'=>1, 'dt_project_types.name'=>$projectType))
+      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
+      ->order_by("start_date", "desc")
+      ->limit($limit)
+      ->get('dt_projects')
+      ->result();
+  }
+  
+  /**
+   * Returns the featured contests for a contest type
+   *
+   * @param string $projectType contest type
+   * @param int $limit the number of featured contest objects in the array (default is 10)
+   * @return array :stdClass
+   */
+  public function featuredProjects( $projectType, $limit=10 )
+  {
+    if( $projectType == 'website' )
+    {
+      return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
+        ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
+        ->where('status',4)
+        ->like('dt_project_types.name','website')
+        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
+        ->having('entries > 50')
+        ->order_by("start_date", "desc")
+        ->limit($limit)
+        ->get('dt_projects')
+        ->result();
+    }
+    return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
+      ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
+      ->where(array('status'=>4, 'dt_project_types.name'=>$projectType))
+      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
+      ->having('entries > 100')
+      ->order_by("start_date", "desc")
+      ->limit($limit)
+      ->get('dt_projects')
+      ->result();
+  }
+
+  /**
    * Returns paid projects, filtered by $project_type and $status if set.
    * Paid projects are projects in the design contest (dt_projects) table.
    *
@@ -876,7 +941,7 @@ class Project extends BaseProject
    * userid, and any custom conditions. results  by prize_rank, rating,
    *
    * @param mixed $filter specify rated or unrated entries only
-   * @param int $page specify offset from page 1 (1 page = 40 entries);
+   * @param int $page specify offset from page 1 (1 page = 40 entries (12 entries for closed contests));
    *    defaults to 1
    * @param mixed $condition any additional conditions to be added in an AND
    *    WHERE clause; defaults to null
@@ -935,8 +1000,16 @@ class Project extends BaseProject
     {
       $CI = &get_instance();
       $CI->load->model('entry', 'entry', true);
-      $start = ($page - 1) * entry::$_PER_PAGE;
-      $offset = entry::$_PER_PAGE;
+      if( $this->project->winnersSelected() )
+      {
+        $start = ($page - 1) * entry::$_PER_PAGE_CLOSED;
+        $offset = entry::$_PER_PAGE_CLOSED;
+      }
+      else
+      {
+        $start = ($page - 1) * entry::$_PER_PAGE;
+        $offset = entry::$_PER_PAGE;
+      }
       $this->db->limit($offset, $start);
     }
     $this->db->select('dt_entries.*, users.user_name as designer');

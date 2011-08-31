@@ -47,6 +47,8 @@ class Entry extends BaseModel
   var $_table;
   /** @var static integer */
   static $_PER_PAGE = 40;
+  /** @var static integer */
+  static $_PER_PAGE_CLOSED = 12;  // for closed contests
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
