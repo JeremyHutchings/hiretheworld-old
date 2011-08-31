@@ -342,10 +342,12 @@ $(function(){
   // david: "fairly convoluted way of checking and unchecking and showing and hiding subcats"
   $('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]').click(function(ev){
     var nest = $(this).attr('id').split('-');
-    var siblings, parents, grandparents;
+    var root, siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
       parents = nest.slice(0, 3).join('-');
+      root = nest.slice(0, 2).join('-') + '-0';
       if ( $(this).is(':checked') ) {
+        $('input', 'label[for="' + root + '"]').attr('checked', false);
         $('input', 'label[for="' + parents + '"]').attr('checked', false);
         $('input', 'label[for^="' + $(this).attr('id') + '"].nested-2').attr('checked', false);
         $('.nested-2[for^=' + $(this).attr('id') + ']').removeClass('hidden');
