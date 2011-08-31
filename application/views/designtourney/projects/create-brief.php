@@ -8,7 +8,7 @@
     </div>
     <div class="boxContent">
       <div class="prepend-top span-22 best-logo append-bottom">
-        <h3> Describe the best <?=_htmltransform($project_type->name)?> design for your brand. </h3>
+        <h3> Describe the best <?=_htmltransform( strtolower( $project_type->name ) )?> design for your brand. </h3>
         <p> To get a great <?= strtolower( $project_type->name ) ?> for your business or brand, we need to know exactly what you want.  For the best <?= strtolower( $project_type->name ) ?> make sure to be as specific as you can.  Clarity helps attract the world's best designers. </p>
       </div>
       <?= form_hidden('project_type_id', $project_type->id ); ?>
@@ -21,12 +21,19 @@
       <div class="append-bottom span-13 append-10">
         <? $org_desc = $project->question( 'organization_description' ); ?>
         <?= form_label( $org_desc->question_text, $org_desc->id ); ?>
-        <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $org_desc->id)) ); ?>
+        <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $org_desc->id), 'maxlength'=>$org_desc->max_length) ); ?>
       </div>
-      <hr/>
+      <? if( strtolower( $project_type->name ) == 'web page'): ?>
+        <div class="append-bottom span-13 append-10">
+          <? $ex_web = $project->question( 'existing_website' ); ?>
+          <?= form_label( $ex_web->question_text, $ex_web->id ); ?>
+          <?= form_input( array('name'=>'question_'.$ex_web->id,'id'=>$ex_web->id, 'class'=>'project_field contest_question','value'=>$project->getAnswer( $ex_web->id), 'maxlength'=>$ex_web->max_length) ) ?>
+        </div>
+        <hr />
+      <? endif ?>
       <? if ( strtolower( $project_type->name ) == 'logo' ): ?>
       <div class="logo-style span-24 append-bottom">
-        <span class="span-24 append-bottom"><h3> What style of logo would you like?</h3></span>
+        <span class="span-24 append-bottom"><h3>What style of logo would you like?</h3></span>
         <div class="span-11">            
           <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->styles() ); ?>
           <?= form_label('I have no preference','no-pref'); ?>
@@ -71,22 +78,46 @@
             <input type="hidden" name="<?='question_'.$slider->id?>" value="<?=$slider_val?>">
         <? endforeach ?>
       </div>
+      <? if ( strtolower( $project_type->name ) == 'web page' ): ?>
+        <div class="append-bottom span-13 append-10" id="num-pages">
+          <? 
+            $num_pages = $project->question( 'number_of_pages' );
+            $options = (object) json_decode( $num_pages->options );
+          ?>
+          <strong><?= $num_pages->question_text ?></strong> 
+          <? foreach( $options as $option ): ?>
+            <? 
+              $budgetType = (object) $project->budgetType();
+              $price = ( $project_type->minimum_price + ( $option->value - 1 ) * 150 ) * $budgetType->prize_multiplier + $budgetType->fee;
+            ?>
+            <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?> 
+            <?= form_label( $radio.$option->text.' ( '.money( $price, true ) .' )', 'option_'.$option->value) ?>
+          <? endforeach ?> 
+        </div>
+        <div class="append-bottom span-13 append-10">
+          <? 
+            $pages_designed = $project->question( 'which_pages' );
+          ?>
+          <?= form_label( $pages_designed->question_text, $pages_designed->id ) ?> 
+          <?= form_textarea( array('name'=>'question_'.$pages_designed->id,'id'=>$pages_designed->id, 'class'=>'contest_question', 'value'=>$project->getAnswer( $pages_designed->id), 'max_length'=>$pages_designed->max_length) ); ?>
+        </div>
+      <? endif ?>
       <div class="append-bottom span-13 append-10">
         <? $targ_aud = $project->question( 'audience_description' ); ?>
         <?= form_label( $targ_aud->question_text, $targ_aud->id ); ?>
-        <?= form_textarea( array('name'=>'question_'.$targ_aud->id,'id'=>$targ_aud->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $targ_aud->id)) ); ?>
+        <?= form_textarea( array('name'=>'question_'.$targ_aud->id,'id'=>$targ_aud->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $targ_aud->id), 'maxlength'=>$targ_aud->max_length) ); ?>
       </div>
-      <hr/>
       <div class="show-more span-23 last"><a href="#" id ="show-more">Want to be more descriptive?</a></div>
       <div id="optional-questions" class="hidden span-23 last">
       <? foreach ( $optionalQuestions as $oquestion ): ?>
           <div class="<?= $oquestion->id ?> span-10 append-13 last  append-bottom">
             <?= form_label( $oquestion->question_text, $oquestion->id ); ?>
-            <?= form_textarea( array('name'=>'question_'.$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question', 'value'=>$project->getAnswer( $oquestion->id)) ); ?>
+            <?= form_textarea( array('name'=>'question_'.$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question', 'value'=>$project->getAnswer( $oquestion->id), 'max_length'=>$oquestion->max_length) ); ?>
           </div>
         <? endforeach ?>
       </div>
-      <div class="files span-13 append-10 last">
+      <hr/>
+      <div class="files span-13 append-10 last prepend-top">
         <?= form_label('Upload File(s)') ?>
         <span> <br/>Upload any files you think would help our designers understand what you would like in a <?= strtolower( $project_type->name ) ?>. <br/> </span>
         <? foreach($project->files() as $file): $file = $fileObj->load($file) ?>

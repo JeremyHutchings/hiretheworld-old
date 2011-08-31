@@ -158,6 +158,7 @@
         <? 
           $budgetType = $project->budgetType();
           $price = round( $project->minimumPrize() * $budgetType['prize_multiplier'] + $budgetType['fee'] );
+          $bonus = $project->prize(1)->amount - $project->minimumPrize();
         ?>
         <div class="large text-right">
           <div class="span-3">Sub-total</div>
@@ -167,6 +168,10 @@
         <div class="tooltip span-10">
           <div class="span-6"><?= $budgetType['name'] ?> package</div>
           <div class="span-4 last"><?= money( $price ) ?></div>
+          <? if( $bonus > 0 ): ?>
+            <div class="span-6">1st place bonus prize</div>
+            <div class="span-4 last"><?= money( $bonus ) ?></div>
+          <? endif ?>
           <? for( $i = 1; $i < count( $project->prizes() ); $i++ ): ?>
             <div class="span-6"><?= ordinal( $i + 1 ) ?> place prize</div>
             <div class="span-4 last"><?= money( $project->prize( $i + 1 )->amount ) ?></div>

@@ -310,6 +310,7 @@ class Projects extends CI_Controller {
           $data['file']['id'] = $this->file->id;
         }
       }
+      $data['project']['subtotal'] = money( $this->project->amount( false ) );
     }
     
     $data['data'] = json_encode ( $data );

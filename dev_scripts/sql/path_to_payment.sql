@@ -154,5 +154,8 @@ UPDATE contest_questions SET project_type_id = 33 WHERE project_type_id = 5;
 DELETE FROM contest_questions WHERE project_type_id IN ( 2, 4, 5 );
 UPDATE contest_questions SET `type` = 3 WHERE id = 103;
 ALTER TABLE `contest_questions`     ADD COLUMN `options` VARCHAR(1000) NULL AFTER `type`;
-UPDATE contest_questions SET `options` = '[{"value":1,"text":"One Page concept"},{"value":2,"text":"Two Page concept"},{"value":3,"text":"Three Page concept"},{"value":4,"text":"Four page concept"},{"value":5,"text":"Five page concept"}]' WHERE id = 103;
-UPDATE contest_questions SET question_text = 'Briefly describe what your organization does in one or two sentences' WHERE question_text = 'Concisely describe what your organization does'
+UPDATE contest_questions SET `options` = '[{"value":1,"text":"1 page concept"},{"value":2,"text":"2 page concept"},{"value":3,"text":"3 page concept"},{"value":4,"text":"4 page concept"},{"value":5,"text":"5 page concept"}]' WHERE id = 103;
+UPDATE contest_questions SET question_text = 'Briefly describe what your organization does in one or two sentences' WHERE question_text = 'Concisely describe what your organization does';
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'33','existing_website','Do you have an existing website?',NULL,'Existing website','0','9','0','200','1',NULL);
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'33','which_pages','Describe the pages you want designed',NULL,'We want these pages designed','1','9','1','2000','1',NULL);
+UPDATE `contest_questions` SET `question_text`='Do you have an existing website? ( Leave blank if you don\'t currently have one )' WHERE `id`='364' AND `project_type_id`='33';

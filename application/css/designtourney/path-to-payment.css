@@ -373,7 +373,7 @@ div.design-item p {
   font-size: 130%;
 }
 
-#organization_name {
+input.project_field{
   width: 400px;
 }
 
@@ -442,7 +442,7 @@ div.design-item p {
   display: block;
 
 }
-#create-brief hr
+#create-brief .files hr
 {
   height: 0; 
   margin: 5px 0 0 0;
@@ -452,4 +452,23 @@ div.design-item p {
 {
   padding-top:5px;
   display:block;
+}
+
+#num-pages label
+{
+  display: block;
+  padding: 10px 0 0 0; 
+  font-weight: normal;
+}
+
+#num-pages input 
+{
+  vertical-align: top; 
+  margin-top: 2px;
+  margin-right: 10px;
+}
+
+textarea
+{
+  height: 100px; 
 }
