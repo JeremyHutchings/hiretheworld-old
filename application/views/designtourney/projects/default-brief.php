@@ -3,9 +3,9 @@
 	<a href="<?= HTW.'designtourney/entries/add/'.$project->id ?>" class="action large">Submit Entry</a>
 </div>
 <? endif ?>
-<div class="span-24 last">
+<div id="brief" class="span-24 last">
 	<? // LEFT SECTION ?>
-	<div class="span-6 box">
+	<div class="span-6 gray-box">
 		<h3>Project Type</h3>
 		<div class="span-6 font-dark last append-bottom">
 			<?= ($project->projectType()->_html->description == '')? $project->projectType()->_html->name : $project->projectType()->_html->description ?>
@@ -33,7 +33,7 @@
 		<? endif ?>
 	</div>
 	<? // RIGHT SECTION ?>
-  <div class="span-17 last">
+  <div class="span-17 last white-box">
     <h3>Contest summary</h3>
     <div class="span-17 append-bottom">
       <?= $project->_html->public_description ?>
