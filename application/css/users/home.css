@@ -36,7 +36,15 @@
 #dashboard p.small {
   line-height: 1.4em;
 }
-
+a.action.disabled, a.action-right.disabled {
+  background: #7f7f7f;
+  color: #bfbfbf;
+  border: none;
+}
+a.action.disabled:hover, a.action-right.disabled:hover {
+  cursor: default;
+  text-decoration: none;
+}
 
 
 li.new div.body

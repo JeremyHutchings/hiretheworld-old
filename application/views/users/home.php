@@ -1,21 +1,35 @@
-<? if ( $this->auth_user->isProvider() and $this->dt_user->numberOfTourneysStarted() == 0 and $this->auth_user->numberOfJobs() == 0 ): ?>
+<div id="confirm-email-box" class="hidden">
+  <p>We have already sent you a confirmation email to <strong><?= $this->auth_user->_html->email_address ?></strong>.</p>
+  <p>If you haven't received it:</p>
+  <ol>
+    <li>Please wait a few minutes, emails can take some time to arrive.</li>
+    <li>Check your Spam folders. If you find it there, make sure to add us to your address book so we don't get flagged again.</li>
+    <li>If the above email address is incorrect, type the correct one in the box below.</li>
+  </ol>
+  <?= form_open(site_url('users/updateEmail'), array('id'=>'email-form'), array('user_id'=>$this->auth_user->id)) ?>
+    <?= form_label('Email', 'email_address') ?>
+    <?= form_input('email_address', $this->auth_user->email_address, 'class="required email" id="email_address"') ?>
+    <a href="#" class="action" id="submit-form">Resend</a>
+  <?= form_close() ?>
+</div>
+<? $participated = $this->dt_user->numberOfTourneysStarted() > 0 || $this->auth_user->numberOfJobs() > 0 ?>
+<? $finished_steps = $this->auth_user->hasCompleted('contact') && $this->auth_user->confirmed && $this->auth_user->profileCompleteness() >= 0.75 ?>
+<? if ( $this->auth_user->isProvider() and !$participated and !$finished_steps ): ?>
   <div id="dashboard" class="container prepend-top">
-    <div class="span-15 append-9 last">
+    <div class="span-15">
       <div class="portalBlock span-15">
         <div class="portalHeader">
           <h3>Create your account!</h3>
         </div>
         <div class="portalContent">
-          <p class="span-14">
-            Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.
-          <p>
+          <p class="span-14">Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.<p>
           <div class="span-7">
             <ul>
               <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
-                <a href="">Step 1: Fill out your personal information.</a>
+                <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
               </li>
               <li class="<?= $this->auth_user->confirmed ? 'done' : 'new' ?>">
-                <a href="">Step 2: Confirm your email.</a>
+                <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
               </li>
             </ul>
           </div>
@@ -26,7 +40,7 @@
           <div class="span-14">
             <ul>
               <li class="<?= $this->auth_user->profileCompleteness() >= 0.75 ? 'done' : 'new' ?>">
-                <a href="">Step 3: Create an attractive profile to work with the best employers.</a>
+                <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
               </li>
             </ul>
           </div>
@@ -48,47 +62,6 @@
     </div>
   </div>
 <? else: ?>
-
-
-
-
-<? if ($this->auth_user->isProvider()) $completeness = $this->auth_user->profileCompleteness(); else $completeness = 1; ?>
-<input id="completeness" type="hidden" value="<?= $completeness ?>" />
-<div id="confirm-email-box" class="hidden">
-  <?= form_hidden('user_id',$this->auth_user->id) ?>
-  <div class="span-18">
-    <p>
-      We have already sent you a confirmation email to <strong><?= $this->auth_user->_html->email_address ?></strong>.
-    </p>
-    <p>
-      If you haven't received it:
-    </p>
-    <ol>
-      <li>
-        Please wait a few minutes. Emails could take some time to arrive.
-      </li>
-      <li>
-        Check your Spam folders. If you find it there, make sure you add us to your address book so we don't get flagged again.
-      </li>
-      <li>
-        If the above email address is incorrect, type the correct one in the box below
-      </li>
-    </ol>
-  </div>
-  <div class="span-18 prepend-top">
-    <form id="email-form" method="post" action="<?= site_url('users/updateEmail') ?>">
-      <div class="span-2">
-        <?= form_label('Email') ?>
-      </div>
-      <div class="span-6 last">
-        <?= form_input('email_address',$this->auth_user->email_address,'class="required email"') ?>
-      </div>
-      <div class="span-3 last">
-        <a href="#" class="action" id="submit-form">Resend</a>
-      </div>
-    </form>
-  </div>
-</div>
 <div id="header-yellow">
   <div class="container">
     <h1>
