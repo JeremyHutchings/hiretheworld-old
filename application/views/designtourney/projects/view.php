@@ -14,5 +14,7 @@
 		<? if ($page != 'download'): ?>
 			<?= $this->load->view('projects/discussion') ?>
 		<? endif ?>		
+    
+    <?= $this->load->view('projects/mkt') ?>
 	</div>
 </div>
