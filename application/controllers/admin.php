@@ -107,6 +107,61 @@ class Admin extends CI_Controller {
   } // users
 
   /**
+   * prepareSortOrder
+   *
+   * fetches sort order settings from the filters 
+   *
+   * @param {array} &$filter : an original filter array
+   * @param {array} &$data : a data array optionally containing default sort parameters
+   *
+   * @return {array}
+   */
+  static protected function prepareSortOrder(&$filter, &$data)
+  {
+    if( isset($filter['sort_by']) )
+    {
+      if( !empty($filter['sort_by']) ) $data['sort_by'] = $filter['sort_by'];
+      unset( $filter['sort_by'] );
+    }
+    if( isset($filter['sort_order']) )
+    {
+      if( !empty($filter['sort_order']) ) $data['sort_order'] = $filter['sort_order'];
+      unset( $filter['sort_order'] );
+    }
+    
+    return array($data['sort_by'] => $data['sort_order']);
+  } // prepareSortOrder
+
+  /**
+   * preparePagination
+   *
+   * fetches pagination settings from the filters
+   *
+   * @param {array} &$filter : an original filter array
+   * @param {array} &$data : a data array optionally containing default sort parameters
+   *
+   * @return {array}
+   */
+  static protected function preparePagination(&$filter, &$data)
+  {
+    if( !isset($data['page_number']) ) $data['page_number'] = 1;
+
+    $pageNumber = $data['page_number'];
+    $data['total_links'] = 10;
+    if ( round($data['total_pages'] ) < $data['total_pages'] )
+      $data['total_pages'] = round($data['total_pages'])+1;
+    else
+      $data['total_pages'] = round($data['total_pages']);
+
+    if ( $pageNumber == $data['total_pages'] and $data['total_pages'] > $data['total_links'] )
+      $data['first_page'] = $pageNumber - $data['total_links'] + 1;
+    elseif ( $pageNumber >= $data['total_links'] )
+      $data['first_page'] = $pageNumber - $data['total_links'] + 2;
+    else
+      $data['first_page'] = 1;
+  } // preparePagination
+
+  /**
    * usersList
    *
    * generates a list of registered users filtered by specific criteria
@@ -134,41 +189,16 @@ class Admin extends CI_Controller {
       // Sorting order
       $data['sort_by'] = 'user_name';
       $data['sort_order'] = 'ASC';
-      if( isset($filter['sort_by']) )
-      {
-        if( !empty($filter['sort_by']) ) $data['sort_by'] = $filter['sort_by'];
-        unset( $filter['sort_by'] );
-      }
-      if( isset($filter['sort_order']) )
-      {
-        if( !empty($filter['sort_order']) ) $data['sort_order'] = $filter['sort_order'];
-        unset( $filter['sort_order'] );
-      }
-      $sortBy = array($data['sort_by'] => $data['sort_order']);
+      $sortBy = self::prepareSortOrder($filter, $data);
 
       // Pagination
       if( isset($filter['page_number']) )
       {
-        $pageNumber = $filter['page_number'];
+        $data['page_number'] = $filter['page_number'];
         unset( $filter['page_number'] );
       }
-      else
-        $pageNumber = 1;
-
-      $data['page_number'] = $pageNumber;
       $data['total_pages'] = $this->user->count($filter)/20;
-      $data['total_links'] = 10;
-      if ( round($data['total_pages'] ) < $data['total_pages'] )
-        $data['total_pages'] = round($data['total_pages'])+1;
-      else
-        $data['total_pages'] = round($data['total_pages']);
-
-      if ( $pageNumber == $data['total_pages'] and $data['total_pages'] > $data['total_links'] )
-        $data['first_page'] = $pageNumber - $data['total_links'] + 1;
-      elseif ( $pageNumber >= $data['total_links'] )
-        $data['first_page'] = $pageNumber - $data['total_links'] + 2;
-      else
-        $data['first_page'] = 1;
+      self::preparePagination($filter, $data);
 
       // Get the list
       $this->load->model('htw_user', 'user', true);
@@ -196,7 +226,7 @@ class Admin extends CI_Controller {
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listUsers';
       
-      $data['users'] = $this->user->get($filter, $sortBy, 20, ($pageNumber-1)*20, true);
+      $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
       
       if( $method === 'export' )
       {
@@ -251,9 +281,23 @@ class Admin extends CI_Controller {
       
       // For status filters we need only keys
       if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
+
+      // Sorting order
+      $data['sort_by'] = 'publish_date';
+      $data['sort_order'] = 'DESC';
+      $sortBy = self::prepareSortOrder($filter, $data);
+
+      // Pagination
+      if( isset($filter['page_number']) )
+      {
+        $data['page_number'] = $filter['page_number'];
+        unset( $filter['page_number'] );
+      }
+      $data['total_pages'] = $this->job->count($filter)/20;
+      self::preparePagination($filter, $data);
       
       // Get the list
-      $data['jobs'] = $this->job->get($filter);
+      $data['jobs'] = $this->job->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
       $data['jobObject'] = $this->job;
       
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
