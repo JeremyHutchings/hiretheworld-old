@@ -477,7 +477,7 @@ class Users extends CI_Controller {
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
-        redirect('admin/users');
+        redirect('home');
       else
       {
         $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
