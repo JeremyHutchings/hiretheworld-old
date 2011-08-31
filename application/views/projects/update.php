@@ -108,9 +108,12 @@
           </div>
           <div class="span-4">
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />Estimated End Date
+              <?
+                $date_label = ($proj->obj->close_date) ? 'Close Date' : 'Publish Date';
+              ?>
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" /><?= $date_label ?>
             </div>
-            <div class="giant"><?= date('M j, Y', strtotime($proj->obj->estimated_end_date)) ?></div>
+            <div class="giant"><?= date('M j, Y', strtotime($proj->project_date)) ?></div>
           </div>
           <div class="span-3">
             <div class="small">
