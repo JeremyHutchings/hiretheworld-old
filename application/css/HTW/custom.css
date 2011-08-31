@@ -654,68 +654,60 @@ label {
   font: 11px Arial, Helvetica, sans-serif;
 }
 
-/* FOOTER */
+/*      Footer     */
 
-#footer {
-  background-color: #383230;
-  margin: 0 auto;
-  float: left;
-  width: 100%;
-  font-weight: bold;
-  color: #d4d4d2;
+.footer {
+  background: #110E0E url('/mkt/images/footer-bg.png') repeat-x 50% 100%;
+  color: #fff;
+  min-height: 200px;
+  padding-top: 20px;
+  min-height: 270px;
 }
-#navigation a,
-#footer ul {
-  margin: 0;
-  color: #d4d4d2;
+
+.footer .logo {
+  display: inline-block;
+  padding: 0 10px 10px 0;
+  margin-top: -10px;
+}
+
+.footer a {
+  color: #fff;
   text-decoration: none;
-  list-style: none;
 }
-#footer a:hover {
+.footer a:hover {
   color: #3baee3;
 }
-#footer .social img {
-  padding-right: 10px;
-  vertical-align: middle;
+.footer ul {
+  list-style-type: none;
+  padding-left: 0;
+  margin: 0 1.5em 1.5em 0;
 }
-#footer .logo {
-  margin-top: -8px;
-}
-#banner,
-#navigation {
-  margin: auto;
-  width: 950px;
-}
-#banner div {
-  padding: 25px 0 20px 0;
-}
-#navigation div {
-  padding: 20px 0;
-}
-#sitemap {
-  background: url("/application/images/footer-background.png") repeat-x;
-  width: 100%;
-  float: left;
-}
-#navigation ul,
-#footer .contests a {
-  padding: 0;
-  line-height: 125%;
-}
-#footer .general li a,
-#footer .heading {
-  font-size: 17px;
-}
-#footer .heading,
-#copyright {
-  padding-bottom: 5px;
-}
-#footer .contests a {
+.footer li a {
   font-size: 15px;
-  font-weight: normal;
+  line-height: 0.8;
 }
-#copyright {
-  font-size: 10px;
+
+.footer p {
+  margin-bottom: 0.8em;
+  font-size: 180%;
+  line-height: 1.2;
+}
+.footer p strong,
+.footer li strong a {
+  line-height: 0.8;
+  font-weight: bold;
+  font-size: 17px;
+  text-transform: uppercase;
+}
+
+.footer p.small {
+  font-size: 120%;
+  line-height: 1.5;
+}
+
+.footer em a {
+  color: #0892c6;
+  font-style: normal;
 }
 
 /* Error page CSS */

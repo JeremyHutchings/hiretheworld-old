@@ -75,15 +75,6 @@ class Home extends CI_Controller {
       {
         redirect('/');
       }
-      else
-      {
-        $data['view'] = 'home/index';
-        $data['assets'] = get_assets('home/index');
-        $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
-        $data['page_description'] = '';
-        $this->load->view('includes/main', $data);
-      }
-
     }
   }
 

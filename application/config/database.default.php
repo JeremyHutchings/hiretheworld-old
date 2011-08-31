@@ -52,7 +52,28 @@ elseif( ENVIRONMENT == 'development' )
   $active_group = 'dev';
 elseif( ENVIRONMENT == 'local' )
   $active_group = 'local';
+
+if(defined('CIUnit_Version')){
+  $active_group = 'local_test';
+}
+
 $active_record = TRUE;
+
+$db['local']['hostname'] = 'localhost';
+$db['local']['username'] = 'root';
+$db['local']['password'] = '';
+$db['local']['database'] = 'htw';
+$db['local']['dbdriver'] = 'mysql';
+$db['local']['dbprefix'] = '';
+$db['local']['pconnect'] = TRUE;
+$db['local']['db_debug'] = TRUE;
+$db['local']['cache_on'] = FALSE;
+$db['local']['cachedir'] = '';
+$db['local']['char_set'] = 'utf8';
+$db['local']['dbcollat'] = 'utf8_general_ci';
+$db['local']['swap_pre'] = '';
+$db['local']['autoinit'] = TRUE;
+$db['local']['stricton'] = TRUE;
 
 // local_test group isn't used by the app ever, only by dev_scripts
 $db['local_test']['hostname'] = 'localhost';
@@ -70,22 +91,6 @@ $db['local_test']['dbcollat'] = 'utf8_general_ci';
 $db['local_test']['swap_pre'] = '';
 $db['local_test']['autoinit'] = TRUE;
 $db['local_test']['stricton'] = TRUE;
-
-$db['local']['hostname'] = 'localhost';
-$db['local']['username'] = 'root';
-$db['local']['password'] = '';
-$db['local']['database'] = 'htw';
-$db['local']['dbdriver'] = 'mysql';
-$db['local']['dbprefix'] = '';
-$db['local']['pconnect'] = TRUE;
-$db['local']['db_debug'] = TRUE;
-$db['local']['cache_on'] = FALSE;
-$db['local']['cachedir'] = '';
-$db['local']['char_set'] = 'utf8';
-$db['local']['dbcollat'] = 'utf8_general_ci';
-$db['local']['swap_pre'] = '';
-$db['local']['autoinit'] = TRUE;
-$db['local']['stricton'] = TRUE;
 
 $db['dev']['hostname'] = 'localhost';
 $db['dev']['username'] = 'htw_dev_usr';

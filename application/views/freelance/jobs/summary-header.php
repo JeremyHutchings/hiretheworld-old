@@ -1,8 +1,8 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <div class="span-15 fr_header">
-        <h1>
+      <div class="span-24">
+        <h1 class="word-wrap span-16">
           <?= $job->_html->title ?><br/>
           <strong class="header-sm">Posted by:&nbsp;<a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
         </h1>
@@ -29,8 +29,7 @@
             <? endif ?>
             <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
           <? endif ?>
-        </ul>
-        <? endif ?>
+        </div>
       </div>
     </div>
   </div>

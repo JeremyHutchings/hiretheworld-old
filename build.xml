@@ -3,7 +3,7 @@
 <project name="htw-master-build" default="ant-build" basedir=".">
 
  <property name="source" value="application"/>
- <property name="ignore" value="application/cache,application/config,application/core,application/crons,application/errors,application/files,application/helpers,application/hooks,application/images,application/language,application/libraries,application/logs,application/phpunit_tests,application/scripts,application/selenium_tests,application/tmp,application/views"/>
+ <property name="ignore" value="application/cache,application/config,application/core,application/crons,application/errors,application/files,application/helpers,application/hooks,application/images,application/language,application/libraries,application/logs,application/phpunit_tests,application/scripts,application/selenium_tests,application/third_party,application/tmp,application/views"/>
 
  <target name="clean"
          description="Clean up and create artifact directories">
@@ -22,9 +22,7 @@
 
  <target name="phpunit"
          description="Run unit tests using PHPUnit and generates junit.xml and clover.xml">
-  <exec executable="phpunit" failonerror="true"/>
-  <arg value="--log-junit ${basedir}/ant-build/junit.xml" />
-  <arg value="--coverage-clover ${basedir}/ant-build/clover.xml" />
+         <exec dir="${basedir}/phpunit_tests" executable="phpunit" failonerror="true" />
  </target>
 
  <target name="parallelTasks"
@@ -133,9 +131,10 @@
   </exec>
  </target>
 
+ <target name="ant-build" depends="clean,phpunit"/>
  <!--
- <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
+     <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
+     <target name="ant-build" depends="clean,parallelTasks,phpcb"/>
       -->
-<target name="ant-build" depends="clean,parallelTasks,phpcb"/>
 </project>
 
