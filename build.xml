@@ -131,10 +131,6 @@
   </exec>
  </target>
 
- <target name="ant-build" depends="clean,phpunit"/>
- <!--
-     <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
-     <target name="ant-build" depends="clean,parallelTasks,phpcb"/>
-      -->
+ <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
 </project>
 
