@@ -51,7 +51,7 @@
   $MYSQL_LOGIN = "-u'$username_local'";
   if ($password_local != '' )
   {
-    $MYSQL_LOGIN .= "-p'$password_local'";
+    $MYSQL_LOGIN .= " -p'$password_local'";
   }
 
   // backup before sync
@@ -61,7 +61,7 @@
     $backupdir = "$HOME/$backupdir";
     if (!is_dir($backupdir))
     {
-        mkdir($backupdir);
+      mkdir($backupdir);
     }
 
     $backupfile = "$backupdir/" . date("Ymd_Hi") . "_{$db_name_local}.sql.bz2";
