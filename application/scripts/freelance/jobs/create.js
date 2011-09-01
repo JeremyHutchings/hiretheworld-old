@@ -232,7 +232,7 @@ $(function()
     })
   });
   
-  var switch_job_type = function() // the function used to determine whether to show the hourly or fixed budget forms
+  var switch_job_type = function(validate) // the function used to determine whether to show the hourly or fixed budget forms
   {
     if ( $('#job_type_dropdown option:selected').val() == 'h' )
     {
@@ -246,7 +246,10 @@ $(function()
       $('.fixed_form').removeClass('hidden');
       $('#budget_label').html('Estimated Budget:');
     }
-    $('form#job').validate().element('#budget_input');
+    if (validate !== false) // when true, will validate the budget input. should only be set to false on page load
+    {
+      $('form#job').validate().element('#budget_input');
+    }
   };
 
   $('select[name="heard-about-us"]').change( function(ev){
@@ -257,7 +260,7 @@ $(function()
     }
   });
 
-  switch_job_type(); // this is used to show the correct form when editing an existing job
+  switch_job_type(false); // this is used to show the correct form when editing an existing job
   $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
   
   $('input.help').tooltip({position:"center right", offset: [0,10]});
