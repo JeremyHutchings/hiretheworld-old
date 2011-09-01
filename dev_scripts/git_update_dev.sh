@@ -14,7 +14,7 @@ if [ $# -ge 2 ]; then
   MKT_BR=$2
 fi
 
-SSHCMD="ssh -p9023 htw@dev.hiretheworld.com"
+SSHCMD="ssh htw@192.168.102.129"
 REMOTE_BASEPATH="~/public_html/htw_dev"
 
 $SSHCMD "cd $REMOTE_BASEPATH; git checkout $APP_BR; git pull origin $APP_BR; cd mkt; git checkout $MKT_BR; git pull origin $MKT_BR; cd ..; /usr/bin/php list_app_paths.php > app_paths.php;"

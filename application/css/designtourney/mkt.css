@@ -12,11 +12,6 @@ a.action.medium {
   font-size: 150%;
 }
 
-a.action.large {
-  font-size: 240%;
-  font-weight: bold;
-}
-
 .examples {
   text-align: center;
 }
@@ -100,11 +95,11 @@ a.action.silver, a.action-right.silver {
 ul.links {
   list-style-type: none;
   list-style-position: inside;
-  font-size: 180%;
   margin: 0;
   padding: 0;
 }
 ul.links li {
+  font-size: 180%;
   margin-bottom: 0.5em;
   display: inline;
   list-style-type: none;
