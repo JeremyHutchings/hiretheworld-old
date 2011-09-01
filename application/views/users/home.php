@@ -25,7 +25,7 @@
         </div>
         <div class="portalContent">
           <p class="span-14">Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.<p>
-          <div class="span-7">
+          <div class="span-14 part">
             <ul>
               <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
                 <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
@@ -34,29 +34,25 @@
                 <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
               </li>
             </ul>
-          </div>
-          <div class="span-7">
-            <a href="" class="action right">Compete in Contests</a>
+            <a href="" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
           </div>
           <hr class="span-14" />
-          <div class="span-14">
+          <div class="span-14 part">
             <ul>
               <li class="<?= $this->auth_user->profileCompleteness() >= 0.75 ? 'done' : 'new' ?>">
                 <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
               </li>
             </ul>
-          </div>
-          <div class="span-6 prepend-1">
-            <div id="completeness-bar">
-              <div id="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+            <div class="span-6 prepend-1">
+              <div id="completeness-bar">
+                <div id="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+              </div>
+              <div class="small">
+                Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
+                Minimum 75% is required.
+              </div>
             </div>
-            <p class="small">
-              Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
-              Minimum 75% is required.
-            </p>
-          </div>
-          <div class="span-7">
-            <a href="" class="action right">Find Work</a>
+            <a href="" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
           </div>
           <hr class="span-14" />
         </div>

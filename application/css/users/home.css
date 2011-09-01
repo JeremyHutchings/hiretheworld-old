@@ -45,7 +45,17 @@ a.action.disabled:hover, a.action-right.disabled:hover {
   cursor: default;
   text-decoration: none;
 }
-
+#dashboard .part {
+  position: relative;
+  margin-bottom: 15px;
+}
+#dashboard .part .action {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px 24px;
+}
 
 li.new div.body
 {

@@ -33,5 +33,7 @@ $(function() {
     ev.preventDefault();
     $('#email-form').submit();
   });
-  $(".progressFill").width( $(".progressFill").parent().width()*$("#completeness").val() ).show();
+  $('.disabled').click(function(ev) {
+    ev.preventDefault();
+  });
 });
