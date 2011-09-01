@@ -19,7 +19,7 @@
   $app_path = realpath("$script_path/../application");
   $configfile = "$app_path/config/database.php";
 
-  $backupdir = realpath("$app_path/../../db.dumps");
+  $backupdir = "db.dumps";
 
   $MYSQL = '/usr/bin/mysql';
   $MYSQLDUMP = '/usr/bin/mysqldump';
@@ -55,13 +55,18 @@
   }
 
   // backup before sync
-  if (!is_dir($backupdir))
+  $HOME = getenv("HOME");
+  if ($HOME)
   {
-      mkdir($backupdir);
-  }
+    $backupdir = "$HOME/$backupdir";
+    if (!is_dir($backupdir))
+    {
+        mkdir($backupdir);
+    }
 
-  $backupfile = "$backupdir/" . date("Ymd_Hi") . "_{$db_name_local}.sql.bz2";
-  system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | bzip2 > $backupfile");
+    $backupfile = "$backupdir/" . date("Ymd_Hi") . "_{$db_name_local}.sql.bz2";
+    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | bzip2 > $backupfile");
+  }
 
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
