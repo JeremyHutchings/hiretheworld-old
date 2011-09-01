@@ -117,15 +117,8 @@
           <a class="aTop" href="<?= site_url('browse/ALL') ?>">Browse</a>
         <? endif ?>
         <ul>
-          <li><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>">Find Jobs</a></li>
+          <li><a href="<?= site_url('browse/') ?>">Find Jobs &amp; Contests</a></li>
           <li><a href="<?= site_url('contractors/browse-by-category/') ?>">Find Contractors</a></li>
-          <li>
-            <? if( $this->auth_user->isProvider() ): ?>
-              <a href="<?= site_url('browse/OPEN') ?>">Browse Contests</a>
-            <? else: ?>
-              <a href="<?= site_url('browse/ALL') ?>">Browse Contests</a>
-            <? endif ?>
-          </li>
         </ul>
       </li>
     </ul>
