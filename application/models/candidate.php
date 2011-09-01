@@ -40,7 +40,6 @@ class Candidate extends BaseModel
   /** @var array */
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor
-    'declined'       => 2,  // A job offer was declined by the contractor
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Rejected by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
@@ -71,7 +70,7 @@ class Candidate extends BaseModel
   protected static function statusFilter( $status )
   {
     if( $status == 'archive' )
-      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['declined']);
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
     elseif( $status == 'active' )
       return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['hired'], self::$_STATUS['pending']);
     elseif( isset( $status ) and ($status != 'all') )
@@ -304,7 +303,7 @@ class Candidate extends BaseModel
       {
         $diff = diffToString(diff($now, $this->activity_date));
 
-        if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Interview started '.$diff;
+        if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Message sent '.$diff;
         elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
         elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
         elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
@@ -374,6 +373,21 @@ class Candidate extends BaseModel
   }
 
   /**
+   * Checks if this application can be rejected.
+   * Draft, withdrawn, rejected, pending and hired applications cannot be rejected
+   *
+   * @return boolean
+   */
+  public function allowReject()
+  {
+    return ($this->status != self::$_STATUS['draft']
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['pending']
+        and $this->status != self::$_STATUS['hired']);
+  }
+
+  /**
    * Checks if the bid for this application can be changed.
    * Applied, pending, withdrawn, rejected and hired applications cannot be changed
    *
@@ -381,7 +395,8 @@ class Candidate extends BaseModel
    */
   public function allowBidChange()
   {
-    return ($this->status != self::$_STATUS['applied']
+    return ($this->exists()
+        and $this->status != self::$_STATUS['applied']
         and $this->status != self::$_STATUS['pending']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
@@ -525,7 +540,9 @@ class Candidate extends BaseModel
     // If the freelancer was previously invited for this job, the status changes straight to 'interviewing'
     elseif( $previousStatus == self::$_STATUS['invited'] )
       $this->status = self::$_STATUS['interviewing'];
-    // Generally, the application initial status depends on the freelancer's profile: 
+    elseif( $previousStatus > 0 )
+      $this->status = $previousStatus;
+    // The application initial status depends on the freelancer's profile: 
     // he can't really aply for jobs until he reaches the certain percent of profile completeness
     elseif( !$ci->htw_user->hasCompleted('registration') )
       $this->status = self::$_STATUS['draft'];
@@ -608,11 +625,12 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "declined" 
+   * changes the application status from 'pending' back to 'interviewing'.
+   * It happens when a contractor decides not to accept the job offer
    */
   public function declineJobOffer()
   {
-    $this->status = self::$_STATUS['declined'];
+    $this->status = self::$_STATUS['interviewing'];
     $this->save();
   }
 

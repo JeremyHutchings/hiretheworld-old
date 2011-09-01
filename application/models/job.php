@@ -383,44 +383,6 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns the candidates for the job, filtered by $status, if set.
-   *
-   * @param integer $status
-   *
-   * @return array : stdClass (fr_candidates JOIN fr_users JOIN users)
-   */
-  public function candidates($status = null)
-  {
-    $index = '_candidates_'.$this->id.'_'.$status;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->get( array('job_id' => $this->id, 'status' => $status), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Returns the number of candidates, filtered by $status, if set.
-   *
-   * $param integer $status
-   *
-   * @return integer
-   */
-  public function numberOfCandidates($status = 'active')
-  {
-    $index = '_number_of_candidates_'.$this->id.'_'.$status;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->count( array('job_id' => $this->id, 'status' => $status) );
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /**
    * Returns 'true' if a the job has the given status.
    * If the job doesn't exist it has no status
    *
@@ -634,29 +596,41 @@ class Job extends BaseProject
    */
 
   /**
-   * returns the number of applications for this job
+   * Returns the candidates for the job, filtered by $status, if set.
    *
-   * @return {integer}
+   * @param integer $status
+   *
+   * @return array : stdClass (fr_candidates JOIN fr_users JOIN users)
    */
-  public function numberOfApplications()
+  public function candidates($status = null)
   {
-    if( !$this->exists() ) return 0;
-    $CI = &get_instance();
-    $CI->load->model('candidate', 'application', true);
-    return $CI->application->count( array('job_id' => $this->id) );
+    $index = '_applications_'.$this->id.'_'.$status;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'status' => $status), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
-   * returns a list of applications for this job
+   * Returns the number of candidates, filtered by $status, if set.
    *
-   * @return {array}
+   * $param integer $status
+   *
+   * @return integer
    */
-  public function applications()
+  public function numberOfCandidates($status = 'active')
   {
-    if( !$this->exists() ) return false;
-    $CI = &get_instance();
-    $CI->load->model('candidate', 'application', true);
-    return $CI->application->get( array('job_id' => $this->id) );
+    $index = '_number_of_applications_'.$this->id.'_'.$status;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->count( array('job_id' => $this->id, 'status' => $status) );
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**

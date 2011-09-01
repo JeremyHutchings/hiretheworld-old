@@ -7,11 +7,6 @@
     </a>
   </div>
   <div class="span-3">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/interviewing') . '#applicants' ?>" <?= ($filter == 'interviewing')? 'class="current"' : '' ?>>
-      Interview<? $cnt = $job->numberOfCandidates('interviewing'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-    </a>
-  </div>
-  <div class="span-3">
     <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/invited') . '#applicants' ?>" <?= ($filter == 'invited')? 'class="current"' : '' ?>>
       Invited<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
@@ -65,7 +60,7 @@
       <div class="span-8 align-right prepend-top last">
       <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
         <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id) ?>" title="interview candidate" class="interview preface action">View Full Application</a>
-        <a href="<?= site_url('freelance/applications/reject/'.$job->id.'/'.$candidate->id) ?>" title="reject application" class="action rejectApplication">Reject</a>
+        <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="reject application" class="action rejectApplication">Reject</a>
         <?= form_hidden('candidate_name',$candidate->displayName()) ?>
         <?= form_hidden('candidate_id',$application->id) ?>
       <? elseif( $application->is('hired') ): ?>

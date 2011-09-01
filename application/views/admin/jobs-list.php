@@ -31,7 +31,6 @@
         <td>
           <? if ($job->deleted): ?><strong class="red">[deleted]</strong><br /><? endif ?>
           <?= $job->status('short') ?>
-          <?= ( $job->is('interviewing') or $job->is('open') ) ? $job->numberOfApplications().' Candidate(s)' : '' ?>
         </td>      
         <td>
           <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>

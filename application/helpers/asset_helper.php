@@ -790,7 +790,7 @@ function get_assets($path)
     /* assets for assignments controller */
     case 'freelance/assignments/view':
       $assets['style_sheets'] = array('HTW/header.css','HTW/portal.css','users/profile.css','freelance/view.css','freelance/assignment-details.css','freelance/interview.css');
-      $assets['scripts'] = array('freelance/assignments/view.js','freelance/jobs/interview.js','jquery/modal.js');
+      $assets['scripts'] = array('jquery/modal.js','freelance/assignments/view.js','freelance/jobs/interview.js');
     break;
     case 'freelance/assignments/form-pay':
       $assets['style_sheets'] = array('freelance/hire.css');

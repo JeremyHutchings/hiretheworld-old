@@ -1103,7 +1103,7 @@ class Notification extends BaseModel
 
   function jobOffer($job, $application)
   {
-    $data['user'] = $application->provider;
+    $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $application->job()->owner();
     $data['source_id'] = $job->id;
@@ -1112,7 +1112,7 @@ class Notification extends BaseModel
     $this->event('40', 'freelance', $data);
   }
 
-  function rejectJobOffer($application, $author)
+  function declineJobOffer($application, $author)
   {
     $data['user'] = $application->job()->owner();
     $data['job'] = $application->job();

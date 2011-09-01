@@ -33,14 +33,22 @@
           <? elseif( !$this->auth_user->owns($this->job) ): ?>
             <? // USER WAS INVITED FOR THIS JOB ?>
             <? if ($application->is('invited')): ?>
+              <div class="span-6 last prepend-top header-lg">You are invited to apply</div>
               <div class="span-6 last prepend-top">
                 <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Accept Invitation</a>
               </div>
               <div class="span-6 prepend-top">
                 <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large reject">Reject Invitation</a>
               </div>
+            <? elseif( $application->is('hired') ): ?>
+              <div class="span-6 last prepend-top header-lg">
+                Your are hired for this job<br/>
+                <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>">Click here to view the contract</a>
+              </div>
+            <? elseif( $application->is('rejected') ): ?>
+              <div class="span-6 last prepend-top header-lg">Your application was rejected</div>
             <? // USER APPLIED FOR THIS JOB ?>
-            <? elseif ( $application->isApplied() ): ?>
+            <? elseif( $application->isApplied() ): ?>
               <div class="span-6 last prepend-top header-lg">You applied for this job</div>
               <? if( $application->allowWithdraw() ): ?>
                 <div class="span-6 last prepend-top">

@@ -249,57 +249,6 @@ class Applications extends CI_Controller {
     redirect();
   }
 
-  /**
-   * changeBidSubmit submit new bid/upfront payment/time estimate information
-   *
-   * @param $job_id integer
-   *
-   * @returns
-   */
-  public function changeBidSubmit($job_id)
-  {
-    $this->job->read($job_id);
-    $this->load->model('candidate', 'candidate', true);
-    $provider_id = $this->input->post('provider_id');
-    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
-
-    if( !$this->candidate->is('pending') )
-    {
-      // sanitize bid amount
-      $this->form_validation->set_rules('bid', 'Bid', 'required|abs');
-      $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
-
-      if ($this->form_validation->run())
-      {
-        $this->candidate->apply($job_id, $provider_id, $this->input);
-        $this->load->model('notification', 'notification', true);
-
-        //$this->notification->updatedCandidate( $this->candidate );
-        /* @todo: send an email to the job owner notififying him/her of bid change
-        if( $this->candidate->job()->owner()->isClient() and $this->candidate->job()->owner()->prefers(2) )
-        {
-          $this->candidate->read($this->candidate->provider_id, $this->candidate->job_id);
-          $email['user'] = $this->candidate->job()->owner();
-          $email['candidate'] = $this->candidate;
-          $this->send_email('updated-candidate', $email);
-        }
-         */
-        $this->session->set_usermsg(2, 'Success! Your bid has been updated.');
-      }
-      else
-      {
-        // shouldn't get to here
-        $this->session->set_usermsg(4, 'You have supplied invalid bid amounts.');
-      }
-
-      redirect('freelance/jobs/view/'.$this->candidate->job()->id);
-    }
-    else {
-      $this->session->set_usermsg(4, 'Sorry, you may not change your bid after a job offer has been made to you.');
-      redirect('freelance/jobs/view/'.$this->candidate->job()->id);
-    }
-  }
-
   public function withdraw($job_id)
   {
     $this->job->read($job_id);
@@ -324,12 +273,12 @@ class Applications extends CI_Controller {
     }
   }
 
-  public function reject($job_id, $provider_id)
+  public function reject($id)
   {
-    $this->job->read($job_id);
+    $this->candidate->read($id);
+    $this->job->read($this->candidate->job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
       $this->candidate->reject();
       
       $this->load->model('notification', 'notification', true);
@@ -350,10 +299,11 @@ class Applications extends CI_Controller {
     $redirect_link = $_SERVER['HTTP_REFERER'];
     
     $this->job->read($this->input->post('job_id'));
-    $this->candidate->read( array('provider_id' => $this->input->post('provider_id'), 'job_id' => $this->job->id) );
-    $this->load->model('comment', 'comment', true);
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
+      $this->candidate->read( array('provider_id' => $this->input->post('provider_id'), 'job_id' => $this->job->id) );
+      $this->load->model('comment', 'comment', true);
+      
       $errors = false;
       if( trim($_FILES['attachment']['name']) !='' )
       {
@@ -373,6 +323,7 @@ class Applications extends CI_Controller {
             $errors = true;
         }
       }
+      
       if( !$errors )
       {
         $this->load->model('notification', 'notification', true);
@@ -380,29 +331,21 @@ class Applications extends CI_Controller {
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->toApplication($this->candidate);
-        if( !$this->candidate->is('hired') and !$this->candidate->is('pending') and !$this->candidate->is('interviewing'))
+
+        if( !$this->candidate->is('hired') and !$this->candidate->is('pending') and !$this->candidate->is('interviewing') )
           $this->candidate->interview();
+
         if( $this->candidate->is('hired') ) // if the candidate is hired for this job
-        {
           $this->notification->commentOnContract($this->comment, $this->candidate->assignment());
-          $redirect_link = 'freelance/assignments/view/'.$this->candidate->assignment()->id.'/#interview-thread';
-        }
-        elseif( $this->auth_user->owns($this->job) ) // If the user is the owner of the job
-        {
+        else
           $this->notification->interview($this->comment, $this->candidate);
-          $redirect_link = 'freelance/applications/view/'.$this->job->id.'/'.$this->candidate->id.'/#interview-thread';
-        }
-        elseif( $this->auth_user->id == $this->candidate->provider_id ) // If the user id matches the candidate's provider id
-        {
-          $this->notification->interview($this->comment, $this->candidate);
-          $redirect_link = 'freelance/jobs/view/'.$this->job->id.'/'.$this->candidate->id.'/#interview-thread';
-        }
+
         $this->session->set_usermsg(2, 'Your message has been sent.');
         redirect($redirect_link, true);
       }
       else
       {
-        if ( $this->upload->file_size > $confic['max_size'] )
+        if ( $this->upload->file_size > $config['max_size'] )
         {
           $this->session->set_usermsg(4, 'Sorry, the file you are attempting to upload is larger than the permitted size. <br />Please make sure the file size
           is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#interview-thread">try again</a>.');
@@ -422,6 +365,62 @@ class Applications extends CI_Controller {
     }
   }
 
+  /**
+   * changeBidSubmit submit new bid/upfront payment/time estimate information
+   *
+   * @param $job_id integer
+   *
+   * @returns
+   */
+  public function changeBidSubmit($job_id)
+  {
+    $this->job->read($job_id);
+    $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $job_id) );
+
+    if( $this->candidate->exists() )
+    {
+      if( $this->candidate->allowBidChange() )
+      {
+        // sanitize bid amount
+        $this->form_validation->set_rules('bid', 'Bid', 'required|abs');
+        $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
+  
+        if ($this->form_validation->run())
+        {
+          $this->candidate->createNew($job_id, $this->auth_user->id, $this->input);
+          $this->load->model('notification', 'notification', true);
+  
+          //$this->notification->updatedCandidate( $this->candidate );
+          /* @todo: send an email to the job owner notififying him/her of bid change
+          if( $this->candidate->job()->owner()->isClient() and $this->candidate->job()->owner()->prefers(2) )
+          {
+            $this->candidate->read($this->candidate->provider_id, $this->candidate->job_id);
+            $email['user'] = $this->candidate->job()->owner();
+            $email['candidate'] = $this->candidate;
+            $this->send_email('updated-candidate', $email);
+          }
+           */
+          $this->session->set_usermsg(2, 'Success! Your bid has been updated.');
+        }
+        else
+        {
+          // shouldn't get to here
+          $this->session->set_usermsg(4, 'You have supplied invalid bid amounts.');
+        }
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Sorry, you may not change your bid after a job offer has been made to you.');
+      }
+      redirect('freelance/jobs/view/'.$this->candidate->job()->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a contractor who applied for this job to continue.');
+      redirect('users/login');
+    }
+  }
+
   public function hire($job_id, $provider_id)
   {
     $this->job->read($job_id);
@@ -430,7 +429,7 @@ class Applications extends CI_Controller {
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
-      if ($this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->candidate->bid, 2)))
+      if( true/*$this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->candidate->bid, 2))*/ )
       {
         $this->load->model('dt_user', 'dt_user', true);
         $this->load->model('comment', 'comment', true);
@@ -527,8 +526,7 @@ class Applications extends CI_Controller {
   public function hireConfirm($job_id)
   {
     $this->job->read($job_id);
-    $provider_id = $this->auth_user->id;
-    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+    $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $job_id) );
 
     if( $this->auth_user->owns($this->candidate) )
     {

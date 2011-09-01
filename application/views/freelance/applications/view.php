@@ -8,14 +8,8 @@
   <div class="white-background span-24 last" id="view_applications">
     <div id="profileTop" class="span-24">
       <? // CONTRACTOR REJECTED THE OFFER ?>
-      <? if ($application->is('withdrawn') and $application->assignment()->reason_id == 4): // 4 represents a rejected job offer ?>
-        <div class="span-23 hired-notice append-bottom">
-          <div class="span-22 header-lg">
-            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> did not accept your offer for <strong><? echo $job->_html->title ?></strong>.
-          </div>
-        </div>
       <? // CONTRACTOR IS OFFERED A JOB BUT NOT HIRED YET ?>
-      <? elseif( $application->is('pending') ): ?>
+      <? if( $application->is('pending') ): ?>
         <div class="span-23 hired-notice append-bottom">
           <div class="span-22 header-lg">
             <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> has not replied to your offer for <strong><? echo $job->_html->title ?></strong>.
@@ -152,9 +146,9 @@
               <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->id ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
             </div>
           <? endif ?>
-          <? if( !$application->is('hired') and !$application->is('rejected') ): ?>
+          <? if( $application->allowReject() ): ?>
             <div class="span-3">
-              <a href="<?= HTW.'freelance/applications/reject/'.$job->id.'/'.$candidate->id ?>" title="Decline Application" class="action reject">Reject</a>
+              <a href="<?= HTW.'freelance/applications/reject/'.$application->id ?>" title="Decline Application" class="action reject">Reject</a>
               <?= form_hidden('candidate_name',$candidate->displayName()) ?>
               <?= form_hidden('candidate_id',$application->id) ?>
             </div>
