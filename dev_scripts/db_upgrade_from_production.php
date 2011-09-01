@@ -66,7 +66,7 @@
   $done_dir = 'sql/done';
 
   // backup directory
-  $backup_dir = '~/db.dumps';
+  $backup_dir = "db.dumps";
 
   // application directory
   $app_dir = '../application';
@@ -106,17 +106,31 @@
   $db_password = $db_creds['password'];
 
   $db_hostname = '-h' . $db_hostname;
-  $db_username = '-u' . $db_username;
-  $db_password = ($db_password == '') ? '' : '-p' . $db_password;
 
-  $db_cmd = "$MYSQL $db_hostname $db_username $db_password $db_database";
+  // local mysql login
+  $MYSQL_LOGIN = "-u'$db_username'";
+  if ($db_password != '' )
+  {
+    $MYSQL_LOGIN .= " -p'$db_password'";
+  }
 
   // backup database before running .sql scripts
-  $backup_name = "$backup_dir/" . date('Ymd_Hi') . "_$db_database.sql.bz2";
-  $dbdump_cmd = "$MYSQLDUMP $db_hostname $db_username $db_password --force --create-options $db_database | $BZIP > $backup_name";
+  $HOME = getenv("HOME");
+  if ($HOME)
+  {
+    $backup_dir = "$HOME/$backup_dir";
+    if (!is_dir($backup_dir))
+    {
+      mkdir($backup_dir);
+    }
 
-  echo "backing up database $db_database into $backup_name\n";
-  system("$MKDIR -p $backup_dir; $dbdump_cmd");
+    $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_database}.sql.bz2";
+    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_database | $BZIP > $backup_file");
+    echo "backed up database $db_database into $backup_file\n";
+  }
+
+  // db command to run
+  $db_cmd = "$MYSQL $MYSQL_LOGIN $db_hostname $db_database";
 
   // glob all the .sql files in the sql subdirectory
   $files = scandir($sql_dir);

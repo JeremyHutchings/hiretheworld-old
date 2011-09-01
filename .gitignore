@@ -2,9 +2,10 @@
 *.orig
 .hg/*
 /.htaccess
+/ant-build/logs
 /application/config/config.php
 /application/config/database.php
-/application/phpunit_tests/artefacts/*
 /application/tmp
+/phpunit_tests/artefacts/*
 /app_paths.php
 /index.php

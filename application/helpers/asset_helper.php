@@ -585,7 +585,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js','jquery/datepicker.js','admin/revenue.js');
       break;
     case 'admin/jobs':
-      $assets['style_sheets'] = array('admin/report.css','admin/admin-header.css');
+      $assets['style_sheets'] = array('admin/report.css','HTW/pagination.css','admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js','jquery/form.js','jquery/datepicker.js','admin/jobs.js');
       break;
     case 'admin/promoCodes':

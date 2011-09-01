@@ -22,7 +22,7 @@
 
  <target name="phpunit"
          description="Run unit tests using PHPUnit and generates junit.xml and clover.xml">
-         <exec dir="${basedir}/phpunit_tests" executable="phpunit" failonerror="true" />
+         <exec dir="phpunit_tests" executable="phpunit" failonerror="false" />
  </target>
 
  <target name="parallelTasks"
@@ -131,10 +131,6 @@
   </exec>
  </target>
 
- <target name="ant-build" depends="clean,phpunit"/>
- <!--
-     <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
-     <target name="ant-build" depends="clean,parallelTasks,phpcb"/>
-      -->
+ <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
 </project>
 
