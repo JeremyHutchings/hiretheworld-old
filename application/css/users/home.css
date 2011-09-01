@@ -92,7 +92,12 @@
   height: 40px;
   width: 40px;
 }
+#dashboard .profile {
+  position: relative;
+  display: block;
+}
 #dashboard .badge {
-  height: 40px;
-  width: 40px;
+  position: absolute;
+  right: 5px;
+  bottom: 0;
 }

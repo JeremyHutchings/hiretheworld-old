@@ -286,13 +286,13 @@
                   <? $person = $this->auth_user->isClient() ? $assignment->provider() : $assignment->client() ?>
                   <? $badge = $person->htwApproved() ?>
                   <? $type = $this->auth_user->isClient() ? 'freelancer-profile' : 'employer-profile' ?>
-                  <a href="<?= site_url($type.'/'.$person->_html->user_name) ?>">
-                    <img src="<?= $person->avatar() ?>" class="avatar" /><br />
-                    <?= $person->_html->displayName() ?>
+                  <a href="<?= site_url($type.'/'.$person->_html->user_name) ?>" class="profile">
+                    <img src="<?= $person->avatar() ?>" class="avatar" />
+                    <? if ( $badge ): ?>
+                      <img src="<?= $badge->small_url() ?>" class="badge" />
+                    <? endif ?>
                   </a>
-                  <? if ( $badge ): ?>
-                    <img src="<?= $badge->small_url() ?>" class="badge" />
-                  <? endif ?>
+                  <a href="<?= site_url($type.'/'.$person->_html->user_name) ?>"><?= $person->_html->displayName() ?></a>
                 </div>
                 <? if( $assignment->finalPaymentIsWithheld() ): ?>
                   <div class="span-8">
