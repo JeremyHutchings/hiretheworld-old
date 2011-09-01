@@ -12,9 +12,11 @@
     <a href="#" class="action" id="submit-form">Resend</a>
   <?= form_close() ?>
 </div>
-<? $participated = $this->dt_user->numberOfTourneysStarted() > 0 || $this->auth_user->numberOfJobs() > 0 ?>
-<? $finished_steps = $this->auth_user->hasCompleted('contact') && $this->auth_user->confirmed && $this->auth_user->profileCompleteness() >= 0.75 ?>
-<? if ( $this->auth_user->isProvider() and !$participated and !$finished_steps ): ?>
+
+<? $participated = ( $this->dt_user->numberOfTourneysStarted() > 0 or $this->auth_user->numberOfJobs() > 0 ) ?>
+<? $finished_part_1 = ( $this->auth_user->hasCompleted('contact') and $this->auth_user->confirmed ) ?>
+<? $finished_part_2 = $this->auth_user->profileCompleteness() >= 0.75 ?>
+<? if ( $this->auth_user->isProvider() and !$participated and !$finished_part_1 and !$finished_part_2 ): ?>
   <div id="dashboard" class="container prepend-top">
     <div class="span-15">
       <div class="portalBlock span-15">
@@ -62,26 +64,21 @@
     </div>
   </div>
 <? else: ?>
+
 <div id="header-yellow">
   <div class="container">
-    <h1>
-      My World
-    </h1>
+    <h1>My World</h1>
   </div>
 </div>
 <div id="dashboard" class="container prepend-top">
   <div class="span-15">
-    <? if (!$this->auth_user->hasCompleted('registration')): ?>
+    <? if ( !$this->auth_user->hasCompleted('registration') ): ?>
       <div id="registrationDashboard" class="portalBlock span-15">
         <div class="portalHeader">
           <? if ($this->auth_user->hasCompleted('contact')): ?>
-            <h3>
-              You're Almost Done!
-            </h3>
+            <h3>You're Almost Done!</h3>
           <? else: ?>
-            <h3>
-              Thanks for Registering!
-            </h3>
+            <h3>Thanks for Registering!</h3>
           <? endif ?>
         </div>
         <div class="portalContent span-15">
@@ -351,13 +348,13 @@
     </div>
   </div>
   <div class="span-9 last">
-    <? if( $this->auth_user->isProvider() and round($completeness*100,0) < 100 ): // PROFILE COMPLETENESS ?>
+    <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
       <div id="wgtProfileCompleteness" class="append-bottom">
         <span>
-          Profile Completeness: <?= round($completeness*100,0) ?>%
+          Profile Completeness: <?= $this->auth_user->profileCompleteness() * 100 ?>%
         </span>
         <div class="progress">
-          <div class="progressFill hide"></div>
+          <div class="progressFill" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
         </div>
         <span>
           <a href="<?= site_url('freelancer-profile/'.$this->auth_user->_html->user_name) ?>">Complete your profile</a>
