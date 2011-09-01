@@ -6,7 +6,6 @@
  *
  * @package Application
  * @subpackage Models
- * @todo verification of documentation
  */
 class UsersFilters extends BaseModel
 {
