@@ -8,7 +8,7 @@ if [ $# -ge 1 ]; then
   APP_BR=$1
 fi
 
-SSHCMD="ssh -p9023 htw@stage.hiretheworld.com"
+SSHCMD="ssh htw@192.168.102.129"
 REMOTE_BASEPATH="~/public_html/htw_stage"
 
 $SSHCMD "cd $REMOTE_BASEPATH; git checkout $APP_BR; git pull origin $APP_BR; git submodule update; /usr/bin/php list_app_paths.php > app_paths.php;"
