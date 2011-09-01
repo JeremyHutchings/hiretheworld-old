@@ -11,6 +11,13 @@ $(function() {
   showRemovePrize();
 
   $('input.help,textarea.help,a.help').tooltip().dynamic();
+  $('input.help#upload').hover(function(ev){
+    $(this).tooltip().show();
+  },
+  function(ev){
+    $(this).tooltip().hide();
+  });
+  
   $('input[name="all"]').click(function(ev)
   {
     $('input[name="style_id[]"]').attr('checked',$(this).attr('checked'));
