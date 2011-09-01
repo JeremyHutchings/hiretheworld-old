@@ -45,8 +45,8 @@
               </li>
             </ul>
             <div class="span-6 prepend-1">
-              <div id="completeness-bar">
-                <div id="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+              <div class="completeness-bar thin">
+                <div class="completeness-progress thin" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
               </div>
               <div class="small">
                 Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
@@ -61,11 +61,6 @@
     </div>
   </div>
 <? else: ?>
-  <div id="header-yellow">
-    <div class="container">
-      <h1>My World</h1>
-    </div>
-  </div>
   <div id="dashboard" class="container prepend-top">
     <div class="span-15">
       <? if ( !$this->auth_user->hasCompleted('registration') ): // EMPLOYER AFTER-REGISTRATION DASHBOARD ?>
@@ -185,7 +180,7 @@
           <h3>My Recent Contests</h3>
         </div>
         <div class="portalContent">
-          <? if ( count($contests) > 0 ): ?>
+          <? if ( count($contests) > 0 ): // RECENT CONTESTS ?>
             <? foreach($contests as $contest): $contest = $contestObject->load($contest) ?>
               <p class="span-9">
                 <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
@@ -215,11 +210,8 @@
                 <br />
                 <? if( $this->auth_user->isClient() ): ?>
                   Number of entries:
-                  <? if ( $contest->numberOfEntries() == 0 ): ?>
-                    0
-                  <? else: ?>
-                    <a href="<?= site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>"><?= $contest->numberOfEntries() ?></a>
-                  <? endif ?>
+                  <a href="<?= site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>"><?= $contest->numberOfEntries() ?></a>
+                  <br />
                   <? if ( $contest->status('Open') and $contest->numberOfEntries() > 0 ): ?>
                     <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
                   <? endif ?>
@@ -250,12 +242,10 @@
               </p>
             <? endforeach ?>
           <? else: ?>
-            <? if ( $this->auth_user->isClient() ): ?>
-              <p class="span-14">You haven't started any contests recently.</p>
-            <? else: ?>
-              <p class="span-14">You're not participating in any contests right now.</p>
-            <? endif ?>
-          <? endif; ?>
+            <p class="span-14">
+              <?= $this->auth_user->isClient() ? 'You haven\'t started any contests recently.' : 'You\'re not participating in any contests right now.' ?>
+            </p>
+          <? endif ?>
         </div>
         <div class="portalFoot span-14 align-right">
           <? if ( $this->auth_user->isClient() ): ?>
@@ -268,167 +258,147 @@
     </div>
     <div class="span-9 last">
       <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
-        <div id="wgtProfileCompleteness" class="append-bottom">
-          <span>
-            Profile Completeness: <?= $this->auth_user->profileCompleteness() * 100 ?>%
-          </span>
-          <div class="progress">
-            <div class="progressFill" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+        <div class="append-bottom">
+          Profile Completeness:
+          <strong><?= $this->auth_user->profileCompleteness() * 100 ?>%</strong>
+          <div class="completeness-bar">
+            <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
           </div>
-          <span>
-            <a href="<?= site_url('freelancer-profile/'.$this->auth_user->_html->user_name) ?>">Complete your profile</a>
-            to improve your chances of getting an interview.
-          </span>
+          <a href="<?= site_url('freelancer-profile/'.$this->auth_user->_html->user_name) ?>">Complete your profile</a>
+          to improve your chances of getting an interview.
         </div>
       <? endif ?>
-      <? if( $this->auth_user->hasCompleted('registration')): // MY CONTRACTS ?>
-        <div id="wgtContracts" class="portalBlock span-9">
-          <div class="portalHeader"><h3>Current Contracts</h3></div>
+      <? if ( $this->auth_user->hasCompleted('registration') ): // FREELANCER CONTRACTS ?>
+        <div class="portalBlock span-9">
+          <div class="portalHeader">
+            <h3>Current Contracts</h3>
+          </div>
           <div class="portalContent">
-            <? if( count($assignments) > 0 ): ?>
-              <? $hr = false; ?>
-                <? foreach( $assignments as $assignment ): $assignment = $assignmentObject->load($assignment); ?>
-                  <?= $hr ? '<hr class="prepend-top" />' : '' ?>
-                    <div class="span-4">
-                      <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract"><?= $assignment->job()->_html->title ?></a>
-                    </div>
-                    <div class="span-4 align-right last">
-                      <strong>Status:</strong>
-                      <?= $assignment->status() ?>
-                    </div>
-                    <div class="span-5">
-                      Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
-                    </div>
-                    <div class="span-3 align-right last">
-                      <? if( $assignment->finalPaymentIsWithheld() ): ?>
-                        <a class="span-3 button yellow" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
-                      <? endif ?>
-                    </div>
-                    <div class="span-8 approval-profile-box" id="home_current_contracts">
-                      <? if( $this->auth_user->isClient() )
-                        {
-                          $person = $assignment->provider();
-                          $profileType = 'freelancer';
-                        }
-                        else
-                        {
-                          $person = $assignment->client();
-                          $profileType = 'employer';
-                        }
-                      ?>
-                      <a href="<?= site_url($profileType.'-profile/'.$person->_html->user_name) ?>"><img src="<?= $person->avatar() ?>" class="freelancer-avatar" width="40" height="40" /><?= $person->_html->displayName() ?></a>
-                      <? $badge = $person->htwApproved() ?>
-                      <? if ($badge): ?>
-                        <img src="<?= $badge->small_url(); ?>" class="approval_badge" id="home_current_contracts"/>
-                      <? endif ?>
-                    </div>
-                  <? $hr = true; ?>
-                <? endforeach ?>
+            <? if ( count($assignments) > 0 ): ?>
+              <? foreach ( $assignments as $assignment ):?>
+                <? $assignment = $assignmentObject->load($assignment) ?>
+                <div class="span-6">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>"><?= $assignment->job()->_html->title ?></a><br />
+                  <strong>Status: </strong><?= $assignment->status() ?><br />
+                  <strong>Paid to Date: </strong><?= money($assignment->paidToDate($this->auth_user)) ?>
+                </div>
+                <div class="span-2 align-center">
+                  <? $person = $this->auth_user->isClient() ? $assignment->provider() : $assignment->client() ?>
+                  <? $badge = $person->htwApproved() ?>
+                  <? $type = $this->auth_user->isClient() ? 'freelancer-profile' : 'employer-profile' ?>
+                  <a href="<?= site_url($type.'/'.$person->_html->user_name) ?>">
+                    <img src="<?= $person->avatar() ?>" class="avatar" /><br />
+                    <?= $person->_html->displayName() ?>
+                  </a>
+                  <? if ( $badge ): ?>
+                    <img src="<?= $badge->small_url() ?>" class="badge" />
+                  <? endif ?>
+                </div>
+                <? if( $assignment->finalPaymentIsWithheld() ): ?>
+                  <div class="span-8">
+                    <a class="action yellow right" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
+                  </div>
+                <? endif ?>
+                <hr class="span-8 prepend-top" />
+              <? endforeach ?>
             <? else: ?>
-              You have no active contracts.
+              <p class="span-8">You have no active contracts.</p>
             <? endif ?>
-            <div class="span-8">
-              <a class="bottomLink append-bottom" href="<?= site_url('freelance/assignments') ?>">View Contracts</a>
+            <div class="span-8 align-right append-bottom">
+              <a href="<?= site_url('freelance/assignments') ?>">View Contracts</a>
             </div>
           </div>
         </div>
-      <? endif; ?>
-      <? if( $this->auth_user->hasCompleted('registration') ): // PAYMENTS ?>
-        <div id="wgtPayments" class="portalBlock span-9">
+      <? endif ?>
+      <? if ( $this->auth_user->hasCompleted('registration') ): // PAYMENTS ?>
+        <div class="portalBlock span-9">
           <div class="portalHeader">
-            <h3>
-              Payments
-            </h3>
+            <h3>Payments</h3>
           </div>
           <div class="portalContent">
-            <? if ($this->auth_user->isProvider() and count($this->auth_user->withdrawalMethods()) == 0): ?>
-              <div class="urgent span-9">
-                <a href="<?= site_url('financials/withdrawals/')?>">Add a withdrawal method now.</a>
+            <? if ( $this->auth_user->isProvider() and count($this->auth_user->withdrawalMethods()) == 0 ): ?>
+              <a class="span-8 red" href="<?= site_url('financials/withdrawals') ?>">Add a withdrawal method now.</a>
+            <? elseif ( $this->auth_user->isClient() and count($this->auth_user->paymentMethods()) == 0 ): ?>
+              <p class="span-8">If you want to hire someone, you need a verified payment method.</p>
+              <a class="span-8" href="<?= site_url('financials/payments') ?>">Please enter your payment method now.</a>
+            <? endif ?>
+            <div class="span-8 append-bottom prepend-top">
+              <div class="span-4">Balance:</div>
+              <div class="span-4 last"><?= money($this->auth_user->balance($now)) ?></div>
+              <div class="span-4">
+                <?= $this->auth_user->isProvider() ? 'Available for Withdrawal:' : 'Pending Transactions:' ?>
               </div>
-            <? elseif ($this->auth_user->isClient() and count($this->auth_user->paymentMethods()) == 0): ?>
-              <div class="urgent span-9">
-                <p>
-                  If you want to hire someone, you need a verified payment method.
-                </p>
-                <a href="<?= site_url('financials/payments/')?>">Please enter your payment method now.</a>
-              </div>
-            <? endif; ?>
-            <table class="plain">
-              <tr>
-                <td>
-                  Balance:
-                </td>
-                <td>
-                  <?= money($this->auth_user->balance($now)) ?>
-                </td>
-              </tr>
-              <? if ($this->auth_user->isProvider()): ?>
-                <tr>
-                  <td>
-                    Available for Withdrawal:
-                  </td>
-                  <td>
-                    <?= money($this->auth_user->balance($now, 1)) ?>
-                  </td>
-                </tr>
-              <? elseif ($this->auth_user->isClient()): ?>
-                <tr>
-                  <td>
-                    Pending Transactions:
-                  </td>
-                  <td>
-                    <?= money($this->auth_user->balance($now, 1)) ?>
-                  </td>
-                </tr>
-              <? endif; ?>
-            </table>
-            <a class="bottomLink append-bottom" href="<?= site_url('financials/') ?>">View Financial Activities</a>
+              <div class="span-4 last"><?= money($this->auth_user->balance($now, 1)) ?></div>
+            </div>
+            <div class="span-8 align-right append-bottom">
+              <a href="<?= site_url('financials') ?>">View Financial Activities</a>
+            </div>
           </div>
         </div>
-      <? endif; // HELP ?>
-      <div id="wgtHelp" class="portalBlock span-9">
-        <div class="portalHeader span-9">
-          <h3>
-            Help Center
-          </h3>
+      <? endif ?>
+      <div class="portalBlock span-9">
+        <div class="portalHeader">
+          <h3>Help Center</h3>
         </div>
-        <div class="portalContent span-8">
+        <div class="portalContent">
           <ul>
             <li>
-              <a href="http://hiretheworld.zendesk.com/entries/471006-what-is-hiretheworld" target="_blank">What is HiretheWorld?</a>
+              <a href="http://hiretheworld.zendesk.com/entries/471006-what-is-hiretheworld" target="_blank">
+                What is HiretheWorld?
+              </a>
             </li>
             <li>
-              <a href="http://hiretheworld.zendesk.com/entries/471302-what-should-i-sign-up-as" target="_blank">What should I sign up as?</a>
+              <a href="http://hiretheworld.zendesk.com/entries/471302-what-should-i-sign-up-as" target="_blank">
+                What should I sign up as?
+              </a>
             </li>
             <li>
-              <a href="http://hiretheworld.zendesk.com/entries/471364-how-can-i-can-contact-hiretheworld" target="_blank">How can I contact HiretheWorld?</a>
+              <a href="http://hiretheworld.zendesk.com/entries/471364-how-can-i-can-contact-hiretheworld" target="_blank">
+                How can I contact HiretheWorld?
+              </a>
             </li>
-            <? if ($this->auth_user->isProvider()): ?>
+            <? if ( $this->auth_user->isProvider() ): ?>
               <li>
-                <a href="http://hiretheworld.zendesk.com/entries/472357-what-does-it-cost-to-be-freelancer" target="_blank">What does it cost to be freelancer?</a>
+                <a href="http://hiretheworld.zendesk.com/entries/472357-what-does-it-cost-to-be-freelancer" target="_blank">
+                  What does it cost to be freelancer?
+                </a>
               </li>
               <li>
-                <a href="http://hiretheworld.zendesk.com/entries/472458-i-won-how-do-i-get-paid" target="_blank">I won! How do I get paid?</a>
+                <a href="http://hiretheworld.zendesk.com/entries/472458-i-won-how-do-i-get-paid" target="_blank">
+                  I won! How do I get paid?
+                </a>
               </li>
               <li>
-                <a href="http://hiretheworld.zendesk.com/entries/472466-as-a-design-freelancer-what-format-am-i-required-to-submit-entries-in" target="_blank">As a Design Freelancer, what format am I required to submit entries in?</a>
+                <a href="http://hiretheworld.zendesk.com/entries/472466-as-a-design-freelancer-what-format-am-i-required-to-submit-entries-in" target="_blank">
+                  As a Design Freelancer, what format am I required to submit entries in?
+                </a>
               </li>
-            <? elseif ($this->auth_user->isClient()): ?>
+            <? else: ?>
               <li>
-                <a href="http://hiretheworld.zendesk.com/entries/471372-does-hiretheworld-provide-a-legal-contract-for-contests-and-freelance-jobs" target="_blank">Does HiretheWorld provide a legal contract for contests and freelance jobs?</a>
-              </li>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/471379-how-does-a-contest-work" target="_blank">How does a contest work?</a>
-              </li>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">How can I ensure that my contest will receive a lot of entries?</a>
+                <a href="http://hiretheworld.zendesk.com/entries/471372-does-hiretheworld-provide-a-legal-contract-for-contests-and-freelance-jobs" target="_blank">
+                  Does HiretheWorld provide a legal contract for contests and freelance jobs?
+                </a>
               </li>
               <li>
-                <a href="http://hiretheworld.zendesk.com/entries/472326-what-is-the-design-contest-guarantee" target="_blank">What is the Design Contest Guarantee?</a>
+                <a href="http://hiretheworld.zendesk.com/entries/471379-how-does-a-contest-work" target="_blank">
+                  How does a contest work?
+                </a>
               </li>
-            <? endif; ?>
+              <li>
+                <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">
+                  How can I ensure that my contest will receive a lot of entries?
+                </a>
+              </li>
+              <li>
+                <a href="http://hiretheworld.zendesk.com/entries/472326-what-is-the-design-contest-guarantee" target="_blank">
+                  What is the Design Contest Guarantee?
+                </a>
+              </li>
+            <? endif ?>
           </ul>
-          <a class="bottomLink" href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">View All</a>
+          <div class="span-8 align-right append-bottom">
+            <a href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">View All</a>
+          </div>
         </div>
       </div>
     </div>
