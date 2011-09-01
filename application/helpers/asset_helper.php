@@ -643,7 +643,7 @@ function get_assets($path)
 
      /* assets for users controller */
     case 'users/home':
-      $assets['style_sheets'] = array('users/home.css','HTW/portal.css','users/profile-approval.css');
+      $assets['style_sheets'] = array('users/home.css','HTW/portal.css');
       $assets['category'] = 'home';
       $assets['scripts'] = array('users/dashboard.js');
       break;
