@@ -26,3 +26,17 @@ div.rejected
   font-size: 11pt;
   padding: 3px 5px 3px 5px;
 }
+
+img.profile_avatar{
+  min-height: 80px;
+  max-height: 80px;
+  min-width: 80px;
+  max-width: 80px;
+}
+
+div.approval_badge_container {
+  display:inline-block;
+  height: 0px;
+  position: relative;
+  top: -10px;
+}
