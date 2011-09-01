@@ -1,0 +1,86 @@
+a.action:hover, a.action-right:hover {
+  cursor: pointer;
+  text-decoration: underline;
+/*  background-color: #0ca1ff;*/
+}
+a.action, a.action-right {
+  background: #0978BE url('/application/images/cta-blue-button-bg.png') repeat-x 50% 0;
+  text-decoration: none;
+  color: #fff;
+  padding: 0.2em 1.5em;
+  display: inline-block;
+  text-align: center;
+  font-weight: bold;
+  font-size: 130%;
+  margin-right: 10px;
+  white-space: nowrap;
+  border: 1px solid #0e76bc;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+.align-right a.action, a.action-right {
+  margin-right: 0;
+  margin-left: 10px;
+}
+
+/*    Variations    */
+
+/* Sizes */
+a.action.large, a.action-right.large {
+  font-size: 240%;
+  font-weight: bold;
+}
+a.action.medium, a.action-right.medium {
+  font-size: 180%;
+  font-weight: normal;
+}
+a.action.small, a.action-right.small {
+  font-size: 100%;
+  font-weight: bold;
+}
+a.action.tiny, a.action-right.tiny,
+a.action.tiny:hover, a.action-right.tiny:hover {
+  font-size: 70%;
+  font-weight: bold;
+  line-height: 1em;
+}
+
+a.action.top-right, a.action-right.top-right {
+  font-size: 220%;
+  font-weight: bold;
+  float: right;
+}
+
+/* Colours */
+a.action.silver, a.action-right.silver {
+  background: #e6e6e6 url('/application/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  color: #017fc4;
+  border: 1px solid #ccc;
+}
+a.action.yellow, a.action-right.yellow {
+  background: #fecc02 url('/application/images/cta-yellow-button-bg.png') repeat-x 50% 0;
+  color: #192029;
+  border: 1px solid #fdbc04;
+}
+a.action.go-right:after, a.action-right.go-right:after {
+  content: " >";
+}
+
+/* Disabled */
+a.action.disabled, a.action-right.disabled {
+  background: #7f7f7f;
+  color: #bfbfbf;
+  border: none;
+}
+a.action.disabled:hover, a.action-right.disabled:hover {
+  cursor: default;
+  text-decoration: none;
+}
+
+/* Icons */
+.align-right a.action, a.action-right {
+  margin-right: 0;
+  margin-left: 10px;
+}

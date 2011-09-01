@@ -42,31 +42,6 @@
 #dashboard p.small {
   line-height: 1.4em;
 }
-#dashboard a.action.disabled, #dashboard a.action-right.disabled {
-  background: #7f7f7f;
-  color: #bfbfbf;
-  border: none;
-}
-#dashboard a.action.disabled:hover, #dashboard a.action-right.disabled:hover {
-  cursor: default;
-  text-decoration: none;
-}
-#dashboard a.action.silver, #dashboard a.action-right.silver {
-  background: #e6e6e6 url('/application/images/cta-silver-button-bg.png') repeat-x 50% 0;
-  color: #017fc4;
-  border: 1px solid #ccc;
-}
-#dashboard a.action.yellow, #dashboard a.action-right.yellow {
-  background: #fecc02 url('/application/images/cta-yellow-button-bg.png') repeat-x 50% 0;
-  color: #192029;
-  border: 1px solid #fdbc04;
-}
-#dashboard a.action.yellow.tiny {
-  padding: 0 10px;
-  font-size: 70%;
-  font-weight: bolder;
-  line-height: 1.6em;
-}
 #dashboard .portalBlock .action {
   margin: 0;
   padding: 4px 24px;
