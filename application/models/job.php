@@ -535,7 +535,7 @@ class Job extends BaseProject
   {
     if( $this->isFixed() )
     {
-      return 'Fixed price - '.money($this->budget).' USD. Estimated end date: '.format($this->estimated_end_date, 'M j, Y');
+      return 'Fixed budget - '.money($this->budget).' USD.';
     }
     elseif( $this->isHourly() )
     {
@@ -632,6 +632,32 @@ class Job extends BaseProject
   /*
    APPLICATIONS & ASSIGNMENTS
    */
+
+  /**
+   * returns the number of applications for this job
+   *
+   * @return {integer}
+   */
+  public function numberOfApplications()
+  {
+    if( !$this->exists() ) return 0;
+    $CI = &get_instance();
+    $CI->load->model('candidate', 'application', true);
+    return $CI->application->count( array('job_id' => $this->id) );
+  }
+
+  /**
+   * returns a list of applications for this job
+   *
+   * @return {array}
+   */
+  public function applications()
+  {
+    if( !$this->exists() ) return false;
+    $CI = &get_instance();
+    $CI->load->model('candidate', 'application', true);
+    return $CI->application->get( array('job_id' => $this->id) );
+  }
 
   /**
    * Returns a model object for the user's application for this job

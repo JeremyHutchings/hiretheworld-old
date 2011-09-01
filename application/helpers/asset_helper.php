@@ -762,7 +762,6 @@ function get_assets($path)
     case 'freelance/applications/form':
       $assets['style_sheets'] = array('HTW/header.css','HTW/tooltip.css','freelance/view.css');
       $assets['scripts'] = array('jquery/tooltip.js','freelance/applications/create.js');
-      $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
     break;
     case 'freelance/applications/hire':
       $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css');
@@ -781,7 +780,6 @@ function get_assets($path)
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/interview.css','freelance/candidates.css');
       $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
-      $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
     break;
     case 'freelance/jobs/browse':
       $assets['style_sheets'] = array('HTW/tooltip.css','HTW/portal.css','HTW/pagination.css','HTW/modal.css','freelance/browse.css');

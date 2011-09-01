@@ -5,6 +5,7 @@
       <tr>
         <th class="first span-1">Id</th>
         <th class="span-5">Job</th>
+        <th class="span-2">Visibility</th>
         <th class="span-2"><a href="#" class="sort" id="status">Job Status</a></th>
         <th class="span-1">Appli cants</th>
         <th class="span-1"><a href="#" class="sort" id="type">Payment Type</a></th>
@@ -25,16 +26,12 @@
           Category: <?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?><br />
         </td>
         <td>
-          <? if ($job->isPrivate()) echo 'Private'; else echo 'Public'; ?><br />
+          <?= $job->visibility() ?>
+        </td>
+        <td>
           <? if ($job->deleted): ?><strong class="red">[deleted]</strong><br /><? endif ?>
-          <?= $job->status() ?>
-          <? /*if( $job->status() == 'Interviewing' )
-            {
-              $plural = ' Candidate';
-              if ($job->numberOfInterviews() > 1) $plural = ' Candidates';
-              echo $job->numberOfInterviews().$plural;
-            }*/
-          ?>
+          <?= $job->status('short') ?>
+          <?= ( $job->is('interviewing') or $job->is('open') ) ? $job->numberOfApplications().' Candidate(s)' : '' ?>
         </td>      
         <td>
           <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
@@ -59,7 +56,7 @@
           <? if ($job->deleted): ?>
           <a href="<?= HTW.'/freelance/jobs/adminRestore/'.$job->id ?>" class="delete">[Restore]</a>
           <? else: ?>
-          <? if ($job->approved == 0): ?>
+          <? if ($job->is('pending')): ?>
           <a href="<?= HTW.'freelance/jobs/adminApprove/'.$job->id?>">[Approve]</a>
           <? endif ?>
           <a href="<?= HTW.'/freelance/jobs/adminDelete/'.$job->id ?>" class="delete">[Delete]</a>

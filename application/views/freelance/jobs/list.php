@@ -19,7 +19,7 @@
           <td><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="view candidates"><?= $job->_html->title ?></a></td>
           <td><?= $job->status() ?></td>
           <td><a href="<?= HTW.'freelance/jobs/view/'.$job->id.'#applicants' ?>" title="view candidates"><?= $job->numberOfCandidates() ?></a></td>
-          <td><?= $job->type() ?></td>
+          <td><?= $job->terms() ?></td>
           <td><?= $job->visibility() ?></td>
         </tr>
         <? if( $job->is('hired') or $job->is('ended') ): ?>
