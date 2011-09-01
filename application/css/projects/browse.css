@@ -96,7 +96,7 @@
 #browse .description-toggler {
   cursor: pointer;
   position: absolute;
-  right: 5px;
+  right: 10px;
   bottom: 5px;
 }
 #user-filters a {
