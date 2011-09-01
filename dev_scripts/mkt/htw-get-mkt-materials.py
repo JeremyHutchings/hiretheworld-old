@@ -14,10 +14,10 @@ results = cursor.fetchall ()
 contest_ids = []
 
 for id in results:
-  contest_ids.append(str(id[0]))
+  contest_ids.append (str(id[0]))
 
-selected_ids = random.sample(contest_ids, 10)
-selected_ids = ','.join(selected_ids)
+selected_ids = random.sample (contest_ids, 10)
+selected_ids = ','.join (selected_ids)
 
 print selected_ids
 
