@@ -9,10 +9,11 @@ This is for auto-generating static content, not dynamic.
 
 import sys, MySQLdb, boto, os
 
-image_path = '/home/duncan/htw-app/mkt/images/how-it-works/contests/samples/'
+# find out where script is called from and prepend to path to images
+image_path = sys.path[0] + '/../../mkt/images/how-it-works/contests/samples/'
 
 # get calling paramters
-if len(sys.argv) != 2: 
+if len(sys.argv) != 2:
     print 'Usage: %s <contest_id,contest_id,contest_id,...>' % sys.argv[0]
     sys.exit(1)
 
@@ -22,7 +23,7 @@ conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "ht
 cursor = conn.cursor ()
 
 # Get winners for contest id list passed in
-winners_sql = """select 
+winners_sql = """select
 w.project_id,
 w.entry_id,
 concat('dt-',lower(c.name)) as bucket
