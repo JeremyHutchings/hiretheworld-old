@@ -98,11 +98,13 @@
         <div class="box span-22 candidate">
           <div class="span-3 last container">
             <div class="span-3 last">
-              <img src="<?= $candidate->avatar() ?>" />&nbsp;
+              <img src="<?= $candidate->avatar() ?>" class="profile_avatar" />&nbsp;
               <? $badge = $candidate->htwApproved(); ?>
               <? if ($badge): ?>
-              <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-              <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                <div class="approval_badge_container">
+                  <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+                  <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                </div>
               <? endif ?>
             </div>
           </div>

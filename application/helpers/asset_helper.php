@@ -698,7 +698,7 @@ function get_assets($path)
       $assets['category'] = 'settings';
       break;
     case 'provider/portfolio':
-      $assets['style_sheets'] = array('HTW/portal.css','HTW/tooltip.css','users/profile.css','users/portfolio.css');
+      $assets['style_sheets'] = array('HTW/portal.css','HTW/tooltip.css','users/profile.css','users/portfolio.css','users/profile-approval.css');
       $assets['scripts'] = array('jquery/tooltip.js','users/portfolio.js');
       $assets['category'] = 'settings';
       break;
