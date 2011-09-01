@@ -196,12 +196,16 @@ class Jobs extends CI_Controller {
         if( $_FILES['attachment']['name'] != '' )
         {
           $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = '20480';
+          $config['max_size'] = '4096';
           $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);
           if( !$this->upload->do_upload('attachment') )
-            $errors = $this->upload->display_errors();
+          {
+            $errors = $this->upload->display_errors(); // this gets the standard display error
+            if ($_FILES['attachment']['size'] >= $config['max_size']) // if it is a file size error, use this message instead
+              $errors = 'There was a problem uploading your file. Please make sure your file is less than 4MB in size and try again.';
+          }
           else
           {
             $data = $this->upload->data();
@@ -315,6 +319,12 @@ class Jobs extends CI_Controller {
               $this->session->set_usermsg(2, 'Congratulations, your job has now been posted!');
           }
           redirect();
+        }
+        else
+        {
+          // shouldn't get to here
+          $this->session->set_usermsg(4, $errors);
+          $this->create( $errors );
         }
       }
       else
