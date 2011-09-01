@@ -103,6 +103,10 @@
   right: 10px;
   bottom: 5px;
 }
+#browse .v-divider
+{
+  border-right: 1px solid #DCDDDC;
+}
 #user-filters a {
   margin-bottom: 5px;
 }

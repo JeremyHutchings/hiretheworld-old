@@ -52,14 +52,14 @@
           </div>
         </div>
         <div class="span-13 prepend-top">
-          <div class="span-3">
+          <div class="span-3 v-divider">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />
               Prize
             </div>
             <div class="giant"><?= money($proj->project_total, true) ?></div>
           </div>
-          <div class="span-4">
+          <div class="span-4 v-divider">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
               Time Remaining
@@ -81,7 +81,7 @@
             </div>
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
-          <div class="span-3 last">
+          <div class="span-2 last">
             <a href="<?= $submit_url ?>" class="small action-right span-2">Submit Entry</a>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
@@ -103,7 +103,7 @@
           </div>
         </div>
         <div class="span-13 prepend-top">
-          <div class="span-3">
+          <div class="span-3 v-divider">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />Budget
             </div>
@@ -114,7 +114,7 @@
               <? endif ?>
             </div>
           </div>
-          <div class="span-4">
+          <div class="span-4 v-divider">
             <div class="small">
               <?
                 $date_label = ($proj->obj->close_date) ? 'Close Date' : 'Publish Date';
@@ -129,7 +129,7 @@
             </div>
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
-          <div class="span-3 last">
+          <div class="span-2 last">
             <a href="<?= site_url('freelance/applications/create/'.$proj->obj->id) ?>" class="small action-right span-2">Apply</a>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
