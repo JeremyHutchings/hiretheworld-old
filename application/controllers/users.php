@@ -205,6 +205,7 @@ class Users extends CI_Controller {
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
 
+      register_user_to_campaign( $this->auth_user );
       redirect();
     }
   }

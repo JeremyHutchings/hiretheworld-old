@@ -31,6 +31,7 @@ function updateViews( data ) {
   if( data.project)
   {
     $('.subtotal-amount').text( data.project.subtotal );
+    $('#paypal-form input[name="amount"]').val( data.project.total );
     $('.total-amount').text( data.project.total );
     $('.tax-amount').text( data.project.tax );
     $('.contest-name').text( data.project.name );
@@ -99,7 +100,6 @@ function setup()
   }
   $('#brief-form').validate();
   var i, collection = $('input, select, radio', '.payment-details');
-  console.log( collection );
 
   if( $('input[name="step"]').val() == 4 ) {
     if( collection.length > 0 ) {
@@ -335,7 +335,7 @@ $(function()
       }
       else
       {
-        console.log('paypal form');
+        $('#paypal-form').submit();
       }
       $('body').append($(payment_form).hide());
       $('#payment-form').submit();
