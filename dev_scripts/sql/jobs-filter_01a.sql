@@ -30,7 +30,8 @@ CREATE TABLE `projects` (
   KEY `project_date` (`project_date`),
   KEY `project_amount` (`project_amount`),
   KEY `project_total` (`project_total`),
-  KEY `project_entries` (`project_entries`)
+  KEY `project_entries` (`project_entries`),
+  CONSTRAINT `unique_type_job_id` UNIQUE (`project_type`, `project_job_id`)
 ) ENGINE INNODB DEFAULT CHARSET=utf8 COMMENT='parent table of jobs and contests';
 -- add category_id column
 
