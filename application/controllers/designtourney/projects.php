@@ -288,6 +288,8 @@ class Projects extends CI_Controller {
     if ( $this->input->post('step') == 2 )
     {
       $this->project->saveAnswers();
+      if( !isset( $this->project->public_description ) and $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id ) )
+        $this->project->public_description = $org_desc;
       $this->project->saveStyles( $this->input->post('style_id') );
       if( is_null( $this->project->prize(1)->amount ) )
         $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 

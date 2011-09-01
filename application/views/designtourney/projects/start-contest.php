@@ -17,7 +17,14 @@
         <span class="contest-name append-1"><?= $project->name ?></span>
       	<a href="#" id="edit-contest-name">Edit?</a>
         <br />
-        <?= form_input('name',strip_tags( $project->name ),'class="hidden required span-15" has="'.$project->projectType()->name.' Design"') ?>
+        <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15" has="'.$project->projectType()->name.' Design"') ?>
+      </div>
+      <div class="button-container silver span-19 append-bottom">
+      	<label for="public_description" class="span-16 last append-8">Contest Summary ( This will be publicly available. Summarize your contest in one or two sentences )</label>
+        <span class="contest-summary append-1"><?=  $project->public_description ?></span>
+      	<a href="#" id="edit-contest-summary">Edit?</a>
+        <br />
+        <?= form_textarea('public_description', $project->public_description, 'class="hidden span-15"') ?>
       </div>
       <hr class="append-bottom" />
       <div class="payment-details span-24 append-bottom">

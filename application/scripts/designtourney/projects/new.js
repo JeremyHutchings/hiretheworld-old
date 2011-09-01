@@ -126,6 +126,13 @@ function setup()
         $('#new-card').hide();
       }
     }
+    $('textarea[name="public_description"]').rules('add', {
+      required : true 
+    });
+
+    $('input[name="name"]').rules('add', {
+      required : true 
+    });
   }
   else {
     if( collection.length > 0 ) {
@@ -136,6 +143,8 @@ function setup()
         $('input[name="email"]').rules('remove', 'required email remote');
       }
     }
+    $('textarea[name="public_description"]').rules('remove', 'required');
+    $('input[name="name"]').rules('remove', 'required'); 
   }
   if( $('input[name="step"]').val() == 3 ) {
     $('#prize_1').rules('add', { 
@@ -277,6 +286,11 @@ $(function()
     ev.preventDefault();
     $(this).nextAll('input[type="text"]').show();
   });
+
+  $('#edit-contest-summary').live('click', function(ev){
+    ev.preventDefault();
+    $(this).nextAll('textarea').show();
+  });
   
   $('#nda').live('click', function(ev){
     $('#see').attr("checked", $(this).attr("checked"));
@@ -297,7 +311,7 @@ $(function()
           $('#start-contest').html(data);
           displayTab('start-contest');
           $('input[name="step"]').val(4);
-          $('html,body').animate({scrollTop:0}, 1000);
+          $('html,body').animate({scrollTop:0}, 500);
           setup();
         }
       });
