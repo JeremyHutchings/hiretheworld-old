@@ -36,14 +36,28 @@
 #dashboard p.small {
   line-height: 1.4em;
 }
-a.action.disabled, a.action-right.disabled {
+#dashboard a.action.disabled, a.action-right.disabled {
   background: #7f7f7f;
   color: #bfbfbf;
   border: none;
 }
-a.action.disabled:hover, a.action-right.disabled:hover {
+#dashboard a.action.disabled:hover, a.action-right.disabled:hover {
   cursor: default;
   text-decoration: none;
+}
+#dashboard a.action.silver, a.action-right.silver {
+  background: #e6e6e6 url('/application/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  color: #017fc4;
+  border: 1px solid #ccc;
+}
+#dashboard a.action.yellow, a.action-right.yellow {
+  background: #fecc02 url('../images/cta-yellow-button-bg.png') repeat-x 50% 0;
+  color: #192029;
+  border: 1px solid #fdbc04;
+}
+#dashboard .portalBlock .action {
+  margin: 0;
+  padding: 4px 24px;
 }
 #dashboard .part {
   position: relative;
@@ -53,28 +67,26 @@ a.action.disabled:hover, a.action-right.disabled:hover {
   position: absolute;
   bottom: 0;
   right: 0;
-  margin: 0;
-  padding: 4px 24px;
+}
+#dashboard .portalFoot {
+  padding: 10px 25px 10px 15px;
+  height: inherit;
+}
+#dashboard .divider {
+  padding: 0 10px;
+  color: black;
 }
 
-li.new div.body
-{
-  font-weight: bold !important;
-}
-li.read div.body
-{
-  opacity: 0.8 !important; 
-}
+
+
+
 div.box
 {
   border: 1px dotted !important; 
   height: 230px !important;
   font-size: 0.92em !important;
 }
-ul div.wrapper
-{
-  padding: 0 0 10px !important;
-}
+
 
 div.button.yellow
 {
@@ -93,33 +105,9 @@ a.button.yellow
   color: black;
   border: #fdc000 1px solid;
 }
-span.wrap-up, span.almost
-{
-  color: red;
-}
 #myJobApplications a, #wgtJobPostings a, #wgtContests .contests, .urgent p
 {
   font-weight: bold;
-}
-a.otheraction
-{
-  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eeeeee;
-  border: #c9c9c9 1px solid;
-  text-decoration:none;
-  color: #0987BE !important;
-  padding: 4px 24px;
-  display: inline-block;
-  text-align: center;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-  font-weight: bold;
-  font-size: 13px;
-  margin-right: 10px;
-}
-.align-right a.otheraction
-{
-  margin-right: 0;
-  margin-left: 10px;
 }
 div.portalFoot div
 {
