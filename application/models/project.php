@@ -954,6 +954,7 @@ class Project extends BaseProject
    */
   public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating')
   {
+    $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
         'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc',
@@ -1000,7 +1001,7 @@ class Project extends BaseProject
     {
       $CI = &get_instance();
       $CI->load->model('entry', 'entry', true);
-      if( $this->project->winnersSelected() )
+      if( $winners_selected )
       {
         $start = ($page - 1) * entry::$_PER_PAGE_CLOSED;
         $offset = entry::$_PER_PAGE_CLOSED;
