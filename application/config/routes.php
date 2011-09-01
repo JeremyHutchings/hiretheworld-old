@@ -42,14 +42,9 @@ $route['default_controller'] = "home";
 $route['404_override'] = '';
 
 $route['my-contests'] = "users/myContests";
-$route['team'] = "users/team";
-$route['team/(:any)'] = "users/team/$1";
 $route['contact-us'] = "home/contactUs";
 
 $route['users/login/process'] = "users/processLogin";
-
-$route['team'] = "users/team";
-$route['team/(:any)'] = "users/team/$1";
 
 $route['notification/(:num)'] = "notifications/read/$1";
 

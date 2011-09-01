@@ -1,0 +1,82 @@
+#!/usr/bin/php
+<?
+  // synchronize local stage database from live
+  // - should be run from cypress
+
+  // restrict access to cli invocation only
+  // - when we are on a server, we have a REQUEST_URI
+  if (isset($_SERVER['REQUEST_URI']))
+  {
+    exit();
+  }
+
+  //////////////////////////////////////////////////////////////////////
+
+  $local_group = 'stage';
+  $remote_group = 'prod';
+
+  $script_path = dirname(realpath($argv[0]));
+  $app_path = realpath("$script_path/../application");
+  $configfile = "$app_path/config/database.php";
+
+  $backup_dir = "db.dumps";
+
+  $MYSQL = '/usr/bin/mysql';
+  $MYSQLDUMP = '/usr/bin/mysqldump';
+
+  // bzip2 binary
+  $BZIP = 'bzip2';
+
+  //////////////////////////////////////////////////////////////////////
+
+  // get configuration values for both local and remote groups
+  define('ENVIRONMENT', 'dummy');
+  define('BASEPATH', 'dummy');
+  require_once($configfile);
+
+  $db_creds_local = $db[$local_group];
+  $db_name_local = $db_creds_local['database'];
+
+  $username_local = $db_creds_local['username'];
+  $password_local = $db_creds_local['password'];
+
+  $hostname_local = $db_creds_local['hostname'];
+
+  $db_creds_remote = $db[$remote_group];
+  $db_name_remote = $db_creds_remote['database'];
+
+  $username_remote = $db_creds_remote['username'];
+  $password_remote = $db_creds_remote['password'];
+
+  $hostname_remote = 'www.hiretheworld.com';
+
+  // local mysql login
+  $MYSQL_LOGIN = "-u'$username_local'";
+  if ($password_local != '' )
+  {
+    $MYSQL_LOGIN .= " -p'$password_local'";
+  }
+
+  // backup before sync
+  $HOME = getenv("HOME");
+  if ($HOME)
+  {
+    $backup_dir = "$HOME/$backup_dir";
+    if (!is_dir($backup_dir))
+    {
+      mkdir($backup_dir);
+    }
+
+    $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_name_local}.sql.bz2";
+    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | $BZIP > $backup_file");
+  }
+
+  // synchronize local database with data from remote database
+  system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
+  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $MYSQL $MYSQL_LOGIN $db_name_local");
+  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
+  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234')\"");
+  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments;\"");
+
+  system("$MYSQL $MYSQL_LOGIN -e \"ALTER DATABASE $db_name_local CHARACTER SET utf8;\"");
+?>

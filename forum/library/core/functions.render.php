@@ -180,8 +180,7 @@ if (!function_exists('UserPhoto')) {
          } else {
             $PhotoUrl = $User->Photo;
          }
-         
-         return '<a title="'.htmlspecialchars($User->Name).'" href="http://'.$_SERVER['HTTP_HOST'].'/profile/'.$User->Name.'"'.$LinkClass.'>'
+         return '<a title="'.htmlspecialchars($User->Name).'" href="http://'.$_SERVER['HTTP_HOST'].'/forum/profile/'.$User->Name.'"'.$LinkClass.'>'
             .Img($PhotoUrl, array('alt' => htmlspecialchars($User->Name), 'class' => $ImgClass))
             .'</a>';
       } elseif (function_exists('UserPhotoDefault')) {
