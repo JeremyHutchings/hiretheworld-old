@@ -13,10 +13,10 @@
   <?= form_close() ?>
 </div>
 
-<? $participated = ( $this->dt_user->numberOfTourneysStarted() > 0 or $this->auth_user->numberOfJobs() > 0 ) ?>
-<? $finished_part_1 = ( $this->auth_user->hasCompleted('contact') and $this->auth_user->confirmed ) ?>
+<? $participated = $this->dt_user->numberOfTourneysStarted() > 0 || $this->auth_user->numberOfJobs() > 0 ?>
+<? $finished_part_1 = $this->auth_user->hasCompleted('contact') && $this->auth_user->confirmed ?>
 <? $finished_part_2 = $this->auth_user->profileCompleteness() >= 0.75 ?>
-<? if ( $this->auth_user->isProvider() and !$participated and !$finished_part_1 and !$finished_part_2 ): ?>
+<? if ( $this->auth_user->isProvider() and !$participated and !$finished_part_1 or !$finished_part_2 ): ?>
   <div id="dashboard" class="container prepend-top">
     <div class="span-15">
       <div class="portalBlock span-15">
