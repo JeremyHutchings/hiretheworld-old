@@ -207,7 +207,9 @@ class SystemProject extends BaseModel
 
         }
 
-        return $this->save_project();
+        // force the project to update to make sure that the loaded row
+        // does not get duplicated
+        return $this->save_project(null, true);
       }
 
     }
