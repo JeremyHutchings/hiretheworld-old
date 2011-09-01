@@ -82,7 +82,11 @@
   float: left;
 }
 #browse .small {
+  font-size: 11px;
   vertical-align: top;
+}
+#browse .small img {
+  margin-right: 4px;
 }
 #browse .giant {
   font-size: 24px;
