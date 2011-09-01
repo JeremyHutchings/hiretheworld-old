@@ -1673,6 +1673,14 @@ class Projects extends CI_Controller {
       $data['paymentMethodObject'] = $this->paymentmethod;
     }
 
+    if( $this->input->get('step') == 4 or $this->input->get('continue') == 4 )
+    {
+      $data['amount'] = $this->project->amount();
+      $custom['amount'] = $data['amount'];
+      $data['custom'] = json_encode( $custom );
+      $data['paypal_form'] = $this->setupPayPal('initial', $data);
+    }
+
     if( $this->input->get('step') == 2 )
       $this->load->view('designtourney/projects/create-brief', $data);
     elseif( $this->input->get('step') == 3 )

@@ -79,5 +79,6 @@
         <?= form_hidden('step', 1) ?>
       <? endif ?>
     </form>
+    <?= ( isset($paypal_form) )? $paypal_form : '' ?>
   </div>
 </div>

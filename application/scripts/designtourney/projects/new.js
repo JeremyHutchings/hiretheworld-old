@@ -17,7 +17,6 @@ function ordinal(n) {
 function updateViews( data ) {
   if( data.step ) {
     var index = data.step - 1;
-    console.log(index);
     $('#tabs li:gt('+index+')').removeClass('past').addClass('future');
   }
   if( data.file ) {
@@ -100,13 +99,16 @@ function setup()
   }
   $('#brief-form').validate();
   var i, collection = $('input, select, radio', '.payment-details');
+  console.log( collection );
 
   if( $('input[name="step"]').val() == 4 ) {
     if( collection.length > 0 ) {
       for( i = 0; i < collection.length; i++ ) {
-        $(collection[i]).rules('add', {required : function(element) {
-          return $(element).is(':visible'); 
-        }});
+        $(collection[i]).rules('add', {
+          required : function(element) {
+            return $(element).is(':visible'); 
+          }
+        });
       } 
       if( $('input[name="email"]').length > 0) {
         $('input[name="email"]').rules('add', {
@@ -286,20 +288,20 @@ $(function()
   });
 
   $('#contest-details a.confirm').live('click', function(ev) {
-     ev.preventDefault();
-     if( $('#brief-form').valid() ) {
-       $.ajax({
-          url: $('#base_url').val() + 'designtourney/projects/new/',
-          data: {project_type_id : project_type_id, step : 4},
-          success: function (data){
-            $('#start-contest').html(data);
-            displayTab('start-contest');
-            $('input[name="step"]').val(4);
-            $('html,body').animate({scrollTop:0}, 1000);
-            setup();
+    ev.preventDefault();
+    if( $('#brief-form').valid() ) {
+      $.ajax({
+        url: $('#base_url').val() + 'designtourney/projects/new/',
+        data: {project_type_id : project_type_id, step : 4},
+        success: function (data){
+          $('#start-contest').html(data);
+          displayTab('start-contest');
+          $('input[name="step"]').val(4);
+          $('html,body').animate({scrollTop:0}, 1000);
+          setup();
         }
       });
-     }
+    }
   });
 
   $('#start-contest a.confirm').live('click', function(ev){
@@ -385,30 +387,35 @@ $(function()
     }
   }); 
 
-  $('select[name="countryCode"]').live('change', function(ev) {
+  $('select[name="countryCode"], select[name="paypal-country"]').live('change', function(ev) {
+    $('select[name="countryCode"], select[name="paypal-country"]').val( $(this).val() );
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('#province').hide();
-    $('select[name="provinceCode"]').html('<option value="">Select One ...</option>');
+    $('.province').hide();
+    $('select[name="provinceCode"], select[name="paypal-province"]').html('<option value="">Select One ...</option>');
     $.getJSON(url,function(data) {
       if( data.length > 0 ) {
         for( i = 0; i < data.length; i++ ) {
-          $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+          $('select[name="provinceCode"], select[name="paypal-province"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
         }
-        $('#province').show();
+        $('.province').show();
       }
       else {
-        $('select[name="provinceCode"]').html('<option value="--">Select One ...</option>');
+        $('select[name="provinceCode"], select[name="paypal-province"]').html('<option value="--">Select One ...</option>');
       }
     });  
+  });
+
+  $('select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
+    $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() ); 
   });
 	$('#pay-with-paypal').live('click',function(ev)
 	{
 		$('#cc-section').hide();
-		$('#paypal-warning').show();
+		$('#paypal-section').show();
 	});
   $('#pay-with-cc').live('click', function(ev) {
     $('#cc-section').show();
-    $('#paypal-warning').hide(); 
+    $('#paypal-section').hide(); 
   });
   $('input[type="radio"][name="payment_method_id"]').live('change',function(ev)
   {

@@ -48,7 +48,7 @@
             </div>
             <? $count++ ?>
           <? endforeach ?>
-          <div class="span-23">
+          <div class="span-23 prepend-top">
             <div class="span-1 prepend-2">
               <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
             </div>
@@ -123,7 +123,7 @@
               </div>
             </div>
             <div class="span-23">
-              <div id="province" class="hidden">
+              <div class="hidden province">
                 <div class="span-4 text-right">
                   <?= form_label('State / Province','provinceCode') ?>
                 </div>
@@ -150,15 +150,32 @@
             </div>
           </div>
         </div>
-        <div id="paypal-warning" class="hide span-23">
-          <strong>Please note that PayPal payments could take up to 5 minutes to process. If you are told by PayPal that your payment was successfully posted, Your contest may not start right away. Please allow up to 5 minutes for our systems to communicate with PayPal. Please do not pay twice.</strong>
+        <div id="paypal-section" class="hide span-23">
+          <div class="span-23 prepend-top">
+            <div class="span-4 text-right">
+              <?= form_label('Country','paypal-country') ?>
+            </div>
+            <div class="span-19 last">
+              <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->_html->code) ?>
+            </div>
+            <div class="span-23">
+              <div class="province hidden">
+                <div class="span-4 text-right">
+                  <?= form_label('State / Province','paypal-province') ?>
+                </div>
+                <div class="span-19 last">
+                  <select name="paypal-province"></select>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div class="price-summary span-8 append-bottom">
         <? 
           $budgetType = $project->budgetType();
           $price = round( $project->minimumPrize() * $budgetType['prize_multiplier'] + $budgetType['fee'] );
-          $bonus = $project->prize(1)->amount - $project->minimumPrize();
+          $bonus = $project->prize(1)->amount - $project->minimumPrize() * $budgetType['prize_multiplier'];
         ?>
         <div class="large text-right">
           <div class="span-3">Sub-total</div>
