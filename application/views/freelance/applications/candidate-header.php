@@ -23,7 +23,7 @@
     <? endif ?>
 
   <div class="span-3 comment-profile-box">
-    <img src="<?= $candidate->avatar() ?>" alt="<?= $candidate->_html->displayName() ?>" />
+    <img src="<?= $candidate->avatar() ?>" alt="<?= $candidate->_html->displayName() ?>" class="profile_avatar" />
     <? $badge = $candidate->htwApproved(); ?>
     <? if ($badge): ?>
       <img src="<?= $badge->url(); ?>" class="approval_badge"/>
