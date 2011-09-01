@@ -322,7 +322,6 @@ class Jobs extends CI_Controller {
         }
         else
         {
-          // shouldn't get to here
           $this->session->set_usermsg(4, $errors);
           $this->create( $errors );
         }
