@@ -779,7 +779,7 @@ class Projects extends CI_Controller {
     // If an auth_user exists ( it's either created above, or they're already logged in )
     // and there is a project_id in the session, then make sure to save the owner for that
     // project. Then clear the proejct_id in the session and also the cookie.
-    if( $this->auth_user and $this->auth_user->loggedIn() and $this->session->userdata('project_id') )
+    if( $this->auth_user->loggedIn() and $this->session->userdata('project_id') )
     {
       $this->project->owner_id = $this->auth_user->id;
       $this->project->save();

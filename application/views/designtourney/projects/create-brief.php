@@ -64,18 +64,20 @@
       </div>
       <hr/>
       <? endif ?>
-      <div class="span-24 values append-bottom">
+      <div class="span-10 append-13 values append-bottom">
         <h3> What values should your <?= strtolower( $project_type->name ) ?> communicate </h3>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
-            <div class="span-22 last prepend-top prepend-2">
-              <div class="span-3"><?=$label[0]?></div>
-              <div class="span-8 append-1">
-                <div id="<?='question_'.$slider->id?>" class="value-slider"></div>
-              </div>
-              <div class="span-3 last"><?=$label[1]?></div>
-            </div>
-            <? $slider_val = $project->getAnswer($slider->id); if ($slider_val == ''): $slider_val = 50; endif; ?>
-            <input type="hidden" name="<?='question_'.$slider->id?>" value="<?=$slider_val?>">
+          <? 
+            $slider_val = $project->getAnswer($slider->id); 
+            if ($slider_val == '') $slider_val = 50; 
+          ?>
+
+          <select name="<?= 'question_'.$slider->id ?>" id="slider_<?= $slider->id ?>" class="slider-question">
+            <? for( $i = 0; $i < 100; $i++ ): ?>
+              <option value=<?= $i ?>><?= $i ?>%</option>
+            <? endfor ?>
+          </select>
+
         <? endforeach ?>
       </div>
       <? if ( strtolower( $project_type->name ) == 'web page' ): ?>

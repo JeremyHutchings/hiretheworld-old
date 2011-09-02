@@ -40,33 +40,18 @@ function updateViews( data ) {
 
 function setup()
 { 
-  $('.value-slider:not(#length)').each( function(){
-    var id = $(this).attr('id');
-    $(this).slider({
-      min: 0,
-      max: 100,
-      step: 1,
-      value: $('input[name="'+id+'"]').val(),
-      slide: function(event, ui) {
-        $('input[name="'+id+'"]').val(ui.value);
-      },
-      stop: function(event, ui) {
-        $('#brief-form').ajaxSubmit({
-          dataType: 'json',
-          success: function(data) {
-            updateViews( data ); 
-          }
-        });
-      }
-    });
-  }); 
+  $('select[id^="slider_"]').each(function(){
+    $(this).selectToUISlider({ 
+      labels: 0 
+    }).hide();
+  });
   $('textarea', '#optional-questions').each( function(index, element) {
     if( $(element).val() !== '' ) {
       $('#optional-questions').show(); 
     }
   });
   if( $('#nda:checked').length === 1 ) {
-    $('#see').attr('checked','checked').attr('disabled','disabled');
+    $('#see').attr('checked', true).attr('disabled', true);
   }
 
   if( $('#length.ui-slider').length >= 1)

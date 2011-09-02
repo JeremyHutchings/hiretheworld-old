@@ -153,7 +153,6 @@ class Ajax extends CI_Controller {
     }
     else
       $data['response'] = false;
-    $data['auth_user_id'] = $this->auth_user->id;
 
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
