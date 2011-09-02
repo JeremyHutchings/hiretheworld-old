@@ -24,7 +24,7 @@
     <? // LEFT SECTION ?>
     <div class="span-8 container">
       <div class="span-3 last">
-        <img class="center" src="<?= $contractor->avatar() ?>" alt="<?= $contractor->_html->displayName() ?>" />
+        <img class="center profile_avatar" src="<?= $contractor->avatar() ?>" alt="<?= $contractor->_html->displayName() ?>" />
         <? $badge = $contractor->htwApproved() ?>
         <? if ($badge): ?>
           <img src="<?= $badge->url(); ?>" class="approval_badge" id="assignment"/>
