@@ -80,7 +80,6 @@ function setup()
     var label_step = $(this).slider('option', 'label_step');
     var num_labels = ( max - min ) / label_step;
     var i, html, num = min;
-    console.log(num_labels);
     $(this).slider('option', 'slide', function(event, ui) {
       //$('input[name="length"]').val(ui.value);
       for ( i = 0; i < num_labels; i++ ) {
