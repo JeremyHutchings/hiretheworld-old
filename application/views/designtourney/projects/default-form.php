@@ -10,7 +10,7 @@
       <div class="span-24">
         <img src="<?= site_url('application/images/brief-progressbar-step1.png') ?>" alt="step 1" />
       </div>
-      <form id="brief-form" action="<?= HTW.'designtourney/projects/process' ?>" method="post" enctype="multipart/form-data">
+      <form id="brief-form" action="<?= site_url('designtourney/projects/process') ?>" method="post" enctype="multipart/form-data">
         <div class="span-24 align-right prepend-top">
           <a href="#" class="action large save cancel">Save for later</a>
           <a href="#" class="action large confirm last">Continue to next step</a>

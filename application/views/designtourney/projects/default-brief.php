@@ -1,7 +1,7 @@
 <div class="span-24 append-bottom">
   <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
     <div class="span-24 align-right last append-bottom">
-      <a href="<?= HTW.'designtourney/entries/add/'.$project->id ?>" class="action large">Submit Entry</a>
+      <a href="<?= site_url('designtourney/entries/add/'.$project->id) ?>" class="action">Submit Entry</a>
     </div>
   <? endif ?>
   <div class="span-23 box">
@@ -69,27 +69,27 @@
         </div>
       <? endif ?>
       <? endforeach ?>
-        <? if ($project->project_type_id == '1' ): ?>
-            <div class="span-16 last box">
-      		  <div class="span-16 last append-bottom">
-       		   <strong class="font-dark">Styles we are interested in</strong>
-       		  </div>
-	        <div class="span-16 append-bottom last">
-	          <? foreach( $project->styles() as $style): ?>
-	            <div class="span-16 last">
-	              <strong><?= _htmltransform($style->name) ?></strong>
-	            </div>
-	            <div class="span-16 last">
-	              <? eval("?>".$style->description."<?"); ?>
-	            </div>
-	          <? endforeach ?>
-	        </div>
-	      </div>
-        <? endif ?>
+      <? if ($project->project_type_id == '1' ): ?>
+        <div class="span-16 last box">
+          <div class="span-16 last append-bottom">
+           <strong class="font-dark">Styles we are interested in</strong>
+          </div>
+          <div class="span-16 append-bottom last">
+            <? foreach( $project->styles() as $style): ?>
+              <div class="span-16 last">
+                <strong><?= _htmltransform($style->name) ?></strong>
+              </div>
+              <div class="span-16 last">
+                <? eval("?>".$style->description."<?"); ?>
+              </div>
+            <? endforeach ?>
+          </div>
+        </div>
+      <? endif ?>
     </div>
  <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
-    <div class="span-24 align-right last">
-      <a href="<?= HTW.'designtourney/entries/add/'.$project->id ?>" class="action large">Submit Entry</a>
+    <div class="span-24 align-right">
+      <a href="<?= site_url('designtourney/entries/add/'.$project->id) ?>" class="action large">Submit Entry</a>
     </div>
   <? endif ?>
 </div>
