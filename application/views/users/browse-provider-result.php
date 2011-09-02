@@ -7,7 +7,7 @@
   <div class="provider-result-box-top-content container">
     <div class="span-3 last container">
       <div class="span-3 last">
-        <img src="<?= $contractor->avatar() ?>" />&nbsp;
+        <img src="<?= $contractor->avatar() ?>" class="profile_avatar" />&nbsp;
           <? $badge = $contractor->htwApproved(); ?>
           <? if ($badge): ?>
             <img src="<?= $badge->url(); ?>" class="approval_badge"/>
