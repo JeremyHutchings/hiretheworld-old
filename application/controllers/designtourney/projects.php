@@ -707,6 +707,7 @@ class Projects extends CI_Controller {
       $this->load->model('dt_user', 'author', true);
       $this->comment->project_id = $this->project->id;
 
+      $data['project_type'] = $this->project->projectType();
       $data['budgetType'] = $this->project->budgetType();
       $data['commentObject'] = $this->comment;
       $data['comments'] = $this->project->comments();
@@ -741,6 +742,7 @@ class Projects extends CI_Controller {
       $this->load->view('includes/main', $data);
     }
   }
+  
   function statistics($project_id)
   {
     $this->project->read($project_id);
