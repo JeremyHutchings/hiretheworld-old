@@ -28,8 +28,10 @@ echo '' >> ${LANDING_PAGE}
 echo '  <head>' >> ${LANDING_PAGE}
 echo '  <?' >> ${LANDING_PAGE}
 echo '    $page_title = '\'change me!\'';' >> ${LANDING_PAGE}
-echo '    $page_description = '\'change me!\'';' >> ${LANDING_PAGE}
+echo '    $page_description = '\'Start a ''${PRODUCT_NAME}' design contest in just 5 minutes and get hundreds of designs from thousands of designers. Find that one design that&#8217;s perfect for you!'\'';' >> ${LANDING_PAGE}
 echo '    $current = '\'design\'';' >> ${LANDING_PAGE}
+echo '    include('\'mkt/static/includes/jquery.html\'');' >> ${LANDING_PAGE}
+echo '    include('\'mkt/static/includes/tip-tip.html\'');' >> ${LANDING_PAGE}
 echo '    include('\'mkt/static/includes/common-meta-tags.php\'');' >> ${LANDING_PAGE}
 echo '  ?>' >> ${LANDING_PAGE}
 echo '  </head>' >> ${LANDING_PAGE}
@@ -49,15 +51,47 @@ echo '       </div>' >> ${LANDING_PAGE}
 # insert some simple thumbs?
 
 # add the 3-step proc box
+echo '        <div class="mini-how-it-works button-container silver span-24 append-bottom">' >> ${LANDING_PAGE}
+echo '          <div class="top span-24">' >> ${LANDING_PAGE}
+echo '            <h3 class="small">You can run a '${PRODUCT_NAME}' design contests in three simple steps:</h3>' >> ${LANDING_PAGE}
+echo '            <img src="<?=$img_path?>/satisfaction-guarantee.png" class="guarantee" alt="100% satisfaction guarantee by HiretheWorld"/>' >> ${LANDING_PAGE}
+echo '          </div>' >> ${LANDING_PAGE}
+echo '          <div class="bottom span-24">' >> ${LANDING_PAGE}
+echo '            <ol>' >> ${LANDING_PAGE}
+echo '              <li>' >> ${LANDING_PAGE}
+echo '                <div class="number">1</div>' >> ${LANDING_PAGE}
+echo '                <div class="text">Take 5 minutes to tell our designers exactly what you want. <br/>' >> ${LANDING_PAGE}
+echo '                <span class="tip-bottom" title="The design brief requires you to fill in some basic information to help our designers create your perfect design. This process is simple and takes less than 5 minutes. It includes: <br/>' >> ${LANDING_PAGE}
+echo '                <ul><li>Choosing your preferred design style and describing some basic information about your organization and target audience </li>' >> ${LANDING_PAGE}
+echo '                <li>Selecting a budget and timeline for your design project</li></ul>"><a href="#">More details here</a></span>' >> ${LANDING_PAGE}
+echo '                </div>' >> ${LANDING_PAGE}
+echo '              </li>' >> ${LANDING_PAGE}
+echo '              <li>' >> ${LANDING_PAGE}
+echo '                <div class="number">2</div>' >> ${LANDING_PAGE}
+echo '                <div class="text">Within hours you start to receive '${PRODUCT_NAME}'s and can provide feedback. <br/>' >> ${LANDING_PAGE}
+echo '                <span class="tip-bottom" title="Once your contest starts you'\''ll begin receiving custom designs within hours. ' >> ${LANDING_PAGE}
+echo '                Tell our community which designs you like and which ones you don'\''t with our easy star rating feedback system. ' >> ${LANDING_PAGE}
+echo '                The community will adapt their designs to your preferences.<br/><br/>' >> ${LANDING_PAGE}
+echo '                We find that a lot of our customers find it difficult to describe what they like, but know almost immediately what they don't like, that's part of the advantage of the HiretheWorld design process."><a href="#">More details here</a></span>' >> ${LANDING_PAGE}
+echo '                </div>' >> ${LANDING_PAGE}
+echo '              </li>' >> ${LANDING_PAGE}
+echo '              <li>' >> ${LANDING_PAGE}
+echo '                <div class="number">3</div>' >> ${LANDING_PAGE}
+echo '                <div class="text">Once you have your perfect '${PRODUCT_NAME}', download it and use it immediately. <br/>' >> ${LANDING_PAGE}
+echo '                <span class="tip-bottom" title="At the end of the contest you select your winning design and download the original vector files. ' >> ${LANDING_PAGE}
+echo '                  You may also continue working with the designer for a few finishing touches or hire the designer directly for other design jobs you may need to get done. "><a href="#">More details here</a></span>' >> ${LANDING_PAGE}
+echo '                </div>' >> ${LANDING_PAGE}
+echo '              </li>' >> ${LANDING_PAGE}
+echo '            </ol>' >> ${LANDING_PAGE}
+echo '          </div>' >> ${LANDING_PAGE}
+echo '        </div>' >> ${LANDING_PAGE}
 
 # throw in a cta
 
 # include a list of randomised design contests
 echo '        <div class="span-24 recent-contests append-bottom">' >> ${LANDING_PAGE}
 echo '          <h3>Recent Graphic Design Contests</h3>' >> ${LANDING_PAGE}
-echo '' >> ${LANDING_PAGE}
 echo '          <? include('\'mkt/static/includes/contests/sample-contests-list-for-${LANDING_URL_NAME}.php\''); ?>' >> ${LANDING_PAGE}
-echo '' >> ${LANDING_PAGE}
 echo '        </div>' >> ${LANDING_PAGE}
 
 # add a jesus big CTA
