@@ -72,18 +72,13 @@ function get_assets($path)
 				$assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;
-      case 'projects/changePrizes':
-        $assets['style_sheets'] = array('designtourney/common.css','designtourney/view.css', 'HTW/survey.css', 'HTW/tooltip.css'); 
-        $assets['scripts'] = array('jquery/tooltip.js','jquery/progressbar.js','designtourney/projects/view.js','designtourney/projects/prizes.js'); 
-        $assets['category'] = 'projects';
-        $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
-      break;
+      /*
       case 'projects/pdf':
         $assets['style_sheets'] = array('designtourney/common.css','designtourney/view.css', 'HTW/tooltip.css'); 
         $assets['scripts'] = array('jquery/tooltip.js','jquery/modal.js','jquery/validate.js','jquery/form.js','designtourney/projects/view.js'); 
         $assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
-      break;
+      break;*/
       case 'projects/mine':
         $assets['style_sheets'] = array('HTW/portal.css');
         $assets['category'] = 'mine';
@@ -160,18 +155,14 @@ function get_assets($path)
       $assets['category'] = 'projects';
       $assets['feedback_widget'] = true;
     break;
-    case 'projects/changePrizes':
-      $assets['style_sheets'] = array('idea-contests/common.css','idea-contests/view.css', 'HTW/survey.css', 'HTW/tooltip.css');
-      $assets['scripts'] = array('jquery/tooltip.js','jquery/progressbar.js','idea-contests/projects/view.js','idea-contests/projects/prizes.js');
-      $assets['category'] = 'projects';
-      $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
-    break;
+    /*
     case 'projects/pdf':
       $assets['style_sheets'] = array('idea-contests/common.css','idea-contests/view.css', 'HTW/tooltip.css');
       $assets['scripts'] = array('jquery/tooltip.js','jquery/modal.js','jquery/validate.js','jquery/form.js','idea-contests/projects/view.js');
       $assets['category'] = 'projects';
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
     break;
+    */
     case 'projects/mine':
       $assets['style_sheets'] = array('idea-contests/list.css');
       $assets['category'] = 'mine';
@@ -236,7 +227,6 @@ function get_assets($path)
         $assets['style_sheets']=
           array(
             'viral-contests/contests/new.css',
-            'HTW/custom.css',
             'HTW/portal.css'
           );
         break;
@@ -248,7 +238,6 @@ function get_assets($path)
         $assets['style_sheets']=
           array(
             'viral-contests/contests/index.css',
-            'HTW/custom.css',
             'HTW/portal.css'
           );
         break;
