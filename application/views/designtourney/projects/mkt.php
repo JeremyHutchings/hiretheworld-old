@@ -20,9 +20,9 @@
     <? $mkt_designs = $mkt_packages ?>
   <? endif ?>
   <? if( $page == 'entries' ): ?>
-    <h3>Other Awesome <?= $project->projectType()->_html->name ?> Designs from Our Awesome <?= $project->projectType()->_html->name ?> Designers</h3>
+    <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs from Our Awesome <?= $project->projectType()->_html->name ?> Designers</h3>
   <? elseif( $page == 'brief' ): ?>
-    <h3>Other Awesome <?= $project->projectType()->_html->name ?> Designs Purchased Through Our <?= $project->projectType()->_html->name ?> Contest Process</h3>
+    <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs Purchased Through Our <?= $project->projectType()->_html->name ?> Contest Process</h3>
   <? endif ?>
   <div class="span-24 prepend-top append-bottom examples">
     <? $count = 1 ?>
