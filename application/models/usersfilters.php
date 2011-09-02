@@ -118,7 +118,9 @@ class UsersFilters extends BaseModel
   /**
    * is project_status in the named status group?
    *
-   * Calls getStatusGroup to get the (aggregate) status group.
+   * Calls getStatusGroup to get the (aggregate) status group.  Also
+   * return true for the identity status.  This is most useful for
+   * 'unset'.  i.e. if $name == 'unset', and $status == 0, return true.
    *
    * @param string
    * @param int
@@ -127,7 +129,8 @@ class UsersFilters extends BaseModel
   public function inStatusGroup($name = null, $status = null)
   {
     $status = is_null($status) ? $this->global_status_mask : $status;
-    return (bool)($status & self::getStatusGroup($name));
+    $group = self::getStatusGroup($name);
+    return (($status === $group) || (bool)($status & $group));
   }
 
   /**
