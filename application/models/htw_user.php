@@ -1565,15 +1565,13 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns 'true' if user has filled out the minimum profile items, for search, as defined in Feature #1073.
+   * Returns 'true' if user has at least 75% profile completeness
    *
    * @return boolean
    */
   public function minProfileCompleteness()
   {
-    return( (count($this->skills()) > 0)
-        and (count($this->education()) > 0)
-        and (count($this->employments()) > 0) );
+    return $this->profileCompleteness() >= 0.75;
   }
 
   /**

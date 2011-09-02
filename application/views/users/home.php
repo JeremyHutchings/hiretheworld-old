@@ -15,7 +15,7 @@
 
 <? $participated = $this->dt_user->numberOfTourneysStarted() > 0 || $this->auth_user->numberOfJobs() > 0 ?>
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
-<? $finished_part_2 = $this->auth_user->profileCompleteness() >= 0.75 ?>
+<? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 
 <? if ( $this->auth_user->isProvider() and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
   <div id="dashboard" class="container prepend-top">
@@ -27,7 +27,7 @@
         <div class="portalContent">
           <p class="span-14">Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
           <div class="span-14 part">
-            <ul>
+            <ul class="checklist">
               <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
                 <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
               </li>
@@ -39,8 +39,8 @@
           </div>
           <hr class="span-14" />
           <div class="span-14 part">
-            <ul>
-              <li class="<?= $this->auth_user->profileCompleteness() >= 0.75 ? 'done' : 'new' ?>">
+            <ul class="checklist">
+              <li class="<?= $this->auth_user->minProfileCompleteness() ? 'done' : 'new' ?>">
                 <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
               </li>
             </ul>
@@ -82,7 +82,7 @@
               <? endif ?>
             </p>
             <div class="span-14">
-              <ul>
+              <ul class="checklist">
                 <li class="<?= $this->auth_user->hasCompleted('company') ? 'done' : 'new' ?>">
                   <a href="<?= site_url('users/contact-information/home') ?>">Fill out your personal information.</a>
                 </li>
