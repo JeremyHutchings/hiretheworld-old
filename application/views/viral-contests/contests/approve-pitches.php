@@ -6,8 +6,8 @@
 			<h2 class="align-left">Queued Pitches</h2>
 		</div>
 		<div class="span-19 align-right last">
-      <a href="#" class="action large last exp">Expand All</a>
-      <a href="#" class="action large last col">Collapse All</a>
+      <a href="#" class="action last exp">Expand All</a>
+      <a href="#" class="action last col">Collapse All</a>
 		</div>
 	</div>
 	<div class="span-24 small append-bottom">
@@ -64,8 +64,8 @@
             <div class="hidden reply-form prepend-top">
               <div class="portalHeaderEdit">
 								<div class="prepend-1">
-									<a href="#" class="action large reply-submitter left">Submit</a>
-									<a href="#" class="action large cancel-reply left">Cancel</a>
+									<a href="#" class="action reply-submitter left">Submit</a>
+									<a href="#" class="action cancel-reply left">Cancel</a>
 								</div>
               </div>
               <form method="post" action="<?= HTW.'viral-contests/contests/processReply' ?>" method="post" class="reply-msg">
@@ -78,8 +78,8 @@
                   <?= form_hidden('id', $pitch->id) ?>
                 </div>
                 <div class="prepend-1 append-bottom">
-                  <a href="#" class="action large reply-submitter prepend-top">Submit</a>
-									<a href="#" class="action large cancel-reply prepend-top">Cancel</a>
+                  <a href="#" class="action reply-submitter prepend-top">Submit</a>
+									<a href="#" class="action cancel-reply prepend-top">Cancel</a>
                 </div>
               </form>
             </div>
@@ -90,7 +90,7 @@
     <? endif ?>
   </div>
   <div class="span-24 prepend-top append-bottom align-right">
-    <a href="#" class="action large exp last">Expand All</a>
-    <a href="#" class="action large col last">Collapse All</a>
+    <a href="#" class="action exp last">Expand All</a>
+    <a href="#" class="action col last">Collapse All</a>
   </div>
 </div>

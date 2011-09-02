@@ -58,7 +58,7 @@
         <?= form_hidden('receiver_id',set_value('receiver_id',$receiver_id)) ?>
         <?= form_hidden('thread_id',set_value('thread_id',$thread_id)) ?>
         <div class="span-24 align-right last">
-          <a class="btn-send action large" href="#" >Send</a>
+          <a class="btn-send action" href="#" >Send</a>
         </div>
     </form>
   </div>

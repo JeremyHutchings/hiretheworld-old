@@ -30,7 +30,7 @@
         </div>
 
         <div class="span-5 append-bottom last">
-          <a class="btn-login action-right large right" href="#">Login</a>
+          <a class="btn-login action-right right" href="#">Login</a>
         </div>
       </div>
       <?= form_submit('submit_button','','class="hidden"') ?>

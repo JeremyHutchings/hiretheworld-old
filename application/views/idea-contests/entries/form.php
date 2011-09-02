@@ -42,7 +42,7 @@
     </form>
   </div>
   <div class="span-3 append-19 last">
-    <a href="#" class="action large" id="submit-entry">Submit</a>
+    <a href="#" class="action" id="submit-entry">Submit</a>
   </div>
   <div class="span-22 last hidden source">
     <div class="span-3">

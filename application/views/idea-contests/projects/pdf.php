@@ -79,7 +79,7 @@
 
 
 	<div class="prepend-1 span-3">
-<a class="action large btn-generate" onclick="pdf.submit();return false;" href="#">generate</a>
+<a class="action btn-generate" onclick="pdf.submit();return false;" href="#">generate</a>
 </div>
 
 </form>

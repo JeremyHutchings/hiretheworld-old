@@ -80,7 +80,7 @@
       </div>
       <div id="invite-box" class="invite-box-class span-6 last note append-bottom">
         <div class="invite-button span-6 last">
-          <a href="#" class="invitation action large" title="Invite Contractor">Invite to Apply</a>
+          <a href="#" class="invitation action" title="Invite Contractor">Invite to Apply</a>
           Invite <?= $user->_html->displayName() ?> to apply to your active job posting(s)
         </div>
         <div class="span-6 last invitation-details hide">
