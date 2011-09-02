@@ -32,7 +32,7 @@
               $person = $assignment->provider();
               $badge = $person->htwApproved();
           ?>
-            <div class="span-2 prepend-4 approval-profile-box">
+            <div class="span-2 prepend-3 approval-profile-box">
               <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                 <img src="<?= $person->avatar() ?>" class="freelancer-avatar" width="40" height="40" />
               </a>
@@ -40,7 +40,7 @@
               <img src="<?= $badge->small_url(); ?>" class="approval_badge" id="home_current_contracts"/>
             <? endif ?>
             </div>
-            <div class="span-7">
+            <div class="span-7 last">
               <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract">
                 <?= $person->_html->displayName() ?>
                 <br/><?= $assignment->application()->_html->provider_title ?>
