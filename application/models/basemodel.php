@@ -595,8 +595,8 @@ class BaseModel extends CI_Model
    *
    * $obj is the object to calculate the difference with
    *
-   * If $mode is false, return if the objects are different as a
-   * boolean.  If $mode is true, return an object (described below).
+   * If $boolmode is true, return if the objects are different as a
+   * boolean.  If $boolmode is false, return an object (described below).
    *
    * If there are no differences between the objects, always return
    * false.
@@ -610,14 +610,14 @@ class BaseModel extends CI_Model
    * objects{'left', 'right'} that hold the contents of the values for
    * a particular key of $this and $obj respectively.
    *
-   * @param object
-   * @param bool
-   * @param bool
-   * @param bool
-   * @param bool
+   * @param object $obj
+   * @param bool $boolmode
+   * @param bool $ignoreLeft
+   * @param bool $ignoreRight
+   * @param bool $ignoreDiff
    * @return mixed object | boolean
    */
-  function objDiff($obj, $mode = false, $ignoreLeft = false, $ignoreRight = false, $ignoreDiff = false)
+  function objDiff($obj, $boolmode = true, $ignoreLeft = false, $ignoreRight = false, $ignoreDiff = false)
   {
     // check early exit conditions
     // - $ignore* may all not be false, but if they are, we don't need
@@ -631,9 +631,9 @@ class BaseModel extends CI_Model
     }
 
     // return data arrays
-    $left = array();
+    $left  = array();
     $right = array();
-    $diff = array();
+    $diff  = array();
 
     // scan left/diff
     if (($ignoreLeft === false) || ($ignoreDiff === false))
@@ -651,7 +651,7 @@ class BaseModel extends CI_Model
         {
           if ($ignoreLeft === false)
           {
-            if ($mode === false)
+            if ($mode === true)
             {
               return true;
             }
@@ -664,7 +664,7 @@ class BaseModel extends CI_Model
         {
           if ($ignoreDiff === false)
           {
-            if ($mode === false)
+            if ($mode === true)
             {
               return true;
             }
@@ -698,7 +698,7 @@ class BaseModel extends CI_Model
         {
           if ($ignoreRight === false)
           {
-            if ($mode === false)
+            if ($mode === true)
             {
               return true;
             }
