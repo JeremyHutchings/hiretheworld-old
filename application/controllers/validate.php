@@ -87,7 +87,7 @@ class Validate extends CI_Controller {
       }
     }
     else
-      $data['data'] = 'There are unallowed characters in this field';
+      $data['data'] = 'Some of the characters in this field aren\'t allowed. You can use letters, numbers, spaces and these: '.$extra_chars;
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }
