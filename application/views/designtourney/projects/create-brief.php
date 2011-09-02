@@ -72,12 +72,13 @@
             if ($slider_val == '') $slider_val = 50; 
           ?>
 
-          <select name="<?= 'question_'.$slider->id ?>" id="slider_<?= $slider->id ?>" class="slider-question">
-            <? for( $i = 0; $i < 100; $i++ ): ?>
-              <option value=<?= $i ?>><?= $i ?>%</option>
-            <? endfor ?>
-          </select>
-
+            <div class="span-22 last prepend-top prepend-2">
+              <div class="span-3"><?=$label[0]?></div>
+              <div class="span-8 append-1">
+              <div id="question_<?= $slider->id ?>" class="value-slider"></div>
+              </div>
+            </div>
+            <input type="hidden" name="question_<?= $slider->id ?>" value="<?= $slider_val ?>">
         <? endforeach ?>
       </div>
       <? if ( strtolower( $project_type->name ) == 'web page' ): ?>
