@@ -114,7 +114,7 @@
       </div>
       <div class="span-6 last right hidden" id="contractor-banner">
         <div class="span-2"><img src="<?= site_url('application/images/Contractor-Register-Copy-icons-world.png') ?>" /></div>
-        <div class="span-4 last append-bottom large bold">HiretheWorld hooks you up with clients from around the world.</div>
+        <div class="span-4 last append-bottom large bold">HiretheWorld connects you with clients from around the world.</div>
         <div class="span-2"><img src="<?= site_url('application/images/Contractor-Register-Copy-icons-clock.png') ?>" /></div>
         <div class="span-4 last append-bottom large bold">Do your work at the time that best fits YOUR schedule.</div>
         <div class="span-2"><img src="<?= site_url('application/images/Contractor-Register-Copy-icons-piggybank.png') ?>" /></div>
