@@ -47,6 +47,17 @@ echo "         <p>Start a ${PRODUCT_NAME} design contest and get 50-200+ designs
 echo '       </div>' >> ${LANDING_PAGE}
 
 # insert some copy
+echo '        <div class="span-10 append-1">' >> ${LANDING_PAGE}
+echo '          <p class="small prepend-top"></p>' >> ${LANDING_PAGE}
+echo '' >> ${LANDING_PAGE}
+echo '          <p class="small">Using the HiretheWorld process means:</p>' >> ${LANDING_PAGE}
+echo '          <ul class="small">' >> ${LANDING_PAGE}
+echo "            <li><em>Great Value:</em> Our global community of professional designers will submit hundreds of book cover designs customized to your personal preference, but you <strong>only pay for the one perfect ${PRODUCT_NAME}</strong> you love.</li>" >> ${LANDING_PAGE}
+echo "            <li><em>Fast Results:</em> <strong>Within hours</strong> from starting your design contest you'll start getting great looking ${PRODUCT_NAME}s.</li>" >> ${LANDING_PAGE}
+echo "            <li><em>Risk Free Process:</em> Since you get to choose from multiple designers you don't have to worry about not getting the style you like.  In addition, your contest is backed by our <strong>100% Satisfaction Guarantee</strong>.</li>" >> ${LANDING_PAGE}
+echo '          </ul>' >> ${LANDING_PAGE}
+echo '' >> ${LANDING_PAGE}
+echo '        </div>' >> ${LANDING_PAGE}
 
 # insert some simple thumbs?
 
