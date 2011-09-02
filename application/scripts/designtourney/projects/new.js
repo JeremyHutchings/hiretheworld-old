@@ -73,7 +73,25 @@ function setup()
   });
   
   
-  
+  jQuery.fn.sliderLabels = function() {
+    var min = $(this).slider('option', 'min');
+    var max = $(this).slider('option', 'max');
+    var label_container = $(this).slider('option', 'label_container');
+    var label_step = $(this).slider('option', 'label_step');
+    var num_labels = ( max - min ) / label_step;
+    var i, html, num = min;
+    console.log(num_labels);
+    $(this).slider('option', 'slide', function(event, ui) {
+      //$('input[name="length"]').val(ui.value);
+      for ( i = 0; i < num_labels; i++ ) {
+        html += '<div class="red" style="margin-left: -' + 100 / num_labels / 2 + '%; text-align: center; float: left; width: ' +  100 / num_labels + '%">' + num + '</div>';
+        num += label_step;
+        console.log(num);
+      }
+      num = min;
+      label_container.html(html);
+    });
+  };
   
   
   if( $('#length').length >= 1) {
@@ -82,25 +100,8 @@ function setup()
       max: 11,
       step: 1,
       label_step: 2,
-      create: function(event, ui) {
-        console.log($('#length').slider('option', 'min'));
-        console.log($('#length').slider('option', 'max'));
-        console.log($('#length').slider('option', 'label_step'));
-      },
+      label_container: $('#length-labels'),
       value: $('input[name="length"]').val(),
-      slide: function(event, ui) {
-        $('input[name="length"]').val(ui.value);
-        console.log($('#length').slider('option', 'min'));
-        $('#length-labels').html(ui.value);
-
-        var labels = ( $('#length').slider('option', 'max') - $('#length').slider('option', 'min') ) / $('#length').slider('option', 'label_step')
-        var html = '', num = $('#length').slider('option', 'min');
-        for ( var i = 0; i < labels; i++ ) {
-          html += '<span class="red" style="width: ' +  100 / labels + '%">' + num + '</span>';
-          num += $('#length').slider('option', 'label_step');
-        }
-        $('#length-labels').html(html);
-      },
       stop: function(event, ui) {
         $('#brief-form').ajaxSubmit({
           dataType: 'json',
@@ -109,8 +110,7 @@ function setup()
           }
         });
       }
-    });
-    console.log($('#length'));
+    }).sliderLabels();
   }
   
 
