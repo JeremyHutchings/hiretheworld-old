@@ -277,26 +277,30 @@ class HTW_Form_validation extends CI_Form_validation {
 
   }
 
-  function valid_money($money)
+  function valid_money(&$money)
   {
+    to_number($money);
     return ( is_numeric($money) and $money >= 0 );
   }
   
-  function valid_positive_money($money)
+  function valid_positive_money(&$money)
   {
+    to_number($money);
     return ( is_numeric($money) and $money > 0 );
   }
   
-  function valid_money_not_required($money)
+  function valid_money_not_required(&$money)
   {
+    to_number($money);
     if ( isset($money) )
-      return $this->valid_money( $money );
+      return $this->valid_money( &$money );
     else
       return true;
   }
   
-  function valid_positive_money_not_required($money)
+  function valid_positive_money_not_required(&$money)
   {
+    to_number($money);
     if ( isset($money) )
       return $this->valid_positive_money( $money );
     else
@@ -438,24 +442,27 @@ class HTW_Form_validation extends CI_Form_validation {
       return true;
   }
   
-  function is_numeric_not_required($num)
+  function is_numeric_not_required(&$num)
   {
+    to_number( $num );
     if ( isset($num) )
       return $this->is_numeric($num);
     else
       return true;
   }
   
-  function is_positive_not_required($num)
+  function is_positive_not_required(&$num)
   {
+    to_number( $num );
     if ( isset($num) )
       return ( $this->is_numeric($num) and $num>=0);
     else
       return true;
   }
   
-  function valid_verification_amount($num)
+  function valid_verification_amount(&$num)
   {
+    to_number( $num );
     return ( is_numeric($num) );
   }
   

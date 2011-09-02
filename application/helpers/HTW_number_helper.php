@@ -25,9 +25,9 @@
     return '<img src="/application/images/stars/stars-'.$number.'.png" alt="'.$number.' stars" />';
   }
   
-  function unmoney($money)
+  function to_number(&$money)
   {
-    $money = str_replace($money, ',', '');
-    $money = str_replace($money, '$', '');
+    $money = str_replace(',', '', $money);
+    $money = str_replace('$', '', $money);
     return floatval($money);
   }
