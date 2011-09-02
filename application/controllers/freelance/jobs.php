@@ -261,10 +261,10 @@ class Jobs extends CI_Controller {
         if( !$errors )
         {
           if( !$this->input->post('private') ) $this->job->private = 0;
-          $this->job->owner_id = $this->auth_user->id;
-          
+          // Bug Fix 1499: If the job already has an id, do not update the owner id. If it is not set, then update the owner id.
+          if ( !isset($this->job->owner_id) ) $this->job->owner_id = $this->auth_user->id;
+
           // Set the job status. Direct status change is not allowed
-          
           if( !is_null($prevStatus) and $prevStatus != job::$_STATUS['draft'] )
             $this->job->status = $prevStatus;
           elseif( isNull($this->job->publish_date, true) )
