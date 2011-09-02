@@ -1,21 +1,26 @@
 #!/bin/bash
 
+# if not enough arguments are supplied, exit and give usage info TODO
+
 PRODUCT_NAME=$1
-LANDING_URL_NAME=$2
+PRODUCT_PATH=$2
+PRODUCT_CATEGORY=$3
 
 # find out absolute path to the dev_script/mkt directory
 DIR="$( cd -P "$( dirname "$0" )" && pwd )"
 MKTDIR="${DIR}/../../mkt"
+LANDING_PAGE="${MKTDIR}/static/${PRODUCT_PATH}.php"
+
+# check if destination file already exists and confirm before overwriting TODO
+
 
 # CONTEST_LIST=547,539,518,434,226,205,136,104,508,451
-# script returns a random list of 10 contest_ids
+# fetch a random list of 10 viable contest_ids
 CONTEST_LIST=`python ${DIR}/htw-get-mkt-materials.py`
 
 # generate the bits
-python ${DIR}/htw-get-sample-contest-list.py ${CONTEST_LIST} > ${MKTDIR}/static/includes/contests/sample-contests-list-for-${LANDING_URL_NAME}.php
+python ${DIR}/htw-get-sample-contest-list.py ${CONTEST_LIST} > ${MKTDIR}/static/includes/contests/sample-contests-list-for-${PRODUCT_PATH}.php
 python ${DIR}/htw-get-sample-contest-thumbnails.py ${CONTEST_LIST}
-
-LANDING_PAGE="${MKTDIR}/static/${LANDING_URL_NAME}.php"
 
 # now spit out a php file!
 # start with the top head stuff
@@ -30,15 +35,17 @@ echo '  <?' >> ${LANDING_PAGE}
 echo "    \$page_title = 'Hire the World\'s Best ${PRODUCT_NAME} Designers';" >> ${LANDING_PAGE}
 echo "    \$page_description = 'Start a ${PRODUCT_NAME} design contest in just 5 minutes and get hundreds of designs from thousands of designers. Find that one design that&#8217;s perfect for you!';" >> ${LANDING_PAGE}
 echo "    \$current = 'design';" >> ${LANDING_PAGE}
+echo "    \$category = '${PRODUCT_CATEGORY}';" >> ${LANDING_PAGE}
 echo "    include('mkt/static/includes/jquery.html');" >> ${LANDING_PAGE}
 echo "    include('mkt/static/includes/tip-tip.html');" >> ${LANDING_PAGE}
 echo "    include('mkt/static/includes/common-meta-tags.php');" >> ${LANDING_PAGE}
 echo '  ?>' >> ${LANDING_PAGE}
 echo '  </head>' >> ${LANDING_PAGE}
 echo '' >> ${LANDING_PAGE}
+echo '  <body>' >> ${LANDING_PAGE}
+echo "   <? include('mkt/static/includes/header.php'); ?>" >> ${LANDING_PAGE}
 
-# now for the default body bits
-echo '   <? include('\'mkt/static/includes/header.php\''); ?>' >> ${LANDING_PAGE}
+# now for the heading bits
 echo '   <div id="content" class="how-it-works contests">' >> ${LANDING_PAGE}
 echo '     <div class="container">' >> ${LANDING_PAGE}
 echo '       <div class="span-24 center">' >> ${LANDING_PAGE}
@@ -60,6 +67,11 @@ echo '' >> ${LANDING_PAGE}
 echo '        </div>' >> ${LANDING_PAGE}
 
 # insert some simple thumbs?
+echo '          <div class="quiet prepend-top">' >> ${LANDING_PAGE}
+echo '            <p class="small">As featured in:<br/>' >> ${LANDING_PAGE}
+echo '            <img src="/mkt/images/generic/as-featured-in.png"/>' >> ${LANDING_PAGE}
+echo '            </p>' >> ${LANDING_PAGE}
+echo '          </div>' >> ${LANDING_PAGE}
 
 # add the 3-step proc box
 echo '        <div class="mini-how-it-works button-container silver span-24">' >> ${LANDING_PAGE}
@@ -105,7 +117,7 @@ echo '        </div>' >> ${LANDING_PAGE}
 # include a list of randomised design contests
 echo '        <div class="span-24 recent-contests append-bottom">' >> ${LANDING_PAGE}
 echo '          <h3>Recent Graphic Design Contests</h3>' >> ${LANDING_PAGE}
-echo "          <? include('mkt/static/includes/contests/sample-contests-list-for-${LANDING_URL_NAME}.php'); ?>" >> ${LANDING_PAGE}
+echo "          <? include('mkt/static/includes/contests/sample-contests-list-for-${PRODUCT_PATH}.php'); ?>" >> ${LANDING_PAGE}
 echo '        </div>' >> ${LANDING_PAGE}
 
 # add a jesus big CTA
@@ -114,18 +126,7 @@ echo '          <a class="action span-18 prepend-3 large" href="/users/register/
 echo '        </div>' >> ${LANDING_PAGE}
 
 # did you know?
-echo '        <div class="span-23 prepend-top button-container silver more append-bottom">' >> ${LANDING_PAGE}
-echo '          <em>Did you know?</em>  You can also use design contests for your:' >> ${LANDING_PAGE}
-echo '          <ul class="links">' >> ${LANDING_PAGE}
-echo '            <li><a href="/logo-design">Logos</a></li>' >> ${LANDING_PAGE}
-echo '            <li><a href="/stationery-design">Stationery</a></li>' >> ${LANDING_PAGE}
-echo '            <li><a href="/print-design">Print</a></li>' >> ${LANDING_PAGE}
-echo '            <li><a href="/book-cover-design">Book Covers</a></li>' >> ${LANDING_PAGE}
-echo '            <li><a href="/icons-buttons-design">Icons &amp; Buttons</a></li>' >> ${LANDING_PAGE}
-echo '            <li><a href="/website-design">Websites</a></li>' >> ${LANDING_PAGE}
-echo '            <li><a href="/packaging-design">Package Graphics</a></li>' >> ${LANDING_PAGE}
-echo '          </ul>' >> ${LANDING_PAGE}
-echo '        </div>' >> ${LANDING_PAGE}
+echo "        <? include('mkt/static/includes/did-you-know-design.php') ?>" >> ${LANDING_PAGE}
 
 # whew!  thanks for watching!
 echo '      </div> <!-- end container  -->' >> ${LANDING_PAGE}
