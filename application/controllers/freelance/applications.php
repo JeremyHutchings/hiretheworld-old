@@ -119,7 +119,7 @@ class Applications extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(9, 'Please meet the minimum profile completeness requirement before applying to a job.');
+        $this->session->set_usermsg(3, 'Please meet the minimum profile completeness requirement before applying to a job.');
         redirect('home');
       }
     }
