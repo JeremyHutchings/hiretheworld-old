@@ -352,6 +352,7 @@ class Applications extends CI_Controller {
       {
         $this->load->model('dt_user', 'dt_user', true);
         $this->load->model('assignment', 'assignment', true);
+        $this->load->model('comment', 'comment', true);
         $this->assignment->job_id = $job_id;
   
         $this->dt_user->read($provider_id);
@@ -360,6 +361,8 @@ class Applications extends CI_Controller {
         $data['job'] = $this->job;
         $data['taxRate'] = $this->assignment->taxRate();
         $data['feeRate'] = $this->assignment->feeRate();
+        $data['comments'] = $this->comment->application( $this->candidate );
+        $data['commentObject'] = $this->comment;
   
         $data['view'] = 'applications/view';
         $data['page'] = 'hire';
