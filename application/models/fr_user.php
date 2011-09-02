@@ -205,7 +205,7 @@ class FR_User extends HTW_User
 
   /**
    * checks if this user is invited to apply for a job
-   *
+   * @todo: join this function with the hasApplied functoin
    * @param {mixed} $job
    * 
    * @return {boolean}

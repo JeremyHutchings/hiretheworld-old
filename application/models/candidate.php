@@ -267,7 +267,10 @@ class Candidate extends BaseModel
    */
   public function upfrontPaymentPercent()
   {
-    return round($this->upfront_payment / $this->bid * 100, 0);
+	if( $this->bid > 0 )
+	  return round($this->upfront_payment / $this->bid * 100, 0);
+    else
+      return 0;
   }
 
   /**
@@ -290,30 +293,24 @@ class Candidate extends BaseModel
    */
   public function status()
   {
-    $index = '_status_'.$this->job_id.'_'.$this->provider_id;
-    if( !isset($this->_custom_vars[$index]) )
+    $now = date('Y-m-d H:i:s');
+    if( $this->status == self::$_STATUS['hired'] )
     {
-      $now = date('Y-m-d H:i:s');
-      if( $this->status == self::$_STATUS['hired'] )
-      {
-        $diff = diffToString(diff($now, $this->assignment()->start_date));
-        $ret = 'Hired '.$diff;
-      }
-      else
-      {
-        $diff = diffToString(diff($now, $this->activity_date));
-
-        if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Message sent '.$diff;
-        elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
-        elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
-        elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
-        elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
-        else $ret = 'Applied '.$diff;
-      }
-      $this->_custom_vars[$index] = $ret;
-      return $ret;
+      $diff = diffToString(diff($now, $this->assignment()->start_date));
+      $ret = 'Hired '.$diff;
     }
-    return $this->_custom_vars[$index];
+    else
+    {
+      $diff = diffToString(diff($now, $this->activity_date));
+  
+      if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Message sent '.$diff;
+      elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
+      elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
+      elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
+      elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
+      else $ret = 'Applied '.$diff;
+    }
+    return $ret;
   }
 
   /**
@@ -563,6 +560,7 @@ class Candidate extends BaseModel
    * 
    * creates a new application for a given user and a given job.
    * A local synonym for the conventional method createNew()
+   * @todo: remove this function when nobody uses it
    *
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job

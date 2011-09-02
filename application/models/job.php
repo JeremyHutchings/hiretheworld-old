@@ -474,7 +474,8 @@ class Job extends BaseProject
     
     return (!$this->deleted
         and $this->owner_id == $user_id
-        and ($this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['open']
+        and ($this->status == self::$_STATUS['pending']
+          or $this->status == self::$_STATUS['open']
           or $this->status == self::$_STATUS['interviewing']));
   }
 

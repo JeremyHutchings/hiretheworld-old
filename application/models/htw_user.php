@@ -2251,7 +2251,7 @@ class HTW_User extends BaseModel
       select 'job' activity_type, fr_assignments.id as `source_id`, fr_jobs.id as `project_id`, 0 as `entry_id`, fr_jobs.owner_id as `user_id`, ifnull( ifnull(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) as `date`
       from fr_jobs
       left join fr_assignments on fr_jobs.id = fr_assignments.job_id
-      where status not in (3,5) and (fr_assignments.reason_id is null or fr_assignments.reason_id <> 4) ) as activities
+      where status > 3 and fr_jobs.deleted = 0 and (fr_assignments.reason_id is null or fr_assignments.reason_id <> 4) ) as activities
       where user_id = $this->id
       group by project_id
       order by date desc
