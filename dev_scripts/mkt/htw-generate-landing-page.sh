@@ -27,12 +27,12 @@ echo '      xml:lang="en" lang="en">' >> ${LANDING_PAGE}
 echo '' >> ${LANDING_PAGE}
 echo '  <head>' >> ${LANDING_PAGE}
 echo '  <?' >> ${LANDING_PAGE}
-echo '    $page_title = '\'change me!\'';' >> ${LANDING_PAGE}
-echo '    $page_description = '\'Start a ''${PRODUCT_NAME}' design contest in just 5 minutes and get hundreds of designs from thousands of designers. Find that one design that&#8217;s perfect for you!'\'';' >> ${LANDING_PAGE}
-echo '    $current = '\'design\'';' >> ${LANDING_PAGE}
-echo '    include('\'mkt/static/includes/jquery.html\'');' >> ${LANDING_PAGE}
-echo '    include('\'mkt/static/includes/tip-tip.html\'');' >> ${LANDING_PAGE}
-echo '    include('\'mkt/static/includes/common-meta-tags.php\'');' >> ${LANDING_PAGE}
+echo "    \$page_title = 'Hire the World\'s Best ${PRODUCT_NAME} Designers';" >> ${LANDING_PAGE}
+echo "    \$page_description = 'Start a ${PRODUCT_NAME} design contest in just 5 minutes and get hundreds of designs from thousands of designers. Find that one design that&#8217;s perfect for you!';" >> ${LANDING_PAGE}
+echo "    \$current = 'design';" >> ${LANDING_PAGE}
+echo "    include('mkt/static/includes/jquery.html');" >> ${LANDING_PAGE}
+echo "    include('mkt/static/includes/tip-tip.html');" >> ${LANDING_PAGE}
+echo "    include('mkt/static/includes/common-meta-tags.php');" >> ${LANDING_PAGE}
 echo '  ?>' >> ${LANDING_PAGE}
 echo '  </head>' >> ${LANDING_PAGE}
 echo '' >> ${LANDING_PAGE}
@@ -42,8 +42,8 @@ echo '   <? include('\'mkt/static/includes/header.php\''); ?>' >> ${LANDING_PAGE
 echo '   <div id="content" class="how-it-works contests">' >> ${LANDING_PAGE}
 echo '     <div class="container">' >> ${LANDING_PAGE}
 echo '       <div class="span-24 center">' >> ${LANDING_PAGE}
-echo '         <h1>Hire the World'\''s Best '${PRODUCT_NAME}' Designers</h1>' >> ${LANDING_PAGE}
-echo '         <p>Start a '${PRODUCT_NAME}' design contest and get 50-200+ designs in days!</p>' >> ${LANDING_PAGE}
+echo "         <h1>Hire the World's Best ${PRODUCT_NAME} Designers</h1>" >> ${LANDING_PAGE}
+echo "         <p>Start a ${PRODUCT_NAME} design contest and get 50-200+ designs in days!</p>" >> ${LANDING_PAGE}
 echo '       </div>' >> ${LANDING_PAGE}
 
 # insert some copy
@@ -94,7 +94,7 @@ echo '        </div>' >> ${LANDING_PAGE}
 # include a list of randomised design contests
 echo '        <div class="span-24 recent-contests append-bottom">' >> ${LANDING_PAGE}
 echo '          <h3>Recent Graphic Design Contests</h3>' >> ${LANDING_PAGE}
-echo '          <? include('\'mkt/static/includes/contests/sample-contests-list-for-${LANDING_URL_NAME}.php\''); ?>' >> ${LANDING_PAGE}
+echo "          <? include('mkt/static/includes/contests/sample-contests-list-for-${LANDING_URL_NAME}.php'); ?>" >> ${LANDING_PAGE}
 echo '        </div>' >> ${LANDING_PAGE}
 
 # add a jesus big CTA
@@ -118,9 +118,9 @@ echo '        </div>' >> ${LANDING_PAGE}
 
 # whew!  thanks for watching!
 echo '      </div> <!-- end container  -->' >> ${LANDING_PAGE}
-echo ''
+echo '' >> ${LANDING_PAGE}
 echo '    </div>' >> ${LANDING_PAGE}
-echo '    <? include('\'mkt/static/includes/footer.php\''); ?>' >> ${LANDING_PAGE}
+echo "    <? include('mkt/static/includes/footer.php'); ?>" >> ${LANDING_PAGE}
 echo '  </body>' >> ${LANDING_PAGE}
 echo '</html>' >> ${LANDING_PAGE}
 
