@@ -72,11 +72,11 @@ class BaseModelObjDiffTest extends CIUnit_TestCase
 
     $baseModel->p3 = 'p3';
     $this->assertTrue($baseModel->objDiff($compareModel), "left difference - boolean mode");
-    $this->assertFalse($baseModel->objDiff($compareModel, false, true, false, false), "ignore left - boolean mode");
-    $this->assertTrue($baseModel->objDiff($compareModel, false, false, true, false), "ignore right - boolean mode");
-    $this->assertTrue($baseModel->objDiff($compareModel, false, false, false, true), "ignore difference - boolean mode");
+    $this->assertFalse($baseModel->objDiff($compareModel, true, true, false, false), "ignore left - boolean mode");
+    $this->assertTrue($baseModel->objDiff($compareModel, true, false, true, false), "ignore right - boolean mode");
+    $this->assertTrue($baseModel->objDiff($compareModel, true, false, false, true), "ignore difference - boolean mode");
 
-    $diff = $baseModel->objDiff($compareModel, true);
+    $diff = $baseModel->objDiff($compareModel, false);
     $this->assertEquals('p3', $diff->left[0], 'difference on left');
     $this->assertEmpty($diff->right, 'no difference on right');
     $this->assertEmpty($diff->diff, 'no difference on diff');
@@ -86,11 +86,11 @@ class BaseModelObjDiffTest extends CIUnit_TestCase
 
     $baseModel->p3 = 'p3.1';
     $this->assertTrue($baseModel->objDiff($compareModel), "difference - boolean mode");
-    $this->assertTrue($baseModel->objDiff($compareModel, false, true, false, false), "ignore left - boolean mode");
-    $this->assertTrue($baseModel->objDiff($compareModel, false, false, true, false), "ignore right - boolean mode");
-    $this->assertFalse($baseModel->objDiff($compareModel, false, false, false, true), "ignore difference - boolean mode");
+    $this->assertTrue($baseModel->objDiff($compareModel, true, true, false, false), "ignore left - boolean mode");
+    $this->assertTrue($baseModel->objDiff($compareModel, true, false, true, false), "ignore right - boolean mode");
+    $this->assertFalse($baseModel->objDiff($compareModel, true, false, false, true), "ignore difference - boolean mode");
 
-    $diff = $baseModel->objDiff($compareModel, true);
+    $diff = $baseModel->objDiff($compareModel, false);
     $this->assertEmpty($diff->left, 'no difference on left');
     $this->assertEmpty($diff->right, 'no difference on right');
     $this->assertEquals('p3.1', $diff->diff[0]->left, 'difference on diff (left)');
@@ -99,11 +99,11 @@ class BaseModelObjDiffTest extends CIUnit_TestCase
     $compareModel->p3 = 'p3.1';
     $compareModel->p4 = 'p4';
     $this->assertTrue($baseModel->objDiff($compareModel), "right difference - boolean mode");
-    $this->assertTrue($baseModel->objDiff($compareModel, false, true, false, false), "ignore left - boolean mode");
-    $this->assertFalse($baseModel->objDiff($compareModel, false, false, true, false), "ignore right - boolean mode");
-    $this->assertTrue($baseModel->objDiff($compareModel, false, false, false, true), "ignore difference - boolean mode");
+    $this->assertTrue($baseModel->objDiff($compareModel, true, true, false, false), "ignore left - boolean mode");
+    $this->assertFalse($baseModel->objDiff($compareModel, true, false, true, false), "ignore right - boolean mode");
+    $this->assertTrue($baseModel->objDiff($compareModel, true, false, false, true), "ignore difference - boolean mode");
 
-    $diff = $baseModel->objDiff($compareModel, true);
+    $diff = $baseModel->objDiff($compareModel, false);
     $this->assertEmpty($diff->left, 'no difference on left');
     $this->assertEquals('p4', $diff->right[0], 'difference on right');
     $this->assertEmpty($diff->diff, 'no difference on diff');

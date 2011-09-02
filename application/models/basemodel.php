@@ -596,7 +596,8 @@ class BaseModel extends CI_Model
    * $obj is the object to calculate the difference with
    *
    * If $boolmode is true, return if the objects are different as a
-   * boolean.  If $boolmode is false, return an object (described below).
+   * boolean.  If $boolmode is false, return an object (described
+   * below).
    *
    * If there are no differences between the objects, always return
    * false.
@@ -651,7 +652,7 @@ class BaseModel extends CI_Model
         {
           if ($ignoreLeft === false)
           {
-            if ($mode === true)
+            if ($boolmode === true)
             {
               return true;
             }
@@ -664,7 +665,7 @@ class BaseModel extends CI_Model
         {
           if ($ignoreDiff === false)
           {
-            if ($mode === true)
+            if ($boolmode === true)
             {
               return true;
             }
@@ -698,7 +699,7 @@ class BaseModel extends CI_Model
         {
           if ($ignoreRight === false)
           {
-            if ($mode === true)
+            if ($boolmode === true)
             {
               return true;
             }
