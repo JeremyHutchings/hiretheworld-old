@@ -80,5 +80,8 @@
       <? endif ?>
     </form>
     <?= ( isset($paypal_form) )? $paypal_form : '' ?>
+    <? if( !$this->auth_user->loggedIn() ): ?>
+      <form id="new-user-form" action="<?= site_url('ajax/autoRegister') ?>" method="post" />
+    <? endif ?>
   </div>
 </div>

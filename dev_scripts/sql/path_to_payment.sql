@@ -159,3 +159,6 @@ UPDATE contest_questions SET question_text = 'Briefly describe what your organiz
 INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'33','existing_website','Do you have an existing website?',NULL,'Existing website','0','9','0','200','1',NULL);
 INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'33','which_pages','Describe the pages you want designed',NULL,'We want these pages designed','1','9','1','2000','1',NULL);
 UPDATE `contest_questions` SET `question_text`='Do you have an existing website? ( Leave blank if you don\'t currently have one )' WHERE `id`='364' AND `project_type_id`='33';
+ALTER TABLE `dt_projects`     CHANGE `public_description` `public_description` CHAR(200) CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
+UPDATE `contest_questions` SET `mandatory`='1' WHERE `id`='364' AND `project_type_id`='33';
+UPDATE `contest_questions` SET `display_order`='10' WHERE `id`='365' AND `project_type_id`='33';

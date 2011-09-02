@@ -2521,7 +2521,7 @@ class HTW_User extends BaseModel
       // Send a confirmation email
       $ci->load->helper('email');
       $data['user'] = $this;
-      $data['subject'] = 'HiretheWorld Confirmation Email';
+      $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
       if( $nameGenerated )
       {
         $data['view'] = 'emails/new-user';

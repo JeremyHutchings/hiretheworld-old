@@ -241,6 +241,9 @@ class Projects extends CI_Controller {
     $project_name = str_replace('company_name', $this->project->organization_name, $project_name); 
     $this->project->name = $project_name;
     $this->project->owner_id = $this->auth_user->id;
+    $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id );
+    if( !isset( $this->project->public_description ) and isset($org_desc) )
+      $this->project->public_description = $org_desc;
     $this->project->save();
     $this->session->set_userdata('project_id',$this->project->id);
     $data['project']['name'] = $this->project->_html->name;
@@ -288,11 +291,10 @@ class Projects extends CI_Controller {
     if ( $this->input->post('step') == 2 )
     {
       $this->project->saveAnswers();
-      if( !isset( $this->project->public_description ) and $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id ) )
-        $this->project->public_description = $org_desc;
       $this->project->saveStyles( $this->input->post('style_id') );
-      if( is_null( $this->project->prize(1)->amount ) )
-        $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
+      $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
+      if( is_null( $this->project->prize(1)->amount ) or $this->project->prize(1)->amount < $min_prize )
+        $this->project->savePrizes( array( $min_prize  ) ); 
       elseif( $this->input->post('prize') )
         $this->project->savePrizes( $this->input->post('prize') );
       $config['upload_path'] = './application/tmp/';
@@ -771,20 +773,7 @@ class Projects extends CI_Controller {
   function pay($id, $type = "credit card", $purpose = 'publish')
   {
     $this->project->read($id);
-
-    // If there is a project_id in the session and the auth_user is not logged in, 
-    // that means there is a user who hasn't logged in that's starting the contest.
-    if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
-    {
-      $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-      $this->auth_user->first_name = $name[0];
-      $this->auth_user->last_name = $name[1];
-      $this->auth_user->email_address = $this->input->post('email');
-      $this->auth_user->company_name = $this->project->organization_name;
-
-      $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
-    }
-
+    
     // If an auth_user exists ( it's either created above, or they're already logged in )
     // and there is a project_id in the session, then make sure to save the owner for that
     // project. Then clear the proejct_id in the session and also the cookie.
@@ -795,27 +784,11 @@ class Projects extends CI_Controller {
       $this->session->unset_userdata('project_id'); 
       $contest_cookie_name = 'htw_design_contest';
       $contest_cookie_expire = 0;
+      $cookie_object->id = $this->project->id;
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
-    // If the user has not completed their contact information, 
-    // but they've submitted a credit card, let's get that info
-    // from their credit card and fill the database with it
-    if( !$this->auth_user->hasCompleted('company') and $this->input->post('cardOwner') )
-    {
-      $this->load->model('address');
-      $this->load->model('country');
-      $this->country->readByCode( $this->input->post('countryCode'));
-      $this->address->phone_number = $this->input->post('phone');
-      $this->address->street = $this->input->post('address1').' '.$this->input->post('address2');
-      $this->address->city = $this->input->post('city');
-      $this->address->state = $this->input->post('provinceCode');
-      $this->address->zip_code = $this->input->post('postalCode');
-      $this->address->country_id = $this->country->id;
-      $this->address->date = date('Y-m-d H:i:s');
-      $this->address->user_id = $this->auth_user->id;
-      $this->address->save();
-    }
+
     if( $this->auth_user->owns($this->project) or $type == "paypal" )
     {
       $paymentMethodExists = false;

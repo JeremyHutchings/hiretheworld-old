@@ -142,9 +142,9 @@ function setup()
       if( $('input[name="email"]').length > 0) {
         $('input[name="email"]').rules('remove', 'required email remote');
       }
+      $('textarea[name="public_description"]').rules('remove', 'required');
+      $('input[name="name"]').rules('remove', 'required'); 
     }
-    $('textarea[name="public_description"]').rules('remove', 'required');
-    $('input[name="name"]').rules('remove', 'required'); 
   }
   if( $('input[name="step"]').val() == 3 ) {
     $('#prize_1').rules('add', { 
@@ -322,37 +322,75 @@ $(function()
     ev.preventDefault();
     $('#brief-form').validate();
     if( $('#brief-form').valid() ) {
-      var payment_form = '', collection, i, new_element, email_address;
-      if( $('#pay-with-cc:checked').length > 0 ) {
-        var project_id = $('input[name="project_id"]').val();
-        var url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
-        payment_form = $('<form id="payment-form" method="post" action="'+url+'"></form>');
-        
-        if( $('input[name="payment_method_id"]').val() == '' ) {
-          collection = $('input, select','div.payment-details');
-          for( i = 0; i < collection.length; i++ ) {
-            new_element = $(collection[i]).clone(true, true);
-            payment_form.append(new_element);
-          }
-          $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
-          $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
-          $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
-          $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', 'div.payment-details').val() );
+      var payment_form, registration_form, collection, i, new_element, email_address, type, company;
+      var project_id = $('input[name="project_id"]').val();
+      var pay_url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
+      var reg_url = $('#base_url').val()+'ajax/autoRegister/';
 
-          email_address = $('input[name="email"]').clone(true);
-          payment_form.append(email_address);
+      if( $('#pay-with-cc:checked').length > 0 )
+        type = 'credit-card';
+      else
+        type = 'paypal';
+
+      registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>')
+      payment_form = $('<form id="payment-form" method="post" action="'+pay_url+'"></form>');
+      
+      if( $('input[name="payment_method_id"]').val() == '' ) {
+        collection = $('input, select','div.payment-details');
+        for( i = 0; i < collection.length; i++ ) {
+          new_element = $(collection[i]).clone(true, true);
+          payment_form.append(new_element);
+          new_element = $(collection[i]).clone(true, true);
+          registration_form.append(new_element);
         }
-        else {
-          new_element = $('input[name="payment_method_id"]:checked').clone(true);
-          payment_form.append( new_element ); 
-        }
+        $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
+        $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
+        $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
+        $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', 'div.payment-details').val() );
+
+        $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
+        $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
+
+        email_address = $('input[name="email"]').clone(true);
+        payment_form.append(email_address);
+
+        email_address = $('input[name="email"]').clone(true);
+        registration_form.append(email_address);
+        company = $('input[name="organization_name"]','#brief-form').clone(true);
+        registration_form.append(company);
+      }
+      else {
+        new_element = $('input[name="payment_method_id"]:checked').clone(true);
+        payment_form.append( new_element ); 
+      }
+      if( type == 'credit-card' ) {
+        $('body').append($(registration_form).hide());
+        registration_form.ajaxSubmit({
+          dataType: 'json',
+          success: function(data) {
+            if( data.response === true ) {
+              $('body').append($(payment_form).hide());
+              console.log($(payment_form));
+              payment_form.submit(); 
+            }
+            else
+              window.location.href = $('#base_url').val()+'users/register';
+          }
+        });
       }
       else
       {
-        $('#paypal-form').submit();
+        registration_form.ajaxSubmit({
+          dataType: 'json',
+          success: function(data) {
+            if( data.response === true ) {
+              $('#paypal-form').submit();
+            }
+            else
+              window.location.href = $('#base_url').val()+'users/register';
+          }
+        });
       }
-      $('body').append($(payment_form).hide());
-      $('#payment-form').submit();
     }
   });
 
