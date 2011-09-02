@@ -35,3 +35,6 @@
   right: 5px;
   bottom: 0;
 }
+#dashboard ul {
+  list-style-type: none;
+}
