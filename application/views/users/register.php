@@ -99,7 +99,7 @@
           </div>
           </div>
           <div class="span-16 append-bottom last">
-            <a class="btn-submit action-right large right" href="#">Register</a>
+            <a class="btn-submit action-right right" href="#">Register</a>
           </div>
         </div>
         <?= form_hidden('confirmed','0') ?>

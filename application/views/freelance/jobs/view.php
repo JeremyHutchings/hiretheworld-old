@@ -41,14 +41,14 @@
           <div class="span-6 last prepend-top header-lg">This job has been filled</div>
           <? if( !$job->isClosed() ): ?>
             <div class="span-6 last prepend-top">
-              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Contractors</a>
-              <br /><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="action large close">Close Job</a>
+              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action">Invite Contractors</a>
+              <br /><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="action close">Close Job</a>
             </div>
           <? endif ?>
         <? // JOB WAS NOT FILLED ?>
         <? elseif ($job->status != job::$_STATUS['draft']): ?>
           <div class="span-6 last prepend-top">
-            <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Contractors</a>
+            <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action">Invite Contractors</a>
           </div>
         <? endif ?>
       </div>
@@ -144,10 +144,10 @@
         <? // USER WAS INVITED FOR THIS JOB ?>
         <? if ($candidate->isInvited($job)): ?>
           <div class="span-6 last prepend-top">
-            <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Accept Invitation</a>
+            <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action">Accept Invitation</a>
           </div>
           <div class="span-6 prepend-top">
-            <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large reject">Reject Invitation</a>
+            <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action reject">Reject Invitation</a>
           </div>
         <? // USER APPLIED FOR THIS JOB ?>
         <? elseif ( $candidate->hasApplied($job) or $candidate->isInterviewing($job) ): ?>
@@ -157,13 +157,13 @@
           </div>
           <? if( !$candidate->isHired($job) && !$candidate->isRejected($job) ): ?>
             <div class="span-6 last prepend-top">
-              <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large withdraw">Withdraw Your Application</a>
+              <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action withdraw">Withdraw Your Application</a>
             </div>
           <? endif ?>
         <? // USER DID NOT APPLY FOR THIS JOB ?>
         <? else: ?>
           <div class="span-6 last prepend-top">
-            <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Apply to this Job</a>
+            <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action">Apply to this Job</a>
           </div>
         <? endif ?>
       <? endif ?>
@@ -195,7 +195,7 @@
           </strong>
         </div>
         <div class="span-6 prepend-top last">
-          <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
+          <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" class="action" title="View Entire Profile">View Entire Profile</a>
         </div>
       </div>
       <? endif ?>
@@ -331,7 +331,7 @@
                 </div>
 
                 <div class="span-10 prepend-4 last append-bottom">
-                  <a class="btn-submit action large" href="#">Update My Bid</a>
+                  <a class="btn-submit action" href="#">Update My Bid</a>
                 </div>
               </div>
 

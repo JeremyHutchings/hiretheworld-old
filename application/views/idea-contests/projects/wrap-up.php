@@ -108,7 +108,7 @@
                             <?= form_label("I'm happy with these files.",'approve') ?>
                           </div>
                           <div class="span-11 align-right prepend-top last">
-                            <a href="#" class="action large confirm-files">Continue to next step</a>
+                            <a href="#" class="action confirm-files">Continue to next step</a>
                           </div>
                         </div>
                       </form>
@@ -129,7 +129,7 @@
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
-                            <a href="#" class="action large upload-file">Upload Final Files</a>
+                            <a href="#" class="action upload-file">Upload Final Files</a>
                           </div>
                           <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
                         </form>
@@ -208,7 +208,7 @@
                           </div>
                         <? endif ?>
                         <div class="span-22 align-right prepend-top last">
-                          <a href="#" class="action large submit-rating">Continue to next step</a>
+                          <a href="#" class="action submit-rating">Continue to next step</a>
                         </div>
                       </div>
                       <?= form_hidden('project_winner_id',$projectWinner->id) ?>
@@ -227,7 +227,7 @@
                       <a href="<?= 'contracts/design-contest-contract-'.$projectWinner->entry()->id.'.pdf' ?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
-                      <a href="<?= site_url('idea-contests/projects/new') ?>" class="action large">
+                      <a href="<?= site_url('idea-contests/projects/new') ?>" class="action">
                         Start a New Contest
                       </a>
                     </div>
@@ -291,7 +291,7 @@
                           </div>
                         </div>
                         <div class="span-22 align-right prepend-top last">
-                          <a href="#" class="action large submit-rating append-bottom">Continue to next step</a>
+                          <a href="#" class="action submit-rating append-bottom">Continue to next step</a>
                         </div>
                       </div>
                       <?= form_hidden('project_winner_id',$projectWinner->id) ?>
@@ -310,7 +310,7 @@
                       <?= form_textarea('body','','class="span-24 required"') ?>
                     </div>
                     <div class="span-22 align-right prepend-top last">
-                      <a href="#" class="action large submit-comment">Submit</a>
+                      <a href="#" class="action submit-comment">Submit</a>
                     </div>
                     <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
                     <?= form_hidden('user_id',$this->auth_user->id) ?>

@@ -89,7 +89,7 @@
     </div>
  <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
     <div class="span-24 align-right">
-      <a href="<?= site_url('designtourney/entries/add/'.$project->id) ?>" class="action large">Submit Entry</a>
+      <a href="<?= site_url('designtourney/entries/add/'.$project->id) ?>" class="action">Submit Entry</a>
     </div>
   <? endif ?>
 </div>

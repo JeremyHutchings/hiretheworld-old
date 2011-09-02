@@ -14,6 +14,6 @@
   <? endforeach ?>
   </table>
   <div class="span-3 append-bottom prepend-19 last">
-    <a class="btn-delete action large" href="#">Delete</a>
+    <a class="btn-delete action" href="#">Delete</a>
   </div>
 </form>
