@@ -425,11 +425,18 @@ class Job extends BaseProject
       $short = 'Awaiting Moderation';
       if( $format == 'full' ) return $short.'. Posted '.$diff;
     }
-    elseif( ($this->status == self::$_STATUS['open']) or ($this->status == self::$_STATUS['interviewing']) )
+    elseif( $this->status == self::$_STATUS['open'] )
     {
       $diff = diffToString(diff($now, $this->publish_date));
       $short = 'Open';
-   }
+      if( $format == 'full' ) return $short.'. Published '.$diff;
+    }
+    elseif( $this->status == self::$_STATUS['interviewing'] )
+    {
+      $diff = diffToString(diff($now, $this->publish_date));
+      $short = 'Open';
+      if( $format == 'full' ) return 'Interview started '.$diff;
+    }
     elseif( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->start_date));

@@ -447,8 +447,6 @@ class Applications extends CI_Controller {
         $data['job'] = $this->job;
         $data['taxRate'] = $this->assignment->taxRate();
         $data['feeRate'] = $this->assignment->feeRate();
-        $data['comments'] = $this->comment->application( $this->candidate );
-        $data['commentObject'] = $this->comment;
   
         $data['view'] = 'applications/view';
         $data['page'] = 'hire';
