@@ -25,15 +25,15 @@
               <td><?= form_password('password', null, 'class="span-7"') ?></td>
             </tr>
           </table>
-          <a href="#" class="action large right append-bottom">Change Email</a>
+          <a href="#" class="action right append-bottom">Change Email</a>
         <?= form_close() ?>
       </div>
     </div>
   <? endif ?>
   <?= form_open(site_url('users/processContact'), array('id'=>'contact-form')) ?>
     <div class="align-right append-bottom">
-      <a class="action large" href="<?= site_url('users/profile/'.$this->auth_user->_html->user_name) ?>">Cancel</a>
-      <a class="btn-submit action large" href="#">Save</a>
+      <a class="action" href="<?= site_url('users/profile/'.$this->auth_user->_html->user_name) ?>">Cancel</a>
+      <a class="btn-submit action" href="#">Save</a>
     </div>
     <div class="portalBlock span-24">
       <div class="portalHeader">
@@ -97,8 +97,8 @@
       </div>
     </div>
     <div class="align-right append-bottom">
-      <a class="action large" href="<?= site_url('users/profile/'.$this->auth_user->_html->user_name) ?>">Cancel</a>
-      <a class="btn-submit action large" href="#">Save</a>
+      <a class="action" href="<?= site_url('users/profile/'.$this->auth_user->_html->user_name) ?>">Cancel</a>
+      <a class="btn-submit action" href="#">Save</a>
     </div>
     <?= form_hidden('redirect', $redirect) ?>
     <?= form_hidden('user_id', $this->auth_user->id) ?>

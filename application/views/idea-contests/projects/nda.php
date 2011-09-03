@@ -20,7 +20,7 @@
 					<?= form_checkbox(array('name'=>'user_agreement','id'=>'user_agreement','value'=>'1','checked'=>false,'class'=>'required')) ?>
 				</div>
 				<div class="span-4 prepend-21 last">
-					<a href="#" class="action large" id="submit-nda">I ACCEPT</a>
+					<a href="#" class="action" id="submit-nda">I ACCEPT</a>
 				</div>
 				<?= form_hidden('id',$project->id) ?>
 			</form>

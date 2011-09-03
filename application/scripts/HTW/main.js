@@ -104,8 +104,17 @@ function displayNotificationMessage() {
         header_yellow_container.after(content_container);
       } else {
         content_container = $('#content');
-        if (content_container.attr('class').split(/\s+/).indexOf('container') === -1) {
-          content_container = $('.container', content_container).first();
+        if ( content_container.length === 1 ) {
+          if (content_container.attr('class').split(/\s+/).indexOf('container') === -1) {
+            content_container = $('.container', content_container).first();
+          }
+        } else {
+          $('.container').each(function() {
+            if ( $(this).attr('id') != 'header-top' && $(this).attr('id') != 'header-bottom' ) {
+              content_container = $(this);
+              return false;
+            }
+          });
         }
       }
 

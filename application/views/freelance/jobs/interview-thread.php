@@ -80,7 +80,7 @@
       <?= form_hidden('job_id',$job->id) ?>
       <?= form_hidden('provider_id',$candidate->provider_id) ?>
       <div class="span-24 align-right last">
-        <a class="btn-send action large" href="#" >Send</a>
+        <a class="btn-send action" href="#" >Send</a>
       </div>
     </form>
   </div>

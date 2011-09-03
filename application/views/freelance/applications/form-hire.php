@@ -103,8 +103,8 @@
       <?= form_hidden('provider_id',$candidate->id) ?>
       <?= form_hidden('job_id',$job->id) ?>
       <div class="span-16 last append-bottom prepend-top">
-        <div class="span-6 prepend-6"><a class="btn-submit action large" href="#">Offer Job to Contractor</a></div>
-        <div class="span-3"><a class="btn-back action large" href="<?= HTW.'freelance/applications/view/'.$job->id.'/'.$candidate->provider_id ?>">Cancel</a></div>
+        <div class="span-6 prepend-6"><a class="btn-submit action" href="#">Offer Job to Contractor</a></div>
+        <div class="span-3"><a class="btn-back action" href="<?= HTW.'freelance/applications/view/'.$job->id.'/'.$candidate->provider_id ?>">Cancel</a></div>
       </div>
     </form>
   </div>
