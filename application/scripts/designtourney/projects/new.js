@@ -77,19 +77,22 @@ function setup()
     var min = $(this).slider('option', 'min');
     var max = $(this).slider('option', 'max');
     var label_container = $(this).slider('option', 'label_container');
+    
+    var width = $(this).width();
+    
     var label_step = $(this).slider('option', 'label_step');
+
     var num_labels = ( max - min ) / label_step;
-    var i, html, num = min;
-    $(this).slider('option', 'slide', function(event, ui) {
-      //$('input[name="length"]').val(ui.value);
-      for ( i = 0; i < num_labels; i++ ) {
-        html += '<div class="red" style="margin-left: -' + 100 / num_labels / 2 + '%; text-align: center; float: left; width: ' +  100 / num_labels + '%">' + num + '</div>';
-        num += label_step;
-        console.log(num);
-      }
-      num = min;
-      label_container.html(html);
-    });
+    var i, html = '', num = min;
+    
+    var margin = ( 100 / num_labels / 2 / 100 ) * width;
+    for ( i = 0; i < num_labels; i++ ) {
+      html += '<div class="red" style="margin-left: -' + margin + 'px; text-align: center; float: left; width: ' +  100 / num_labels + '%">' + num + '</div>';
+      margin = 0;
+      num += label_step;
+    }
+    label_container.html(html);
+    label_container.append('<div class="right red">'+max+'</div>');
   };
   
   
@@ -101,6 +104,9 @@ function setup()
       label_step: 2,
       label_container: $('#length-labels'),
       value: $('input[name="length"]').val(),
+      slide: function(event, ui) {
+        console.log(ui.value);
+      },
       stop: function(event, ui) {
         $('#brief-form').ajaxSubmit({
           dataType: 'json',
