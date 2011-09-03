@@ -15,7 +15,7 @@
             <h3>Payment Details</h3>
           </div>
           <div class="span-9 align-right last">
-            <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action large">
+            <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action">
               Edit Contest
             </a>
           </div>
@@ -95,8 +95,8 @@
         </div>
         <? if ( $project->amount() > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
-            <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
+            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
@@ -116,7 +116,7 @@
                 <?= form_hidden('amount',$project->amount()) ?>
               </form>
               
-              <a href="#" class="action large" id="publish-contest">Publish Contest</a>          
+              <a href="#" class="action" id="publish-contest">Publish Contest</a>          
         <? endif ?>
       <? else: ?>
         <div class="span-24 prepend-top">
@@ -125,7 +125,7 @@
               <h3>Payment Details</h3>
             </div>
             <div class="span-9 align-right last">
-              <a href="<?= HTW.'designtourney/projects/add-ons/'.$project->id ?>" class="action large">
+              <a href="<?= HTW.'designtourney/projects/add-ons/'.$project->id ?>" class="action">
                 Edit Add-Ons
               </a>
             </div>
@@ -203,8 +203,8 @@
         </div>
         <? if ( ( $amount + $tax ) > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
-            <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
+            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
@@ -225,7 +225,7 @@
               <?= form_hidden('amount',$amount + $tax) ?>
               <?= form_hidden('addOns',$custom) ?>
             </form>
-            <a href="#" class="action large" id="publish-contest">Purchase Add-Ons</a>
+            <a href="#" class="action" id="publish-contest">Purchase Add-Ons</a>
           </div>
         <? endif ?>
       <? endif ?>
@@ -345,7 +345,7 @@
             </div>
           </div>
           <div class="span-24 prepend-top last">
-            <a href="#" class="action large" id="submit-payment">Submit Payment</a>
+            <a href="#" class="action" id="submit-payment">Submit Payment</a>
           </div>
           <?= form_hidden('email',$this->auth_user->email_address) ?>
           <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>

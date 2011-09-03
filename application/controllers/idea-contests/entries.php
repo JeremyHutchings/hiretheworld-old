@@ -21,40 +21,48 @@ class Entries extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->load->model('project', 'project', true);
-      $this->project->read( $project_id );
-
-      if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+      if ( $this->auth_user->hasCompleted('registration') )
       {
-        $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
-        redirect('idea-contests/projects/nda/'.$this->project->id);
+        $this->load->model('project', 'project', true);
+        $this->project->read( $project_id );
+
+        if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+        {
+          $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
+          redirect('idea-contests/projects/nda/'.$this->project->id);
+        }
+        elseif( $this->project->ended() )
+        {
+          $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
+          redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        }
+        $this->load->model('comment', 'comment', true);
+        $this->load->model('dt_user', 'designer', true);
+
+        $this->load->model('dt_user', 'author', true);
+        $this->comment->project_id = $this->project->id;
+
+        $data['comments'] = $this->project->comments();
+        $data['author'] = $this->author;
+        $data['entryObject'] = $this->entry;
+        $data['commentObject'] = $this->comment;
+        $data['project'] = $this->project;
+        $data['page'] = 'add';
+        $data['content_file'] = 'entries/form';
+        $data['error'] = $this->upload->display_errors();
+        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
+        $data['assets'] = get_assets('entries/add');
+        $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Idea';
+        $data['page_description'] = '';
+        $data['view'] = 'projects/view';
+
+        $this->load->view('includes/main', $data);
       }
-      elseif( $this->project->ended() )
+      else
       {
-        $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
-        redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        $this->session->set_usermsg(9, 'Please complete registration before submiting an entry.');
+        redirect('home');
       }
-      $this->load->model('comment', 'comment', true);
-      $this->load->model('dt_user', 'designer', true);
-
-      $this->load->model('dt_user', 'author', true);
-      $this->comment->project_id = $this->project->id;
-
-      $data['comments'] = $this->project->comments();
-      $data['author'] = $this->author;
-      $data['entryObject'] = $this->entry;
-      $data['commentObject'] = $this->comment;
-      $data['project'] = $this->project;
-      $data['page'] = 'add';
-      $data['content_file'] = 'entries/form';
-      $data['error'] = $this->upload->display_errors();
-      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
-      $data['assets'] = get_assets('entries/add');
-      $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Idea';
-      $data['page_description'] = '';
-      $data['view'] = 'projects/view';
-
-      $this->load->view('includes/main', $data);
     }
     else
     {

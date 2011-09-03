@@ -73,9 +73,9 @@
           </div>
           <div class="span-24 prepend-top append-bottom align-right">
             <?= form_hidden('feature_selected','') ?>
-            <a href="#" class="action large" id="continue">Continue</a>
+            <a href="#" class="action" id="continue">Continue</a>
           </div>
-          <?= form_hidden('previous_prize',$project->combinedPrizeAmounts()) ?>
+          <?= form_hidden('previous_prize', $project->combinedPrizeAmounts()) ?>
         </form>
       </div>
     </div>

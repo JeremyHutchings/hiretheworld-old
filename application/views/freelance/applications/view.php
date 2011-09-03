@@ -5,7 +5,7 @@
     <? // LEFT SECTION ?>
     <div id="profileLeft" class="span-7 container">
       <div class="span-5 prepend-top prepend-1 append-1">
-        <a href="<?= HTW.'freelancer-profile/'.$candidate->_html->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
+        <a href="<?= HTW.'freelancer-profile/'.$candidate->_html->user_name ?>" class="action" title="View Entire Profile">View Entire Profile</a>
       </div>
       <? $this->feedback = $candidate->feedbackFull('provider'); ?>
       <? $this->load->view("users/profile-provider-ratings"); ?>

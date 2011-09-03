@@ -107,7 +107,7 @@
         </div>
       </div>
       <div class="span-19 align-right last append-bottom append-5">
-        <a class="btn-submit action large" href="#">Apply to this Job</a>
+        <a class="btn-submit action" href="#">Apply to this Job</a>
       </div>
     </form>
   </div>

@@ -176,9 +176,9 @@
         <?= form_hidden('id',$job->id) ?>
 				<?= form_hidden('draft') ?>
         <div class="align-right append-1 last append-bottom">
-          <a class="btn-submit action large" href="#">Publish</a>
+          <a class="btn-submit action" href="#">Publish</a>
           <? if ( !isset($job->status) or ($job->status == job::$_STATUS['draft']) ): ?>
-            <a class="btn-save action large" href="#">Save for Later</a>
+            <a class="btn-save action" href="#">Save for Later</a>
           <? endif ?>
         </div>
       </form>

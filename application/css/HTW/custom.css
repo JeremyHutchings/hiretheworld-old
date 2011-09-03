@@ -1108,31 +1108,6 @@ div#sub-tabs {
 .note p {
   margin-bottom: 0.5em;
 }
-a.action:hover, a.action-right:hover {
-  color: #ffffff;
-  cursor: pointer;
-  text-decoration: underline;
-}
-a.action, a.action-right {
-  background: #0978BE url('/application/images/header-CTA.png') repeat-x;
-  text-decoration: none;
-  color: #ffffff;
-  padding: 4px 24px;
-  display: inline-block;
-  text-align: center;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-  font-weight: bold;
-  margin-right: 10px;
-  white-space: nowrap;
-}
-.align-right a.action, a.action-right {
-  margin-right: 0;
-  margin-left: 10px;
-}
-a.action.narrow, a.action-right.narrow {
-  padding: 0.2em 0.6em;
-}
 label.error {
   display:block;
   background: none;
@@ -1157,9 +1132,7 @@ label span.char-count.error {
   color: #8A1F11;
 }
 
-#wgtNotifications .portalContent {
-  line-height: 14px;
-}
+
 a.notification {
   text-decoration: none;
   color: #3c3c3c;
