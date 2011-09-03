@@ -132,7 +132,7 @@
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
           <div class="span-2 last">
-            <a href="<?= site_url('freelance/applications/create/'.$proj->obj->id) ?>" class="small action-right span-2"><?= $isOpen ? 'Apply' : 'View Job' ?></a>
+            <a href="<?= site_url('freelance/' . ($isOpen ? 'applications/create' : 'jobs/view') . '/'.$proj->obj->id) ?>" class="small action-right span-2"><?= $isOpen ? 'Apply' : 'View Job' ?></a>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
             <?= nl2br($proj->obj->_html->description) ?>
