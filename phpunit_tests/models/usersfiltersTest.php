@@ -26,6 +26,7 @@ class UsersFiltersTest extends CIUnit_TestCase
     parent::__construct('UsersFilters model, all');
 
     // Load the models that the tests below will need to use
+    $this->CI->load->model('Category');
     $this->CI->load->model('UsersFilters');
     $this->CI->load->model('SystemProject');
   }
@@ -154,9 +155,119 @@ class UsersFiltersTest extends CIUnit_TestCase
 
   }
 
-  function test_readUserFilter()
+  /**
+   * Load default filters
+   *
+   * Make sure that each load matches the named default filter.  Also
+   * check the 'DEFAULT' default filter.
+   */
+  function test_readUserFilter_defaults()
   {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+
+    $defaultFilters =
+      array(
+        'ALL' =>
+          array(
+            'status' => $filter->getStatusGroup('OPEN') | $filter->getStatusGroup('CLOSE'),
+          ),
+        'DESIGN' =>
+          array(
+            'status' => $filter->getStatusGroup('OPEN'),
+            'subcategory_contest' => Category::$_TYPES['dt_project'],
+          ),
+        'IDEA' =>
+          array(
+            'status' => $filter->getStatusGroup('OPEN'),
+            'subcategory_contest' => Category::$_TYPES['idea_contest'],
+          ),
+        'VIDEO' =>
+          array(
+            'status' => $filter->getStatusGroup('OPEN'),
+            'subcategory_contest' => Category::$_TYPES['video_contest'],
+          ),
+        'CONTESTS' =>
+          array(
+            'status' => $filter->getStatusGroup('OPEN'),
+            'subcategory_contest' => 0,
+          ),
+        'FREELANCE' =>
+          array(
+            'status' => $filter->getStatusGroup('OPEN'),
+            'subcategory_freelance' => 0,
+          ),
+        'OPEN' =>
+          array(
+            'status' => $filter->getStatusGroup('OPEN'),
+          ),
+        'CLOSE' =>
+          array(
+            'status' => $filter->getStatusGroup('CLOSE'),
+          ),
+        'DEFAULT' =>
+          array(
+            'status' => $filter->getStatusGroup('OPEN'),
+          ),
+        );
+
+    foreach ($defaultFilters as $filterName => $filterState)
+    {
+      // check against default filters
+      $filter->readUserFilter($filterName);
+      $compareFilter->defaultFilter($filterName);
+
+      $this->assertFalse($filter->objDiff($compareFilter));
+
+      // check status groups and subcategories of $filter
+      $this->assertEquals($filterState['status'], $filter->global_status_mask);
+
+      $subcategory_contest = '';
+      if (isset($filterState['subcategory_contest']))
+      {
+        $type = $filterState['subcategory_contest'];
+        $subcategory_contest = json_encode(array($type => $type));
+      }
+      $this->assertEquals($subcategory_contest, $filter->subcategory_list_contest);
+
+      $subcategory_freelance = '';
+      if (isset($filterState['subcategory_freelance']))
+      {
+        $type = $filterState['subcategory_freelance'];
+        $subcategory_freelance = json_encode(array($type => $type));
+      }
+      $this->assertEquals($subcategory_freelance, $filter->subcategory_list_freelance);
+    }
+
+    // non-existent names go to the 'DEFAULT' filter
+    $compareFilter->defaultFilter();
+    $nonexistentFilters = array('NOT_EXIST_A', 'NOT_EXIST_AB', 'NOT_EXIST_ABC', 'NOT_EXIST_ABCD');
+    foreach ($nonexistentFilters as $filterName)
+    {
+      $filter->readUserFilter($filterName);
+      $this->assertFalse($filter->objDiff($compareFilter));
+    }
+
+  }
+
+  /**
+   * Load auto filters
+   *
+   * Make sure that each load also matches the auto filter
+   */
+  function test_readUserFilter_auto()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+  }
+
+  /**
+   * Load named filters
+   */
+  function test_readUserFilter_named()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
   }
 
 }
-

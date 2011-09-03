@@ -97,7 +97,7 @@ class UsersFilters extends BaseModel
    * @param string $name
    * @return integer
    */
-  private static function getStatusGroup($name = null)
+  public static function getStatusGroup($name = null)
   {
     if (isset(SystemProject::$_GLOBAL_STATUS[$name]))
     {
