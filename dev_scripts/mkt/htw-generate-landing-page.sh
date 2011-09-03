@@ -54,7 +54,7 @@ echo "         <p>Start a ${PRODUCT_NAME} design contest and get 50-200+ designs
 echo '       </div>' >> ${LANDING_PAGE}
 
 # insert some copy
-echo '        <div class="span-10 append-1">' >> ${LANDING_PAGE}
+echo '        <div class="span-13 append-1">' >> ${LANDING_PAGE}
 echo '          <p class="small prepend-top"></p>' >> ${LANDING_PAGE}
 echo '' >> ${LANDING_PAGE}
 echo '          <p class="small">Using the HiretheWorld process means:</p>' >> ${LANDING_PAGE}
@@ -67,11 +67,14 @@ echo '' >> ${LANDING_PAGE}
 echo '        </div>' >> ${LANDING_PAGE}
 
 # insert some simple thumbs?
+echo '        <div class="span-10 last center prepend-top">' >> ${LANDING_PAGE}
+echo '          <div>add four thumbnails here</div>' >> ${LANDING_PAGE}
 echo '          <div class="quiet prepend-top">' >> ${LANDING_PAGE}
 echo '            <p class="small">As featured in:<br/>' >> ${LANDING_PAGE}
 echo '            <img src="/mkt/images/generic/as-featured-in.png"/>' >> ${LANDING_PAGE}
 echo '            </p>' >> ${LANDING_PAGE}
 echo '          </div>' >> ${LANDING_PAGE}
+echo '        </div>' >> ${LANDING_PAGE}
 
 # add the 3-step proc box
 echo '        <div class="mini-how-it-works button-container silver span-24">' >> ${LANDING_PAGE}
