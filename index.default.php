@@ -19,6 +19,18 @@
  *
  */
 
+  // Environment sanity checks: rewrite into $_SERVER['HTTP_HOST'] if it
+  // is somehow invalid.  HTTP_HOST may:
+  //   1. be missing
+  //   2. contain the ':\d+$' pattern
+  //   3. contain uppercase characters
+  if (!isset($_SERVER['HTTP_HOST']))
+  {
+    $_SERVER['HTTP_HOST'] = $_SERVER['SERVER_ADDR'];
+  }
+  $_SERVER['HTTP_HOST'] = preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST']);
+  $_SERVER['HTTP_HOST'] = strtolower($_SERVER['HTTP_HOST']);
+
   // Check to see if we are actually on production and accessed directly
   // by ip address.  If we are, do a rewrite of $_SERVER['HTTP_HOST'] to
   // allow the rest of the application to proceed.
