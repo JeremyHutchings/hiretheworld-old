@@ -719,7 +719,7 @@ class Notification extends BaseModel
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);
         if( $this->user()->owns( $ci->$name ) )
-          return site_url('freelance/jobs/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread', true);
+          return site_url('freelance/applications/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread', true);
         else
           return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread', true);
       break;
