@@ -49,7 +49,7 @@
         <?= form_hidden('project_id',$project->id) ?>
         <?= form_hidden('user_id',$this->auth_user->id) ?>
       <div class="span-24 prepend-top last">
-        <a class="btn-post-comment action large" href="#">Submit</a>
+        <a class="btn-post-comment action" href="#">Submit</a>
       </div>
       </form>
     </div>

@@ -175,11 +175,11 @@
         <?= form_hidden('publish_date') ?>
         <?= form_hidden('id',$job->id) ?>
 				<?= form_hidden('draft') ?>
-        <div class="span-16 align-right append-1 last append-bottom">
+        <div class="align-right append-1 last append-bottom">
           <? if( !$job->exists() or $job->is('draft') ): ?>
-            <a class="btn-save action large" href="#">Save for Later</a>
+            <a class="btn-save action" href="#">Save for Later</a>
           <? endif ?>
-          <a class="btn-submit action large" href="#">Publish</a>
+          <a class="btn-submit action" href="#">Publish</a>
         </div>
       </form>
     </div>

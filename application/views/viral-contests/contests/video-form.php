@@ -76,7 +76,7 @@
       <?= form_label('I have included the required HiretheWorld logo.', 'inc_animation'); ?>
       <span class="red">**</span>
       <div class="prepend-top">
-        <a href="#" class="action large" id="submit-form">Submit Entry</a>
+        <a href="#" class="action" id="submit-form">Submit Entry</a>
       </div>
     </div>
     <div class="span-24 prepend-top append-bottom">

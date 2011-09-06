@@ -59,8 +59,8 @@
           </div>
         <? endif ?>
         <div class="span-24 prepend-top">
-          <a href="<?= site_url('viral-contests/contests/pay/'.$contest->id) ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
-          <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
+          <a href="<?= site_url('viral-contests/contests/pay/'.$contest->id) ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
+          <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
           <?= $paypal_form ?>
         </div>
         <div class="span-24 prepend-top">
@@ -189,7 +189,7 @@
               </div>
             </div>
             <div class="span-24 prepend-top last">
-              <a href="#" class="action large" id="submit-payment">Submit Payment</a>
+              <a href="#" class="action" id="submit-payment">Submit Payment</a>
             </div>
             <?= form_hidden('email',$this->auth_user->email_address) ?>
             <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
@@ -204,7 +204,7 @@
       </div>
       <div class="span-8 prepend-top last">
         <div class="span-8">
-          <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action right large edit">Edit Contest</a>
+          <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action right edit">Edit Contest</a>
         </div>
         <div class="span-7 blue-note prepend-top">
           <div class="medium">Can't pay the full amount on credit card or Paypal?</div>

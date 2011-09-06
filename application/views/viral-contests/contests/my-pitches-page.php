@@ -156,7 +156,7 @@
                     <a href="#" class="current yes">Yes</a>
                   </div>
                   <div class="span-3 last">
-                    <a href="#" class="action large no left">No</a>
+                    <a href="#" class="action no left">No</a>
                   </div>
                 </div>
                 <p class="prepend-1 prepend-top">
@@ -167,7 +167,7 @@
                     <a href="#" class="current yes append-bottom">Yes</a>
                   </div>
                   <div class="span-3 last">
-                    <a href="#" class="action large no append-bottom">No</a>
+                    <a href="#" class="action no append-bottom">No</a>
                   </div>
                 </div>
                 <?= form_hidden('id', $entry->id) ?>
@@ -249,7 +249,7 @@
                     </a>
                   </div>
                   <div class="span-3 last">
-                    <a href="#" class="action large no left">
+                    <a href="#" class="action no left">
                       No
                     </a>
                   </div>
@@ -264,7 +264,7 @@
                     </a>
                   </div>
                   <div class="span-3 last">
-                    <a href="#" class="action large no append-bottom">
+                    <a href="#" class="action no append-bottom">
                       No
                     </a>
                   </div>

@@ -30,10 +30,10 @@
   </div>
   <div class="span-7 last" id="total"></div>
   <div class="span-5 prepend-top">
-  	<a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/increasePrize' ?>" class="action large" id="pay-button">Pay with Credit Card</a>
+  	<a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/increasePrize' ?>" class="action" id="pay-button">Pay with Credit Card</a>
   </div>
   <div class="span-5 prepend-top last">
-  	<a href="#" class="action large" id="paypal-button">Pay with Paypal</a>
+  	<a href="#" class="action" id="paypal-button">Pay with Paypal</a>
   </div>
 	<?= $paypal_form ?>
   <?= form_hidden('admin-fee',project::$_ADMIN_FEE) ?>

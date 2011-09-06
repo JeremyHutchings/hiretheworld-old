@@ -1477,33 +1477,41 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * returns user's profile completeness index (0..1)
+   * returns user's profile completeness index, from 0 to 1
    *
-   * A user's profile completeness is calculated based on rules defined in Feature #1073 (first defined in #607).
-   *
+   * A user's profile completeness is calculated based on rules defined in #1389, first defined in #607, then in #1073.
+   * 
    * @access public
    * @return integer
    */
   public function profileCompleteness()
   {
-    $categoryCnt = count($this->categories());
-    $skillsCnt = count($this->skills());
-    $employmentCnt = count($this->employments());
-    $educationCnt = count($this->education());
-    $portfolioCnt = count($this->portfolio());
+    $categoryCount   = count($this->categories());
+    $skillsCount     = count($this->skills());
+    $employmentCount = count($this->employments());
+    $educationCount  = count($this->education());
+    $portfolioCount  = count($this->portfolio());
 
-    $rate = .2; // start at 20% once they have verified emails etc
-    $rate += ($categoryCnt > 0)?0.05:0;
-    $rate += ($skillsCnt > 2)?0.15:$skillsCnt*0.05;
-    $rate += ($employmentCnt > 1)?0.1:$employmentCnt*0.05;
-    $rate += ($educationCnt > 0)?0.05:0;
-    $rate += (!empty($this->availability))?0.05:0;
-    $rate += (!empty($this->title))?0.05:0;
-    $rate += (!empty($this->role_id))?0.05:0;
-    $rate += (!empty($this->description))?0.05:0;
-    $rate += (!empty($this->hourly_rate))?0.05:0;
-    $rate += (!empty($this->english_lvl))?0.05:0;
-    $rate += ($portfolioCnt > 2)?0.15:$portfolioCnt*0.05;
+    // start with 5% for registering
+    $rate = 0.05;
+
+    // fill out personal info is worth 10%
+    $rate += $this->hasCompleted('contact') ? 0.1 : 0;
+
+    // confirm email is worth 5%
+    $rate += $this->confirmed ? 0.05 : 0;
+
+    $rate += $categoryCount > 0 ? 0.05 : 0;
+    $rate += $skillsCount > 2 ? 0.15 : $skillsCount * 0.05;
+    $rate += $employmentCount > 1 ? 0.1 : $employmentCount * 0.05;
+    $rate += $educationCount > 0 ? 0.05 : 0;
+    $rate += $portfolioCount > 2 ? 0.15 : $portfolioCount * 0.05;
+    $rate += !empty($this->availability) ? 0.05 : 0;
+    $rate += !empty($this->title) ? 0.05 : 0;
+    $rate += !empty($this->role_id) ? 0.05 : 0;
+    $rate += !empty($this->description) ? 0.05 : 0;
+    $rate += !empty($this->hourly_rate) ? 0.05 : 0;
+    $rate += !empty($this->english_lvl) ? 0.05 : 0;
 
     return $rate;
   }
@@ -1548,15 +1556,13 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns 'true' if user has filled out the minimum profile items, for search, as defined in Feature #1073.
+   * Returns 'true' if user has at least 75% profile completeness
    *
    * @return boolean
    */
   public function minProfileCompleteness()
   {
-    return( (count($this->skills()) > 0)
-        and (count($this->education()) > 0)
-        and (count($this->employments()) > 0) );
+    return $this->profileCompleteness() >= 0.75;
   }
 
   /**

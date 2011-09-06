@@ -125,17 +125,17 @@
         <? if ( $this->auth_user->owns( $contest ) ): ?>
           <? if ( $page != 'approve-pitches' and $page != 'approve-videos' and $page != 'client-analytics' ): ?>
             <div class="append-bottom">
-              <a href="<?= site_url('viral-contests/contests/approve-videos/'.$contest->id) ?>" class="action large last">
+              <a href="<?= site_url('viral-contests/contests/approve-videos/'.$contest->id) ?>" class="action last">
                 Approve Videos <?= ( $contest->numberOfVideos() > 0 ) ? '( '.$contest->numberOfVideos().' )' : '' ?>
               </a>
             </div>
             <div class="append-bottom">
-              <a href="<?= site_url('viral-contests/contests/approve-pitches/'.$contest->id) ?>" class="action large last">
+              <a href="<?= site_url('viral-contests/contests/approve-pitches/'.$contest->id) ?>" class="action last">
                 Approve Pitches <?= ( $contest->numberOfPitches('queued') > 0 ) ? '( '.$contest->numberOfPitches('queued').' )' : '' ?>
               </a>
             </div>
             <div>
-              <a href="<?= site_url('viral-contests/contests/client-analytics/'.$contest->id) ?>" class="action large last">
+              <a href="<?= site_url('viral-contests/contests/client-analytics/'.$contest->id) ?>" class="action last">
                 Client Analytics
               </a>
             </div>
@@ -152,7 +152,7 @@
             <? endif ?>
           <? else: ?>
             <? if ( $contest->allowJoin() ): ?>
-              <a href="<?= site_url('viral-contests/contests/join/'.$contest->id) ?>" class="action large join"><span>Join this Contest</span></a>
+              <a href="<?= site_url('viral-contests/contests/join/'.$contest->id) ?>" class="action join"><span>Join this Contest</span></a>
             <? else: ?>
               &nbsp;
             <? endif ?>

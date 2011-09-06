@@ -28,17 +28,17 @@
           
           <? if( $job->allowInvitation($this->auth_user) ): ?>
             <div class="span-6 last prepend-top">
-              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action large">Invite Contractors</a>
+              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action">Invite Contractors</a>
             </div>
           <? elseif( !$this->auth_user->owns($this->job) ): ?>
             <? // USER WAS INVITED FOR THIS JOB ?>
             <? if ($application->is('invited')): ?>
               <div class="span-6 last prepend-top header-lg">You are invited to apply</div>
               <div class="span-6 last prepend-top">
-                <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Accept Invitation</a>
+                <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action">Accept Invitation</a>
               </div>
               <div class="span-6 prepend-top">
-                <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large reject">Reject Invitation</a>
+                <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action reject">Reject Invitation</a>
               </div>
             <? elseif( $application->is('hired') ): ?>
               <div class="span-6 last prepend-top header-lg">
@@ -52,13 +52,13 @@
               <div class="span-6 last prepend-top header-lg">You applied for this job</div>
               <? if( $application->allowWithdraw() ): ?>
                 <div class="span-6 last prepend-top">
-                  <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action large withdraw">Withdraw Your Application</a>
+                  <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action withdraw">Withdraw Your Application</a>
                 </div>
               <? endif ?>
             <? // USER DID NOT APPLY FOR THIS JOB ?>
             <? else: ?>
               <div class="span-6 last prepend-top">
-                <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action large">Apply to this Job</a>
+                <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action">Apply to this Job</a>
               </div>
             <? endif ?>
           <? endif ?>
@@ -89,7 +89,7 @@
             </strong>
           </div>
           <div class="span-6 prepend-top last">
-            <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" class="action large" title="View Entire Profile">View Entire Profile</a>
+            <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" class="action" title="View Entire Profile">View Entire Profile</a>
           </div>
         </div>
         <? endif ?>

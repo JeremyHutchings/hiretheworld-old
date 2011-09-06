@@ -1,5 +1,15 @@
 $(function()
 {
+  $('input[name="user_type_id"]').live('click', function(ev) {
+    if ( $('#user_type_id_2').is(':checked') ) {
+      $('#employer-banner').addClass('hidden');
+      $('#contractor-banner').removeClass('hidden');
+    } else {
+      $('#employer-banner').removeClass('hidden');
+      $('#contractor-banner').addClass('hidden');
+    }
+  });
+  
   $('form#register-form').validate(
   {
     rules:

@@ -120,33 +120,44 @@ class Applications extends CI_Controller {
 
       if( !$this->candidate->status or !$this->candidate->isApplied() ) // If withdrawn, can still re-apply
       {
-        $this->load->model('assignment', 'assignment', true);
-        $this->job->read($jobID);
+        // check if user has already applied or been rejected
+        $this->candidate->read( $this->auth_user->id, $jobID );
 
-        if ($this->auth_user->id != $this->job->owner_id)
+        if( !$this->candidate->status or !$this->candidate->isApplied() ) // If withdrawn, can still re-apply
         {
-          $data['job'] = $this->job;
-          $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-          $data['assignment'] = $this->assignment;
+          $this->load->model('assignment', 'assignment', true);
+          $this->job->read($jobID);
 
-          $data['assets'] = get_assets('freelance/applications/form');
-          $data['page_title'] ='Apply for '.$this->job->title;
-          $data['page_description'] = '';
-          $data['view'] = 'applications/form';
-          $data['page'] = 'form';
-          $this->load->view('includes/main', $data);
+          if ($this->auth_user->id != $this->job->owner_id)
+          {
+            $data['job'] = $this->job;
+            $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
+            $data['assignment'] = $this->assignment;
+
+            $data['assets'] = get_assets('freelance/applications/form');
+            $data['page_title'] ='Apply for '.$this->job->title;
+            $data['page_description'] = '';
+            $data['view'] = 'applications/form';
+            $data['page'] = 'form';
+            $this->load->view('includes/main', $data);
+          }
+          else
+          {
+            $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+            redirect('freelance/jobs/view/'.$jobID);
+          }
+
         }
         else
         {
-          $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+          $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
           redirect('freelance/jobs/view/'.$jobID);
         }
-
       }
       else
       {
-        $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
-        redirect('freelance/jobs/view/'.$jobID);
+        $this->session->set_usermsg(3, 'Please complete your profile before applying to a job.');
+        redirect('home');
       }
     }
     else

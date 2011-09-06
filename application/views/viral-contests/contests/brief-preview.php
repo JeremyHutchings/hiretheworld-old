@@ -13,8 +13,8 @@
       </div>
     </div>
     <div class="span-7 last">
-      <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action large edit">Edit</a>
-      <a href="<?= HTW.'viral-contests/contests/payment/'.$contest->id ?>" class="action large confirm">Confirm and pay</a>
+      <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action edit">Edit</a>
+      <a href="<?= HTW.'viral-contests/contests/payment/'.$contest->id ?>" class="action confirm">Confirm and pay</a>
     </div>
   </div>
     <? if ( $contest->is('viral') ): ?>

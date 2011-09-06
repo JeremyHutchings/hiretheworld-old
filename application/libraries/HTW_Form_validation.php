@@ -172,11 +172,11 @@ class HTW_Form_validation extends CI_Form_validation {
 
     return TRUE;
   }
-  
+
   function parseNumber(&$str)
   {
     $str = str_replace(',', '', $str);
-    
+
     return TRUE;
   }
 
@@ -243,7 +243,7 @@ class HTW_Form_validation extends CI_Form_validation {
     list($hour, $minute, $second) = $time;
     return ( ($hour < 24) and ($minute < 60) and ($second < 60) );
   }
-  
+
   function valid_datetime($str)
   {
     $datetime = explode(" ", $str);
@@ -252,7 +252,7 @@ class HTW_Form_validation extends CI_Form_validation {
     list($date, $time) = $datetime;
     return ($this->valid_date($date) and $this->valid_time($time));
   }
-  
+
   function valid_datetime_not_required($str)
   {
     if ( isset($str) )
@@ -260,7 +260,7 @@ class HTW_Form_validation extends CI_Form_validation {
     else
       return true;
   }
-  
+
   function valid_length($str, $field)
   {
     $CI =& get_instance();
@@ -277,26 +277,30 @@ class HTW_Form_validation extends CI_Form_validation {
 
   }
 
-  function valid_money($money)
+  function valid_money(&$money)
   {
+    to_number($money);
     return ( is_numeric($money) and $money >= 0 );
   }
-  
-  function valid_positive_money($money)
+
+  function valid_positive_money(&$money)
   {
+    to_number($money);
     return ( is_numeric($money) and $money > 0 );
   }
-  
-  function valid_money_not_required($money)
+
+  function valid_money_not_required(&$money)
   {
+    to_number($money);
     if ( isset($money) )
       return $this->valid_money( $money );
     else
       return true;
   }
-  
-  function valid_positive_money_not_required($money)
+
+  function valid_positive_money_not_required(&$money)
   {
+    to_number($money);
     if ( isset($money) )
       return $this->valid_positive_money( $money );
     else
@@ -343,7 +347,7 @@ class HTW_Form_validation extends CI_Form_validation {
       return $return;
     }
   }
-  
+
   function valid_amount($str)
   {
     $CI =& get_instance();
@@ -416,12 +420,12 @@ class HTW_Form_validation extends CI_Form_validation {
     else
       return true;
   }
-  
+
   function is_natural_no_zero_not_required($num)
   {
     return $this->valid_id_not_required($num);
   }
-  
+
   function is_natural_not_required($num)
   {
     if ( isset($num) )
@@ -429,7 +433,7 @@ class HTW_Form_validation extends CI_Form_validation {
     else
       return true;
   }
-  
+
   function valid_date_not_required($date)
   {
     if ( isset($date) )
@@ -437,28 +441,31 @@ class HTW_Form_validation extends CI_Form_validation {
     else
       return true;
   }
-  
-  function is_numeric_not_required($num)
+
+  function is_numeric_not_required(&$num)
   {
+    to_number( $num );
     if ( isset($num) )
       return $this->is_numeric($num);
     else
       return true;
   }
-  
-  function is_positive_not_required($num)
+
+  function is_positive_not_required(&$num)
   {
+    to_number( $num );
     if ( isset($num) )
       return ( $this->is_numeric($num) and $num>=0);
     else
       return true;
   }
-  
-  function valid_verification_amount($num)
+
+  function valid_verification_amount(&$num)
   {
+    to_number( $num );
     return ( is_numeric($num) );
   }
-  
+
   // --------------------------------------------------------------------
   // bug fixes for codeigniter (overrides)
   // --------------------------------------------------------------------

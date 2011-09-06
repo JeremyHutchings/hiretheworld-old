@@ -152,9 +152,9 @@
             </div>
             <div class="align-center">
               <? if ( $this->auth_user->loggedIn() ): ?>
-                <a href="<?= site_url('designtourney/projects/new') ?>" class="action extra-large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
+                <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
               <? else: ?>
-                <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action extra-large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
+                <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
               <? endif ?>
               <br/>
               <? if( ($name == 'stationery') or (substr($name,-1,1) == 's') ): ?>
