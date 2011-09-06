@@ -74,7 +74,7 @@
           <form id="comment-form" action="<?= site_url('viral-contests/entries/addComment', true) ?>" method="post">
             <textarea class="comment" name="body"></textarea>
             <?= form_hidden('entry_id','') ?>
-            <a href="" class="submitter action large">Submit</a>
+            <a href="" class="submitter action">Submit</a>
           </form>
         <? endif ?>
         <br />

@@ -22,10 +22,10 @@
 			<h1>Queued Pitches</h1>
 		</div>
 		<div class="span-3 prepend-13">
-			<a href="#" class="action large" id="exp">Expand All</a>
+			<a href="#" class="action" id="exp">Expand All</a>
 		</div>
 		<div class="span-3 last">
-			<a href="#" class="action large" id="col">Collapse All</a>
+			<a href="#" class="action" id="col">Collapse All</a>
 		</div>
 	</div>
 	<div class="span-24">
@@ -82,10 +82,10 @@
             <div class="hidden reply-form">
               <div class="portalHeaderEdit">
                 <div class="span-3 prepend-1">
-                  <a href="#" class="action large reply-submitter">Submit</a>
+                  <a href="#" class="action reply-submitter">Submit</a>
                 </div>
 								<div class="span-3">
-								<a href="#" class="action large cancel-reply">Cancel</a>
+								<a href="#" class="action cancel-reply">Cancel</a>
 								</div>
               </div>
               <form method="post" action="<?= HTW.'idea-contests/contests/processReply' ?>" method="post" class="reply-msg">
@@ -98,7 +98,7 @@
                   <?= form_hidden('id', $pitch->id) ?>
                 </div>
                 <div class="span-3 prepend-1 append-bottom">
-                  <a href="#" class="action large reply-submitter">Submit</a>
+                  <a href="#" class="action reply-submitter">Submit</a>
                 </div>
               </form>
             </div>
@@ -109,9 +109,9 @@
     <? endif; ?>
   </div>
   <div class="span-3 prepend-18">
-    <a href="#" class="action large" id="exp">Expand All</a>
+    <a href="#" class="action" id="exp">Expand All</a>
   </div>
   <div class="span-3 last">
-    <a href="#" class="action large" id="col">Collapse All</a>
+    <a href="#" class="action" id="col">Collapse All</a>
   </div>
 </div>

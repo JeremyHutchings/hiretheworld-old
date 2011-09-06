@@ -58,7 +58,7 @@
             <?= form_hidden('designer_id',$designer->id) ?>
             <?= form_hidden('entry_id',$entry->id) ?>
             <div class="span-22 align-left last prepend-top">
-              <a class="btn-post-comment action large" href="#">Submit</a>
+              <a class="btn-post-comment action" href="#">Submit</a>
             </div>
           </form>
         </div>

@@ -6,8 +6,8 @@
 <div id="content" class="container">
   <form id="contact-form" method="post" action="<?= site_url('users/processPreferences') ?>">
     <div class="span-24 append-1 align-right last prepend-top">
-      <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->_html->user_name ?>">Cancel</a>
-      <a class="btn-submit action large" href="#">Save</a>
+      <a class="action" href="<?= HTW.'users/profile/'.$this->auth_user->_html->user_name ?>">Cancel</a>
+      <a class="btn-submit action" href="#">Save</a>
     </div>
     <div class="portalBlock span-24 prepend-top">
       <div class="portalHeader span-24">
@@ -111,8 +111,8 @@
       </div>
     </div>
     <div class="span-24 align-right last prepend-top">
-      <a class="action large" href="<?= HTW.'users/profile/'.$this->auth_user->_html->user_name ?>">Cancel</a>
-      <a class="btn-submit action large" href="#">Save</a>
+      <a class="action" href="<?= HTW.'users/profile/'.$this->auth_user->_html->user_name ?>">Cancel</a>
+      <a class="btn-submit action" href="#">Save</a>
     </div>
     <?= form_hidden('redirect', $redirect) ?>
     <?= form_hidden('user_id',$this->auth_user->id) ?>

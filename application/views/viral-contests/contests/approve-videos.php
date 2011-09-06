@@ -6,8 +6,8 @@
       <h2 class="align-left">Queued Video Entries</h2>
     </div>
     <div class="span-14 last">
-      <a href="#" class="action large right col last">Collapse All</a>
-      <a href="#" class="action large right exp">Expand All</a>
+      <a href="#" class="action right col last">Collapse All</a>
+      <a href="#" class="action right exp">Expand All</a>
     </div>
   </div>
   <div class="small span-24 append-bottom">
@@ -57,8 +57,8 @@
             <div class="hidden approve-form">
               <div class="portalHeaderEdit">
                 <div class="prepend-1">
-                  <a href="#" class="action large approve-submitter left">Confirm Approval</a>
-                  <a href="#" class="action large cancel-approve left">Cancel</a>
+                  <a href="#" class="action approve-submitter left">Confirm Approval</a>
+                  <a href="#" class="action cancel-approve left">Cancel</a>
                 </div>
               </div>
               <form method="post" action="<?= HTW.'viral-contests/entries/approve' ?>" method="post" class="approve-msg">
@@ -75,18 +75,18 @@
                   <?= form_hidden('id', $entry->id) ?>
                 </div>
                 <div class="prepend-1">
-                  <a href="#" class=" prepend-top append-bottom action large approve-submitter left">Confirm Approval</a>
-                  <a href="#" class=" prepend-top append-bottom action large cancel-approve left">Cancel</a>
+                  <a href="#" class=" prepend-top append-bottom action approve-submitter left">Confirm Approval</a>
+                  <a href="#" class=" prepend-top append-bottom action cancel-approve left">Cancel</a>
                 </div>
               </form>
             </div>
             <div class="hidden decline-form">
               <div class="portalHeaderEdit">
                 <div class="prepend-1 span-3">
-                  <a href="#" class="action large decline-submitter">Decline</a>
+                  <a href="#" class="action decline-submitter">Decline</a>
                 </div>
                 <div class="span-3">
-                  <a href="#" class="action large cancel-decline">Cancel</a>
+                  <a href="#" class="action cancel-decline">Cancel</a>
                 </div>
               </div>
               <form method="post" action="<?= HTW.'viral-contests/entries/decline' ?>" method="post" class="approve-msg">
@@ -102,12 +102,12 @@
                   <?= form_hidden('id', $entry->id) ?>
                 </div>
                 <div class="span-3 prepend-1 prepend-top append-bottom">
-                  <a href="#" class="action large decline-submitter">
+                  <a href="#" class="action decline-submitter">
                     Decline
                   </a>
                 </div>
                 <div class="span-3 prepend-top append-bottom">
-                  <a href="#" class="action large cancel-decline">
+                  <a href="#" class="action cancel-decline">
                     Cancel
                   </a>
                 </div>
@@ -120,10 +120,10 @@
     <? endif; ?>
   </div>
   <div class="span-24 prepend-top append-bottom last">
-    <a href="#" class="action large right col last">
+    <a href="#" class="action right col last">
       Collapse All
     </a>
-    <a href="#" class="action large right exp">
+    <a href="#" class="action right exp">
       Expand All
     </a>
   </div>

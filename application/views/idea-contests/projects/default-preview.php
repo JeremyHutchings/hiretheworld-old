@@ -13,8 +13,8 @@
         <strong>Below is a preview of how your contest brief will look like to designers.</strong>
       </div>
       <div class="span-9 align-right last">
-        <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action large" title="edit">Edit</a>
-        <a href="<?= HTW.'idea-contests/projects/payment/'.$project->id ?>" class="action large" title="confirm and pay">Confirm and pay</a>
+        <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action" title="edit">Edit</a>
+        <a href="<?= HTW.'idea-contests/projects/payment/'.$project->id ?>" class="action" title="confirm and pay">Confirm and pay</a>
       </div>
     </div>
     <div class="span-24 prepend-top">
@@ -156,8 +156,8 @@
        <? endif ?>
       </div>
       <div class="span-24 align-right">
-        <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action large" title="edit">Edit</a>
-        <a href="<?= HTW.'idea-contests/projects/payment/'.$project->id ?>" class="action large" title="confirm and pay">Confirm and pay</a>
+        <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action" title="edit">Edit</a>
+        <a href="<?= HTW.'idea-contests/projects/payment/'.$project->id ?>" class="action" title="confirm and pay">Confirm and pay</a>
       </div>
     </div>
   </div>

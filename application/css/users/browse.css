@@ -126,3 +126,10 @@ a.invitation
   font: 11px Arial, Helvetica, sans-serif;
   color: #484848;
 }
+
+img.profile_avatar{
+  min-height: 80px;
+  max-height: 80px;
+  min-width: 80px;
+  max-width: 80px;
+}

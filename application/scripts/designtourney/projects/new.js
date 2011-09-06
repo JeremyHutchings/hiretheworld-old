@@ -87,12 +87,12 @@ function setup()
     
     var margin = ( 100 / num_labels / 2 / 100 ) * width;
     for ( i = 0; i < num_labels; i++ ) {
-      html += '<div class="red" style="margin-left: -' + margin + 'px; text-align: center; float: left; width: ' +  100 / num_labels + '%">' + num + '</div>';
+      html += '<div style="margin-left: -' + margin + 'px; text-align: center; float: left; width: ' +  100 / num_labels + '%">' + num + '</div>';
       margin = 0;
       num += label_step;
     }
     label_container.html(html);
-    label_container.append('<div class="right red">'+max+'</div>');
+    label_container.append('<div class="right">'+max+'</div>');
   };
   
   
@@ -413,7 +413,12 @@ $(function()
           dataType: 'json',
           success: function(data) {
             if( data.response === true ) {
-              $('#paypal-form').submit();
+              $('#brief-form').ajaxSubmit({
+                dataType: 'json',
+                success: function(data) {
+                  $('#paypal-form').submit();
+                }
+              });
             }
             else
               window.location.href = $('#base_url').val()+'users/register';

@@ -24,4 +24,10 @@
     $number = round($number,0);
     return '<img src="/application/images/stars/stars-'.$number.'.png" alt="'.$number.' stars" />';
   }
-?>
+  
+  function to_number(&$money)
+  {
+    $money = str_replace(',', '', $money);
+    $money = str_replace('$', '', $money);
+    return floatval($money);
+  }

@@ -68,8 +68,8 @@
     <?= form_hidden('tax-rate',$assignment->taxRate()) ?>
     <?= form_hidden('fee-rate',$assignment->feeRate()) ?>
     <div class="span-15 last append-bottom prepend-top">
-      <div class="span-6 prepend-5"><a class="btn-submit action large" href="#">Make Payment</a></div>
-      <div class="span-3"><a class="btn-back action large" href="#">Cancel</a></div>
+      <div class="span-6 prepend-5"><a class="btn-submit action" href="#">Make Payment</a></div>
+      <div class="span-3"><a class="btn-back action" href="#">Cancel</a></div>
     </div>
   </form>
 </div>
