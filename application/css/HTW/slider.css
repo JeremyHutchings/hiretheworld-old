@@ -1,110 +1,157 @@
-/*NEW SLIDER STYLES FOR SCALE, ETC*/
-/* slider widget */
-.ui-slider  {
-	text-decoration: none !important;
+/*----------------------------------------
+ *
+ * Slider Control, major components
+ *
+ ----------------------------------------*/
+div.value-slider-container {
+  float: none;
+  clear: both;
+  padding-bottom: 1.5em;
+  margin-bottom: 2.5em;
 }
-.ui-slider .ui-slider-handle  {
-	overflow: visible !important;
+/* If you put them inside a fieldset, have less margin on the last one */
+fieldset .value-slider-container:last-of-type {
+  margin-bottom: 0.5em;
 }
-.ui-slider .ui-slider-tooltip {
-	display: none;
+
+/* Slider Thumb/handle */
+.ui-slider-horizontal .ui-slider-handle {
+  border: none;
+  background: transparent url('/application/images/slider-handle.png') no-repeat;
+  height: 23px;
+  margin-top: -13px;
+
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
 }
-.ui-slider .screenReaderContext {
-	position: absolute;
-	width: 0;
-	height: 0;
-	overflow: hidden;
-	left: -999999999px;
+
+/* Slider Track */
+div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all {
+  background: #c2c2c2;
+  border-bottom: none;
+  border-top: 1px solid #878787;
+  height: 4px;
+  position: relative;
+  margin-top: 8px;
 }
-.ui-slider .ui-state-active .ui-slider-tooltip, .ui-slider .ui-state-focus .ui-slider-tooltip, .ui-slider .ui-state-hover .ui-slider-tooltip {
-	display: block;
-	position: absolute;
-	bottom: 2.5em;
-	text-align: center;
-	padding: .3em .2em .4em;
-	font-size: .9em;
-	width: 8em;
-	margin-left: -3.7em;
+
+/* Color between tick marks for range sliders */
+.ui-slider-range {
+  background: black;
 }
-.ui-slider .ui-slider-tooltip .ui-tooltip-pointer-down, .ui-slider .ui-slider-tooltip .ui-tooltip-pointer-down-inner {
-	position: absolute; 
-	display: block;
-	width:0; 
-	height:0; 
-	border-bottom-width: 0;
-	background: none;
+
+/*----------------------------------------
+ *
+ * Start & End Tick marks
+ *
+ ----------------------------------------*/
+div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all:before {
+  content: " ";
+  position: absolute;
+  left: 2px;
+  top: -6px;
+  display: block;
+  width: 1px;
+  height: 4px;
+  background-color: #c2c2c2;
 }
-.ui-slider .ui-slider-tooltip .ui-tooltip-pointer-down {	
-	border-left: 7px dashed transparent; 
-	border-right: 7px dashed transparent;
-	border-top-width: 8px;
-	bottom:	-8px;
-	right: auto;
-	left: 50%;
-	margin-left: -7px;
+div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all:after {
+  content: " ";
+  position: absolute;
+  right: 2px;
+  top: -6px;
+  display: block;
+  width: 1px;
+  height: 4px;
+  background-color: #c2c2c2;
 }
-.ui-slider .ui-slider-tooltip .ui-tooltip-pointer-down-inner {
-	border-left: 6px dashed transparent; 
-	border-right: 6px dashed transparent;
-	border-top: 7px solid #fff;
-	bottom:	auto;
-	top: -9px;
-	left: -6px;
+
+/*----------------------------------------
+ *
+ * Left & Right hand labels
+ *
+ ----------------------------------------*/
+.value-slider-container>div:first-of-type {
+  text-align: right;
+  padding-right: 0.5em;
 }
-.ui-slider a {
-	text-decoration: none;
+
+
+/*-------------------------------------------
+ *
+ * Number/Value labels underneath the slider
+ *
+ -------------------------------------------*/
+/*  Container */
+div.value-labels {
+  padding: 0;
+  width: 100%;
 }
-.ui-slider ol, .ui-slider li, .ui-slider dl, .ui-slider dd, .ui-slider dt {
-	list-style: none;
-	margin: 0;
-	padding: 0;
+
+/* Each value label */
+.value-labels span {
+  display: inline-block;
+  margin: 5px auto;
+  font-weight: normal;
+  text-align: center;
+  font-size: 90%;
+  color: #7f7f7f;
+  height: 15px;
 }
-.ui-slider ol, .ui-slider dl {
-	position: relative;
-	top: 1.3em;
-	width: 100%;
+/* Each value-label has a tick mark above the track */
+.value-labels span:after {
+  content: " ";
+  position: relative;
+  left: 50%;
+  top: -30px;
+  display: block;
+  width: 1px;
+  height: 4px;
+  background-color: #c2c2c2;
 }
-.ui-slider dt {
-	top: 1.5em;
-	position: absolute;
-	padding-top: .2em;
-	text-align: center;
-	border-bottom: 1px dotted #ddd;
-	height: .7em;
-	color: #999;
+
+/* Except the first and last ones */
+.value-slider-container .value-slider .value-labels span.first {
+  margin-left: 0;
+  text-align: left;
 }
-.ui-slider dt span {
-	background: #fff;
-	padding: 0 .5em;
+.value-slider-container .value-labels span.first:after { content: none; }
+.value-slider-container .value-slider .value-labels span.last {
+  margin-right: 0;
+  text-align: right;
 }
-.ui-slider li, .ui-slider dd {
-	position: absolute;
-	overflow: visible;
-	color: #666;
-}
-.ui-slider span.ui-slider-label {
-	position: absolute;
-}
-.ui-slider li span.ui-slider-label, .ui-slider dd span.ui-slider-label {
-	display: none;
-}
-.ui-slider li span.ui-slider-label-show, .ui-slider dd span.ui-slider-label-show {
-	display: block;
-}
-.ui-slider span.ui-slider-tic {
-	position: absolute;
-	left: 0;
-	height: .8em;
-	top: -1.3em;
-}
-.ui-slider li span.ui-widget-content, .ui-slider dd span.ui-widget-content {
-	border-right: 0;
-	border-left-width: 1px;
-	border-left-style: solid;
-	border-top: 0;
-	border-bottom: 0;
-}
-.ui-slider .first .ui-slider-tic, .ui-slider .last .ui-slider-tic {
-	display: none;
-}
+.value-slider-container .value-labels span.last:after { content: none; }
+
+
+/*----------------------------------------
+ *
+ * Different sets of styles for different numbers of value-labels
+ * Add a .label-count-x class, where x is the number of value labels you have
+ *
+ ----------------------------------------*/
+/* 6 Value Labels: 20% each, 10% for each end one, minus rounding */
+.value-labels.label-count-6 span { width: 19% }
+.value-labels.label-count-6 span.first,
+.value-labels.label-count-6 span.last { width: 9%; }
+
+/* 5 Value Labels: 25% each, 12.5% for each end one, minus rounding */
+.value-labels.label-count-5 span { width: 24% }
+.value-labels.label-count-5 span.first,
+.value-labels.label-count-5 span.last { width: 11.5%; }
+
+/* 4 Value Labels: 33% each, 16.5% for each end one, minus rounding */
+.value-labels.label-count-4 span { width: 32% }
+.value-labels.label-count-4 span.first,
+.value-labels.label-count-4 span.last { width: 15.5%; }
+
+/* 3 Value Labels: 50% each, 25% for each end one, minus rounding */
+.value-labels.label-count-3 span { width: 49% }
+.value-labels.label-count-3 span.first,
+.value-labels.label-count-3 span.last { width: 24%; }
+
+/* 2 Value Labels: 100% each, 50% for each end one, minus rounding */
+.value-labels.label-count-2 span { width: 99% }
+.value-labels.label-count-2 span.first,
+.value-labels.label-count-2 span.last { width: 49%; }
 

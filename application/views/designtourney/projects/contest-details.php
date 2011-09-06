@@ -193,17 +193,9 @@
         <h3>Contest Timeline</h3>
         <? $tl = $project->feature('tl', true); ?>
         <p>In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (<?= ( $project->inBudgetType('tl')? 'FREE' : money($tl->price, true) ) ?>)</p>
-         <div class="span-11 value-slider-container last">
-              <div id="length" class="span-8 value-slider ui-slider ui-slider-horizontal ui-widget ui-widget-content ui-corner-all">
-                <a href="#" class="ui-slider-handle ui-state-default ui-corner-all"></a>
-                <div class="value-labels label-count-5">
-                  <span class="first">3</span>
-                  <span>5</span>
-                  <span>7</span>
-                  <span>9</span>
-                  <span class="last">11</span>
-                </div>
-              </div>
+          <div class="span-11 value-slider-container last">
+            <div id="length" class="value-slider"></div>
+            <div id="length-labels"></div>
           </div>
 
         <div class="span-11 contest-length"></div>

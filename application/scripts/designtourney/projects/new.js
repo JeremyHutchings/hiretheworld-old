@@ -40,11 +40,7 @@ function updateViews( data ) {
 
 function setup()
 { 
-  $('select[id^="slider_"]').each(function(){
-    $(this).selectToUISlider({ 
-      labels: 0 
-    }).hide();
-  });
+
   $('textarea', '#optional-questions').each( function(index, element) {
     if( $(element).val() !== '' ) {
       $('#optional-questions').show(); 
@@ -54,15 +50,16 @@ function setup()
     $('#see').attr('checked', true).attr('disabled', true);
   }
 
-  if( $('#length.ui-slider').length >= 1)
-  {
-    $('#length.ui-slider').slider({
-      min: 3,
-      max: 11,
+  
+  $('.value-slider:not(#length)').each( function(){
+    var id = $(this).attr('id');
+    $(this).slider({
+      min: 0,
+      max: 100,
       step: 1,
-      value: $('input[name="length"]').val(),
+      value: $('input[name="'+id+'"]').val(),
       slide: function(event, ui) {
-        $('input[name="length"]').val(ui.value);
+        $('input[name="'+id+'"]').val(ui.value);
       },
       stop: function(event, ui) {
         $('#brief-form').ajaxSubmit({
@@ -72,9 +69,56 @@ function setup()
           }
         });
       }
-
     });
+  });
+  
+  
+  jQuery.fn.sliderLabels = function() {
+    var min = $(this).slider('option', 'min');
+    var max = $(this).slider('option', 'max');
+    var label_container = $(this).slider('option', 'label_container');
+    
+    var width = $(this).width();
+    
+    var label_step = $(this).slider('option', 'label_step');
+
+    var num_labels = ( max - min ) / label_step;
+    var i, html = '', num = min;
+    
+    var margin = ( 100 / num_labels / 2 / 100 ) * width;
+    for ( i = 0; i < num_labels; i++ ) {
+      html += '<div class="red" style="margin-left: -' + margin + 'px; text-align: center; float: left; width: ' +  100 / num_labels + '%">' + num + '</div>';
+      margin = 0;
+      num += label_step;
+    }
+    label_container.html(html);
+    label_container.append('<div class="right red">'+max+'</div>');
+  };
+  
+  
+  if( $('#length').length >= 1) {
+    $('#length').slider({
+      min: 3,
+      max: 11,
+      step: 1,
+      label_step: 2,
+      label_container: $('#length-labels'),
+      value: $('input[name="length"]').val(),
+      slide: function(event, ui) {
+        console.log(ui.value);
+      },
+      stop: function(event, ui) {
+        $('#brief-form').ajaxSubmit({
+          dataType: 'json',
+          success: function(data) {
+            updateViews( data ); 
+          }
+        });
+      }
+    }).sliderLabels();
   }
+  
+
   if( $('a.help').length >=1 )
   {
     $('a.help').tooltip();
