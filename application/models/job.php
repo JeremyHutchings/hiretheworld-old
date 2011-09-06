@@ -422,7 +422,7 @@ class Job extends BaseProject
     elseif( $this->status == self::$_STATUS['pending'] )
     {
       $diff = diffToString(diff($now, $this->publish_date));
-      $short = 'Awaiting Moderation';
+      $short = 'Awaiting Approval';
       if( $format == 'full' ) return $short.'. Posted '.$diff;
     }
     elseif( $this->status == self::$_STATUS['open'] )
