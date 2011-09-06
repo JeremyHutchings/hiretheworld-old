@@ -71,5 +71,6 @@ $(function()
     else
       $('div#other-organisation').hide();
   })
-  $('input[type="radio"]').change();
+
+  $('input[type="radio"]:checked').click();
 });
