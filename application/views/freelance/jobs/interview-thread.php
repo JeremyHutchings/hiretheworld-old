@@ -48,7 +48,7 @@
     </div>
   <? endforeach ?>
 </div>
-<? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job) ): ?>
+<? if( $job->allowMessage($this->auth_user) ): ?>
   <div class="span-24 last">
     <form id="interview-form" action="<?= HTW.'freelance/applications/interview' ?>" method="post" enctype="multipart/form-data">
       <div class="span-24 last">

@@ -393,6 +393,13 @@ class Job extends BaseProject
   public function is($status)
   {
     if( !$this->exists() ) return false;
+    
+    // Special status alias for jobs that are in negotiation process
+    if( $status == 'negotiation' )
+      return ($this->status == self::$_STATUS['pending']
+           or $this->status == self::$_STATUS['open']
+           or $this->status == self::$_STATUS['interviewing']);
+    
     if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
     return ( $this->status == $status );
   }
@@ -474,9 +481,7 @@ class Job extends BaseProject
     
     return (!$this->deleted
         and $this->owner_id == $user_id
-        and ($this->status == self::$_STATUS['pending']
-          or $this->status == self::$_STATUS['open']
-          or $this->status == self::$_STATUS['interviewing']));
+        and $this->is('negotiation'));
   }
 
   /**
@@ -494,6 +499,35 @@ class Job extends BaseProject
     else $user_id = $user;
     
     return (!$this->deleted and $this->owner_id == $user_id and $this->status != self::$_STATUS['draft']);
+  }
+
+  /**
+   * checks if the given user can post messages on this job.
+   *
+   * @param {mixed} $user 
+   *
+   * @return boolean
+   */
+  public function allowMessage($user)
+  {
+    if( is_object($user) ) $user_id = $user->id;
+    else $user_id = $user;
+    
+    // Nobody can message on deleted, canceled or draft jobs
+    if( $this->deleted or $this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['canceled'] ) return false;
+    
+    // Employers can message on their jobs at any time
+    if( $this->owner_id == $user_id ) return true;
+    
+    // Contractors can not message on jobs unless:
+    // - they are hired for he job
+    // - they are currently in the interview process for this job and nobody is hired for it yet
+    $candidate = $this->candidate($user_id);
+    if( !$candidate->exists() ) return false;
+    return ($candidate->is('hired')
+        or ($candidate->is('interviewing')
+          and $this->status != self::$_STATUS['hired']
+          and $this->status != self::$_STATUS['ended']));
   }
 
   /**
@@ -794,6 +828,8 @@ class Job extends BaseProject
    */
   public function interview()
   {
+    if( !$this->is('pending') ) return false;
+
     $this->status = self::$_STATUS['interviewing'];
     return $this->save();
   }
