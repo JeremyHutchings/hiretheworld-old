@@ -48,7 +48,11 @@
     </div>
   <? endforeach ?>
 </div>
-<? if( $job->allowMessage($this->auth_user) ): ?>
+<? if ( isset($page) and $page == 'hire' ): ?>
+  <div class="span-24 last">
+		<? $this->load->view('freelance/applications/form-hire'); ?>
+	</div>
+<? elseif( $job->allowMessage($this->auth_user) ): ?>
   <div class="span-24 last">
     <form id="interview-form" action="<?= HTW.'freelance/applications/interview' ?>" method="post" enctype="multipart/form-data">
       <div class="span-24 last">

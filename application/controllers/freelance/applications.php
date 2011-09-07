@@ -494,6 +494,12 @@ class Applications extends CI_Controller {
 
       if( $title ) $this->candidate->provider_title = $title;
       $this->candidate->makeJobOffer();
+      
+      $this->load->model('comment', 'comment', true);
+      $this->comment->populate( $this->input );
+      $this->comment->user_id = $this->auth_user->id;
+      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->toApplication($this->candidate);
 
       $this->load->model('notification', 'notification', true);
       $this->notification->jobOffer($this->job, $this->candidate);

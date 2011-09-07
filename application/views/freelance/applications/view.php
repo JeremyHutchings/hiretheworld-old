@@ -154,10 +154,6 @@
             </div>
           <? endif ?>
         </div>
-        <? elseif( $page == 'hire' ): ?>
-        <div class="container">
-          <? $this->load->view('freelance/applications/form-hire'); ?>
-        </div>
         <? endif ?>
       <? endif ?>
     </div>

@@ -1,14 +1,8 @@
-<? foreach( $assets['style_sheets'] as $sheet ): ?>
-  <link rel="stylesheet" type="text/css" href="<?= HTW.'application/css/'.$sheet ?>" media="all" />
-<? endforeach ?>
-<? foreach( $assets['scripts'] as $sheet ): ?>
-  <script type="text/javascript" src="<?= HTW.'application/scripts/'.$sheet ?>"></script> 
-<? endforeach ?>
-<div class="span-16" id="hire-form-div">
-  <div class="span-16 last" id="form-header">
-    <div class="span-15 prepend-1 last">Hire <?= $candidate->_html->displayName() ?></div>
+<div class="span-24" id="hire-form-div">
+  <div class="span-24 last" id="form-header">
+    <div class="span-23 prepend-1 last">Hire <?= $candidate->_html->displayName() ?></div>
   </div>
-  <div class="span-16 last" id="form">
+  <div class="span-24 last" id="form">
     <form id="hire" method="post" action="<?= HTW.'freelance/applications/hireSubmit' ?>">
       <div class="span-15 last append-bottom prepend-top">
         <div class="span-4 align-right header-sm">
@@ -18,71 +12,102 @@
           <?= form_input('provider_title','','class="required span-10"') ?>
         </div>
       </div>
-      <? if($job->isFixed()): ?>
-        <div class="span-15 last">
+      <div class="span-24 last append-bottom">
+        <div class="span-4 align-right header-sm">
+          <?= form_label('Message') ?>:
+        </div>
+        <div class="span-19 align-right header-sm">
+          <?= form_textarea('body',set_value('body'),'class="span-19 grey-background required"') ?>
+        </div>
+      </div>
+      <div class="span-8 last">
+      <? if( $job->isFixed() ): ?>
+        <div class="span-8 last">
           <div class="span-4 align-right header-sm">
             <?= form_label('Upfront payment') ?>:
           </div>
-          <div id="upfront_payment" class="span-11 last">
+          <div id="upfront_payment" class="span-4 last">
             <?= $application->upfrontPayment() ?>
           </div>
         </div>
+        <? if( $job->owner()->paysTax() ): ?>
+          <div class="span-8 last">
+            <div class="span-4 align-right header-sm">
+              <?= form_label('+ Tax') ?> 
+            </div>
+            <div class="span-4 last">
+              <?= money($application->upfront_payment * $feeRate * $taxRate) ?>
+            </div>
+          </div>
+          <div class="span-5 prepend-1 append-9 last">
+            <hr />
+          </div>
+          <div class="span-8 last append-bottom">
+            <div class="span-4 align-right header-sm">
+              <?= form_label('Charged to you') ?> 
+            </div>
+            <div class="span-4 last">
+              <?= money($application->upfront_payment * ( 1 + $feeRate * $taxRate )) ?>
+            </div>
+          </div>
+        <? endif ?>
       <? endif ?>
-      <? if( $job->owner()->paysTax() ): ?>
-        <div class="span-15 last">
-          <div class="span-4 align-right header-sm">
-            <?= form_label('+ Tax') ?> 
-          </div>
-          <div class="span-11 last">
-            <?= money($application->upfront_payment * $feeRate * $taxRate) ?>
-          </div>
-        </div>
-        <div class="span-5 prepend-1 append-9 last">
-          <hr />
-        </div>
-        <div class="span-15 last append-bottom">
-          <div class="span-4 align-right header-sm">
-            <?= form_label('Charged to you') ?> 
-          </div>
-          <div class="span-11 last">
-            <?= money($application->upfront_payment * ( 1 + $feeRate * $taxRate )) ?>
-          </div>
-        </div>
-      <? endif ?>
-      <div class="span-15 last">
+      <div class="span-8 last">
         <div class="span-4 align-right header-sm">
         <?= form_label('Total contract amount') ?>:
         </div>
-        <div id="total_charge" class="span-11 last">
+        <div id="total_charge" class="span-4 last">
           <?= $application->bid('short') ?>
         </div>
       </div>
       <? if( $job->owner()->paysTax() ): ?>
-        <div class="span-15 last">
+        <div class="span-8 last">
           <div class="span-4 align-right header-sm">
             <?= form_label('+ Tax') ?> 
           </div>
-          <div class="span-11 last">
+          <div class="span-4 last">
             <?= money($application->bid * $feeRate * $taxRate) ?>
           </div>
         </div>
         <div class="span-5 prepend-1 append-9 last">
           <hr />
         </div>
-        <div class="span-15 last append-bottom">
+        <div class="span-8 last append-bottom">
           <div class="span-4 align-right header-sm">
             <?= form_label('Charged to you') ?> 
           </div>
-          <div class="span-11 last">
+          <div class="span-4 last">
             <?= money($application->bid * ( 1 + $feeRate * $taxRate )) ?>
           </div>
         </div>
       <? endif ?>
-      <?= form_hidden('provider_id',$application->provider_id) ?>
-      <?= form_hidden('job_id',$job->id) ?>
-      <div class="span-16 last append-bottom prepend-top">
-        <div class="span-6 prepend-6"><a class="btn-submit action" href="#">Offer Job to Contractor</a></div>
-        <div class="span-3"><a class="btn-back action large" href="<?= HTW.'freelance/applications/view/'.$job->id.'/'.$application->provider_id ?>">Cancel</a></div>
+      </div>
+      <div class="span-14 note">
+        <div class="span-6 header-lg"><strong>Contract Terms:</strong></div>
+        <div class="span-14 prepend-top">
+          <div class="span-6 header-lg"><strong>Estimated Delivery:</strong></div>
+          <? if($job->isFixed()): ?>
+            <div class="span-4 last header-lg"><strong>Their Bid:</strong></div>
+            <div class="span-4 last header-lg"><strong>Upfront Payment:</strong></div>
+          <? else: ?>
+            <div class="span-8 last header-lg"><strong>Their Bid:</strong></div>
+          <? endif ?>
+        </div>
+        <div class="span-14 append-bottom">
+          <div class="span-6 header-xlg"><?= $application->delivery() ?></div>
+          <? if($job->isFixed()): ?>
+            <div class="span-4 last header-xlg"><?= $application->bid('short') ?></div>
+            <div class="span-4 last big-text header-xlg"><?= $application->upfrontPayment() ?></div>
+          <? else: ?>
+            <div class="span-8 last header-xlg"><?= $application->bid('short') ?></div>
+          <? endif ?>
+        </div>
+      </div>
+      <?= form_hidden('provider_id', $application->id) ?>
+      <?= form_hidden('job_id', $job->id) ?>
+      <div class="span-24 last append-bottom prepend-top">
+        <div class="span-6 prepend-14"><a class="btn-submit action" href="#">Offer Job to Contractor</a></div>
+        <div class="span-3"><a class="btn-back action" href="<?= HTW.'freelance/applications/view/'.$job->id.'/'.$application->provider_id ?>">Cancel</a></div>
       </div>
     </form>
   </div>
