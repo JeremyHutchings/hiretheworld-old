@@ -118,8 +118,9 @@
               <strong class="header-sm"><?= $candidate->_html->title ?></strong>
             </div>
             <div class="span-9 align-right last">
+              <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id).'/#interview-thread' ?>" title="interview candidate" class="interview preface action">Send Message</a>
               <? if( !$candidate->isHired($job) and !$candidate->isInvited($job) and !$candidate->isArchived($job) ): ?>
-                <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id) ?>" title="interview candidate" class="interview preface action">View Full Application</a>
+                <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$candidate->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action">Hire</a>
                 <a href="<?= site_url('freelance/applications/reject/'.$job->id.'/'.$candidate->provider_id) ?>" title="reject application" class="action reject">Reject</a>
                 <?= form_hidden('candidate_name',$candidate->displayName()) ?>
                 <?= form_hidden('candidate_id',$candidate->id) ?>
@@ -230,7 +231,7 @@
       <? if ($candidate->hasApplied($job) or $candidate->isInterviewing($job)): ?>
         <? $this->load->view('freelance/jobs/interview-thread') ?>
         <? // UPDATE BID IF NOT PENDING OR HIRED ?>
-          <? if (!$candidate->isPending() and !$candidate->isHired($job)): ?>
+          <? if (!$candidate->isPending() and !$candidate->isHired($job) and !$job->isFilled() and !$job->isClosed()): ?>
           <div class="span-24 header-lg">If the employer and you have proposed new terms, please change it here:</div>
           <form id="bid-change" name="bid-change" action="<?= HTW.'freelance/applications/changeBidSubmit/'.$job->id ?>" method="post" enctype="multipart/form-data">
             <div class="span-23 note">

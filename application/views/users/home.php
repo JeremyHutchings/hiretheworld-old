@@ -284,7 +284,11 @@
                 <div class="span-6">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>"><?= $assignment->job()->_html->title ?></a><br />
                   <strong>Status: </strong><?= $assignment->status() ?><br />
-                  <strong>Paid to Date: </strong><?= money($assignment->paidToDate($this->auth_user)) ?>
+                  <strong>Paid to Date: </strong><?= money($assignment->paidToDate($this->auth_user)) ?><br />
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id).'/#interview-thread' ?>" title="Send Message">[Send Message]</a>
+                  <? if( $this->auth_user->id == $assignment->job()->owner_id ): ?>
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="Manage Contract">[Manage Contract]</a>
+                  <? endif ?>
                 </div>
                 <div class="span-2 align-center">
                   <? $person = $this->auth_user->isClient() ? $assignment->provider() : $assignment->client() ?>
