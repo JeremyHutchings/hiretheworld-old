@@ -356,7 +356,7 @@ class Applications extends CI_Controller {
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
-      if ($this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->candidate->bid, 2)))
+      if (true/*$this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->candidate->bid, 2))*/)
       {
         $this->load->model('dt_user', 'dt_user', true);
         $this->load->model('assignment', 'assignment', true);
@@ -411,6 +411,12 @@ class Applications extends CI_Controller {
       $this->candidate->status = candidate::$_APP_STATUS['pending'];
       // $this->candidate->save();
       $this->db->update('fr_candidates', array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'cover_letter'=>$this->candidate->cover_letter, 'activity_date'=>$this->candidate->activity_date, 'status'=>$this->candidate->status, 'bid'=>$this->candidate->bid, 'upfront_payment'=>$this->candidate->upfront_payment, 'delivery'=>$this->candidate->delivery, 'file'=>$this->candidate->file), array('job_id'=>$job_id, 'provider_id'=>$provider_id));
+      
+      $this->load->model('comment', 'comment', true);
+      $this->comment->populate( $this->input );
+      $this->comment->user_id = $this->auth_user->id;
+      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->toApplication($this->candidate);
 
       $this->load->model('notification', 'notification', true);
       $this->notification->jobOffer($this->job, $this->candidate);
