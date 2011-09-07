@@ -4,11 +4,6 @@
 alter table fr_jobs add activity_date date;
 alter table fr_jobs add start_date date;
 update fr_jobs set start_date=(select max(start_date) from fr_assignments where fr_assignments.job_id=fr_jobs.id);
-
-/* Link applications to assignments */
-alter table fr_assignments add application_id int(11);
-update fr_assignments set application_id=(select id from fr_candidates
- where fr_assignments.job_id=fr_candidates.job_id and fr_assignments.provider_id=fr_candidates.provider_id);
  
 /* move provider_title to the application model */
 alter table fr_candidates add provider_title varchar(100);
