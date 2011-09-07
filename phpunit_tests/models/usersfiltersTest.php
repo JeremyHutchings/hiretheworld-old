@@ -251,11 +251,45 @@ class UsersFiltersTest extends CIUnit_TestCase
   }
 
   /**
-   * Load auto filters
+   * Load dummy auto filters.  These filters may not exist
+   */
+  function test_readUserFilter_auto_dummy()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+
+    //$filter->defaultFilter('C1');
+  }
+
+  /**
+   * Load auto filters (contests)
    *
    * Make sure that each load also matches the auto filter
    */
-  function test_readUserFilter_auto()
+  function test_readUserFilter_auto_contests()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+
+    // iterate through contest categories
+    $contestTypes =
+      array(
+        category::$_TYPES['dt_project'],
+        category::$_TYPES['idea_contest'],
+      );
+    foreach ($contestTypes as $type)
+    {
+      // todo: should test on all contest categories - requires database access
+    }
+
+  }
+
+  /**
+   * Load auto filters (jobs)
+   *
+   * Make sure that each load also matches the auto filter
+   */
+  function test_readUserFilter_auto_jobs()
   {
     global $filter, $systemProject;
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
