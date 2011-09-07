@@ -1562,7 +1562,7 @@ class Projects extends CI_Controller {
     $this->load->view('projects/budget_box', $data);
   }
 
-  function newProject()
+  function newProject( $id = null )
   {
     $this->load->helper( array('encoding', 'form') );
     $this->load->model('file');
@@ -1570,12 +1570,20 @@ class Projects extends CI_Controller {
     $this->load->model('category');
     $this->load->model('paymentmethod');
     
-    if( !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
+    if( is_numeric( $id ) )
+    {
+      $this->project->read( $id );
+      if( $this->project->exists() )
+        redirect('designtourney/projects/new/?continue=2#tab-create-brief', true);
+        exit;
+    }
+     
+    if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
     {
       $this->project->read( $contest_cookie->id ); 
       if( $this->project->exists() and !$this->input->get('continue') and !$this->input->get('step') )
       {
-        if( $contest_cookie->step == 2 )
+        if( $contest_cookie->step == 2 or !isset( $contest_cookie->step ) )
           $link = '<a href="'.site_url('designtourney/projects/new/?continue=2#tab-create-brief', true).'" title="Design Brief">Yes</a>';
         elseif( $contest_cookie->step == 3 )
           $link = '<a href="'.site_url('designtourney/projects/new/?continue=3#tab-contest-details', true).'" title="Design Contest Details">Yes</a>';

@@ -2348,6 +2348,13 @@ class Project extends BaseProject
     }
   }
 
+  /**
+   * Returns true if the project is of the given type
+   *
+   * @access public
+   * @param string $type: possible values are the types in the category class 
+   */
+
   public function isType($type)
   {
     $ci = &get_instance();
