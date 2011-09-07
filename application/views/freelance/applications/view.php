@@ -69,7 +69,7 @@
         <div class="span-16 last prepend-top right" id="actions">
           <? if( !$candidate->isHired($job) and !$candidate->isPending() ): ?>
             <div class="span-3 prepend-6">
-              <a href="#" title="Interview Candidate" class="interview action">Interview</a>
+              <a href="#" title="Interview Candidate" class="interview action">Send Message</a>
             </div>
             <div class="span-3">
               <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->provider_id.'/#hire-form-div' ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>

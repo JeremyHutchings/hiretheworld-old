@@ -118,8 +118,9 @@
               <strong class="header-sm"><?= $candidate->_html->title ?></strong>
             </div>
             <div class="span-9 align-right last">
+              <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id).'/#interview-thread' ?>" title="interview candidate" class="interview preface action">Send Message</a>
               <? if( !$candidate->isHired($job) and !$candidate->isInvited($job) and !$candidate->isArchived($job) ): ?>
-                <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->provider_id) ?>" title="interview candidate" class="interview preface action">View Full Application</a>
+                <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$candidate->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action">Hire</a>
                 <a href="<?= site_url('freelance/applications/reject/'.$job->id.'/'.$candidate->provider_id) ?>" title="reject application" class="action reject">Reject</a>
                 <?= form_hidden('candidate_name',$candidate->displayName()) ?>
                 <?= form_hidden('candidate_id',$candidate->id) ?>
