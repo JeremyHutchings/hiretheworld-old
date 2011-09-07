@@ -833,6 +833,7 @@ class Projects extends CI_Controller {
               {
                 $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
                 redirect('designtourney/projects/payment/'.$this->project->id);
+
               }
               else
               {

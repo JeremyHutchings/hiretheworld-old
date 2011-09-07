@@ -239,6 +239,8 @@
             <?= form_input('email','') ?>
           </div>
         </div>
+      <? else: ?>
+        <?= form_hidden('email',$this->auth_user->email_address) ?>
       <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-start-contest" class="action confirm last">Pay and Start Your Contest!</a>

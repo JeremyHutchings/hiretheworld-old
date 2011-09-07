@@ -140,8 +140,8 @@ function setup()
           }
         });
       } 
-      if( $('input[name="email"]').length > 0) {
-        $('input[name="email"]').rules('add', {
+      if( $('input[type="text"][name="email"]').length > 0) {
+        $('input[type="text"][name="email"]').rules('add', {
           required : true, 
           email: true,
           remote: $('#base_url').val()+'validate/unique/email_address',
@@ -169,8 +169,8 @@ function setup()
       for( i = 0; i < collection.length; i++ ) {
         $(collection[i]).rules('remove', 'required');
       } 
-      if( $('input[name="email"]').length > 0) {
-        $('input[name="email"]').rules('remove', 'required email remote');
+      if( $('input[type="text"][name="email"]').length > 0) {
+        $('input[type="text"][name="email"]').rules('remove', 'required email remote');
       }
       $('textarea[name="public_description"]').rules('remove', 'required');
       $('input[name="name"]').rules('remove', 'required'); 
@@ -184,6 +184,10 @@ function setup()
   }
   else if( $('#prize_1').length > 0 )
     $('#prize_1').rules('remove','required min');
+
+  if( $('select[name="countryCode"]').length ) {
+    $('select[name="countryCode"]').change(); 
+  }
 }
 
 function initBrief() {

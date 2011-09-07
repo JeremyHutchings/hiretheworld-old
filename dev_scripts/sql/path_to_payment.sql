@@ -173,4 +173,6 @@ INSERT INTO `categories`(`id`,`name`,`type`,`fr_ready`) VALUES ( NULL,'Other','3
 INSERT INTO `dt_project_types`(`id`,`category_id`,`name`,`description`,`minimum_price`) VALUES ( NULL,'40','Custom','Other Custom',NULL);
 INSERT INTO contest_questions ( project_type_id, question_name, question_text, tooltip, brief_statement, mandatory, display_order, display_side, max_length, `type`, `options`)
 SELECT 35, question_name, question_text, tooltip, brief_statement, mandatory, display_order, display_side, max_length, `type`, `options`
-FROM contest_questions WHERE project_type_id = 15
+FROM contest_questions WHERE project_type_id = 15;
+UPDATE `contest_questions` SET `mandatory`='0' WHERE `id`='48' AND `project_type_id`='13';
+UPDATE contest_questions SET mandatory = 0 WHERE brief_statement = 'What our design should communicate';
