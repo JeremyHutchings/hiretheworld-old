@@ -129,11 +129,11 @@
         ?>
         <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
             <hr class="span-16 activity-separator"/>
-          <div class="instance-info span-8">
-            <div class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
-            <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
-            <div class="instance-type span-7 last"><strong>Type: </strong><?= $activityObject->type ?></div>
-            <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activityObject->budget) ?></div>
+          <div itemscope="itemscope" itemtype="http://schema.org/Event" class=       "instance-info span-8">
+            <div itemprop="name" class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
+            <div itemtypeclass="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
+            <div itemprop="description" class="instance-type span-7 last"><strong>Type: </strong><?= $activityObject->type ?></div>
+            <div itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" class="instance-budget span-7 last"><strong><span itemprop="price">Budget: </strong><?= money($activityObject->budget) ?></div></span>
           </div>
           <div class="instance-details span-6">
           
