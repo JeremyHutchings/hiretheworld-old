@@ -1,6 +1,5 @@
 <? if( $project->winnersSelected() ): ?>
-  <br style="clear: both;" />
-  <div class="button-container center">
+  <div class="button-container align-center clear">
     <a class="action medium" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
   </div>
   <hr />
@@ -126,7 +125,7 @@
     </table>
   <? endif ?>
 
-  <div class="center">
+  <div class="align-center">
     <a class="action large" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
   </div>
   <div class="span-23 prepend-top button-container silver more append-bottom">
