@@ -128,7 +128,9 @@ class Ajax extends CI_Controller {
         $this->load->model('address');
         $this->load->model('country');
         $this->country->readByCode( $this->input->post('countryCode') );
-        $this->address->phone_number = $this->input->post('phone');
+        $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
+        $phone_number = substr_replace( $phone_number, '-', 7, 0 );
+        $this->address->phone_number = $phone_number;
         $this->address->street = $this->input->post('address1').' '.$this->input->post('address2');
         $this->address->city = $this->input->post('city');
         $this->address->state = $this->input->post('provinceCode');
