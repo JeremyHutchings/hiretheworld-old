@@ -53,12 +53,14 @@ $(function() {
       },
       phone_number: {
         required: true,
-        minlength: 8
+        minlength: 8,
+        maxlength: 15
       }
     },
     messages: {
       phone_number: {
-        minlength: 'This is not a valid phone number'
+        minlength: 'This is not a valid phone number',
+        maxlength: 'This phone number is too long'
       },
       first_name: {
         minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
