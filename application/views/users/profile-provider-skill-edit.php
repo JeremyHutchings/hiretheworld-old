@@ -12,7 +12,7 @@
         <?= form_input('experience',$skillData->experience,'class="required digits span-2"') ?>
       </div>
       <div class="span-2">
-        <?= form_input('last_used',$skillData->last_used,'class="required span-2"') ?>
+        <?= form_input('last_used',$skillData->last_used,'class="required span-2" max="'.date('Y').'"') ?>
       </div>
       <div class="span-5 last">
         <?= form_input('description',$skillData->description,'class="span-5"') ?>

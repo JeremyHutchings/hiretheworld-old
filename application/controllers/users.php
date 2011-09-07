@@ -873,7 +873,6 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('skill', 'skill', true);
-      $data['view'] = 'users/skills';
       $data['skills'] = $this->skill->all();
       if ($skillId == '')
       {
