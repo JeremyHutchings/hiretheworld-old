@@ -72,7 +72,7 @@
               <a href="#" title="Interview Candidate" class="interview action">Interview</a>
             </div>
             <div class="span-3">
-              <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->provider_id ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
+              <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->provider_id.'/#hire-form-div' ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
             </div>
           <? endif ?>
           <? if( !$candidate->isHired($job) and !$candidate->isRejected($job) ): ?>
@@ -82,10 +82,6 @@
               <?= form_hidden('candidate_id',$candidate->id) ?>
             </div>
           <? endif ?>
-        </div>
-        <? elseif ( $page == 'hire' ): ?>
-        <div class="container">
-          <? $this->load->view('freelance/applications/form-hire'); ?>
         </div>
         <? endif ?>
       <? endif ?>
