@@ -304,4 +304,116 @@ class UsersFiltersTest extends CIUnit_TestCase
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
   }
 
+  /**
+   * get job types
+   */
+  function test_getJobTypes()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+
+    // empty subcategory_lists should return an empty array
+    $filter->subcategory_list_contest = '';
+    $filter->subcategory_list_freelance = '';
+    $jobTypes = $filter->getJobTypes();
+    $this->assertEmpty($jobTypes);
+
+    // map project model types to category types
+    // - mapping found in config[sites] in config.php
+    //  'designtourney'   => 2,
+    //  'freelance'       => 3,
+    //  'idea_contests'   => 4,
+    //  'viral_contests'  => 5,
+    //$project_types = array(
+    //  2 => 3, // design contest
+    //  3 => 1, // freelance
+    //  4 => 8, // idea contest
+    //  5 => 9, // video contests
+    //);
+
+    // array of all types to compare against
+    $allJobTypes = array(2,3,4,5);
+
+    // array of tests and expected results
+    $tests = array();
+
+    $tests[] = array(
+      'message' => 'inject "all" into subcategories lists - should return all job types (2,3,4,5)',
+      'contest' => '["0"]',
+      'freelance' => '["0"]',
+      'expected' => array(2,3,4,5)
+    );
+    $tests[] = array(
+      'message' => 'design contests only',
+      'contest' => '{"3":"3"}',
+      'freelance' => '',
+      'expected' => array(2)
+    );
+    $tests[] = array(
+      'message' => 'design contests and subcategories',
+      'contest' => '{"3":{"19":{"1":"1","13":"13","16":"16"},"20":{"2":"2"}}}',
+      'freelance' => '',
+      'expected' => array(2)
+    );
+    $tests[] = array(
+      'message' => 'design and idea contests, and subcategories',
+      'contest' => '{"3":{"19":{"1":"1"}},"8":{"32":{"30":"30"}}}',
+      'freelance' => '',
+      'expected' => array(2,4)
+    );
+    $tests[] = array(
+      'message' => 'design and idea contests, and subcategories',
+      'contest' => '{"3":{"19":{"1":"1"}},"8":{"32":{"30":"30"}}}',
+      'freelance' => '',
+      'expected' => array(2,4)
+    );
+    $tests[] = array(
+      'message' => 'design, idea, and video contests, and subcategories',
+      'contest' => '{"3":{"19":{"1":"1"},"21":{"20":"20"}},"9":"9","8":{"32":{"30":"30","32":"32"}}}',
+      'freelance' => '',
+      'expected' => array(2,4,5)
+    );
+    $tests[] = array(
+      'message' => 'video contests and freelance',
+      'contest' => '{"9":"9"}',
+      'freelance' => '["0"]',
+      'expected' => array(3,5)
+    );
+    $tests[] = array(
+      'message' => 'video contests and freelance subcategories',
+      'contest' => '{"9":"9"}',
+      'freelance' => '{"5":{"23":"23","21":"21"},"6":"6"}',
+      'expected' => array(3,5)
+    );
+    $tests[] = array(
+      'message' => 'freelance subcategories only',
+      'contest' => '',
+      'freelance' => '{"5":{"23":"23","21":"21"},"6":{"131":"131"},"25":{"81":"81"}}',
+      'expected' => array(3)
+    );
+
+    foreach ($tests as $test)
+    {
+      $test = (object)$test;
+
+      $filter->subcategory_list_contest = $test->contest;
+      $filter->subcategory_list_freelance = $test->freelance;
+      $jobTypes = $filter->getJobTypes();
+      foreach ($allJobTypes as $expected)
+      {
+        if (in_array($expected, $test->expected))
+        {
+          $this->assertContains($expected, $jobTypes, $test->message);
+        }
+        else
+        {
+          $this->assertNotContains($expected, $jobTypes, $test->message);
+        }
+
+      }
+
+    } // foreach (running all tests)
+
+  }
+
 }
