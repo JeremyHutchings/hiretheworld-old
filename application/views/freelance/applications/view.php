@@ -140,7 +140,7 @@
         <div class="span-16 last prepend-top right" id="actions">
           <? if( !$application->is('hired') and !$application->is('pending') ): ?>
             <div class="span-3 prepend-6">
-              <a href="#" title="Interview Candidate" class="interview action">Interview</a>
+              <a href="#" title="Interview Candidate" class="interview action">Send Message</a>
             </div>
             <div class="span-3">
               <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->id ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
