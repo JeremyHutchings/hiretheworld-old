@@ -17,11 +17,22 @@
         <span class="contest-name append-1"><?= $project->name ?></span>
       	<a href="#" id="edit-contest-name">Edit?</a>
         <br />
-        <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15" has="'.$project->projectType()->name.' Design"') ?>
+        <? 
+          if
+          ( 
+            strtolower( $project->projectType()->name ) != 'custom design'
+            and 
+            strtolower( $project->projectType()->name ) != 'custom' 
+          ) 
+            $has = 'has="'.$project->projectType()->name.' Design"';
+          else 
+            $has = ''; 
+        ?>
+        <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15" '.$has) ?>
       </div>
       <div class="button-container silver span-19 append-bottom">
       	<label for="public_description" class="span-16 last append-8">Contest Summary ( This will be publicly available. Summarize your contest in one or two sentences )</label>
-        <span class="contest-summary append-1"><?=  $project->public_description ?></span>
+        <span class="contest-summary append-1"><?=  $project->_html->public_description ?></span>
       	<a href="#" id="edit-contest-summary">Edit?</a>
         <br />
         <?= form_textarea('public_description', $project->public_description, 'class="hidden span-15"') ?>
@@ -230,8 +241,8 @@
         </div>
       <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">
-        <a href="#" id="from-start-contest" class="action large confirm last">Pay and Start Your Contest!</a>
-        <a href="#" class="action large save silver cancel">Save for Later</a>
+        <a href="#" id="from-start-contest" class="action confirm last">Pay and Start Your Contest!</a>
+        <a href="#" class="action save silver cancel">Save for Later</a>
       </div>
     </div>
     <div class="satisfaction-guaranteed-banner append-bottom span-24">

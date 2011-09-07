@@ -1,3 +1,4 @@
+<? if( $project_type->name == 'Custom' ) $project_type->name = 'Custom design'; ?>
 <div class="container">
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
@@ -131,8 +132,8 @@
         <?= form_upload('file_1','','class="help"') ?>
       </div>
       <div class="span-24 align-left prepend-top append-bottom">
-        <a href="#" id="from-create-brief" class="action large confirm last">Continue</a>
-        <a href="#" class="action large save silver cancel">Save for Later</a>
+        <a href="#" id="from-create-brief" class="action confirm last">Continue</a>
+        <a href="#" class="action save silver cancel">Save for Later</a>
       </div>
     </div>
     <div class="satisfaction-guaranteed-banner append-bottom">

@@ -36,7 +36,7 @@
         <p>I need a custom background for my Twitter profile.</p>
       </div>
 
-      <div class="design-item right span-11 append-bottom last" id="">
+      <div class="design-item right span-11 append-bottom last" id="22">
         <h2><a href="#" class="other-design">Clothing Design</a></h2>
         <p>I need T-shirts or other clothing design.</p>
       </div>
@@ -51,7 +51,7 @@
         <p>I need a design for my book cover.</p>
       </div>
 
-      <div class="design-item span-20 last center append-bottom">
+      <div class="design-item span-20 last center append-bottom" id="35">
         <h2><a href="#" class="other-design">Other Custom Design</a></h2>
         <p>I need a graphic design that isn't specified in the other categories.</p>
       </div>

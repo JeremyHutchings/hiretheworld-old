@@ -162,3 +162,15 @@ UPDATE `contest_questions` SET `question_text`='Do you have an existing website?
 ALTER TABLE `dt_projects`     CHANGE `public_description` `public_description` CHAR(200) CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
 UPDATE `contest_questions` SET `mandatory`='1' WHERE `id`='364' AND `project_type_id`='33';
 UPDATE `contest_questions` SET `display_order`='10' WHERE `id`='365' AND `project_type_id`='33';
+UPDATE `contest_questions` SET `display_order`='2' WHERE `id`='95' AND `project_type_id`='33';
+UPDATE `contest_questions` SET `display_order`='1' WHERE `id`='103' AND `project_type_id`='33';
+UPDATE `contest_questions` SET `mandatory`='0' WHERE `id`='97' AND `project_type_id`='33';
+UPDATE `contest_questions` SET `mandatory`='0' WHERE `id`='40' AND `project_type_id`='1';
+UPDATE `dt_project_types` SET `name`='Clothing Design' WHERE `id`='22';
+UPDATE `dt_project_types` SET `name`='Button & Icon' WHERE `id`='7';
+UPDATE dt_projects SET project_type_id = 33 WHERE project_type_id = 8;
+INSERT INTO `categories`(`id`,`name`,`type`,`fr_ready`) VALUES ( NULL,'Other','3','0');
+INSERT INTO `dt_project_types`(`id`,`category_id`,`name`,`description`,`minimum_price`) VALUES ( NULL,'40','Custom','Other Custom',NULL);
+INSERT INTO contest_questions ( project_type_id, question_name, question_text, tooltip, brief_statement, mandatory, display_order, display_side, max_length, `type`, `options`)
+SELECT 35, question_name, question_text, tooltip, brief_statement, mandatory, display_order, display_side, max_length, `type`, `options`
+FROM contest_questions WHERE project_type_id = 15

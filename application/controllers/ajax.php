@@ -127,7 +127,7 @@ class Ajax extends CI_Controller {
       {
         $this->load->model('address');
         $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode'));
+        $this->country->readByCode( $this->input->post('countryCode') );
         $this->address->phone_number = $this->input->post('phone');
         $this->address->street = $this->input->post('address1').' '.$this->input->post('address2');
         $this->address->city = $this->input->post('city');
@@ -142,7 +142,7 @@ class Ajax extends CI_Controller {
       {
         $this->load->model('address');
         $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode'));
+        $this->country->readByCode( $this->input->post('countryCode') );
         $this->address->country_id = $this->country->id;
         $this->address->state = $this->input->post('provinceCode');
         $this->address->date = date('Y-m-d H:i:s');
@@ -151,11 +151,39 @@ class Ajax extends CI_Controller {
       }
       $data['response'] = true;
     }
-    else
-      $data['response'] = false;
+    elseif( $this->auth_user->loggedIn() )
+      $data['response'] = true;
 
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
+  }
+
+  public function paypalForm( $type = 'design-contest' )
+  {
+    $this->load->library('paypal_lib');
+    $this->load->model('project');
+    $this->project->read( $this->input->get('id') );
+    $amount = number_format( $this->project->amount(), 2 );
+    if( ENVIRONMENT == 'production' )
+      $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
+    else
+      $this->paypal_lib->add_field('business', 'arash@designtourney.com');
+    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/payment/'.$this->project->id);
+    $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
+
+    $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
+    $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
+    $this->paypal_lib->add_field('amount', $amount);
+    $this->paypal_lib->add_field('custom', json_encode( array('amount'=>$amount) )); // <-- Verify return
+    $this->paypal_lib->add_field('noshipping', '1');
+    $this->paypal_lib->add_field('nonote', '1');
+
+    $data['response'] = true;
+    $data['paypal_form'] = $this->paypal_lib->paypal_form(); 
+    $data['data'] = json_encode( $data );
+    $this->load->view('ajax-response', $data);
+
   }
 }	
 ?>

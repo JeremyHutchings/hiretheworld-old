@@ -251,7 +251,10 @@ class Projects extends CI_Controller {
     // payment page
     if( $this->input->post('step') == 4 )
     {
-      $tax = $this->project->tax( null, $this->input->post('provinceCode') );
+      if( $this->project->owner()->exists() )
+        $tax = $this->project->tax();
+      else
+        $tax = $this->project->tax( null, $this->input->post('provinceCode') );
       $subtotal =  $this->project->amount( false );
       $total = $tax +  $subtotal;
 
@@ -1655,7 +1658,6 @@ class Projects extends CI_Controller {
       $data['amount'] = $this->project->amount();
       $custom['amount'] = $data['amount'];
       $data['custom'] = json_encode( $custom );
-      $data['paypal_form'] = $this->setupPayPal('initial', $data);
     }
 
     if( $this->input->get('step') == 2 )

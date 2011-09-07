@@ -35,6 +35,7 @@ function updateViews( data ) {
     $('.total-amount').text( data.project.total );
     $('.tax-amount').text( data.project.tax );
     $('.contest-name').text( data.project.name );
+    $('.contest-summary').text( data.project.public_description );
   } 
 }
 
@@ -416,7 +417,12 @@ $(function()
               $('#brief-form').ajaxSubmit({
                 dataType: 'json',
                 success: function(data) {
-                  $('#paypal-form').submit();
+                  $.getJSON( $('#base_url').val()+'ajax/paypalForm/',{ id : $('input[name="project_id"]').val() }, function(data) {
+                    if( data.response === true ) {
+                      $('body').append( $(data.paypal_form).hide() );
+                      $('#paypal-form').submit();
+                    }
+                  });
                 }
               });
             }
