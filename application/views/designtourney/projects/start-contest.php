@@ -189,41 +189,49 @@
           </div>
         </div>
       </div>
-      <div class="price-summary span-8 append-bottom">
+      <div class="price-summary append-bottom">
         <? 
           $budgetType = $project->budgetType();
           $price = round( $project->minimumPrize() * $budgetType['prize_multiplier'] + $budgetType['fee'] );
-          $bonus = $project->prize(1)->amount - $project->minimumPrize() * $budgetType['prize_multiplier'];
+          $bonus = $project->prize(1)->amount - round( $project->minimumPrize() * $budgetType['prize_multiplier'] );
         ?>
-        <div class="large text-right">
-          <div class="span-3">Sub-total</div>
-          <div class="span-4"><?= money( $project->amount(false) ) ?></div>
-        </div>
-        <div class="span-1 last"><a href="#" class="help">( ? )</a></div>
-        <div class="tooltip span-10">
-          <div class="span-6"><?= $budgetType['name'] ?> package</div>
-          <div class="span-4 last"><?= money( $price ) ?></div>
-          <? if( $bonus > 0 ): ?>
-            <div class="span-6">1st place bonus prize</div>
-            <div class="span-4 last"><?= money( $bonus ) ?></div>
-          <? endif ?>
-          <? for( $i = 1; $i < count( $project->prizes() ); $i++ ): ?>
-            <div class="span-6"><?= ordinal( $i + 1 ) ?> place prize</div>
-            <div class="span-4 last"><?= money( $project->prize( $i + 1 )->amount ) ?></div>
-          <? endfor ?>
-          <hr />
-          <? foreach( $project->features('paid') as $feature ): ?>
-            <div class="span-6"><?= $feature['name'] ?></div>
-            <div class="span-4 last"><?= money( $feature['price'] ) ?></div>
+        <div class="span-23">
+          <div class="large text-right span-8">
+            <div class="span-3">Sub-total</div>
+            <div class="span-4"><?= money( $project->amount(false, false) ) ?></div>
+          </div>
+          <div class="span-5 append-10 last"><a href="#" class="help">( ? )</a></div>
+          <div class="tooltip span-10 append-13 last">
+            <div class="span-6"><?= $budgetType['name'] ?> package</div>
+            <div class="span-4 last"><?= money( $price ) ?></div>
+            <? if( $bonus > 0 ): ?>
+              <div class="span-6">1st place bonus prize</div>
+              <div class="span-4 last"><?= money( $bonus ) ?></div>
+            <? endif ?>
+            <? for( $i = 1; $i < count( $project->prizes() ); $i++ ): ?>
+              <div class="span-6"><?= ordinal( $i + 1 ) ?> place prize</div>
+              <div class="span-4 last"><?= money( $project->prize( $i + 1 )->amount ) ?></div>
+            <? endfor ?>
             <hr />
-          <? endforeach ?>
+            <? foreach( $project->features('paid') as $feature ): ?>
+              <div class="span-6"><?= $feature['name'] ?></div>
+              <div class="span-4 last"><?= money( $feature['price'] ) ?></div>
+              <hr />
+            <? endforeach ?>
+          </div>
         </div>
-        <div class="tax text-right">
+        
+        <div class="text-right span-8">
+          <div class="span-3">- promo discount</div>
+          <div class="span-4 promo-amount"><?= money( $project->adjustment() ) ?></div>
+        </div>
+        <div class="span-5 append-9 last"><a href="#" id="add-promo-code">Insert a promo code</a></div>
+        <div class="tax text-right span-23">
           <div class="span-3">+ tax</div>
           <div class="span-4 tax-amount"><?= money( $project->tax() ) ?></div>
         </div>
-        <hr class="span-7"/>
-        <div class="large text-right">
+        <hr class="span-7" />
+        <div class="large text-right span-23">
           <div class="span-3">Total</div>
           <div class="span-4"><strong class="total-amount"><?= money( $project->amount() ) ?></strong></div>
         </div>

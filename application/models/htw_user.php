@@ -2374,12 +2374,14 @@ class HTW_User extends BaseModel
       $ci->load->model('promocode', $name, true);
       // explode the email and get the domain out of it
       $domain = explode('@', $this->email_address);
-      $domain = $domain[1];
-      $ci->$name->readByDomain($domain);
+      if( count( $domain ) > 1 ) {
+        $domain = $domain[1];
+        $ci->$name->readByDomain($domain);
 
-      //if the promocode is expired, clear it.
-      if( $ci->$name->expired() )
-        $ci->$name->clear();
+        //if the promocode is expired, clear it.
+        if( $ci->$name->expired() )
+          $ci->$name->clear();
+      }
 
       $this->_custom_vars[$index] = $ci->$name;
     }

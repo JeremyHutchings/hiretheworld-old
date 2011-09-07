@@ -34,6 +34,7 @@ function updateViews( data ) {
     $('#paypal-form input[name="amount"]').val( data.project.total );
     $('.total-amount').text( data.project.total );
     $('.tax-amount').text( data.project.tax );
+    $('.promo-amount').text( data.project.adjustment );
     $('.contest-name').text( data.project.name );
     $('.contest-summary').text( data.project.public_description );
   } 
@@ -533,22 +534,34 @@ $(function()
     $('form#payment-form').submit(); 
   });
 
-  $('a#add-promo-code').click(function(ev)
+  $('#add-promo-code').live('click',function(ev)
   {
     ev.preventDefault();
-    var td = $('input[name="promo_code"]').closest('td.hidden');
-    if( td.is(':visible') )
-    {
-      td.hide();
-      $(this).text('I have a promo code');
-    }
-    else
-    {
-      td.show();
-      $(this).text('I don\'t have a promo code');
-      $('input[name="promo_code"]',td).focus();
-    }
+
+    var ok_link = '<a href="#" id="ok-promo">ok</a> &nbsp;&nbsp;';
+    var cancel_link = '<a href="#" id="cancel-promo">cancel</a>';
+    var input_field = '<input type="text" name="promo_code" class="span-2" />';
+
+    var promo_field = $('<span id="promo-field">'+input_field+ok_link+cancel_link+'</span>');
+    
+    $(this).after( promo_field );
+    $(this).hide();
+    $('input[name="promo_code"]').focus();
+
+    $('input[name="promo_code"]').rules('add',{
+      remote : $('#base_url').val()+'designtourney/validate/promoCode',
+      messages : {
+        remote: 'Invalid promo code' 
+      }
+    });
   });
+
+  $('#cancel-promo, #ok-promo').live('click', function(ev) {
+    ev.preventDefault();
+    $('#promo-field').remove();
+    $('#add-promo-code').show();
+  });
+
   $('a#apply-code').click(function(ev)
   {
     ev.preventDefault();

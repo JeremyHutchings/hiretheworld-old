@@ -251,14 +251,25 @@ class Projects extends CI_Controller {
     // payment page
     if( $this->input->post('step') == 4 )
     {
+      if( $code = $this->input->post('promo_code') )
+      {
+        $this->load->model('promocode', 'promoCode', true);
+        $this->promoCode->readByCode($code);
+        if( $this->promoCode->exists() )
+          $this->project->savePromoCode($this->promoCode);
+      }
+      elseif( $this->auth_user->promoCode()->exists() )
+        $this->project->savePromoCode($this->auth_user->promoCode());
       if( $this->project->owner()->exists() )
         $tax = $this->project->tax();
       else
         $tax = $this->project->tax( null, $this->input->post('provinceCode') );
-      $subtotal =  $this->project->amount( false );
-      $total = $tax +  $subtotal;
+      $subtotal =  $this->project->amount( false, false );
+      $adjustment =  $this->project->adjustment();
+      $total = $tax +  $subtotal + $adjustment;
 
       $data['project']['tax'] = money( $tax );
+      $data['project']['adjustment'] = money( $adjustment );
       $data['project']['subtotal'] = money( $subtotal );
       $data['project']['total'] = money( $total );
 
