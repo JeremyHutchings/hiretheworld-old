@@ -851,6 +851,10 @@ class UsersFilters extends BaseModel
   /**
    * get list of project types matched in this filter
    *
+   * If both subcategory_list_contest and subcategory_list_freelance are
+   * blank, we return the empty array so that the caller can detect that
+   * and skip an 'IN' query condition.
+   *
    * @return array
    */
   public function getJobTypes()
