@@ -80,7 +80,7 @@
               <? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
                 <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-7"') ?>
               <? else: ?>
-                <?= form_input('state', $this->auth_user->address()->state, 'class="required span-7"') ?>
+                <?= form_input('state', $this->auth_user->address()->state, 'class="span-7"') ?>
               <? endif ?>
             </td>
           </tr>

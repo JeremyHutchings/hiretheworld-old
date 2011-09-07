@@ -115,7 +115,7 @@ $(function() {
         state_div.html('');
         $('#state-div').append(select);
       } else {
-        var input = $('<input type="text" name="state" class="required span-4" />');
+        var input = $('<input type="text" name="state" class="span-7" />');
         state_div.html('');
         $('#state-div').append(input);
       }
