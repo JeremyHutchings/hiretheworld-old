@@ -19,15 +19,15 @@
  *
  */
 
+
   // Environment sanity checks: rewrite into $_SERVER['HTTP_HOST'] if it
   // is somehow invalid.  HTTP_HOST may:
   //   1. be missing
-  //   2. contain the ':\d+$' pattern
-  //   3. contain uppercase characters
-  if (!isset($_SERVER['HTTP_HOST']))
-  {
-    $_SERVER['HTTP_HOST'] = $_SERVER['SERVER_ADDR'];
-  }
+  //   2. need to be trim'ed
+  //   3. contain the ':\d+$' pattern
+  //   4. contain uppercase characters
+  $_SERVER['HTTP_HOST'] = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : $_SERVER['SERVER_ADDR'];
+  $_SERVER['HTTP_HOST'] = trim($_SERVER['HTTP_HOST']);
   $_SERVER['HTTP_HOST'] = preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST']);
   $_SERVER['HTTP_HOST'] = strtolower($_SERVER['HTTP_HOST']);
 
