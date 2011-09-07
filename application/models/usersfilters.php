@@ -883,7 +883,7 @@ class UsersFilters extends BaseModel
         // all contests
         $list = array(2, 4, 5);
       }
-      else
+      elseif (is_array($contest_types))
       {
         // individual contests
         foreach ($contest_types as $contest_type => $categories)
