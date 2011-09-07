@@ -1,4 +1,5 @@
 <? if( $project->winnersSelected() ): ?>
+  <br style="clear: both;" />
   <div class="button-container center">
     <a class="action medium" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
   </div>
