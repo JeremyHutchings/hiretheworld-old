@@ -145,7 +145,7 @@
       <? foreach ( $entries as $entry ): ?>
         <? $entry = $entryObject->load($entry) ?>
         <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
-          <li class="entries-block">
+          <li class="entries-block" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
             <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
               <ul class="list-items">
                 <li class="num-div <?= $project->winnersSelected() ? 'closed-contests-num-div' : '' ?>">
@@ -153,13 +153,14 @@
                   <? $container = $this->config->item('container_bucket') ?>
                   <? $rel = $entry->deleted ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
                   <? $href = $entry->deleted ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
-                  <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>">
+                  <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" <title="<?= $entry->description ?>">
+                  <meta itemprop="description" content="<?= $entry->description ?>" />
                     <? // in closed contests pages: if the contest type and "Design" is too wide for the entry box, display only the contest type ?>
                     <? $contestType = $project->projectType()->_html->name.' Design' ?>
                     <? if( strlen($contestType) > 22 ): ?>
                       <? $contestType = substr($contestType, 0, strlen($contestType)-7); ?>
                     <? endif ?>
-                    <?= $project->winnersSelected() ? $contestType.' ' : '' ?>#<?= $entry->number ?>
+                    <span itemprop="name"><?= $project->winnersSelected() ? $contestType.' ' : '' ?>#<?= $entry->number ?></span>
                   </a>
                 </li>
                 <? if( $project->winnersSelected() ): ?>
@@ -170,7 +171,7 @@
                 </li>
                 <li class="name-div <?= $project->winnersSelected() ? 'closed-contests-name-div' : '' ?>">
                   <a href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile">
-                    <?= $project->winnersSelected() ? $entry->designer()->_html->user_name : $entry->designer()->_html->trimmedUsername() ?>
+                    <span itemprop="author"><?= $project->winnersSelected() ? $entry->designer()->_html->user_name : $entry->designer()->_html->trimmedUsername() ?></span>
                   </a>
                 </li>
                 <? if ( $entry->designer()->address()->country()->_html->name != '' ): ?>
@@ -239,6 +240,7 @@
                       <?= $entry->numberOfVotes() ?>
                     </li>
                   <? endif ?>
+                  <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
                   <li class="rating-div">
                     <? if ( $entry->isWinner() ): ?>
                       <div class="font-dark last">Winner <?= $entry->isWinner() ?></div>
