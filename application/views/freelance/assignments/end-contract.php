@@ -162,8 +162,8 @@
     </div>
 
     <div class="span-24 align-right last append-bottom prepend-top">
-      <a class="btn-submit action large" href="#">Close Job</a>
-      <a class="action large" href="<?= HTW.'freelance/assignments/view/'.$assignment->id ?>">Cancel</a>
+      <a class="btn-submit action" href="#">End Contract</a>
+      <a class="action" href="<?= HTW.'freelance/assignments/view/'.$assignment->id ?>">Cancel</a>
     </div>
 
   </form>

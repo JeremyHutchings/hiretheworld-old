@@ -1,20 +1,23 @@
 <? $this->load->view('projects/header') ?>
 <div id="content">
   <div class="container">
+    <h1 class="bold"><?= $entry->project()->projectType()->_html->name ?> Design by <?= $entry->designer()->_html->user_name ?></h1>
+  
     <? if( $this->auth_user->owns($entry->project()) ): ?>
-      <div class="span-6 append-1">
+      <div class="span-6 append-1 append-bottom">
         <a href="#" id="message-designer" class="action">Send designer a message</a>
         <?= form_hidden('receiver_id',$entry->designer()->id) ?>
         <?= form_hidden('receiver_name',$entry->designer()->displayName())  ?>
       </div>
     <? endif ?>
+    
     <? if( $this->auth_user->owns($entry->project()) or $this->auth_user->id == $entry->designer_id ): ?>
-      <div class="span-5 append-11 last">
+      <div class="span-5 append-11 last append-bottom">
         <a href="#" id="comment" class="action">Leave a comment</a>
       </div>
     <? endif ?>
 
-    <h1 class="prepend-top bold"><?= $entry->project()->projectType()->_html->name ?> Design by <?= $entry->designer()->_html->user_name ?></h1>
+    
 
     <? $name = strtolower($project->projectType()->_html->name) ?>
     <? if( $entry->rank() ): ?>
@@ -53,7 +56,7 @@
     <? if( $entry->project()->winnersSelected() ): ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">
-        <a class="action span-18 prepend-3 extra-large" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+        <a class="action span-18 prepend-3 large" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
       </div>
     <? endif ?>
   </div>

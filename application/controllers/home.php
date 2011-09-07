@@ -16,18 +16,18 @@ class Home extends CI_Controller {
     $this->load->helper('form');
   }
 
-  function index($user=null)
+  function index()
   {
     $this->history->clear();
     $this->history->push('home');
-    if( $this->auth_user->loggedIn() )
+    if ( $this->auth_user->loggedIn() )
     {
-      if( $this->auth_user->isAdministrator() )
+      if ( $this->auth_user->isAdministrator() )
       {
         redirect('/admin');
         exit;
       }
-      
+
       $this->session->unset_userdata('action', null);
 
       $this->load->model('fr_user', 'fr_user', true);
@@ -135,6 +135,4 @@ class Home extends CI_Controller {
       redirect('contact-us');
     }
   }
-
 }
-?>

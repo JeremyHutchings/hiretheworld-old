@@ -74,17 +74,20 @@ class Validate extends CI_Controller {
     $user_name = $this->input->get('user_name');
     $permitted_chars = 'a-z0-9';
     $extra_chars = ' ~.:_-';
-    if ( !preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*$|i", $user_name) )
-      $data['data'] = 'Username must contain at least one letter or number';
-    elseif ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) )
+    if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) ) 
     {
-      if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
-        $data['data'] = true;
-      else
-        $data['data'] = 'This username is already taken';
+      if ( !preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*$|i", $user_name) )
+        $data['data'] = 'Username must contain at least one letter or number';
+      else      
+      {
+        if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
+          $data['data'] = true;
+        else
+          $data['data'] = 'This username is already taken';
+      }
     }
     else
-      $data['data'] = 'There are unallowed characters in this field';
+      $data['data'] = 'Some of the characters in this field aren\'t allowed. You can use letters, numbers, spaces and these: '.$extra_chars;
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }

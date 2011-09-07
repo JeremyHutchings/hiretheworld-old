@@ -16,7 +16,7 @@
     <? foreach($categories as $category): $category = $categoryObject->load($category) ?>
       <div class="span-22 prepend-1 append-1 last category">
         <div class="span-22 last">
-          <b><a href="<?= HTW.'freelance/jobs/browse-by-category/categories/'.$category->id ?>" title="Browse jobs in <?= $category->_html->name ?>" class="large"><?= $category->_html->name ?> (<?= $category->numberOfJobs() ?>)</a></b>
+          <b><a href="<?= HTW.'freelance/jobs/browse-by-category/categories/'.$category->id ?>" title="Browse jobs in <?= $category->_html->name ?>"><?= $category->_html->name ?> (<?= $category->numberOfJobs() ?>)</a></b>
         </div>
         <? $index = 0; ?>
         <div class="span-21 prepend-1 last append-bottom">

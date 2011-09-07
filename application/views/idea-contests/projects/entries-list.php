@@ -139,8 +139,8 @@
 					Order By <?= form_dropdown('entry_sorter',array("hr" =>"Highest Rated", "lr" =>"Lowest Rated", "desc"=>"Newest First","asc"=>"Oldest First")) ?>
 			</div>
       <? /*
-			<a href="#" class="action hidden large" id="exp">Expand All<img src="/application/images/icon-expand-white.png" class="expand-icon"/></a>
-			<a href="#" class="action large" id="col">Collapse All<img src="/application/images/icon-collapse-white.png" class="collapse-icon"/></a>
+			<a href="#" class="action hidden" id="exp">Expand All<img src="/application/images/icon-expand-white.png" class="expand-icon"/></a>
+			<a href="#" class="action" id="col">Collapse All<img src="/application/images/icon-collapse-white.png" class="collapse-icon"/></a>
       */ ?>
     </div>
 	</div>

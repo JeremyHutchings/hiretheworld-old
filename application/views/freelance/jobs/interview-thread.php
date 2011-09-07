@@ -64,7 +64,11 @@
     </div>
   <? endforeach ?>
 </div>
-<? if( $this->auth_user->owns($job) or $candidate->isHired($job) or $candidate->isPending() or count($comments) > 0 ): ?>
+<? if ( isset($page) and $page == 'hire' ): ?>
+  <div class="span-24 last">
+		<? $this->load->view('freelance/applications/form-hire'); ?>
+	</div>
+<? elseif( $this->auth_user->owns($job) or $candidate->isHired($job) or $candidate->isPending() or (count($comments) > 0 and !$job->isFilled() and !$job->isClosed())): ?>
   <div class="span-24 last">
     <form id="interview-form" action="<?= HTW.'freelance/applications/interview' ?>" method="post" enctype="multipart/form-data">
       <div class="span-24 last">
@@ -80,7 +84,7 @@
       <?= form_hidden('job_id',$job->id) ?>
       <?= form_hidden('provider_id',$candidate->provider_id) ?>
       <div class="span-24 align-right last">
-        <a class="btn-send action large" href="#" >Send</a>
+        <a class="btn-send action" href="#" >Send</a>
       </div>
     </form>
   </div>

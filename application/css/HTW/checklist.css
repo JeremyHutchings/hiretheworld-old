@@ -1,0 +1,22 @@
+/* Custom Checklist CSS */
+
+/* reset for the list container */
+ul.checklist {
+  margin: 0;
+  list-style-type: none;
+}
+
+/* styling for bullets */
+ul.checklist > li.done, ul.checklist > li.new {
+  margin: 0 0 6px 16px;
+  padding: 0 0 0 24px;
+  line-height: 24px;
+}
+
+/* bullets are either done (completed task) or new (yet to be complete) */
+ul.checklist >li.done {
+  background: url('/application/images/check.png') no-repeat;
+}
+ul.checklist > li.new {
+  background: url('/application/images/checkbox.png') no-repeat;
+}

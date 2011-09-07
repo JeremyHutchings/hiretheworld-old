@@ -81,38 +81,46 @@ class Applications extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      // check if user has already applied or been rejected
-      $this->candidate->read( $this->auth_user->id, $jobID );
-
-      if( !$this->candidate->status or !$this->candidate->isApplied() ) // If withdrawn, can still re-apply
+      if ( $this->auth_user->minProfileCompleteness() )
       {
-        $this->load->model('assignment', 'assignment', true);
-        $this->job->read($jobID);
+        // check if user has already applied or been rejected
+        $this->candidate->read( $this->auth_user->id, $jobID );
 
-        if ($this->auth_user->id != $this->job->owner_id)
+        if( !$this->candidate->status or !$this->candidate->isApplied() ) // If withdrawn, can still re-apply
         {
-          $data['job'] = $this->job;
-          $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-          $data['assignment'] = $this->assignment;
+          $this->load->model('assignment', 'assignment', true);
+          $this->job->read($jobID);
 
-          $data['assets'] = get_assets('freelance/applications/form');
-          $data['page_title'] ='Apply for '.$this->job->title;
-          $data['page_description'] = '';
-          $data['view'] = 'applications/form';
-          $data['page'] = 'form';
-          $this->load->view('includes/main', $data);
+          if ($this->auth_user->id != $this->job->owner_id)
+          {
+            $data['job'] = $this->job;
+            $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
+            $data['assignment'] = $this->assignment;
+
+            $data['assets'] = get_assets('freelance/applications/form');
+            $data['page_title'] ='Apply for '.$this->job->title;
+            $data['page_description'] = '';
+            $data['view'] = 'applications/form';
+            $data['page'] = 'form';
+            $this->load->view('includes/main', $data);
+          }
+          else
+          {
+            $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+            redirect('freelance/jobs/view/'.$jobID);
+          }
+
         }
         else
         {
-          $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+          $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
           redirect('freelance/jobs/view/'.$jobID);
         }
-
       }
       else
       {
-        $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
-        redirect('freelance/jobs/view/'.$jobID);
+        $this->session->set_usermsg(3, 'Please complete your profile before applying to a job.');
+        redirect('home');
       }
     }
     else
@@ -403,6 +411,12 @@ class Applications extends CI_Controller {
       $this->candidate->status = candidate::$_APP_STATUS['pending'];
       // $this->candidate->save();
       $this->db->update('fr_candidates', array('job_id'=>$job_id, 'provider_id'=>$provider_id, 'cover_letter'=>$this->candidate->cover_letter, 'activity_date'=>$this->candidate->activity_date, 'status'=>$this->candidate->status, 'bid'=>$this->candidate->bid, 'upfront_payment'=>$this->candidate->upfront_payment, 'delivery'=>$this->candidate->delivery, 'file'=>$this->candidate->file), array('job_id'=>$job_id, 'provider_id'=>$provider_id));
+      
+      $this->load->model('comment', 'comment', true);
+      $this->comment->populate( $this->input );
+      $this->comment->user_id = $this->auth_user->id;
+      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->toApplication($this->candidate);
 
       $this->load->model('notification', 'notification', true);
       $this->notification->jobOffer($this->job, $this->candidate);
