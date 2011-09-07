@@ -620,7 +620,7 @@ class UsersFilters extends BaseModel
     // bottom end of budget range should be 0
     $this->amount_low = ($this->amount_low > 150) ? $this->amount_low : -1;
     // top end of budget range should be infinite
-    $this->amount_high = ($this->amount_high < 500) ? $this->amount_high : -1;
+    $this->amount_high = ($this->amount_high < 5000) ? $this->amount_high : -1;
 
     // ignore totals for now
     $this->total_low = -1;

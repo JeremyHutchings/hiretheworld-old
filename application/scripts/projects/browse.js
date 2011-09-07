@@ -261,7 +261,7 @@ $(function(){
   $('#budget-range').slider({
     range: true,
     min: 150,
-    max: 500,
+    max: 5000,
     values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
     slide: function(event, ui) {
       $('input[name="budget_range"]').val(ui.values[0] + ',' + ui.values[1]);
@@ -270,7 +270,7 @@ $(function(){
       maxlbl = ui.values[1];
 
       minlbl = (minlbl > 150) ? '$' + minlbl : '$0';
-      maxlbl = (maxlbl < 500) ? '$' + maxlbl : 'unlimited';
+      maxlbl = (maxlbl < 5000) ? '$' + maxlbl : 'unlimited';
 
       $('#budget-range-values').html(minlbl + ' - ' + maxlbl);
     },

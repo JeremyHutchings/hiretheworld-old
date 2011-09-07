@@ -106,10 +106,10 @@
                 $default_low = ($default_low > 0) ? $default_low : 150;
 
                 $default_high = $user_filter->amount_high;
-                $default_high = ($default_high > 0) ? $default_high : 500;
+                $default_high = ($default_high > 0) ? $default_high : 5000;
 
                 $minlbl = ($default_low > 150) ? '$' . $default_low : '$0';
-                $maxlbl = ($default_high < 500) ? '$' . $default_high : 'unlimited';
+                $maxlbl = ($default_high < 5000) ? '$' . $default_high : 'unlimited';
               ?>
               <h1>Budget Range</h1>
               <div id="budget-range" class="value-slider" minval="<?= $default_low ?>" maxval="<?= $default_high ?>"></div>
