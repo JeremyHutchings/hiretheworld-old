@@ -25,6 +25,9 @@ class UsersFiltersTest extends CIUnit_TestCase
     // Name this test bundle
     parent::__construct('UsersFilters model, all');
 
+    // load fixtures
+    $this->dbfixt(array('categories' => 'categories'));
+
     // Load the models that the tests below will need to use
     $this->CI->load->model('Category');
     $this->CI->load->model('UsersFilters');
@@ -258,7 +261,47 @@ class UsersFiltersTest extends CIUnit_TestCase
     global $filter, $systemProject;
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
 
-    //$filter->defaultFilter('C1');
+    // the compare filter is loaded with the default filter
+
+    // check invalid autofilters
+    foreach (array('C0', 'c0', 'F0', 'f0') as $filterName)
+    {
+      $filter->defaultFilter($filterName);
+      $this->assertFalse($filter->objDiff($compareFilter), "invalid autofilter '$filterName'");
+    }
+
+    // check a small selection of valid autofilters
+    $tests = array();
+    $tests[] = array(
+      'name' => 'C3',
+      'expected_contest' => '{"1":{"3":3}}',
+      'expected_freelance' => ''
+    );
+    $tests[] = array(
+      'name' => 'c1',
+      'expected_contest' => '{"3":{"19":{"1":1}}}',
+      'expected_freelance' => ''
+    );
+    $tests[] = array(
+      'name' => 'F1',
+      'expected_contest' => '',
+      'expected_freelance' => '{"1":1}'
+    );
+    $tests[] = array(
+      'name' => 'f2',
+      'expected_contest' => '',
+      'expected_freelance' => '{"1":{"2":2}}'
+    );
+    foreach ($tests as $test)
+    {
+      $test = (object)$test;
+
+      $filter->defaultFilter($test->name);
+      $this->assertTrue($filter->objDiff($compareFilter), "valid autofilter '{$test->name}'");
+      $this->assertEquals($test->expected_contest, $filter->subcategory_list_contest, "valid autofilter check contest subcategory '{$test->name}'");
+      $this->assertEquals($test->expected_freelance, $filter->subcategory_list_freelance, "valid autofilter check freelance subcategory '{$test->name}'");
+    }
+
   }
 
   /**
