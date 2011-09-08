@@ -79,7 +79,6 @@
     'surveys',
     'tags',
     'users',
-    'users_backup',
     'users_badges',
     'users_campaigns',
     'users_codes',
