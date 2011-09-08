@@ -416,4 +416,49 @@ class UsersFiltersTest extends CIUnit_TestCase
 
   }
 
+  /**
+   * get sort order
+   */
+  function test_getSortOrder()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+  }
+
+  /**
+   * get sort order
+   */
+  function test_getSQLOrder()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+  }
+
+  /**
+   * get sort order
+   */
+  function test_updateSortOrder()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+  }
+
+  /**
+   * validateChild
+   */
+  function test_validateChild()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+  }
+
+  /**
+   * fixVars
+   */
+  function test_fixVars()
+  {
+    global $filter, $systemProject;
+    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+  }
+
 }
