@@ -6,6 +6,4 @@ $(function()
     ev.preventDefault();
     $('form#hire').submit();
   });
-  
-  $('div#hire-form-div').animate({ scrollTop: $('div#hire-form-div').offset().top}, 500 );
 });
