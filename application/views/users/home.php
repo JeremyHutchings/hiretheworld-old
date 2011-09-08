@@ -216,21 +216,40 @@
                     <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
                   <? endif ?>
                 <? elseif ( $contest->status('Wrap Up') and $dt_user->wins($contest) ): ?>
-                 <? if($contest->requiresRating()) :?>
+                 <? //if($contest->requiresRating()) :?>
                   <? if(!$contest->fileUploaded()) :?>
                     <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     
                       <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
                      
                     </a>
-                  
-                  <? elseif(!$this->auth_user->rated($contest)): ?>
-                    <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     
-                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
+                    
+                  <? elseif(!$this->auth_user->rated($contest) and $contest->requiresRating()) : ?>
+                  <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                  
+                   <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
+                   
+                  </a>
+                  <? else: ?>
+                    <? if($contest->getContestType() == category::$_TYPES['dt_project']) :?>
+                     Wait for the owner to reply or 
+                        <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                    
+                      upload more files!
                      
                     </a>
-                  <? endif ?>
+                    <? else: ?>
+                     <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                    
+                     click here!
+                     
+                    </a>
+                    <? endif ?>
+                    
+                 
+                  
+                  <? //endif ?>
                  <? endif ?>
                <? endif ?>
               </p>
