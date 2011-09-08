@@ -1028,6 +1028,11 @@ class HTW_User extends BaseModel
           $projectWinner = $object;
           $this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'user_id'=>$this->id) )->get()->num_rows() > 0;
           break;
+        case 'Project':
+          $CI = &get_instance();
+          $CI->load->model('rating', 'rating', true);
+          $this->$index = $CI->rating->rated($this->id, $object);
+          break;
         }
       }
       $this->_custom_vars[$index] = true;

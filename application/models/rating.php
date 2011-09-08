@@ -203,26 +203,30 @@ class Rating extends BaseModel
     if (is_object($user)) $user_id = $user->id;
     else $user_id = $user;
 
-    if (is_object($source)) $sourceId = $source->id;
-    else $sourceId = $source;
-
-    if (!$site && is_object($source))
-    {
+    if (isset(self::$_SITES[$site])) $site = self::$_SITES[$site];
+    
+    $CI = &get_instance();
+    $CI->db->select('count(*) cnt')->where('rated_by = '.$user_id);
+    
+    if (is_object($source))
+    {      
       switch( get_class($source) )
       {
         case 'Assignment':
-          $site = self::$_SITES['freelance'];
+          $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
           break;
         case 'ProjectWinner':
-          $site = self::$_SITES['designtourney'];
+          $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
+          break;
+        case 'Project':  
+          $CI->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));      
           break;
       }
     }
-
-    if (isset(self::$_SITES[$site])) $site = self::$_SITES[$site];
-
-    $CI = &get_instance();
-    $ret = $CI->db->query('select count(*) cnt from summary_rating where source_id='.$sourceId.' and site='.$site.' and rated_by='.$user_id)->row()->cnt;
+    else
+      $CI->db->where(array('source_id' => $source, 'site' => $site));
+    
+    $ret = $CI->db->get('summary_rating')->row()->cnt;
 
     return $ret>0;
   }
