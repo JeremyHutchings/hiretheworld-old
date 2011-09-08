@@ -28,7 +28,6 @@ class FixtureTest extends CIUnit_TestCase
 
     // testing fixtures to see how they work
     // - this doesn't actually test anything to do with the app
-    $this->dbfixt(array('users' => 'users'));
   }
 
   /**
@@ -51,8 +50,23 @@ class FixtureTest extends CIUnit_TestCase
   {
   }
 
+  public function testCategoriesTable()
+  {
+    $this->dbfixt(array('categories' => 'categories'));
+
+    $query = $this->CI->db->where('id >', 100)->get('categories');
+    echo $this->CI->db->last_query();
+    foreach ($query->result() as $row)
+    {
+      echo "{$row->id}, {$row->name}, {$row->type}, {$row->fr_ready}\n";
+    }
+
+  }
+
   public function testUsersTable()
   {
+    $this->dbfixt(array('users' => 'users'));
+
     $query = $this->CI->db->where('id >', 100)->get('users', 10);
     echo $this->CI->db->last_query();
     foreach ($query->result() as $row)

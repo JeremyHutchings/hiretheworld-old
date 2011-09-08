@@ -82,9 +82,6 @@
     fclose($fh);
   }
 
-  generateFixture('users');
-  exit();
-
   // loop through each table and generate fixture files
   // - write into the fixture directory as <table_name>_fixt.yml
   require_once('generate_fixtures_tables.php');
