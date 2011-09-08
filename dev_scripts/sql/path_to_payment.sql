@@ -176,3 +176,4 @@ SELECT 35, question_name, question_text, tooltip, brief_statement, mandatory, di
 FROM contest_questions WHERE project_type_id = 15;
 UPDATE `contest_questions` SET `mandatory`='0' WHERE `id`='48' AND `project_type_id`='13';
 UPDATE contest_questions SET mandatory = 0 WHERE brief_statement = 'What our design should communicate';
+UPDATE contest_budget_types_features_project_types SET feature_included = 1 WHERE feature_id = 14;

@@ -357,6 +357,7 @@ $(function()
     ev.preventDefault();
     $('#brief-form').validate();
     if( $('#brief-form').valid() ) {
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       var payment_form, registration_form, collection, i, new_element, email_address, type, company;
       var project_id = $('input[name="project_id"]').val();
       var pay_url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';

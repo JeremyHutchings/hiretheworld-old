@@ -234,4 +234,12 @@
       <img src="<?=HTW."application/images/banner-satisfaction-guarantee.png"?>"/>
     </div>
   </div>
+  <?
+    $lc = $project->feature('lc', true);
+    $gt = $project->feature('gt', true);
+    $tp = $project->feature('tp', true);
+  ?>
+  <?= form_hidden( 'feature['.$lc->id.']', $lc->id ) ?>
+  <?= form_hidden( 'feature['.$gt->id.']', $gt->id ) ?>
+  <?= form_hidden( 'feature['.$tp->id.']', $tp->id ) ?>
 </div>
