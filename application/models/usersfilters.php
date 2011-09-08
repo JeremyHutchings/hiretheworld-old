@@ -738,6 +738,14 @@ class UsersFilters extends BaseModel
     // handle contest types
     foreach ($contest_types as $contest_type => $categories)
     {
+      // don't create new $data elements because any new elements will
+      // not be in the database
+      if (!array_key_exists($contest_type, $data))
+      {
+        continue;
+      }
+
+      // populate $data[$contest_type]
       if (!is_array($categories))
       {
         $data[$contest_type]->state = true;
