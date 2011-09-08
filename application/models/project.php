@@ -508,7 +508,7 @@ class Project extends BaseProject
     if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
       $this->db->update('dt_projects_features', array('date'=>$date), array('project_id'=>$this->id));
     else
-      $this->db->delete('dt_projects_features', array('project_id'=>$this->id));
+      $this->db->delete('dt_projects_features', array('project_id'=>$this->id, 'date IS NULL'=>NULL));
     if( is_array($paid_features) )
     {
       foreach( $paid_features as $feature_id )

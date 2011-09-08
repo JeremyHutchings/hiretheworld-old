@@ -629,7 +629,7 @@ class Projects extends CI_Controller {
             }
           }
           $this->project->save();
-          $this->project->saveFeatures(null, $free_features);
+          $this->project->saveFeatures(null, $free_features, date('Y-m-d H:i:s'));
         }
         if( $data['extend'] )
         {
