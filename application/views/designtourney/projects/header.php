@@ -252,7 +252,6 @@
         <hr />
       </div>
 
-      <div id="statsContainer"></div>
       <? if($page == 'entries'): ?>
         <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
       <? elseif( $page == 'rating' ): ?>
@@ -260,5 +259,6 @@
           <?= form_hidden('rating','1') ?>
       <? endif ?>
     <? endif ?>
+    <div id="statsContainer"></div>
   </div>
 </div>

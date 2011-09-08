@@ -30,7 +30,7 @@
       <? if( $count < 5 ):  // show only 4 out of the max. 5 marketing-ready designs, in case 1/5 is the same contest as the page's contest  ?>
         <? if( $mkt_design->id != $project->id ): ?>
           <div class="example-design <?= ($count != count($mkt_designs)) ? ('span-12 '.(($count%2) ? 'last' : '')) : '' ?>">
-            <a href="<?= site_url('designtourney/project/'.$mkt_design->_html->name.'/entries/'.$mkt_design->id) ?>">
+            <a href="<?= site_url('designtourney/project/'.url_title($mkt_design->_html->name).'/entries/'.$mkt_design->id) ?>">
               <img src="<?= get_link($this->config->item('container_bucket'), $mkt_design->bucket().'/'.$mkt_design->winners(1)->entry()->name()) ?>" alt="<?= $mkt_design->owner()->_html->user_name ?>'s new logo" width="350px" />
             </a>
           </div>
