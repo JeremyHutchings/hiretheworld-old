@@ -25,7 +25,7 @@
           <p><? print time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
         </div>
         <div class="span-5">
-        <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+        <a rel="author" href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
         <? $badge = $comment->author()->htwApproved(); ?>
         <? if ($badge): ?>
           <img src="<?= $badge->url(); ?>" class="approval_badge"/>

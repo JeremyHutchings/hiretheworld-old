@@ -46,6 +46,9 @@
           <a href="<?= site_url('users/toggleName') ?>" class="help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
         <? endif ?>
       <? endif ?>
+      <a rel="author" href="https://plus.google.com/112806263090447372442">
+        <img src="http://www.google.com/images/icons/ui/gprofile_button-16.png" width="16" height="16">
+      </a>
     </div>
 
     <div class="span-6 profileLocation last align-right">
