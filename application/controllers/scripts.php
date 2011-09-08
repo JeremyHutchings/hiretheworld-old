@@ -13,7 +13,7 @@ class Scripts extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    ini_set('memory_limit', '64M');
+    // ini_set('memory_limit', '64M');
   }
 
   function images()
@@ -562,4 +562,272 @@ class Scripts extends CI_Controller {
     if ( $this->mcapi->errorCode )
       echo $this->mcapi->errorCode . "\n" . $this->mcapi->errorMessage;
   }
+  
+  /** HTML tag identification
+   * 
+   * Looks through the entire database, checking for any text that looks like HTML tags, 
+   * and counts it on a per-table and per-column basis, and outputs this as an echo.
+   */
+  function fieldHTMLIdentify(){
+    $HTML_char_number = 0;
+    $HTML_query = "#</?.+?>#"; //Query regex for HTML tags
+    
+    //Start by finding table names from the information_schema table
+    $query = $this->db->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'htw'")->result();
+    
+    //Once we have the table names, loop through them
+    foreach( $query as $table )
+    {
+      if($table->TABLE_NAME != "all_activity"){ //all_activity does not exist in the database but exists in the information_schema table. Quick way to avoid it.
+        
+        //initialize the per-table counting variables
+        $table_HTML_char_number = 0;
+        $field_name_print = ""; //This will get appended with the stats of every field
+        
+        $table_name_print = $table->TABLE_NAME; //Part of the output, store the table name
+        
+        //Get query as a query so we can free it during the script's runtime
+        $active_table_query = $this->db->query("SELECT * FROM ".$table->TABLE_NAME);
+        $active_table = $active_table_query->result();
+        
+        //Get all the column meta_data (column name, type, etc.). We need this to scan through all columns.
+        $fields = $this->db->field_data($table->TABLE_NAME);
+        
+        //Loop through all columns. This needs to be done first so that the output formatting will work
+        foreach($fields as $field){
+          
+          //Initialize per-field counting variable
+          $field_HTML_char_number = 0;
+          
+          //Loop through each row
+          foreach($active_table as $entry){
+            
+            //Get field_name string for simplicity
+            $field_name = $field->name;
+            
+            //If the row has a non-null entry at the given column, check for HTML tags and count the row if the tags exist
+            if (isset($entry->$field_name)){
+              $HTML_char_number += preg_match($HTML_query, $entry->$field_name)." ";
+              $table_HTML_char_number += preg_match($HTML_query, $entry->$field_name)." ";
+              $field_HTML_char_number += preg_match($HTML_query, $entry->$field_name)." ";
+            }
+          }
+          
+          //If there are any rows with HTML tags in the current column, count them. Otherwise ignore them
+          if ($field_HTML_char_number > 0){
+            $field_name_print = $field_name_print.$field_name.": ".$field_HTML_char_number."  ";
+          }
+        }
+        
+        //If the current table has any HTML tags in any rows, count it. Otherwise ignore.
+        if ($table_HTML_char_number > 0){
+          echo $table_name_print.": ".$table_HTML_char_number."<br>".$field_name_print."<br><br>";
+        }
+        $active_table_query->free_result();
+      }
+    }
+      
+    echo "<br>Total: ".$HTML_char_number;
+  }
+  
+  /** Convert line break tags to newlines
+   * 
+   * Converts any <br />, <br>, or <BR> tags to \n.
+   * 
+   * @params $table name of table to convert tags in
+   *         $column name of column to convert tags in. If not given, will search through all columns in a table
+   */
+  function fixbr($table, $column="") {
+    $br_array = array("<br />","<br>","<BR>"); //String replacement set for possible br tags.
+        
+    
+    //If no column specified, run through them all
+    if($column == ""){
+      $avail_columns = $this->db->field_data($table); //Get column names for this table
+      
+      foreach($avail_columns as $column_object){
+          
+          //print out column name
+          $column = $column_object->name;
+          echo $column." ";  
+          
+          //Check column for any br tags, so that we only touch rows that have what we want
+          $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%<br />%' OR `".$column."` LIKE '%<br>%' OR `".$column."` LIKE '%<BR>%'");
+          
+          echo $entries_query->num_rows()."<br>"; //Print the number of rows in this column that have these tags
+          
+          //If there are rows with these tags, run through and replace all of them with \n
+          if ($entries_query->num_rows()>0){
+            $entries = $entries_query->result();
+            foreach($entries as $row){
+              $no_html_string = str_replace($br_array, "\n", $row->$column);
+              $this->db->where("id = ".$row->id);
+              $this->db->update($table, array($column => $no_html_string));
+            }
+            echo "'&lt;br /&gt;' stripped from `".$column."` in ".$table."<br>";
+          }
+        //}
+      }
+    }
+    
+    //If a column is specified, only search through it for relevant rows
+    else {
+      $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%<br />%' OR `".$column."` LIKE '%<br>%' OR `".$column."` LIKE '%<BR>%'");
+      
+      //If there are rows with these tags, run through and replace all of them with \n
+      if ($entries_query->num_rows()>0){
+        foreach($entries as $row){
+          $entries = $entries_query->result();
+          $no_html_string = str_replace($br_array, "\n", $row->$column);
+          $this->db->where("id = ".$row->id);
+          $this->db->update($table, array($column => $no_html_string));
+        }
+      }
+      echo $entries_query->num_rows()." rows with '&lt;br /&gt;' tags stripped from `".$column."` in ".$table;
+    }
+  }
+  
+  /** Convert formatting tags
+   * 
+   * Converts strong, bold, header, and underline tags to appropriate characters:
+   * 
+   * <strong>, <b>, and <h#> become '**'
+   * <em> becomes '*'
+   * <u>  is removed
+   * 
+   * @params $table name of table to convert tags in
+   *         $column name of column to convert tags in. If not given, will search through all columns in a table
+   */
+  function fixformatting($table, $column="") {
+    
+    //String replacement set for possible formatting tags.
+    $strong_array = array("<strong>", "</strong>","<b>","</b>","<B>","</B>","<h1>","<h2>","<h3>","<h4>","<h5>","</h1>","</h2>","</h3>","</h4>","</h5>");
+    
+    
+    //If no column specified, run through them all
+    if($column == ""){
+      $avail_columns = $this->db->field_data($table);//Get column names for this table
+      
+      foreach($avail_columns as $column_object){
+        
+        //print out column name
+        $column = $column_object->name;
+        echo $column." ";
+        
+        //Check column for any formatting tags, so that we only touch rows that have what we want
+        $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%strong>%' OR `".$column."` LIKE '%b>%' OR `".$column."` LIKE '%h_>%' OR `".$column."` LIKE '%em>%' OR `".$column."` LIKE '%u>%'");
+        
+        echo $entries_query->num_rows()."<br>"; //Print the number of rows in this column that have these tags
+        
+        //If there are rows with these tags, run through and replace all of them with the appropriate characters
+        if ($entries_query->num_rows()>0){
+          $entries = $entries_query->result();
+          foreach($entries as $row){
+            $no_html_string = str_replace($strong_array, "**", $row->$column); //Replace any strong, bold, or header tags with '**'  
+            $no_html_string_no_em = str_replace(array("<em>","</em>"), "*", $no_html_string); //Replace any em tags with '*'
+            $no_html_string_no_u = str_replace(array("<u>","</u>"), "", $no_html_string_no_em); //Replace any underline tags with nothing
+            $this->db->where("id = ".$row->id);
+            $this->db->update($table, array($column => $no_html_string_no_u));
+          }
+          echo $entries_query->num_rows()." rows with formatting tags stripped from `".$column."` in ".$table."<br>";
+        }
+      }
+    }
+    
+    //If a column is specified, only search through it for relevant rows
+    else {
+      $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%strong>%' OR `".$column."` LIKE '%b>%' OR `".$column."` LIKE '%h_>%' OR `".$column."` LIKE '%em>%'");
+      
+      if ($entries_query->num_rows()>0){
+        $entries = $entries_query->result();
+        foreach($entries as $row){
+          $no_html_string = str_replace($strong_array, "**", $row->$column);   
+          $no_html_string_no_em = str_replace(array("<em>","</em>"), "*", $no_html_string);
+          $no_html_string_no_u = str_replace(array("<u>","</u>"), "", $no_html_string_no_em);
+          $this->db->where("id = ".$row->id);
+          $this->db->update($table, array($column => $no_html_string_no_u));
+        }
+      }
+      echo $entries_query->num_rows()." rows with formatting tags stripped from `".$column."` in ".$table."<br>";
+    }
+  }
+  
+  /** Remove link tags and leave the target link
+   * 
+   * Removes any <a href="(link)">(text)</a> strings and replaces them with (link).
+   * 
+   * @params $table name of table to convert tags in
+   *         $column name of column to convert tags in. If not given, will search through all columns in a table
+   */
+  function fixahref($table, $column=""){
+    //Get regex for link pattern
+    $href_pattern = "#<a.*?=\s*?\"(.*?)\">(.*?)</a>#";
+    $href_multiline_pattern = "#<a.*?=\s*?\"(.*?)\">(.*?)</a>#se"; //We need a single line and multiline pattern because multiline doesn't handle strings ending with </a>
+    
+    //If no column specified, run through them all.
+    if($column == ""){
+      $avail_columns = $this->db->field_data($table);//Get column names for this table
+      
+      foreach($avail_columns as $column_object){
+        
+          //print out column name 
+          $column = $column_object->name;
+          echo $column." ";
+          
+          //Check column for any link tags, so that we only touch rows that have what we want
+          $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%<a href%' OR `".$column."` LIKE '%</a>%'");
+          
+          echo $entries_query->num_rows()."<br>"; //Print the number of rows in this column that have these tags
+          
+          //If there are rows with these tags, run through and replace all of them with the appropriate characters
+          if ($entries_query->num_rows()>0){
+            $entries = $entries_query->result();
+            foreach($entries as $row){
+              $no_html_string = preg_replace($href_pattern, "$2 ($1)", $row->$column); //Replace any single-line tags first, to make sure we don't have issues with ending </a> tags
+              $no_html_string_multiline = preg_replace($href_multiline_pattern, "str_replace('\n','','$2').' '.str_replace('\n','','($1)')", $no_html_string); //Then replace multi-line, in case there are tags whose links span multiple lines
+              $no_html_string_two = str_replace(array("</a>", "\" target=\"_blank", "\\\" target=\\\"_blank"), "", $no_html_string_multiline); //Some entries happen to have a random </a> in them
+              $this->db->where("id = ".$row->id);
+              $this->db->update($table, array($column => $no_html_string_two));
+            }
+            echo "'&lt;a href&gt;' stripped from `".$column."` in ".$table."<br>";
+          }
+        //}
+      }
+    }
+    
+    //If a column is specified, only search through it for relevant rows
+    else {
+      $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%<a href%' OR `".$column."` LIKE '%</a>%'");
+      
+      //If there are rows with these tags, run through and replace all of them with the appropriate characters
+      if ($entries_query->num_rows()>0){
+        $entries = $entries_query->result(); 
+        foreach($entries as $row){
+          $no_html_string = preg_replace($href_pattern, "$2 ($1)", $row->$column); //Replace any single-line tags first, to make sure we don't have issues with ending </a> tags
+          $no_html_string_multiline = preg_replace($href_multiline_pattern, "str_replace('\n','','$2').' '.str_replace('\n','','($1)')", $no_html_string); //Then replace multi-line, in case there are tags whose links span multiple lines
+          $no_html_string_two = str_replace(array("</a>", "\" target=\"_blank", "\\\" target=\\\"_blank"), "", $no_html_string_multiline); //Some entries happen to have a random </a> in them
+          $this->db->where("id = ".$row->id);
+          $this->db->update($table, array($column => $no_html_string_two));
+        }
+      }
+      echo $entries_query->num_rows()." rows had '&lt;a href&gt;' tags stripped from `".$column."` in ".$table;
+    }
+  }
+  
+  /** Replace all HTML tags with appropriate text
+   * 
+   * Runs through all selected tables and columns and replaces HTML tags. Check fixbr, fixformattin and fixahref for more information
+   * 
+   * @params $table name of table to convert tags in
+   *         $column name of column to convert tags in. If not given, will search through all columns in a table
+   */
+  function fixtags($table, $column=""){
+    echo "<br>Fixing line break tags<br>";
+    $this->fixbr($table, $column);
+    echo "<br>Fixing formatting tags<br>";
+    $this->fixformatting($table, $column);
+    echo "<br>Fixing hyperlinks tags<br>";
+    $this->fixahref($table, $column);
+  }
+  
 }
