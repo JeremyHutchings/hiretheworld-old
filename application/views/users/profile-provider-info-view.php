@@ -1,5 +1,5 @@
 <? // FREELANCER PERSONAL INFO ?>
-<div id="profileTop" class="span-24">
+<div id="profileTop" class="span-24" itemscope="itemscope" itemtype="http://schema.org/Person">
 
   <? $editable = 'uneditable'; // Used for setting the css so hover does nothing when user cannot edit anything
      if( $this->auth_user->id == $user->id ):
@@ -22,7 +22,7 @@
       <? if( $edit ): ?>
         <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
       <? endif ?>
-      <img class="avatar" src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
+      <img class="avatar" itemprop="image" src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
       <? $badge = $user->htwApproved(); ?>
       <? if ($badge): ?>
         <img src="<?= $badge->url(); ?>" class="approval_badge"/>
@@ -38,7 +38,7 @@
   </div>
   <div class="span-21">
     <div class="span-15 profileNameTitle">
-      <span class="profileName"><?= $user->_html->displayName() ?></span>
+      <span class="profileName" itemprop="name"><?= $user->_html->displayName() ?></span>
       <? if( $edit ): ?>
         <? if( $user->show_name ): ?>
           <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
@@ -51,8 +51,8 @@
     <div class="span-6 profileLocation last align-right">
       <? if(!isNull($user->address()->country()->name)): ?>
       <strong>Location:</strong>&nbsp;
-      <?= $user->address()->country()->_html->name ?>
-      <img class="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
+      <span itemprop="nationality" itemscope="itemscope" itemtype="Country"><span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
+      <img itemprop="image" class="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" /></span>
       <? endif ?>
     </div>
 
@@ -84,7 +84,7 @@
           <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
         </a>
         <div class="span-21">
-          <span class="header-sm span-20" id="objective_text">
+          <span itemprop="description" class="header-sm span-20" id="objective_text">
             <? if ( strlen($user->_html->description) > 0 ): ?>
               <?= $user->_html->description ?>
             <? elseif ( $user->id != $this->auth_user->id ): ?>
@@ -103,7 +103,7 @@
         <div id="view_primary_role" class="profile-provider-<?=$editable?>">
           <div id="primary_role_content" class="profile-provider-editable-content">
             <dt>Primary Role:</dt>
-            <dd id="primary_role_text">
+            <dd itemprop="jobTitle" id="primary_role_text">
               <? if ( strlen($user->role()->_html->name) > 0 ): ?>
                 <?= $user->role()->_html->name ?>
               <? elseif ( $user->id != $this->auth_user->id ): ?>
