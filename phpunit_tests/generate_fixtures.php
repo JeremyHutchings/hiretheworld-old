@@ -66,7 +66,7 @@
 
         // strip out (possibly) invalid characters
         $value = trim($value);
-        //$value = preg_replace('/[^\x00-\x7F]/', '', $value);
+        $value = preg_replace('/[^\x00-\x7F]/', '', $value);
         $value = preg_replace('/\n/', "\n    ", $value);
 
         $buf .= ($buf == '') ? '- ' : '  ';
