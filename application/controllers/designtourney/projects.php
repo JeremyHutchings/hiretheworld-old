@@ -277,6 +277,8 @@ class Projects extends CI_Controller {
       $subtotal =  $this->project->amount( false, false );
       $adjustment =  $this->project->adjustment();
       $total = $tax +  $subtotal + $adjustment - $balance_credit;
+      if( $total < 0 )
+        $total = 0;
 
       $data['project']['tax'] = money( $tax );
       $data['project']['adjustment'] = money( $adjustment );

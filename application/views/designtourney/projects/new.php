@@ -48,7 +48,7 @@
           <li class="<?= $class[1] ?>"><a href="#project-type" id="tab1"><span>1</span>Design Project Type</a></li>
           <li class="<?= $class[2] ?>"><a href="#create-brief" id="tab2"><span>2</span>Design Brief</a></li>
           <li class="<?= $class[3] ?>"><a href="#contest-details" id="tab3"><span>3</span>Design Contest Details</a></li>
-          <li class="<?= $class[4] ?>"><a href="#start-contest" id="tab4" class="action right">Start Your Contest</a></li>
+          <li class="<?= $class[4] ?>"><a href="#start-contest" id="tab4">Start Your Contest</a></li>
         <ul>
       </div>
     

@@ -34,11 +34,13 @@ function updateViews( data ) {
     $('#paypal-form input[name="amount"]').val( data.project.total );
     $('.total-amount').text( data.project.total );
     $('.tax-amount').text( data.project.tax );
-    $('.balance-amount').text( data.user.balance_credit );
     $('.promo-amount').text( data.project.adjustment );
     $('.contest-name').text( data.project.name );
     $('.contest-summary').text( data.project.public_description );
   } 
+  if( data.user ) {
+    $('.balance-amount').text( data.user.balance_credit );
+  }
 }
 
 function setup()
@@ -364,10 +366,10 @@ $(function()
       var pay_url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
       var reg_url = $('#base_url').val()+'ajax/autoRegister/';
 
-      if( $('#pay-with-cc:checked').length > 0 )
-        type = 'credit-card';
-      else
+      if( $('#pay-with-paypal:checked').length > 0 )
         type = 'paypal';
+      else
+        type = 'credit-card';
 
       registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>')
       payment_form = $('<form id="payment-form" method="post" action="'+pay_url+'"></form>');
