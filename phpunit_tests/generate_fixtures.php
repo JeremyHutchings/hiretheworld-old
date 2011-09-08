@@ -88,13 +88,24 @@
     fclose($fh);
   }
 
-  // loop through each table and generate fixture files
-  // - write into the fixture directory as <table_name>_fixt.yml
+  // argument processor: each argument is a table name to generate
+  // - no arguments generates all
   require_once('generate_fixtures_tables.php');
-  foreach ($tables as $table)
+  $argTables = $tables;
+  if (count($argv) > 1)
   {
-    echo "generating fixture for $table\n";
-    generateFixture($table);
+    $argTables = array_slice($argv, 1);
   }
 
+  // loop through each table and generate fixture files
+  // - write into the fixture directory as <table_name>_fixt.yml
+  foreach ($argTables as $table)
+  {
+    if (in_array($table, $tables))
+    {
+      echo "generating fixture for $table\n";
+      generateFixture($table);
+    }
+
+  }
 ?>
