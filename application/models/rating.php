@@ -104,12 +104,14 @@ class Rating extends BaseModel
 
     if ($grouped)
     {
-      $beg = "SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) value, SUM(5*r.weight*v.project_weight/20)/SUM(v.project_weight) max_value ";
+      $beg = "SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) value, SUM(5*r.weight*v.project_weight/20)/SUM(v.project_weight) max_value,
+        COUNT(*) as rating_count";
       $end = "";
     }
     else
     {
-      $beg = "r.name, SUM(v.value*v.project_weight)/SUM(v.project_weight) value";
+      $beg = "r.name, SUM(v.value*v.project_weight)/SUM(v.project_weight) value,
+        COUNT(*) as rating_count";
       $end = "GROUP BY r.id, r.name";
     }
 
@@ -145,7 +147,7 @@ class Rating extends BaseModel
    *
    * @param {mixed} $user: a user ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function providerRatings($user)
   {
@@ -157,7 +159,7 @@ class Rating extends BaseModel
    *
    * @param {mixed} $user: a user ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function providerAverage($user)
   {
@@ -169,7 +171,7 @@ class Rating extends BaseModel
    *
    * @param {mixed} $user: a user ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function clientRatings($user)
   {
@@ -181,7 +183,7 @@ class Rating extends BaseModel
    *
    * @param {mixed} $user: a user ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function clientAverage($user)
   {
@@ -231,7 +233,7 @@ class Rating extends BaseModel
    * @param {mixed} $user: a user ID/object to check ratings for
    * @param {mixed} $source: a source ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function ratings($user, $source)
   {
@@ -356,7 +358,7 @@ class Rating extends BaseModel
    * @param {mixed} $user: a user ID/object to check ratings for
    * @param {mixed} $source: a source ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function projectScore($user, $project)
   {

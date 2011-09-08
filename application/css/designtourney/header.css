@@ -47,6 +47,7 @@
   padding: 0;
   float: left;
   width: auto;
+  font-size: inherit;
 }
 #project-header #header-yellow ul.links li a {
   padding-left: 35px;

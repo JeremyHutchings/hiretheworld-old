@@ -23,17 +23,21 @@
 <input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
 <input type="hidden" name="project_id" value="<?= $project->id ?>" />
 <div id="project-header">
-  <div id="header-yellow">
+  <div id="header-yellow" itemscope="itemscope" itemtype="http://schema.org/Event">
+    <meta itemprop="startDate"    content="<?= $project->start_date ?>"/>
+    <meta itemprop="endDate"      content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
+    <meta itemprop="duration"     content="<?= $project->length?>"/>
     <div class="container">
       <div class="span-15">
-        <h1 class="word-wrap"><?= $project->_html->name ?></h1>
+        <h1 class="word-wrap" itemprop="name"><?= $project->_html->name ?></h1>
         <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
           <a href="<?= HTW.'designtourney/projects/delete/'.$project->id ?>" title="delete project" class="delete-project">
             <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
           </a>
         <? endif ?>
         <ul class="project-info">
-          <li>Contest Holder: <a href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>"><?= $project->owner()->_html->displayName() ?></a>
+          <li>Contest Holder: <span itemprop="performers" itemscope="itemscope
+          " itemType="http://schema.org/Person"><a itemprop="url" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>"><span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a></span>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
@@ -43,6 +47,7 @@
             <a href="<?= site_url('designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
               <?= $project->projectType()->_html->name ?> Design
             </a>
+            <meta itemprop="description" content="<?= $project->projectType()->_html->name ?> Design Contest">
           </li>
         </ul>
       </div>
