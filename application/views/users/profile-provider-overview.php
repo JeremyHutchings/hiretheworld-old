@@ -208,6 +208,7 @@
   
   <div id="profileLeft" class="span-7 container last">
     <? $this->feedback = $user->feedbackFull('provider'); ?>
+    <? $this->feedback_score = $user->feedbackScore('provider'); ?>
     <? $this->load->view("users/profile-provider-ratings"); ?>
     <? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObject->all($user)) > 0 ) ): ?>
     <div id="featuredPortfolioItem" class="span-7 append-bottom">
