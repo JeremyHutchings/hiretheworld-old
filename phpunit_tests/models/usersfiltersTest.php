@@ -45,10 +45,13 @@ class UsersFiltersTest extends CIUnit_TestCase
     parent::setUp();
 
     // Declare globals so all the test functions below can use them
-    global $filter, $systemProject;
+    global $filter, $category, $systemProject;
 
     // Do not mock the class under test
     $filter = $this->CI->UsersFilters;
+
+    // want live category data
+    $category = $this->CI->Category;
 
     // Make a mock class. All fields and methods are null
     $systemProject = m::mock('SystemProject');
@@ -311,7 +314,7 @@ class UsersFiltersTest extends CIUnit_TestCase
    */
   function test_readUserFilter_auto_contests()
   {
-    global $filter, $systemProject;
+    global $filter, $category, $systemProject;
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
 
     // iterate through contest categories
@@ -322,7 +325,31 @@ class UsersFiltersTest extends CIUnit_TestCase
       );
     foreach ($contestTypes as $type)
     {
-      // todo: should test on all contest categories - requires database access
+      $categories = $category->all($type);
+      foreach ($categories as $category_data)
+      {
+        $ci = &get_instance();
+        $tempCategory = $this->CI->load->model_temp('Category');
+
+        // check autofilter on this category
+        $tempCategory->read($category_data->id);
+        $filter->readUserFilter("auto {$tempCategory->name} (C{$tempCategory->id})");
+
+        $this->assertEquals("{\"$type\":{\"{$category_data->id}\":{$category_data->id}}}", $filter->subcategory_list_contest, "auto contest filter (contest subcategory): {$tempCategory->name} (C{$tempCategory->id})");
+        $this->assertEmpty($filter->subcategory_list_freelance, "auto contest filter (freelance subcategory):  {$tempCategory->name} (C{$tempCategory->id})");
+
+        // check autofilter on subcategories
+        $subcategories = $tempCategory->projectTypes();
+        foreach ($subcategories as $subcategory_data)
+        {
+          $filter->readUserFilter("auto {$subcategory_data->name} (c{$subcategory_data->id})");
+
+          $this->assertEquals("{\"$type\":{\"{$category_data->id}\":{\"{$subcategory_data->id}\":{$subcategory_data->id}}}}", $filter->subcategory_list_contest, "auto contest filter (contest subcategory): {$tempCategory->name} (c{$tempCategory->id})");
+          $this->assertEmpty($filter->subcategory_list_freelance, "auto contest filter (freelance subcategory):  {$tempCategory->name} (c{$tempCategory->id})");
+        }
+
+      }
+
     }
 
   }
