@@ -839,6 +839,14 @@ class UsersFilters extends BaseModel
     // handle categories
     foreach ($categories as $category_id => $subcategories)
     {
+      // don't create new $data elements because any new elements will
+      // not be in the database
+      if (!array_key_exists($category_id, $data))
+      {
+        continue;
+      }
+
+      // populate $data[$category_id]
       if (!is_array($subcategories))
       {
         $data[$category_id]->state = true;
