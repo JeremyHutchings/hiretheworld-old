@@ -57,8 +57,8 @@
             <a href="<?= site_url('designtourney/project/'.$featured_logo->_html->name.'/entries/'.$featured_logo->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket().'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
           </td>
           <td class="span-16 last">
-            <div class="title"><a href="<?= site_url('designtourney/project/'.$featured_logo->url_title(_html->name.'/entries/').$featured_logo->id) ?>"><?= $featured_logo->_html->name ?></a></div>
-            <div><a href="<?= site_url('designtourney/project/'.$featured_logo->url_title(_html->name.'/entries/'.$featured_logo)->id) ?>"><?= $featured_logo->_html->product_description ?></a></div>
+            <div class="title"><a href="<?= site_url('designtourney/project/'.url_title($featured_logo->_html->name).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->_html->name ?></a></div>
+            <div><a href="<?= site_url('designtourney/project/'.url_title($featured_logo->_html->name).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->_html->product_description ?></a></div>
           </td>
           <td class="span-3 prize">
             <a href="<?= site_url('designtourney/project/'.$featured_logo->_html->name.'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->combinedPrizeAmounts() ?></a>
