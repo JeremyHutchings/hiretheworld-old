@@ -233,7 +233,7 @@
         <? if( $balance_credit > 0 ): ?>
           <div class="text-right span-23">
             <div class="span-3">- current balance</div>
-            <div class="span-4 tax-amount"><?= money( $balance_credit ) ?></div>
+            <div class="span-4 balance-amount"><?= money( $balance_credit ) ?></div>
           </div>
         <? endif ?>
         <hr class="span-7" />

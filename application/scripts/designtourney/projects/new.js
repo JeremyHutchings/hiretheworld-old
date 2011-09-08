@@ -34,6 +34,7 @@ function updateViews( data ) {
     $('#paypal-form input[name="amount"]').val( data.project.total );
     $('.total-amount').text( data.project.total );
     $('.tax-amount').text( data.project.tax );
+    $('.balance-amount').text( data.user.balance_credit );
     $('.promo-amount').text( data.project.adjustment );
     $('.contest-name').text( data.project.name );
     $('.contest-summary').text( data.project.public_description );

@@ -282,6 +282,7 @@ class Projects extends CI_Controller {
       $data['project']['adjustment'] = money( $adjustment );
       $data['project']['subtotal'] = money( $subtotal );
       $data['project']['total'] = money( $total );
+      $data['user']['balance_credit'] = money( $balance_credit );
 
       $data['step'] = 4;
     }
@@ -824,24 +825,18 @@ class Projects extends CI_Controller {
       $paymentMethodAdded = false;
       $paymentReceived = false;
 
+      $balance_credit = $this->auth_user->balance(null, null, true);
+      if ( $balance_credit <= 0 ) 
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+
       switch( $type )
       {
         case 'credit card':
           // recalculate amount from data (and don't trust the browser)
           if( $purpose == 'publish' )
-          {
-            $balance_credit = $this->auth_user->balance(null, null, true);
-            if ( $balance_credit <= 0 ) 
-              $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-
-            $amount = $this->project->amount() - $balance_credit;
-          }
+            $amount = $this->project->amount();
           else
             $amount = $this->input->post('amount');
-          $balance_credit = 0;
-          if( $this->auth_user->loggedIn() )
-            $balance_credit = $this->auth_user->balance(null, null, true);
-          if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
           if ( $amount <= $balance_credit )
           {
             $paymentReceived = true; // we don't need payment; set it to true
