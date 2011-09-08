@@ -14,7 +14,7 @@
     <? $mkt_designs = $mkt_bookCovers ?>
   <? elseif( $project->projectType()->_html->name == 'Icons and Buttons' ): ?>
     <? $mkt_designs = $mkt_iconsButtons ?>
-  <? elseif( $project->projectType()->_html->name == 'Small Website' or $project->projectType()->_html->name == 'Large Website' ): ?>
+  <? elseif( $project->projectType()->_html->name == 'Web Page' ): ?>
     <? $mkt_designs = $mkt_websites ?>
   <? elseif( $project->projectType()->_html->name == 'Package Graphics' ): ?>
     <? $mkt_designs = $mkt_packages ?>
