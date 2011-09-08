@@ -264,9 +264,19 @@ class Projects extends CI_Controller {
         $tax = $this->project->tax();
       else
         $tax = $this->project->tax( null, $this->input->post('provinceCode') );
+
+      if( $this->auth_user->loggedIn() )
+      {
+        $balance_credit = $this->auth_user->balance(null, null, true);
+        if ( $balance_credit <= 0 ) 
+          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+      }
+      else
+        $balance_credit = 0;
+
       $subtotal =  $this->project->amount( false, false );
       $adjustment =  $this->project->adjustment();
-      $total = $tax +  $subtotal + $adjustment;
+      $total = $tax +  $subtotal + $adjustment - $balance_credit;
 
       $data['project']['tax'] = money( $tax );
       $data['project']['adjustment'] = money( $adjustment );
@@ -817,7 +827,13 @@ class Projects extends CI_Controller {
         case 'credit card':
           // recalculate amount from data (and don't trust the browser)
           if( $purpose == 'publish' )
-            $amount = $this->project->amount();
+          {
+            $balance_credit = $this->auth_user->balance(null, null, true);
+            if ( $balance_credit <= 0 ) 
+              $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+
+            $amount = $this->project->amount() - $balance_credit;
+          }
           else
             $amount = $this->input->post('amount');
           $balance_credit = 0;
@@ -1675,6 +1691,15 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('step') == 4 or $this->input->get('continue') == 4 )
     {
+      if( $this->auth_user->loggedIn() )
+      {
+        $balance_credit = $this->auth_user->balance(null, null, true);
+        if ( $balance_credit <= 0 ) 
+          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+      }
+      else
+        $balance_credit = 0;
+      $data['balance_credit'] = $balance_credit;
       $data['amount'] = $this->project->amount();
       $custom['amount'] = $data['amount'];
       $data['custom'] = json_encode( $custom );

@@ -405,7 +405,6 @@ $(function()
           success: function(data) {
             if( data.response === true ) {
               $('body').append($(payment_form).hide());
-              console.log($(payment_form));
               payment_form.submit(); 
             }
             else

@@ -165,7 +165,15 @@ class Ajax extends CI_Controller {
     $this->load->library('paypal_lib');
     $this->load->model('project');
     $this->project->read( $this->input->get('id') );
-    $amount = number_format( $this->project->amount(), 2 );
+    if( $this->auth_user->loggedIn() )
+    {
+      $balance_credit = $this->auth_user->balance(null, null, true);
+      if ( $balance_credit <= 0 ) 
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+    }
+    else
+      $balance_credit = 0;
+    $amount = number_format( $this->project->amount() - $balance_credit, 2 );
     if( ENVIRONMENT == 'production' )
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else

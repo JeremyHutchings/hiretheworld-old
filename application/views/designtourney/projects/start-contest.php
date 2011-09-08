@@ -230,10 +230,16 @@
           <div class="span-3">+ tax</div>
           <div class="span-4 tax-amount"><?= money( $project->tax() ) ?></div>
         </div>
+        <? if( $balance_credit > 0 ): ?>
+          <div class="text-right span-23">
+            <div class="span-3">- current balance</div>
+            <div class="span-4 tax-amount"><?= money( $balance_credit ) ?></div>
+          </div>
+        <? endif ?>
         <hr class="span-7" />
         <div class="large text-right span-23">
           <div class="span-3">Total</div>
-          <div class="span-4"><strong class="total-amount"><?= money( $project->amount() ) ?></strong></div>
+          <div class="span-4"><strong class="total-amount"><?= money( $project->amount() - $balance_credit ) ?></strong></div>
         </div>
       </div>
       <? if( !$this->auth_user->loggedIn() ): ?>
