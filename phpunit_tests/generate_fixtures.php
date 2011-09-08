@@ -43,9 +43,15 @@
   // generate a fixture file for $table
   function generateFixture($table)
   {
-    // pull data from db and dump to <table_name>_fixt.yml file
     global $script_path;
-    $fh = fopen("$script_path/fixtures/{$table}_fixt.yml", 'w');
+    $outPath = "$script_path/fixtures";
+    if (!is_dir($outPath))
+    {
+      mkdir($outPath);
+    }
+
+    // pull data from db and dump to <table_name>_fixt.yml file
+    $fh = fopen("$outPath/{$table}_fixt.yml", 'w');
 
     $sql = "SELECT * FROM `$table`";
     $result = mysql_query($sql);
@@ -60,7 +66,7 @@
 
         // strip out (possibly) invalid characters
         $value = trim($value);
-        $value = preg_replace('/[^\x00-\x7F]/', '', $value);
+        //$value = preg_replace('/[^\x00-\x7F]/', '', $value);
         $value = preg_replace('/\n/', "\n    ", $value);
 
         $buf .= ($buf == '') ? '- ' : '  ';
