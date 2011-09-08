@@ -170,7 +170,7 @@
               <? if( $name == 'logo' ): ?>
                 <a href="<?= site_url('logo-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? else: ?>
-                <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.$name.'/'.$project->projectType()->id.'/1') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+                <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.url_title($name).'/'.$project->projectType()->id.'/1') ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? endif ?>
             </div>
           </div>

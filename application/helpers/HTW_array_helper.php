@@ -105,4 +105,58 @@
 
     return $ret;
   }
+
+  /**
+   * check to see if a property exists and that it is the correct type
+   *
+   * Return the property $name from object $data.  Return $default if
+   * the property is not available.
+   *
+   * Also check for the correct type by running the function name passed
+   * in through $validation_func_list.  A validation function takes a
+   * single parameter and is passed the member variable $data->$name.
+   *
+   * $validation_func_list is a pipe-separated list.
+   *
+   * @param mixed (object|array)
+   * @param string
+   * @param string
+   * @param mixed
+   * @return mixed
+   */
+  function getObjProperty($data, $name, $validation_func_list = null, $default = false)
+  {
+    if (is_object($data))
+    {
+      $data = (array)$data;
+    }
+    elseif (!is_array($data))
+    {
+      return $default;
+    }
+
+    if (!array_key_exists($name, $data))
+    {
+      return $default;
+    }
+
+    if (is_null($validation_func_list))
+    {
+      return $data[$name];
+    }
+
+    // check type
+    $validation_func_list = explode('|', $validation_func_list);
+    foreach ($validation_func_list as $validation_func)
+    {
+      if (function_exists($validation_func) && $validation_func($data[$name]))
+      {
+        return $data[$name];
+      }
+
+    }
+
+    return $default;
+  }
+
 ?>

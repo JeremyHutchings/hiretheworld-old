@@ -755,7 +755,7 @@ class Project extends BaseProject
         ->get('dt_projects')
         ->result();
     }
-    
+
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('mkt_material'=>1, 'dt_project_types.name'=>$projectType))
@@ -765,7 +765,7 @@ class Project extends BaseProject
       ->get('dt_projects')
       ->result();
   }
-  
+
   /**
    * Returns the featured contests for a contest type
    *
@@ -2365,6 +2365,25 @@ class Project extends BaseProject
       }
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    $parent_visible = parent::project_get_visible();
+    if ($parent_visible)
+    {
+      // Visibility returns false on private contests, but we only have
+      // to consider private contests if the contest is otherwise
+      // visible.
+      return ($this->is('see')) ? 0 : 1;
+    }
+
+    return 0;
   }
 
   /**

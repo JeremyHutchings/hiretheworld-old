@@ -75,19 +75,20 @@ class SystemProject extends BaseModel
 
   // global project status states (goes in project_global_status)
   // - job models should slot themsevles in one of the following states
+  // - each state is a bit
   static $_GLOBAL_STATUS =
     array
     (
-      'unset'   => 0,  // undefined / unset - should not be visible
-      'draft'   => 1,  // draft - should not be visible
-      'stage'   => 2,  // ready to start - not accepting entries
-      'open'    => 3,  // started - accepting entries
-      'close'   => 4,  // finished - not accepting entries
-      'archive' => 5,  // lifecycle completed - should be frozen
+      'unset'   => 0,   // undefined / unset - should not be visible
+      'draft'   => 1,   // draft - should not be visible
+      'stage'   => 2,   // ready to start - not accepting entries
+      'open'    => 4,   // started - accepting entries
+      'close'   => 8,   // finished - not accepting entries
+      'archive' => 16,  // lifecycle completed - should be frozen
     );
 
   /** constructor */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'projects';
@@ -206,7 +207,9 @@ class SystemProject extends BaseModel
 
         }
 
-        return $this->save_project();
+        // force the project to update to make sure that the loaded row
+        // does not get duplicated
+        return $this->save_project(null, true);
       }
 
     }
@@ -247,7 +250,7 @@ class SystemProject extends BaseModel
    * @param integer entries - update value
    * @return boolean
    */
-  static function update_job_entries($type, $id, $entries)
+  public static function update_job_entries($type, $id, $entries)
   {
     $temp = new self;
     return $temp->read_modify_save_project(
@@ -262,7 +265,7 @@ class SystemProject extends BaseModel
    *
    * @param boolean returns true
    */
-  function validateChild()
+  public function validateChild()
   {
     return true;
   }
@@ -275,7 +278,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return string
    */
-  static function project_object_name($id)
+  public static function project_object_name($id)
   {
     return "project_{$id}";
   }
@@ -289,7 +292,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return string
    */
-  static function job_object_name($type, $id)
+  public static function job_object_name($type, $id)
   {
     return "project_{$type}_{$id}";
   }
@@ -308,7 +311,7 @@ class SystemProject extends BaseModel
    * @param string
    * @return object or false
    */
-  function &project_factory($id = null, $name = null)
+  public function &project_factory($id = null, $name = null)
   {
     if ( ! is_null($id) )
     {
@@ -358,7 +361,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return object or false
    */
-  static function &factory($type, $id, $name = null)
+  public static function &factory($type, $id, $name = null)
   {
     if ( ! isset(self::$_PROJECT_MODEL[$type]) )
     {
@@ -400,6 +403,158 @@ class SystemProject extends BaseModel
     }
 
     return $temp;
+  }
+
+  /**
+   * create job filter query
+   *
+   * Modifies $this->db directly; mainly adds where conditions.
+   *
+   * @param object filter object
+   * @return void
+   */
+  private function createJobFilterQuery($filter)
+  {
+    // Need to load subcategory lists first because they interfere with
+    // $this->db.
+
+    // filter by categories
+    $contest_subcategories = $filter->getContestSubcategories();
+    $freelance_subcategories = $filter->getFreelanceSubcategories();
+
+    // create query from filter data
+    $global_status_mask = (int)$filter->global_status_mask;
+
+    $this->db->from($this->_table);
+
+    // job types
+    $job_types = $filter->getJobTypes();
+    if (count($job_types))
+    {
+      $this->db->where_in('project_type', $job_types);
+    }
+
+    // project subcategories are implemented as an IN condition to avoid a join
+    if (count($contest_subcategories) && count($freelance_subcategories))
+    {
+      // the numbers are taken from config.php $config['sites']
+      $where  = '((`project_subcategory_id` IN (' . implode(',', $contest_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(2, 4, 5)) . ')))';
+      $where .= ' OR ';
+      $where .= '((`project_subcategory_id` IN (' . implode(',', $freelance_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(3)) . ')))';
+
+      // enclosing parentheses are important because of the 'OR'!
+      $this->db->where("($where)");
+    }
+    elseif (count($contest_subcategories))
+    {
+      $this->db->where_in('project_subcategory_id', $contest_subcategories);
+      $this->db->where_in('project_type', array(2, 4, 5));
+    }
+    elseif (count($freelance_subcategories))
+    {
+      $this->db->where_in('project_subcategory_id', $freelance_subcategories);
+      $this->db->where_in('project_type', array(3));
+    }
+
+    $this->db
+      ->where('project_visible', 1)
+      ->where('project_deleted', 0)
+      ->where("(project_global_status & $global_status_mask) > 0");
+
+    // project date should not be null
+    $this->db->where('project_date IS NOT NULL');
+
+    if ($filter->modified_low != -1)
+    {
+      $this->db->where('project_modified >=', date('Y-m-d H:i:s', time() + $filter->modified_low));
+    }
+    if ($filter->modified_high != -1)
+    {
+      $this->db->where('project_modified <=', date('Y-m-d H:i:s', time() + $filter->modified_high));
+    }
+
+    if ($filter->time_low != -1)
+    {
+      $this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
+    }
+    if ($filter->time_high != -1)
+    {
+      $this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
+    }
+
+    if ($filter->amount_low != -1)
+    {
+      $this->db->where('project_amount >=', $filter->amount_low);
+    }
+    if ($filter->amount_high != -1)
+    {
+      $this->db->where('project_amount <=', $filter->amount_high);
+    }
+
+    if ($filter->total_low != -1)
+    {
+      $this->db->where('project_total >=', $filter->total_low);
+    }
+    if ($filter->total_high != -1)
+    {
+      $this->db->where('project_total <=', $filter->total_high);
+    }
+
+    if ($filter->entries_low != -1)
+    {
+      $this->db->where('project_entries >=', $filter->entries_low);
+    }
+    if ($filter->entries_high != -1)
+    {
+      $this->db->where('project_entries <=', $filter->entries_high);
+    }
+
+    return $this->db;
+  }
+
+  /**
+   * loads jobs that match $filter
+   *
+   * @param object filter object
+   * @return array - code igniter db result array
+   */
+  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null)
+  {
+    $this->createJobFilterQuery($filter);
+
+    // process order
+    // TODO: may not want to "order by" if we combine filters?
+    $sort_order = $filter->getSQLOrder();
+    if ($sort_order)
+    {
+      $this->db->order_by($sort_order);
+    }
+
+    // pass limits directly into query
+    if (!isnull($limit_count))
+    {
+      $limit_count = (int)$limit_count;
+      $limit_offset = (!is_null($limit_offset)) ? (int)$limit_offset : '';
+
+      $this->db->limit($limit_count, $limit_offset);
+    }
+
+    return $this->db->get()->result_array();
+  }
+
+  /**
+   * count jobs that match $filter
+   *
+   * @param object filter object
+   * @return int
+   */
+  public function countJobsByFilter($filter)
+  {
+    $this->createJobFilterQuery($filter);
+
+    $this->db->select('COUNT(*) AS num_rows');
+
+    return (int)$this->db->get()->row()->num_rows;
   }
 
   /**

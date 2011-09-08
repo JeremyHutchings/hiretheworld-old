@@ -20,7 +20,7 @@
 class CIU_Loader extends CI_Loader {
 
     var $_ci_loaded_files = array();
-    
+
     /**
      * Load class
      *
@@ -214,12 +214,12 @@ class CIU_Loader extends CI_Loader {
                 $CI->$classvar = new $name($config);
             }
         }
-        
+
         $this->_ci_classes[$class] = $classvar;
     }
-    
+
     // --------------------------------------------------------------------
-    
+
     /**
      * Autoloader
      *
@@ -237,72 +237,72 @@ class CIU_Loader extends CI_Loader {
         include(APPPATH.'config/autoload'.EXT);
         //include_once(APPPATH.'config/autoload'.EXT);
 
-		if ( ! isset($autoload))
-		{
-			return FALSE;
-		}
+    if ( ! isset($autoload))
+    {
+      return FALSE;
+    }
 
-		// Autoload packages
-		if (isset($autoload['packages']))
-		{
-			foreach ($autoload['packages'] as $package_path)
-			{
-				$this->add_package_path($package_path);
-			}
-		}
+    // Autoload packages
+    if (isset($autoload['packages']))
+    {
+      foreach ($autoload['packages'] as $package_path)
+      {
+        $this->add_package_path($package_path);
+      }
+    }
 
-		// Load any custom config file
-		if (count($autoload['config']) > 0)
-		{
-			$CI =& get_instance();
-			foreach ($autoload['config'] as $key => $val)
-			{
-				$CI->config->load($val);
-			}
-		}
+    // Load any custom config file
+    if (count($autoload['config']) > 0)
+    {
+      $CI =& get_instance();
+      foreach ($autoload['config'] as $key => $val)
+      {
+        $CI->config->load($val);
+      }
+    }
 
-		// Autoload helpers and languages
-		foreach (array('helper', 'language') as $type)
-		{
-			if (isset($autoload[$type]) AND count($autoload[$type]) > 0)
-			{
-				$this->$type($autoload[$type]);
-			}
-		}
+    // Autoload helpers and languages
+    foreach (array('helper', 'language') as $type)
+    {
+      if (isset($autoload[$type]) AND count($autoload[$type]) > 0)
+      {
+        $this->$type($autoload[$type]);
+      }
+    }
 
-		// A little tweak to remain backward compatible
-		// The $autoload['core'] item was deprecated
-		if ( ! isset($autoload['libraries']) AND isset($autoload['core']))
-		{
-			$autoload['libraries'] = $autoload['core'];
-		}
+    // A little tweak to remain backward compatible
+    // The $autoload['core'] item was deprecated
+    if ( ! isset($autoload['libraries']) AND isset($autoload['core']))
+    {
+      $autoload['libraries'] = $autoload['core'];
+    }
 
-		// Load libraries
-		if (isset($autoload['libraries']) AND count($autoload['libraries']) > 0)
-		{
-			// Load the database driver.
-			if (in_array('database', $autoload['libraries']))
-			{
-				$this->database();
-				$autoload['libraries'] = array_diff($autoload['libraries'], array('database'));
-			}
+    // Load libraries
+    if (isset($autoload['libraries']) AND count($autoload['libraries']) > 0)
+    {
+      // Load the database driver.
+      if (in_array('database', $autoload['libraries']))
+      {
+        $this->database();
+        $autoload['libraries'] = array_diff($autoload['libraries'], array('database'));
+      }
 
-			// Load all other libraries
-			foreach ($autoload['libraries'] as $item)
-			{
-				$this->library($item);
-			}
-		}
+      // Load all other libraries
+      foreach ($autoload['libraries'] as $item)
+      {
+        $this->library($item);
+      }
+    }
 
-		// Autoload models
-		if (isset($autoload['model']))
-		{
-			$this->model($autoload['model']);
-		}
+    // Autoload models
+    if (isset($autoload['model']))
+    {
+      $this->model($autoload['model']);
+    }
 
     }
     */
-    
+
    /*
     * Can load a view file from an absolute path and
     * relative to the CodeIgniter index.php file
@@ -316,6 +316,138 @@ class CIU_Loader extends CI_Loader {
                 '_ci_return' => $return)
         );
     }
+
+  // --------------------------------------------------------------------
+
+  /**
+   * Load model only - do NOT instantiate it
+   *
+   * This function lets users load models only WITHOUT instantiation.
+   * Use the same path logic as the CI model() function.
+   *
+   * @param string  the name of the class
+   * @return  void
+   */
+  public function model_only($model)
+  {
+    if ($model === '')
+    {
+      return;
+    }
+    elseif (is_array($model))
+    {
+      foreach ($model as $babe)
+      {
+        $this->model_only($babe);
+      }
+      return;
+    }
+
+    $path = '';
+
+    // Is the model in a sub-folder? If so, parse out the filename and path.
+    if (($last_slash = strrpos($model, '/')) !== false)
+    {
+      // The path is in front of the last slash
+      $path = substr($model, 0, $last_slash + 1);
+
+      // And the model name behind it
+      $model = substr($model, $last_slash + 1);
+    }
+
+    $CI =& get_instance();
+
+    $model = strtolower($model);
+
+    foreach ($this->_ci_model_paths as $mod_path)
+    {
+      if ( ! file_exists($mod_path.'models/'.$path.$model.'.php'))
+      {
+        continue;
+      }
+
+      if ( ! class_exists('CI_Model'))
+      {
+        load_class('Model', 'core');
+      }
+
+      require_once($mod_path.'models/'.$path.$model.'.php');
+
+      return;
+    }
+
+    // couldn't find the model
+    show_error('Unable to locate the model you have specified: '.$model);
+  }
+
+  // --------------------------------------------------------------------
+
+  /**
+   * Load temporary model
+   *
+   * This function calls parent::model to load and instantiate a
+   * temporary model.  A temporary model is intended to be used
+   * immediately after it is requested: no state is assumed, so no
+   * external functions should be called that also modify the state of
+   * the model.  The exception is for detached models (see explanation
+   * below).
+   *
+   * A temporary model is exactly the same as the default model except
+   * that it follows a different naming convention.  The name of the
+   * temporary model is tmp_$name.  An object of that name is cached as
+   * a member variable inside the global $CI object.
+   *
+   * The exception is for detached models.  These are created when the
+   * $detached parameter is true.  A detached model is a self-contained
+   * object that is NOT attached to the global $CI object.
+   *
+   * A $model object is returned.  This may be a reference to the cached
+   * temporary object, or a newly created object.
+   *
+   * For most cases, unless the object also does a database read,
+   * creating a new object does not incur too much of a performance
+   * cost.
+   * - for 100000 calls using the htw_user model:
+   *   0.5 seconds for detached = false
+   *   2.2 seconds for detached = true
+   * - compare with roughly 1 second for 1000 calls to create and read,
+   *   regardless of the value of detached
+   *
+   * @param string  the name of the class
+   * @param mixed  attached of detached mode
+   * @param bool  database connection
+   * @return object
+   */
+  public function model_temp($model, $detached = false, $db_conn = false)
+  {
+    $name = "temp_$model";
+
+    // Slightly optimizing to not even try to create the global instance
+    // of the temp object if it already exist, but always create one
+    // instance of the temp object so that we know the model has been
+    // loaded.
+    $CI =& get_instance();
+    if ( ! property_exists($CI, $name) )
+    {
+      $this->model($model, $name, $db_conn);
+    }
+
+    if ($detached === true)
+    {
+      // return a newly created temp object that is independent of the
+      // global temp object
+      return new $model;
+    }
+    else
+    {
+      // return a pointer to the global temp object
+      // - modifying the member variables of the returned object will
+      //   also modify the member variables of the global temp object
+      return $CI->$name;
+    }
+
+  }
+
 }
 
 /* End of file CIU_Loader.php */
