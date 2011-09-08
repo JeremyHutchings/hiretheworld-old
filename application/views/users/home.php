@@ -231,7 +231,7 @@
                    <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
                    
                   </a>
-                  <? else: ?>
+                  <? elseif(!$this->auth_user->rated($contest->owner())): ?>
                     <? if($contest->getContestType() == category::$_TYPES['dt_project']) :?>
                      Wait for the owner to reply or 
                         <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
