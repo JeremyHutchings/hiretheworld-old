@@ -1,6 +1,6 @@
 <? if( $project->winnersSelected() ): ?>
-  <div class="span-10 prepend-6 center last prepend-top append-bottom">
-    <a class="action span-10 prepend-6 medium" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
+  <div class="button-container align-center clear">
+    <a class="action medium" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
   </div>
   <hr />
 
@@ -30,7 +30,7 @@
       <? if( $count < 5 ):  // show only 4 out of the max. 5 marketing-ready designs, in case 1/5 is the same contest as the page's contest  ?>
         <? if( $mkt_design->id != $project->id ): ?>
           <div class="example-design <?= ($count != count($mkt_designs)) ? ('span-12 '.(($count%2) ? 'last' : '')) : '' ?>">
-            <a href="<?= site_url('designtourney/project/'.$mkt_design->_html->name.'/entries/'.$mkt_design->id) ?>">
+            <a href="<?= site_url('designtourney/project/'.url_title($mkt_design->_html->name).'/entries/'.$mkt_design->id) ?>">
               <img src="<?= get_link($this->config->item('container_bucket'), $mkt_design->bucket().'/'.$mkt_design->winners(1)->entry()->name()) ?>" alt="<?= $mkt_design->owner()->_html->user_name ?>'s new logo" width="350px" />
             </a>
           </div>
@@ -125,8 +125,8 @@
     </table>
   <? endif ?>
 
-  <div class="span-18 prepend-2 center last prepend-top">
-    <a class="action span-18 prepend-3 large" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+  <div class="align-center">
+    <a class="action large" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
   </div>
   <div class="span-23 prepend-top button-container silver more append-bottom">
     <em>Did you know?</em>  You can also use design contests for your:

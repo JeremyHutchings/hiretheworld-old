@@ -7,6 +7,7 @@
       <div class="span-5 prepend-top prepend-1 append-1">
         <a href="<?= HTW.'freelancer-profile/'.$candidate->_html->user_name ?>" class="action" title="View Entire Profile">View Entire Profile</a>
       </div>
+      <? $this->feedback_score = $candidate->feedbackScore('provider'); ?>
       <? $this->feedback = $candidate->feedbackFull('provider'); ?>
       <? $this->load->view("users/profile-provider-ratings"); ?>
       <? // ACTIVITY SUMMARY ?>
@@ -69,7 +70,7 @@
         <div class="span-16 last prepend-top right" id="actions">
           <? if( !$candidate->isHired($job) and !$candidate->isPending() ): ?>
             <div class="span-3 prepend-6">
-              <a href="#" title="Interview Candidate" class="interview action">Interview</a>
+              <a href="#" title="Interview Candidate" class="interview action">Send Message</a>
             </div>
             <div class="span-3">
               <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->provider_id.'/#hire-form-div' ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
