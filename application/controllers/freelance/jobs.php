@@ -44,7 +44,7 @@ class Jobs extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   public function view($id, $filter = 'applied')
   {
     $this->job->read($id);
@@ -56,7 +56,7 @@ class Jobs extends CI_Controller {
     elseif ((!$this->job->private and $this->job->approved) or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
     {
       if ( $this->auth_user->owns($this->job) and $this->job->isDraft() ) { $this->create(null); return; }
-      
+
       if( $this->auth_user->owns($this->job) )
       {
         $data['candidates'] = $this->job->candidates( $filter );
@@ -107,24 +107,24 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ); 
+      $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
       $data['categories'] = $this->categories();
-			$data['durations'] = $this->durations();
-			$data['workloads'] = $this->workloads();
-			$data['skills'] = $this->skills();
-			$data['job'] = $this->job;
-			$data['error'] = $error;
+      $data['durations'] = $this->durations();
+      $data['workloads'] = $this->workloads();
+      $data['skills'] = $this->skills();
+      $data['job'] = $this->job;
+      $data['error'] = $error;
       $data['job_types'] = job:: $_TYPES;
       $data['workload_types'] = job:: $_WORK_LOADS;
-      
+
       $this->load->model_only('candidate');
       $data['duration_types'] = candidate:: $_DELIVERY;
-			$data['view'] = 'jobs/form';
+      $data['view'] = 'jobs/form';
 
-			$data['assets'] = get_assets('freelance/jobs/create');
-			$data['page_title'] ='Post a New Job' ;
-			$data['page_description'] = '';
-			$this->load->view('includes/main', $data);
+      $data['assets'] = get_assets('freelance/jobs/create');
+      $data['page_title'] ='Post a New Job' ;
+      $data['page_description'] = '';
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -239,7 +239,7 @@ class Jobs extends CI_Controller {
 
           // Set 'approved' to false, this means that the job will need moderators to approve it
           $this->approved = 0;
-          
+
           // Setting the job status
           if( $this->job->publish_date == '(null)')
           {
@@ -257,17 +257,17 @@ class Jobs extends CI_Controller {
             $this->job->estimated_start_date = date('Y-m-d', strtotime($this->job->estimated_start_date));
           if ($this->job->estimated_end_date)
             $this->job->estimated_end_date = date('Y-m-d', strtotime($this->job->estimated_end_date));
-         
+
          // If the employer picks an option from the dropdown
          // we will save their choice into the database.
          // If they specify an 'other' option, then make sure it
          // is not blank, and then save it.
           if ( $source = $this->input->post('heard-about-us') ) {
             $other_source = $this->input->post( 'heard-elsewhere' );
-          
+
           // We're only saving if the employer filled out the other field ( non empty )
           // or selected a pre-filled option
-          if( ( $other_source !== false and trim( $other_source ) !== ''  ) ) 
+          if( ( $other_source !== false and trim( $other_source ) !== ''  ) )
             $this->auth_user->saveHeardSource( $other_source );
           elseif( $other_source === false )
             $this->auth_user->saveHeardSource( $source );
@@ -332,7 +332,7 @@ class Jobs extends CI_Controller {
       {
         // shouldn't get to here
         $this->session->set_usermsg(4, 'You have supplied an invalid budget.');
-				$this->create( $errors );
+        $this->create( $errors );
       }
 
     }
@@ -461,7 +461,7 @@ class Jobs extends CI_Controller {
     {
       $this->job->mod_approve();
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
-      
+
       if( !$this->job->notification_sent and !$this->job->private and $this->job->status == job::$_STATUS['open'] )
       {
         $this->notifyContractors($this->job->id);
@@ -469,7 +469,7 @@ class Jobs extends CI_Controller {
         $this->job->save();
         $this->session->set_usermsg(2, "Notifications have been sent out to interested contractors.");
       }
-      
+
       redirect('admin/jobs');
     }
     else
@@ -487,14 +487,14 @@ class Jobs extends CI_Controller {
       $this->job->delete();
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
       $this->load->model('notification', 'notification', true);
-			$this->notification->adminDelete($this->job, $this->job->owner());
+      $this->notification->adminDelete($this->job, $this->job->owner());
       $all = $this->job->candidates('active');
       $this->load->model('HTW_user', 'user', true);
-			foreach($all as $guy)
-			{
+      foreach($all as $guy)
+      {
         $user = $this->user->load($guy);
-				$this->notification->adminDelete($this->job, $user, false);
-			}
+        $this->notification->adminDelete($this->job, $user, false);
+      }
       redirect('admin/jobs');
     }
     else
@@ -503,7 +503,7 @@ class Jobs extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   public function adminRestore($id)
   {
     $this->job->read($id);
@@ -568,7 +568,7 @@ class Jobs extends CI_Controller {
     $this->load->model('category', 'category', true);
     $this->load->model('subcategory', 'subcategory', true);
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
-    
+
 
     $data['categoryObject'] = $this->category;
     $data['subcategoryObject'] = $this->subcategory;
@@ -590,7 +590,7 @@ class Jobs extends CI_Controller {
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
-    
+
     // if there are post content, that means we are using the filters on the page
     if( isNull($id) ) $id = array();
 
@@ -643,7 +643,7 @@ class Jobs extends CI_Controller {
       $conditions['search'] = $keyword;
     }
 
-    if( is_numeric($page_number) ) 
+    if( is_numeric($page_number) )
       $data['jobs'] = $this->job->get( $conditions, null, 20, ($page_number - 1) * 20 );
     else
       $data['jobs'] = $this->job->get( $conditions );
@@ -685,7 +685,7 @@ class Jobs extends CI_Controller {
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response', $data);
   }
-  
+
   public function categorySkills($category_id)
   {
     $this->load->model('skill', 'skill', true);
@@ -693,7 +693,7 @@ class Jobs extends CI_Controller {
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response', $data);
   }
-    
+
 
   private function categories()
   {
@@ -722,4 +722,3 @@ class Jobs extends CI_Controller {
     return $this->skill->all();
   }
 }
-?>

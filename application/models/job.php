@@ -1055,6 +1055,24 @@ class Job extends BaseProject
    *
    * @return int
    */
+  public function project_get_visible()
+  {
+    $parent_visible = parent::project_get_visible();
+    if ($parent_visible)
+    {
+      // Visibility returns false on private jobs, but we only have to
+      // consider private jobs if the job is otherwise visible.
+      return ($this->visibility() == 'Public') ? 1 : 0;
+    }
+
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
   public function project_get_global_status()
   {
     $ci = &get_instance();
@@ -1230,4 +1248,3 @@ class Job extends BaseProject
     return $valid;
   }
 }
-?>
