@@ -1,6 +1,6 @@
 $(function()
 {
-  $('form#interview-form').validate();
+  $('form#message-form').validate();
 	$('div.full-comment').not(':last').hide();
   $('div.excerpt:last').hide();
   $('div.filler:last').show();
@@ -49,7 +49,7 @@ $(function()
   $('a.btn-send').click(function(ev)
   {
     ev.preventDefault();
-    $('form#interview-form').submit();
+    $('form#message-form').submit();
   });
   
   $('a.btn-submit').live('click',function(ev)

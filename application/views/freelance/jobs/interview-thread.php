@@ -54,7 +54,7 @@
 	</div>
 <? elseif( $job->allowMessage($this->auth_user) ): ?>
   <div class="span-24 last">
-    <form id="interview-form" action="<?= HTW.'freelance/applications/interview' ?>" method="post" enctype="multipart/form-data">
+    <form id="message-form" action="<?= HTW.'freelance/applications/interview' ?>" method="post" enctype="multipart/form-data">
       <div class="span-24 last">
         <?= form_textarea('body',set_value('body'),'class="span-24 grey-background required"') ?>
       </div>
