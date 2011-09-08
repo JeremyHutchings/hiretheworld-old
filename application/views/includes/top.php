@@ -14,6 +14,9 @@
     <? // Logo and Bar section ?>
     <div id="logo">
       <a href="<?= site_url() ?>"><img src="<?= site_url('application/images/nav-logo.png') ?>" alt="Hire the World" /></a>
+      <meta itemprop="name" content="HiretheWorld" />
+      <meta itemprop="url" content="<?= HTW ?>" />
+      <meta itemprop="description" content="<?= $page_description ?>" />
     </div>
     <div id="logoBar">
       <img src="<?= site_url('application/images/nav-bar.png') ?>" />

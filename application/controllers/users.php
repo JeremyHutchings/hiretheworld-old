@@ -471,7 +471,16 @@ class Users extends CI_Controller {
   {
     $user_name = $this->input->post('user_name');
     $password = $this->input->post('password');
-    if( $this->auth_user->authenticate($user_name, $password) )
+
+    // need to set validation rules or else login.php view calling
+    // setValue will fail because it doesn't expect the form validation
+    // object to have been loaded
+    $this->form_validation->set_rules('user_name','User name','required');
+    $this->form_validation->set_rules('password','Password','required');
+
+    // make sure we run validation so that setValue will work properly
+    // later
+    if( $this->form_validation->run() && $this->auth_user->authenticate($user_name, $password) )
     {
       $this->session->set_userdata('auth_user_id', $this->auth_user->id);
 
@@ -873,7 +882,6 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('skill', 'skill', true);
-      $data['view'] = 'users/skills';
       $data['skills'] = $this->skill->all();
       if ($skillId == '')
       {

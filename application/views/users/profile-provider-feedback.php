@@ -7,6 +7,7 @@
     <? // Feedback and Portfolio Display ?>
     <div id="profileLeft" class="span-7 container last">
       <? $this->feedback = $user->feedbackFull('provider'); ?>
+      <? $this->feedback_score = $user->feedbackScore('provider'); ?>
       <? $this->load->view("users/profile-provider-ratings"); ?>
       <? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObject->all($user)) > 0 ) ): ?>
       <div id="featuredPortfolioItem" class="span-7 append-bottom">
@@ -129,11 +130,15 @@
         ?>
         <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
             <hr class="span-16 activity-separator"/>
-          <div class="instance-info span-8">
-            <div class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
-            <div class="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
+          <div itemscope="itemscope" itemtype="http://schema.org/Event" class=       "instance-info span-8">
+            <div itemprop="name" class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
+            <div itemtypeclass="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
             <div class="instance-type span-7 last"><strong>Type: </strong><?= $activityObject->type ?></div>
-            <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activityObject->budget) ?></div>
+            <div itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" class="instance-budget span-7 last"><strong>Budget: </strong><span itemprop="price"><?= money($activityObject->budget) ?></span></div>
+            <meta itemprop="startDate"    content="<?= $activity->start_date ?>"/>
+            <meta itemprop="endDate"      content="<?= $activity->end_date ?>"/>
+            <meta itemprop="duration"     content="<?= $activity->duration_days ?>"/>
+            <meta itemprop="description"  content="<?= $activityObject->type . ' ' . $contest_type ?>"/>
           </div>
           <div class="instance-details span-6">
           

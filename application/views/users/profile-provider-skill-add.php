@@ -15,7 +15,7 @@
     <div class="span-16 append-bottom">
       <div class="span-2"><strong>Last Used</strong></div>
       <div class="span-6">
-        <?= form_input('last_used',date('Y'),'class="required span-2"') ?>
+        <?= form_input('last_used',date('Y'),'class="required span-2" max="'.date('Y').'"') ?>
       </div>
       <div class="span-4"><strong>Level</strong></div>
       <div class="span-3">
