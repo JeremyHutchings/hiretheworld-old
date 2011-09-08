@@ -8,7 +8,7 @@
   </div>
   <div class="span-3">
     <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/invited') . '#applicants' ?>" <?= ($filter == 'invited')? 'class="current"' : '' ?>>
-      Invited<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+      Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
   <div class="span-3">
