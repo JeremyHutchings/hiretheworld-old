@@ -1,6 +1,12 @@
 #!/usr/bin/php
 <?
   // generate fixture for table
+  // - usage:
+  //   - no arguments: generate for all tables in $tables array
+  //   - arguments: generate for all arguments (as table names) if they
+  //     appear in the tables array
+  // - the $tables array is defined in 'generate_fixtures_tables.php'
+
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
