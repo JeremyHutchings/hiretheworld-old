@@ -107,7 +107,7 @@ function setup()
       label_container: $('#length-labels'),
       value: $('input[name="length"]').val(),
       slide: function(event, ui) {
-        console.log(ui.value);
+        $('input[name="length"]').val(ui.value);
       },
       stop: function(event, ui) {
         $('#brief-form').ajaxSubmit({
