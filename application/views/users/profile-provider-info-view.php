@@ -50,10 +50,11 @@
           echo '<br /><span class="quiet">Find me on the web:</span>&nbsp;';
           foreach ($users_links as $link):
             if ($link['about_me'] == 1):
-                $rel = 'rel="me"';
-              endif;?>
-            <a <?= $rel ?> href="<?= $link['url'] ?>"><?= $link['link_name'] ?></a>&nbsp;
-          <? endforeach ?>
+              $rel = 'rel="me"';
+            else:
+              $rel = '';
+            endif;?>
+            <a <?= $rel ?> href="<?= correct_url($link['url']) ?>"><?= $link['link_name'] ?></a>&nbsp;<? endforeach ?>
       <? endif ?>
     </div>
 
