@@ -2245,22 +2245,22 @@ class HTW_User extends BaseModel
       $index = $index.'_'.$usertype;
       $this->$index = $this->db->query(
       "
-      select * from
-      (select 'contest' activity_type, dt_projects_winners.id as `source_id`, dt_projects.id as `project_id`, dt_projects_winners.entry_id, dt_projects.owner_id as `user_id`, date_add(dt_projects.start_date, INTERVAL dt_projects.length DAY) as `date`
-      from dt_projects
-      left join dt_entries on dt_projects.id = dt_entries.project_id
-      left join dt_projects_winners on dt_entries.id = dt_projects_winners.entry_id
-      where dt_projects.status not in (1,5)
+      SELECT * FROM
+      (SELECT 'contest' AS activity_type, dt_projects_winners.id AS `source_id`, dt_projects.id AS `project_id`, dt_projects_winners.entry_id, dt_projects.owner_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
+      FROM dt_projects
+      LEFT JOIN dt_entries ON dt_projects.id = dt_entries.project_id
+      LEFT JOIN dt_projects_winners ON dt_entries.id = dt_projects_winners.entry_id
+      WHERE dt_projects.status NOT IN (1,5)
 
-      union
+      UNION
 
-      select 'job' activity_type, fr_assignments.id as `source_id`, fr_jobs.id as `project_id`, 0 as `entry_id`, fr_jobs.owner_id as `user_id`, ifnull( ifnull(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) as `date`
-      from fr_jobs
-      left join fr_assignments on fr_jobs.id = fr_assignments.job_id
-      where status > 3 and fr_jobs.deleted = 0 and (fr_assignments.reason_id is null or fr_assignments.reason_id <> 4) ) as activities
-      where user_id = $this->id
-      group by project_id
-      order by date desc
+      SELECT 'job' AS activity_type, fr_assignments.id AS `source_id`, fr_jobs.id AS `project_id`, 0 AS `entry_id`, fr_jobs.owner_id AS `user_id`, IFNULL(fr_assignments.start_date, fr_jobs.estimated_start_date) AS `start_date`, IFNULL( IFNULL(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) AS `end_date`, IFNULL(DATEDIFF(fr_assignments.end_date, fr_assignments.start_date), fr_jobs.duration) AS `duration_days`
+      FROM fr_jobs
+      LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
+      WHERE STATUS NOT IN (3,5) AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
+      WHERE user_id = $this->id
+      GROUP BY project_id
+      ORDER BY end_date DESC;
       "
       )->result();
     }
@@ -2269,18 +2269,19 @@ class HTW_User extends BaseModel
       $index = $index.'_'.$usertype;
       $this->$index = $this->db->query(
       "
-      select * from
-      (select 'contest' activity_type, dt_projects_winners.id as `source_id`, dt_entries.project_id, dt_projects_winners.entry_id, dt_entries.designer_id as `user_id`, date_add(dt_projects.start_date, INTERVAL dt_projects.length DAY) as `date`
-      from dt_projects_winners
-      join dt_entries on dt_entries.id = dt_projects_winners.entry_id
-      join dt_projects on dt_projects.id = dt_entries.project_id
+      SELECT * FROM
+      (SELECT 'contest' activity_type, dt_projects_winners.id AS `source_id`, dt_entries.project_id, dt_projects_winners.entry_id, dt_entries.designer_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
+      FROM dt_projects_winners
+      JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
+      JOIN dt_projects ON dt_projects.id = dt_entries.project_id
 
-      union
+      UNION
 
-      select 'job' activity_type, fr_assignments.id as `source_id`, fr_assignments.job_id as `project_id`, 0 as `entry_id`, fr_assignments.provider_id as `user_id`, fr_assignments.end_date as `date`
-      from fr_assignments where (fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)) as activities
-      where user_id = $this->id
-      order by date desc
+      SELECT 'job' activity_type, fr_assignments.id AS `source_id`, fr_assignments.job_id AS `project_id`, 0 AS `entry_id`, fr_assignments.provider_id AS `user_id`, fr_assignments.start_date, fr_assignments.end_date AS `end_date`, DATEDIFF(fr_assignments.end_date, fr_assignments.start_date) AS `duration_days`
+      FROM fr_assignments WHERE (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4)) AS activities
+      
+      WHERE user_id = $this->id
+      ORDER BY end_date DESC;
       "
       )->result();
     }
