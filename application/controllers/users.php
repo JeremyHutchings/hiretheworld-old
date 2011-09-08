@@ -1327,7 +1327,7 @@ class Users extends CI_Controller {
         elseif ($page == 'feedback')
         {
           $this->load->model('candidate');
-          $this->load->model('users_links', 'users_links', true);          
+          $this->load->model('users_links', 'users_links', true);
           $data['candidate'] = $this->candidate;
           $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
           $data['users_links'] = $this->users_links->all($this->user->id);
