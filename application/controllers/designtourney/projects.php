@@ -729,6 +729,7 @@ class Projects extends CI_Controller {
     {
       $this->load->model('comment', 'comment', true);
       $this->load->model('dt_user', 'author', true);
+      $this->load->model('file');
       $this->comment->project_id = $this->project->id;
 
       $data['project_type'] = $this->project->projectType();
@@ -736,6 +737,7 @@ class Projects extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['comments'] = $this->project->comments();
       $data['project'] = $this->project;
+      $data['fileObj'] = $this->file;
       $data['page'] = 'brief';
       $data['content_file'] = 'projects/default-brief';
 

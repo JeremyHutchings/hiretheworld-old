@@ -27,10 +27,12 @@
 				<p><?= $project->_html->getAnswer($question->id) ?></p>
 			<? endif?>
 		<? endforeach?>
-		<? if( $project->file() ): ?>
+		<? if( count( $project->files() ) ): ?>
 			<hr/>
 			<h3>Files</h3>
-			<p><a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a></p>
+      <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
+			  <p><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a></p>
+      <? endforeach ?>
 		<? endif ?>
 	</div>
 	<? // RIGHT SECTION ?>

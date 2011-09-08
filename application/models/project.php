@@ -711,9 +711,14 @@ class Project extends BaseProject
 
   public function files()
   {
-    $ci = & get_instance();
-    $ci->load->model('file');
-    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+    $index = '_project_files_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $ci->load->model('file');
+      $this->_custom_vars[$index] = $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+    }
+    return $this->_custom_vars[$index];
   }
   /**
    * Get projects (including end date, sort and active fields) that matches $conditions. @todo unsure if fields are kept

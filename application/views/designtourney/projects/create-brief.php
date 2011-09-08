@@ -125,7 +125,7 @@
         <?= form_label('Upload File(s)') ?>
         <span> <br/>Upload any files you think would help our designers understand what you would like in a <?= strtolower( $project_type->name ) ?>. <br/> </span>
         <? foreach($project->files() as $file): $file = $fileObj->load($file) ?>
-          <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>"><?= $file->name ?></a>
+          <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->name ?></a>
           <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
           <hr />
         <? endforeach ?>
