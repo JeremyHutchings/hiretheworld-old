@@ -359,12 +359,12 @@ class Applications extends CI_Controller {
         if ( $this->upload->file_size > $config['max_size'] )
         {
           $this->session->set_usermsg(4, 'Sorry, the file you are attempting to upload is larger than the permitted size. <br />Please make sure the file size
-          is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#interview-thread">try again</a>.');
+          is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#message-form">try again</a>.');
         }
         else 
         {
           $this->session->set_usermsg(4, 'Sorry, we were unable to send your message. There was a problem uploading the file. 
-          You may <a class="scroll-to-interview-thread" href="#interview-thread">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
+          You may <a class="scroll-to-interview-thread" href="#message-form">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
         redirect($redirect_link, true);
       }

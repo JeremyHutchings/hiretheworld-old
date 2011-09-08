@@ -1,7 +1,7 @@
 /* Anthony, 08/30 */
 
 /* Extra dates in fr_jobs */
-alter table fr_jobs add activity_date date;
+alter table fr_jobs add last_change_date date;
 alter table fr_jobs add start_date date;
 update fr_jobs set start_date=(select max(start_date) from fr_assignments where fr_assignments.job_id=fr_jobs.id);
  
@@ -32,25 +32,25 @@ update fr_jobs set status = 1 where status = 4;
 'canceled'    2 => 2,   
 'pending'     5 => 3,  
 'open'        1 => 4, 
-'interviewing'7 => 5,  
-'hired'       8 => 6,  
-'ended'       9 => 7
+'interviewing'7 => 4,  
+'hired'       8 => 5,  
+'ended'       9 => 6
 */
 update fr_jobs set status = 4 where status = 1;
 update fr_jobs set status = 1 where status = 3;
 update fr_jobs set status = 3 where status = 5;
-update fr_jobs set status = 5 where status = 7;
-update fr_jobs set status = 6 where status = 8;
-update fr_jobs set status = 7 where status = 9;
+update fr_jobs set status = 4 where status = 7;
+update fr_jobs set status = 5 where status = 8;
+update fr_jobs set status = 6 where status = 9;
  
 /* make the jobs 'ended' if they have finished assignments */
-update fr_jobs set status = 7 where id in (select job_id from fr_assignments where end_date is not null and reason_id!=3);
+update fr_jobs set status = 6 where id in (select job_id from fr_assignments where end_date is not null and reason_id!=3);
  
 /* make the jobs 'hired' if they have started assignments */
-update fr_jobs set status = 6 where id in (select job_id from fr_assignments where end_date is null);
+update fr_jobs set status = 5 where id in (select job_id from fr_assignments where end_date is null);
 
 /* make the open jobs 'interviewing' if they have candidates in the 'interviewing' status */
-update fr_jobs set status = 5 where id in (select job_id from fr_candidates where status>=7) and status=4;
+update fr_jobs set status = 4 where id in (select job_id from fr_candidates where status>=7) and status=4;
 
 /* make the applications 'hired' if they are related to finished assignments */
 update fr_candidates set status=9 where id in (select application_id from fr_assignments where end_date is not null) and status!=9;

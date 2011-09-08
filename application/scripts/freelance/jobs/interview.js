@@ -31,13 +31,6 @@ $(function()
     }
 	});
 
-  $('a.scroll-to-interview-thread').click(function() {
-     var elementClicked = $(this).attr("href");
-     var destination = $(elementClicked).offset().top;
-     $("html:not(:animated),body:not(:animated)").animate({ scrollTop: destination + $('#interview-thread').height()}, 500 );
-     return false;
-  });
-
   $('a.interview:not(".preface")').live('click',function(ev)
   {
     ev.preventDefault();

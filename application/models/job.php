@@ -56,7 +56,7 @@ class Job extends BaseProject
   /** @var date */
   var $start_date;
   /** @var date */
-  var $activity_date;
+  var $last_change_date;
   /** @var datetime */
   var $close_date;
 
@@ -81,10 +81,8 @@ class Job extends BaseProject
     'canceled'     => 2,   // Visible for the owner only. Owner can repost (create another job posting with the same content)
     'pending'      => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
     'open'         => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-    'interviewing' => 5,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-                           // @todo: do we really need this status?
-    'hired'        => 6,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
-    'ended'        => 7    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
+    'hired'        => 5,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
+    'ended'        => 6    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
                            // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
   );
 
@@ -140,12 +138,10 @@ class Job extends BaseProject
       }
       else
       {
-        if( $status == 'open' )
-          return array(self::$_STATUS['open'], self::$_STATUS['interviewing']);
-        elseif( $status == 'allow invitation' )
-          return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['interviewing']);
+        if( $status == 'allow invitation' )
+          return array(self::$_STATUS['pending'], self::$_STATUS['open']);
         elseif( $status == 'active' )
-          return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['interviewing'], self::$_STATUS['hired']);
+          return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['hired']);
         elseif( $status == 'archive' )
           return array(self::$_STATUS['canceled'], self::$_STATUS['ended']);
         elseif( isset(self::$_STATUS[$status]) )
@@ -397,8 +393,7 @@ class Job extends BaseProject
     // Special status alias for jobs that are in negotiation process
     if( $status == 'negotiation' )
       return ($this->status == self::$_STATUS['pending']
-           or $this->status == self::$_STATUS['open']
-           or $this->status == self::$_STATUS['interviewing']);
+           or $this->status == self::$_STATUS['open']);
     
     if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
     return ( $this->status == $status );
@@ -422,7 +417,7 @@ class Job extends BaseProject
     
     if( $this->status == self::$_STATUS['draft'] )
     {
-      $diff = diffToString(diff($now, $this->activity_date));
+      $diff = diffToString(diff($now, $this->last_change_date));
       $short = 'Draft';
       if( $format == 'full' ) return $short.' Created '.$diff;
     }
@@ -437,12 +432,6 @@ class Job extends BaseProject
       $diff = diffToString(diff($now, $this->publish_date));
       $short = 'Open';
       if( $format == 'full' ) return $short.'. Published '.$diff;
-    }
-    elseif( $this->status == self::$_STATUS['interviewing'] )
-    {
-      $diff = diffToString(diff($now, $this->publish_date));
-      $short = 'Open';
-      if( $format == 'full' ) return 'Interview started '.$diff;
     }
     elseif( $this->status == self::$_STATUS['hired'] )
     {
@@ -756,8 +745,8 @@ class Job extends BaseProject
     if( $this->estimated_end_date )
       $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
   
-    // Last activity date is now
-    $this->activity_date = date('Y-m-d H:i:s');
+    // Last change date is now
+    $this->last_change_date = date('Y-m-d H:i:s');
     
     return parent::save();
   }
@@ -817,20 +806,6 @@ class Job extends BaseProject
   {
     $this->status = self::$_STATUS['canceled'];
     $this->close_date = date('Y-m-d H:i:s');
-    return $this->save();
-  }
-
-  /**
-   * Changes the job status to 'interviewing'.
-   * @todo do we need this status and this function?
-   *
-   * @return {boolean}
-   */
-  public function interview()
-  {
-    if( !$this->is('pending') ) return false;
-
-    $this->status = self::$_STATUS['interviewing'];
     return $this->save();
   }
 
@@ -1010,7 +985,6 @@ class Job extends BaseProject
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
-      case self::$_STATUS['interviewing'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['hired'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['archive'];
       case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['archive'];

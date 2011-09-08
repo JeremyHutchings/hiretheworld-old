@@ -592,7 +592,6 @@ class Candidate extends BaseModel
   {
     $this->status = self::$_STATUS['interviewing'];
     $this->save();
-    $this->job()->interview();
   }
 
   /**
