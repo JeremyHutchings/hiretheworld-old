@@ -93,18 +93,27 @@
             <div class="giant"><?= money($proj->project_total, true) ?></div>
           </div>
           <div class="span-4 v-divider">
-            <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
-              Time Remaining
-            </div>
             <?
               // only use the first bit of remaining time
-              $remainingTime = $proj->obj->remainingTime();
-              if (preg_match('/^(\d+)\s*(\w+)/', $remainingTime, $matches))
+              if ($isOpen)
               {
-                $remainingTime = "{$matches[1]} {$matches[2]}";
+                $remainingLabel = 'Time Remaining';
+                $remainingTime = $proj->obj->remainingTime();
+                if (preg_match('/^(\d+)\s*(\w+)/', $remainingTime, $matches))
+                {
+                  $remainingTime = "{$matches[1]} {$matches[2]}";
+                }
+              }
+              else
+              {
+                $remainingLabel = 'Date Ended';
+                $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
               }
             ?>
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
+              <?= $remainingLabel ?>
+            </div>
             <div class="giant"><?= $remainingTime ?></div>
           </div>
           <div class="span-3">
