@@ -1,3 +1,10 @@
+<? // THE POST A JOB BUTTON ON THE TOP ?>
+<div class="span-24">
+  <div class="prepend-21 span-3 right last">
+    <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
+  </div>
+</div>
+
 <div class="portalBlock span-24 prepend-top">
   <div class="portalHeader span-24">
     <h3><?= $page_description ?></h3>
