@@ -103,7 +103,7 @@
           <? endif ?>
         </div>
       </div>
-      <?= form_hidden('provider_id', $application->id) ?>
+      <?= form_hidden('provider_id', $application->provider_id) ?>
       <?= form_hidden('job_id', $job->id) ?>
       <div class="span-24 last append-bottom prepend-top">
         <div class="span-6 prepend-14"><a class="btn-submit action" href="#">Offer Job to Contractor</a></div>

@@ -701,6 +701,21 @@ class Assignment extends BaseModel
     }
   }
 
+  /**
+   * Passes the save call up to parent::save().
+   * 
+   * @return boolean 
+   */
+  public function save()
+  {
+    // Save the record
+    $ret = parent::save();
+
+    if( !empty($this->end_date) ) $ret = $this->job()->end();
+    
+    return $ret;
+  }
+
   public function validateChild()
   {
     $valid = true;

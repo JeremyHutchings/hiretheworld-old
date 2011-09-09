@@ -303,7 +303,7 @@ class Candidate extends BaseModel
     {
       $diff = diffToString(diff($now, $this->activity_date));
   
-      if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Message sent '.$diff;
+      if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Last message '.$diff;
       elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
       elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
       elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
@@ -590,7 +590,8 @@ class Candidate extends BaseModel
    */
   public function interview()
   {
-    $this->status = self::$_STATUS['interviewing'];
+    if( !$this->is('hired') and !$this->application->is('pending') )
+      $this->status = self::$_STATUS['interviewing'];
     $this->save();
   }
 

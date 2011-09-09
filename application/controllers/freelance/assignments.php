@@ -139,7 +139,6 @@ class Assignments extends CI_Controller {
 
   public function endAssignment($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->load->model('comment', 'comment', true);
     $this->load->model('reason', 'reason', true);
     $this->assignment->read($id);
