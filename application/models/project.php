@@ -2372,25 +2372,6 @@ class Project extends BaseProject
    *
    * @return int
    */
-  public function project_get_visible()
-  {
-    $parent_visible = parent::project_get_visible();
-    if ($parent_visible)
-    {
-      // Visibility returns false on private contests, but we only have
-      // to consider private contests if the contest is otherwise
-      // visible.
-      return ($this->is('see')) ? 0 : 1;
-    }
-
-    return 0;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
   public function project_get_global_status()
   {
     $ci = &get_instance();
