@@ -46,6 +46,16 @@
           <a href="<?= site_url('users/toggleName') ?>" class="help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
         <? endif ?>
       <? endif ?>
+      <? if ($users_links):
+          echo '<br /><span class="quiet">Find me on the web:</span>&nbsp;';
+          foreach ($users_links as $link):
+            if ($link['about_me'] == 1):
+              $rel = 'rel="me"';
+            else:
+              $rel = '';
+            endif;?>
+            <a <?= $rel ?> href="<?= correct_url($link['url']) ?>"><?= $link['link_name'] ?></a>&nbsp;<? endforeach ?>
+      <? endif ?>
     </div>
 
     <div class="span-6 profileLocation last align-right">
