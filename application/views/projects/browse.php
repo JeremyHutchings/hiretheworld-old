@@ -4,8 +4,12 @@
   $auto_idea = UsersFilters::subcategoryBreadcrumbs(4, 0);
   $auto_freelance = UsersFilters::subcategoryBreadcrumbs(3, 0);
 
+  // default 'all jobs and contests' tab should be the 'ALL' default if
+  // not logged in, and 'OPEN' if logged in
+  $defaultTab = ($this->auth_user->exists()) ? 'OPEN' : '';
+
   $tabs = array();
-  $tabs[] = (object)array('text' => 'All Jobs & Contests', 'auto' => '');
+  $tabs[] = (object)array('text' => 'All Jobs & Contests', 'auto' => $defaultTab);
   $tabs[] = $auto_design[1];
   $tabs[] = $auto_freelance[0];
   $tabs[] = $auto_video[1];
