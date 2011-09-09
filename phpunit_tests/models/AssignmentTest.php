@@ -30,15 +30,13 @@ class AssignnmentTest extends CIUnit_TestCase
   public function setUp() {
     parent::setUp();
 
-    global $a;
-
     // Load the models that the tests below will need to use
-    // create a detached temporary model so that its state is destroyed in between tests
-    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $this->CI->load->model('Assignment', 'assignment', false);
   }
 
   public function tearDown()
   {
+    $this->CI->load->unload('assignment');
   }
 
   public function testParseConditionsWithoutOwnerID()
@@ -50,7 +48,6 @@ class AssignnmentTest extends CIUnit_TestCase
 
   public function testGet()
   {
-    
   }
 
   public function testCount()
@@ -59,22 +56,26 @@ class AssignnmentTest extends CIUnit_TestCase
 
   public function testIsActive()
   {
-    global $a;
+    $a = $this->CI->assignment;
 
     $this->assertFalse($a->isActive());
 
     $a->start_date = date('c');
-    // assignment with a date means it is active
+    // assignment with a start date means it is active
     $this->assertTrue($a->isActive());
 
     $a->end_date = date('c');
+    // assignment with an end date means it's not active
     $this->assertFalse($a->isActive());
 
+    unset($a->start_date);
+    // assignment without a start date means it's not active, even if somehow its end date is set
+    $this->assertFalse($a->isActive());
   }
 
   public function testIsEnded()
   {
-    global $a;
+    $a = $this->CI->assignment;
 
     // new assignment should not have ended yet
     $this->assertFalse($a->isEnded());
