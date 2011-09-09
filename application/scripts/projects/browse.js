@@ -195,7 +195,7 @@ $(function(){
     ev.preventDefault();
     var input = $('input[name="filter_name"]');
     if ( input.hasClass('hidden') ) {
-      input.removeClass('hidden')
+      input.removeClass('hidden');
       input.focus();
       $(this).html('<br />Click here to save');
     } else {
@@ -211,7 +211,7 @@ $(function(){
           }
         }
       });
-      if ( $('#filter').valid() && (input.val() != '') ) {
+      if ( $('#filter').valid() && ($.trim(input.val()) !== '') ) {
         $('#filter').attr('action', $(this).attr('href')).submit();
       }
     }
@@ -397,7 +397,7 @@ $(function(){
     } else {
       siblings = nest.slice(0, 2).join('-');
       if ( $(this).is(':checked') ) {
-        if ( nest[2] == 0 ) {
+        if ( nest[2] == '0' ) {
           $('input', 'label[for^="' + siblings + '"]').not($(this)).attr('checked', false);
         } else {
           $('input', 'label[for="' + siblings + '-0"]').removeAttr('checked');
@@ -406,7 +406,7 @@ $(function(){
         $('input', '.nested-1[for^=' + $(this).attr('id') + ']').attr('checked', false);
         $('input', '.nested-2[for^=' + $(this).attr('id') + ']').attr('checked', false);
       } else {
-        if ( nest[2] == 0 ) {
+        if ( nest[2] == '0' ) {
           $('.nested-1[for^=' + siblings + ']').addClass('hidden');
           $('.nested-2[for^=' + siblings + ']').addClass('hidden');
         } else {
