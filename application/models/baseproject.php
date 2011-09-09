@@ -102,7 +102,16 @@ abstract class BaseProject extends BaseModel
       // project_id field to update against.
       if ($exists)
       {
-        $tempSystemProject->read_job($this->_project_type, $this->_project_job_id);
+        if ($tempSystemProject->read_job($this->_project_type, $this->_project_job_id) === false)
+        {
+          // if the projects table doesn't have exactly one match for
+          // (project type, project job id), we have a table constraint
+          // violation.  We should recover by deleting all records with
+          // matching type and job id.  This action should not be
+          // exposed in the model.
+          $this->db->delete($tempSystemProject->_table, array('project_type' => $this->_project_type, 'project_job_id' => $this->_project_job_id));
+        }
+
       }
 
       // Pull data from $this into the SystemProject object before

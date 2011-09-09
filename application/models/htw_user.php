@@ -2405,6 +2405,16 @@ class HTW_User extends BaseModel
     }
   }
 
+  /**
+   * gets all the user filters for the currently logged in user
+   * 
+   * @return array of stdClass objects with user_filter member vars
+   */
+  public function filters()
+  {
+    return $this->db->get_where('users_filters', array('user_id'=>$this->id))->result();
+  }
+  
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
