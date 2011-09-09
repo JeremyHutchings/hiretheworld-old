@@ -13,7 +13,7 @@
           <?= form_label('Job Title:','title') ?>
           </div>
           <div class="span-10 last">
-          <?= form_input('title',set_value('title',$job->title),'class="span-10 required help"') ?>
+          <?= form_input('title',set_value('title',$job->title),'class="span-10 required help" maxlength="60"') ?>
           </div>
           <div class="tooltip">
             The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.
