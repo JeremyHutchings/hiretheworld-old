@@ -266,7 +266,7 @@ class Applications extends CI_Controller {
           $this->send_email('updated-candidate', $email);
         }
          */
-        $this->session->set_usermsg(2, 'Success! Your bid has been updated.');
+        $this->session->set_usermsg(2, 'Success! Your bid has been updated. Your new bid is now ' . money($_POST['bid']));
       }
       else
       {

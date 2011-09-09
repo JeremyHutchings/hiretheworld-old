@@ -147,10 +147,18 @@
   <?= form_open('edit-filter-form') ?>
     <div class="span-4 last" id="user-filters">
       <h4 class="span-4 last"><b>Saved Custom Filters</b></h4>
-      <?= empty($filters) ? 'Your custom filters will go here!' : '' ?>
-      <? foreach ( $filters as $f ): ?>
-        <a href="<?= site_url('browse/'.$this->auth_user->user_name.'/'.$f->name) ?>" class="span-4 last" id="<?= $f->id ?>"><?= $f->name ?></a>
-      <? endforeach ?>
+      <?
+        if (empty($filters))
+        {
+          echo 'Your custom filters will go here!';
+        }
+
+        foreach ($filters as $f)
+        {
+          $user_filter->populate((array)$f);
+          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-4 last" id="' . $user_filter->_html->id . '">' . $user_filter->_html->name . '</a>';
+        }
+      ?>
     </div>
     <div id="user-filters-rename" class="span-4 last hidden">
       <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>

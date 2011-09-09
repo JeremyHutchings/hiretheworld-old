@@ -192,7 +192,7 @@ class Assignments extends CI_Controller {
 
 
         if ($this->input->post('amount') > 0)
-          $this->session->set_usermsg(2, 'You have successfully made a payment and ended the assignment "'.$this->assignment->provider_title.'".');
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->provider_title.'".');
         else
           $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->provider_title.'".');
       }
