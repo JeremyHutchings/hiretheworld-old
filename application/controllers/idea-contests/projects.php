@@ -626,13 +626,6 @@ class Projects extends CI_Controller
     $this->load->view('projects/statistics', $data);
   }
 
-  function waitEmailConfirmation($project_id)
-  {
-    $this->auth_user->saveLastProject($project_id);
-    $this->session->set_usermsg(2, 'Your contest brief has been saved successfully. However, we have to confirm your email address before the contest gets published.');
-    redirect();
-  }
-
   function pay($id, $type = "credit card", $purpose = 'publish')
   {
     $this->project->read($id);
