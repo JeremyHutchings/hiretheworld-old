@@ -10,7 +10,7 @@
     <!-- Ignoring Kernighan-Ritchie's style of brace placement, using BSD-Allman style instead. -->
     <exclude name="Generic.Functions.OpeningFunctionBraceKernighanRitchie" />
     <!-- Use no space after cast. -->
-    <exclude name="Generic.Formatting.NoSpaceAfterCast" />
+    <exclude name="Generic.Formatting.SpaceAfterCast" />
     <!-- Using LowerCaseConstant. -->
     <exclude name="Generic.PHP.UpperCaseConstant" />
     <!-- Ignoring cyclo because PMD will check for it later. -->
