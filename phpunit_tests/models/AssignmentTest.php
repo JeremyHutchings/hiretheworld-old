@@ -29,14 +29,18 @@ class AssignnmentTest extends CIUnit_TestCase
 
   public function setUp() {
     parent::setUp();
+    global $a, $payment;
 
     // Load the models that the tests below will need to use
-    $this->CI->load->model('Assignment', 'assignment', false);
+    $this->CI->load->model('Payment');
+    $payment = m::mock('Payment');
+
+    // Load a detached temporary assignment model so that its state is reset in each setUp()
+    $a = $this->CI->load->model_temp('Assignment', true, false);
   }
 
   public function tearDown()
   {
-    $this->CI->load->unload('assignment');
   }
 
   public function testParseConditionsWithoutOwnerID()
@@ -56,7 +60,7 @@ class AssignnmentTest extends CIUnit_TestCase
 
   public function testIsActive()
   {
-    $a = $this->CI->assignment;
+    global $a;
 
     $this->assertFalse($a->isActive());
 
@@ -75,7 +79,7 @@ class AssignnmentTest extends CIUnit_TestCase
 
   public function testIsEnded()
   {
-    $a = $this->CI->assignment;
+    global $a;
 
     // new assignment should not have ended yet
     $this->assertFalse($a->isEnded());
@@ -95,6 +99,21 @@ class AssignnmentTest extends CIUnit_TestCase
     unset($a->end_date);
     // assignment with unset end date has ended
     $this->assertFalse($a->isEnded());
+  }
+
+  public function testFee()
+  {
+    global $a, $payment;
+
+    $payment->amount = 1000;
+    // fee on 1000 should be 150 (15%)
+    $this->assertEquals(150,$a->fee($payment));
+  }
+
+  public function testTax()
+  {
+    global $a, $payment;
+
   }
 }
 
