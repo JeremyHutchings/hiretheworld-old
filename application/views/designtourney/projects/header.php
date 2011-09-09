@@ -37,7 +37,7 @@
         <? endif ?>
         <ul class="project-info">
           <li>Contest Holder: <span itemprop="performers" itemscope="itemscope
-          " itemType="http://schema.org/Person"><a itemprop="url" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>"><span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a></span>
+          " itemType="http://schema.org/Person"><a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>"><span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a></span>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
