@@ -11,7 +11,7 @@ Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
 include SetupTeardownHelper
 include MainButtonHelper
-include FormFillHelper
+include PathToPaymentFormHelper 
 include DTP2PButtonHelper
 
 class TestDTPathToPayment < Test::Unit::TestCase
@@ -46,13 +46,17 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $dbh = nil
   end
 
-  def test_dtp2p_logo_save_for_later
+  # This function goes through the two pages of brief ( steps 2 and 3 )
+  # and checks to make sure the values that are being put in are saved
+  # When the user comes back to this page
+
+  def test_for_later 
     browse_to_new_project
 
     click_logo_design
     #assert_equal 'You are creating a: Logo Design Contest', $driver[:id => 'design-type'].text
 
-    new_project_form_fill_magic_more_magic
+    form_fill_first_page 
     $driver[:class => 'save'].click
 
     dialog = $driver.switch_to.alert
@@ -66,11 +70,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $driver[:link_text => 'Yes'].click
 
     # These assertions make sure the stuff for the first page is still all there
-    assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
-    assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
-    assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
-    assert_equal 'Im putting shit into question 41', $driver[:name => 'question_41'].attribute('value')
-    assert_true $driver[:id => 'style_id_4'].displayed?
+    first_page_asserts
 
     # Lets go to the next page
     $driver[:id => 'from-create-brief'].click
@@ -84,12 +84,37 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $driver[:id => 'from-create-brief'].click
 
     $wait.until { $driver[:id => 'standard'].displayed? }
-
+    
+    #Is budget still checked?
     assert_equal 'true', $driver[:id => 'budget'][:checked]
+
+    #change the prize, maybe even add another one. Oh also, change the budget type to standard
+    change_budget_type 'standard'
+
+    form_fill_second_page
+        
+    second_page_asserts
+
+    #Sweet, now let's go back and start over and make sure the prizes are still there.
+    browse_to_new_project
+    $driver[:link_text => 'Yes'].click
+    
+    #OK cool the prizes are there, let's go back a step and make sure the 
+    #previous fields are still there
+
+    $driver[:id => 'tab2'].click
+
+    first_page_asserts
+
+    # Now click on the tab that takes you to the third page, 
+    # and check again that the asserts exist
+    $driver[:id => 'tab3'].click
+
+    second_page_asserts
 
   end
 
-  def test_dtp2p_logo_bad_create_brief
+  def bad_inputs 
     browse_to_new_project
 
     click_logo_design
@@ -97,7 +122,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $driver[:id=> 'from-create-brief'].click
     assert_true $driver[:class => 'error'].displayed?
 
-    new_project_form_fill_magic_more_magic
+    form_fill_first_page 
     assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
 
     new_project_exceed_limits
@@ -156,4 +181,20 @@ class TestDTPathToPayment < Test::Unit::TestCase
       $driver[:class => 'error'].displayed?
     }
   end
+
+  def first_page_asserts
+    assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
+    assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
+    assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
+    assert_equal 'Im putting shit into question 41', $driver[:name => 'question_41'].attribute('value')
+    assert_true $driver[:id => 'style_id_4'].displayed?
+  end
+
+  def second_page_asserts
+    $wait.until { $driver[:id => 'standard'].displayed? }
+    assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
+    assert_equal '350', $driver[:id => 'prize_2'].attribute('value') 
+    assert_equal 'true', $driver[:id => 'standard'][:checked]
+  end
+
 end

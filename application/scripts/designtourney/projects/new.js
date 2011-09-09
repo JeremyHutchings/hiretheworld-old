@@ -102,25 +102,30 @@ function setup()
   
   
   if( $('#length').length >= 1) {
-    $('#length').slider({
-      min: 3,
-      max: 11,
-      step: 1,
-      label_step: 2,
-      label_container: $('#length-labels'),
-      value: $('input[name="length"]').val(),
-      slide: function(event, ui) {
-        $('input[name="length"]').val(ui.value);
-      },
-      stop: function(event, ui) {
-        $('#brief-form').ajaxSubmit({
-          dataType: 'json',
-          success: function(data) {
-            updateViews( data ); 
-          }
-        });
-      }
-    }).sliderLabels();
+
+    // Need to do this to make sure we can get the width
+    // of the slider element
+    setTimeout( function() {
+      $('#length').slider({
+        min: 3,
+        max: 11,
+        step: 1,
+        label_step: 2,
+        label_container: $('#length-labels'),
+        value: $('input[name="length"]').val(),
+        slide: function(event, ui) {
+          $('input[name="length"]').val(ui.value);
+        },
+        stop: function(event, ui) {
+          $('#brief-form').ajaxSubmit({
+            dataType: 'json',
+            success: function(data) {
+              updateViews( data ); 
+            }
+          });
+        }
+      }).sliderLabels();
+    }, 0 );
   }
   
 

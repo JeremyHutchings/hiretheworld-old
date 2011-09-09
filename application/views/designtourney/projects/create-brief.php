@@ -1,5 +1,5 @@
 <? if( $project_type->name == 'Custom' ) $project_type->name = 'Custom design'; ?>
-<div id="start-contest">
+<div id="create-brief">
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
@@ -17,7 +17,7 @@
       <?= form_hidden('project_generated_name', $project->name); ?>
       <div class="organization_name append-bottom span-10 append-13">
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
-        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field'), $project->organization_name ); ?>
+        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field', 'maxlength'=>75), $project->organization_name ); ?>
       </div>
       <div class="append-bottom span-13 append-10">
         <? $org_desc = $project->question( 'organization_description' ); ?>
