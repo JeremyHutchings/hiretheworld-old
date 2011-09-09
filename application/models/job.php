@@ -138,7 +138,7 @@ class Job extends BaseProject
       }
       else
       {
-        if( $status == 'allow invitation' )
+        if( $status == 'negotiation' )
           return array(self::$_STATUS['pending'], self::$_STATUS['open']);
         elseif( $status == 'active' )
           return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['hired']);
@@ -388,7 +388,7 @@ class Job extends BaseProject
    */
   public function is($status)
   {
-    if( !$this->exists() ) return false;
+    if( !$this->exists() or $this->deleted ) return false;
     
     // Special status alias for jobs that are in negotiation process
     if( $status == 'negotiation' )
@@ -468,8 +468,7 @@ class Job extends BaseProject
     if( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
     
-    return (!$this->deleted
-        and $this->owner_id == $user_id
+    return ($this->owner_id == $user_id
         and $this->is('negotiation'));
   }
 
@@ -509,7 +508,7 @@ class Job extends BaseProject
     if( $this->owner_id == $user_id ) return true;
     
     // Contractors can not message on jobs unless:
-    // - they are hired for he job
+    // - they are hired for the job
     // - they are currently in the interview process for this job and nobody is hired for it yet
     $candidate = $this->candidate($user_id);
     if( !$candidate->exists() ) return false;
