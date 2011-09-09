@@ -80,9 +80,9 @@
     if( is_string($var) )
       $var = html_entity_decode($var);
     if( $check_for_blank )
-      return is_null($var) or strtoupper($var) == '(NULL)' or $var == '';
+      return is_null($var) or (is_string($var) and strtoupper($var) == '(NULL)' or $var == '');
     else
-      return is_null($var) or strtoupper($var) == '(NULL)';
+      return is_null($var) or (is_string($var) and strtoupper($var) == '(NULL)');
   }
 
   function financial_description( $financial, $user )

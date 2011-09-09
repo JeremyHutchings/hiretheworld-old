@@ -1406,9 +1406,11 @@ class Users extends CI_Controller {
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
-    // if there are post content, that means we are using the filters on the page
-    if( isNull($id) )
-      $id = array();
+    
+    // if there is post content, that means we are using the filters on the page
+    if( !is_array($id) )
+      if( isNull($id) ) $id = array();
+      else $id = array($id);
 
     // categories_all should override subcategories
     if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
@@ -1430,9 +1432,7 @@ class Users extends CI_Controller {
     $conditions = array();
     $subcategories = '';
     $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
-
-    if( !is_array($id) )
-      $id = array($id);
+    
     switch( $type )
     {
       case 'categories':
