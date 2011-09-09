@@ -34,8 +34,6 @@
   </logging>
   <filter>
     <whitelist>
-      <directory>../application/controllers</directory>
-      <directory>../application/helpers</directory>
       <directory>../application/models</directory>
     </whitelist>
   </filter>
