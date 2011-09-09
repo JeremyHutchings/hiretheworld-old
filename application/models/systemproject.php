@@ -527,7 +527,12 @@ class SystemProject extends BaseModel
     $sort_order = $filter->getSQLOrder();
     if ($sort_order)
     {
+      $sort_order = 'project_global_status,' . $sort_order;
       $this->db->order_by($sort_order);
+    }
+    else
+    {
+      $this->db->order_by('project_global_status');
     }
 
     // pass limits directly into query
