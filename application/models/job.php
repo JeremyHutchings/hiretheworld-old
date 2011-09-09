@@ -65,6 +65,7 @@ class Job extends BaseProject
   var $_table;
   static $_TYPES = array(
     'f' => 'Fixed Budget',
+    'u' => 'Per Unit',
     'h' => 'Hourly'
   );
   /** @var static string */
