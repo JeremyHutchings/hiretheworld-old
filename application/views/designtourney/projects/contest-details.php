@@ -210,12 +210,12 @@
         <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>
             <?= form_label( '1st Place Prize $', 'prize_1'); ?>
-            <?= form_input( array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'' ) ); ?><br />
+            <?= form_input( array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number' ) ); ?><br />
           <? else: ?>
             <? $count = 1; ?>
             <? foreach ($project->prizes() as $prize): ?>
               <?= form_label( ordinal($count) . ' Place Prize $', 'prize_'.$count); ?>
-              <?= form_input( array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount ) ); ?><br />
+              <?= form_input( array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number' ) ); ?><br />
               <? $count++; ?>
             <? endforeach ?>
           <? endif ?>

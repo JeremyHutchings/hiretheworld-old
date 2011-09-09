@@ -194,7 +194,7 @@ function setup()
   else if( $('#prize_1').length > 0 )
     $('#prize_1').rules('remove','required min');
 
-  if( $('select[name="countryCode"]').length ) {
+  if( $('input[name="step"]').val() == 4 && $('select[name="countryCode"]').length ) {
     $('select[name="countryCode"]').change(); 
   }
 }
@@ -450,7 +450,7 @@ $(function()
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
-    $('input[type="text"]:last', '.prizes').nextAll('br:first').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'"><br />'); 
+    $('input[type="text"]:last', '.prizes').nextAll('br:first').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />'); 
   });
 
   $('input[name="budget_type_id"]').live('change', function(ev){

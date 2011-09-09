@@ -50,7 +50,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
   # and checks to make sure the values that are being put in are saved
   # When the user comes back to this page
 
-  def test_for_later 
+  def test_save_for_later 
     browse_to_new_project
 
     click_logo_design
@@ -114,18 +114,21 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def bad_inputs 
+  def test_bad_inputs 
     browse_to_new_project
 
     click_logo_design
 
+    # error displayed?
     $driver[:id=> 'from-create-brief'].click
     assert_true $driver[:class => 'error'].displayed?
 
+    # make sure we can still fill in the form after there's been an error
     form_fill_first_page 
-    assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
+    first_page_asserts
 
-    new_project_exceed_limits
+    # Try to exceed limits on the fields
+    form_fill_exceed_limits
     assert_false $driver[:class => 'error'].displayed?
 
     # do stuff here to break the create brief form, either by exceeding text limit or by writing nothing and clicking 'continue'
