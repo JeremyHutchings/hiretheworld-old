@@ -1244,6 +1244,7 @@ class Users extends CI_Controller {
           $this->load->model('skill', 'skill', true);
           $this->load->model('employment', 'employment', true);
           $this->load->model('education', 'education', true);
+          $this->load->model('users_links', 'users_links', true);
 
           // Passing models to the view
           $data['categoryObject'] = $this->category;
@@ -1252,19 +1253,24 @@ class Users extends CI_Controller {
           $data['employmentObject'] = $this->employment;
           $data['educationObject'] = $this->education;
           $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
+          $data['users_links'] = $this->users_links->all($this->user->id);
         }
         elseif ($page == 'portfolio')
         {
           $this->load->model('category', 'category', true);
+          $this->load->model('users_links', 'users_links', true);
           $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
           $data['portfolio'] = $this->portfolio->all($this->user->id);
           $data['assets'] = get_assets(($data['edit'])?'provider/portfolioEdit':'provider/portfolio');
+          $data['users_links'] = $this->users_links->all($this->user->id);
         }
         elseif ($page == 'feedback')
         {
           $this->load->model('candidate');
+          $this->load->model('users_links', 'users_links', true);
           $data['candidate'] = $this->candidate;
           $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
+          $data['users_links'] = $this->users_links->all($this->user->id);
         }
         else
         {

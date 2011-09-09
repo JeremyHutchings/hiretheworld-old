@@ -1,0 +1,209 @@
+<html>
+  <head>
+  </head>
+<body>
+<?= form_hidden('expand-img', site_url('application/images/expand.png')) ?>
+<?= form_hidden('collapse-img', site_url('application/images/collapse.png')) ?>
+<!-- BEGIN CONTENT -->
+<div class="span-14 append-bottom" id="results">
+  <div class="span-7">
+    <a href="#" class="action small expand-all">Expand All</a>
+    <a href="#" class="action small collapse-all">Collapse All</a>
+  </div>
+  <div class="span-7 align-right last">
+    <div class="pagination right"><?= $links ?></div>
+  </div>
+  <?= empty($projects) ? '<div>Sorry, returned 0 results</div>' : '' ?>
+  <? foreach ( $projects as $proj ): ?>
+    <?
+      $proj = $system_project->load($proj);
+      $proj->obj = $proj->project_factory();
+
+      $breadcrumbs = UsersFilters::subcategoryBreadcrumbs($proj->project_type, $proj->project_subcategory_id);
+      $breadcrumbStr = '';
+      foreach ($breadcrumbs as $breadcrumb)
+      {
+        $url = site_url('browse/' . $breadcrumb->auto);
+
+        $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo ' : '';
+        $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
+      }
+
+      if ($proj->project_type != $this->config->item('sites')->freelance)
+      {
+        // contests
+        $contest_type_string = $proj->obj->getContestTypeString();
+        switch ($contest_type_string)
+        {
+          case 'Design Contest' :
+            $icon_src = site_url('application/images/job-type-design.png');
+            $icon_alt = $contest_type_string;
+            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
+            $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
+            break;
+          case 'Idea Contest' :
+            $icon_src = site_url('application/images/job-type-idea.png');
+            $icon_alt = $contest_type_string;
+            $proj_url = site_url('idea-contests/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
+            $submit_url = site_url('idea-contests/entries/add/' . $proj->obj->id);
+            break;
+          case 'Video Contest' :
+            $icon_src = site_url('application/images/job-type-video.png');
+            $icon_alt = $contest_type_string;
+            $proj_url = site_url('viral-contests/brief/' . url_title($proj->project_name) . '/' . $proj->obj->id);
+            $submit_url = site_url('viral-contests/contests/upload-entry/' . $proj->obj->id);
+            break;
+        }
+
+      }
+      else
+      {
+        // freelance
+        if ($proj->obj->isHourly())
+        {
+          $icon_src = site_url('application/images/job-type-hourly.png');
+          $icon_alt = 'Hourly Freelance Job';
+        }
+        elseif ($proj->obj->isFixed())
+        {
+          $icon_src = site_url('application/images/job-type-fixed.png');
+          $icon_alt = 'Fixed Freelance Job';
+        }
+
+      }
+
+      $isOpen = $user_filter->inStatusGroup('OPEN', $proj->project_global_status);
+      $icon_alt = ($isOpen ? 'Open ' : 'Close ') . $icon_alt;
+    ?>
+    <div class="result <?= $isOpen ? 'open' : 'closed' ?>">
+      <? if ( $proj->project_type != $this->config->item('sites')->freelance ): ?>
+        <div class="span-13">
+          <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
+          <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
+          <div class="small">
+            <?= $breadcrumbStr ?>
+          </div>
+        </div>
+        <div class="span-13 prepend-top">
+          <div class="span-3 v-divider">
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />
+              Prize
+            </div>
+            <div class="giant"><?= money($proj->project_total, true) ?></div>
+          </div>
+          <div class="span-4 v-divider">
+            <?
+              // only use the first bit of remaining time
+              if ($isOpen)
+              {
+                $remainingLabel = 'Time Remaining';
+                $remainingTime = $proj->obj->remainingTime();
+                if (preg_match('/^(\d+)\s*(\w+)/', $remainingTime, $matches))
+                {
+                  $remainingTime = "{$matches[1]} {$matches[2]}";
+                }
+              }
+              else
+              {
+                $remainingLabel = 'Date Ended';
+                $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
+              }
+            ?>
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
+              <?= $remainingLabel ?>
+            </div>
+            <div class="giant"><?= $remainingTime ?></div>
+          </div>
+          <div class="span-3">
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />
+              Entries
+            </div>
+            <div class="giant"><?= $proj->project_entries ?></div>
+          </div>
+          <div class="span-2 last">
+            <a href="<?= $submit_url ?>" class="small action-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
+          </div>
+          <div class="prepend-top span-13 last hidden public-description">
+            <?= nl2br($proj->obj->_html->public_description) ?>
+          </div>
+          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" />
+        </div>
+      <? else: ?>
+        <div class="span-13">
+          <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
+          <a href="<?= site_url('freelance/jobs/view/'.$proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
+          <div class="small">
+            <?= $breadcrumbStr ?>
+          </div>
+        </div>
+        <div class="span-13 prepend-top">
+          <div class="span-3 v-divider">
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />Budget
+            </div>
+            <div class="giant">
+              <?= money($proj->obj->budget, true) ?>
+              <? if ( $proj->obj->isHourly() ): ?>
+                <span class="hourly">/hr</span>
+              <? endif ?>
+            </div>
+          </div>
+          <div class="span-4 v-divider">
+            <div class="small">
+              <?
+                $date_label = ($proj->obj->close_date) ? 'Close Date' : 'Publish Date';
+              ?>
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" /><?= $date_label ?>
+            </div>
+            <div class="giant"><?= date('M j, Y', strtotime($proj->project_date)) ?></div>
+          </div>
+          <div class="span-3">
+            <div class="small">
+              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />Applicants
+            </div>
+            <div class="giant"><?= $proj->project_entries ?></div>
+          </div>
+          <div class="span-2 last">
+            <a href="<?= site_url('freelance/' . ($isOpen ? 'applications/create' : 'jobs/view') . '/'.$proj->obj->id) ?>" class="small action-right span-2"><?= $isOpen ? 'Apply' : 'View Job' ?></a>
+          </div>
+          <div class="prepend-top span-13 last hidden public-description">
+            <?= nl2br($proj->obj->_html->description) ?>
+          </div>
+          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" />
+        </div>
+      <? endif ?>
+    </div>
+  <? endforeach ?>
+</div>
+<? if ($this->auth_user->exists()): ?>
+  <?= form_open('edit-filter-form') ?>
+    <div class="span-4 last" id="user-filters">
+      <h4 class="span-4 last"><b>Saved Custom Filters</b></h4>
+      <?
+        if (empty($filters))
+        {
+          echo 'Your custom filters will go here!';
+        }
+
+        foreach ($filters as $f)
+        {
+          $user_filter->populate((array)$f);
+          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-4 last" id="' . $user_filter->_html->id . '">' . $user_filter->_html->name . '</a>';
+        }
+      ?>
+    </div>
+    <div id="user-filters-rename" class="span-4 last hidden">
+      <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
+      <div class="span-4">
+        <a href="#" class="action small narrow new-name-filter">Save</a>
+        <a href="#" class="action small narrow new-name-cancel">Cancel</a>
+      </div>
+    </div>
+  <?= form_close() ?>
+<? endif ?>
+<!-- END CONTENT -->
+</body>
+</html>

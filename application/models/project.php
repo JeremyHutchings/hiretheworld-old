@@ -759,7 +759,7 @@ class Project extends BaseProject
         ->get('dt_projects')
         ->result();
     }
-    
+
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('mkt_material'=>1, 'dt_project_types.name'=>$projectType))
@@ -769,7 +769,7 @@ class Project extends BaseProject
       ->get('dt_projects')
       ->result();
   }
-  
+
   /**
    * Returns the featured contests for a contest type
    *

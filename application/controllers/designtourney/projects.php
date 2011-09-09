@@ -966,7 +966,7 @@ class Projects extends CI_Controller {
             }
             $this->project->save();
 
-            $this->session->set_usermsg(2, 'Thank you. Your payment has been received and the changes have been applied to your contest.');
+            $this->session->set_usermsg(2, 'Thank you. Your payment of ' .money($this->payment->amount($this->auth_user) ). ' has been received and the changes have been applied to your contest.');
           break;
         }
 

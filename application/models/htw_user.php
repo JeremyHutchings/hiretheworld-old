@@ -1063,6 +1063,11 @@ class HTW_User extends BaseModel
           $projectWinner = $object;
           $this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'user_id'=>$this->id) )->get()->num_rows() > 0;
           break;
+        case 'Project':
+          $CI = &get_instance();
+          $CI->load->model('rating', 'rating', true);
+          $this->$index = $CI->rating->rated($this->id, $object);
+          break;
         }
       }
       $this->_custom_vars[$index] = true;
@@ -2607,6 +2612,16 @@ class HTW_User extends BaseModel
     }
   }
 
+  /**
+   * gets all the user filters for the currently logged in user
+   * 
+   * @return array of stdClass objects with user_filter member vars
+   */
+  public function filters()
+  {
+    return $this->db->get_where('users_filters', array('user_id'=>$this->id))->result();
+  }
+  
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

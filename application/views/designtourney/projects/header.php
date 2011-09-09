@@ -37,7 +37,7 @@
         <? endif ?>
         <ul class="project-info">
           <li>Contest Holder: <span itemprop="performers" itemscope="itemscope
-          " itemType="http://schema.org/Person"><a itemprop="url" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>"><span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a></span>
+          " itemType="http://schema.org/Person"><a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>"><span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a></span>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
@@ -170,7 +170,7 @@
               <? if( $name == 'logo' ): ?>
                 <a href="<?= site_url('logo-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? else: ?>
-                <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.$name.'/'.$project->projectType()->id.'/1') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+                <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.url_title($name).'/'.$project->projectType()->id.'/1') ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? endif ?>
             </div>
           </div>

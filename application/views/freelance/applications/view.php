@@ -7,6 +7,7 @@
       <div class="span-5 prepend-top prepend-1 append-1">
         <a href="<?= HTW.'freelancer-profile/'.$candidate->_html->user_name ?>" class="action" title="View Entire Profile">View Entire Profile</a>
       </div>
+      <? $this->feedback_score = $candidate->feedbackScore('provider'); ?>
       <? $this->feedback = $candidate->feedbackFull('provider'); ?>
       <? $this->load->view("users/profile-provider-ratings"); ?>
       <? // ACTIVITY SUMMARY ?>

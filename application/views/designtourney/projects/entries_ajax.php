@@ -170,7 +170,7 @@
                   <span class="no-link <?= $project->winnersSelected() ? '' : 'open-contests-name-title-div-span' ?>">by<?= !$project->winnersSelected() ? ':' : '' ?></span>
                 </li>
                 <li class="name-div <?= $project->winnersSelected() ? 'closed-contests-name-div' : '' ?>">
-                  <a href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile">
+                  <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile">
                     <span itemprop="author"><?= $project->winnersSelected() ? $entry->designer()->_html->user_name : $entry->designer()->_html->trimmedUsername() ?></span>
                   </a>
                 </li>

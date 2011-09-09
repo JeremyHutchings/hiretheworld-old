@@ -13,7 +13,7 @@ class Scripts extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    ini_set('memory_limit', '64M');
+    // ini_set('memory_limit', '64M');
   }
 
   function images()
@@ -70,10 +70,10 @@ class Scripts extends CI_Controller {
     $this->load->model('htw_user', 'user', true);
     $users = $this->user->db->query('
       select users.*
-        from users
-        join users_types on users_types.user_id = users.id
-        where users_types.type = 2
-        group by users.id')->result();
+      from users
+      join users_types on users_types.user_id = users.id
+      where users_types.type = 2
+      group by users.id')->result();
     $data['recipients'] = '';
     $data['subject'] = 'Thank you for being Awesome!';
     $data['exclude_footer'] = true;
@@ -110,66 +110,66 @@ class Scripts extends CI_Controller {
       $this->withdrawalMethod->load($wm);
       switch( $wm->id )
       {
-        case 11:
-        case 12:
-          $this->withdrawalMethod->credential1 = 'Lukman Rizha';
+      case 11:
+      case 12:
+        $this->withdrawalMethod->credential1 = 'Lukman Rizha';
         break;
-        case 19:
-          $this->withdrawalMethod->credential1 = 'Lakeshia Wheeler';
+      case 19:
+        $this->withdrawalMethod->credential1 = 'Lakeshia Wheeler';
         break;
-        case 34:
-          $this->withdrawalMethod->credential1 = 'Mohamed El-Hamdani';
+      case 34:
+        $this->withdrawalMethod->credential1 = 'Mohamed El-Hamdani';
         break;
-        case 46:
-        case 49:
-          $this->withdrawalMethod->credential1 = 'Donniecar M. Gesmundo';
+      case 46:
+      case 49:
+        $this->withdrawalMethod->credential1 = 'Donniecar M. Gesmundo';
         break;
-        case 58:
-          $this->withdrawalMethod->credential1 = 'Karim Ben Mansour';
+      case 58:
+        $this->withdrawalMethod->credential1 = 'Karim Ben Mansour';
         break;
-        case 66:
-        case 67:
-          $this->withdrawalMethod->credential1 = 'Velibor Golubovic';
+      case 66:
+      case 67:
+        $this->withdrawalMethod->credential1 = 'Velibor Golubovic';
         break;
-        case 70:
-          $this->withdrawalMethod->credential1 = 'Alexander Ramsland';
+      case 70:
+        $this->withdrawalMethod->credential1 = 'Alexander Ramsland';
         break;
-        case 81:
-          $this->withdrawalMethod->credential1 = 'Mian Arslan Ali';
+      case 81:
+        $this->withdrawalMethod->credential1 = 'Mian Arslan Ali';
         break;
-        case 84:
-          $this->withdrawalMethod->credential1 = 'Kris Haryono';
+      case 84:
+        $this->withdrawalMethod->credential1 = 'Kris Haryono';
         break;
-        case 100:
-          $this->withdrawalMethod->credential1 = 'Lady Helen Mabandos';
+      case 100:
+        $this->withdrawalMethod->credential1 = 'Lady Helen Mabandos';
         break;
-        case 103:
-        case 111:
-          $this->withdrawalMethod->credential1 = 'Yuri Podoba';
+      case 103:
+      case 111:
+        $this->withdrawalMethod->credential1 = 'Yuri Podoba';
         break;
-        case 107:
-          $this->withdrawalMethod->credential1 = 'Valdimir Kostetskiy';
+      case 107:
+        $this->withdrawalMethod->credential1 = 'Valdimir Kostetskiy';
         break ;
-        case 116:
-          $this->withdrawalMethod->credential1 = 'Marifi A. Tediong';
+      case 116:
+        $this->withdrawalMethod->credential1 = 'Marifi A. Tediong';
         break;
-        case 119:
-          $this->withdrawalMethod->credential1 = 'Karlo Andrei Rodriguez Aguilar';
+      case 119:
+        $this->withdrawalMethod->credential1 = 'Karlo Andrei Rodriguez Aguilar';
         break;
-        case 125:
-          $this->withdrawalMethod->credential1 = 'Nicholas Holmes';
+      case 125:
+        $this->withdrawalMethod->credential1 = 'Nicholas Holmes';
         break;
-        case 130:
-          $this->withdrawalMethod->credential1 = 'Jecson L. Oafallas';
+      case 130:
+        $this->withdrawalMethod->credential1 = 'Jecson L. Oafallas';
         break;
-        case 166:
-          $this->withdrawalMethod->credential1 = 'Marie Claire Bretaña';
+      case 166:
+        $this->withdrawalMethod->credential1 = 'Marie Claire Bretaña';
         break;
-        case 168:
-          $this->withdrawalMethod->credential1 = $this->withdrawalMethod->owner()->first_name.' '.$this->withdrawalMethod->owner()->last_name;
+      case 168:
+        $this->withdrawalMethod->credential1 = $this->withdrawalMethod->owner()->first_name.' '.$this->withdrawalMethod->owner()->last_name;
         break;
-        case 173:
-          $this->withdrawalMethod->credential1 = 'Syed Shahzad Asim';
+      case 173:
+        $this->withdrawalMethod->credential1 = 'Syed Shahzad Asim';
         break;
       }
       $this->withdrawalMethod->credential2 = $this->withdrawalMethod->owner()->address()->country()->name;
@@ -185,26 +185,26 @@ class Scripts extends CI_Controller {
 
       switch( $wm->id )
       {
-        case 75:
-          $this->withdrawalMethod->credential2 = '4906';
+      case 75:
+        $this->withdrawalMethod->credential2 = '4906';
         break;
-        case 77:
-          $this->withdrawalMethod->credential2 = '5252';
+      case 77:
+        $this->withdrawalMethod->credential2 = '5252';
         break;
-        case 96:
-          $this->withdrawalMethod->credential2 = '9146';
+      case 96:
+        $this->withdrawalMethod->credential2 = '9146';
         break;
-        case 98:
-          $this->withdrawalMethod->credential2 = '0927';
+      case 98:
+        $this->withdrawalMethod->credential2 = '0927';
         break;
-        case 124:
-          $this->withdrawalMethod->credential2 = '1356';
+      case 124:
+        $this->withdrawalMethod->credential2 = '1356';
         break;
-        case 167:
-          $this->withdrawalMethod->credential2 = '8720';
+      case 167:
+        $this->withdrawalMethod->credential2 = '8720';
         break;
-        case 174:
-          $this->withdrawalMethod->credential2 = '3856';
+      case 174:
+        $this->withdrawalMethod->credential2 = '3856';
         break;
       }
       $this->withdrawalMethod->save();
@@ -511,10 +511,10 @@ class Scripts extends CI_Controller {
     $this->load->model('rating', 'rating', true);
 
     $users = $this->db->query('
-     select u.id, v.user_type,
-            SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) positive,
-            SUM(5*r.weight*v.project_weight/20)/SUM(v.project_weight) total
-       from summary_rating v, users u, ratings r
+      select u.id, v.user_type,
+      SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) positive,
+      SUM(5*r.weight*v.project_weight/20)/SUM(v.project_weight) total
+      from summary_rating v, users u, ratings r
       where v.user_id=u.id and r.id=v.rating_id
       group by u.id, v.user_type')->result();
     foreach ($users as $user)
@@ -562,11 +562,307 @@ class Scripts extends CI_Controller {
     if ( $this->mcapi->errorCode )
       echo $this->mcapi->errorCode . "\n" . $this->mcapi->errorMessage;
   }
-  
+
+  /** HTML tag identification
+   * 
+   * Looks through the entire database, checking for any text that looks like HTML tags, 
+   * and counts it on a per-table and per-column basis, and outputs this as an echo.
+   */
+  function fieldHTMLIdentify()
+  {
+    $HTML_char_number = 0;
+    $HTML_query = "#</?.+?>#"; //Query regex for HTML tags
+
+    //Start by finding table names from the information_schema table
+    $query = $this->db->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'htw'")->result();
+
+    //Once we have the table names, loop through them
+    foreach( $query as $table )
+    {
+      if($table->TABLE_NAME != "all_activity")
+      { //all_activity does not exist in the database but exists in the information_schema table. Quick way to avoid it.
+
+        //initialize the per-table counting variables
+        $table_HTML_char_number = 0;
+        $field_name_print = ""; //This will get appended with the stats of every field
+
+        $table_name_print = $table->TABLE_NAME; //Part of the output, store the table name
+
+        //Get query as a query so we can free it during the script's runtime
+        $active_table_query = $this->db->query("SELECT * FROM ".$table->TABLE_NAME);
+        $active_table = $active_table_query->result();
+
+        //Get all the column meta_data (column name, type, etc.). We need this to scan through all columns.
+        $fields = $this->db->field_data($table->TABLE_NAME);
+
+        //Loop through all columns. This needs to be done first so that the output formatting will work
+        foreach($fields as $field)
+        {
+
+          //Initialize per-field counting variable
+          $field_HTML_char_number = 0;
+
+          //Loop through each row
+          foreach($active_table as $entry)
+          {
+
+            //Get field_name string for simplicity
+            $field_name = $field->name;
+
+            //If the row has a non-null entry at the given column, check for HTML tags and count the row if the tags exist
+            if (isset($entry->$field_name))
+            {
+              $HTML_char_number += preg_match($HTML_query, $entry->$field_name)." ";
+              $table_HTML_char_number += preg_match($HTML_query, $entry->$field_name)." ";
+              $field_HTML_char_number += preg_match($HTML_query, $entry->$field_name)." ";
+            }
+          }
+
+          //If there are any rows with HTML tags in the current column, count them. Otherwise ignore them
+          if ($field_HTML_char_number > 0)
+          {
+            $field_name_print = $field_name_print.$field_name.": ".$field_HTML_char_number."  ";
+          }
+        }
+
+        //If the current table has any HTML tags in any rows, count it. Otherwise ignore.
+        if ($table_HTML_char_number > 0)
+        {
+          echo $table_name_print.": ".$table_HTML_char_number."<br>".$field_name_print."<br><br>";
+        }
+        $active_table_query->free_result();
+      }
+    }
+
+    echo "<br>Total: ".$HTML_char_number;
+  }
+
+  /** Convert line break tags to newlines
+   * 
+   * Converts any <br />, <br>, or <BR> tags to \n.
+   * 
+   * @params $table name of table to convert tags in
+   *         $column name of column to convert tags in. If not given, will search through all columns in a table
+   */
+  function fixbr($table, $column="") {
+    $br_array = array("<br />","<br>","<BR>"); //String replacement set for possible br tags.
+
+
+    //If no column specified, run through them all
+    if($column == "")
+    {
+      $avail_columns = $this->db->field_data($table); //Get column names for this table
+
+      foreach($avail_columns as $column_object)
+      {
+
+        //print out column name
+        $column = $column_object->name;
+        echo $column." ";  
+
+        //Check column for any br tags, so that we only touch rows that have what we want
+        $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%<br />%' OR `".$column."` LIKE '%<br>%' OR `".$column."` LIKE '%<BR>%'");
+
+        echo $entries_query->num_rows()."<br>"; //Print the number of rows in this column that have these tags
+
+        //If there are rows with these tags, run through and replace all of them with \n
+        if ($entries_query->num_rows()>0)
+        {
+          $entries = $entries_query->result();
+          foreach($entries as $row)
+          {
+            $no_html_string = str_replace($br_array, "\n", $row->$column);
+            $this->db->where("id = ".$row->id);
+            $this->db->update($table, array($column => $no_html_string));
+          }
+          echo "'&lt;br /&gt;' stripped from `".$column."` in ".$table."<br>";
+        }
+        //}
+      }
+    }
+
+    //If a column is specified, only search through it for relevant rows
+    else {
+      $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%<br />%' OR `".$column."` LIKE '%<br>%' OR `".$column."` LIKE '%<BR>%'");
+
+      //If there are rows with these tags, run through and replace all of them with \n
+      if ($entries_query->num_rows()>0)
+      {
+        foreach($entries as $row)
+        {
+          $entries = $entries_query->result();
+          $no_html_string = str_replace($br_array, "\n", $row->$column);
+          $this->db->where("id = ".$row->id);
+          $this->db->update($table, array($column => $no_html_string));
+        }
+      }
+      echo $entries_query->num_rows()." rows with '&lt;br /&gt;' tags stripped from `".$column."` in ".$table;
+    }
+  }
+
+  /** Convert formatting tags
+   * 
+   * Converts strong, bold, header, and underline tags to appropriate characters:
+   * 
+   * <strong>, <b>, and <h#> become '**'
+   * <em> becomes '*'
+   * <u>  is removed
+   * 
+   * @params $table name of table to convert tags in
+   *         $column name of column to convert tags in. If not given, will search through all columns in a table
+   */
+  function fixformatting($table, $column="") {
+
+    //String replacement set for possible formatting tags.
+    $strong_array = array("<strong>", "</strong>","<b>","</b>","<B>","</B>","<h1>","<h2>","<h3>","<h4>","<h5>","</h1>","</h2>","</h3>","</h4>","</h5>");
+
+
+    //If no column specified, run through them all
+    if($column == "")
+    {
+      $avail_columns = $this->db->field_data($table);//Get column names for this table
+
+      foreach($avail_columns as $column_object)
+      {
+
+        //print out column name
+        $column = $column_object->name;
+        echo $column." ";
+
+        //Check column for any formatting tags, so that we only touch rows that have what we want
+        $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%strong>%' OR `".$column."` LIKE '%b>%' OR `".$column."` LIKE '%h_>%' OR `".$column."` LIKE '%em>%' OR `".$column."` LIKE '%u>%'");
+
+        echo $entries_query->num_rows()."<br>"; //Print the number of rows in this column that have these tags
+
+        //If there are rows with these tags, run through and replace all of them with the appropriate characters
+        if ($entries_query->num_rows()>0)
+        {
+          $entries = $entries_query->result();
+          foreach($entries as $row)
+          {
+            $no_html_string = str_replace($strong_array, "**", $row->$column); //Replace any strong, bold, or header tags with '**'  
+            $no_html_string_no_em = str_replace(array("<em>","</em>"), "*", $no_html_string); //Replace any em tags with '*'
+            $no_html_string_no_u = str_replace(array("<u>","</u>"), "", $no_html_string_no_em); //Replace any underline tags with nothing
+            $this->db->where("id = ".$row->id);
+            $this->db->update($table, array($column => $no_html_string_no_u));
+          }
+          echo $entries_query->num_rows()." rows with formatting tags stripped from `".$column."` in ".$table."<br>";
+        }
+      }
+    }
+
+    //If a column is specified, only search through it for relevant rows
+    else {
+      $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%strong>%' OR `".$column."` LIKE '%b>%' OR `".$column."` LIKE '%h_>%' OR `".$column."` LIKE '%em>%'");
+
+      if ($entries_query->num_rows()>0)
+      {
+        $entries = $entries_query->result();
+        foreach($entries as $row)
+        {
+          $no_html_string = str_replace($strong_array, "**", $row->$column);   
+          $no_html_string_no_em = str_replace(array("<em>","</em>"), "*", $no_html_string);
+          $no_html_string_no_u = str_replace(array("<u>","</u>"), "", $no_html_string_no_em);
+          $this->db->where("id = ".$row->id);
+          $this->db->update($table, array($column => $no_html_string_no_u));
+        }
+      }
+      echo $entries_query->num_rows()." rows with formatting tags stripped from `".$column."` in ".$table."<br>";
+    }
+  }
+
+  /** Remove link tags and leave the target link
+   * 
+   * Removes any <a href="(link)">(text)</a> strings and replaces them with (link).
+   * 
+   * @params $table name of table to convert tags in
+   *         $column name of column to convert tags in. If not given, will search through all columns in a table
+   */
+  function fixahref($table, $column="")
+  {
+    //Get regex for link pattern
+    $href_pattern = "#<a .*?=\s*?\"(.*?)\">(.*?)</a>#";
+    $href_multiline_pattern = "#<a .*?=\s*?\"(.*?)\">(.*?)</a>#se"; //We need a single line and multiline pattern because multiline doesn't handle strings ending with </a>
+
+    //If no column specified, run through them all.
+    if($column == "")
+    {
+      $avail_columns = $this->db->field_data($table);//Get column names for this table
+
+      foreach($avail_columns as $column_object)
+      {
+
+        //print out column name 
+        $column = $column_object->name;
+        echo $column." ";
+
+        //Check column for any link tags, so that we only touch rows that have what we want
+        $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%<a href%' OR `".$column."` LIKE '%</a>%'");
+
+        echo $entries_query->num_rows()."<br>"; //Print the number of rows in this column that have these tags
+
+        //If there are rows with these tags, run through and replace all of them with the appropriate characters
+        if ($entries_query->num_rows()>0)
+        {
+          $entries = $entries_query->result();
+          foreach($entries as $row)
+          {
+            $no_html_string = preg_replace($href_pattern, "$2 ($1)", $row->$column); //Replace any single-line tags first, to make sure we don't have issues with ending </a> tags
+            $no_html_string_multiline = preg_replace($href_multiline_pattern, "str_replace('\n','','$2').' '.str_replace('\n','','($1)')", $no_html_string); //Then replace multi-line, in case there are tags whose links span multiple lines
+            $no_html_string_two = str_replace(array("</a>", "\" target=\"_blank", "\\\" target=\\\"_blank"), "", $no_html_string_multiline); //Some entries happen to have a random </a> in them
+            $this->db->where("id = ".$row->id);
+            $this->db->update($table, array($column => $no_html_string_two));
+          }
+          echo "'&lt;a href&gt;' stripped from column `".$column."`, row #".$row->id." in ".$table."<br>";
+        }
+        //}
+      }
+    }
+
+    //If a column is specified, only search through it for relevant rows
+    else
+    {
+      $entries_query = $this->db->query("SELECT * FROM ".$table." WHERE `".$column."` LIKE '%<a href%' OR `".$column."` LIKE '%</a>%'");
+
+      //If there are rows with these tags, run through and replace all of them with the appropriate characters
+      if ($entries_query->num_rows()>0)
+      {
+        $entries = $entries_query->result(); 
+        foreach($entries as $row)
+        {
+          $no_html_string = preg_replace($href_pattern, "$2 ($1)", $row->$column); //Replace any single-line tags first, to make sure we don't have issues with ending </a> tags
+          $no_html_string_multiline = preg_replace($href_multiline_pattern, "str_replace('\n','','$2').' '.str_replace('\n','','($1)')", $no_html_string); //Then replace multi-line, in case there are tags whose links span multiple lines
+          $no_html_string_two = str_replace(array("</a>", "\" target=\"_blank", "\\\" target=\\\"_blank"), "", $no_html_string_multiline); //Some entries happen to have a random </a> in them
+          $this->db->where("id = ".$row->id);
+          $this->db->update($table, array($column => $no_html_string_two));
+        }
+      }
+      echo $entries_query->num_rows()." rows had '&lt;a href&gt;' tags stripped from `".$column."` in ".$table;
+    }
+  }
+
+  /** Replace all HTML tags with appropriate text
+   * 
+   * Runs through all selected tables and columns and replaces HTML tags. Check fixbr, fixformattin and fixahref for more information
+   * 
+   * @params $table name of table to convert tags in
+   *         $column name of column to convert tags in. If not given, will search through all columns in a table
+   */
+  function fixtags($table, $column="")
+  {
+    echo "<br>Fixing line break tags<br>";
+    $this->fixbr($table, $column);
+    echo "<br>Fixing formatting tags<br>";
+    $this->fixformatting($table, $column);
+    echo "<br>Fixing hyperlinks tags<br>";
+    $this->fixahref($table, $column);
+  }
+
   function updateDTProjectfiles()
   {
     $old_rows = $this->db->get('dt_projects_files')->result();
     foreach ( $old_rows as $old_row )
       $this->db->insert('files', array('project_id'=>$old_row->project_id,'name'=>$old_row->file,'hashed_name'=>$old_row->file,'type'=>4,'date'=>date('Y-m-d H:i:s'),'deleted'=>0) );
   }
+
 }

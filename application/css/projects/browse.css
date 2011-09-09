@@ -1,0 +1,148 @@
+#browse .confirm-delete-dialog
+{
+  display: none;
+}
+#browse .portalHeader {
+  background: url('/application/images/header-yellow.jpg') repeat-x;
+}
+#browse .portalHeader h1 {
+  color: black;
+  font: normal 16px/30px Arial;
+  margin: 0 0 0 15px;
+}
+#browse .portalContent select {
+  width: 100%;
+}
+#browse .portalContent a {
+  font: bold 12px/26px Arial;
+}
+#browse .portalContent h1 {
+  color: black;
+  font: normal 15px/20px Arial;
+}
+#browse .portalContent .filter-form {
+  width: 100%;
+}
+#browse .portalContent .options {
+  width: 100%;
+  border-top: 1px solid #999;
+  margin-bottom: 10px;
+}
+#browse .portalContent .options h1 {
+  font: bold 13px/28px Arial;
+  margin: 0;
+  background: url('/application/images/navigation/nav-profile-active.png') right no-repeat;
+  cursor: pointer;
+}
+#browse .portalContent .options h1.up {
+  background: url('/application/images/navigation/nav-profile-active-up.png') right no-repeat;
+}
+#browse .portalContent label {
+  display: block;
+  padding-left: 26px;
+}
+#browse .portalContent input[type="checkbox"] {
+  vertical-align: bottom;
+  margin-left: -22px;
+  margin-right: 8px;
+}
+#browse .value-slider {
+  margin-top: 20px;
+}
+#browse .portalContent label.hidden {
+  display: none;
+}
+#browse .nested-1 {
+  margin-left: 20px;
+}
+#browse .nested-2 {
+  margin-left: 40px;
+}
+#browse .result {
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 10px;
+  margin-top: 10px;
+  float: left;
+  position: relative;
+}
+#browse .open {
+  background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99% 7% no-repeat;
+}
+#browse .closed {
+  background: #f5f6f7 url('/application/images/employers-jobs-status-closed.png') 99% 7% no-repeat;
+}
+#browse .result > div > a {
+  vertical-align: top;
+  font-weight: bold;
+}
+#browse img.project-icon {
+  width: 40px;
+  margin-right: 10px;
+  float: left;
+}
+#browse .small {
+  font-size: 11px;
+  vertical-align: top;
+}
+#browse .small img {
+  margin-right: 4px;
+}
+#browse .giant {
+  font-size: 24px;
+  line-height: 24px;
+  font-weight: bold;
+}
+#browse .hourly {
+  font-size: 13px;
+  color: grey;
+}
+#browse .description-toggler {
+  cursor: pointer;
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+}
+#browse .v-divider
+{
+  border-right: 1px solid #DCDDDC;
+}
+#user-filters a {
+  margin-bottom: 5px;
+}
+#pencil {
+  margin-left: 5px;
+  vertical-align: middle;
+}
+label[for="filter_name"] {
+  float: left;
+}
+.user-filter-icon-divider
+{
+  display: block;
+  float: left;
+  height: 16px;
+  font-size: 12px;
+  padding: 2px 6px 2px 6px;
+}
+#user-filters-rename .span-4
+{
+  padding-top: 2px;
+}
+.user-filter-pencil-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/pencil.png') no-repeat;
+  width: 12px;
+  height: 16px;
+}
+.user-filter-delete-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/list-item-delete.png') no-repeat;
+  background-position:center;
+  width: 12px;
+  height: 16px;
+}

@@ -212,7 +212,7 @@ class BaseModel extends CI_Model
         {
           if( is_object($cur) ) $val = $cur->getPK();
           else $val = $cur;
-          
+
           if( isset($val) and $val != '' )
           {
             if( $filterKey === 'min' )
@@ -586,4 +586,140 @@ class BaseModel extends CI_Model
   {
     return false;
   }
+
+  /**
+   * find the differences between two objects derived from base model
+   *
+   * This is used mainly for unit testing to find the difference between
+   * two objects derived from base model.
+   *
+   * $obj is the object to calculate the difference with
+   *
+   * If $boolmode is true, return if the objects are different as a
+   * boolean.  If $boolmode is false, return an object (described
+   * below).
+   *
+   * If there are no differences between the objects, always return
+   * false.
+   *
+   * If an $ignore* flag is not false, ignore that particular
+   * difference.
+   *
+   * The returned object has 'left', 'right', and 'diff' properties
+   * where 'left' and 'right' are arrays that represent the elements
+   * found only in $this and $obj respectively.  $diff is an array of
+   * objects{'left', 'right'} that hold the contents of the values for
+   * a particular key of $this and $obj respectively.
+   *
+   * @param object $obj
+   * @param bool $boolmode
+   * @param bool $ignoreLeft
+   * @param bool $ignoreRight
+   * @param bool $ignoreDiff
+   * @return mixed object | boolean
+   */
+  function objDiff($obj, $boolmode = true, $ignoreLeft = false, $ignoreRight = false, $ignoreDiff = false)
+  {
+    // check early exit conditions
+    // - $ignore* may all not be false, but if they are, we don't need
+    //   to do anything else
+    if (
+        !is_object($obj) ||
+        (($ignoreLeft !== false) && ($ignoreRight !== false) && ($ignoreDiff !== false))
+       )
+    {
+      return false;
+    }
+
+    // return data arrays
+    $left  = array();
+    $right = array();
+    $diff  = array();
+
+    // scan left/diff
+    if (($ignoreLeft === false) || ($ignoreDiff === false))
+    {
+      foreach ($this as $key => $value)
+      {
+        // check excluded properties
+        if (substr($key, 0, 1) === '_')
+        {
+          continue;
+        }
+
+        // check differences
+        if (!property_exists($obj, $key))
+        {
+          if ($ignoreLeft === false)
+          {
+            if ($boolmode === true)
+            {
+              return true;
+            }
+
+            $left[] = $key;
+          }
+
+        }
+        else if ($value !== $obj->{$key})
+        {
+          if ($ignoreDiff === false)
+          {
+            if ($boolmode === true)
+            {
+              return true;
+            }
+
+            $diff[] =
+              (object)array(
+                'left' => $value,
+                'right' => $obj->{$key}
+              );
+          }
+
+        }
+
+      }
+
+    }
+
+    // scan right only (diff already processed)
+    if ($ignoreRight === false)
+    {
+      foreach ($obj as $key => $value)
+      {
+        // check excluded properties
+        if (substr($key, 0, 1) === '_')
+        {
+          continue;
+        }
+
+        // check differences
+        if (!property_exists($this, $key))
+        {
+          if ($ignoreRight === false)
+          {
+            if ($boolmode === true)
+            {
+              return true;
+            }
+
+            $right[] = $key;
+          }
+
+        }
+
+      }
+
+    }
+
+    // check to see if there are differences
+    if (count($left) || count($right) || count($diff))
+    {
+      return (object)array('left' => $left, 'right' => $right, 'diff' => $diff);
+    }
+
+    return false;
+  }
+
 }
