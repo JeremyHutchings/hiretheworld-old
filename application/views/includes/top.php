@@ -120,7 +120,7 @@
           <a class="aTop" href="<?= site_url('browse/ALL') ?>">Browse</a>
         <? endif ?>
         <ul>
-          <li><a href="<?= site_url('browse/') ?>">Find Jobs &amp; Contests</a></li>
+          <li><a href="<?= site_url('browse/OPEN') ?>">Find Jobs &amp; Contests</a></li>
           <li><a href="<?= site_url('contractors/browse-by-category/') ?>">Find Contractors</a></li>
         </ul>
       </li>
