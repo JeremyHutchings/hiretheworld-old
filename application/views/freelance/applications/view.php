@@ -143,7 +143,7 @@
           <a href="<?= HTW.'freelance/applications/reject/'.$application->id ?>" title="Decline Application" class="action reject">Reject</a>
         <? endif ?>
         <? if( !$application->is('hired') and !$application->is('pending') and !$application->is('rejected') ): ?>
-          <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->id ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
+          <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$candidate->id).'/#hire-form-div' ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
         <? endif ?>
           <a href="#" title="Interview Candidate" class="interview action">Send Message</a>          
         </div>
