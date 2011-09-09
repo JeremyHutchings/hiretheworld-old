@@ -97,7 +97,7 @@
       </div>
 
       <div class="span-10 prepend-4 last append-bottom">
-        <a class="btn-submit action large" href="#">Update My Bid</a>
+        <a class="btn-submit action" href="#">Update My Bid</a>
       </div>
     </div>
 
