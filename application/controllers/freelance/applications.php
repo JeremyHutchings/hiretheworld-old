@@ -78,10 +78,10 @@ class Applications extends CI_Controller {
     $this->myList('archive', 'Archive');
   }
 
-  public function view($job_id, $provider_id = null)
+  public function view($object_id, $provider_id = null)
   {
-    if( is_null($provider_id) ) $this->application->read($job_id);
-    else $this->application->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+    if( is_null($provider_id) ) $this->application->read($object_id);
+    else $this->application->read( array('provider_id' => $provider_id, 'job_id' => $object_id) );
     
     $job = $this->application->job();
     if( $this->auth_user->owns($job) )
