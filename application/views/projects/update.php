@@ -19,8 +19,6 @@
       $proj = $system_project->load($proj);
       $proj->obj = $proj->project_factory();
 
-      $isOpen = $user_filter->inStatusGroup('OPEN', $proj->project_global_status);
-
       $breadcrumbs = UsersFilters::subcategoryBreadcrumbs($proj->project_type, $proj->project_subcategory_id);
       $breadcrumbStr = '';
       foreach ($breadcrumbs as $breadcrumb)
@@ -30,24 +28,57 @@
         $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo ' : '';
         $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
       }
+
+      if ($proj->project_type != $this->config->item('sites')->freelance)
+      {
+        // contests
+        $contest_type_string = $proj->obj->getContestTypeString();
+        switch ($contest_type_string)
+        {
+          case 'Design Contest' :
+            $icon_src = site_url('application/images/job-type-design.png');
+            $icon_alt = $contest_type_string;
+            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
+            $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
+            break;
+          case 'Idea Contest' :
+            $icon_src = site_url('application/images/job-type-idea.png');
+            $icon_alt = $contest_type_string;
+            $proj_url = site_url('idea-contests/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
+            $submit_url = site_url('idea-contests/entries/add/' . $proj->obj->id);
+            break;
+          case 'Video Contest' :
+            $icon_src = site_url('application/images/job-type-video.png');
+            $icon_alt = $contest_type_string;
+            $proj_url = site_url('viral-contests/brief/' . url_title($proj->project_name) . '/' . $proj->obj->id);
+            $submit_url = site_url('viral-contests/contests/upload-entry/' . $proj->obj->id);
+            break;
+        }
+
+      }
+      else
+      {
+        // freelance
+        if ($proj->obj->isHourly())
+        {
+          $icon_src = site_url('application/images/job-type-hourly.png');
+          $icon_alt = 'Hourly Freelance Job';
+        }
+        elseif ($proj->obj->isFixed())
+        {
+          $icon_src = site_url('application/images/job-type-fixed.png');
+          $icon_alt = 'Fixed Freelance Job';
+        }
+
+      }
+
+      $isOpen = $user_filter->inStatusGroup('OPEN', $proj->project_global_status);
+      $icon_alt = ($isOpen ? 'Open ' : 'Close ') . $icon_alt;
     ?>
     <div class="result <?= $isOpen ? 'open' : 'closed' ?>">
       <? if ( $proj->project_type != $this->config->item('sites')->freelance ): ?>
-        <? if ( $proj->obj->getContestTypeString() == 'Design Contest' ): ?>
-          <? $icon_src = site_url('application/images/job-type-design.png') ?>
-          <? $proj_url = site_url('designtourney/project/'.url_title($proj->project_name).'/brief/'.$proj->obj->id) ?>
-          <? $submit_url = site_url('designtourney/entries/add/'.$proj->obj->id) ?>
-        <? elseif ( $proj->obj->getContestTypeString() == 'Idea Contest' ): ?>
-          <? $icon_src = site_url('application/images/job-type-idea.png') ?>
-          <? $proj_url = site_url('idea-contests/project/'.url_title($proj->project_name).'/brief/'.$proj->obj->id) ?>
-          <? $submit_url = site_url('idea-contests/entries/add/'.$proj->obj->id) ?>
-        <? elseif ( $proj->obj->getContestTypeString() == 'Video Contest' ): ?>
-          <? $icon_src = site_url('application/images/job-type-video.png') ?>
-          <? $proj_url = site_url('viral-contests/brief/'.url_title($proj->project_name).'/'.$proj->obj->id) ?>
-          <? $submit_url = site_url('viral-contests/contests/upload-entry/'.$proj->obj->id) ?>
-        <? endif ?>
         <div class="span-13">
-          <img src="<?= $icon_src ?>" class="project-icon" />
+          <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
           <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
             <?= $breadcrumbStr ?>
@@ -93,12 +124,7 @@
         </div>
       <? else: ?>
         <div class="span-13">
-          <? if ( $proj->obj->isHourly() ): ?>
-            <? $icon_src = site_url('application/images/job-type-hourly.png') ?>
-          <? elseif ( $proj->obj->isFixed() ): ?>
-            <? $icon_src = site_url('application/images/job-type-fixed.png') ?>
-          <? endif ?>
-          <img src="<?= $icon_src ?>" class="project-icon" />
+          <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
           <a href="<?= site_url('freelance/jobs/view/'.$proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
             <?= $breadcrumbStr ?>
