@@ -503,7 +503,7 @@ class Job extends BaseProject
     
     // Nobody can message on deleted, canceled or draft jobs
     if( $this->deleted or $this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['canceled'] ) return false;
-    
+
     // Employers can message on their jobs at any time
     if( $this->owner_id == $user_id ) return true;
     

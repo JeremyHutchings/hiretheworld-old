@@ -118,7 +118,7 @@
         <div class="span-15 last note prepend-top">
           <div class="span-15 prepend-top">
             <div class="span-6 header-lg"><strong>Estimated Delivery:</strong></div>
-            <? if($job->isFixed()): ?>
+            <? if( $job->isFixed() ): ?>
               <div class="span-4 header-lg"><strong>Their Bid:</strong></div>
               <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
             <? else: ?>

@@ -48,6 +48,7 @@
     </div>
   <? endforeach ?>
 </div>
+
 <? if ( isset($page) and $page == 'hire' ): ?>
   <div class="span-24 last">
 		<? $this->load->view('freelance/applications/form-hire'); ?>
