@@ -136,8 +136,9 @@
     <exec executable="touch">
       <arg value="ant-build/logs/junit.xml" />
       <arg value="ant-build/logs/jdepend.xml" />
+    </exec>
   </target>
 
-  <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb"/>
+  <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb,touch"/>
 </project>
 
