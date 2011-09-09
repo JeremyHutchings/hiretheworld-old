@@ -183,6 +183,8 @@ class FR_User extends HTW_User
         $this->$index = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->count_all_results('fr_assignments');
       elseif( $this->isClient() )
         $this->$index = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->count_all_results('fr_assignments');
+      else
+        $this->$index = 0;
 
       $this->_custom_vars[$index] = true;
     }
