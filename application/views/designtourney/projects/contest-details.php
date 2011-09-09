@@ -1,4 +1,4 @@
-<div id="design-categories" class="container">
+<div id="design-categories">
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>

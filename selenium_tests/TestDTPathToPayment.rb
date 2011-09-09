@@ -65,12 +65,44 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $driver[:link_text => 'Yes'].click
 
+    # These assertions make sure the stuff for the first page is still all there
     assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
     assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
     assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
+    assert_equal 'Im putting shit into question 41', $driver[:name => 'question_41'].attribute('value')
+    assert_true $driver[:id => 'style_id_4'].displayed?
+
+    # Lets go to the next page
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+    
+    #play aroun with the budget type
+    change_budget_type 'budget'
+
+    browse_to_new_project
+    click_logo_design
+    $driver[:id => 'from-create-brief'].click
+
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    assert_equal 'true', $driver[:id => 'budget'][:checked]
+
   end
 
   def test_dtp2p_logo_bad_create_brief
+    browse_to_new_project
+
+    click_logo_design
+
+    $driver[:id=> 'from-create-brief'].click
+    assert_true $driver[:class => 'error'].displayed?
+
+    new_project_form_fill_magic_more_magic
+    assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
+
+    new_project_exceed_limits
+    assert_false $driver[:class => 'error'].displayed?
+
     # do stuff here to break the create brief form, either by exceeding text limit or by writing nothing and clicking 'continue'
   end
 

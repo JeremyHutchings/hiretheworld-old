@@ -1,5 +1,5 @@
 <? if( $project_type->name == 'Custom' ) $project_type->name = 'Custom design'; ?>
-<div class="container">
+<div id="start-contest">
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
