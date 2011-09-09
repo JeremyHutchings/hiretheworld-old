@@ -114,7 +114,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_bad_inputs 
+  def test_bad_inputs_first_page 
     browse_to_new_project
 
     click_logo_design
@@ -128,51 +128,46 @@ class TestDTPathToPayment < Test::Unit::TestCase
     first_page_asserts
 
     # Try to exceed limits on the fields
-    form_fill_exceed_limits
+    form_fill_first_page 'long'
     assert_false $driver[:class => 'error'].displayed?
-
-    # do stuff here to break the create brief form, either by exceeding text limit or by writing nothing and clicking 'continue'
   end
-
-  def test_dtp2p_logo_default_success
+  def test_bad_inputs_second_page
     browse_to_new_project
 
     click_logo_design
-    new_project_form_fill_magic_more_magic
+
+    form_fill_first_page 
+    first_page_asserts
+    # Go to the next page
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    form_fill_second_page 'non_numeric'
+    assert_true $driver[:id => 'prize_1'].attribute('class').include? "error"
+    
+    # Ok now put some sane data in 
+    form_fill_second_page
+
+    form_fill_second_page 'below_minimum'
+    assert_true $driver[:id => 'prize_1'].attribute('class').include? "error"
+
+  end
+
+  def test_start_logo_default
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
 
     $driver[:id => 'from-create-brief'].click
-    assert_no_error
     $wait.until { $driver[:id => 'standard'].displayed? }
 
     $driver[:id => 'from-contest-details'].click
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
-    new_credit_card_form_fill_han_solo
+    form_fill_credit_card 
 
     # add asserts here to check final output
-  end
-
-  def test_dtp2p_logo_bad_contest_details
-    browse_to_new_project
-
-    click_logo_design
-    new_project_form_fill_magic_more_magic
-
-    $driver[:id => 'from-create-brief'].click
-    $wait.until { $driver[:id => 'standard'].displayed? }
-
-    # do stuff here to break contest_details forms. ideas:
-    # - non-numeric prizes
-    # - 2nd prize > 1st prize
-    # - empty in-between prizes
-    # - ridiculous number of prizes
-
-    $driver[:id => 'from-contest-details'].click
-    $wait.until { $driver[:name => 'cardOwner'].displayed? }
-
-    new_credit_card_form_fill_han_solo
-    $driver[:id => 'from-start-contest'].click
-
   end
 
   def wait_for_error
@@ -198,6 +193,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
     assert_equal '350', $driver[:id => 'prize_2'].attribute('value') 
     assert_equal 'true', $driver[:id => 'standard'][:checked]
+    assert_equal 'true', $driver[:id => 'nda'][:checked]
+    assert_equal 'true', $driver[:id => 'see'][:checked]
+    assert_equal 'true', $driver[:id => 'ps'][:checked]
+    assert_equal 'true', $driver[:id => 'ptd'][:checked]
   end
 
 end

@@ -1,34 +1,51 @@
 module PathToPaymentFormHelper
-  def form_fill_first_page 
-    $driver[:name => 'organization_name'].send_keys 'Magic/More Magic'
-    $driver[:name => 'question_38'].send_keys 'As mentioned above, we make magic and more magic.'
-    $driver[:name => 'question_39'].send_keys 'People who like magic and more magic, as opposed to less magic.'
-    $driver[:id=> 'show-more'].click
-    $driver[:name => 'question_41'].send_keys 'Im putting shit into question 41'
-    $driver[:name => 'question_45'].send_keys 'Im putting shit into question 45'
-    $driver[:id => 'pref'].click
-    $driver[:id => 'style_id_4'].click
+  def form_fill_first_page type = 'good'
+    if type == 'good'
+      $driver[:name => 'organization_name'].send_keys 'Magic/More Magic'
+      $driver[:name => 'question_38'].send_keys 'As mentioned above, we make magic and more magic.'
+      $driver[:name => 'question_39'].send_keys 'People who like magic and more magic, as opposed to less magic.'
+      $driver[:id=> 'show-more'].click
+      $driver[:name => 'question_41'].send_keys 'Im putting shit into question 41'
+      $driver[:name => 'question_45'].send_keys 'Im putting shit into question 45'
+      $driver[:id => 'pref'].click
+      $driver[:id => 'style_id_4'].click
+    elsif type == 'long'
+      long_string = ''
+      (1..800).each do |i|
+        long_string += 'a ';
+      end;
+      $driver[:name => 'organization_name'].send_keys long_string 
+      $driver[:name => 'question_38'].send_keys long_string
+      $driver[:name => 'question_39'].send_keys long_string
+      $driver[:name => 'question_41'].send_keys long_string
+      $driver[:name => 'question_45'].send_keys long_string
+    end
   end
 
-  def form_fill_second_page
-    $driver[:id => 'prize_1'].clear
-    $driver[:id => 'prize_1'].send_keys '500'
-    $driver[:id => 'add-prizes'].click
-    $driver[:id => 'prize_2'].send_keys '350'
-    $driver[:id => 'add-prizes'].click
+  def form_fill_second_page type = 'good'
+    if type == 'good'
+      $driver[:id => 'nda'].click
+      $driver[:id => 'ps'].click
+      $driver[:id => 'prize_1'].clear
+      $driver[:id => 'prize_1'].send_keys '500'
+      $driver[:id => 'add-prizes'].click
+      $driver[:id => 'prize_2'].send_keys '350'
+      $driver[:id => 'add-prizes'].click
+    elsif type == 'non_numeric'
+      $driver[:id => 'prize_1'].clear
+      $driver[:id => 'prize_1'].send_keys 'abc'
+      $driver[:id => 'add-prizes'].click
+      $driver[:id => 'prize_2'].send_keys 'cde'
+    elsif type == 'below_minimum'
+      $driver[:id => 'prize_1'].clear
+      $driver[:id => 'prize_1'].send_keys '100'
+      $driver[:id => 'add-prizes'].click
+      $driver[:id => 'prize_2'].send_keys '100'
+    end
   end
 
   def form_fill_exceed_limit
-    (1..400).each do |i|
-      $driver[:name => 'organization_name'].send_keys 'a '
-      $driver[:name => 'question_38'].send_keys 'b '
-      $driver[:name => 'question_39'].send_keys 'c '
-    end
-    $driver[:id=> 'show-more'].click
-    (1..800).each do |i|
-      $driver[:name => 'question_41'].send_keys 'b '
-      $driver[:name => 'question_45'].send_keys 'c '
-    end
+    
   end
 
   def change_budget_type id

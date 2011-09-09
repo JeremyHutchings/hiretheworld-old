@@ -178,3 +178,5 @@ UPDATE `contest_questions` SET `mandatory`='0' WHERE `id`='48' AND `project_type
 UPDATE contest_questions SET mandatory = 0 WHERE brief_statement = 'What our design should communicate';
 UPDATE contest_budget_types_features_project_types SET feature_included = 1 WHERE feature_id = 14;
 UPDATE contest_budget_types_features_project_types SET can_edit = 0 WHERE feature_id = 15 OR feature_id = 14 OR feature_id = 9 OR feature_id = 8;
+ALTER TABLE `dt_projects`     CHANGE `public_description` `public_description` VARCHAR(300) NULL ;
+UPDATE contest_questions SET max_length = 300 WHERE question_name = 'organization_description';
