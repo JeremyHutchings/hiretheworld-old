@@ -19,7 +19,7 @@
         <div class="span-19 align-right header-sm">
           <?= form_textarea('body',set_value('body'),'class="span-19 grey-background required"') ?>
         </div>
-        <div class="span-4 font-dark">
+        <div class="span-4 align-right header-sm">
           <?= form_label('Attachment','attachment') ?>
         </div>
         <div class="span-17 last">

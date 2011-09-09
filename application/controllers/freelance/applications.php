@@ -84,7 +84,11 @@ class Applications extends CI_Controller {
     else $this->application->read( array('provider_id' => $provider_id, 'job_id' => $object_id) );
     
     $job = $this->application->job();
-    if( $this->auth_user->owns($job) )
+    if( $this->auth_user->id == $this->application->provider_id )
+    {
+      redirect('freelance/jobs/view/'.$job->id); 
+    }
+    elseif( $this->auth_user->owns($job) )
     {
       $this->load->model('dt_user', 'dt_user', true);
       $this->load->model('comment', 'comment', true);

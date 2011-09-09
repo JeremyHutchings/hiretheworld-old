@@ -187,7 +187,6 @@ class Notification extends BaseModel
       'label' => 'Application Rejected',
       'code'  => 'j',
       'email' => 'emails/application-rejected',
-      'link'  => 'freelance/applications/archive',
       'user'  => 'p',
       'default' => true
     ),
@@ -738,6 +737,9 @@ class Notification extends BaseModel
       break;
       case '14':  // Assignment Ended and feedback wanted
         return site_url('freelance/assignments/feedback/'.$this->source_id);
+      break;
+      case '18':  // Application Rejected
+        return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19':  // Comments on Contract
         return site_url('freelance/assignments/view/'.$this->source_id.'/#interview-thread', true);
