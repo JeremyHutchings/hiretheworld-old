@@ -274,8 +274,8 @@ class Job extends BaseProject
    */
   public function visibility()
   {
-    if( $this->is('draft') )
-      return 'Draft';
+    if( $this->is('draft') or $this->is('canceled'))
+      return 'Not Active';
     elseif( $this->isPrivate() or $this->is('pending') )
       return 'Invite Only';
     else
