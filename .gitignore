@@ -3,6 +3,7 @@
 .hg/*
 /.htaccess
 /ant-build/logs
+/ant-build/coverage
 /application/config/config.php
 /application/config/database.php
 /application/tmp

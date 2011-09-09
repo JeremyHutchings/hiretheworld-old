@@ -351,9 +351,8 @@ class UsersFilters extends BaseModel
         // try creating an automatic filter
         if (!$this->autoFilter($name))
         {
-          // default is currently the same as open
+          // default is currently the same as all
           $this->name = "DEFAULT";
-          $this->global_status_mask = self::getStatusGroup('OPEN');
         }
 
       }
