@@ -44,10 +44,6 @@ module PathToPaymentFormHelper
     end
   end
 
-  def form_fill_exceed_limit
-    
-  end
-
   def change_budget_type id
     $driver[:id => id].click
   end

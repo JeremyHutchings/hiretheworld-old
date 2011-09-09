@@ -153,6 +153,28 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
+  def test_bad_inputs_third_page
+    browse_to_new_project
+
+    click_logo_design
+
+    form_fill_first_page 
+    first_page_asserts
+
+    # Go to the next page
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+    form_fill_second_page
+    second_page_asserts
+
+    # and go to the third page
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+
+
+  end
+
   def test_start_logo_default
     browse_to_new_project
 

@@ -36,7 +36,7 @@
         <p>I need a custom background for my Twitter profile.</p>
       </div>
 
-      <div class="design-item right span-11 append-bottom last" id="22">
+      <div class="design-item right span-11 append-bottom last" id="34">
         <h2><a href="#" class="other-design">Clothing Design</a></h2>
         <p>I need T-shirts or other clothing design.</p>
       </div>
