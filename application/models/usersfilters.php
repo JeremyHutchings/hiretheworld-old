@@ -1514,6 +1514,10 @@ class UsersFilters extends BaseModel
    */
   public function fixVars()
   {
+    // filter name may only contain alphanumeric characters
+    $this->name = empty($this->name) ? 'default custom filter' : $this->name;
+    $this->name = preg_replace('/[#$%\/\?]/', '', $this->name);
+
     $fixed_sort_order = $this->validateSortOrder();
     $this->sort_order = ($fixed_sort_order !== false) ? implode('|', $fixed_sort_order) : '';
 

@@ -74,11 +74,11 @@ class Validate extends CI_Controller {
     $user_name = $this->input->get('user_name');
     $permitted_chars = 'a-z0-9';
     $extra_chars = ' ~.:_-';
-    if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) ) 
+    if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) )
     {
       if ( !preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*$|i", $user_name) )
         $data['data'] = 'Username must contain at least one letter or number';
-      else      
+      else
       {
         if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
           $data['data'] = true;
@@ -146,7 +146,7 @@ class Validate extends CI_Controller {
 
   /**
    * Filter name
-   * - must not contain '#', '/', or '?'.
+   * - must not contain '#', '$', '%', '/', or '?'.
    * - must be between 1 and 60 characters.
    */
   function filterName()
@@ -165,9 +165,9 @@ class Validate extends CI_Controller {
       {
         $data['data'] = "a filter must contain less than 60 characters";
       }
-      elseif (preg_match('/[#\/\?]/', $filterName))
+      elseif (preg_match('/[#$%\/\?]/', $filterName))
       {
-        $data['data'] = "a filter may not contain the following characters: '#,/,?'";
+        $data['data'] = "a filter may not contain the following characters: '#,$,%,/,?'";
       }
       elseif ($this->db->get_where('users_filters', array('user_id' => $this->auth_user->id, 'name' => $filterName))->num_rows > 0)
       {
