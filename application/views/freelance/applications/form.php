@@ -73,7 +73,7 @@
       <div class="span-24 last append-bottom">
         <div class="span-4 align-right header-lg">
           <?= form_label('Cover Letter','cover_letter') ?>
-          <? if ($this->application->is('invited')): ?>
+          <? if ($this->candidate->is('invited')): ?>
 					<br /><span class="hint">(optional)</span>
           <? endif ?>
         </div>

@@ -16,7 +16,7 @@ class Applications extends CI_Controller {
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
-    $this->load->model('candidate', 'application', true);
+    $this->load->model('candidate', 'candidate', true);
     $this->load->model('fr_user', 'fr_user', true);
   }
 
@@ -26,8 +26,8 @@ class Applications extends CI_Controller {
     {
       $this->history->push('freelance/applications/'.$tab.'/');
       
-      $data['applicationObject'] = $this->application;
-      $data['applications'] = $this->application->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
+      $data['applicationObject'] = $this->candidate;
+      $data['applications'] = $this->candidate->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
 
       $data['page'] = 'applications';
       $data['view'] = 'list-view';
@@ -80,20 +80,20 @@ class Applications extends CI_Controller {
 
   public function view($job_id, $provider_id = null)
   {
-    if( is_null($provider_id) ) $this->application->read($job_id);
-    else $this->application->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+    if( is_null($provider_id) ) $this->candidate->read($job_id);
+    else $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
     
-    $job = $this->application->job();
+    $job = $this->candidate->job();
     if( $this->auth_user->owns($job) )
     {
       $this->load->model('dt_user', 'dt_user', true);
       $this->load->model('comment', 'comment', true);
       $this->dt_user->read($provider_id);
-      $data['application'] = $this->application;
-      $data['candidate'] = $this->application->provider();
+      $data['application'] = $this->candidate;
+      $data['candidate'] = $this->candidate->provider();
       $data['dt_user'] = $this->dt_user;
       $data['job'] = $job;
-      $data['comments'] = $this->comment->application( $this->application );
+      $data['comments'] = $this->comment->application( $this->candidate );
       $data['commentObject'] = $this->comment;
 
       $data['view'] = 'applications/view';
@@ -116,12 +116,14 @@ class Applications extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       // check if user has already applied or been rejected
-      $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $jobID) );
+      $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $jobID) );
 
-      if( !$this->application->status or !$this->application->isApplied() ) // If withdrawn, can still re-apply
+      if( !$this->candidate->status or !$this->candidate->isApplied() ) // If withdrawn, can still re-apply
       {
         // check if user has already applied or been rejected
-        if( !$this->application->status or !$this->application->isApplied() ) // If withdrawn, can still re-apply
+        $this->candidate->read( $this->auth_user->id, $jobID );
+
+        if( !$this->candidate->status or !$this->candidate->isApplied() ) // If withdrawn, can still re-apply
         {
           $this->load->model('assignment', 'assignment', true);
           $this->job->read($jobID);
@@ -144,6 +146,7 @@ class Applications extends CI_Controller {
             $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
             redirect('freelance/jobs/view/'.$jobID);
           }
+
         }
         else
         {
@@ -201,6 +204,7 @@ class Applications extends CI_Controller {
     $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
     if ($this->form_validation->run())
     {
+      $this->load->model('candidate', 'candidate', true);
       $invited = $this->job->candidate($this->auth_user->id)->is('invited');
       if( $_FILES['attachment']['name'] != '' )
       {
@@ -214,24 +218,24 @@ class Applications extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          if( !$this->application->saveFile($data) )
+          if( !$this->candidate->saveFile($data) )
             $errors = 'Error uploading file. Please try again.';
         }
       }
       if( !$errors )
       {
-        $this->application->populate( $this->input );
-        $this->application->provider_id = $this->auth_user->id;
-        $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
+        $this->candidate->populate( $this->input );
+        $this->candidate->provider_id = $this->auth_user->id;
+        $this->candidate->createNew( $this->job->id, $this->auth_user->id, $this->input );
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
         if ($invited)
-          $this->notification->invitationAccepted($this->application);
+          $this->notification->invitationAccepted($this->candidate);
         else
         {
-          if ($this->application->provider()->hasCompleted('contact'))
+          if ($this->candidate->provider()->hasCompleted('contact'))
           {
-            $this->notification->newCandidate($this->application);
+            $this->notification->newCandidate($this->candidate);
           }
         }
       }
@@ -243,7 +247,7 @@ class Applications extends CI_Controller {
 
       $msg = 'Success! You have submitted your application.'.$msg_addendum;
       
-      if ( $this->application->is('draft') )
+      if ( $this->candidate->is('draft') )
         $this->session->set_usermsg(3, $msg);
       else
         $this->session->set_usermsg(2, $msg);
@@ -282,14 +286,14 @@ class Applications extends CI_Controller {
 
   public function reject($id)
   {
-    $this->application->read($id);
-    $this->job->read($this->application->job_id);
+    $this->candidate->read($id);
+    $this->job->read($this->candidate->job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      $this->application->reject();
+      $this->candidate->reject();
       
       $this->load->model('notification', 'notification', true);
-      $this->notification->rejectApplication($this->application, $this->auth_user);
+      $this->notification->rejectApplication($this->candidate, $this->auth_user);
       
       $this->session->set_usermsg(2, 'You have successfully rejected the contractor\'s application.');
       redirect('freelance/jobs/view/'.$this->job->id);
@@ -308,7 +312,7 @@ class Applications extends CI_Controller {
     $this->job->read($this->input->post('job_id'));
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
-      $this->application->read( array('provider_id' => $this->input->post('provider_id'), 'job_id' => $this->job->id) );
+      $this->candidate->read( array('provider_id' => $this->input->post('provider_id'), 'job_id' => $this->job->id) );
       $this->load->model('comment', 'comment', true);
       
       $errors = false;
@@ -337,15 +341,15 @@ class Applications extends CI_Controller {
         $this->comment->populate( $this->input );
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date('Y-m-d H:i:s');
-        $this->comment->toApplication($this->application);
+        $this->comment->toApplication($this->candidate);
 
-        if( !$this->application->is('hired') and !$this->application->is('pending') and !$this->application->is('interviewing') )
-          $this->application->interview();
+        if( !$this->candidate->is('hired') and !$this->candidate->is('pending') and !$this->candidate->is('interviewing') )
+          $this->candidate->interview();
 
-        if( $this->application->is('hired') ) // if the candidate is hired for this job
-          $this->notification->commentOnContract($this->comment, $this->application->assignment());
+        if( $this->candidate->is('hired') ) // if the candidate is hired for this job
+          $this->notification->commentOnContract($this->comment, $this->candidate->assignment());
         else
-          $this->notification->interview($this->comment, $this->application);
+          $this->notification->interview($this->comment, $this->candidate);
 
         $this->session->set_usermsg(2, 'Your message has been sent.');
         redirect($redirect_link, true);
@@ -382,11 +386,11 @@ class Applications extends CI_Controller {
   public function changeBidSubmit($job_id)
   {
     $this->job->read($job_id);
-    $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $job_id) );
+    $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $job_id) );
 
-    if( $this->application->exists() )
+    if( $this->candidate->exists() )
     {
-      if( $this->application->allowBidChange() )
+      if( $this->candidate->allowBidChange() )
       {
         // sanitize bid amount
         $this->form_validation->set_rules('bid', 'Bid', 'required|abs');
@@ -394,16 +398,16 @@ class Applications extends CI_Controller {
   
         if ($this->form_validation->run())
         {
-          $this->application->createNew($job_id, $this->auth_user->id, $this->input);
+          $this->candidate->createNew($job_id, $this->auth_user->id, $this->input);
           $this->load->model('notification', 'notification', true);
   
-          //$this->notification->updatedCandidate( $this->application );
+          //$this->notification->updatedCandidate( $this->candidate );
           /* @todo: send an email to the job owner notififying him/her of bid change
-          if( $this->application->job()->owner()->isClient() and $this->application->job()->owner()->prefers(2) )
+          if( $this->candidate->job()->owner()->isClient() and $this->candidate->job()->owner()->prefers(2) )
           {
-            $this->application->read($this->application->provider_id, $this->application->job_id);
-            $email['user'] = $this->application->job()->owner();
-            $email['candidate'] = $this->application;
+            $this->candidate->read($this->candidate->provider_id, $this->candidate->job_id);
+            $email['user'] = $this->candidate->job()->owner();
+            $email['candidate'] = $this->candidate;
             $this->send_email('updated-candidate', $email);
           }
            */
@@ -419,7 +423,7 @@ class Applications extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'Sorry, you may not change your bid after a job offer has been made to you.');
       }
-      redirect('freelance/jobs/view/'.$this->application->job()->id);
+      redirect('freelance/jobs/view/'.$this->candidate->job()->id);
     }
     else
     {
@@ -431,12 +435,12 @@ class Applications extends CI_Controller {
   public function hire($job_id, $provider_id)
   {
     $this->job->read($job_id);
-    $this->application->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+    $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
     if( $this->auth_user->owns($this->job) )
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
-      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->bid, 2)) )
+      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->candidate->bid, 2)) )
       {
         $this->load->model('dt_user', 'dt_user', true);
         $this->load->model('assignment', 'assignment', true);
@@ -445,9 +449,9 @@ class Applications extends CI_Controller {
   
         $this->dt_user->read($provider_id);
         $data['assignment'] = $this->assignment;
-        $data['application'] = $this->application;
-        $data['candidate'] = $this->application->provider();
-        $data['comments'] = $this->comment->application( $this->application );
+        $data['application'] = $this->candidate;
+        $data['candidate'] = $this->candidate->provider();
+        $data['comments'] = $this->comment->application( $this->candidate );
         $data['commentObject'] = $this->comment;
         $data['dt_user'] = $this->dt_user;
         $data['job'] = $this->job;
@@ -456,7 +460,7 @@ class Applications extends CI_Controller {
   
         $data['view'] = 'applications/view';
         $data['page'] = 'hire';
-        $data['page_title'] = $this->job->title.' &raquo Hire Contractor';
+        $data['page_title'] = $this->job->title.' &raquo Hire Candidate';
         $data['page_description'] = '';
         $data['assets'] = get_assets('freelance/applications/hire');
   
@@ -486,22 +490,22 @@ class Applications extends CI_Controller {
       $provider_id = $this->input->post('provider_id');
       $title = $this->input->post('provider_title');
 
-      $this->application->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+      $this->candidate->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
 
-      if( $title ) $this->application->provider_title = $title;
-      $this->application->makeJobOffer();
+      if( $title ) $this->candidate->provider_title = $title;
+      $this->candidate->makeJobOffer();
       
       $this->load->model('comment', 'comment', true);
       $this->comment->populate( $this->input );
       $this->comment->user_id = $this->auth_user->id;
       $this->comment->date = date('Y-m-d H:i:s');
-      $this->comment->toApplication($this->application);
+      $this->comment->toApplication($this->candidate);
 
       $this->load->model('notification', 'notification', true);
-      $this->notification->jobOffer($this->job, $this->application);
+      $this->notification->jobOffer($this->job, $this->candidate);
 
       $data['data'] = true;
-      $this->session->set_usermsg(2, 'You have successfully sent a job offer to '.$this->application->provider()->displayName().'.');
+      $this->session->set_usermsg(2, 'You have successfully sent a job offer to '.$this->candidate->provider()->displayName().'.');
     }
     else
       $data['data'] = false;
@@ -512,15 +516,15 @@ class Applications extends CI_Controller {
   public function declineJobOffer($job_id)
   {
     $this->job->read($job_id);
-    $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $this->job->id) );
-    if( $this->auth_user->owns($this->application) )
+    $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $this->job->id) );
+    if( $this->auth_user->owns($this->candidate) )
     {
-      if( $this->application->is('pending') )
+      if( $this->candidate->is('pending') )
       {
-        $this->application->declineJobOffer();
+        $this->candidate->declineJobOffer();
     
         $this->load->model('notification', 'notification', true);
-        $this->notification->declineJobOffer($this->application, $this->auth_user);
+        $this->notification->declineJobOffer($this->candidate, $this->auth_user);
 
         $this->session->set_usermsg(2, 'You have declined this job offer.');
       }
@@ -539,26 +543,26 @@ class Applications extends CI_Controller {
   public function hireConfirm($job_id)
   {
     $this->job->read($job_id);
-    $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $job_id) );
+    $this->candidate->read( array('provider_id' => $this->auth_user->id, 'job_id' => $job_id) );
 
-    if( $this->auth_user->owns($this->application) )
+    if( $this->auth_user->owns($this->candidate) )
     {
-      if( $this->application->is('pending') )
+      if( $this->candidate->is('pending') )
       {
-        $this->application->acceptJobOffer();
+        $this->candidate->acceptJobOffer();
 
         $this->load->model('notification', 'notification', true);
-        $this->notification->assignmentStarted($this->application->assignment());
+        $this->notification->assignmentStarted($this->candidate->assignment());
         
-        if( $this->application->upfront_payment > 0 )
+        if( $this->candidate->upfront_payment > 0 )
         {
           $this->load->model('payment', 'payment', true);
-          $this->payment->amount = $this->application->upfront_payment;
-          $this->payment->source_id = $this->application->assignment()->id;
+          $this->payment->amount = $this->candidate->upfront_payment;
+          $this->payment->source_id = $this->candidate->assignment()->id;
           $this->payment->date = date('Y-m-d H:i:s');
           $this->payment->type = payment::$_TYPES['assignment'];
           $this->payment->site = payment::$_SITES['freelance'];
-          $this->payment->note = 'Upfront payment to '.$this->application->provider()->displayName().' for '.$this->application->provider_title;
+          $this->payment->note = 'Upfront payment to '.$this->candidate->provider()->displayName().' for '.$this->candidate->provider_title;
           $this->payment->save();
   
           $this->notification->creditReceived($this->payment);

@@ -1,9 +1,32 @@
 <? // POSTING OWNER ONLY ?>
 <? if( $job->allowInterview($this->auth_user) ): ?>
+<div class="span-24 listFilter prepend-top append-bottom" name="applicants">
+  <div class="span-3">
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/active') . '#applicants' ?>" <?= ($filter == 'active')? 'class="current"' : '' ?>>
+      Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+    </a>
+  </div>
+  <div class="span-3">
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/invited') . '#applicants' ?>" <?= ($filter == 'invited')? 'class="current"' : '' ?>>
+      Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+    </a>
+  </div>
+  <div class="span-3">
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/hired') . '#applicants' ?>" <?= ($filter == 'hired')? 'class="current"' : '' ?>>
+      Hired<? $cnt = $job->numberOfCandidates('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+    </a>
+  </div>
+  <div class="span-3">
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
+      Archive
+      <? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+    </a>
+  </div>
+</div>
 <div class="white-background span-22 last">
   <? if (empty( $candidates )): ?>
   <div class="box span-23 candidate append-bottom">
-    There are currently no applications for this job
+    There are currently no candidates in this section.
   </div>
   <? endif; ?>
   <? foreach( $candidates as $candidate ): ?>

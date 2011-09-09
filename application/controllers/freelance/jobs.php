@@ -72,7 +72,7 @@ class Jobs extends CI_Controller {
     $this->myList('active', 'Active Jobs');
   }
 
-  public function view($id, $tab = 'posting')
+  public function view($id, $filter = 'active')
   {
     $this->job->read($id);
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -80,12 +80,19 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
       redirect();
     }
-    // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
-    elseif( $this->auth_user->owns($this->job) and $this->job->is('draft') )
-      $this->create(null);
     elseif( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) or $this->auth_user->isInvitedTo($this->job)
-       or ($this->job->is('open')  and !$this->job->private) )
+       or (($this->job->is('open') or $this->job->is('interviewing') or $this->job->is('closed')) and !$this->job->private) )
     {
+      // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
+      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) { $this->create(null); return; }
+
+      if( $this->job->allowInterview($this->auth_user) )
+      {
+        $data['candidates'] = $this->job->candidates( $filter );
+        $data['page'] = 'candidates';
+        $data['filter'] = $filter;
+      }
+      
       $this->load->model('candidate', 'application', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
@@ -98,23 +105,8 @@ class Jobs extends CI_Controller {
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
       $data['invMsg'] = $this->application->_html->inviteMsg();
-      $data['view_tab'] = 'jobs/description';
-    
-      // 'Browse Candidates' and 'Browse Invitations' tabs need some extra data
-      if( $this->job->owner_id == $this->auth_user->id )
-        if( $tab == 'candidates' )
-        {
-          $data['candidates'] = $this->job->candidates(array('status' => 'active'));
-          $data['view_tab'] = 'jobs/candidates';
-        }
-        elseif( $tab == 'invitations' )
-        {
-          $data['candidates'] = $this->job->candidates(array('status' => 'invited'));
-          $data['view_tab'] = 'jobs/candidates';
-        }
-      
+
       $data['assets'] = get_assets('freelance/jobs/view');
-      $data['page'] = $tab;
       $data['view'] = 'jobs/view';
       $data['page_title'] = $this->job->title;
       $data['job'] = $this->job;
