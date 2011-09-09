@@ -46,6 +46,9 @@ a.action.tiny, a.action-right.tiny {
   font-weight: bold;
   line-height: 1em;
 }
+a.action.narrow, a.action-right.narrow {
+  padding: 0.2em 0.6em;
+}
 
 a.action.top-right, a.action-right.top-right {
   font-size: 220%;
