@@ -185,3 +185,6 @@ DELETE FROM dt_project_types WHERE id NOT IN ( 1, 33, 13, 17, 18, 9, 11, 7, 15, 
 UPDATE contest_questions SET project_type_id = 34 WHERE project_type_id = 22;
 UPDATE contest_budget_types_features_project_types SET project_type_id = 34 WHERE project_type_id = 22;
 UPDATE dt_projects SET project_type_id = 33 WHERE project_type_id = 22;
+UPDATE contest_budget_types_features_project_types SET feature_included = 2 WHERE feature_included = 0;
+DELETE FROM contest_budget_types_features_project_types WHERE feature_id = 15 AND project_type_id IN ( 30, 29, 32 );
+ UPDATE contest_budget_types_features_project_types SET can_edit = 1 WHERE feature_id NOT IN ( 8 )p AND project_type_id IN ( 30, 29, 32 );

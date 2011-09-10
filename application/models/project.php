@@ -202,7 +202,7 @@ class Project extends BaseProject
    * @access public
    * @return null
    */
-  public function initializeProject($new_project_type_id, $new_budget_type_id = 3)
+  public function initializeProject($new_project_type_id, $new_budget_type_id = 6)
   {
     self::$_FEATURE_TYPES = array();
     self::$_FEATURES = array();
@@ -227,12 +227,10 @@ class Project extends BaseProject
       ->from('contest_features_available')
       ->join('contest_budget_types_features_project_types',' contest_features_available.id = contest_budget_types_features_project_types.feature_id')
       ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
-      ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
       ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
       ->where('( contest_features_available.start_date <= \''.$date.'\' AND ( contest_features_available.end_date > \''.$date.'\' OR contest_features_available.end_date IS NULL ) )')
       ->get()
       ->result_array();
-
     foreach ( $features as $feature )
     {
       self::$_FEATURES[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description']);
@@ -1747,7 +1745,7 @@ class Project extends BaseProject
   {
     if( is_null($typeId) )
       $typeId = $this->project_type_id;
-    $index = '_project_type'.$typeId;
+    $index = '_temp_project_type'.$typeId;
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $CI = &get_instance();

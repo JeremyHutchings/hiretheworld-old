@@ -1387,6 +1387,7 @@ class Projects extends CI_Controller
     if( $this->auth_user->loggedIn() )
     {
       $data['project'] = $this->project;
+      $this->project->initializeProject(0);
       $this->load->model('category', 'category', true);
       $this->load->model('projectType', 'projectType', true);
       $data['projectTypeObject'] = $this->projectType;

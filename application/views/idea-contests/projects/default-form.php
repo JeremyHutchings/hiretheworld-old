@@ -195,7 +195,7 @@
                         <?= form_checkbox($checkboxArray) ?>
                       </div>
                       <div class="span-18 last">
-                        <label for="<?='features['.$feature['id'].']'?>"><?= $feature['name'] ?> ( <?= money($feature['price'],true) ?> ):</label> <?= ' '.$feature['description'] ?>
+                        <label for="<?='features['.$feature['id'].']'?>"><?= $feature['name'] ?> :</label> <?= ' '.$feature['description'] ?>
                       </div>
                     </div>
                   </div>
