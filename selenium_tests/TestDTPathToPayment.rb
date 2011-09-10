@@ -28,7 +28,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
 
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 5)
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 10)
   end
 
   def browse_to_new_project
@@ -170,9 +170,25 @@ class TestDTPathToPayment < Test::Unit::TestCase
     # and go to the third page
     $driver[:id => 'from-contest-details'].click
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
+    
+    # Blank info
+    $driver[:id => 'from-start-contest'].click
+    assert_true $driver[:class => 'error'].displayed?
 
+    #back home and start over ...
+    browse_to_new_project
+    $driver[:link_text => 'Yes'].click
 
+    form_fill_third_page 'bad_name'
+    $driver[:id => 'from-start-contest'].click
 
+    assert_true $driver[:name => 'name'].attribute('class').include? "error"
+    assert_true $driver[:name => 'public_description'].attribute('class').include? "error"
+    assert_true $driver[:name => 'cardNumber'].attribute('class').include? "error"
+    assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "error"
+    assert_true $driver[:name => 'phone'].attribute('class').include? "error"
+    assert_true $driver[:name => 'promo_code'].attribute('class').include? "error"
+    assert_true $driver[:name => 'email'].attribute('class').include? "error"
   end
 
   def test_start_logo_default
@@ -187,7 +203,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $driver[:id => 'from-contest-details'].click
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
-    form_fill_credit_card 
+    form_fill_third_page
+    $driver[:id => 'from-start-contest'].click
+
+    $wait.until { $driver[:id => "notification-message-container"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
 
     # add asserts here to check final output
   end
@@ -219,6 +239,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal 'true', $driver[:id => 'see'][:checked]
     assert_equal 'true', $driver[:id => 'ps'][:checked]
     assert_equal 'true', $driver[:id => 'ptd'][:checked]
+  end
+
+  def third_page_asserts
+    
   end
 
 end
