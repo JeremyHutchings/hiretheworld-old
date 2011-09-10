@@ -12,8 +12,12 @@
         <label for="status[pending]">Awaiting Moderation</label>
         <input type="checkbox" name="status[open]" <?= ( isset($filter['status']['open']) )?'checked=true':''; ?> >
         <label for="status[open]">Open</label>
-        <input type="checkbox" name="status[closed]" <?= ( isset($filter['status']['closed']) )?'checked=true':''; ?> >
-        <label for="status[closed]">Closed</label>
+        <input type="checkbox" name="status[hired]" <?= ( isset($filter['status']['hired']) )?'checked=true':''; ?> >
+        <label for="status[hired]">Hired</label>
+        <input type="checkbox" name="status[ended]" <?= ( isset($filter['status']['ended']) )?'checked=true':''; ?> >
+        <label for="status[ended]">Ended</label>
+        <input type="checkbox" name="status[canceled]" <?= ( isset($filter['status']['canceled']) )?'checked=true':''; ?> >
+        <label for="status[canceled]">Closed</label>
         &nbsp;|&nbsp;
         <input type="checkbox" name="deleted" <?= ( isset($filter['deleted']) )?'checked=true':''; ?> >
         <label for="deleted">Show Deleted</label>

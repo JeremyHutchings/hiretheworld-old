@@ -455,6 +455,22 @@ class Job extends BaseProject
   }
 
   /**
+   * checks if the given user can apply for this job.
+   * Currently any contractor can apply to any 'open' unless his application was already rejectet
+   *
+   * @param {mixed} $user 
+   *
+   * @return boolean
+   */
+  public function allowApplication($user)
+  {
+    if( !$this->is('open') ) return false;
+    
+    $candidate = $this->candidate($user);
+    return( !$candidate->exists() or !$candidate->is('rejected') );
+  }
+
+  /**
    * checks if the given user can invite contractors for this job.
    * Currently the job owner is the only person who can invite contractors to work
    * and the invitation can only happen for pending and open jobs that are not deleted
