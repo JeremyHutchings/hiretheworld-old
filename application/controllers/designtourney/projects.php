@@ -857,8 +857,8 @@ class Projects extends CI_Controller {
               if( !$this->paymentMethod = $this->auth_user->addPaymentMethod($params) )
               {
                 $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-                redirect('designtourney/projects/payment/'.$this->project->id);
-
+                redirect('designtourney/projects/new/'.$this->project->id.'?continue=4#tab-start-contest', true);
+                exit;
               }
               else
               {
@@ -1006,11 +1006,13 @@ class Projects extends CI_Controller {
           sendEmail($data);
         }
         redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+        exit;
       }
       else
       {
         $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect('designtourney/projects/payment/'.$this->project->id);
+        redirect('designtourney/projects/new/'.$this->project->id.'?continue=4#tab-start-contest', true);
+        exit;
       }
     }
   }
@@ -1597,11 +1599,11 @@ class Projects extends CI_Controller {
     $this->load->model('paymentmethod');
     
     if( is_numeric( $id ) )
-    {
       $this->project->read( $id );
-      if( $this->project->exists() )
-        redirect('designtourney/projects/new/?continue=2#tab-create-brief', true);
-        exit;
+    if( $this->project->exists() and !$this->input->get('continue') )
+    {
+      redirect( 'designtourney/projects/new/'.$this->project->id.'/?continue=2#tab-create-brief',true );
+      exit;
     }
      
     if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
@@ -1861,7 +1863,7 @@ class Projects extends CI_Controller {
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
     $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
-    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/payment/'.$this->project->id);
+    $this->paypal_lib->add_field('cancel_return', HTW);
     if( $type == 'initial' )
     {
       $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url

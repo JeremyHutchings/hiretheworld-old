@@ -45,7 +45,8 @@ function updateViews( data ) {
 
 function setup()
 { 
-
+  if( $('#no-pref:checked').length )
+    $('#no-pref').click();
   $('textarea', '#optional-questions').each( function(index, element) {
     if( $(element).val() !== '' ) {
       $('#optional-questions').show(); 
@@ -284,6 +285,7 @@ $(function()
   });
 
   $('input#no-pref').live ('click', function(ev) {
+    $('input[name="style_id[]"]').attr('checked', true);
     $('#all-styles').addClass('hidden');
   });
 

@@ -56,7 +56,7 @@
 					<strong><?= _htmltransform($style->name) ?></strong>
 				</div>
 				<div class="span-16 last">
-					<?= _htmltransform( $style->description ) ?>
+					<?= $style->description ?>
           <img src="<?= site_url('application/images/projects/'.$style->image_name) ?>" alt="example of <?= $style->name ?>" />
 				</div>
 			<? endforeach ?>

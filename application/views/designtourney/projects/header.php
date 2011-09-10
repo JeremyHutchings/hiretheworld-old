@@ -79,7 +79,7 @@
             <?endif ?>
           <? endif ?>
           <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
-            <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id)" class="update">Update brief</a>
+            <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update">Update brief</a>
           <? endif ?>
           <? if( $project->published() ): ?>
             <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
