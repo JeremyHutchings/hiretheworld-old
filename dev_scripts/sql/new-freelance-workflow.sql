@@ -52,6 +52,12 @@ update fr_jobs set status = 5 where id in (select job_id from fr_assignments whe
 /* make the open jobs 'interviewing' if they have candidates in the 'interviewing' status */
 update fr_jobs set status = 4 where id in (select job_id from fr_candidates where status>=7) and status=4;
 
+/* update BaseProject's table with new job statuses */
+update projects set project_status = 1 where project_id in (select id from fr_jobs where status = 1);
+update projects set project_status = 2 where project_id in (select id from fr_jobs where status = 3);
+update projects set project_status = 4 where project_id in (select id from fr_jobs where status = 4);
+update projects set project_status = 8 where project_id in (select id from fr_jobs where status in (2, 5, 6));
+
 /* make the applications 'hired' if they are related to finished assignments */
 update fr_candidates set status=9 where id in (select application_id from fr_assignments where end_date is not null) and status!=9;
 

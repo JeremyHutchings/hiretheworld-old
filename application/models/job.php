@@ -1000,11 +1000,11 @@ class Job extends BaseProject
     switch ((int)$this->status)
     {
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['stage'];
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['hired'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['archive'];
-      case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['archive'];
+      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['close'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
   }
