@@ -812,7 +812,10 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
-        return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
+        if( $ci->project->is('dt_project') )
+          return site_url('designtourney/projects/new/'.$ci->project->id);
+        else
+          return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;
       case '53':
         $contest = $this->db->select('id, name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();

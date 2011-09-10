@@ -189,7 +189,7 @@ class Projects extends CI_Controller {
         if( $this->input->post('draft') )
         {
           $this->session->set_usermsg(2, 'Your contest brief has been successfully saved. Once you\'re ready, go ahead and continue to the next step.');
-          $this->history->push('designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+          $this->history->push('designtourney/projects/new/'.$this->project->id);
           $this->load->model('notification', 'notification', true);
           $this->notification->savedContestDraft($this->project);
 
@@ -217,7 +217,7 @@ class Projects extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'There was a problem uploading your file. Please make sure your file is less than 5MB in size and try again.');
-        redirect('designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+        redirect('designtourney/projects/new/'.$this->project->id);
       }
 
     }
@@ -225,7 +225,7 @@ class Projects extends CI_Controller {
     {
       // shouldn't get to here
       $this->session->set_usermsg(4, 'You have supplied an invalid prize amount or contest length.');
-      redirect('designtourney/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+      redirect('designtourney/projects/new/'.$this->project->id);
     }
   }
 
