@@ -552,9 +552,8 @@ class Project extends BaseProject
   public function saveStyles($style_ids)
   {
       $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
-      if ( $this->input->post ('pref') == 1)
-        foreach( $style_ids as $style_id )
-          $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
+      foreach( $style_ids as $style_id )
+        $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
   }
 
   /**
