@@ -20,6 +20,7 @@ class Projects extends CI_Controller {
 
   function index()
   {
+  echo    json_encode( array('amount'=>494.20) );exit;
     if( $this->auth_user->loggedIn() )
     {
       $this->all();
@@ -826,13 +827,13 @@ class Projects extends CI_Controller {
       $paymentMethodAdded = false;
       $paymentReceived = false;
 
-      $balance_credit = $this->auth_user->balance(null, null, true);
-      if ( $balance_credit <= 0 ) 
-        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-
       switch( $type )
       {
         case 'credit card':
+
+          $balance_credit = $this->auth_user->balance(null, null, true);
+          if ( $balance_credit <= 0 ) 
+            $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
           // recalculate amount from data (and don't trust the browser)
           if( $purpose == 'publish' )
             $amount = $this->project->amount();

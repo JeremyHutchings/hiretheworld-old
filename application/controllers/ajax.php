@@ -185,7 +185,8 @@ class Ajax extends CI_Controller {
     $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
     $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
     $this->paypal_lib->add_field('amount', $amount);
-    $this->paypal_lib->add_field('custom', json_encode( array('amount'=>$amount) )); // <-- Verify return
+    $amount = number_format( $this->project->amount(), 2 );
+    $this->paypal_lib->add_field('custom', json_encode( array('amount'=>$amount) ) ); // <-- Verify return
     $this->paypal_lib->add_field('noshipping', '1');
     $this->paypal_lib->add_field('nonote', '1');
 
