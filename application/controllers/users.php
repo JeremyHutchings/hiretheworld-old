@@ -914,6 +914,7 @@ class Users extends CI_Controller {
       $this->auth_user->saveSkill(
           $this->input->post('skill'),
           array(
+            "skill_id"    => $this->input->post('skill_id'),
             "experience"  => $this->input->post('experience'),
             "level"       => $this->input->post('level'),
             "last_used"   => $this->input->post('last_used'),

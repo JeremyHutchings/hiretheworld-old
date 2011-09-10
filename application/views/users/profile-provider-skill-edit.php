@@ -2,6 +2,9 @@
 <form id="skills-form" action="<?= HTW.'users/processSkill' ?>" method="post">
   <div class="container span-16">
     <div class="span-16">
+      <div class="hidden">
+        <?= form_input('skill_id', $skillData->skill_id, 'class="hidden"') ?>
+      </div>
       <div class="span-4">
         <?= form_input('skill',$skillData->name,'class="required span-4"') ?>
       </div>
