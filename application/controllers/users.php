@@ -1247,7 +1247,11 @@ class Users extends CI_Controller {
     }
     if (!$username) $username = $this->auth_user->user_name;
     if ($username === $this->auth_user->user_name)
-    {
+    { 
+      if (($this->auth_user->isClient() or $this->auth_user->isProvider()) and !is_null($profile_type))
+      {
+        redirect('profile/'.$this->auth_user->user_name);
+      }
       $this->history->clear();
       $this->history->push($this->uri->uri_string());
     }
