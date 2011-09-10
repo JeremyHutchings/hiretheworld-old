@@ -594,6 +594,12 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before making a payment for it.');
       redirect('users/login'); // checked message and aware of problems
     }
+    elseif(!$this->auth_user->hasCompleted('email'))
+    {
+      $this->auth_user->saveLastProject($project_id, 2);
+      $this->session->set_usermsg(4, 'Your contest was saved successfully. Please confirm your email, in order to launch your contest.');
+      redirect('designtourney/project/'.url_title($this->project->name).'/preview/'.$id);
+    }
     else
     {
       $addOns_exist = $addons;
@@ -792,13 +798,6 @@ class Projects extends CI_Controller {
     $data['project_awards'] = $this->project->combinedPrizeAmounts();
     $data['average_awards'] = $this->project->averageAwardAmount();
     $this->load->view('projects/statistics', $data);
-  }
-
-  function waitEmailConfirmation($project_id)
-  {
-    $this->auth_user->saveLastProject($project_id, 2);
-    $this->session->set_usermsg(4, 'Your contest was saved successfully. Please confirm your email, in order to launch your contest.');
-    redirect();
   }
 
   function pay($id, $type = "credit card", $purpose = 'publish')

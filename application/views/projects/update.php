@@ -203,6 +203,12 @@
       </div>
     </div>
   <?= form_close() ?>
+<? else: ?>
+  <div class="span-4 last" id="user-filters">
+    <div class="logged-out-spacer"></div>
+    <a class="action span-3" href="<?= site_url("/users/register/?register_action=start-a-contest") ?>">Start Your<br>Contest Now</a>
+    <a class="action span-3" href="<?= site_url("/users/register/?register_action=post-a-job") ?>">Post Your<br>Job Now</a>
+  </div>
 <? endif ?>
 <!-- END CONTENT -->
 </body>
