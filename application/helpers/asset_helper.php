@@ -628,6 +628,9 @@ function get_assets($path)
       $assets['scripts'] = array('home/help.js');
       $assets['category'] = 'help';
       break;
+    case 'home/startContest':
+      $assets['style_sheets'] = array( 'home/start-contest.css' );
+      break;
 
      /* assets for messages controller */
     case 'messages/index':
