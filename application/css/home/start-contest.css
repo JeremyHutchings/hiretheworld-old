@@ -1,0 +1,28 @@
+#start-contest .text-center {
+  text-align: center; 
+}
+#start-contest img {
+  margin-top: 20px;
+  margin-right: 45px;
+}
+#start-contest #design h2 {
+  font-size: 17px;
+  margin-top: 10px;
+  font-weight: bold;
+  float:left;
+  width: 220px;
+  margin-right: 40px;
+}
+#start-contest h2.last {
+  width: 50px;
+  margin-left: 50px;
+}
+#start-contest #idea h2 {
+  font-size: 17px;
+  margin-top: 40px;
+  font-weight: bold;
+  text-align: left;
+}
+#start-contest hr {
+  margin-top: 20px;
+}
