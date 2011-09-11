@@ -1613,14 +1613,14 @@ class Projects extends CI_Controller {
       if( $this->project->exists() and !$this->input->get('continue') and !$this->input->get('step') )
       {
         if( $contest_cookie->step == 2 or !isset( $contest_cookie->step ) )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=2#tab-create-brief', true).'" title="Design Brief">Yes</a>';
+          $link = '<a href="'.site_url('designtourney/projects/new/?continue=2#tab-create-brief', true).'" title="Design Brief" class="action">Yes</a>';
         elseif( $contest_cookie->step == 3 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=3#tab-contest-details', true).'" title="Design Contest Details">Yes</a>';
+          $link = '<a href="'.site_url('designtourney/projects/new/?continue=3#tab-contest-details', true).'" title="Design Contest Details" class="action">Yes</a>';
         elseif( $contest_cookie->step == 4 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=4#tab-start-contest', true).'" title="Start Your Contest">Yes</a>';
+          $link = '<a href="'.site_url('designtourney/projects/new/?continue=4#tab-start-contest', true).'" title="Start Your Contest" class="action">Yes</a>';
 
-        $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over">No</a>';
-        $this->session->set_usermsg(2, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
+        $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over" class="action silver">No</a>';
+        $this->session->set_usermsg(5, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
       }
     } 
       
