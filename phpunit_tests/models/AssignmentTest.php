@@ -4,15 +4,15 @@
 use \Mockery as m;
 
 /**
- * NotificationTest
+ * Notificationtest_
  *
- * @uses CIUnit_TestCase
- * @package ModelsTests
+ * @uses CIUnit_test_Case
+ * @package Modelstest_s
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
  */
-class AssignmentTest extends CIUnit_TestCase
+class Assignmenttest_ extends CIUnit_test_Case
 {
 
   /**
@@ -43,22 +43,22 @@ class AssignmentTest extends CIUnit_TestCase
   {
   }
 
-  public function testParseConditionsWithoutOwnerID()
+  public function test_parseConditions_withoutOwnerID()
   {
     $conditons = array('id' => 1, 'not_owner_id' => '2');
     // can't test this protected function yet
     //$this->CI->assignment->parseConditions($conditions);
   }
 
-  public function testGet()
+  public function test_get()
   {
   }
 
-  public function testCount()
+  public function test_count()
   {
   }
 
-  public function testIsActive()
+  public function test_isActive()
   {
     global $a;
 
@@ -77,7 +77,7 @@ class AssignmentTest extends CIUnit_TestCase
     $this->assertFalse($a->isActive());
   }
 
-  public function testIsEnded()
+  public function test_isEnded()
   {
     global $a;
 

@@ -4,10 +4,10 @@
 use \Mockery as m;
 
 /**
- * NotificationTest
+ * Notificationtest_
  *
- * @uses CIUnit_TestCase
- * @package ModelsTests
+ * @uses CIUnit_test_Case
+ * @package Modelstest_s
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
@@ -31,7 +31,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     parent::setUp();
     global $a, $job, $owner, $address, $country, $payment;
 
-    // Load the models that the tests below will need to use
+    // Load the models that the test_s below will need to use
     $this->CI->load->model('Payment');
     $payment = m::mock('Payment');
 
@@ -64,14 +64,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     unset($a);
   }
 
-  public function testParseConditionsWithoutOwnerID()
-  {
-    $conditons = array('id' => 1, 'not_owner_id' => '2');
-    // can't test this protected function yet
-    //$this->CI->assignment->parseConditions($conditions);
-  }
-
-  public function testFee()
+  public function test_fee()
   {
     global $a, $payment;
 
@@ -79,10 +72,10 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     // fee on 1000 should be 150 (15%)
     $this->assertEquals(150,$a->fee($payment));
 
-    // TODO: test other values for floating point calculation fun
+    // TODO: test_ other values for floating point calculation fun
   }
 
-  public function testTaxUS()
+  public function test_tax_US()
   {
     global $a, $country, $payment;
 
@@ -92,7 +85,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     $this->assertEquals(0, $a->tax($payment));
   }
 
-  public function testTaxCA()
+  public function test_tax_CA()
   {
     global $a, $country, $payment;
 
@@ -102,7 +95,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     $this->assertEquals(0, $a->tax($payment));
   }
 
-  public function testTaxCABC()
+  public function test_tax_CABC()
   {
     global $a, $address, $country, $payment;
 
@@ -113,7 +106,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     $this->assertEquals(18, $a->tax($payment));
   }
 
-  public function testTaxRate()
+  public function test_taxRate_CABC()
   {
 
     global $a, $address, $country, $payment;
@@ -124,5 +117,18 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     // British Columbians pay a 12% tax
     $this->assertEquals((double)0.12, $a->taxRate());
   }
+
+  /*
+   * tax() and taxRate() aren't being test_ed very extensively because they
+   * pretty much just read from a static array.
+   */
+
+  public function test_billedToDate_client_fixed()
+  {
+
+  }
+
+  public function test_billedToDate_client_notfixed(){}
+
 }
 
