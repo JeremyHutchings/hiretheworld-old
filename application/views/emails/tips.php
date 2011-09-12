@@ -1,15 +1,32 @@
 <div>
-  <h3>Thank you for being Awesome!</h3>
-  <p>Hello,</p>
-
+  <h3>A New Way to Find Work!</h3>
+  <p>Hello everyone,</p>
   <p>
-    HiretheWorld has recently been nominated for a FuEL Award, celebrating Canada's Best Entrepreneurs under 30. In honour of the nomination, our CTO and Co-Founder, Arash Afrooze has a special message for everyone (make sure to watch all the way to the end):
+    We're very excited to announce that we have revamped how you browse contests and jobs on our site. We have heard from many of you how difficult it was to find relevant jobs and contests, and we thought long and hard about how to make finding work simpler and more convenient.
   </p>
   <p>
-    <a href="http://youtu.be/-tD6DoZe5Bk">http://youtu.be/-tD6DoZe5Bk</a>
+    With the new browsing process, you can choose to view all jobs and contest on the same page, or only view the types of work you're interested in, at the budgets you prefer! To see how it works, take a look at the video tutorial below:
   </p>
   <p>
-    We would like to take this opportunity to thank everyone for their contributions to our great community. None of this would have been possible without your hard work and we look forward to bringing everybody more jobs and contests in the very near future.</p>
-
-  <p>Please vote for him everyday and share the video with all your friends! Thank you!</p>
+    <a href="http://youtu.be/qgqOBi7gZpE">http://youtu.be/qgqOBi7gZpE</a>
+  </p>
+  <p>
+    We're also <a href="https://www.hiretheworld.com/forum/discussion/15/new-feature-browsing-jobs-and-custom-filters#Item_1">talking about the new browse features in the forum</a>, so please chime in with your thoughts so that we can improve it even more in the future! 
+  </p>
+  <p>Cheers,</p>
+  <p>
+    Sam Chan, Communications Officer<br />
+    <a href="https://www.hiretheworld.com">HiretheWorld.com</a> | Phone 888.771,9675 | Skype: sam_HTW
+    <br />
+    <br />
+    Friend Us: <a href="http://facebook.com/Hiretheworld">facebook.com/Hiretheworld</a>
+    <br />
+    Follow Us: <a href-"http://twitter.com/Hiretheworld">twitter.com/Hiretheworld</a>
+    <br />
+    Read our Small Business <a href="http://www.hiretheworld.com/blog/">Blog</a>
+    <br />
+    <br />
+    <a href="https://www.hiretheworld.com/how-it-works/?sig=DesignContest">Design Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/?sig=IdeaContest">Idea Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a Designer</a> | <a href="http://hiretheworld.com/blog/?sig=blog2">Blog</a>
+  </p>
+  
 </div>
