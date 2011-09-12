@@ -112,7 +112,6 @@ class Candidate extends BaseModel
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
       
-    $this->db->group_by($this->_table.'.id');
     if ( is_null($order_by) ) $order_by = array( 'activity_date' => 'DESC' );
     if ( !is_null($limit) )
     {
