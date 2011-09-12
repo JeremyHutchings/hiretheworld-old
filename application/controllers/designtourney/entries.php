@@ -19,6 +19,9 @@ class Entries extends CI_Controller {
     $this->load->model('entry', 'entry', true);
   }
   
+  /**
+   * Displays the code of conduct page. Does not do any checking for whether it should.
+   */
   function showCodeOfConduct()
   {
     $data['view'] = 'designtourney/entries/codeofconduct';
@@ -29,6 +32,10 @@ class Entries extends CI_Controller {
     $this->load->view('includes/main',$data);
   }
   
+  /**
+   * Sets a code of conduct table entry for the active user for the designtourney site.
+   * Does not check whether it should.
+   */
   function setCodeOfConduct()
   {
     $this->auth_user->isAgreeingCodeOfConduct('designtourney');
@@ -334,7 +341,7 @@ class Entries extends CI_Controller {
       $this->entry->setWinner($this->input->post('prize_rank'));
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
-      $data['minimum_prize'] = $this->project->minimumPrize() * $budgetType['prize_multiplier'];
+      $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
       $data['prize_rank'] = $this->input->post('prize_rank');
       $data['file'] = get_link($this->config->item('container_bucket'), $this->project->thumbsBucket().'/'.$this->entry->name());
 
