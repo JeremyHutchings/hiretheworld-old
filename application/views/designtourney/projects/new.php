@@ -1,51 +1,86 @@
-<? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
-  <input type="hidden" id="<?= $budgetType['name'] ?>-type-id" value="<?= $budgetType['id'] ?>" />
-<? endforeach ?>
-<div id="new-project">
-  <div id="budget-box">
-    <? #include('budget_box.php'); ?>
-  </div>
-  <div id="header-yellow">
-    <div class="container">
-      <h1>Select Your Contest Type:</h1>
-      <div class="coming-soon-arrow">
-        <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
-        <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
+<div id="header-yellow"></div>
+<div id="start-a-contest">
+  <div class="container">
+    <div class="span-24 start-a-design append-bottom prepend-top">
+      <div class="span-14">
+        <h1>Start a Design Contest</h1>
       </div>
-      <div id="sub-tabs" class="icons">
-        <ul>
-          <li class="current design"><a href="<?= HTW.'designtourney/projects/new/' ?>">Design Contests</a></li>
-          <li class="idea"><a href="<?= HTW.'idea-contests/projects/new/' ?>">Idea Contests</a></li>
-          <? if ( false ): ?>
-            <li class="video"><a href="<?= HTW.'viral-contests/contests/new/' ?>">Video Contests</a></li>
-          <? else: ?>
-            <li class="video"><a href="#">Video Contests</a></li>
-          <? endif ?>
-          <li class="sound"><a href="#">Sound Contests</a></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-  <div id="content" class="prepend-top">
-    <div class="container">
-      <? foreach( $categories as $category ): $category = $categoryObject->load($category) ?>
-        <div class="span-24 append-bottom">
-          <div class="span-3">
-            <h3><?= $category->_html->name ?></h3>
+      <div class="span-8 last right button-container silver contact-us">
+        <div class="span-4">
+          <div class="span-1">
+            <img src="<?=HTW?>application/images/contact-bar-phone.png"/>
           </div>
-          <div class="span-21 last">
-            <? foreach( $category->projectTypes() as $projectType ): $projectType = $projectTypeObject->load($projectType) ?>
-              <div class="span-6 box">
-                <div class="span-6 last">
-                  <?= form_hidden('project_type_id',$projectType->id,false) ?>
-                  <h4><?= $projectType->_html->name ?></h4>
-                  <?= $projectType->_html->description ?>
-                </div>
-              </div>
-            <? endforeach ?>
+          <div class="span-3 last center">
+            <b>1-888-771-9675
+            9am - 5pm PST</b>
           </div>
         </div>
-      <? endforeach ?>
+        <div class="span-1 quiet last">
+          OR
+        </div>
+        <a href="<?=HTW?>contact-us/">
+        <div class="span-3 last">
+          <div class="span-2 center">
+            <b>Contact us Anytime</b>
+          </div>
+          <div class="span-1 last">
+            <img src="<?=HTW?>application/images/contact-bar-mail.png"/>
+          </div>
+        </div>
+        </a>
+      </div>
     </div>
+    <div class="span-24">
+      <div class="span-24">
+        <ul id="tabs" class="steps">
+          <?
+            if( !$step = $this->input->get('continue') )
+              $step = 1;
+            for( $i = 1 ; $i <= 4; $i++ ) {
+              if( $step == $i )
+                $class[$i] = 'current';
+              elseif( $step > $i )
+                $class[$i] = 'past';
+              else
+                $class[$i] = 'future';
+            }
+          ?>
+          <li class="<?= $class[1] ?>"><a href="#project-type" id="tab1"><span>1</span>Design Project Type</a></li>
+          <li class="<?= $class[2] ?>"><a href="#create-brief" id="tab2"><span>2</span>Design Brief</a></li>
+          <li class="<?= $class[3] ?>"><a href="#contest-details" id="tab3"><span>3</span>Design Contest Details</a></li>
+          <li class="<?= $class[4] ?>"><a href="#start-contest" id="tab4">Start Your Contest</a></li>
+        <ul>
+      </div>
+    
+    </div>
+
+    <form id="brief-form" action="<?= HTW.'designtourney/projects/saveBrief' ?>" method="post" enctype="multipart/form-data">
+      <div class="tabContent step-1" id="project-type">
+        <? $this->load->view('designtourney/projects/project-types'); ?>
+      </div>
+      <div class="step-2" id="create-brief">
+        <? if( $this->input->get('continue') >= 2 ): ?>
+          <? $this->load->view('designtourney/projects/create-brief'); ?>
+        <? endif ?>
+      </div>
+      <div class="step-3" id="contest-details">
+        <? if( $this->input->get('continue') >= 3 ): ?>
+          <? $this->load->view('designtourney/projects/contest-details'); ?>
+        <? endif ?>
+      </div>
+      <div class="step-4" id="start-contest">
+        <? if( $this->input->get('continue') >= 4 ): ?>
+          <? $this->load->view('designtourney/projects/start-contest'); ?>
+        <? endif ?>
+      </div>
+      <? if( $step = $this->input->get('continue') ): ?>
+        <?= form_hidden('step', $step) ?>
+      <? else: ?>
+        <?= form_hidden('step', 1) ?>
+      <? endif ?>
+    </form>
+    <? if( !$this->auth_user->loggedIn() ): ?>
+      <form id="new-user-form" action="<?= site_url('ajax/autoRegister') ?>" method="post" />
+    <? endif ?>
   </div>
 </div>
