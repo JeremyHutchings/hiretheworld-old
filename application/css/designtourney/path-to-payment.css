@@ -50,7 +50,7 @@
   height: 13px;
   bottom: -13px;
   left: 0;
-  background: transparent url('../../images/process-tab-point-inactive.png') no-repeat 50% 100%;
+  background: transparent url('/application/images/process-tab-point-inactive.png') no-repeat 50% 100%;
 }
 #start-a-contest #tabs.steps a.action {
   background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
@@ -94,7 +94,7 @@
   background: #0978be;
 }
 #start-a-contest #tabs.steps li.current span:after {
-  background: transparent url('../../images/process-tab-point-active.png') no-repeat 50% 100%;
+  background: transparent url('/application/images/process-tab-point-active.png') no-repeat 50% 100%;
 }
 
 #start-a-contest #tabs.steps li.future a {
@@ -264,7 +264,7 @@
  *
  */
 #start-a-contest .ribbon-img.blue span.ribbon-img-left {
-  background: url('../../images/ribbon-left.png') no-repeat 0 50%;
+  background: url('/application/images/ribbon-left.png') no-repeat 0 50%;
   width: 17px;
   height: 89px;
   display: inline-block;
@@ -273,7 +273,7 @@
   top: 0;
 }
 #start-a-contest .ribbon-img.blue span.ribbon-img-right {
-  background: url('../../images/ribbon-right.png') no-repeat 0 50%;
+  background: url('/application/images/ribbon-right.png') no-repeat 0 50%;
   width: 20px;
   height: 71px;
   display: inline-block;
