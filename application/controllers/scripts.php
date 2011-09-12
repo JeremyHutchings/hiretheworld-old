@@ -66,6 +66,7 @@ class Scripts extends CI_Controller {
 
   function sendMail()
   {
+    ini_set('memory_limit', '64M');
     $this->load->helper('email');
     $this->load->model('htw_user', 'user', true);
     $users = $this->user->db->query('
