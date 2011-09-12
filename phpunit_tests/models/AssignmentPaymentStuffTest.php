@@ -39,7 +39,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
 
     // create a partial mock object of assignment so that fake jobs, owners,
     // addresses and countries and codes can be returned
-    $a = m::mock('Assignment[job,client,provider]');
+    $a = m::mock('Assignment[job]');
 
     // create a series of full or partial mocks
     $this->CI->load->model('Job');
@@ -121,32 +121,6 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
    * tax() and taxRate() aren't being tested very extensively because they
    * pretty much just read from a static array.
    */
-
-  public function test_billedToDate_client_fixed()
-  {
-    global $a, $job;
-
-    $job->shouldReceive('isFixed')->andReturn(true);
-
-    $client = m::mock('HTW_User');
-    $client->id = 1;
-    $a->shouldReceive('client')->andReturn($client);
-
-    $provider = m::mock('FR_User');
-    $provider->id = 2;
-    $provider->bid = 1000;
-    $a->shouldReceive('provider')->andReturn($provider);
-
-    $current_user = m::mock('HTW_user');
-    $current_user->id = 1; // the current user is the client
-
-    // if the provider's bid is 1000, the client should see an amount of 1000/(1-feerate) = 1000/0.85
-    $this->assertEquals((double)(1000/.85), $a->billedToDate($current_user));
-  }
-
-  public function test_billedToDate_client_notfixed()
-  {
-  }
 
 }
 
