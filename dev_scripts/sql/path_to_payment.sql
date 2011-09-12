@@ -188,6 +188,8 @@ UPDATE dt_projects SET project_type_id = 33 WHERE project_type_id = 22;
 UPDATE contest_budget_types_features_project_types SET feature_included = 2 WHERE feature_included = 0;
 DELETE FROM contest_budget_types_features_project_types WHERE feature_id = 15 AND project_type_id IN ( 30, 29, 32 );
  UPDATE contest_budget_types_features_project_types SET can_edit = 1 WHERE feature_id NOT IN ( 8 ) AND project_type_id IN ( 30, 29, 32 );
+INSERT INTO contest_budget_types_features_project_types ( contest_budget_type_id, feature_id, project_type_id, feature_included, can_edit, `default` )
+SELECT contest_budget_type_id, feature_id, 35, feature_included, can_edit, `default` FROM contest_budget_types_features_project_types WHERE project_type_id = 34;
 
 -- populate category id from design and idea contests
 UPDATE
