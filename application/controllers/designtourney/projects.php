@@ -237,7 +237,7 @@ class Projects extends CI_Controller {
     $this->project->populate( $this->input );
     $this->project->status = project::$_STATUS['Draft'];
     $this->project->saved = date('Y-m-d H:i:s');
-    $project_name = str_replace('project_type_name',$this->project->projectType()->name,$this->project->name); 
+    $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name); 
     $project_name = str_replace('company_name', $this->project->organization_name, $project_name); 
     $this->project->name = $project_name;
     $this->project->owner_id = $this->auth_user->id;
@@ -245,7 +245,7 @@ class Projects extends CI_Controller {
     if( !isset( $this->project->public_description ) and isset($org_desc) )
       $this->project->public_description = $org_desc;
     $this->project->save();
-    $this->session->set_userdata('project_id',$this->project->id);
+    $this->session->set_userdata('project_id', $this->project->id);
     $data['project']['name'] = $this->project->_html->name;
     
     // payment page
@@ -307,7 +307,7 @@ class Projects extends CI_Controller {
       $budgetType = (object) $this->project->budgetType();
       if( $budgetType->min_length == $budgetType->max_length and ( $this->project->length > $budgetType->max_length or $this->project->length < $budgetType->min_length ) )
         $paid_features[] = $this->project->feature('tl', true)->id;
-      $this->project->saveFeatures( $paid_features,$free_features );
+      $this->project->saveFeatures( $paid_features, $free_features );
       $this->project->savePrizes($this->input->post('prize'));
       $data['project']['subtotal'] = money( $this->project->amount( false ) );
 
@@ -505,7 +505,7 @@ class Projects extends CI_Controller {
         $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
 
         $data['mktBanner'] = true;
-        $this->load->model('project','projectObject',true);
+        $this->load->model('project', 'projectObject', true);
         $data['projectObject'] = $this->projectObject;
         $data['mkt_logos'] = $this->project->mktProjects( 'logo' );
         $data['featured_logos'] = $this->project->featuredProjects( 'logo' );
@@ -751,7 +751,7 @@ class Projects extends CI_Controller {
       $data['content_file'] = 'projects/default-brief';
 
       $data['mktBanner'] = true;
-      $this->load->model('project','projectObject',true);
+      $this->load->model('project', 'projectObject', true);
       $data['projectObject'] = $this->projectObject;
       $data['mkt_logos'] = $this->project->mktProjects( 'logo' );
       $data['featured_logos'] = $this->project->featuredProjects( 'logo' );
@@ -1602,7 +1602,7 @@ class Projects extends CI_Controller {
       $this->project->read( $id );
     if( $this->project->exists() and !$this->input->get('continue') )
     {
-      redirect( 'designtourney/projects/new/'.$this->project->id.'/?continue=2#tab-create-brief',true );
+      redirect( 'designtourney/projects/new/'.$this->project->id.'/?continue=2#tab-create-brief', true );
       exit;
     }
      
@@ -1630,7 +1630,7 @@ class Projects extends CI_Controller {
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
       $this->project->status = project::$_STATUS['Draft'];
       $this->project->length = $this->project->budgetType('standard')->max_length;
-      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1,5) ];
+      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
       $this->project->save();
       $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
       $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 

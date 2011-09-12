@@ -610,8 +610,8 @@ class UsersFilters extends BaseModel
     $this->time_high = ($this->time_high < 30) ? $this->time_high * 60 * 60 * 24 : -1;
 
     // budgets
-    $budget_range = getObjProperty($data, 'budget_range', null, '-1,-1');
-    $budget_range = explode(',', $budget_range);
+    $budget_range = getObjProperty($data, 'budget_range', null, '-1, -1');
+    $budget_range = explode(', ', $budget_range);
 
     $this->amount_low = getObjProperty($budget_range, 0, 'is_numeric', -1);
     $this->amount_high = getObjProperty($budget_range, 1, 'is_numeric', -1);
