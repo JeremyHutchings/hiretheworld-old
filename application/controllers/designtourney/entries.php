@@ -18,6 +18,23 @@ class Entries extends CI_Controller {
     $this->load->library(array('upload'));
     $this->load->model('entry', 'entry', true);
   }
+  
+  function showCodeOfConduct()
+  {
+    $data['view'] = 'designtourney/entries/codeofconduct';
+    $data['assets'] = get_assets('entries/codeofconduct');
+    $data['page_title'] = 'Code of Conduct';
+    $data['page_description'] = '';
+    
+    $this->load->view('includes/main',$data);
+  }
+  
+  function setCodeOfConduct()
+  {
+    $this->auth_user->isAgreeingCodeOfConduct('designtourney');
+    $this->session->set_usermsg(2, 'Thanks for agreeing to the code of conduct.');
+    redirect();
+  }
 
   function add($project_id)
   {
@@ -35,6 +52,12 @@ class Entries extends CI_Controller {
           exit;
         }
 
+        if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
+        {
+          $this->history->push($this->uri->uri_string());
+          redirect('designtourney/code-of-conduct');
+        }
+        
         if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
         {
           $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');

@@ -28,6 +28,10 @@ function get_assets($path)
 				$assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;
+      case 'entries/codeofconduct':
+        $assets['style_sheets'] = array('designtourney/codeofconduct.css');
+        $assets['scripts'] = array('jquery/validate.js', 'designtourney/entries/code-of-conduct.js');
+      break;
       
       /* assets for projects controller */
       case 'projects/featured':
