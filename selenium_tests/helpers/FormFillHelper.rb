@@ -35,6 +35,5 @@ module FormFillHelper
     $driver[:name => 'user_agreement'].click
     $driver[:xpath => "//form[@id='register-form']/div/div[2]/div[11]/a"].click
   end
-
 end
 

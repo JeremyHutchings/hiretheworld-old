@@ -114,4 +114,23 @@
         return 'Promotional credits';
     }
   }
+  
+  /**
+   * randomString
+   * 
+   * generates a random string of small lating characters and/or numbers
+   *
+   * @param {integer} $length the lenght of the result. 5 characters by default
+   *
+   * @return {string}
+   */
+  function randomString($length = 5)
+  {
+    $characters = '0123456789abcdefghijklmnopqrstuvwxyz';
+    $res = '';
+    for ($i = 0; $i < $length; $i++)
+      $res .= $characters[mt_rand(0, strlen($characters))];
+
+    return $res;
+  } // randomString
 ?>

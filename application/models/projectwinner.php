@@ -87,7 +87,7 @@ class ProjectWinner extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $budgetType = $this->project()->budgetType();
-      if( $this->project()->prize($this->prize_rank)->amount < $budgetType['prize_multiplier'] * $this->project()->projectType()->minimum_price )
+      if( $this->project()->prize($this->prize_rank)->amount < $budgetType['prize_multiplier'] * $this->project()->minimumPrize() )
       {
         $this->$index = false;
       }

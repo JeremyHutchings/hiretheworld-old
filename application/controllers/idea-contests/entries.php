@@ -258,7 +258,7 @@ class Entries extends CI_Controller {
       $this->entry->setWinner($this->input->post('prize_rank'));
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
-      $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+      $data['minimum_prize'] = $this->project->minimumPrize() * $budgetType['prize_multiplier'];
       $data['prize_rank'] = $this->input->post('prize_rank');
       $data['file'] = get_link($this->config->item('container_bucket'), $this->project->thumbsBucket().'/'.$this->entry->name());
 

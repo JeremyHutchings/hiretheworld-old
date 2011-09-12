@@ -26,7 +26,7 @@ $(function()
     if( $('input[type="checkbox"]:checked','form#addons-form').length > 0  || new_prize > previous_prize )
       $('input[type="hidden"][name="feature_selected"]').val('1'); 
     $('form#addons-form').submit(); 
-  }) 
+  }); 
   $('a#add-prizes').click(function(ev)
   {
     ev.preventDefault();
@@ -43,5 +43,17 @@ $(function()
   {
     ev.preventDefault();
     $(this).closest('div.prize').remove();
-  })
+  });
+  
+  console.log
+  $('#nda').click(function(ev) {
+    if( $('#see').length ) {
+      if( $(this).is(':checked') ) {
+        $('#see').attr('checked', true).attr('disabled', true);
+      }
+      else {
+        $('#see').attr('checked', false).attr('disabled', false);
+      }
+    }
+  });
 })

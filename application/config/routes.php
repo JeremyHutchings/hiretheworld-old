@@ -46,6 +46,8 @@ $route['contact-us'] = "home/contactUs";
 $route['users/login/process'] = "users/processLogin";
 $route['notification/(:num)'] = "notifications/read/$1";
 
+$route['start-a-contest'] = "home/startContest";
+
 $route['browse'] = "projects/browse";
 $route['browse/(:any)'] = "projects/browse/$1";
 

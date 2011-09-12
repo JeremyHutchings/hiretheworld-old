@@ -1,4 +1,4 @@
-<?= form_hidden('min_prize', $project->projectTypeMinimumPrice($project->project_type_id)); ?>
+<?= form_hidden('min_prize', $project->minimumPrize()); ?>
     
 	<div class="portalContent winner-form hidden" id="master-winner-form">
 	<div class="span 23 append-bottom">

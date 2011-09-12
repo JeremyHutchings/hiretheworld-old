@@ -77,7 +77,7 @@ function addit_prize(count) {
 }
 
 $(function() {
-  var file_count = 2, choice_prize_count = $(".choice_prizes").attr("name") === 0 ? parseInt($(".choice_prizes").attr("name")) + 1 : 3, viral_prize_count = $(".viral_prizes").attr("name") === 0  ? parseInt($(".viral_prizes").attr("name")) + 1 : 3, sharing_prize_count = $(".sharing_prizes").attr("name") === 0  ? parseInt($(".sharing_prizes").attr("name")) + 1 : 3;
+  var choice_prize_count = $(".choice_prizes").attr("name") === 0 ? parseInt($(".choice_prizes").attr("name")) + 1 : 3, viral_prize_count = $(".viral_prizes").attr("name") === 0  ? parseInt($(".viral_prizes").attr("name")) + 1 : 3, sharing_prize_count = $(".sharing_prizes").attr("name") === 0  ? parseInt($(".sharing_prizes").attr("name")) + 1 : 3;
   $("textarea[maxlength]").each(function() {
     var left = parseInt($(this).attr("maxlength")) - $(this).val().length, text = "";
     $(".chars_left", 'label[for="' + $(this).attr("name") + '"]').text("(" + left + " characters left)");
@@ -135,11 +135,6 @@ $(function() {
     if ($(this).val() !== "") {
       'input[name="other"]'.attr("checked", "checked");
     }
-  });
-  $(".file_adder").live("click", function(ev) {
-    ev.preventDefault();
-    $(".files").append('<input type="file" name="file_' + file_count + '"/><a href="#" class="clear-file">(-) Clear</a><br/>');
-    file_count++;
   });
   $(".choice_prize_adder").live("click", function(ev) {
     ev.preventDefault();

@@ -49,7 +49,11 @@
                         <a href="<?= site_url( contest_uri( $project ) . 'projects/preview/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? endif ?>
                     <? elseif( $project->status('Draft') and $user->owns($project) ): ?>
-                      <a href="<?= site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="View Brief"><?= $project->_html->name ?></a>
+                      <? if( $project->isType('dt_project') ): ?>
+                        <a href="<?= site_url('designtourney/projects/new/'.$this->project->id)  ?>" title="Edit Brief"><?= $project->_html->name ?></a>
+                      <? else: ?>
+                        <a href="<?= site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="Edit Brief"><?= $project->_html->name ?></a>
+                      <? endif ?>
                     <? elseif( $project->status('Wrap Up') and $project->winnersSelected() or $project->status('Complete') ): ?>
                       <? if( $user->owns($project) or $user->wins($project) ): ?>
                         <a href="<?= site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id ) ?>"><?= $project->_html->name ?></a>
