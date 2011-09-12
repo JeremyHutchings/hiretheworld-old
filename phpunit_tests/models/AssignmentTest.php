@@ -12,7 +12,7 @@ use \Mockery as m;
  * @copyright 2009-2011 HireTheWorld
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
  */
-class AssignnmentTest extends CIUnit_TestCase
+class AssignmentTest extends CIUnit_TestCase
 {
 
   /**
@@ -24,7 +24,7 @@ class AssignnmentTest extends CIUnit_TestCase
   public function __construct()
   {
     // Name this test bundle
-    parent::__construct('Notification model, event handlers relating to passwords');
+    parent::__construct('Assignment model, functions not related to payment');
   }
 
   public function setUp() {
@@ -101,19 +101,5 @@ class AssignnmentTest extends CIUnit_TestCase
     $this->assertFalse($a->isEnded());
   }
 
-  public function testFee()
-  {
-    global $a, $payment;
-
-    $payment->amount = 1000;
-    // fee on 1000 should be 150 (15%)
-    $this->assertEquals(150,$a->fee($payment));
-  }
-
-  public function testTax()
-  {
-    global $a, $payment;
-
-  }
 }
 
