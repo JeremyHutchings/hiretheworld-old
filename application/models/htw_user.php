@@ -1264,7 +1264,7 @@ class HTW_User extends BaseModel
   public function getSkill($skillId)
   {
     $query = "
-      SELECT skills.name, users_skills.level, users_skills.experience, users_skills.last_used, users_skills.description
+      SELECT skills.id, skills.name, users_skills.level, users_skills.experience, users_skills.last_used, users_skills.description
       FROM users_skills left outer join skills on skills.id=users_skills.skill_id
       WHERE skills.id = $skillId and users_skills.user_id = ".$this->id;
     return $this->db->query($query)->row();
@@ -1289,6 +1289,10 @@ class HTW_User extends BaseModel
       $CI->$name->save();
     }
     $data['user_id'] = $this->id;
+    if (!empty($data['skill_id']))
+    {
+      $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$data['skill_id']);
+    }
     $data['skill_id'] = $CI->$name->id;
     $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$CI->$name->id);
     $this->db->insert('users_skills', $data);
