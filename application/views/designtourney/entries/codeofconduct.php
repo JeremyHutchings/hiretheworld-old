@@ -5,7 +5,8 @@
   <div class="container">
     <div class="span-24 append-bottom">
       <h2>
-        Welcome to HiretheWorld! Before entering this contest, we just have a few guidelines about our culture here. They are very important so please review them carefully before submitting your entry</h2>
+        Welcome to HiretheWorld! Before entering this contest, we just have a few guidelines about our culture here. They are very important so please review them carefully before submitting your entry
+      </h2>
       <ol>
         <li>
           <h3>Be Respectful</h3>
@@ -27,7 +28,8 @@
       <p>Read our full list of <a href="http://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct">guidelines</a>.</p>
       <form id="code-of-conduct-form" action="<?= site_url('designtourney/entries/setCodeOfConduct/') ?>" method="post" enctype="multipart/form-data">
         <?= form_checkbox( array('id'=>'agree', 'value'=>'accept', 'checked' => FALSE, 'class'=>'required') ) ?>
-        I have read and agree
+        <?= form_label('I have read and agree','agree') ?>
+      </form>
         <br />
       <a href="#" class="action">I agree</a>
     </div>

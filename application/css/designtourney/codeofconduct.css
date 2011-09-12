@@ -4,6 +4,11 @@
 
 #code-of-conduct h2 {
   padding-bottom: 20px;
+  font-size: 18px;
+}
+
+#code-of-conduct h3 {
+  font-size: 15px;
 }
 
 #code-of-conduct li p {
@@ -16,5 +21,13 @@
 }
 
 #code-of-conduct ol {
-  font-size: 19px;
+  font-size: 15px;
+}
+
+#code-of-conduct input {
+  vertical-align: top;
+}
+
+#code-of-conduct label {
+  font-size: 13px;
 }
