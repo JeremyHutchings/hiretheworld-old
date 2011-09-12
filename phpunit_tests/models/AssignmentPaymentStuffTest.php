@@ -124,7 +124,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
 
   public function test_billedToDate_client_fixed()
   {
-    global $a, $job, $payment;
+    global $a, $job;
 
     $job->shouldReceive('isFixed')->andReturn(true);
 
