@@ -12,7 +12,7 @@ use \Mockery as m;
  * @copyright 2009-2011 HireTheWorld
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
  */
-class Assignmenttest_ extends CIUnit_test_Case
+class AssignmentTest extends CIUnit_TestCase
 {
 
   /**
