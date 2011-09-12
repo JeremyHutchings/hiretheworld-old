@@ -107,7 +107,7 @@ class Assignment_billedToDateTest extends CIUnit_TestCase
 
     // re-mock the assignment object because we don't want to test the hoursBilled function here
     $a = m::mock('Assignment[job,client,provider,hoursBilled]');
-    
+
     $a->shouldReceive('hoursBilled')->andReturn(10);
     $a->shouldReceive('client')->andReturn($client);
     $a->shouldReceive('provider')->andReturn($provider);
@@ -127,7 +127,7 @@ class Assignment_billedToDateTest extends CIUnit_TestCase
 
     // re-mock the assignment object because we don't want to test the hoursBilled function here
     $a = m::mock('Assignment[job,client,provider,hoursBilled]');
-    
+
     $a->shouldReceive('hoursBilled')->andReturn(10);
     $a->shouldReceive('client')->andReturn($client);
     $a->shouldReceive('provider')->andReturn($provider);
@@ -139,6 +139,8 @@ class Assignment_billedToDateTest extends CIUnit_TestCase
     // if the provider's bid is 1000 per hour and he's worked 10 hours, then the amount that the client sees is 10000 + fees = 10000/0.85
     $this->assertEquals(round(10000/0.85, 2), round($a->billedToDate($current_user), 2));
   }
+
+  // todo: these four are just the most basic of basic test cases, should test boundary functions and/or check for rounding errors
 
 }
 
