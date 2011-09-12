@@ -221,9 +221,9 @@
           <? endif ?>
           <a id="add-prizes" href="#">Add more prizes</a>
         </div>
-        <div class="span-10 last">
-          <img src="<?=HTW."application/images/gauge-low.png"?>"/>
-        </div>
+        <!-- <div class="span-10 last" id="guage">
+          <img src="<?= site_url('application/images/gauge-low.png') ?>"/>
+        </div> -->
       </div>
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-contest-details" class="action confirm last">Continue</a>
