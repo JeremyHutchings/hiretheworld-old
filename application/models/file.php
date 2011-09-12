@@ -29,6 +29,12 @@ class File extends BaseModel
       'purpose'=>'htw_static_files',
       'code'=>'static',
       'bucket'=>'static'  
+    ),
+    array(
+      'id'=>4,
+      'purpose'=>'design_contest_brief_files',
+      'code'=>'dcbf',
+      'bucket'=>'dt-projects-files'
     )
   );
   
@@ -118,5 +124,10 @@ class File extends BaseModel
       if ($file['contest_type'] == $contest_type)
         array_push($files, $file);
     return $files;
+  }
+  
+  public function belongsTo( $contest )
+  {
+    return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
 }

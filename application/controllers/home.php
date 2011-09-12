@@ -135,4 +135,14 @@ class Home extends CI_Controller {
       redirect('contact-us');
     }
   }
+
+  function startContest()
+  {
+    $data['view'] = 'home/start-contest';
+    $data['assets'] = get_assets('home/startContest');
+    $data['page_title'] ='Start a creative contest';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
+  }
+
 }

@@ -24,13 +24,13 @@
                 <? endif ?>
               <? endforeach ?>
               <? foreach( $project->features('not-existing') as $feature ): ?>
-                <? if( !$project->is($feature) ): ?>
+                <? if( !$project->is($feature) and !( $project->is('nda') and $feature['code'] == 'see' ) and $feature['can_edit'] ): ?>
                   <div class="span-12">
                     <div class="span-1">
-                      <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>'features['.$feature['id'].']', 'value'=>$feature['id'], 'checked'=>false )) ?>
+                      <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>false )) ?>
                     </div>
                     <div class="span-11 last">
-                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', 'features['.$feature['id'].']') ?>: <?= $feature['description'] ?>
+                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', $feature['code']) ?>: <?= $feature['description'] ?>
                     </div>
                   </div>
                 <? endif ?>

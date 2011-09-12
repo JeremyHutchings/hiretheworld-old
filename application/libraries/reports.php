@@ -4,7 +4,7 @@
  *
  * This library manages complex queries and data structures for reports
  *
- * @package reports
+ * @package HTW
  * @subpackage admin_portal
  */
 class reportPeriod {

@@ -66,6 +66,7 @@ class Scripts extends CI_Controller {
 
   function sendMail()
   {
+    ini_set('memory_limit', '64M');
     $this->load->helper('email');
     $this->load->model('htw_user', 'user', true);
     $users = $this->user->db->query('
@@ -75,7 +76,11 @@ class Scripts extends CI_Controller {
       where users_types.type = 2
       group by users.id')->result();
     $data['recipients'] = '';
-    $data['subject'] = 'Thank you for being Awesome!';
+    $data['from']['email_address'] = 'sam@hiretheworld.com';
+    $data['from']['name'] = 'Sam Chan';
+    $data['reply_to']['email_address'] = 'sam@hiretheworld.com';
+    $data['reply_to']['name'] = 'Sam Chan';
+    $data['subject'] = 'A New Way to Find Work!';
     $data['exclude_footer'] = true;
     $br = '';
     foreach( $users as $user )
@@ -856,6 +861,13 @@ class Scripts extends CI_Controller {
     $this->fixformatting($table, $column);
     echo "<br>Fixing hyperlinks tags<br>";
     $this->fixahref($table, $column);
+  }
+
+  function updateDTProjectfiles()
+  {
+    $old_rows = $this->db->get('dt_projects_files')->result();
+    foreach ( $old_rows as $old_row )
+      $this->db->insert('files', array('project_id'=>$old_row->project_id,'name'=>$old_row->file,'hashed_name'=>$old_row->file,'type'=>4,'date'=>date('Y-m-d H:i:s'),'deleted'=>0) );
   }
 
 }

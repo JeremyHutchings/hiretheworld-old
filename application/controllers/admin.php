@@ -616,7 +616,7 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
@@ -1300,8 +1300,8 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
-//      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+//      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
       foreach( $subcategories as $subcategory)
       {

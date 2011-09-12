@@ -93,7 +93,7 @@
             <?= $project->_html->name ?>
           </div>
         </div>
-        <? $leftquestions = $project->getBriefQuestions(0); ?>
+        <? $leftquestions = $project->briefQuestions(0); ?>
         <? foreach ($leftquestions as $question): ?>
         <? if ($project->getAnswer($question->id) != null): ?>
         <div class="span-6 box last">
@@ -118,7 +118,7 @@
         <? endif ?>
       </div>
       <div class="span-15 prepend-1 last">
-      <? $rightquestions = $project->getBriefQuestions(1); ?>
+      <? $rightquestions = $project->briefQuestions(1); ?>
       <? foreach ($rightquestions as $question): ?>
       <? if ($project->getAnswer($question->id) != null): ?>
 

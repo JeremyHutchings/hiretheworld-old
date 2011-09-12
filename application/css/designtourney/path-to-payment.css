@@ -1,0 +1,321 @@
+/**
+ *
+ * Tabs
+ *
+ */
+#start-a-contest ul#tabs {
+  font-size: 100%;
+  padding: 0;
+  margin: 0;
+}
+#start-a-contest #tabs.steps {
+  list-style-type: none;
+}
+#start-a-contest #tabs.steps li {
+  display: inline-block;
+  margin-right: 2em;
+  font-weight: bold;
+  font-size: 1.4em;
+}
+#start-a-contest #tabs.steps li a {
+  color: #8c8f94;
+  background: white;
+  text-decoration: underline;
+  padding: 0;
+}
+#start-a-contest #tabs.steps li span {
+  position: relative;
+  display: inline-block;
+  text-align: center;
+  padding: 0;
+  margin: 0 5px 0 0;
+  width: 26px;
+  background: #8c8f94;
+  color: #fff;
+  font-size: 1.2em;
+  line-height: 1.2;
+
+  -webkit-border-top-left-radius: 3px;
+  -webkit-border-top-right-radius: 3px;
+  -moz-border-radius-topleft: 3px;
+  -moz-border-radius-topright: 3px;
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+}
+#start-a-contest #tabs.steps li span:after {
+  content: " ";
+  position: absolute;
+  display: inline-block;
+  width: 26px;
+  height: 13px;
+  bottom: -13px;
+  left: 0;
+  background: transparent url('/application/images/process-tab-point-inactive.png') no-repeat 50% 100%;
+}
+#start-a-contest #tabs.steps a.action {
+  background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
+  text-decoration: none;
+  color: #fff;
+  padding: 0.2em 1.5em;
+  display: inline-block;
+  text-align: center;
+  font-weight: bold;
+  font-size: 100%;
+  margin-right: 10px;
+  position: relative;
+  top: 10px;
+  white-space: nowrap;
+  border: 1px solid #0e76bc;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+#start-a-contest #tabs.steps li.future a.action {
+  background: #7f7f7f;
+  color: #bfbfbf;
+  border: none;
+}
+#start-a-contest #tabs.steps a.right {
+  position: relative;
+  left: 7em;
+}
+
+/**
+ *
+ * Tabs Variant States
+ *
+ */
+
+#start-a-contest #tabs.steps li.current a {
+  color: #0978be;
+}
+#start-a-contest #tabs.steps li.current span {
+  background: #0978be;
+}
+#start-a-contest #tabs.steps li.current span:after {
+  background: transparent url('/application/images/process-tab-point-active.png') no-repeat 50% 100%;
+}
+
+#start-a-contest #tabs.steps li.future a {
+  text-decoration: none;
+  cursor: default;
+}  
+  
+
+/**
+ *
+ * Content
+ *
+ */
+#start-a-contest div.tabContent {
+  padding: 0;
+}
+#start-a-contest h2 {
+  text-align: left;
+  margin: 0;
+}
+#start-a-contest div.tabContent {
+  background: white;
+  border: none;
+}
+#start-a-contest .tabContent div.box {
+  border: 1px solid black;
+  border-radius: 5px;
+  padding: 20px 0 0 0;
+}
+#start-a-contest .grey-box {
+  border: 1px solid lightgrey;
+  padding: 5px;
+}
+#start-a-contest .box div.boxContent {
+  padding: 15px 30px;
+}
+#start-a-contest .logo-style-box {
+  height: 200px;
+  margin-right: 40px;
+}
+.logo-style-box img {
+  width: 302px;
+  height: auto;
+}
+#start-a-contest .grey {
+  color: grey;
+}
+#start-a-contest label span {
+  font-weight: normal;
+}
+#start-a-contest .satisfaction-guaranteed-banner img {
+  position: relative;
+  left: -13px;
+}
+#start-a-contest .contact-us .center {
+  margin-right: 10px;
+}
+#start-a-contest .contact-us a {
+  color: black;
+  text-decoration: none;
+}
+
+#start-a-contest .budget-level th.first {
+  font-size: 180%;
+}
+#start-a-contest .silver {
+  background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  border: 1px solid #ccc;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+#start-a-contest .button-container {
+  padding: 15px 15px;
+}
+#start-a-contest .button-container h5 {
+  margin: 0;
+}
+#start-a-contest .button-container p {
+  font-size: 110%;
+  margin: 0;
+}
+#start-a-contest .logo-style label {
+  margin-top: -3px;
+}
+#start-a-contest .text-right {
+  text-align: right;
+}
+#start-a-contest .center {
+  text-align: center;
+}
+#start-a-contest .contest-name {
+  font-size: 180%;
+}
+#start-a-contest #edit-contest-name {
+  font-size: 80%;
+}
+#start-a-contest #new-card div.span-23 {
+  padding: 5px 0;
+}
+#start-a-contest label img {
+  margin: 0 1px;
+}
+#start-a-contest .large {
+  font-size: 180%;
+}
+#start-a-contest .price-summary hr {
+  margin: 0;
+}
+  
+  
+/**
+ *
+ * Design Project Type Page
+ *
+ */
+#start-a-contest div.design-item.center h2 {
+  text-align: center;
+  margin: 0;
+}
+#start-a-contest div.design-item p {
+  font-size: 130%;
+}
+
+#start-a-contest input.project_field{
+  width: 400px;
+}
+
+/**
+ *
+ * Blue ribbon header
+ *
+ */
+#start-a-contest .ribbon-img {
+  padding: 10px 15px 10px 10px;
+  height: 51px;
+  position: relative;
+}
+#start-a-contest .ribbon-img h1 {
+  font-weight: bold;
+  font-size: 25px;
+  margin-top: 0;
+}
+#start-a-contest .ribbon-img p {
+  font-weight: normal;
+}
+
+#start-a-contest .ribbon-img.blue {
+  background-color: #0878bd;
+  color: #fff;
+}
+#start-a-contest .ribbon-img.blue h1,
+#start-a-contest .ribbon-img.blue a, 
+#start-a-contest .ribbon-img.blue p {
+  color: #fff;
+}
+#start-a-contest .ribbon-img.blue h1,
+#start-a-contest .ribbon-img.blue p {
+  margin-bottom: 0;
+}
+
+
+/**
+ *
+ * Images at either end of the blue ribbon-img
+ *
+ */
+#start-a-contest .ribbon-img.blue span.ribbon-img-left {
+  background: url('/application/images/ribbon-left.png') no-repeat 0 50%;
+  width: 17px;
+  height: 89px;
+  display: inline-block;
+  position: absolute;
+  left: -17px;
+  top: 0;
+}
+#start-a-contest .ribbon-img.blue span.ribbon-img-right {
+  background: url('/application/images/ribbon-right.png') no-repeat 0 50%;
+  width: 20px;
+  height: 71px;
+  display: inline-block;
+  position: absolute;
+  right: -20px;
+  top: 0;
+}
+#start-a-contest #create-brief a.file
+{
+  width: 300px;
+  float: left;
+  margin-right: 10px;
+  display: block;
+
+}
+#start-a-contest #create-brief .files hr
+{
+  height: 0; 
+  margin: 5px 0 0 0;
+}
+
+#start-a-contest #start-contest a.help
+{
+  padding-top:5px;
+  display:block;
+}
+
+#start-a-contest #num-pages label
+{
+  display: block;
+  padding: 10px 0 0 0; 
+  font-weight: normal;
+}
+
+#start-a-contest #num-pages input 
+{
+  vertical-align: top; 
+  margin-top: 2px;
+  margin-right: 10px;
+}
+
+#start-a-contest textarea
+{
+  height: 100px; 
+}
