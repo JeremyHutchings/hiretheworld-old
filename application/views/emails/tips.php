@@ -16,7 +16,7 @@
   <p>Cheers,</p>
   <p>
     Sam Chan, Communications Officer<br />
-    <a href="https://www.hiretheworld.com">HiretheWorld.com</a> | Phone 888.771,9675 | Skype: sam_HTW
+    <a href="https://www.hiretheworld.com">HiretheWorld.com</a> | Phone 888.771.9675 | Skype: sam_HTW
     <br />
     <br />
     Friend Us: <a href="http://facebook.com/Hiretheworld">facebook.com/Hiretheworld</a>
