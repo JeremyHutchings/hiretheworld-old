@@ -53,7 +53,7 @@
       </div>
       <? if( !$this->auth_user->loggedIn() ): ?>
         <div class="span-24">
-          <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action-right right">Register and Start Your Contest Now!</a>
+          <a href="<?= site_url('designtourney/projects/new') ?>" class="action-right right">Start Your Contest Now!</a>
         </div>
       <? endif ?>
       <div class="links container">
@@ -156,11 +156,7 @@
               Entries arrive within hours, and our <b>money-back guarantee</b> ensures there is no risk.
             </div>
             <div class="align-center">
-              <? if ( $this->auth_user->loggedIn() ): ?>
-                <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
-              <? else: ?>
-                <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
-              <? endif ?>
+              <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
               <br/>
               <? if( ($name == 'stationery') or (substr($name,-1,1) == 's') ): ?>
                 <? $name_plural = $name; ?>

@@ -20,7 +20,6 @@ class Projects extends CI_Controller {
 
   function index()
   {
-  echo    json_encode( array('amount'=>494.20) );exit;
     if( $this->auth_user->loggedIn() )
     {
       $this->all();

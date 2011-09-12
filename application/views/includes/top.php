@@ -108,7 +108,7 @@
         <a class="aTop" href="<?= site_url('my-contests/') ?>">My Contests</a>
         <ul>
           <li><a href="<?= site_url('my-contests/') ?>">My Contests</a></li>
-          <li><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Contest</a></li>
+          <li><a href="<?= site_url('start-a-contest') ?>">Start a Contest</a></li>
         </ul>
       </li>
 
