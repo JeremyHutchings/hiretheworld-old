@@ -1,5 +1,5 @@
 <div id="header-yellow"></div>
-<div class="start-a-contest">
+<div id="start-a-contest">
   <div class="container">
     <div class="span-24 start-a-design append-bottom prepend-top">
       <div class="span-14">
