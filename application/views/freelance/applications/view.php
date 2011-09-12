@@ -138,23 +138,17 @@
       <? endif ?>
       <? if( !$application->is('withdrawn') ): ?>
         <? if( $page == 'candidate' and ! $application->is('invited') ): ?>
-        <div class="span-16 last prepend-top right" id="actions">
-          <? if( !$application->is('hired') and !$application->is('pending') ): ?>
-            <div class="span-3 prepend-6">
-              <a href="#" title="Interview Candidate" class="interview action">Send Message</a>
-            </div>
-            <div class="span-3">
-              <a href="<?= HTW.'freelance/applications/hire/'.$job->id.'/'.$candidate->id ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
-            </div>
-          <? endif ?>
-          <? if( $application->allowReject() ): ?>
-            <div class="span-3">
-              <a href="<?= HTW.'freelance/applications/reject/'.$application->id ?>" title="Decline Application" class="action reject">Reject</a>
-              <?= form_hidden('candidate_name',$candidate->displayName()) ?>
-              <?= form_hidden('candidate_id',$application->id) ?>
-            </div>
-          <? endif ?>
+        <div class="span-16 last prepend-top right" id="actions-right">
+        <? if( !$application->is('rejected') ): ?>
+          <a href="<?= HTW.'freelance/applications/reject/'.$application->id ?>" title="Decline Application" class="action reject">Reject</a>
+        <? endif ?>
+        <? if( !$application->is('hired') and !$application->is('pending') and !$application->is('rejected') ): ?>
+          <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$candidate->id).'/#hire-form-div' ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
+        <? endif ?>
+          <a href="#" title="Interview Candidate" class="interview action">Send Message</a>          
         </div>
+        <?= form_hidden('candidate_name', $candidate->displayName()) ?>
+        <?= form_hidden('candidate_id', $application->id) ?>
         <? endif ?>
       <? endif ?>
     </div>

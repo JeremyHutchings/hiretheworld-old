@@ -56,7 +56,7 @@
                 </div>
               <? endif ?>
             <? // USER DID NOT APPLY FOR THIS JOB ?>
-            <? else: ?>
+            <? elseif( $job->allowApplication($this->auth_user) ): ?>
               <div class="span-6 last prepend-top">
                 <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action">Apply to this Job</a>
               </div>

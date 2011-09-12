@@ -455,6 +455,22 @@ class Job extends BaseProject
   }
 
   /**
+   * checks if the given user can apply for this job.
+   * Currently any contractor can apply to any 'open' unless his application was already rejectet
+   *
+   * @param {mixed} $user 
+   *
+   * @return boolean
+   */
+  public function allowApplication($user)
+  {
+    if( !$this->is('open') ) return false;
+    
+    $candidate = $this->candidate($user);
+    return( !$candidate->exists() or !$candidate->is('rejected') );
+  }
+
+  /**
    * checks if the given user can invite contractors for this job.
    * Currently the job owner is the only person who can invite contractors to work
    * and the invitation can only happen for pending and open jobs that are not deleted
@@ -1000,11 +1016,11 @@ class Job extends BaseProject
     switch ((int)$this->status)
     {
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['stage'];
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['hired'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['archive'];
-      case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['archive'];
+      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['close'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
   }
