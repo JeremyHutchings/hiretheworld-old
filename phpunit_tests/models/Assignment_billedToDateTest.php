@@ -85,7 +85,7 @@ class Assignment_billedToDateTest extends CIUnit_TestCase
     $current_user->id = 1; // the current user is the client
 
     // if the provider's bid is 1000, the client should see an amount of 1000/(1-feerate) = 1000/0.85
-    $this->assertEquals((1000/.85), $a->billedToDate($current_user));
+    $this->assertEquals(round(1000/.85, 2), round($a->billedToDate($current_user), 2));
   }
 
   public function test_billedToDate_provider_fixed()
@@ -101,8 +101,43 @@ class Assignment_billedToDateTest extends CIUnit_TestCase
     $this->assertEquals(1000, $a->billedToDate($current_user));
   }
 
+  public function test_billedToDate_provider_notfixed()
+  {
+    global $client, $current_user, $provider, $job;
+
+    // re-mock the assignment object because we don't want to test the hoursBilled function here
+    $a = m::mock('Assignment[job,client,provider,hoursBilled]');
+    
+    $a->shouldReceive('hoursBilled')->andReturn(10);
+    $a->shouldReceive('client')->andReturn($client);
+    $a->shouldReceive('provider')->andReturn($provider);
+    $a->shouldReceive('job')->andReturn($job);
+
+    $a->provider_id = 2;
+    $current_user->id = 2; // the current user is the provider
+    $job->shouldReceive('isFixed')->andReturn(false);
+
+    // if the provider's bid is 1000 per hour and he's worked 10 hours, then the amount = 10000
+    $this->assertEquals(10000, $a->billedToDate($current_user));
+  }
+
   public function test_billedToDate_client_notfixed()
   {
+    global $client, $current_user, $provider, $job;
+
+    // re-mock the assignment object because we don't want to test the hoursBilled function here
+    $a = m::mock('Assignment[job,client,provider,hoursBilled]');
+    
+    $a->shouldReceive('hoursBilled')->andReturn(10);
+    $a->shouldReceive('client')->andReturn($client);
+    $a->shouldReceive('provider')->andReturn($provider);
+    $a->shouldReceive('job')->andReturn($job);
+
+    $current_user->id = 1; // the current user is the client
+    $job->shouldReceive('isFixed')->andReturn(false);
+
+    // if the provider's bid is 1000 per hour and he's worked 10 hours, then the amount that the client sees is 10000 + fees = 10000/0.85
+    $this->assertEquals(round(10000/0.85, 2), round($a->billedToDate($current_user), 2));
   }
 
 }
