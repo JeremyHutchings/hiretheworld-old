@@ -138,7 +138,16 @@ function setup()
       ev.preventDefault(); 
     }); 
   }
-  $('#brief-form').validate();
+  $('#brief-form').validate({
+    invalidHandler: function(form)
+    {
+      setTimeout(function()
+      {
+        var top = $(':input.error:first').offset().top;
+        $(document).scrollTop(top - 20);
+      }, 0);
+    }
+  });
   var i, collection = $('input, select, radio', '.payment-details');
 
   if( $('input[name="step"]').val() == 4 ) {
