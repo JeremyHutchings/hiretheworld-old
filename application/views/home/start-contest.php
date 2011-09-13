@@ -1,9 +1,9 @@
 <div id="start-contest">
   <div id="header-yellow"></div>
   <div id="content" class="container">
+    <h1 class="align-center prepend-top">Choose your contest type:</h1>
     <div class="frame grey span-24">
       <div class="span-24 prepend-top text-center ">
-        <h1>Choose your contest type:</h1>
         <img src="<?= site_url('application/images/choose-contest-logos.png') ?>" alt="Logo design example" />
         <img src="<?= site_url('application/images/choose-contest-websites.png') ?>" alt="Web page design example" />
         <img src="<?= site_url('application/images/choose-contest-stationery.png') ?>" alt="staionery design example" />
