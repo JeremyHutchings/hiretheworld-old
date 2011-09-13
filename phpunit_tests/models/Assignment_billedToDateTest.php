@@ -44,16 +44,10 @@ class Assignment_billedToDateTest extends CIUnit_TestCase
     // create a series of full or partial mocks
     $this->CI->load->model('Job');
     $this->CI->load->model('HTW_User');
-    $this->CI->load->model('Address');
-    $this->CI->load->model('Country');
     $job     = m::mock('Job');
     $owner   = m::mock('HTW_User');
-    $address = m::mock('Address');
-    $country = m::mock('Country');
 
     // ...and chain them back to $a!
-    $address->shouldReceive('country')->andReturn($country);
-    $owner->shouldReceive('address')->andReturn($address);
     $job->shouldReceive('owner')->andReturn($owner);
     $a->shouldReceive('job')->andReturn($job);
 
