@@ -26,9 +26,6 @@ class CandidateTest extends CIUnit_TestCase
     // Name this test bundle
     parent::__construct('Candidate model');
 
-    // load fixtures
-    //$this->dbfixt(array('categories' => 'categories'));
-
     // Load the models that the tests below will need to use
     $this->CI->load->model('Candidate');
   }
@@ -41,6 +38,13 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function setUp()
   {
+    parent::setUp();
+
+    // Declare globals so all the test functions below can use them
+    global $candidate;
+
+    // Do not mock the class under test
+    $candidate = $this->CI->Candidate;
   }
 
   /**
@@ -59,9 +63,91 @@ class CandidateTest extends CIUnit_TestCase
    * get conditions are translated before being passed through to the
    * parent's get function.
    */
-   public function test_get_translateConditions()
-   {
-   }
+  public function test_get_translateConditions()
+  {
+    // load fixtures
+    $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
+
+    global $candidate;
+
+    // going to cheat a little here and only verify that the genreated
+    // query is correct
+    $tests = array();
+    $tests[] = array(
+      'status' => 'archive',
+      'expect' => '3,4'
+    );
+    $tests[] = array(
+      'status' => 'active',
+      'expect' => '6,7,8,9'
+    );
+    $tests[] = array(
+      'status' => 'all',
+      'expect' => ''
+    );
+    $tests[] = array(
+      'status' => 'invalid',
+      'expect' => ''
+    );
+    $tests[] = array(
+      'status' => 'withdrawn',
+      'expect' => '3'
+    );
+    $tests[] = array(
+      'status' => 'rejected',
+      'expect' => '4'
+    );
+    $tests[] = array(
+      'status' => 'invited',
+      'expect' => '5'
+    );
+    $tests[] = array(
+      'status' => 'applied',
+      'expect' => '6'
+    );
+    $tests[] = array(
+      'status' => 'interviewing',
+      'expect' => '7'
+    );
+    $tests[] = array(
+      'status' => 'hired',
+      'expect' => '9'
+    );
+    $tests[] = array(
+      'status' => 'pending',
+      'expect' => '8'
+    );
+
+    foreach ($tests as $test)
+    {
+      $test = (object)$test;
+
+      $result = $candidate->get(array('status' => $test->status));
+      $query = $this->CI->db->last_query();
+      if (preg_match('/`status` IN \((.+?)\)/', $query, $matches))
+      {
+        // get sorted list of IN condition values
+        $temp = $matches[1];
+        $temp = preg_replace('/\s/', '', $temp);
+        $temp = explode(',', $temp);
+        sort($temp);
+        $temp = implode(',', $temp);
+
+        $this->assertEquals($test->expect, $temp, "IN condition failed for status {$test->status}");
+      }
+
+      if ($test->expect == '')
+      {
+        $this->assertArrayNotHasKey(1, $matches, "preg_match failed for status {$test->status}");
+      }
+      else
+      {
+        $this->assertArrayHasKey(1, $matches, "preg_match failed for status {$test->status}");
+      }
+
+    }
+
+  }
 
   /**
    * test function: get
@@ -69,9 +155,9 @@ class CandidateTest extends CIUnit_TestCase
    * Sufficient to check if order_by is passed through to code igniter.
    * Check parameter processing (espeically for the default 'null')
    */
-   public function test_get_orderBy()
-   {
-   }
+  public function test_get_orderBy()
+  {
+  }
 
   /**
    * test function: get
@@ -79,9 +165,9 @@ class CandidateTest extends CIUnit_TestCase
    * Not too concerned about the limits because they pass through
    * directly to code igniter.  Check parameter processing only.
    */
-   public function test_get_limit()
-   {
-   }
+  public function test_get_limit()
+  {
+  }
 
   /**
    * test function: open_rejected
@@ -98,9 +184,9 @@ class CandidateTest extends CIUnit_TestCase
    *
    * use mocked fr_user
    */
-   public function test_provider()
-   {
-   }
+  public function test_provider()
+  {
+  }
 
   /**
    * test function: job
