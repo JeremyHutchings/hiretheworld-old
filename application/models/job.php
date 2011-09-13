@@ -280,6 +280,8 @@ class Job extends BaseProject
       return 'Invite Only';
     else
       return 'Public';
+      
+      // @todo: check for job existence before putting out the string
   }
 
   /**
@@ -483,6 +485,7 @@ class Job extends BaseProject
    */
   public function allowInterview($user)
   {
+    // @todo: have to check the job existence before continuing on to the next conditions
     if( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
     
@@ -498,6 +501,7 @@ class Job extends BaseProject
    */
   public function allowMessage($user)
   {
+    // @todo: have to check the job existence before continuing on to the next conditions
     if( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
     

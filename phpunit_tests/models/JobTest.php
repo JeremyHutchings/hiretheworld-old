@@ -25,6 +25,8 @@ class JobTest extends CIUnit_TestCase
   {
     // Name this test bundle
     parent::__construct('jobModel, isPrivate, isHourly, and isFixed functions only');
+    
+    $this->CI->load->model('Job');
   }
 
   public function setUp() 
@@ -133,5 +135,412 @@ class JobTest extends CIUnit_TestCase
     $job->type = 'f';
     $this->assertTrue($job->isFixed());
     
+  }
+  
+  function testVisibility()
+  {
+    global $job;
+    
+    $job->id = 1234;
+    
+    // draft jobs
+    $job->status = Job::$_STATUS['draft'];
+    $this->assertEquals('Not Active', $job->visibility());
+    
+    // canceled jobs
+    $job->status = Job::$_STATUS['canceled'];
+    $this->assertEquals('Not Active', $job->visibility());
+    
+    // pending jobs
+    $job->status = Job::$_STATUS['pending'];
+    $this->assertEquals('Invite Only', $job->visibility());
+    
+    //open jobs
+    $job->status = Job::$_STATUS['open'];
+    $this->assertEquals('Public', $job->visibility());
+    
+    // private jobs
+    $this->private = 1;
+    $this->assertEquals('Invite Only', $job->visibility());
+    
+    //hired jobs
+    $this->status = Job::$_STATUS['hired'];
+    $this->assertEquals('Public', $job->visibility());
+    
+    
+    //ended jobs
+    $this->status = Job::$_STATUS['ended'];
+    $this->assertEquals('Public', $job->visibility());
+    
+    
+    
+  }
+  
+  function testDuration()
+  {
+    global $job;
+    
+    // new created job should not have a duration
+    $this->assertEquals(null, $job->duration());
+    
+    // case 1
+    $job->duration = 1;
+    $this->assertEquals('Less than 1 week', $job->duration());
+    
+    // case 2
+    $job->duration = 2;
+    $this->assertEquals('Less than 1 month', $job->duration());
+    
+    // case 3
+    $job->duration = 3;
+    $this->assertEquals('1 to 3 months', $job->duration());
+    
+    // case 4
+    $job->duration = 4;
+    $this->assertEquals('3 to 6 months', $job->duration());
+    
+    // case 5
+    $job->duration = 5;
+    $this->assertEquals('More than 6 months', $job->duration());
+    
+    // undefined durations should return null
+    $job->duration = 0;
+    $this->assertEquals(null, $job->duration());
+    $job->duration = a;
+    $this->assertEquals(null, $job->duration());
+  }
+  
+  function testWorkload()
+  {
+    global $job;
+    
+    //newly created job should not have a workload defined
+   $this->assertEquals(null, $job->workload());
+    
+    // case 1
+    $job->workload = 1;
+    $this->assertEquals('Less than 10 hours a week', $job->workload());
+    
+    // case 2
+    $job->workload = 2;
+    $this->assertEquals('10 to 30 hours a week', $job->workload());
+    
+    // case 3
+    $job->workload = 3;
+    $this->assertEquals('More than 30 hours a week', $job->workload());
+    
+    // undefined workload should return null
+    $job->workload = -1;
+    $this->assertEquals(null, $job->workload());
+    $job->workload = a;
+    $this->assertEquals(null, $job->workload());
+  }
+  
+  function testIs()
+  {
+    global $job;
+    
+    $job->id = 1234;  // assigning a PK to the job so it will get around exists()
+    
+    // newly created job has null status
+    $this->assertEquals(null, $job->status);
+    
+    // draft
+    $job->status = Job::$_STATUS['draft'];
+    $this->assertTrue($job->exists());
+    $this->assertTrue($job->is('draft'));
+    $jobStatus = 
+        array(
+          //'draft',
+          'canceled',
+          'pending',
+          'open',
+          'hired',
+          'ended'
+        );
+    
+    foreach ($jobStatus as $status){
+      $this->assertFalse($job->is($status));
+    }
+    
+    // canceled
+    $job->status = Job::$_STATUS['canceled'];
+    $this->assertTrue($job->is('canceled'));
+    $jobStatus = 
+        array(
+          'draft',
+          //'canceled',
+          'pending',
+          'open',
+          'hired',
+          'ended'
+        );
+    
+    foreach ($jobStatus as $status){
+      $this->assertFalse($job->is($status));
+    }
+    
+    // pending
+    $job->status = Job::$_STATUS['pending'];
+    $this->assertTrue($job->is('pending'));
+    $jobStatus = 
+        array(
+          'draft',
+          'canceled',
+          //'pending',
+          'open',
+          'hired',
+          'ended'
+        );
+    
+    foreach ($jobStatus as $status){
+      $this->assertFalse($job->is($status));
+    }
+    
+    // open
+    $job->status = Job::$_STATUS['open'];
+    $this->assertTrue($job->is('open'));
+    $jobStatus = 
+        array(
+          'draft',
+          'canceled',
+          'pending',
+          //'open',
+          'hired',
+          'ended'
+        );
+    
+    foreach ($jobStatus as $status){
+      $this->assertFalse($job->is($status));
+    }
+    
+    // hired
+    $job->status = Job::$_STATUS['hired'];
+    $this->assertTrue($job->is('hired'));
+    $jobStatus = 
+        array(
+          'draft',
+          'canceled',
+          'pending',
+          'open',
+          //'hired',
+          'ended'
+        );
+    
+    foreach ($jobStatus as $status){
+      $this->assertFalse($job->is($status));
+    }
+    
+    // ended
+    $job->status = Job::$_STATUS['ended'];
+    $this->assertTrue($job->is('ended'));
+    $jobStatus = 
+        array(
+          'draft',
+          'canceled',
+          'pending',
+          'open',
+          'hired',
+          //'ended'
+        );
+    
+    foreach ($jobStatus as $status){
+      $this->assertFalse($job->is($status));
+    }
+    
+    // negotiation
+    $job->status = 3; //pending
+    $this->assertTrue($job->is('negotiation'));
+    $job->status = 4; //open
+    $this->assertTrue($job->is('negotiation'));
+  }
+  
+  function testStatus()
+  {
+    global $job;
+    
+    // assigning a PK to this job so it will get around exists()
+    $job->id = 1234;
+    
+    /***************    5 days ago       **************/
+    $date = date('Y-m-d H:i:s');
+    $before = strtotime(date("Y-m-d H:i:s", strtotime($date)) . " -5 day");
+   
+    // draft
+    $job->status = Job::$_STATUS['draft'];
+    $job->last_change_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Draft Created 5 days ago', $job->status());
+    
+    //pending
+    $job->status = Job::$_STATUS['pending'];
+    $job->publish_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Awaiting Approval. Posted 5 days ago', $job->status());
+    
+    //open
+    $job->status = Job::$_STATUS['open'];
+    $job->publish_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Open. Published 5 days ago', $job->status());
+    
+    //hired
+    $job->status = Job::$_STATUS['hired'];
+    $job->start_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Started 5 days ago', $job->status());
+    
+    //ended
+    $job->status = Job::$_STATUS['ended'];
+    $job->close_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Completed 5 days ago', $job->status());
+    
+    //canceled
+    $job->status = Job::$_STATUS['canceled'];
+    $job->close_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Canceled 5 days ago', $job->status());
+    
+    /***************     seconds ago       **************/
+    // seconds ago
+    $before = strtotime(date("Y-m-d H:i:s", strtotime($date)) . " -49 second");
+    $job->status = Job::$_STATUS['canceled'];
+    $job->close_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Canceled seconds ago', $job->status());
+    
+    /***************    (hours converted into days)       **************/
+    $before = strtotime(date("Y-m-d H:i:s", strtotime($date)) . " -96 hour");
+    $job->status = Job::$_STATUS['canceled'];
+    $job->close_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Canceled 4 days ago', $job->status());
+    
+    /***************    cannot go beyond now       **************/
+    $before = strtotime(date("Y-m-d H:i:s", strtotime($date)) . " +96 hour");
+    $job->status = Job::$_STATUS['canceled'];
+    $job->close_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Canceled seconds ago', $job->status());
+    
+    /***************    round off      **************/
+    $before = strtotime(date("Y-m-d H:i:s", strtotime($date)) . " -1 day 5 minute");
+    $job->status = Job::$_STATUS['canceled'];
+    $job->close_date = date('Y-m-d H:i:s', $before);
+    $this->assertEquals('Canceled 23 hours ago', $job->status());
+  }
+  
+  function testAllowInvitation()
+  {
+    global $job;
+    $user = $this->CI->load->model_temp('HTW_User', true, false);
+    $owner = $this->CI->load->model_temp('HTW_User', true, false);
+    
+    $job->owner_id = 1234;
+    $owner->id = $job->owner_id;
+    $user->id = 123;
+    
+    // non existing job should not allow invitation
+    $job->status = Job::$_STATUS['open'];
+    $this->assertFalse($job->allowInvitation($job->owner_id));
+    $this->assertFalse($job->allowInvitation($owner));
+
+    // assigning PK to the job
+    $job->id = 12;
+    
+    // random user cant invite
+    $this->assertFalse($job->allowInvitation($user));
+    $this->assertFalse($job->allowInvitation($user->id));
+    
+    // owner should be able to invite
+    $this->assertTrue($job->allowInvitation($owner->id));
+    $this->assertTrue($job->allowInvitation($owner));
+    
+    // user is the owner but job's status is still not in negotiation should not be able to invite
+    $jobStatus = array('draft', 'canceled', 'hired', 'ended');
+    foreach ($jobStatus as $status)
+    {
+      $job->status = Job::$_STATUS[$status];
+      $this->assertFalse($job->allowInvitation($user));
+      $this->assertFalse($job->allowInvitation($user->id));
+      $this->assertFalse($job->allowInvitation($owner));
+      $this->assertFalse($job->allowInvitation($owner->id));
+    }
+    
+    // open job, and owner should be able to invite
+    $job->status = Job::$_STATUS['open'];
+    $this->assertTrue($job->allowInvitation($owner));
+    $this->assertTrue($job->allowInvitation($owner->id));
+    
+    // owners can also invite others to pending jobs
+    $job->status = Job::$_STATUS['pending'];
+    $this->assertTrue($job->allowInvitation($owner));
+    $this->assertTrue($job->allowInvitation($owner->id));
+    
+    // users that are not owner should not be able to invite to open or pending jobs
+    $this->assertFalse($job->allowInvitation($user));
+    $this->assertFalse($job->allowInvitation($user->id));
+  }
+  
+  function testAllowInterview()
+  {
+    global $job;
+    $user = $this->CI->load->model_temp('HTW_User', true, false);
+    $owner = $this->CI->load->model_temp('HTW_User', true, false);
+    
+    // init
+    $job->owner_id = 123;
+    $user->id = 111;
+    $owner->id = $job->owner_id;
+    
+    // non-existing job should not allow interview
+    $job->status = Job::$_STATUS['open']; // open the job
+    $this->assertFalse($job->allowInterview($owner->id));
+    $this->assertFalse($job->allowInterview($owner));
+    
+    // assign PK to the job
+    $job->id = 12;
+    
+    // random user can't allow interview
+    $this->assertFalse($job->allowInterview($user->id));
+    $this->assertFalse($job->allowInterview($user));
+    
+    // owners can allow interview
+    $this->assertTrue($job->allowinterview($owner->id));
+    $this->assertTrue($job->allowInterview($owner));
+    
+    // check every job status except draft
+    $jobStatus = array('canceled', 'open', 'hired', 'ended');
+    foreach($jobStatus as $status)
+    {
+      $job->status = Job::$_STATUS[$status];
+      $this->assertTrue($job->allowInterview($owner));
+      $this->assertTrue($job->allowInterview($owner->id));
+      $this->assertFalse($job->allowInterview($user));
+      $this->assertFalse($job->allowInterview($user->id));  
+    }
+    
+    $job->status = Job::$_STATUS['draft'];
+    $this->assertFalse($job->allowInterview($owner));
+    $this->assertFalse($job->allowInterview($owner->id));
+    $this->assertFalse($job->allowInterview($user));
+    $this->assertFalse($job->allowInterview($user->id));  
+  }
+  
+  function testAllowMessage()
+  {
+    global $job;
+    $user = $this->CI->load->model_temp('HTW_User', true, false);
+    $owner = $this->CI->load->model_temp('HTW_User', true, false);
+    $candidate1 = $this->CI->load->model_temp('Candidate', true, false);
+    $candidate2 = $this->CI->load->model_temp('Candidate', true, false);
+    
+    // init
+    $job->owner_id = 123;
+    $user->id = 111;
+    $owner->id = $job->owner_id;
+    
+    
+    // non-existing job should not allow messaging
+    $job->status = Job::$_STATUS['open'];
+    $this->assertFalse($job->allowMessage($owner->id));
+    $this->assertFalse($job->allowMessage($owner));
+    
+    // assign PK to the job
+    $job->id = 456;
+    
+    // random users can't allow 
   }
 }
