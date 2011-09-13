@@ -25,7 +25,7 @@ class Blog_Integration extends CI_Controller {
       if( $this->auth_user->isClient() )
       {
         $this->load->model('job', 'job', true);
-        $data['jobs'] = $this->fr_user->recentJobs('open');
+        $data['jobs'] = $this->fr_user->recentJobs('active', true);
         $data['jobObject'] = $this->job;
       }
       else

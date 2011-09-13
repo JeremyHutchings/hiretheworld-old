@@ -80,9 +80,9 @@
     if( is_string($var) )
       $var = html_entity_decode($var);
     if( $check_for_blank )
-      return is_null($var) or $var == '(NULL)' or $var == '';
+      return is_null($var) or (is_string($var) and strtoupper($var) == '(NULL)' or $var == '');
     else
-      return is_null($var) or $var == '(NULL)';
+      return is_null($var) or (is_string($var) and strtoupper($var) == '(NULL)');
   }
 
   function financial_description( $financial, $user )
@@ -90,7 +90,7 @@
     if( $user->getsDebitedFor( $financial ) )
     {
       if( $financial->is( 'assignment' ) or $financial->is('freelance final payment') )
-        return 'Credit transfer to '.$financial->source()->provider()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->provider_title.'</a>';
+        return 'Credit transfer to '.$financial->source()->provider()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->application()->provider_title.'</a>';
       elseif( $financial->is('design contest fee') or $financial->is('idea contest fee') )
         return 'Creative Contest fee for <a href="' . site_url(contest_uri( $financial->source() ) . 'project/'.url_title($financial->source()->name).'/brief/'.$financial->source()->id.'/') .'" title="view design contest">'. $financial->source()->name .'</a>';
       elseif( $financial->is('viral contest fee') )
@@ -103,7 +103,7 @@
     else
     {
       if( $financial->is( 'assignment' ) )
-        return 'Credit transfer from '.$financial->source()->job()->owner()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->provider_title.'</a>';
+        return 'Credit transfer from '.$financial->source()->job()->owner()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->application()->provider_title.'</a>';
       elseif( $financial->is('design contest') or $financial->is('idea contest'))
         return 'Credit transfer from '. $financial->source()->project()->owner()->displayName() .' for <a href="' . site_url(contest_uri( $financial->source()->project() ) . 'project/'.url_title($financial->source()->project()->name).'/entries/'.$financial->source()->project()->id.'/') .'" title="go to project">'. $financial->source()->project()->name .'</a>';
       elseif( $financial->is('withdrawal') )

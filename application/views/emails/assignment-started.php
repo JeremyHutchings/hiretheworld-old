@@ -2,10 +2,10 @@
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
 <? if ($user->owns($assignment->job())): ?>
-  Congratulations! You have hired <?= $assignment->provider()->_html->displayName() ?> as a "<?= $assignment->_html->provider_title ?>".
+  Congratulations! You have hired <?= $assignment->provider()->_html->displayName() ?> as a "<?= $assignment->application()->_html->provider_title ?>".
   View the contract summary to view the terms of the contract or send <?= $assignment->provider()->_html->displayName() ?> a message.
 <? else: ?>
-  Congratulations! You've just been hired by <?= $assignment->job()->owner()->_html->displayName() ?> for "<?= $assignment->job()->_html->title ?>". The contract has been titled "<?= $assignment->_html->provider_title ?>". Visit the <a href="<?= site_url('freelance/assignments/view/'.$assignment->id,true) ?>">contract summary</a> to view the terms of the contract or send <?= $assignment->job()->owner()->_html->displayName() ?> a message.
+  Congratulations! You've just been hired by <?= $assignment->job()->owner()->_html->displayName() ?> for "<?= $assignment->job()->_html->title ?>". The contract has been titled "<?= $assignment->application()->_html->provider_title ?>". Visit the <a href="<?= site_url('freelance/assignments/view/'.$assignment->id,true) ?>">contract summary</a> to view the terms of the contract or send <?= $assignment->job()->owner()->_html->displayName() ?> a message.
 <? endif ?>
 </p>
 <p>

@@ -41,13 +41,13 @@ class Home extends CI_Controller {
       if( $this->auth_user->isClient() )
       {
         $this->load->model('job', 'job', true);
-        $data['jobs'] = $this->fr_user->recentJobs('open', true, true);
+        $data['jobs'] = $this->fr_user->recentJobs('active', true);
         $data['jobObject'] = $this->job;
       }
       else
       {
         $this->load->model('candidate', 'candidate', true);
-        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
+        $data['applications'] = $this->fr_user->recentApplications();
         $data['applicationObject'] = $this->candidate;
       }
 

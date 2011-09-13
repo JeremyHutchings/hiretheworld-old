@@ -1298,10 +1298,9 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
-
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open', true, true) > 0 )
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('negotiation', true) > 0 )
       {
-        $openJobs = $this->auth_user->jobs('open', true, true);
+        $openJobs = $this->auth_user->jobs('negotiation', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
@@ -1351,9 +1350,11 @@ class Users extends CI_Controller {
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
-    // if there are post content, that means we are using the filters on the page
-    if( isNull($id) )
-      $id = array();
+    
+    // if there is post content, that means we are using the filters on the page
+    if( !is_array($id) )
+      if( isNull($id) ) $id = array();
+      else $id = array($id);
 
     // categories_all should override subcategories
     if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
@@ -1375,9 +1376,7 @@ class Users extends CI_Controller {
     $conditions = array();
     $subcategories = '';
     $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
-
-    if( !is_array($id) )
-      $id = array($id);
+    
     switch( $type )
     {
       case 'categories':
@@ -1432,13 +1431,13 @@ class Users extends CI_Controller {
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
     $data['pagination'] = $this->pagination;
-
+    
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('open', true, true) > 0 )
+    if( $this->auth_user->numberOfJobs('negotiation', true) > 0 )
     {
-      $openJobs = $this->auth_user->jobs('open', true, true);
+      $openJobs = $this->auth_user->jobs('negotiation', true);
       $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }

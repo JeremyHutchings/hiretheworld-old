@@ -278,14 +278,16 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() ) return false;
 
-    if (is_object($job)) $job_id = $job->id;
+    if( is_object($job) ) $job_id = $job->id;
     else $job_id = $job;
 
-    return $this->db
-      ->select('count(*) cnt')
-      ->where('provider_id = '.$this->id)
-      ->where('job_id = '.$job_id)
-      ->get('fr_assignments')->row()->cnt > 0;
+    if( !$job_id ) return false;
+    
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
+    
+    return ( $cnt > 0 );
   }
 
   /**
@@ -295,30 +297,20 @@ class HTW_User extends BaseModel
    */
   public function inContract($contract)
   {
-    if (!$this->id) return false;
+    if( !$this->exists() ) return false;
 
     if (is_object($contract)) $contract_id = $contract->id;
     else $contract_id = $contract;
 
-    return $this->db
-      ->select('count(fr_assignments.id) cnt')
-      ->from('fr_assignments')
-      ->join('fr_jobs', 'fr_assignments.job_id = fr_jobs.id')
-      ->where('fr_assignments.id = '.$contract_id)
-      ->where('(fr_assignments.provider_id = '.$this->id.' or fr_jobs.owner_id = '.$this->id.')')
-      ->get()->row()->cnt > 0;
-  }
-
-  /**
-   * returns an array of assignment objects for a provider or user in a descending order of end dates
-   *
-   * @return array: stdObject
-   */
-  public function assignments($status = 'all', $userType = 'both')
-  {
+    if( !$contract_id ) return false;
+    
     $CI = &get_instance();
     $CI->load->model('assignment', 'assignment', true);
-    return $CI->assignment->all($this->id, $status, $userType);
+    $CI->assignment->read( $contract_id );
+    
+    if( $CI->assignment->provider_id == $this->id ) return true;
+    elseif( $CI->assignment->job()->owner_id == $this->id ) return true;
+    else return false;
   }
 
   /**
@@ -340,7 +332,7 @@ class HTW_User extends BaseModel
    * @access protected
    * @return array
    */
-  protected function jobFilter($status, $includePrivate, $includeNotApproved)
+  protected function jobFilter($status, $includePrivate)
   {
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
@@ -350,7 +342,6 @@ class HTW_User extends BaseModel
       'deleted'   => 0
     );
     if ( !$includePrivate ) $filter['private'] = 0;
-    if ( !$includeNotApproved ) $filter['approved'] = 1;
     return $filter;
   }
 
@@ -361,10 +352,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function jobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
+  public function jobs($status = 'all', $includePrivate = false)
   {
     $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate, $includeNotApproved);
+    $filter = $this->jobFilter($status, $includePrivate);
     return $CI->job->get($filter);
   }
 
@@ -375,10 +366,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return integer
    */
-  public function numberOfJobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
+  public function numberOfJobs($status = 'all', $includePrivate = false)
   {
     $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate, $includeNotApproved);
+    $filter = $this->jobFilter($status, $includePrivate);
     return $CI->job->count($filter);
   }
 
@@ -389,10 +380,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function recentJobs($status = 'all', $includePrivate = false, $includeNotApproved = false)
+  public function recentJobs($status = 'all', $includePrivate = false)
   {
     $this->db->limit(5);
-    return $this->jobs($status, $includePrivate, $includeNotApproved);
+    return $this->jobs($status, $includePrivate);
   }
 
   /**
@@ -1220,12 +1211,12 @@ class HTW_User extends BaseModel
           ->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')
           ->where('reason_id IS null')->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
           ->join('fr_candidates', 'fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
-          ->where('fr_candidates.status != '.candidate::$_APP_STATUS['invited'])
+          ->where('fr_candidates.status != '.candidate::$_STATUS['invited'])
           ->order_by('fr_assignments.start_date', 'desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
 
         $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
           ->join('fr_jobs', 'fr_jobs.id=fr_candidates.job_id')
-          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>candidate::$_APP_STATUS['invited']))
+          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>candidate::$_STATUS['invited']))
           ->order_by('fr_candidates.activity_date', 'desc')->get('fr_candidates')->result();
 
         $this->$index = $relationship;
@@ -1678,7 +1669,7 @@ class HTW_User extends BaseModel
    */
   public function searchAcceptance()
   {
-    if( ($this->minProfileCompleteness()) and ($this->preferencesCompleteness()) )
+    if( $this->minProfileCompleteness() and $this->preferencesCompleteness() )
       $accepted = 1;
     else
       $accepted = 0;
@@ -2180,13 +2171,6 @@ class HTW_User extends BaseModel
     return $values;
   }
 
-  public function values_candidate($allow_nulls = false)
-  {
-    $values = parent::values($allow_nulls);
-    unset($values['notifications']);
-    return $values;
-  }
-
   public function isActive()
   {
     $index = '_is_active_'.$this->id;
@@ -2392,11 +2376,11 @@ class HTW_User extends BaseModel
     $ci->load->model('candidate', $name, true);
     $ci->load->model('notification', $notification_name);
 
-    $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_APP_STATUS['draft']))->result();
+    $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_STATUS['draft']))->result();
     foreach ( $candidates as $c )
     {
       $ci->$name->load($c);
-      $ci->$name->status = candidate::$_APP_STATUS['applied'];
+      $ci->$name->status = candidate::$_STATUS['applied'];
       $ci->$name->save();
       $ci->$notification_name->newCandidate($ci->$name);
     }

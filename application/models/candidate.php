@@ -1,15 +1,15 @@
-<?
+<?php
 /**
- * the candidate model
+ * the candidate (fr_application) model
  *
- * This class manages the table of candidates.
+ * This class manages the table of freelancers' job applications.
  *
  * @package Application
  * @subpackage Models
  * @todo verification of documentation;
  *   check functions with $job = null as parameter ($job never called); document all functions that call the values function
  */
-class Candidate extends FR_User
+class Candidate extends BaseModel
 {
   var $id;
   /** @var integer */
@@ -24,6 +24,8 @@ class Candidate extends FR_User
   var $status;
   /** @var string */
   var $invite_msg;
+  /** @var string */
+  var $provider_title;
   /** @var float */
   var $bid;
   /** @var float */
@@ -34,20 +36,17 @@ class Candidate extends FR_User
   var $file;
 
   /** @var array */
-  static $_DB_FIELDS = array('job_id', 'provider_id', 'cover_letter', 'activity_date', 'status', 'invite_msg', 'bid', 'upfront_payment', 'delivery', 'file');
-  /** @var array */
   static $_DELIVERY = array(1=>'Less than 1 week', 2=>'Less than 1 month', 3=>'1 to 3 months', 4=>'3 to 6 months', 5=>'More than 6 months');
   /** @var array */
-  static $_APP_STATUS = array(
-    'applied' => 1,
-    'interviewing' => 2,
-    'rejected' => 3,
-    'invited' => 4,
-    'accepted' => 5,
-    'withdrawn' => 6,
-    'hired' => 7,
-    'pending' => 8,
-    'draft' => 9
+  static $_STATUS = array(
+    'draft'          => 1,  // A draft application visible only for the contractor
+    'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
+    'rejected'       => 4,  // Rejected by the employer
+    'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
+    'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
+    'interviewing'   => 7,  // An interview process has started. @todo: do we need this status?
+    'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
+    'hired'          => 9   // A job offer was accepted
   );
   /** @var string */
   static $_FILE_BUCKET = 'fr-candidates-files';
@@ -58,147 +57,146 @@ class Candidate extends FR_User
   function __construct()
   {
     parent::__construct();
+    $this->_table = 'fr_candidates';
   }
 
   /**
-   * reads row from fr_candidates based on id, and creates an object from it
+   * prepares an application status for the filter
+   *
+   * @param {mixed} $status null by default
+   *
+   * @return {array}
+   */
+  protected static function statusFilter( $status )
+  {
+    if( $status == 'archive' )
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
+    elseif( $status == 'active' )
+      return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['hired'], self::$_STATUS['pending']);
+    elseif( isset( $status ) and ($status != 'all') )
+    {
+      if (is_array($status))
+      {
+        $filter = array();
+        foreach ($status as $cur)
+        {
+          $ret = self::statusFilter($cur);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
+        }
+        return $filter;
+      }
+      else
+      {
+        if( isset(self::$_STATUS[$status]) )
+          return array(self::$_STATUS[$status]);
+        elseif (is_numeric($status))
+          return array($status);
+      }
+    }
+
+    return array();
+  }
+
+  /**
+   * returns a list of all applications filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of activity dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
+   *
+   * @return {array} : a list of applications satisfying giving filters
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+
+    if ( is_null($order_by) ) $order_by = array( 'activity_date' => 'DESC' );
+    if ( !is_null($limit) )
+    {
+      if ( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+    return parent::get( $conditions, $order_by );
+  }
+
+  /**
+   * returns the number of applications filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {integer}
+   */
+  public function count( $conditions = null )
+  {
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+
+    return parent::count( $conditions );
+  }
+
+  /**
+   * Returns a list of rejected (open) jobs for the current user
    *
    * @param integer $provider_id
-   * @param integer $job_id
-   * @return boolean true if object is created, otherwise false
+   *
+   * @return {array} : a list of jobs satisfying given filters
    */
-  public function read($provider_id, $job_id=null, $read_parent = true)
+  public function open_rejected($provider_id)
   {
-    $ret = true;
-    if( $read_parent )
-      $ret = parent::read($provider_id);
+    $xlist = $this->db
+      ->select('fr_candidates.job_id')
+      ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
+      ->where('fr_job.deleted=0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
+      ->get()->result();
 
-    if (is_null($job_id))
+    $arr = array();
+    foreach ($xlist as $obj)
     {
-      $query = $this->db->get_where('fr_candidates', array('id'=>$provider_id)); // if only one argument is given, then provider_id becomes id
-    }
-    else
-    {
-      $query = $this->db->get_where('fr_candidates', array('provider_id'=>$provider_id, 'job_id'=>$job_id));
+      $arr[] = $obj->job_id;
     }
 
-    if( $query->num_rows() == 1 )
-    {
-      $this->populate( $query->row_array() );
-      $this->id = $provider_id;
-      return $ret;
-    }
-    return false;
-  }
-
-
-  /**
-   * Returns true if this candidate applied for this job
-   * (candidate's status is not "rejected", "invited" or "withdrawn")
-   *
-   * @return boolean
-   */
-  public function isApplied()
-  {
-    return ($this->status != self::$_APP_STATUS['rejected']
-        and $this->status != self::$_APP_STATUS['withdrawn']
-        and $this->status != self::$_APP_STATUS['invited']);
+    return $arr;
   }
 
   /**
-   * Returns true if this candidate has "interviewing" status
+   * Returns the freelancer of the application
    *
-   * @return boolean
+   * @return fr_user object
    */
-  public function isInterviewing($job = null)
+  public function provider()
   {
-    return $this->status == self::$_APP_STATUS['interviewing'];
+    return $this->getRelatedModel('fr_user', 'provider_id');
   }
 
   /**
-   * Returns true if this candidate has "rejected" status
+   * returns an instance of the job model object for the candidate's job
    *
-   * @return boolean
+   * @return string
    */
-  public function isRejected($job = null)
+  public function job()
   {
-    return $this->status == self::$_APP_STATUS['rejected'];
+    return $this->getRelatedModel('job', 'job_id');
   }
 
   /**
-   * Returns true if this candidate has "withdrawn" status
+   * returns an instance of the assignment model object for the
+   * candidate's assignment
    *
-   * @return boolean
-   */
-  public function isWithdrawn($job = null)
-  {
-    return $this->status == self::$_APP_STATUS['withdrawn'];
-  }
-
-  /**
-   * Returns true if this candidate has "archived" status
-   * (rejected or withdrawn, represented as 3 or 6)
+   * We are NOT calling getRelatedModel because $this->id is not the
+   * primary key of the assignment model.  (TODO)
    *
-   * @return boolean
+   * @return object
    */
-  public function isArchived($job = null)
+  public function assignment()
   {
-    return $this->isRejected() or $this->isWithdrawn();
-  }
-
-  /**
-   * Returns true if this candidate has "hired" status
-   *
-   * @return boolean
-   */
-  public function isHired($job = null)
-  {
-    return $this->status == self::$_APP_STATUS['hired'];
-  }
-
-  /**
-   * Returns a status of "pending" (represented as 8) for the candidate.
-   * Pending is the state where the employer has hired the freelancer, and is
-   * awaiting the freelancer's confirmation.
-   *
-   * @return boolean
-   */
-  public function isPending()
-  {
-    return $this->status == self::$_APP_STATUS['pending'];
-  }
-
-  /**
-   * Returns true if this candidate has "invited" status
-   *
-   * @return boolean
-   */
-  public function isInvited($job = null)
-  {
-    return $this->status == self::$_APP_STATUS['invited'];
-  }
-
-  /**
-   * Returns true if this candidate has "accepted" status
-   *
-   * @return boolean
-
-   */
-  public function isAccepted($job = null)
-  {
-    return $this->status == self::$_APP_STATUS['accepted'];
-  }
-
-  /**
-   * Returns a status of "draft" (represented as 9) for the candidate.
-   * Draft is the state where the freelancer has applied to a job, but
-   * hasn't completed registration yet.
-   *
-   * @return integer
-   */
-  public function isDraft()
-  {
-    return $this->status == self::$_APP_STATUS['draft'];
+    if( !$this->exists() ) return false;
+    $name = '_assignment_for_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('assignment', $name, true);
+    $CI->$name->read( array('application_id' => $this->id) );
+    return $CI->$name;
   }
 
   /**
@@ -230,90 +228,6 @@ class Candidate extends FR_User
   {
     if (!array_key_exists($this->delivery, self::$_DELIVERY)) return "";
     return self::$_DELIVERY[$this->delivery];
-  }
-
-  /**
-   * updates the status of the candidate to "interviewing" (represented as 2) in the fr_candidates table
-   */
-  public function interview()
-  {
-    $this->db->where('provider_id ='.$this->id);
-    $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['interviewing']));
-    $this->updateSystemProject();
-  }
-
-  /**
-   * updates the status of the candidate to 'invited'
-   */
-  public function invite()
-  {
-    // invite a candidate if not already invited, but if already invited and rejected, reset the status to invited
-    $candidate = $this->db->where( array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id) )->get('fr_candidates');
-    if ($candidate->num_rows() == 0)
-    {
-      $this->db->insert('fr_candidates', $this->values());
-    }
-    elseif ($candidate->row(0)->status == self::$_APP_STATUS['rejected'])
-    {
-      $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['invited'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
-    }
-
-    $this->updateSystemProject();
-  }
-
-  /**
-   * updates the status of the candidate for a job to "rejected" (represented as 3) and the activity date in the fr_candidates table
-   */
-  public function reject()
-  {
-    $this->db->where('provider_id ='.$this->provider_id);
-    $this->db->where('job_id = '.$this->job_id);
-    $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['rejected'], 'activity_date'=>date('Y-m-d H:i:s')));
-    $this->updateSystemProject();
-  }
-
-  /**
-   * returns an instance of the job model object for the candidate's job
-   *
-   * @return string
-   */
-  public function job()
-  {
-    return $this->getRelatedModel('job', 'job_id');
-  }
-
-  /**
-   * returns an instance of the fr_user model object for the candidate's provider
-   *
-   * @return string
-   */
-  public function provider()
-  {
-    return $this->getRelatedModel('fr_user', 'provider_id');
-  }
-
-  /**
-   * returns an instance of the assignment model object for the candidate's assignment
-   *
-   * @return object
-   */
-  public function assignment()
-  {
-    $index = '_assignment_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('assignment', $name, true);
-      $this->$index = $this->db->select_max('id')
-        ->where( 'job_id = '.$this->job_id)
-        ->where( 'provider_id ='.$this->provider_id)
-        ->get('fr_assignments')
-        ->row();
-      $CI->$name->read( $this->$index->id );
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
   }
 
   /**
@@ -350,41 +264,16 @@ class Candidate extends FR_User
   }
 
   /**
-   * returns the amount of money to be paid to the contractor
-   *
-   * @return float
-   */
-  public function paidToContractor()
-  {
-	// @todo don't load model objects here. 
-    $name = '_candidate_'.$this->id.'_assignment';
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    return round($this->bid * (1 - $CI->$name->feeRate()), 2);
-  }
-
-  /**
-   * returns the total amount of money to be charged if the employer accepts this application
-   *
-   * @return float
-   */
-  public function totalCharged()
-  {
-	// @todo don't load model objects here. 
-    $name = '_candidate_'.$this->id.'_assignment';
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    return round($this->bid * (1 + $CI->$name->feeRate() * $CI->$name->taxRate()), 2);
-  }
-
-  /**
    * returns the upfront payment percent
    *
    * @return float
    */
   public function upfrontPaymentPercent()
   {
+  if( $this->bid > 0 )
     return round($this->upfront_payment / $this->bid * 100, 0);
+    else
+      return 0;
   }
 
   /**
@@ -398,6 +287,170 @@ class Candidate extends FR_User
       return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
     else
       return ' ';
+  }
+
+  /**
+   * returns the candidate's status and status' length of time
+   *
+   * @return integer
+   */
+  public function status()
+  {
+    $now = date('Y-m-d H:i:s');
+    if( $this->status == self::$_STATUS['hired'] )
+    {
+      $diff = diffToString(diff($now, $this->assignment()->start_date));
+      $ret = 'Hired '.$diff;
+    }
+    else
+    {
+      $diff = diffToString(diff($now, $this->activity_date));
+
+      if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Last message '.$diff;
+      elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
+      elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
+      elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
+      elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
+      else $ret = 'Applied '.$diff;
+    }
+    return $ret;
+  }
+
+  /**
+   * Returns 'true' if a the application has the given status.
+   * If the applcation doesn't exist it has no status
+   *
+   * @param {mixed} $status
+   *
+   * @return boolean
+   */
+  public function is($status)
+  {
+    if( !$this->exists() ) return false;
+    if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
+    return ( $this->status == $status );
+  }
+
+  /**
+   * Returns true if this candidate applied for this job
+   * (candidate's status is not "rejected", "invited" or "withdrawn")
+   *
+   * @return boolean
+   */
+  public function isApplied()
+  {
+    return ($this->exists()
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['invited']);
+  }
+
+  /**
+   * Returns true if this candidate has "archived" status
+   * (rejected or withdrawn, represented as 3 or 6)
+   *
+   * @return boolean
+   */
+  public function isArchived()
+  {
+    return ($this->exists()
+       and ($this->status == self::$_STATUS['rejected']
+         or $this->status == self::$_STATUS['withdrawn']));
+  }
+
+  /**
+   * Checks if this application can be withdrawn.
+   * Draft, withdrawn, rejected and hired applications cannot be withdrawn
+   *
+   * @return boolean
+   */
+  public function allowWithdraw()
+  {
+    return ($this->status != self::$_STATUS['draft']
+        and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['rejected']);
+  }
+
+  /**
+   * Checks if this application can be rejected.
+   * Draft, withdrawn, rejected, pending and hired applications cannot be rejected
+   *
+   * @return boolean
+   */
+  public function allowReject()
+  {
+    return ($this->status != self::$_STATUS['draft']
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['pending']
+        and $this->status != self::$_STATUS['hired']);
+  }
+
+  /**
+   * Checks if the bid for this application can be changed.
+   * Applied, pending, withdrawn, rejected and hired applications cannot be changed
+   *
+   * @return boolean
+   */
+  public function allowBidChange()
+  {
+    return ($this->exists() and $this->job()->is('negotiation')
+        and $this->status != self::$_STATUS['applied']
+        and $this->status != self::$_STATUS['pending']
+        and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['withdrawn']
+        and $this->status != self::$_STATUS['rejected']);
+  }
+
+  /**
+   * Checks if the user can send messages on this application.
+   * Employers can send messages on every stage of the application process except for the 'draft' status.
+   * Contractors cannot send messages on 'draft' and 'applied' applications
+   *
+   * @return boolean
+   */
+  public function allowMessage($user)
+  {
+    if( !$this->exists() ) return false;
+
+    if( is_object($user) ) $userId = $user->id;
+    else $userId = $user;
+
+    if( $this->job()->owner_id ==  $userId )
+      return ($this->status != self::$_STATUS['draft']);
+    elseif( $this->provider_id ==  $userId )
+      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['applied']);
+    else
+      return false;
+  }
+
+  /**
+   * returns the amount of money to be paid to the contractor
+   *
+   * @return float
+   */
+  public function paidToContractor()
+  {
+  // @todo don't load model objects here.
+    $name = '_candidate_'.$this->id.'_assignment';
+    $CI = &get_instance();
+    $CI->load->model('assignment', $name, true);
+    return round($this->bid * (1 - $CI->$name->feeRate()), 2);
+  }
+
+  /**
+   * returns the total amount of money to be charged if the employer accepts this application
+   *
+   * @return float
+   */
+  public function totalCharged()
+  {
+  // @todo don't load model objects here.
+    $name = '_candidate_'.$this->id.'_assignment';
+    $CI = &get_instance();
+    $CI->load->model('assignment', $name, true);
+    return round($this->bid * (1 + $CI->$name->feeRate() * $CI->$name->taxRate()), 2);
   }
 
   /**
@@ -435,316 +488,200 @@ class Candidate extends FR_User
   }
 
   /**
+   * createNew
    *
+   * creates a new application for a given user and a given job.
+   *
+   * @param {integer} $jobId : a job ID
+   * @param {mixed} $user : a model objec or an ID of the user who applies for a job
+   * @param {object} $input : data to be populated (optional)
+   * @param {string} $startStatus : an application status to start from (optional).
+   *
+   * @return {object}
    */
-  public function apply()
+  public function createNew($jobId, $user, $input = null, $startStatus = null)
   {
     $ci = &get_instance();
-    $ci->load->model('htw_user', 'htw_user');
-    $ci->htw_user->read($this->provider_id);
 
-    if( !$ci->htw_user->hasCompleted('registration') )
+    // Create a model for the application's provider if an ID is all we have so far
+    if( !is_object($user) )
     {
-      $this->status = self::$_APP_STATUS['draft'];
+      $ci->load->model('htw_user', 'htw_user');
+      $ci->htw_user->read($user);
+      $user = $ci->htw_user;
+    }
+
+    // We don't keep a log of all the applications for now, so whenever a new application
+    // is created, if there is a previous application for the same user and the same job,
+    // we just use that one and rewrite it's content.
+    $previousStatus = 0;
+    $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
+    if( $currentApplication->num_rows() == 1 )
+    {
+      $this->read($currentApplication->row()->id);
+      $previousStatus = $this->status;
     }
     else
     {
-      $this->status = self::$_APP_STATUS['applied'];
+      // For completely new applications: clear the application content
+      $this->clear();
     }
 
-    $this->activity_date = date('Y-m-d H:i:s');
+    // Populate application with new data
+    if( !is_null($input) ) $this->populate($input);
 
-    $current_application = $this->db->where( array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id) )->get('fr_candidates');
-    if( $current_application->num_rows() == 1 )
-    {
-      $current_application = $current_application->row();
-      if( $current_application->status == self::$_APP_STATUS['invited'] )
-      {
-        $this->status = self::$_APP_STATUS['interviewing'];
-      }
-    }
-    if( isset($current_application->invite_msg) ) // if invitation msg exists
-      // updates table with application info (otherwise invite_msg gets deleted)
-      $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
+    // IDs should be set explicitly. No real reason, though... Just in case
+    $this->job_id = $jobId;
+    $this->provider_id = $user->id;
+
+    // If the initial status was specified - start with it
+    if( !is_null($startStatus) )
+      $this->status = self::$_STATUS[$startStatus];
+    // If the freelancer was previously invited for this job, the status changes straight to 'interviewing'
+    elseif( $previousStatus == self::$_STATUS['invited'] )
+      $this->status = self::$_STATUS['interviewing'];
+    elseif( $previousStatus > 0 )
+      $this->status = $previousStatus;
+    // The application initial status depends on the freelancer's profile:
+    // he can't really aply for jobs until he reaches the certain percent of profile completeness
+    elseif( !$ci->htw_user->hasCompleted('registration') )
+      $this->status = self::$_STATUS['draft'];
     else
-    {
-      $this->db->delete('fr_candidates', array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
-      $this->db->insert('fr_candidates', $this->values());
-    }
+      $this->status = self::$_STATUS['applied'];
 
-    $this->updateSystemProject();
-  }
+    // For some reason we store an actual dollar amount for upfront payments while changing a persent on the front-end...
+    if( !is_null($input) and $input->post('upfront_percent') !== false )
+      $this->upfront_payment = round($this->bid * $input->post('upfront_percent') / 100, 2);
+
+    $this->save();
+
+    return $this;
+  } // createNew
 
   /**
+   * apply
    *
-   */
-  public function reapply()
-  {
-    $this->activity_date = date('Y-m-d H:i:s');
-    $this->db->update('fr_candidates', array('upfront_payment'=>$this->upfront_payment, 'delivery'=>$this->delivery, 'bid'=>$this->bid, 'activity_date'=>date('Y-m-d H:i:s')), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
-    $this->updateSystemProject();
-  }
-
-  /**
-   * sets the candidate's status to "withdrawn" (represented as 6)
-   */
-  public function delete()
-  {
-    $this->db->update('fr_candidates', array('status'=>self::$_APP_STATUS['withdrawn'], 'activity_date'=>date('Y-m-d H:i:s')), array('provider_id'=>$this->provider_id, 'job_id'=>$this->job_id));
-    $this->updateSystemProject();
-  }
-
-  /**
-   * returns the candidate's status and status' length of time
+   * creates a new application for a given user and a given job.
+   * A local synonym for the conventional method createNew()
+   * @todo: remove this function when nobody uses it
    *
-   * @return integer
+   * @param {integer} $jobId : a job ID
+   * @param {mixed} $user : a model objec or an ID of the user who applies for a job
+   * @param {object} $input : data to be populated
+   *
+   * @return {object}
    */
-  public function status()
+  public function apply($jobId, $user, $input = null)
   {
-    $index = '_status_'.$this->job_id.'_'.$this->provider_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $now = date('Y-m-d H:i:s');
-      if( $this->isHired() )
-      {
-        $diff = diffToString(diff($now, $this->Assignment()->start_date));
-        $ret = 'Hired '.$diff;
-      }
-      else
-      {
-        $diff = diffToString(diff($now, $this->activity_date));
+    return $this->createNew($jobId, $user, $input);
+  } // apply
 
-        if( $this->isInterviewing() ) $ret = 'Interview started '.$diff;
-        elseif( $this->isRejected() ) $ret = 'Rejected '.$diff;
-        elseif( $this->isInvited() ) $ret = 'Invited '.$diff;
-        elseif( $this->isAccepted() ) $ret = 'Accepted '.$diff;
-        elseif( $this->isWithdrawn() ) $ret = 'Withdrawn '.$diff;
-        elseif( $this->isDraft() ) $ret = 'Application Draft';
-        else $ret = 'Applied '.$diff;
-      }
-      $this->_custom_vars[$index] = $ret;
-      return $ret;
-    }
-    return $this->_custom_vars[$index];
+  /**
+   * invites a freelancer to work
+   *
+   * @param {integer} $jobId : a job ID
+   * @param {mixed} $user : a model objec or an ID of the user who applies for a job
+   */
+  public function invite($jobId, $user, $input = null)
+  {
+    // @todo invite a candidate if not already invited, but if already invited and rejected, reset the status to invited
+    $this->createNew($jobId, $user, $input, 'invited');
   }
 
   /**
-   * prepares an application status for the filter
-   *
-   * @param {mixed} $status null by default
-   * @return {integer}
+   * updates the status of this aplication to "interviewing"
    */
-  protected function filterStatus($status)
+  public function interview()
   {
-    if( isset( $status ) and ($status != 'all') )
-    {
-      if (isset(self::$_APP_STATUS[$status]))
-      {
-        $status = self::$_APP_STATUS[$status];
-      }
-
-      if ($status == 'archive')
-      {
-        return 'status in ('.self::$_APP_STATUS['withdrawn'].', '.self::$_APP_STATUS['rejected'].')';
-      }
-      elseif ($status == 'active')
-      {
-        return 'status not in ('.self::$_APP_STATUS['draft'].', '.self::$_APP_STATUS['rejected'].', '.self::$_APP_STATUS['withdrawn'].', '.self::$_APP_STATUS['invited'].')';
-      }
-      // elseif ($status == self::$_APP_STATUS['applied']) return 'status in ('.self::$_APP_STATUS['applied'].', '.self::$_APP_STATUS['pending'].')';
-      elseif (is_numeric($status))
-      {
-        return 'status = '.$status;
-      }
-    }
-    return '';
+    if( !$this->is('hired') and !$this->application->is('pending') )
+      $this->status = self::$_STATUS['interviewing'];
+    $this->save();
   }
 
   /**
-   * counts the number of job applications created by the given user (optionally
-   * filtered by a given status)
-   *
-   * @param {mixed} $user
-   * @param {mixed} $status null by default
-   * @return {integer}
+   * updates the status of this aplication for a job to "rejected"
    */
-  public function countForUser($user, $status = null)
+  public function reject()
   {
-    $where = $this->filterStatus($status);
-    if ($where) $this->db->where($where);
-
-    if (is_object($user)) $userId = $user->id;
-    else $userId = $user;
-
-    return $this->db
-      ->select('count(*) cnt')
-      ->where('fr_candidates.provider_id', $userId)
-      ->get('fr_candidates')->row()->cnt;
+    $this->status = self::$_STATUS['rejected'];
+    $this->save();
   }
 
   /**
-   * counts the number of applications for the given job (optionally
-   * filtered by a given status)
-   *
-   * @param {mixed} $job
-   * @param {mixed} $status null by default
-   * @return {integer}
+   * updates the status of this aplication for a job to "withdrawn"
    */
-  public function countForJob($job, $status = null)
+  public function withdraw()
   {
-    $where = $this->filterStatus($status);
-    if ($where) $this->db->where($where);
-
-    if (is_object($job)) $jobId = $job->id;
-    else $jobId = $job;
-
-    return $this->db
-      ->select('count(*) cnt')
-      ->where('fr_candidates.job_id', $jobId)
-      ->get('fr_candidates')->row()->cnt;
+    $this->status = self::$_STATUS['withdrawn'];
+    $this->save();
   }
 
   /**
-   * generates a list of job applications created by the given user (optionally
-   * filtered by a given status)
-   *
-   * @param {mixed} $user
-   * @param {mixed} $status null by default
-   * @return {array: stdObject}
+   * updates the status of this aplication for a job to "rejected"
    */
-  public function allForUser($user, $status=null)
+  public function makeJobOffer()
   {
-    $where = $this->filterStatus($status);
-    if ($where) $this->db->where($where);
-
-    if (is_object($user)) $userId = $user->id;
-    else $userId = $user;
-
-    return $this->db
-      ->select('fr_candidates.*, users.*')
-      ->join('users', 'users.id=fr_candidates.provider_id')
-      ->where( 'fr_candidates.provider_id = '.$userId )
-      ->order_by('fr_candidates.activity_date', 'desc')
-      ->get('fr_candidates')->result();
+    $this->status = self::$_STATUS['pending'];
+    $this->save();
   }
 
   /**
-   * generates a list of candidates for the given job (optionally filtered by a given status)
-   *
-   * @param {mixed} $job : job object or id
-   * @param {mixed} $status : null by default
-   * @return {array: stdObject}
+   * changes the application status from 'pending' back to 'interviewing'.
+   * It happens when a contractor decides not to accept the job offer
    */
-  public function allForJob($job, $status=null)
+  public function declineJobOffer()
   {
-    $where = $this->filterStatus($status);
-    if ($where) $this->db->where($where);
-
-    if (is_object($job)) $jobId = $job->id;
-    else $jobId = $job;
-
-    return $this->db
-      ->select('fr_candidates.*, users.*, fr_users.*')
-      ->join('users', 'users.id=fr_candidates.provider_id')
-      ->join('fr_users', 'users.id=fr_users.user_id')
-      ->where( 'fr_candidates.job_id = '.$jobId )
-      ->order_by('fr_candidates.activity_date', 'desc')
-      ->get('fr_candidates')->result();
+    $this->status = self::$_STATUS['interviewing'];
+    $this->save();
   }
 
   /**
-   * returns an array of this model's variables that have related database fields;
-   * prepares values for being used with the database;
-   * this function is needed because this model extends from FR_User
-   *
-   * @param boolean $allow_nulls false by default
-   * @return array
+   * updates the status of this aplication to 'hired';
+   * creates an assignment for this applictaion's provider and job;
+   * changes the job status to 'started'
    */
-  public function values($allow_nulls = false)
+  public function acceptJobOffer()
   {
-    $values = parent::values_candidate($allow_nulls);
-    return $values;
+    $this->status = self::$_STATUS['hired'];
+    $this->save();
+
+    $assignment = $this->assignment();
+    $assignment->job_id = $this->job_id;
+    $assignment->provider_id = $this->provider_id;
+    $assignment->application_id = $this->id;
+    $assignment->start_date = date('Y-m-d H:i:s');
+    $assignment->end_date = null;
+    $assignment->save();
+
+    $this->job()->start();
   }
 
   /**
-   * checks if the job_id and provider_id exist
-   *
-   * @return boolean true if both exist
-   */
-  public function exists()
-  {
-    return is_numeric($this->job_id) and is_numeric($this->provider_id);
-  }
-
-  /**
-   * Returns a list of rejected (open) jobs for the current user
-   *
-   * @param integer $provider_id
-   *
-   * @return {array} : a list of jobs satisfying given filters
-   */
-  public function open_rejected($provider_id)
-  {
-    $xlist = $this->db
-      ->select('fr_candidates.job_id')
-      ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('fr_job.deleted=0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
-      ->get()->result();
-
-    $arr = array();
-    foreach ($xlist as $obj)
-    {
-      $arr[] = $obj->job_id;
-    }
-
-    return $arr;
-  }
-
-  /**
-   * updates records in the fr_candidates table
-   *
-   * @return boolean true
-   */
-  protected function update()
-  {
-    $this->db->protect_identifiers('fr_candidates', true);
-    $this->db->update('fr_candidates', $this->values(), array('job_id'=>$this->job_id, 'provider_id'=>$this->provider_id));
-    return true;
-  }
-
-  /**
-   * adds a new record into the fr_candidates table
-   *
-   * @return boolean true
-   */
-  protected function create()
-  {
-    $this->db->insert('fr_candidates', $this->values());
-    $this->updateSystemProject();
-
-    return true;
-  }
-
-  /**
-   * update SystemProject model whenever the candidate model changes
+   * Passes the save call up to parent::save().
    *
    * Because the candidate model is independent of the job model and
    * does its own updates to the database, we need to hook onto the
    * places where it does updates to also update the SystemProject model
    * too.
    *
-   * Currently called by: apply, create, delete, interview, invite,
-   * reapply, reject.
-   *
-   * @return void
+   * @return boolean
    */
-  private function updateSystemProject()
+  public function save()
   {
-    $entries = $this->countForJob($this->job_id, 'active');
+    // Last activity date is now
+    $this->activity_date = date('Y-m-d H:i:s');
+
+    // Save the record
+    $ret = parent::save();
+
+    // update SystemProject model whenever the candidate model changes
+    $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
 
     $CI = & get_instance();
     $CI->load->model_only('SystemProject');
     SystemProject::update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
+
+    return $ret;
   }
 
   public function validateChild()
@@ -804,6 +741,11 @@ class Candidate extends FR_User
     if( !$this->_ov->max_length( $this->file, 50) )
     {
       $this->session->set_validationmsg('File cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->provider_title, 100 ) )
+    {
+      $this->session->set_validationmsg('Contractor title cannot exceed max length of 100');
       $valid = false;
     }
     return $valid;

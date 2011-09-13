@@ -1,3 +1,98 @@
+.clickable {
+  cursor: pointer;
+	color: #0987BE;
+}
+.clickable:hover {
+	text-decoration: underline;
+}
+.excerpt, .date {
+  color: #808080;
+}
+.sender {
+  font-weight: bold;
+}
+.filler {
+  display:none;
+}
+textarea {
+  height: 100px; 
+}
+.black {
+	color: black;
+}
+#content hr
+{
+  margin:0;
+}
+
+#content #form-header
+{
+  font-weight: bold;  
+  background: #FECC34;
+  font-size: 20px;
+  border: 1px solid #FECC34;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  -moz-border-radius-topleft: 6px;
+  -moz-border-radius-topright: 6px;
+}
+
+#content #form
+{
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  -moz-border-radius-bottomleft: 6px;
+  -moz-border-radius-bottomright: 6px; 
+  background-color: #FEF99C;
+  border: 1px solid #FCDF3A;
+  color: #222222 !important;
+}
+
+/** For the approval badge that appears beside all approved users' profile image */
+
+.approval_badge
+{
+  position: relative;
+  z-index: 10;
+  left: 60px;
+  top: -25px;
+}
+
+#assignment.approval_badge
+{
+  left: 80px;
+}
+
+#view_applications .comment-profile-box
+{
+  max-height: 116px;
+}
+
+#discussion.comment-profile-box
+{
+  max-height: 140px;
+}
+
+.approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 20;
+  left: 80px;
+  top: -75px;
+  white-space: nowrap;
+  position: relative;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 11pt;
+  padding: 3px 5px 3px 5px;
+}
+
+#assignment.approval_badge_tooltip
+{
+  left: 100px;
+}
 .excerpt, .date {
   color: #808080;
 }
@@ -63,6 +158,16 @@ img.flag
   margin: 0;
   padding: 4px;
 }
+
+#actions-right a.action
+{
+  display: block;
+  margin-left: 5px;
+  padding: 4px;
+  min-width: 100px;
+  float: right;
+}
+
 .hired-notice
 {
   border: 1px solid #609ED0;

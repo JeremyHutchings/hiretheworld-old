@@ -37,13 +37,11 @@
 }
 #project-header #header-yellow ul.links {
 	list-style: none;
-	width: 336px;
-  padding-top: 10px;
+	width: 300px;
 }
 #project-header #header-yellow ul.links li {
-	margin: 0 10px 5px 0;
 	float: left;
-	width: 158px;
+	width: 100px;
 }
 #project-header #header-yellow ul.links li a {
 	padding-left: 20px;

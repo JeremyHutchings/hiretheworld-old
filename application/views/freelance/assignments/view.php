@@ -9,12 +9,12 @@
   <div class="white-background span-24 last prepend-top">
     <? // Determining the user you are in contract with ?>
     <? if( $this->auth_user->owns($assignment->job()) ):
-      $contractor = $application->provider();
+      $contractor = $assignment->provider();
     else:
       $contractor = $assignment->job()->owner();
     endif ?>
     <? // FREELANCER HAS FINAL PAYMENT WITHHELD FOR FEEDBACK ?>
-    <? if ( !$this->auth_user->owns($assignment->job()) and $assignment->finalPaymentIsWithheld()): ?>
+    <? if( !$this->auth_user->owns($assignment->job()) and $assignment->finalPaymentIsWithheld() ): ?>
       <div class="span-24 hired-notice append-bottom" id="feedback-notice">
         <div class="span-24 header-lg">
           The final payment of <?= money($assignment->withheldPayment()); ?> will be transferred to your account after giving the employer feedback.
@@ -33,7 +33,7 @@
       </div>
       <div class="span-5 last">
         <div class="span-5 last profileName">
-            <?= $contractor->_html->displayName(true) ?>
+          <?= $contractor->_html->displayName(true) ?>
         </div>
         <div class="span-5 profileLocation last prepend-top">
           <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_html->flag()) ?>" alt="flag of <?= $contractor->address()->country()->_html->name ?>" title="<?= $contractor->address()->country()->_html->name ?>" />
@@ -65,7 +65,7 @@
           <div class="span-4 align-right last">
             <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="action" title="End Contract">End Contract</a>
           </div>
-          <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$assignment->isRejected() and !$this->auth_user->rated($assignment, 'user')): ?>
+          <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$this->auth_user->rated($assignment, 'user')): ?>
           <div class="span-4 align-right last">
             <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="action" title="Give Feedback">Give Feedback</a>
           </div>
@@ -116,19 +116,18 @@
       </div>
       <? // PAYMENTS BOX ?>
       <div class="span-15 box prepend-top">
-        <div class="span-11 header-xlg"><strong>Payment Log</strong></div>
-        <? if( $application->isPending() ): ?>
+        <div class="span-10 header-xlg"><strong>Payment Log</strong></div>
+        <? if( $application->is('pending') ): ?>
           <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has not accepted your job offer yet.' ?></div>
-        <? elseif( $application->isWithdrawn() ): ?>
+        <? elseif( $application->is('withdrawn') ): ?>
           <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has withdrawn from this assignment.' ?></div>
-        <? elseif( $application->isHired() ): ?>
+        <? elseif( $application->is('hired') ): ?>
           <? if( $this->auth_user->owns($job) and !$assignment->isEnded() ): ?>
-          <div class="span-4 align-right last">
-            <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action" id="pay-link" title="Make Payment">Make Payment</a>
+          <div class="span-5 align-right last">
+            <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action" id="pay-link" title="Make Payment">Make one time payment</a>
           </div>
           <? endif ?>
         <? endif ?>
-        <hr />
         <div id="pay-outerbox" class="span-15"></div> <? // THE PAYMENT FORM ?>
         <table class="span-15" id="payment_log_table"> <? // PAYMENT LOG TABLE ?>
           <thead>
@@ -188,7 +187,7 @@
       </div>
     </div>
 
-    <? if( $assignment->isEnded() and !$assignment->isRejected() ): ?>
+    <? if( $assignment->isEnded() ): ?>
     <div id="feedback-box">
       <? if( $assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment) ): ?>
         <div class="portalBlock span-24 prepend-top" id="feedback">

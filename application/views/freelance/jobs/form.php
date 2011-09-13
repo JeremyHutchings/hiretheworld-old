@@ -1,6 +1,6 @@
 <div id="header-yellow">
   <div class="container">
-    <h1>Post a Job</h1>
+    <h1>Job Posting</h1>
   </div>
 </div>
 <div id="content" class="container">
@@ -13,7 +13,7 @@
           <?= form_label('Job Title:','title') ?>
           </div>
           <div class="span-10 last">
-          <?= form_input('title',set_value('title',$job->title),'class="span-10 required help"') ?>
+          <?= form_input('title',set_value('title',$job->title),'class="span-10 required help" maxlength="60"') ?>
           </div>
           <div class="tooltip">
             The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.
@@ -176,10 +176,10 @@
         <?= form_hidden('id',$job->id) ?>
 				<?= form_hidden('draft') ?>
         <div class="align-right append-1 last append-bottom">
-          <a class="btn-submit action" href="#">Publish</a>
-          <? if ( !isset($job->status) or ($job->status == job::$_STATUS['draft']) ): ?>
+          <? if( !$job->exists() or $job->is('draft') ): ?>
             <a class="btn-save action" href="#">Save for Later</a>
           <? endif ?>
+          <a class="btn-submit action" href="#">Publish</a>
         </div>
       </form>
     </div>

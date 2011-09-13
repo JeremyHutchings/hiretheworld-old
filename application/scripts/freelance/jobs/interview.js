@@ -1,6 +1,6 @@
 $(function()
 {
-  $('form#interview-form').validate();
+  $('form#message-form').validate();
 	$('div.full-comment').not(':last').hide();
   $('div.excerpt:last').hide();
   $('div.filler:last').show();
@@ -31,13 +31,6 @@ $(function()
     }
 	});
 
-  $('a.scroll-to-interview-thread').click(function() {
-     var elementClicked = $(this).attr("href");
-     var destination = $(elementClicked).offset().top;
-     $("html:not(:animated),body:not(:animated)").animate({ scrollTop: destination + $('#interview-thread').height()}, 500 );
-     return false;
-  });
-
   $('a.interview:not(".preface")').live('click',function(ev)
   {
     ev.preventDefault();
@@ -49,7 +42,7 @@ $(function()
   $('a.btn-send').click(function(ev)
   {
     ev.preventDefault();
-    $('form#interview-form').submit();
+    $('form#message-form').submit();
   });
   
   $('a.btn-submit').live('click',function(ev)

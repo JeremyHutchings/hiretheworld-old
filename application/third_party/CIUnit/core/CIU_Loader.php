@@ -448,6 +448,13 @@ class CIU_Loader extends CI_Loader {
 
   }
 
+  public function unload($name)
+  {
+    $CI =& get_instance();
+    unset($CI->$name);
+    unset($CI->load->_ci_models[array_search($name,$CI->load->_ci_models)]);
+  }
+
 }
 
 /* End of file CIU_Loader.php */

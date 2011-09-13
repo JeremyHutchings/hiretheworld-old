@@ -8,23 +8,16 @@
   </div>
   <? endif ?>
   <? foreach($jobs as $job): $job = $jobObject->load($job) ?>
+  <? $candidate = $job->candidate($this->auth_user); ?>
   <div class="box span-17">
     <div class="span-17 last">
       <div class="span-12 header-lg">
         <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="view job summary"><strong><?= $job->_html->title ?></strong></a>
       </div>
       <div class="span-5 align-right append-bottom last">
-        <?
-          if (
-              ((!$job->applicationStatus($this->auth_user)) or ($job->applicationStatus($this->auth_user) == 6)) &&
-              ($this->auth_user->id != $job->owner_id)
-             )
-          {
-        ?>
-            <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="apply action">Apply</a>
-        <?
-          }
-        ?>
+      <? if( $this->auth_user->id != $job->owner_id and ( !$candidate->exists() or $candidate->is('withdrawn') ) ): ?>
+        <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="apply action">Apply</a>
+      <? endif ?>
       </div>
     </div>
     <div class="span-12">

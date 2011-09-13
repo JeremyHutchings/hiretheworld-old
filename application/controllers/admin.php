@@ -268,6 +268,7 @@ class Admin extends CI_Controller {
       
       // Save filters to the view data variable before we make any changes
       $data['filter'] = $filter;
+      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
       
       // Parse 'deleted and/or live' filter
       $deleted = ''; 
@@ -398,7 +399,7 @@ class Admin extends CI_Controller {
    * @param {string} $listPage : a name of the parent list page
    *  (is used for breadcrumbs and redirection purposes)
    * @param {string} $objectType : a name of the model to be edited
-   * @param {}
+   * @param {integer} $objectId
    */
   function edit($listPage, $objectType, $objectId = null)
   {

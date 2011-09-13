@@ -19,20 +19,22 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  function index()
+  protected function myList($tab = 'active', $subTitle = 'Active Jobs')
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->history->push('freelance/jobs/');
 
       $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => 'all', 'deleted' => 0));
+      $data['assignmentObject'] = $this->assignment;
+      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0), array('start_date' => 'DESC', 'publish_date' => 'DESC'));
 
       $data['view'] = 'list-view';
-      $data['view_tab'] = 'jobs/all';
-      $data['page'] = 'jobs';
+      $data['view_tab'] = 'jobs/list';
+      $data['page'] = 'jobs/'.$tab;
 
       $data['page_title'] = 'My Job Postings';
+      $data['page_subtitle'] = $subTitle;
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
 
@@ -40,43 +42,69 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log as an employer before viewing your jobs.');
+      $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
     }
   }
 
-  public function view($id, $filter = 'applied')
+  function index($tab = 'active')
+  {
+    $this->$tab();
+  }
+
+  public function draft()
+  {
+    $this->myList('draft', 'Draft Job Postings');
+  }
+
+  public function archive()
+  {
+    $this->myList('archive', 'Archive');
+  }
+
+  public function all()
+  {
+    $this->myList('all', 'All Jobs');
+  }
+
+  public function active()
+  {
+    $this->myList('active', 'Active Jobs');
+  }
+
+  public function view($id, $filter = 'active')
   {
     $this->job->read($id);
-    if ( $this->job->deleted and !$this->auth_user->isAdministrator() )
+    if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
       redirect();
     }
-    elseif ((!$this->job->private and $this->job->approved) or $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job))
+    elseif( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) or $this->auth_user->isInvitedTo($this->job)
+       or (($this->job->is('open') or $this->job->is('hired') or $this->job->is('ended')) and !$this->job->isPrivate()) )
     {
-      if ( $this->auth_user->owns($this->job) and $this->job->isDraft() ) { $this->create(null); return; }
+      // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
+      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) { $this->create(null); return; }
 
-      if( $this->auth_user->owns($this->job) )
+      if( $this->job->allowInterview($this->auth_user) )
       {
         $data['candidates'] = $this->job->candidates( $filter );
-        $data['candidateObject'] = $this->candidate;
         $data['page'] = 'candidates';
         $data['filter'] = $filter;
       }
-
-      $this->load->model('candidate', 'candidate', true);
+      
+      $this->load->model('candidate', 'application', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
-      $this->candidate->read($this->auth_user->id, $id);
+      $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $id) );
 
       $data['job'] = $this->job;
-      $data['candidate'] = $this->candidate;
-      $data['comments'] = $this->comment->application( $this->candidate );
+      $data['application'] = $this->application;
+      $data['comments'] = $this->comment->application( $this->application );
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $this->candidate->_html->inviteMsg();
+      $data['invMsg'] = $this->application->_html->inviteMsg();
 
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
@@ -137,7 +165,13 @@ class Jobs extends CI_Controller {
   function edit($id)
   {
     $this->job->read($id);
-    $this->create(null);
+    if( $this->auth_user->owns($this->job) )
+      $this->create(null);
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
+      $this->view($id);
+    }
   }
 
   /**
@@ -152,10 +186,18 @@ class Jobs extends CI_Controller {
   function repost($id)
   {
     $this->job->read($id);
-    $this->job->id = null;
-    $this->job->estimated_end_date   = null;
-    $this->job->estimated_start_date = null;
-    $this->create(null);
+    if( $this->auth_user->owns($this->job) )
+    {
+      $this->job->id = null;
+      $this->job->estimated_end_date   = null;
+      $this->job->estimated_start_date = null;
+      $this->create(null);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before reposting it.');
+      $this->view($id);
+    }
   }
 
   /**
@@ -175,23 +217,25 @@ class Jobs extends CI_Controller {
         $this->job->read($this->input->post('id') );
       $errors = false;
 
-      $edit = false;
-      if ( $this->job->exists() )
-      {
-        $edit = true;
-      }
+      if( $this->job->exists() ) $edit = true;
+      else $edit = false;
+      
+      // Remember the status of this job before populating from the post data
+      $prevStatus = $this->job->status;      
 
       // Automatically activates your employer account when you post a job
       $this->auth_user->addType('Client');
+      
       // sanitize budget amount
       if ($this->input->post('type') == job:: $_FIXED_BUDGET_TYPE)
         $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
       if ($this->input->post('type') == job:: $_HOURLY_TYPE)
         $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[1, 1000000]|abs|round[2]');
 
-      if ($this->form_validation->run() || $this->input->post('draft') == '1')
+      if( $this->form_validation->run() or ($this->input->post('draft') == '1') )
       {
         $this->job->populate($this->input);
+        if( isNull($this->job->publish_date) ) $this->job->publish_date = null;
 
         if( $_FILES['attachment']['name'] != '' )
         {
@@ -213,82 +257,49 @@ class Jobs extends CI_Controller {
               $errors = 'Error uploading file. Please try again';
           }
         }
+        
         if( !$errors )
         {
-          // $this->job->type = job::$_FIXED_BUDGET_TYPE; // forcing type to be fixed budget until hourly is implemented
-          if( $this->job->type == job::$_HOURLY_TYPE )
-          {
-            // $this->job->budget = null;
-            $this->job->estimated_end_date = null;
-          }
-          elseif( $this->job->type == job::$_FIXED_BUDGET_TYPE )
-          {
-            $this->job->duration = null;
-            $this->job->workload = null;
-          }
           if( !$this->input->post('private') ) $this->job->private = 0;
-          
           // Bug Fix 1499: If the job already has an id, do not update the owner id. If it is not set, then update the owner id.
           if ( !isset($this->job->owner_id) ) $this->job->owner_id = $this->auth_user->id;
 
-          $draft = true;
-          if ( !isset($this->job->status) or ($this->job->status == job::$_STATUS['draft']) )
-          {
-            $draft = false;
-          }
-
-          // Set 'approved' to false, this means that the job will need moderators to approve it
-          $this->approved = 0;
-
-          // Setting the job status
-          if( $this->job->publish_date == '(null)')
+          // Set the job status. Direct status change is not allowed
+          if( !is_null($prevStatus) and $prevStatus != job::$_STATUS['draft'] )
+            $this->job->status = $prevStatus;
+          elseif( isNull($this->job->publish_date, true) )
           {
             $this->job->publish_date = null;
             $this->job->status = job::$_STATUS['draft'];
           }
-          //elseif( !$this->auth_user->hasCompleted('company') )
-          //  $this->job->status = job::$_STATUS['awaitingCompany'];
-          elseif( !$this->auth_user->hasCompleted('email') )
-            $this->job->status = job::$_STATUS['awaitingEmail'];
           else
-            $this->job->status = job::$_STATUS['open'];
+            $this->job->status = job::$_STATUS['pending'];
 
-          if ($this->job->estimated_start_date)
-            $this->job->estimated_start_date = date('Y-m-d', strtotime($this->job->estimated_start_date));
-          if ($this->job->estimated_end_date)
-            $this->job->estimated_end_date = date('Y-m-d', strtotime($this->job->estimated_end_date));
-
-         // If the employer picks an option from the dropdown
-         // we will save their choice into the database.
-         // If they specify an 'other' option, then make sure it
-         // is not blank, and then save it.
-          if ( $source = $this->input->post('heard-about-us') ) {
+          // If the employer picks an option from the dropdown
+          // we will save their choice into the database.
+          // If they specify an 'other' option, then make sure it
+          // is not blank, and then save it.
+          if( $source = $this->input->post('heard-about-us') )
+          {
             $other_source = $this->input->post( 'heard-elsewhere' );
-
-          // We're only saving if the employer filled out the other field ( non empty )
-          // or selected a pre-filled option
-          if( ( $other_source !== false and trim( $other_source ) !== ''  ) )
-            $this->auth_user->saveHeardSource( $other_source );
-          elseif( $other_source === false )
-            $this->auth_user->saveHeardSource( $source );
+          
+            // We're only saving if the employer filled out the other field ( non empty )
+            // or selected a pre-filled option
+            if( ( $other_source !== false and trim( $other_source ) !== ''  ) ) 
+              $this->auth_user->saveHeardSource( $other_source );
+            elseif( $other_source === false )
+              $this->auth_user->saveHeardSource( $source );
           }
 
+          // Save the job
           $this->job->save();
           $this->job->saveSkills($this->input->post('skills'));
 
           // if it's a draft, contractors should not be notified
-          if ($this->job->status == job::$_STATUS['draft'])
+          if( $this->job->is('draft') )
           {
-            if ($draft)
-            { // not allowed to save as a draft
-              $this->session->set_usermsg(4, 'Your job has been posted and cannot be saved as a draft. Please repost the job if changes must be made.');
-              $this->history->push('freelance/jobs');
-            }
-            else
-            {
-              $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
-              $this->history->push('freelance/jobs');
-            }
+            $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
+            $this->history->push('freelance/jobs/draft');
           }
           else
           {
@@ -312,7 +323,8 @@ class Jobs extends CI_Controller {
               $data['view'] = 'emails/admin/new-job-posted';
               sendEmail($data, false);
             }
-            if ($edit)// Notify all active applicants that the job criteria has been changed
+            
+            if( $edit )// Notify all active applicants that the job criteria has been changed
             {
               $this->jobChangeNotification($this->job->id);
               $this->session->set_usermsg(2, 'Your job posting has been saved.');
@@ -386,7 +398,7 @@ class Jobs extends CI_Controller {
     // read the job
     $this->job->read($id);
 
-    $candidates = $this->candidate->allForJob($this->job, 'active');
+    $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
 
     foreach( $candidates as $candidate )
     {
@@ -397,33 +409,46 @@ class Jobs extends CI_Controller {
   public function deleteFile($id)
   {
     $this->job->read($id);
-    $this->job->deleteFile();
-    $data['data'] = true;
-    $this->load->view('ajax-response', $data);
+    if( $this->auth_user->owns($this->job) )
+    {
+      $this->job->deleteFile();
+      $data['data'] = true;
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleteng files.');
+      $this->view($id);
+    }
   }
 
-  public function changeVisibility($id, $path=null)
+  public function changeVisibility($id)
   {
     $this->job->read($id);
-    $this->job->private = !$this->job->private;
-    $this->job->save();
-    if ($this->job->approved)
+    
+    if( $this->auth_user->owns($this->job) )
     {
-      $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
-    }
-    else if (!$this->job->private and !$this->job->approved)
-    {
-      $this->session->set_usermsg(2, 'A moderator will look over your job posting and change the visibility for you shortly. Thank you for your patience.');
-    }
-    if ( is_null($path) )
+      $this->job->private = !$this->job->private;
+      $this->job->save();
+
+      if( $this->job->is('pending') )
+        $this->session->set_usermsg(2, 'A moderator will look over your job posting and change the visibility for you shortly. Thank you for your patience.');
+      else
+        $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
+      
       redirect('freelance/jobs/'.$this->job->id);
+    }
     else
-      redirect('freelance/jobs/'.$path.'/'.$this->job->id);
+    {
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before changing the visibility.');
+      $this->view($id);
+    }
   }
 
   public function close($id)
   {
     $this->job->read($id);
+    
     if( $this->auth_user->owns($this->job) )
     {
       $this->job->close();
@@ -440,26 +465,32 @@ class Jobs extends CI_Controller {
   public function delete($id)
   {
     $this->job->read($id);
+    
     if( $this->auth_user->owns($this->job) )
     {
-      $tab = array_search($this->job->status, job::$_STATUS);
-      $this->job->delete();
-      $this->session->set_usermsg(2, 'You have successfully deleted your job posting.');
+      if( $this->job->is('draft') )
+      {
+        $tab = array_search($this->job->status, job::$_STATUS);
+        $this->job->delete();
+        $this->session->set_usermsg(2, 'You have successfully deleted your job posting.');
+      }
+      else
+        $this->session->set_usermsg(9, 'Posted job can not be deleted!');
       redirect('freelance/jobs/'.$tab);
     }
     else
     {
-      $this->session->set_usermsg(9, 'Only this job\'s employer can delete the posting!');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before deleting it!');
       redirect('users/login');  // checked message and aware of problems
     }
   }
 
   public function adminApprove($id)
   {
-    $this->job->read($id);
     if( $this->auth_user->isAdministrator())
     {
-      $this->job->mod_approve();
+      $this->job->read($id);
+      $this->job->approve();
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
 
       if( !$this->job->notification_sent and !$this->job->private and $this->job->status == job::$_STATUS['open'] )
@@ -523,19 +554,17 @@ class Jobs extends CI_Controller {
   public function invite($candidate_id, $job_id)
   {
     $this->job->read($job_id);
-    if( $this->auth_user->owns($this->job) )
+    if( $this->job->allowInvitation($this->auth_user) )
     {
       $msg = $this->input->get('msg');
-      $this->load->model('candidate', 'candidate', true);
-      $this->candidate->job_id = $job_id;
-      $this->candidate->provider_id = $candidate_id;
-      $this->candidate->activity_date = date('Y-m-d H:i:s');
-      $this->candidate->status = candidate::$_APP_STATUS['invited'];
-      $this->candidate->invite_msg = $msg;
-      $this->candidate->invite();
-      $this->candidate->read($candidate_id, $job_id, $msg);
+      $this->load->model('candidate', 'application', true);
+      $this->application->invite_msg = $msg;
+      $this->application->invite($job_id, $candidate_id);
+      $this->application->read( array('provider_id' => $candidate_id, 'job_id' => $job_id) );
+      
       $this->load->model('notification', 'notification', true);
-      $this->notification->jobInvitation($this->job, $this->candidate);
+      $this->notification->jobInvitation($this->job, $this->application);
+      
       $data['data'] = true;
     }
     else
@@ -613,9 +642,9 @@ class Jobs extends CI_Controller {
     $conditions = array(
       'status'   => 'open',
       'private'  => 0,
-      'deleted'  => 0,
-      'approved' => 1
+      'deleted'  => 0
     );
+    
     switch( $type )
     {
       case 'categories':
@@ -693,7 +722,6 @@ class Jobs extends CI_Controller {
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response', $data);
   }
-
 
   private function categories()
   {
