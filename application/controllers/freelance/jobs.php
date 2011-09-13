@@ -80,13 +80,14 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
       redirect();
     }
-    elseif( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) or $this->auth_user->isInvitedTo($this->job)
-       or (($this->job->is('open') or $this->job->is('hired') or $this->job->is('ended')) and !$this->job->isPrivate()) )
+    elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job)
+        or $this->auth_user->hasApplied($this->job) or $this->auth_user->isInvitedTo($this->job)
+        or (($this->job->is('open') or $this->job->is('hired') or $this->job->is('ended')) and !$this->job->isPrivate()) )
     {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
       if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) { $this->create(null); return; }
 
-      if( $this->job->allowInterview($this->auth_user) )
+      if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
       {
         $data['candidates'] = $this->job->candidates( $filter );
         $data['page'] = 'candidates';

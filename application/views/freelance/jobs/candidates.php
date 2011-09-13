@@ -1,22 +1,22 @@
 <? // POSTING OWNER ONLY ?>
-<? if( $job->allowInterview($this->auth_user) ): ?>
+<? if( $this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
 <div class="span-24 listFilter prepend-top append-bottom" name="applicants">
-  <div class="span-3">
+  <div class="span-4">
     <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/active') . '#applicants' ?>" <?= ($filter == 'active')? 'class="current"' : '' ?>>
       Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
-  <div class="span-3">
+  <div class="span-4">
     <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/invited') . '#applicants' ?>" <?= ($filter == 'invited')? 'class="current"' : '' ?>>
       Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
-  <div class="span-3">
+  <div class="span-4">
     <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/hired') . '#applicants' ?>" <?= ($filter == 'hired')? 'class="current"' : '' ?>>
       Hired<? $cnt = $job->numberOfCandidates('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
-  <div class="span-3">
+  <div class="span-4">
     <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
       Archive
       <? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
@@ -60,14 +60,14 @@
         <?= form_label('Bid') ?>: <?= $application->bidDescription() ?>
       </div>
       <div class="span-8 align-right prepend-top last">
-        <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id).'/#message-form' ?>" title="interview candidate" class="preface action">Send Message</a>
+        <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id).'/#message-form' ?>" title="interview candidate" class="preface action small">Send Message</a>
       <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
-        <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action">Hire</a>
-        <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="reject application" class="action rejectApplication">Reject</a>
+        <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action small">Hire</a>
+        <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="reject application" class="action rejectApplication small">Reject</a>
         <?= form_hidden('candidate_name',$candidate->displayName()) ?>
         <?= form_hidden('candidate_id',$application->id) ?>
       <? elseif( $application->is('hired') ): ?>
-        <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" title="View Contract" class="action">View Contract</a>
+        <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" title="View Contract" class="action small">View Contract</a>
       <? endif ?>
       </div>
       <div class="span-12 prepend-top last">
