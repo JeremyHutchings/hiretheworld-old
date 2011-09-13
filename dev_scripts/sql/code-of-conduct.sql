@@ -1,1 +1,0 @@
-CREATE TABLE `code_of_conduct`(     `id` INT NOT NULL AUTO_INCREMENT ,     `user_id` INT NOT NULL ,     `site` SMALLINT NOT NULL ,     `date` DATETIME NOT NULL ,     PRIMARY KEY (`id`)  );
