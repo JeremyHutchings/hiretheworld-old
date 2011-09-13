@@ -81,7 +81,7 @@
           <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
           <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
           <? if ($proj->obj->is('nda')): ?>
-            <img src="<?= site_url('application/images/job-locked.png') ?>" alt="NDA required" title="NDA required" height="16" class="lock-icon" />
+            <img src="<?= site_url('application/images/job-locked.png') ?>" alt="NDA required" title="NDA required" class="lock-icon" />
           <? endif ?>
           <div class="small">
             <?= $breadcrumbStr ?>
