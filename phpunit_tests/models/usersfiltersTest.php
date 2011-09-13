@@ -519,6 +519,77 @@ class UsersFiltersTest extends CIUnit_TestCase
   {
     global $filter, $systemProject;
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    // TIME|amount|total|entries|type
+
+    // Checking spaces in getSortOrder
+    $filter->sort_order = "TI ME";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Spaces in getSortOrder");
+
+    $filter->sort_order = "TIM  E";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Spaces in getSortOrder");
+
+    $filter->sort_order = "TIME";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Spaces in getSortOrder");
+
+    // Checking continuous bars being replaced by bar
+    $filter->sort_order = "TIME|||amount";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Continuous Bars in getSortOrder");
+    $this->assertEquals("amount", $test[1], "Continuous Bars in getSortOrder");
+
+    $filter->sort_order = "TIMEamount";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIMEamount", $test[0], "Continuous Bars in getSortOrder");
+
+    $filter->sort_order = "TIME|amount|||";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Continuous Bars in getSortOrder");
+    $this->assertEquals("amount", $test[1], "Continuous Bars in getSortOrder");
+
+    $filter->sort_order = "TIME|amount";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Continuous Bars in getSortOrder");
+    $this->assertEquals("amount", $test[1], "Continuous Bars in getSortOrder");
+
+    $filter->sort_order = "TIME||amount||entries";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Continuous Bars in getSortOrder");
+    $this->assertEquals("amount", $test[1], "Continuous Bars in getSortOrder");
+    $this->assertEquals("entries", $test[2], "Continuous Bars in getSortOrder");
+
+    // Checking bars in the beginning of the string
+    $filter->sort_order = "|amount";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("amount", $test[0], "Checking Bars in the beginning of string in getSortOrder");
+
+    $filter->sort_order = "amount";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("amount", $test[0], "Checking Bars in the beginning of string in getSortOrder");
+
+    // Checking bars in the end of the string
+    $filter->sort_order = "amount|";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("amount", $test[0], "Checking Bars in the end of string in getSortOrder");
+
+    $filter->sort_order = "amount";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("amount", $test[0], "Checking Bars in the end of string in getSortOrder");
+
+    //Bogeys
+    $filter->sort_order = "|  TIME||||||||  amount   entries||type|";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Randomly testing getSortOrder");
+    $this->assertEquals("amountentries", $test[1],  "Randomly testing getSortOrder");
+    $this->assertEquals("type", $test[2],  "Randomly testing getSortOrder");
+
+    $filter->sort_order = " | TIME| |amount entries ||type";
+    $test = $filter->getSortOrder();
+    $this->assertEquals("TIME", $test[0], "Randomly testing getSortOrder");
+    $this->assertEquals("amountentries", $test[1],  "Randomly testing getSortOrder");
+    $this->assertEquals("type", $test[2],  "Randomly testing getSortOrder");
   }
 
   /**
@@ -526,8 +597,46 @@ class UsersFiltersTest extends CIUnit_TestCase
    */
   function test_getSQLOrder()
   {
+    // TIME|amount|total|entries|type
     global $filter, $systemProject;
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
+
+    // Uppercase(exlude time) = ASC; Lowercase(exclude time) = DESC; TIME = project_date DESC; time = project_date ASC;
+    // Validates fields and should return an answer as shown on the "expected" parameter of assertEquals
+    // with order as given by sorted order and DESC and ASC Flags specified accordingly
+    $filter->sort_order = "TIME|amount|total|entries|type";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("project_date DESC,project_amount DESC,project_total DESC,project_entries DESC,project_type DESC", $test, "Order should be: project_date DESC,project_amount DESC,project_total DESC,project_entries DESC,project_type DESC");
+
+
+    $filter->sort_order = "time|AMOUNT|TOTAL|ENTRIES|TYPE";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("project_date ASC,project_amount ASC,project_total ASC,project_entries ASC,project_type ASC", $test, "Order should be: project_date ASC,project_amount ASC,project_total ASC,project_entries ASC,project_type ASC");
+
+    $filter->sort_order = "time|amount|TOTAL";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("project_date ASC,project_amount DESC,project_total ASC", $test, "Order should be: project_date ASC,project_amount DESC,project_total ASC");
+
+    $filter->sort_order = "";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("", $test, "Returns nothing");
+
+    $filter->sort_order = "time";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("project_date ASC", $test, "Order: project_date ASC");
+
+    $filter->sort_order = "TIME";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("project_date DESC", $test, "Order: project_date DESC");
+
+    $filter->sort_order = "Amount|Total|type|Entries";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("project_amount ASC,project_total ASC,project_type DESC,project_entries ASC", $test, "Order: project_amount ASC,project_total ASC,project_type DESC,project_entries ASC");
+
+    $filter->sort_order = "entries|total|type|TIME";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("project_entries DESC,project_total DESC,project_type DESC,project_date DESC", $test, "Order: project_entries DESC,project_total DESC,project_type DESC,project_date DESC");
+
   }
 
   /**
@@ -537,6 +646,62 @@ class UsersFiltersTest extends CIUnit_TestCase
   {
     global $filter, $systemProject;
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
+
+    // Test without parameter, should return same sort order
+    $filter->sort_order = "time|AMOUNT|TOTAL|ENTRIES|TYPE";
+    $test = $filter->updateSortOrder();
+    $this->assertEquals("time|AMOUNT|TOTAL|ENTRIES|TYPE", $test, "No entries. Returns same order");
+
+    // Test with capitalized field
+    $filter->sort_order = "time|AMOUNT|TOTAL|ENTRIES|TYPE";
+    $test = $filter->updateSortOrder('TOTAL');
+    $this->assertEquals("TOTAL|time|AMOUNT|ENTRIES|TYPE", $test, "Returns TOTAL to the first sort order");
+
+    // Test with lowercase field
+    $filter->sort_order = "time|AMOUNT|TOTAL|entries|TYPE";
+    $test = $filter->updateSortOrder('entries');
+    $this->assertEquals("entries|time|AMOUNT|TOTAL|TYPE", $test, "Returns entries to the first sort order");
+
+    // Test with last field
+    $filter->sort_order = "time|AMOUNT|TOTAL|entries|TYPE";
+    $test = $filter->updateSortOrder('TYPE');
+    $this->assertEquals("TYPE|time|AMOUNT|TOTAL|entries", $test, "Returns TYPE to the first sort order");
+
+    // Test with first field
+    $filter->sort_order = "time|AMOUNT|TOTAL|entries|TYPE";
+    $test = $filter->updateSortOrder('time');
+    $this->assertEquals("time|AMOUNT|TOTAL|entries|TYPE", $test, "Returns time to the first sort order");
+
+    // Test with bad field
+    $filter->sort_order = "time|AMOUNT|TOTAL|entries|TYPE";
+    $test = $filter->updateSortOrder('REALLY REALLY BAD FIELD');
+    $this->assertEquals("time|AMOUNT|TOTAL|entries|TYPE", $test, "Returns same order");
+
+    // Test with Uppercase sorted order total and lowercase parameter field
+    $filter->sort_order = "time|AMOUNT|TOTAL|entries|TYPE";
+    $test = $filter->updateSortOrder('total');
+    $this->assertEquals("total|time|AMOUNT|entries|TYPE", $test, "Returns total to the first sort order");
+
+    // Test with lowercase sorted order total and Uppercase parameter field
+    $filter->sort_order = "time|AMOUNT|TOTAL|entries|TYPE";
+    $test = $filter->updateSortOrder('ENTRIES');
+    $this->assertEquals("ENTRIES|time|AMOUNT|TOTAL|TYPE", $test, "Returns entries to the first sort order");
+
+    // Test with no sort order
+    $filter->sort_order = "";
+    $test = $filter->updateSortOrder('ENTRIES');
+    $this->assertEquals("ENTRIES", $test, "Returns entries to the first sort order");
+
+    // Test with no sort order
+    $filter->sort_order = "ENTRIES";
+    $test = $filter->updateSortOrder('ENTRIES');
+    $this->assertEquals("ENTRIES", $test, "Returns entries to the first sort order");
+
+    // Test with update with another entry
+    $filter->sort_order = "ENTRIES";
+    $test = $filter->updateSortOrder('ENTRIES');
+    $test = $filter->updateSortOrder('TIME');
+    $this->assertEquals("TIME|ENTRIES", $test, "Returns entries to the first sort order");
   }
 
   /**
@@ -546,6 +711,288 @@ class UsersFiltersTest extends CIUnit_TestCase
   {
     global $filter, $systemProject;
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
+
+    // ------------------------------------Testing for user_id---------------------------------------------------------------------------
+
+    $filter->user_id = "user1";
+    $filter->defaultFilter(); // initialize variables via defaultFilter every variable will ensure the passing of the if statements
+    $test = $filter->validateChild();
+    $this->assertTrue($test); // I initialized a user_id which was not initialized in defaultFilter(), I'm expecting true.
+
+    $filter->user_id = "";
+    $test = $filter->validateChild();
+    $this->assertFalse($test); // Initialized user_id to blank, I'm expecting it to be false
+
+    // Setting user_id again
+    $filter->user_id = "user1";
+
+    // ------------------------------------Testing for if (($length <= 0) || ($length > 60) || preg_match('/#\/\?/', $this->name)))-----------------------
+
+    // Currently, defaultFilter has set name to "ALL", set name to 60+ characters, I am expecting false
+    $filter->name = "1234567890123456789012345678901234567890123456789012345678901";
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Currently, defaultFilter has set name to "ALL", set name to 0 characters, I am expecting false
+    $filter->name = "";
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Currently, defaultFilter has set name to "ALL", set name with a pattern of #/?, Expecting false
+    $filter->name = "ALL#/?";
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Currently, defaultFilter has set name to "ALL", set name with a pattern of #/?, Expecting false
+    $filter->name = "ALL#/?";
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Reset the filter->name to ALL
+    $filter->name = "ALL";
+
+    // ------------------------------------Testing for if ($this->validateSortOrder() === false)------------------------------------------
+
+    $filter->sort_order = "time|AMOUNT|TOTAL|ENTRIES|TYPE";
+    $test = $filter->getSQLOrder();
+    $this->assertEquals("project_date ASC,project_amount ASC,project_total ASC,project_entries ASC,project_type ASC", $test, "Returns TOTAL to the first sort order");
+
+    $filter->sort_order = "time|AMOUNT|TOTAL|I'M SO AWESOME|TYPE";
+    $test = $filter->getSQLOrder();
+    $this->assertFalse($test);
+    $filter->defaultFilter(); // reset variables
+
+   // ------------------------------------Testing for invalidFlag(array('view_notification', 'view_email', 'view_rss'))-----------------------
+
+    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting false
+    $filter->view_email = 2;
+    $filter->view_notification = 1;
+    $filter->view_rss = 0;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting false
+    $filter->view_email = 1;
+    $filter->view_notification = 2;
+    $filter->view_rss = 0;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting false
+    $filter->view_email = 1;
+    $filter->view_notification = 0;
+    $filter->view_rss = 2;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting True
+    $filter->view_email = 1;
+    $filter->view_notification = 0;
+    $filter->view_rss = 1;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting True
+    $filter->view_email = 1;
+    $filter->view_notification = 1;
+    $filter->view_rss = 1;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting True
+    $filter->defaultFilter();
+    $filter->view_email = -1;
+    $filter->view_notification = -1;
+    $filter->view_rss = 1;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // ------------------------------------Testing for global_status_mask------------------------------------------------------------------
+    $filter->defaultFilter();
+    // Tests global_status_mask > 32, expecting false
+    $filter->global_status_mask = 39;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Tests global_status_mask < 32, expecting True
+    $filter->global_status_mask = 21;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // ------------------------------------Testing for invalidPosVal(array('modified_low', 'modified_high')) START-----------------------
+
+    // Test invalidPosVal, I expect true
+    $filter->modified_high = -1;
+    $filter->modified_low = 20;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->modified_high = -0.5;
+    $filter->modified_low = 20;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->modified_high = 20;
+    $filter->modified_low = -0.5;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->modified_high = 20;
+    $filter->modified_low = -1;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->modified_high = "HTW";
+    $filter->modified_low = 20;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->modified_high = 20;
+    $filter->modified_low = "HTW";
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect True
+    $filter->modified_high = 20;
+    $filter->modified_low = 0;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // ------------------------------------Testing for invalidPosVal(array('amount_low', 'amount_high')) START-----------------------
+
+    // Test invalidPosVal, I expect true
+    $filter->amount_high = -1;
+    $filter->amount_low = 20;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->amount_high = -0.5;
+    $filter->amount_low = 20;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->amount_high = 20;
+    $filter->amount_low = -0.5;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->amount_high = 20;
+    $filter->amount_low = -1;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->amount_high = "HTW";
+    $filter->amount_low = 20;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->amount_high = 20;
+    $filter->amount_low = "HTW";
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect True
+    $filter->amount_high = 20;
+    $filter->amount_low = 0;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // ------------------------------------Testing for invalidPosVal(array('total_low', 'total_high')) START-----------------------
+    // Test invalidPosVal, I expect true
+    $filter->total_high = -1;
+    $filter->total_low = 20;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->total_high = -0.5;
+    $filter->total_low = 20;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->total_high = 20;
+    $filter->total_low = -0.5;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->total_high = 20;
+    $filter->total_low = -1;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->total_high = "HTW";
+    $filter->total_low = 20;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->total_high = 20;
+    $filter->total_low = "HTW";
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect True
+    $filter->total_high = 20;
+    $filter->total_low = 0;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // ------------------------------------Testing for invalidPosVal(array('entries_low', 'entries_high')) START-----------------------
+    // Test invalidPosVal, I expect true
+    $filter->entries_high = -1;
+    $filter->entries_low = 20;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->entries_high = -0.5;
+    $filter->entries_low = 20;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->entries_high = 20;
+    $filter->entries_low = -0.5;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->entries_high = 20;
+    $filter->entries_low = -1;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->entries_high = "HTW";
+    $filter->entries_low = 20;
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect false
+    $filter->entries_high = 20;
+    $filter->entries_low = "HTW";
+    $test = $filter->validateChild();
+    $this->assertFalse($test);
+
+    // Test invalidPosVal, I expect True
+    $filter->entries_high = 20;
+    $filter->entries_low = 0;
+    $test = $filter->validateChild();
+    $this->assertTrue($test);
+
   }
 
   /**
@@ -555,6 +1002,89 @@ class UsersFiltersTest extends CIUnit_TestCase
   {
     global $filter, $systemProject;
     $compareFilter = $this->CI->load->model_temp('UsersFilters');
+
+    // --------------------------------------------------------Testing the empty name------------------------------------------------
+    $filter->name="";
+    $test = $filter->fixVars();
+    $this->assertEquals("default custom filter", $filter->name, "Testing the empty name. It should return 'default custom filter'");
+
+    // --------------------------------------------------Testing preg_replace on the name--------------------------------------------
+    $filter->name = "HTW";
+    $filter->fixVars();
+    $this->assertEquals("HTW", $filter->name, "Testing with a valid name. It should return the name");
+
+    $filter->name = "HTW#";
+    $filter->fixVars();
+    $this->assertEquals("HTW", $filter->name, "Testing with a invalid name. It should return the expected name");
+
+    $filter->name = "HTW$";
+    $filter->fixVars();
+    $this->assertEquals("HTW", $filter->name, "Testing with a invalid name. It should return the expected name");
+
+    $filter->name = "HTW%";
+    $filter->fixVars();
+    $this->assertEquals("HTW", $filter->name, "Testing with a invalid name. It should return the expected name");
+
+    $filter->name = "HTW/";
+    $filter->fixVars();
+    $this->assertEquals("HTW", $filter->name, "Testing with a invalid name. It should return the expected name");
+
+    $filter->name = "HTW#%?";
+    $filter->fixVars();
+    $this->assertEquals("HTW", $filter->name, "Testing with a valid name. It should return the name");
+
+    $filter->name = "HTW#$%/?";
+    $filter->fixVars();
+    $this->assertEquals("HTW", $filter->name, "Testing with a valid name. It should return the name");
+
+    //--------------------------------------------------------Testing the fixed_sort_order------------------------------------------------
+    // Valid sort_order
+    // time|AMOUNT|TOTAL|ENTRIES|TYPE
+    $filter->sort_order = "time|||AMOUNT||||TOTAL|ENTRIES|TYPE";
+    $test = $filter->fixVars();
+    $this->assertEquals("time|AMOUNT|TOTAL|ENTRIES|TYPE", $filter->sort_order, "Valid sort order. Returns time|AMOUNT|TOTAL|ENTRIES|TYPE");
+
+    // Invalid sort_order
+    // "time amount total entries type"
+    $filter->sort_order = "time amount total entries type";
+    $test = $filter->fixVars();
+    $this->assertEquals("", $filter->sort_order, "Invalid sort order, should return nothing");
+
+    //-------------------------------------------------------fixFlag(array('view_notification', 'view_email', 'view_rss'))----------------
+    $filter->view_notification = 2;
+    $filter->view_email = -200;
+    $filter->view_rss = 0;
+    $test = $filter->fixVars();
+    $cleanArray = array($filter->view_notification, $filter->view_email, $filter->view_rss);
+    foreach ($cleanArray as $entry)
+    {
+      $this->assertContains($entry, array(0,1));
+    }
+
+    //------------------------------------------------------fixPosVal--------------------------------------------------------------------
+    // Makes invalid numbers 0 or 1
+    $filter->modified_high = "HELLO WORLD";
+    $filter->modified_low = -500;
+    $filter->amount_high = 0;
+    $filter->amount_low = -1;
+    $filter->total_high = 200;
+    $filter->total_low = "HELLO WORLD";
+    $filter->entries_high = -200;
+    $filter->entries_low = "Brown bear";
+    $test = $filter->fixVars();
+    $cleanedArray = array($filter->modified_high, $filter->modified_low, $filter->amount_high, $filter->amount_low, $filter->total_high, $filter->total_low, $filter->entries_high, $filter->entries_low);
+    foreach ($cleanedArray as $entry)
+    {
+      if(!is_numeric($entry) || is_string($entry))
+      {
+        $this->assertEquals(-1, $entry, "It was some string, so this should be -1");
+      }
+      else if($entry < 0)
+      {
+        $this->assertEquals(-1, $entry, "It was less than 0, so this should be -1");
+      }
+    }
+
   }
 
 }
