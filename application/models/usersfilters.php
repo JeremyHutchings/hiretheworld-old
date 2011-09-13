@@ -1367,30 +1367,30 @@ class UsersFilters extends BaseModel
     }
 
     // global status mask currently only goes up to 2^5
-    if ($this->global_status_mask >= 64)
+    if ($this->global_status_mask >= 32)
     {
-      // 2^[1..5] < 2^6
+      // 2^[1..4] < 2^5
       $valid = false;
     }
 
     if ($this->invalidPosVal(array('modified_low', 'modified_high')))
     {
-      $value = false;
+      $valid = false;
     }
 
     // time is always valid
 
     if ($this->invalidPosVal(array('amount_low', 'amount_high')))
     {
-      $value = false;
+      $valid = false;
     }
     if ($this->invalidPosVal(array('total_low', 'total_high')))
     {
-      $value = false;
+      $valid = false;
     }
     if ($this->invalidPosVal(array('entries_low', 'entries_high')))
     {
-      $value = false;
+      $valid = false;
     }
 
     return $valid;
@@ -1523,7 +1523,7 @@ class UsersFilters extends BaseModel
     $this->fixFlag(array('view_notification', 'view_email', 'view_rss'));
 
     // global status mask currently only goes up to 2^5
-    $this->global_status_mask &= 64 - 1;
+    $this->global_status_mask &= 32 - 1;
 
     // time is always valid
 
