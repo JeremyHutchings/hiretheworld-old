@@ -42,7 +42,7 @@ $(function()
       if( $('div.source','div#clipart').length === 0 )
       {
         $('a#add_more').click();
-			}
+      }
       $('div#clipart').show();
 		}
 		else

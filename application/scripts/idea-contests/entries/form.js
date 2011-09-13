@@ -1,13 +1,3 @@
-function addURLField()
-{
-  var url_field = $('div.source:last').clone(); 
-  url_field.removeClass('hidden');
-  if( $('div.source','div#clipart').length == 0 )
-    $('div#clipart').prepend(url_field);
-  else
-    $('a#add_more').before(url_field);
-}
-
 $(function()
 {
   $('form#entry-form').validate(); 
@@ -79,3 +69,13 @@ $(function()
   });
 
 });
+
+function addURLField()
+{
+  var url_field = $('div.source:last').clone(); 
+  url_field.removeClass('hidden');
+  if( $('div.source','div#clipart').length == 0 )
+    $('div#clipart').prepend(url_field);
+  else
+    $('a#add_more').before(url_field);
+}

@@ -103,13 +103,11 @@ class ProjectType extends BaseModel
    */
   public function isPrintedType()
   {
-    if(strtolower($this->name) == 'print' ||
+    return (strtolower($this->name) == 'print' ||
        strtolower($this->name) == 'clothing' ||
        strtolower($this->name) == 'stationery' ||
        strtolower($this->name) == 'book cover' ||
-       strtolower($this->name) == 'package graphics')
-      return TRUE;
-    else return FALSE;
+       strtolower($this->name) == 'package graphics');
   }
 
 	public function validateChild()
