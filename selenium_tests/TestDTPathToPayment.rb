@@ -212,6 +212,45 @@ class TestDTPathToPayment < Test::Unit::TestCase
     # add asserts here to check final output
   end
 
+  def test_change_project_types
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
+    
+    # Go back to the first page, this time pick packaging design 
+    browse_to_new_project
+    click_print_design
+    form_fill_first_page 'print'
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+    assert_equal '525', $driver[:id => 'prize_1'].attribute('value')
+
+    # Now make sure that when you go back to the same page
+    # and click on the same project type, the prize doesn't 
+    # get reset
+
+    browse_to_new_project
+
+    click_logo_design
+
+    # Go to the next page
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+    form_fill_second_page
+    second_page_asserts
+
+    browse_to_new_project
+
+    click_logo_design
+    # Go to the next page
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+    assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
+
+  end
+
   def wait_for_error
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
   end
