@@ -177,6 +177,9 @@
       <? endif ?>
     </div>
   <? endforeach ?>
+  <div class="span-14 prepend-top align-right last">
+    <div class="pagination right"><?= $links ?></div>
+  </div>
 </div>
 <? if ($this->auth_user->exists()): ?>
   <?= form_open('edit-filter-form') ?>
