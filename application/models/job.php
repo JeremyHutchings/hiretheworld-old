@@ -179,12 +179,12 @@ class Job extends BaseProject
       $conditions['status'] = self::statusFilter($conditions['status']);
     if ( isset($conditions['date_from']) )
     {
-      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($conditions['date_from']));
+      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
       unset($conditions['date_from']);
     }
     if ( isset($conditions['date_to']) )
     {
-      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($conditions['date_to']));
+      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($conditions['date_to']));
       unset($conditions['date_to']);
     }
     if ( isset($conditions['search']) )

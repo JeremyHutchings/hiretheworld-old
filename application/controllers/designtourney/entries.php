@@ -18,6 +18,30 @@ class Entries extends CI_Controller {
     $this->load->library(array('upload'));
     $this->load->model('entry', 'entry', true);
   }
+  
+  /**
+   * Displays the code of conduct page. Does not do any checking for whether it should.
+   */
+  function showCodeOfConduct()
+  {
+    $data['view'] = 'designtourney/entries/codeofconduct';
+    $data['assets'] = get_assets('entries/codeofconduct');
+    $data['page_title'] = 'Code of Conduct';
+    $data['page_description'] = '';
+    
+    $this->load->view('includes/main',$data);
+  }
+  
+  /**
+   * Sets a code of conduct table entry for the active user for the designtourney site.
+   * Does not check whether it should.
+   */
+  function setCodeOfConduct()
+  {
+    $this->auth_user->isAgreeingCodeOfConduct('designtourney');
+    $this->session->set_usermsg(2, 'Thanks for agreeing to the code of conduct.');
+    redirect();
+  }
 
   function add($project_id)
   {
@@ -35,6 +59,12 @@ class Entries extends CI_Controller {
           exit;
         }
 
+        if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
+        {
+          $this->history->push($this->uri->uri_string());
+          redirect('designtourney/code-of-conduct');
+        }
+        
         if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
         {
           $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
@@ -311,7 +341,7 @@ class Entries extends CI_Controller {
       $this->entry->setWinner($this->input->post('prize_rank'));
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
-      $data['minimum_prize'] = $this->project->minimumPrize() * $budgetType['prize_multiplier'];
+      $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
       $data['prize_rank'] = $this->input->post('prize_rank');
       $data['file'] = get_link($this->config->item('container_bucket'), $this->project->thumbsBucket().'/'.$this->entry->name());
 

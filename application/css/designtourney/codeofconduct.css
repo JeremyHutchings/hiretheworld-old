@@ -1,0 +1,33 @@
+#code-of-conduct h2, h3, p {
+  text-align: left;
+}
+
+#code-of-conduct h2 {
+  padding-bottom: 20px;
+  font-size: 18px;
+}
+
+#code-of-conduct h3 {
+  font-size: 15px;
+}
+
+#code-of-conduct li p {
+  margin-left: -20px;
+  line-height: 18px;
+}
+
+#code-of-conduct li br {
+  line-height: 24px;
+}
+
+#code-of-conduct ol {
+  font-size: 15px;
+}
+
+#code-of-conduct input {
+  vertical-align: top;
+}
+
+#code-of-conduct label {
+  font-size: 13px;
+}

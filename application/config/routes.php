@@ -113,6 +113,7 @@ $route['designtourney/(:num)'] = "designtourney/projects/viewEntries/$1";
 $route['designtourney/entries/rate/(:num)'] = "designtourney/projects/viewEntries/$1/all/1/1";
 $route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/viewEntries/$1/$2/1/1";
 $route['designtourney/entries/save/rating'] = "designtourney/entries/saveRating";
+$route['designtourney/code-of-conduct'] = "designtourney/entries/showCodeOfConduct";
 $route['designtourney/design/add/comment'] = "designtourney/projects/addCommentToDesign";
 $route['designtourney/projects/add-ons/(:num)'] = "designtourney/projects/addOns/$1";
 $route['designtourney/projects/list/(:any)/(:any)/(:num)/(:num)'] = "designtourney/projects/all/$3/$4";

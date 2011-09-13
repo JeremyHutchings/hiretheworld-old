@@ -441,7 +441,7 @@ class Assignment extends BaseModel
         $this->db->where('payments.funded = 0');
       }
 
-      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date','desc')->get()->result();
+      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date', 'desc')->get()->result();
 
     }
     return $this->$index;

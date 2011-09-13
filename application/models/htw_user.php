@@ -173,7 +173,41 @@ class HTW_User extends BaseModel
 
     return $conditions;
   }
+  
+  /**
+   * Checks if the user has agreed to the code of conduct for a site
+   * 
+   * @param (mixed) $site : name or integer type of site
+   * 
+   * @return (boolean) : whether the user has agreed to the code of conduct for that site
+   */
+  public function hasAgreedCodeOfConduct($site)
+  {
+    $site_id = $site;
+    if(!is_numeric($site))
+    {
+      $site_id = config_item("sites")->$site;
+    }
+    
+    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site',$site_id)->get()->num_rows == 1;
+  }
 
+  /**
+   * Sets the code of conduct entry, as it has been accepted
+   * 
+   * @params (mixed) $site : Site for which the code of conduct is being accepted
+   */
+  public function isAgreeingCodeOfConduct($site)
+  {
+    $site_id = $site;
+    if(!is_numeric($site))
+    {
+      $site_id = config_item("sites")->$site;
+    }
+    
+    $this->db->insert('code_of_conduct',array('user_id'=>$this->id,'date'=>date('Y-m-d H:i:s'),'site'=>$site_id));
+  }
+  
   /**
    * returns a list of all users filtered by given parameters
    *
@@ -1224,7 +1258,7 @@ class HTW_User extends BaseModel
       $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
       if ($subcategory)
       {
-        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(',',$subcategory).')),1,0) sorting', false);
+        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(', ', $subcategory).')), 1, 0) sorting', false);
         $this->db->order_by('sorting', 'desc');
       }
       else
@@ -2296,14 +2330,14 @@ class HTW_User extends BaseModel
       FROM dt_projects
       LEFT JOIN dt_entries ON dt_projects.id = dt_entries.project_id
       LEFT JOIN dt_projects_winners ON dt_entries.id = dt_projects_winners.entry_id
-      WHERE dt_projects.status NOT IN (1,5)
+      WHERE dt_projects.status NOT IN (1, 5)
 
       UNION
 
       SELECT 'job' AS activity_type, fr_assignments.id AS `source_id`, fr_jobs.id AS `project_id`, 0 AS `entry_id`, fr_jobs.owner_id AS `user_id`, IFNULL(fr_assignments.start_date, fr_jobs.estimated_start_date) AS `start_date`, IFNULL( IFNULL(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) AS `end_date`, IFNULL(DATEDIFF(fr_assignments.end_date, fr_assignments.start_date), fr_jobs.duration) AS `duration_days`
       FROM fr_jobs
       LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
-      WHERE STATUS NOT IN (3,5) AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
+      WHERE STATUS NOT IN (3, 5) AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
       WHERE user_id = $this->id
       GROUP BY project_id
       ORDER BY end_date DESC;
@@ -2564,7 +2598,7 @@ class HTW_User extends BaseModel
 
   public function hasHeardSource()
   {
-    return $this->db->where('user_id',$this->id)->get('users_heard_about_us')->num_rows > 0;
+    return $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows > 0;
   }
 
   /**
@@ -2581,9 +2615,9 @@ class HTW_User extends BaseModel
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
     {
       // if the client did not choose the "other" option, and the number corresponds to an actual entry in the table, then save it.
-      if ( is_numeric( $source ) and $this->db->where('id',$source)->get('heard_about_us_sources')->num_rows == 1 ) 
+      if ( is_numeric( $source ) and $this->db->where('id', $source)->get('heard_about_us_sources')->num_rows == 1 ) 
       {
-        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id,'heard_id'=>$source ) );
+        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source ) );
       }
       else
       {
@@ -2594,7 +2628,7 @@ class HTW_User extends BaseModel
         }
         // If we didn't JUST insert this into the table, then 
         if( !isset($heard_new_id) )
-          $heard_new_id = $this->db->select('id')->from('heard_about_us_sources')->where('name',$source)->get()->row()->id;
+          $heard_new_id = $this->db->select('id')->from('heard_about_us_sources')->where('name', $source)->get()->row()->id;
         $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$heard_new_id ) );
       }
     }

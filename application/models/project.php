@@ -96,7 +96,7 @@ class Project extends BaseProject
   /** @var static array */
   static $_FEATURE_TYPES = array();
   /** @var static array */
-  static $_QUESTION_TYPES = array('text'=>1,'slider'=>2, 'radio'=>3);
+  static $_QUESTION_TYPES = array('text'=>1, 'slider'=>2, 'radio'=>3);
   /** @var static array */
   static $_GENERATED_TITLES = array(
     1 => 'Fun project_type_name Design for company_name',
@@ -225,7 +225,7 @@ class Project extends BaseProject
       $this->db
       ->select('contest_features_available.id, code, name, can_edit, price, default, description')
       ->from('contest_features_available')
-      ->join('contest_budget_types_features_project_types',' contest_features_available.id = contest_budget_types_features_project_types.feature_id')
+      ->join('contest_budget_types_features_project_types', ' contest_features_available.id = contest_budget_types_features_project_types.feature_id')
       ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
       ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
       ->where('( contest_features_available.start_date <= \''.$date.'\' AND ( contest_features_available.end_date > \''.$date.'\' OR contest_features_available.end_date IS NULL ) )')
@@ -249,7 +249,7 @@ class Project extends BaseProject
       $features = $this->db
         ->select('feature_id')
         ->from('contest_budget_types_features_project_types')
-        ->where('contest_budget_type_id',$type['id'])
+        ->where('contest_budget_type_id', $type['id'])
         ->where('feature_included', 1)
         ->where('project_type_id', $new_project_type_id)
         ->get()
@@ -566,7 +566,7 @@ class Project extends BaseProject
   public function saveFileFormats($file_formats)
   {
     $this->db->delete('dt_projects_file_formats', array('project_id'=>$this->id));
-    $file_formats = explode(', ', $file_formats);
+    $file_formats = explode(',', $file_formats);
     foreach( $file_formats as $format )
     {
       $format = trim( $format );
@@ -748,8 +748,8 @@ class Project extends BaseProject
     {
       return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
-        ->where('mkt_material',1)
-        ->like('dt_project_types.name','web page')
+        ->where('mkt_material', 1)
+        ->like('dt_project_types.name', 'web page')
         ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
         ->order_by("start_date", "desc")
         ->limit($limit)
@@ -780,8 +780,8 @@ class Project extends BaseProject
     {
       return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
-        ->where('status',4)
-        ->like('dt_project_types.name','web page')
+        ->where('status', 4)
+        ->like('dt_project_types.name', 'web page')
         ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
         ->having('entries > 50')
         ->order_by("start_date", "desc")
@@ -2110,7 +2110,7 @@ class Project extends BaseProject
    */
   public function briefQuestions( $side )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id,'type'=>self::$_QUESTION_TYPES['text']) )->order_by('display_order')->get();
+    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id, 'type'=>self::$_QUESTION_TYPES['text']) )->order_by('display_order')->get();
     return $result->result();
   }
 

@@ -66,6 +66,7 @@ class Scripts extends CI_Controller {
 
   function sendMail()
   {
+    ini_set('memory_limit', '64M');
     $this->load->helper('email');
     $this->load->model('htw_user', 'user', true);
     $users = $this->user->db->query('
@@ -75,7 +76,11 @@ class Scripts extends CI_Controller {
       where users_types.type = 2
       group by users.id')->result();
     $data['recipients'] = '';
-    $data['subject'] = 'Thank you for being Awesome!';
+    $data['from']['email_address'] = 'sam@hiretheworld.com';
+    $data['from']['name'] = 'Sam Chan';
+    $data['reply_to']['email_address'] = 'sam@hiretheworld.com';
+    $data['reply_to']['name'] = 'Sam Chan';
+    $data['subject'] = 'A New Way to Find Work!';
     $data['exclude_footer'] = true;
     $br = '';
     foreach( $users as $user )
