@@ -25,13 +25,13 @@
           <?= form_textarea('description','','class="char-count help" maxlength="500"') ?>
         </div>
       </div>
-      <div class="span-22 last append-bottom">
-        <strong>Any stock images or clipart must be declared to the project leader</strong>
-      </div>
 
       <!-- For logo contests, remove the radio button to choose stock images, and replace with 2 checkboxes
            one for originality and one for no stock images -->
       <? if (strtolower($project->projectType()->name) == 'logo' ): ?>
+        <div class="span-22 last append-bottom">
+          <strong>Please confirm the following:</strong>
+        </div>
         <div class="span-22 last">
           <div class="span-1">
             <?= form_checkbox(array('name'=>'originality','id'=>'originality','value'=>'original','checked'=>false,'class'=>'required')) ?>
@@ -51,6 +51,12 @@
         
       <!-- Non logo contests use the normal setup -->
       <? else: ?>      
+        <div class="span-22 last append-bottom">
+          <strong>Any stock images or clipart must be declared to the project leader</strong>
+        </div>
+        <div class="span-22 last append-bottom">
+          <strong>Please confirm the following:</strong>
+        </div>
         <div class="span-22 last">
           <div class="span-1">
             <?= form_radio(array('name'=>'originality','id'=>'originality','value'=>'original','checked'=>false,'class'=>'required')) ?>
@@ -84,6 +90,7 @@
             </div>
           </div>
         <? endif ?>
+      <? endif ?>
       <div class="span-22 last">
           <div class="span-1">
             <?= form_checkbox(array('name'=>'design_brief','id'=>'design_brief','value'=>'design_brief','checked'=>false,'class'=>'required')) ?>
@@ -92,7 +99,6 @@
             <?= form_label('I have read the design brief','design_brief') ?>
           </div>
       </div>
-      <? endif ?>
       <div class="span-22 last">
         <div class="span-1">
           <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement','value'=>1,'checked'=>false,'class'=>'required')) ?>
@@ -125,13 +131,13 @@
       <?= form_input('url[]','','class="required"') ?>
     </div>
     <div class="span-1 text-left">
-      <?= form_checkbox(array('name'=>'must_purchase[]', 'id'=>'must_purchase[]','value'=>0)) ?>
+      <?= form_checkbox(array('name'=>'must_purchase[]', 'id'=>'must_purchase[0]','value'=>0)) ?>
     </div>
     <div class="span-4">
-      <?= form_label('Must Purchase','must_purchase[]') ?>
+      <?= form_label('Must Purchase','must_purchase[0]') ?>
     </div>
-    <div class="span-5 text-left">
-      $<?= form_input('price[]') ?>
+    <div class="span-5 text-left hidden price">
+      $<?= form_input('price[]','','class="digits"') ?>
     </div> 
     <div class="span-2 last">
       <a href="#" class="remove">remove</a>
