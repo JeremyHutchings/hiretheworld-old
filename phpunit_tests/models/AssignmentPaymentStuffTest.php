@@ -35,7 +35,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     $this->CI->load->model('Payment');
     $payment = m::mock('Payment');
 
-    $a = $this->CI->load->model('Assignment');
+    $this->CI->load->model('Assignment');
 
     // create a partial mock object of assignment so that fake jobs, owners,
     // addresses and countries and codes can be returned
@@ -60,8 +60,6 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
 
   public function tearDown()
   {
-    global $a;
-    unset($a);
   }
 
   public function test_fee()
