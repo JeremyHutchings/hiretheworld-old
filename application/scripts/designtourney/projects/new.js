@@ -35,7 +35,7 @@ function updateViews( data ) {
     $('.total-amount').text( data.project.total );
     $('.tax-amount').text( data.project.tax );
     $('.promo-amount').text( data.project.adjustment );
-    $('.contest-name').text( data.project.name );
+    $('.contest-name').html( data.project.name );
     $('.contest-summary').text( data.project.public_description );
   } 
   if( data.user ) {
