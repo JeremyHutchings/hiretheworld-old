@@ -44,7 +44,7 @@
 
     <? if(!empty($entry->disclaimer)): ?>
       <h5>Disclaimer:</h5>
-      <p><?= $entry->_html->disclaimer ?></p>
+      <p><?= nl2br($entry->_html->disclaimer) ?></p>
     <? endif ?>
 
     <? if( !$entry->project()->winnersSelected() ): ?>
