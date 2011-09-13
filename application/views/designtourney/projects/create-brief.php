@@ -78,6 +78,7 @@
               <div class="span-8 append-1">
               <div id="question_<?= $slider->id ?>" class="value-slider"></div>
               </div>
+              <div class="span-3"><?=$label[1]?></div>
             </div>
             <input type="hidden" name="question_<?= $slider->id ?>" value="<?= $slider_val ?>">
         <? endforeach ?>
