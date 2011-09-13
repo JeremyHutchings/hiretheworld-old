@@ -1,6 +1,6 @@
 $(function()
 {
-  $('form#entry-form').validate(); 
+  $('form#entry-form').validate();
 
 	var source = $('div.source:first');
 
@@ -54,6 +54,9 @@ $(function()
 			}
 			$('input[name="disclaimer"]').val(message);
 		}
+    // if( $(!'input[name="printer_safe"]:checked') {
+      // message
+    // }
 		$('form#entry-form').submit();
 	});
 
