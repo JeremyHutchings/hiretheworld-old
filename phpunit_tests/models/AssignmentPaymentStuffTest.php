@@ -122,5 +122,28 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
    * pretty much just read from a static array.
    */
 
+  public function test_finalPaymentIsWithheld_0payments()
+  {
+    $a = m::mock('Assignment[withheldPayment]');
+
+    $a->shouldReceive('withheldPayment')->andReturn(0);
+    $this->assertFalse($a->finalPaymentIsWithheld());
+  }
+
+  public function test_finalPaymentIsWithheld_10payments()
+  {
+    $a = m::mock('Assignment[withheldPayment]');
+
+    $a->shouldReceive('withheldPayment')->andReturn(10);
+    $this->assertTrue($a->finalPaymentIsWithheld());
+  }
+
+  public function test_finalPaymentIsWithheld_neg5payments()
+  {
+    $a = m::mock('Assignment[withheldPayment]');
+
+    $a->shouldReceive('withheldPayment')->andReturn(-5);
+    $this->assertFalse($a->finalPaymentIsWithheld());
+  }
 }
 
