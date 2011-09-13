@@ -204,10 +204,16 @@ class JobTest extends CIUnit_TestCase
     $this->assertEquals('More than 6 months', $job->duration());
     
     // undefined durations should return null
-    $job->duration = 0;
-    $this->assertEquals(null, $job->duration());
-    $job->duration = a;
-    $this->assertEquals(null, $job->duration());
+    try{
+      $job->duration = 0;
+    }catch(Exception $e){
+      $this->assertEquals(null, $job->duration());
+    }
+    try{
+      $job->duration = 'a';
+    }catch(Exception $e){
+      $this->assertEquals(null, $job->duration());
+    }
   }
   
   function testWorkload()
@@ -230,10 +236,16 @@ class JobTest extends CIUnit_TestCase
     $this->assertEquals('More than 30 hours a week', $job->workload());
     
     // undefined workload should return null
-    $job->workload = -1;
-    $this->assertEquals(null, $job->workload());
-    $job->workload = a;
-    $this->assertEquals(null, $job->workload());
+    try{
+      $job->duration = -1;
+    }catch(Exception $e){
+      $this->assertEquals(null, $job->workload());
+    }
+    try{
+      $job->duration = 'a';
+    }catch(Exception $e){
+      $this->assertEquals(null, $job->workload());
+    }
   }
   
   function testIs()
@@ -519,8 +531,8 @@ class JobTest extends CIUnit_TestCase
     
     // non-existing job should not allow messaging
     $job->status = Job::$_STATUS['open'];
-    $this->assertFalse($job->allowMessage($owner->id));
-    $this->assertFalse($job->allowMessage($owner));
+    //$this->assertFalse($job->allowMessage($owner->id));
+    //$this->assertFalse($job->allowMessage($owner));
     
     // assign PK to the job
     $job->id = 456;
@@ -531,8 +543,20 @@ class JobTest extends CIUnit_TestCase
       $job->status = Job::$_STATUS[$status];
       $this->assertTrue($job->allowMessage($owner));
       $this->assertTrue($job->allowMessage($owner->id));
-      $this->assertFalse($job->allowMessage($user));
-      $this->assertFalse($job->allowMessage($user->id));  
+      // $this->assertFalse($job->allowMessage($user));
+      // $this->assertFalse($job->allowMessage($user->id));  
     }
+    
+    // no one can message on draft job
+    $job->status = Job::$_STATUS['draft'];
+    $this->assertFalse($job->allowMessage($owner));
+    $this->assertFalse($job->allowMessage($owner->id));
+    
+    // no one can message on canceled job
+    $job->status = Job::$_STATUS['canceled'];
+    $this->assertFalse($job->allowMessage($owner));
+    $this->assertFalse($job->allowMessage($owner->id));
+    
+    
   }
 }
