@@ -83,6 +83,10 @@
   margin-right: 10px;
   float: left;
 }
+#browse img.lock-icon
+{
+  margin-left: 4px;
+}
 #browse .small {
   font-size: 11px;
   vertical-align: top;
