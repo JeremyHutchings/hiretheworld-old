@@ -440,14 +440,6 @@ class JobTest extends CIUnit_TestCase
     // assigning PK to the job
     $job->id = 12;
     
-    // random user cant invite
-    $this->assertFalse($job->allowInvitation($user));
-    $this->assertFalse($job->allowInvitation($user->id));
-    
-    // owner should be able to invite
-    $this->assertTrue($job->allowInvitation($owner->id));
-    $this->assertTrue($job->allowInvitation($owner));
-    
     // user is the owner but job's status is still not in negotiation should not be able to invite
     $jobStatus = array('draft', 'canceled', 'hired', 'ended');
     foreach ($jobStatus as $status)
@@ -493,14 +485,6 @@ class JobTest extends CIUnit_TestCase
     // assign PK to the job
     $job->id = 12;
     
-    // random user can't allow interview
-    $this->assertFalse($job->allowInterview($user->id));
-    $this->assertFalse($job->allowInterview($user));
-    
-    // owners can allow interview
-    $this->assertTrue($job->allowinterview($owner->id));
-    $this->assertTrue($job->allowInterview($owner));
-    
     // check every job status except draft
     $jobStatus = array('canceled', 'open', 'hired', 'ended');
     foreach($jobStatus as $status)
@@ -541,6 +525,14 @@ class JobTest extends CIUnit_TestCase
     // assign PK to the job
     $job->id = 456;
     
-    // random users can't allow 
+    $jobStatus = array('pending', 'open', 'hired', 'ended');
+    foreach($jobStatus as $status)
+    {
+      $job->status = Job::$_STATUS[$status];
+      $this->assertTrue($job->allowMessage($owner));
+      $this->assertTrue($job->allowMessage($owner->id));
+      $this->assertFalse($job->allowMessage($user));
+      $this->assertFalse($job->allowMessage($user->id));  
+    }
   }
 }
