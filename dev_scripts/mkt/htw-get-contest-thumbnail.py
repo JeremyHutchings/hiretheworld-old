@@ -7,11 +7,10 @@ This is for auto-generating static content, not dynamic.
 
 """
 
-import sys, MySQLdb, boto, os
+import sys, pymysql, boto, os
 
-#image_path = '/home/duncan/htw-app/mkt/images/how-it-works/contests/samples/'
-image_path = '/home/duncan/tmp/'
-flash_path = '/home/duncan/htw-app/mkt/images/viewContest.png'
+image_path = sys.path[0] + '/../../mkt/images/how-it-works/contests/samples/'
+flash_path = sys.path[0] + '/../../mkt/images/viewContest.png'
 
 # get calling paramters
 if len(sys.argv) != 2: 
@@ -20,7 +19,7 @@ if len(sys.argv) != 2:
 
 contest_ids = sys.argv[1]
 
-conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw_p2p")
+conn = pymysql.connect (host = "localhost", user = "root", passwd = "", db = "htw")
 cursor = conn.cursor ()
 
 # Get winners for contest id list passed in
@@ -58,11 +57,12 @@ for r_winner in r_winners:
     if key:
         key.get_contents_to_filename('%s%s.%s' % (image_path, c_id, filetype))
         if filetype == 'jpg':
-            os.system('convert %s%s.jpg %s%s.png' % (image_path, c_id, image_path, c_id))
+            os.system('convert "%s%s.jpg" "%s%s.png"' % (image_path, c_id, image_path, c_id))
 
-        os.system('convert -resize 208 %s%s.png %scontest_%s_thumb.png' % (image_path, c_id, image_path, c_id))
-        os.system('composite -gravity NorthEast %s %scontest_%s_thumb.png %sview_contest_%s.png' % (flash_path, image_path, c_id, image_path, c_id))
-        os.system('rm %s%s.png %scontest_%s_thumb.png' % (image_path, c_id, image_path, c_id))
+        os.system('convert -resize 208 "%s%s.png" "%scontest_%s_thumb.png"' % (image_path, c_id, image_path, c_id))
+        os.system('composite -gravity NorthEast "%s" "%scontest_%s_thumb.png" "%sview_contest_%s.png"' % (flash_path, image_path, c_id, image_path, c_id))
+        #os.system('del "%s%s.png" "%scontest_%s_thumb.png"' % (image_path, c_id, image_path, c_id))
+        # todo: Upload back to Amazon
     else:
         print 'Missing image %d.png|.jpg for contests %d' % (c_winner_id, c_id)
 
@@ -71,3 +71,16 @@ for r_winner in r_winners:
 
 cursor.close ()
 conn.close ()
+
+def url_title (str, seperator = 'dash', lowercase = FALSE):
+  	if ($separator == 'dash')
+		{
+			$search		= '_';
+			$replace	= '-';
+		}
+		else
+		{
+			$search		= '-';
+			$replace	= '_';
+		}
+
