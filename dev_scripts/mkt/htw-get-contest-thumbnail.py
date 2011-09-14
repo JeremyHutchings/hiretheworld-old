@@ -61,7 +61,8 @@ for r_winner in r_winners:
 
         os.system('convert -resize 208 "%s%s.png" "%scontest_%s_thumb.png"' % (image_path, c_id, image_path, c_id))
         os.system('composite -gravity NorthEast "%s" "%scontest_%s_thumb.png" "%sview_contest_%s.png"' % (flash_path, image_path, c_id, image_path, c_id))
-        #os.system('del "%s%s.png" "%scontest_%s_thumb.png"' % (image_path, c_id, image_path, c_id))
+        os.remove("%s%s.png" % (image_path, c_id))
+        os.remove("%scontest_%s_thumb.png" % (image_path, c_id))
         # todo: Upload back to Amazon
     else:
         print 'Missing image %d.png|.jpg for contests %d' % (c_winner_id, c_id)
@@ -71,16 +72,3 @@ for r_winner in r_winners:
 
 cursor.close ()
 conn.close ()
-
-def url_title (str, seperator = 'dash', lowercase = FALSE):
-  	if ($separator == 'dash')
-		{
-			$search		= '_';
-			$replace	= '-';
-		}
-		else
-		{
-			$search		= '-';
-			$replace	= '_';
-		}
-
