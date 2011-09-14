@@ -160,6 +160,7 @@ class Campaign extends BaseModel
       $promoCode = $this->promoCode(); 
       if( isset($promoCode) and $user->usePromoCode($promoCode) )
       {
+        $ci = & get_instance();
         $ci->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
       }
       
