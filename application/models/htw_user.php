@@ -148,7 +148,8 @@ class HTW_User extends BaseModel
     if( isset($conditions['activity']) )
     {
       $withStats = true;
-      $fullKey = ''; $div = '';
+      $fullKey = '';
+      $div = '';
       foreach( $conditions['activity'] as $key => $value )
       {
         $fullKey = $fullKey.$div.$key;
@@ -189,7 +190,7 @@ class HTW_User extends BaseModel
       $site_id = config_item("sites")->$site;
     }
     
-    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site',$site_id)->get()->num_rows == 1;
+    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows == 1;
   }
 
   /**
@@ -205,7 +206,7 @@ class HTW_User extends BaseModel
       $site_id = config_item("sites")->$site;
     }
     
-    $this->db->insert('code_of_conduct',array('user_id'=>$this->id,'date'=>date('Y-m-d H:i:s'),'site'=>$site_id));
+    $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
   }
   
   /**
@@ -612,7 +613,7 @@ class HTW_User extends BaseModel
   function saveToken($token, $type)
   {
     $this->removeToken($type);
-    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
+    $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
   }
 
   /**
@@ -980,8 +981,8 @@ class HTW_User extends BaseModel
    */
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
-    $start_date .=' 00:00:00';
-    $end_date .=' 23:59:59';
+    $start_date .= ' 00:00:00';
+    $end_date .= ' 23:59:59';
     $index = '_debits_'.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -2220,7 +2221,8 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function getUsersList() {
+  public function getUsersList()
+  {
     return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'null\') as user_name, coalesce(nullif(first_name, \'\'), \'null\') as first_name, coalesce(nullif(last_name, \'\'), \'null\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'null\') as first_char from users order by first_char, user_name;')->result_array();
   }
 
@@ -2521,7 +2523,8 @@ class HTW_User extends BaseModel
       else $baseUsername = 'user1';
       
       // Add a number to the user name. Keep trying different numbers until the name becomes unique
-      $i = 1; $username = $baseUsername;
+      $i = 1;
+      $username = $baseUsername;
       while( $this->checkUsernameExists($username) )
       {
         $username = $baseUsername.$i;
