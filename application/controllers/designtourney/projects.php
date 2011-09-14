@@ -520,6 +520,37 @@ class Projects extends CI_Controller {
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/viewEntries');
+        if
+        (   
+          ENVIRONMENT == 'production' and
+          $this->project->published() and 
+          $this->input->cookie('conversion_cookie') and 
+          pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') ) and
+          pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') )->id === $this->project->id
+        ) 
+        {
+          $data['assets']['code'] .= '
+            <!-- Google Code for Completed Path to Payment (Design Contest) Conversion Page -->
+            <script type="text/javascript">
+            /* <![CDATA[ */
+            var google_conversion_id = 956779500;
+            var google_conversion_language = "en";
+            var google_conversion_format = "3";
+            var google_conversion_color = "ffffff";
+            var google_conversion_label = "Ay5YCMzIgwMQ7JedyAM";
+            var google_conversion_value = 0;
+            /* ]]> */
+            </script>
+            <script type="text/javascript" src="https://www.googleadservices.com/pagead/conversion.js">
+            </script>
+            <noscript>
+            <div style="display:inline;">
+            <img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/956779500/?label=Ay5YCMzIgwMQ7JedyAM&amp;guid=ON&amp;script=0"/>
+            </div>
+            </noscript>';
+            $this->load->helper('cookie');
+            expire_conversion_cookie( $this->project );
+        }
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
 
@@ -766,6 +797,37 @@ class Projects extends CI_Controller {
       $data['view'] = 'projects/view';
 
       $data['assets'] = get_assets('projects/viewBrief');
+      if
+      (   
+        ENVIRONMENT == 'production' and
+        $this->project->published() and 
+        $this->input->cookie('conversion_cookie') and 
+        pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') ) and
+        pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') )->id === $this->project->id
+      )
+      {
+        $data['assets']['code'] .= '
+          <!-- Google Code for Completed Path to Payment (Design Contest) Conversion Page -->
+          <script type="text/javascript">
+          /* <![CDATA[ */
+          var google_conversion_id = 956779500;
+          var google_conversion_language = "en";
+          var google_conversion_format = "3";
+          var google_conversion_color = "ffffff";
+          var google_conversion_label = "Ay5YCMzIgwMQ7JedyAM";
+          var google_conversion_value = 0;
+          /* ]]> */
+          </script>
+          <script type="text/javascript" src="https://www.googleadservices.com/pagead/conversion.js">
+          </script>
+          <noscript>
+          <div style="display:inline;">
+          <img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/956779500/?label=Ay5YCMzIgwMQ7JedyAM&amp;guid=ON&amp;script=0"/>
+          </div>
+          </noscript>';
+          $this->load->helper('cookie');
+          expire_conversion_cookie( $this->project );
+      }
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
       $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
       $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
@@ -985,7 +1047,7 @@ class Projects extends CI_Controller {
           $this->payment->save();
           $this->notification->paymentReceived($this->payment);
         }
-        if( $this->project->is('tp') and ENVIRONMENT == 'production' )
+        if( $this->project->is('tp') and !$this->project->is('nda') and ENVIRONMENT == 'production' )
         {
           $this->load->library('tweet');
           $this->config->item('tweet_access_token');
@@ -1592,7 +1654,7 @@ class Projects extends CI_Controller {
 
   function newProject( $id = null )
   {
-    $this->load->helper( array('encoding', 'form') );
+    $this->load->helper( array('encoding', 'form', 'cookie') );
     $this->load->model('file');
     $this->load->model('country');
     $this->load->model('category');
@@ -1702,6 +1764,10 @@ class Projects extends CI_Controller {
       }
       else
         $balance_credit = 0;
+      
+      if( ENVIRONMENT == 'production' )
+        create_conversion_cookie( $this->project );
+
       $data['balance_credit'] = $balance_credit;
       $data['amount'] = $this->project->amount();
       $custom['amount'] = $data['amount'];
