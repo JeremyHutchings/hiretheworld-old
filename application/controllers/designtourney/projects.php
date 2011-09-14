@@ -1641,8 +1641,9 @@ class Projects extends CI_Controller {
     {
       $this->project->project_type_id = $this->input->get('project_type_id');
       $this->project->save();
-      $budgetType = $this->project->budgetType();
-      $this->project->savePrizes( array( round($budgetType['prize_multiplier'] * $this->project->minimumPrize()) ) ); 
+      $budgetType = $this->project->budgetType( 'standard' );
+      $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) ); 
+      $this->project->saveFeatures( NULL, $budgetType->features );
     }
     $contest_cookie_name = 'htw_design_contest';
     if( $this->input->get('clear_old_contest') )
