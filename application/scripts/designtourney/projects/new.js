@@ -458,6 +458,39 @@ $(function()
     }
   });
 
+  $('input[name="email_address"]').live('change', function(ev) {
+    var reg_url = $('#base_url').val()+'ajax/autoRegister/';
+    var type = 'email';
+    var registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>');
+    var email_address = $('input[name="email_address"]').clone(true);
+    email_address.attr('name', 'email');
+
+    $(this).rules('add', {
+      email: true,
+      remote: $('#base_url').val()+'validate/unique/email_address',
+      messages : {
+        remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
+      }
+    });
+
+    $('#brief-form').validate();
+    registration_form.append(email_address);
+    var company = $('input[name="organization_name"]','#brief-form').clone(true);
+    registration_form.append(company);
+    $('body').append($(registration_form).hide());
+    if( $('#brief-form').valid() ) {
+      registration_form.ajaxSubmit({
+        dataType: 'json',
+        success: function(data) {
+          registration_form.remove();
+          if( data.response === true ) {
+            $('#brief-form').ajaxSubmit();
+          }
+        }
+      });
+    }
+  });
+
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;

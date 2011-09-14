@@ -132,6 +132,16 @@
         <? endforeach ?>
         <?= form_upload('file_1','','class="help"') ?>
       </div>
+      <? if( !$this->auth_user->loggedIn() ): ?>
+        <div class="span-13 append-10 last prepend-top">
+          <hr />
+          <h3>Contact Information</h3>
+          <p>We will use your email address to create you an account. You can skip this until the last step.</p>
+          <?= form_label('Email Address', 'email_address') ?>
+          <br />
+          <?= form_input( array('id'=>'email_address','name'=>'email_address') ); ?>
+        </div>
+      <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-create-brief" class="action confirm last">Continue</a>
         <a href="#" class="action save silver cancel">Save for Later</a>

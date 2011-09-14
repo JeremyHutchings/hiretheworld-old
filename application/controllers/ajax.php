@@ -104,57 +104,61 @@ class Ajax extends CI_Controller {
   {
     if( !$this->auth_user->loggedIn() )
     {
-      // If there is a project_id in the session and the auth_user is not logged in, 
-      // that means there is a user who hasn't logged in that's starting the contest.
-      if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
+      $this->load->library('form_validation');
+      
+      if( $this->form_validation->email( $this->input->post('email') ) )
       {
-        if( $source == 'credit-card' )
+        // If there is a project_id in the session and the auth_user is not logged in, 
+        // that means there is a user who hasn't logged in that's starting the contest.
+        if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
         {
-          $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-          $this->auth_user->first_name = $name[0];
-          $this->auth_user->last_name = $name[1];
+          if( $source == 'credit-card' )
+          {
+            $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+            $this->auth_user->first_name = $name[0];
+            $this->auth_user->last_name = $name[1];
+          }
+          $this->auth_user->email_address = $this->input->post('email');
+          $this->auth_user->company_name = $this->input->post('organization_name');
+
+          $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
         }
-        $this->auth_user->email_address = $this->input->post('email');
-        $this->auth_user->company_name = $this->input->post('organization_name');
-
-        $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
       }
-
-      // If the user has not completed their contact information, 
-      // but they've submitted a credit card, let's get that info
-      // from their credit card and fill the database with it
-      if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
-      {
-        $this->load->model('address');
-        $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
-        $phone_number = substr_replace( $phone_number, '-', 7, 0 );
-        $this->address->phone_number = $phone_number;
-        $this->address->street = $this->input->post('address1').' '.$this->input->post('address2');
-        $this->address->city = $this->input->post('city');
-        $this->address->state = $this->input->post('provinceCode');
-        $this->address->zip_code = $this->input->post('postalCode');
-        $this->address->country_id = $this->country->id;
-        $this->address->date = date('Y-m-d H:i:s');
-        $this->address->user_id = $this->auth_user->id;
-        $this->address->save();
-      } 
-      elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
-      {
-        $this->load->model('address');
-        $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $this->address->country_id = $this->country->id;
-        $this->address->state = $this->input->post('provinceCode');
-        $this->address->date = date('Y-m-d H:i:s');
-        $this->address->user_id = $this->auth_user->id;
-        $this->address->save();
-      }
-      $data['response'] = true;
     }
-    elseif( $this->auth_user->loggedIn() )
-      $data['response'] = true;
+
+    // If the user has not completed their contact information, 
+    // but they've submitted a credit card, let's get that info
+    // from their credit card and fill the database with it
+    if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
+    {
+      $this->load->model('address');
+      $this->load->model('country');
+      $this->country->readByCode( $this->input->post('countryCode') );
+      $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
+      $phone_number = substr_replace( $phone_number, '-', 7, 0 );
+      $this->address->phone_number = $phone_number;
+      $this->address->street = $this->input->post('address1').' '.$this->input->post('address2');
+      $this->address->city = $this->input->post('city');
+      $this->address->state = $this->input->post('provinceCode');
+      $this->address->zip_code = $this->input->post('postalCode');
+      $this->address->country_id = $this->country->id;
+      $this->address->date = date('Y-m-d H:i:s');
+      $this->address->user_id = $this->auth_user->id;
+      $this->address->save();
+    } 
+    elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
+    {
+      $this->load->model('address');
+      $this->load->model('country');
+      $this->country->readByCode( $this->input->post('countryCode') );
+      $this->address->country_id = $this->country->id;
+      $this->address->state = $this->input->post('provinceCode');
+      $this->address->date = date('Y-m-d H:i:s');
+      $this->address->user_id = $this->auth_user->id;
+      $this->address->save();
+    }
+    
+    $data['response'] = $this->auth_user->exists();
 
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
