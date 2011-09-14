@@ -29,7 +29,8 @@ class PaymentTest extends CIUnit_TestCase
   public function setUp() {
     parent::setUp();
 
-
+    $this->CI->load->model('Payment','payment',true);
+    $this->dbfixt(array('payments' => 'PaymentTest/payments'));
   }
 
   public function tearDown()
@@ -37,13 +38,23 @@ class PaymentTest extends CIUnit_TestCase
   }
 
   /**
-   * test function: readBySource 
+   * test function: readBySource
    *
    * Test loading a record by source_id with fixture file containing multiple records
+   * TODO: how do we test an invalid read?
    *
    */
   public function test_readBySource()
   {
+    $this->CI->load->model('Project');
+    $contest = m::mock('Project');
+    $contest->id = 1357;
+
+    $this->CI->payment->readBySource($contest, Payment::$_TYPES['design contest']);
+    $this->assertEquals('Some contest with ID 1357', $this->CI->payment->note);
+
+    $this->CI->payment->readBySource($contest, Payment::$_TYPES['design contest fee']);
+    $this->assertEquals('Fee on some contest with ID 1357', $this->CI->payment->note);
   }
 
   public function test_source()

@@ -118,6 +118,27 @@ class Job extends BaseProject
   }
 
   /**
+   * checks if a given user object exists and return it's id.
+   * If the user doesn't exist - return 0
+   *
+   * @param {mixed} $user
+   */
+  protected static function checkUser( $user )
+  {
+    if( $user instanceof BaseModel )
+    {
+      if( $user->exists() )
+        return $user->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($user) )
+      return (int) $user;
+    else
+      return 0;
+  }
+  
+  /**
    * handles aliases for complex statuses by generating a list of associated IDs
    *
    * @param {mixed} $status : a status to check
@@ -280,6 +301,8 @@ class Job extends BaseProject
       return 'Invite Only';
     else
       return 'Public';
+      
+      // @todo: check for job existence before putting out the string
   }
 
   /**
@@ -471,7 +494,11 @@ class Job extends BaseProject
   {
     if( !$this->is('open') ) return false;
     
-    $candidate = $this->candidate($user);
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return false;
+   
+    $candidate = $this->candidate($user_id);
     return( !$candidate->exists() or !$candidate->is('rejected') );
   }
 
@@ -485,9 +512,10 @@ class Job extends BaseProject
    * @return boolean
    */
   public function allowInvitation($user)
-  {
-    if( is_object($user) ) $user_id = $user->id;
-    else $user_id = $user;
+  {    
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return false;
     
     return ($this->owner_id == $user_id
         and $this->is('active'));
@@ -503,14 +531,16 @@ class Job extends BaseProject
    * @return boolean
    */
   public function allowInterview($user)
-  {
-    if( is_object($user) ) $user_id = $user->id;
-    else $user_id = $user;
+  {    
+    // The job should exist
+    if( !$this->exists() or $this->deleted ) return false;
     
-    return ($this->exists()
-       and !$this->deleted
-       and $this->owner_id == $user_id
-       and $this->status != self::$_STATUS['draft']);
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return false;
+    
+    return ($this->owner_id == $user_id
+        and $this->status != self::$_STATUS['draft']);
   }
 
   /**
@@ -522,13 +552,14 @@ class Job extends BaseProject
    */
   public function allowMessage($user)
   {
-    if( is_object($user) ) $user_id = $user->id;
-    else $user_id = $user;
+    // The job should exist and should not be in the 'draft' stage
+    if( !$this->exists() or $this->deleted or $this->status == self::$_STATUS['draft'] ) return false;
     
-    // Nobody can message on deleted, canceled or draft jobs
-    if( $this->deleted or $this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['canceled'] ) return false;
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return false;    
 
-    // Employers can message on their jobs at any time
+    // Employers can message on their jobs
     if( $this->owner_id == $user_id ) return true;
     
     // Contractors can not message on jobs unless:
@@ -692,13 +723,13 @@ class Job extends BaseProject
    */
   public function candidate($user)
   {
-    if (is_object($user)) $user_id = $user->id;
-    else $user_id = $user;
-    
     $CI= & get_instance();
     $index = '_job_application';
     $CI->load->model('candidate', $index, true);
-    $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
+    
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( $user_id ) $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
     
     return $CI->$index;
   }
