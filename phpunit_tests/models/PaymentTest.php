@@ -29,7 +29,7 @@ class PaymentTest extends CIUnit_TestCase
   public function setUp() {
     parent::setUp();
 
-    $this->CI->load->model('Payment','payment',true);
+    $this->CI->load->model('Payment','payment', true);
     $this->dbfixt(array('payments' => 'PaymentTest/payments'));
   }
 
@@ -59,6 +59,46 @@ class PaymentTest extends CIUnit_TestCase
 
   public function test_source()
   {
+    for( $i=1; $i++; $i<11 )
+    {
+      $this->CI->payment->read($i);
+      switch($i)
+      {
+      case 1:
+      case 2:
+      case 7:
+        $this->assertEquals('Assignment', get_class($this->CI->payment->source()));
+        break;
+      case 3:
+        $this->assertEquals('PaymentMethod', get_class($this->CI->payment->source()));
+        break;
+      case 4:
+        $this->assertEquals('Withdrawal', get_class($this->CI->payment->source()));
+        break;
+      case 5:
+      case 8:
+        $this->assertEquals('ProjectWinner', get_class($this->CI->payment->source()));
+        break;
+      case 6:
+      case 9:
+        $this->assertEquals('Project', get_class($this->CI->payment->source()));
+        break;
+      /*
+        case 10:
+        $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
+        break;
+        commenting out because this will break and halt everything
+       */
+      case 11:
+        $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
+        break;
+      case 12:
+        $this->assertEquals('Promocode', get_class($this->CI->payment->source()));
+        break;
+      default:
+        $this->assertTrue(false, "One or more cases in source() is not being handled correctly.");
+      }
+    }
   }
 
   public function test_is()
