@@ -490,7 +490,8 @@ $(function(){
     $('#posted-since').data('updateUi')();
 
     // call update
-    update();
+    // - race condition here setting ui elements
+    setTimeout(update, 100);
   }
 
 });
