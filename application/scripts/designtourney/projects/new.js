@@ -374,7 +374,7 @@ $(function()
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
-    $('#brief-form').validate();
+    var validator = $('#brief-form').validate();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       var payment_form, registration_form, collection, i, new_element, email_address, type, company;
@@ -423,12 +423,15 @@ $(function()
         registration_form.ajaxSubmit({
           dataType: 'json',
           success: function(data) {
+            registration_form.remove();
             if( data.response === true ) {
               $('body').append($(payment_form).hide());
               payment_form.submit(); 
             }
-            else
-              window.location.href = $('#base_url').val()+'users/register';
+            else {
+              $.modal.close();
+              validator.showErrors({'email' : 'Invalid email address. Make sure the spelling is correct!'});
+            }
           }
         });
       }
@@ -437,6 +440,7 @@ $(function()
         registration_form.ajaxSubmit({
           dataType: 'json',
           success: function(data) {
+            registration_form.remove();
             if( data.response === true ) {
               $('#brief-form').ajaxSubmit({
                 dataType: 'json',
@@ -450,8 +454,10 @@ $(function()
                 }
               });
             }
-            else
-              window.location.href = $('#base_url').val()+'users/register';
+            else {
+              $.modal.close();
+              validator.showErrors({'email' : 'Invalid email address. Make sure the spelling is correct!'});
+            }
           }
         });
       }
@@ -473,7 +479,7 @@ $(function()
       }
     });
 
-    $('#brief-form').validate();
+    var validator = $('#brief-form').validate();
     registration_form.append(email_address);
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
     registration_form.append(company);
@@ -485,6 +491,9 @@ $(function()
           registration_form.remove();
           if( data.response === true ) {
             $('#brief-form').ajaxSubmit();
+          }
+          else {
+            validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
           }
         }
       });

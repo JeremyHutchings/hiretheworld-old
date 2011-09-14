@@ -202,7 +202,9 @@
             <div class="span-3">Sub-total</div>
             <div class="span-4"><?= money( $project->amount(false, false) ) ?></div>
           </div>
-          <div class="span-5 append-10 last"><a href="#" class="help">( ? )</a></div>
+          <div class="span-1 append-14 last">
+            <a href="#" class="help">( ? )</a>
+          </div>
           <div class="tooltip span-10 append-13 last">
             <div class="span-6"><?= $budgetType['name'] ?> package</div>
             <div class="span-4 last"><?= money( $price ) ?></div>
