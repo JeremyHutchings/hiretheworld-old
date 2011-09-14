@@ -84,7 +84,9 @@ module PathToPaymentFormHelper
       $driver[:name => 'phone'].send_keys '123456789'
       $driver[:id => 'add-promo-code'].click
       $driver[:name => 'promo_code'].send_keys 'cr001'
-      $driver[:name => 'email'].send_keys 'han_solo_dude@mailinator.com'
+      if( $driver[:name => 'email'].displayed? )
+        $driver[:name => 'email'].send_keys 'han_solo_dude@mailinator.com'
+      end
     elsif type == 'bad_name'
       $driver[:id => 'edit-contest-name'].click
       $driver[:name => 'name'].clear

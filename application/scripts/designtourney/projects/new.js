@@ -153,11 +153,13 @@ function setup()
   if( $('input[name="step"]').val() == 4 ) {
     if( collection.length > 0 ) {
       for( i = 0; i < collection.length; i++ ) {
-        $(collection[i]).rules('add', {
-          required : function(element) {
-            return $(element).is(':visible'); 
-          }
-        });
+        if( $(collection[i]).attr('name') != 'address2' ) {
+          $(collection[i]).rules('add', {
+            required : function(element) {
+              return $(element).is(':visible'); 
+            }
+          });
+        }
       } 
       if( $('input[type="text"][name="email"]').length > 0) {
         $('input[type="text"][name="email"]').rules('add', {
@@ -169,7 +171,6 @@ function setup()
           }
         });
       }
-      $('input[name="address2"]').rules('remove','required');
       if( $('#payment_method_id1').length > 0 ) {
         $('#payment_method_id1').attr('checked','checked');
         $('#new-card').hide();
