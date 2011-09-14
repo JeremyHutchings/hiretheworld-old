@@ -396,6 +396,11 @@ class Job extends BaseProject
     if( $status == 'negotiation' )
       return ($this->status == self::$_STATUS['pending']
            or $this->status == self::$_STATUS['open']);
+
+    if( $status == 'active' )
+      return ($this->status == self::$_STATUS['pending']
+           or $this->status == self::$_STATUS['open']
+           or $this->status == self::$_STATUS['hired']);
     
     if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
     return ( $this->status == $status );
