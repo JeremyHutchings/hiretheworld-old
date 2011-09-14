@@ -611,7 +611,7 @@ class UsersFilters extends BaseModel
 
     // budgets
     $budget_range = getObjProperty($data, 'budget_range', null, '-1, -1');
-    $budget_range = explode(', ', $budget_range);
+    $budget_range = preg_split('/\s*,\s*/', $budget_range);
 
     $this->amount_low = getObjProperty($budget_range, 0, 'is_numeric', -1);
     $this->amount_high = getObjProperty($budget_range, 1, 'is_numeric', -1);
