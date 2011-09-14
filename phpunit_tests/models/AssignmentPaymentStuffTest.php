@@ -4,7 +4,7 @@
 use \Mockery as m;
 
 /**
- * Notificationtest_
+ * AssignmentPaymentStuffTest
  *
  * @uses CIUnit_test_Case
  * @package Modelstest_s
@@ -31,7 +31,7 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     parent::setUp();
     global $a, $job, $owner, $address, $country, $payment;
 
-    // Load the models that the test_s below will need to use
+    // Load the models that the tests below will need to use
     $this->CI->load->model('Payment');
     $payment = m::mock('Payment');
 
