@@ -1,13 +1,12 @@
 MAILTO=""
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/projectsStartedLastDay/6810006839/
-0 0,12 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/auto_reminder/6810006839/
 0,30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/contestEnded/6810006839/
 0 1 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processTransactions/6810006839/
 * * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendEmails/6810006839/
-15 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/youtubeStats/6810006839/
-30 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/socialStats/6810006839/
-45 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/feedbackStats/6810006839/
-0 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/dailyRanks/6810006839/
-15 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/weeklyBonus/6810006839/
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/directorsPackage/6810006839/
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/processVideos/6810006839/
+#15 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/youtubeStats/6810006839/
+#30 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/socialStats/6810006839/
+#45 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/feedbackStats/6810006839/
+#0 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/dailyRanks/6810006839/
+#15 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/weeklyBonus/6810006839/
+#*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/directorsPackage/6810006839/
+#*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/processVideos/6810006839/

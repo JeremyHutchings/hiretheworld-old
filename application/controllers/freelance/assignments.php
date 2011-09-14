@@ -27,14 +27,16 @@ class Assignments extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      $data['assignments'] = $this->assignment->get(array('provider_id' => $this->auth_user));
+      $assignmentsWorking = $this->assignment->get(array('provider_id' => $this->auth_user), array('start_date' => 'DESC', 'end_date' => 'DESC'));
+      $assignmentsManaging = $this->assignment->get(array('owner_id' => $this->auth_user), array('start_date' => 'DESC', 'end_date' => 'DESC'));
+      $data['assignments'] = array_merge($assignmentsWorking, $assignmentsManaging);
 
       $data['page'] = 'assignments';
       $data['view'] = 'list-view';
       $data['view_tab'] = "assignments/list";
 
       $data['page_title'] = 'My Contracts';
-      $data['page_description'] = 'All Contracts';
+      $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);
