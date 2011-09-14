@@ -29,7 +29,8 @@ class PaymentTest extends CIUnit_TestCase
   public function setUp() {
     parent::setUp();
 
-
+    $this->CI->load->model('Payment','payment',true);
+    $this->dbfixt(array('payments' => 'PaymentTest/payments'));
   }
 
   public function tearDown()
@@ -37,13 +38,19 @@ class PaymentTest extends CIUnit_TestCase
   }
 
   /**
-   * test function: readBySource 
+   * test function: readBySource
    *
    * Test loading a record by source_id with fixture file containing multiple records
    *
    */
   public function test_readBySource()
   {
+    $this->CI->load->model('Assignment');
+    $assignment = m::mock('Assignment');
+    $assignment->id = 1234;
+
+    $this->CI->payment->readBySource($assignment, 1);
+    $this->assertEquals('Pretty ok work', $this->CI->payment->note);
   }
 
   public function test_source()
