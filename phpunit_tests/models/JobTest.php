@@ -161,10 +161,11 @@ class JobTest extends CIUnit_TestCase
     $this->assertEquals('Public', $job->visibility());
     
     // private jobs
-    $this->private = 1;
+    $job->private = 1;
     $this->assertEquals('Invite Only', $job->visibility());
     
     //hired jobs
+    $job->private = 0;
     $this->status = Job::$_STATUS['hired'];
     $this->assertEquals('Public', $job->visibility());
     
@@ -463,7 +464,7 @@ class JobTest extends CIUnit_TestCase
       $this->assertFalse($job->allowInvitation($owner));
       $this->assertFalse($job->allowInvitation($owner->id));
     }
-    
+    // @todo: what is active status in function is($status)??
     // open job, and owner should be able to invite
     $job->status = Job::$_STATUS['open'];
     $this->assertTrue($job->allowInvitation($owner));
@@ -524,7 +525,7 @@ class JobTest extends CIUnit_TestCase
     $user = $this->CI->load->model_temp('HTW_User', true, false);
     $owner = $this->CI->load->model_temp('HTW_User', true, false);
     $candidate = $this->CI->load->model_temp('HTW_User', true, false);
-    $this->dbfixt(array('fr_candidates' => 'candidates'));
+    $this->dbfixt(array('fr_candidates' => 'JobTest/candidates'));
     
     // init
     $job->owner_id = 123; // owner id does not matter
@@ -543,67 +544,34 @@ class JobTest extends CIUnit_TestCase
     
     
     $jobStatus = array('hired', 'ended');
-    $candidateStatus = array('withdrawn', 'rejected', 'invited', 'applied', 'pending');
     foreach($jobStatus as $status)
     {
+      /*****************
+        (job_id) = (candidate status):
+        1 = draft
+        2 = withdrawn
+        3 = rejected
+        4 = invited
+        5 = applied
+        6 = interviewing
+        7 = pending
+        8 = hired
+      *****************/
+     
+     // @todo: Can pending candidate message while the job is hired or ended?
       $job->status = Job::$_STATUS[$status];
-      $job->id = 1;  // draft
-      $this->assertTrue($job->allowMessage($owner));
-      $this->assertTrue($job->allowMessage($owner->id));
-      $this->assertFalse($job->allowMessage($user));
-      $this->assertFalse($job->allowMessage($user->id));
-      $this->assertFalse($job->allowMessage($candidate));
-      $this->assertFalse($job->allowMessage($candidate->id));
-
-      $job->id = 2; // withdrawn
-      $this->assertTrue($job->allowMessage($owner));
-      $this->assertTrue($job->allowMessage($owner->id));
-      $this->assertFalse($job->allowMessage($user));
-      $this->assertFalse($job->allowMessage($user->id));
-      $this->assertFalse($job->allowMessage($candidate));
-      $this->assertFalse($job->allowMessage($candidate->id));
+       for( $i = 1; $i <= 7; $i++ ){
+        $job->id = $i;
+        $this->assertTrue($job->allowMessage($owner));
+        $this->assertTrue($job->allowMessage($owner->id));
+        $this->assertFalse($job->allowMessage($user));
+        $this->assertFalse($job->allowMessage($user->id));
+        $this->assertFalse($job->allowMessage($candidate));
+        $this->assertFalse($job->allowMessage($candidate->id));
+      }
       
-      $job->id = 3; // rejected
-      $this->assertTrue($job->allowMessage($owner));
-      $this->assertTrue($job->allowMessage($owner->id));
-      $this->assertFalse($job->allowMessage($user));
-      $this->assertFalse($job->allowMessage($user->id));
-      $this->assertFalse($job->allowMessage($candidate));
-      $this->assertFalse($job->allowMessage($candidate->id));
-      
-      $job->id = 4; // invited
-      $this->assertTrue($job->allowMessage($owner));
-      $this->assertTrue($job->allowMessage($owner->id));
-      $this->assertFalse($job->allowMessage($user));
-      $this->assertFalse($job->allowMessage($user->id));
-      $this->assertFalse($job->allowMessage($candidate));
-      $this->assertFalse($job->allowMessage($candidate->id));
-      
-      $job->id = 5; // applied
-      $this->assertTrue($job->allowMessage($owner));
-      $this->assertTrue($job->allowMessage($owner->id));
-      $this->assertFalse($job->allowMessage($user));
-      $this->assertFalse($job->allowMessage($user->id));
-      $this->assertFalse($job->allowMessage($candidate));
-      $this->assertFalse($job->allowMessage($candidate->id));
-      
-      $job->id = 6; // interviewing
-      $this->assertTrue($job->allowMessage($owner));
-      $this->assertTrue($job->allowMessage($owner->id));
-      $this->assertFalse($job->allowMessage($user));
-      $this->assertFalse($job->allowMessage($user->id));
-      $this->assertFalse($job->allowMessage($candidate));
-      $this->assertFalse($job->allowMessage($candidate->id));
-      
-      $job->id = 7; // pending
-      $this->assertTrue($job->allowMessage($owner));
-      $this->assertTrue($job->allowMessage($owner->id));
-      $this->assertFalse($job->allowMessage($user));
-      $this->assertFalse($job->allowMessage($user->id));
-      $this->assertFalse($job->allowMessage($candidate));
-      $this->assertFalse($job->allowMessage($candidate->id));
-      
-      $job->id = 8; // hired should be able to message when job is not draft or canceled
+      // hired should be able to message when job is not draft or canceled
+      $job->id = 8; 
       $this->assertTrue($job->allowMessage($owner));
       $this->assertTrue($job->allowMessage($owner->id));
       $this->assertFalse($job->allowMessage($user));
@@ -616,7 +584,6 @@ class JobTest extends CIUnit_TestCase
     // if they are hired or interviewed
     // other user should not be able to message at all
     $jobStatus2 = array('pending', 'open');
-    $candidateStatus2 = array('hired', 'interviewing');
     foreach($jobStatus2 as $j_status)
     {
       $job->status =  $job->status = Job::$_STATUS[$j_status];
@@ -629,13 +596,13 @@ class JobTest extends CIUnit_TestCase
       $this->assertTrue($job->allowMessage($candidate));
       $this->assertTrue($job->allowMessage($candidate->id));
       
-      // $job->id = 7; // pending
-      // $this->assertTrue($job->allowMessage($owner));
-      // $this->assertTrue($job->allowMessage($owner->id));
-      // $this->assertFalse($job->allowMessage($user));
-      // $this->assertFalse($job->allowMessage($user->id));
-      // $this->assertTrue($job->allowMessage($candidate));
-      // $this->assertTrue($job->allowMessage($candidate->id));
+      $job->id = 7; // pending
+      $this->assertTrue($job->allowMessage($owner));
+      $this->assertTrue($job->allowMessage($owner->id));
+      $this->assertFalse($job->allowMessage($user));
+      $this->assertFalse($job->allowMessage($user->id));
+      $this->assertTrue($job->allowMessage($candidate));
+      $this->assertTrue($job->allowMessage($candidate->id));
       
       $job->id = 8; // hired
       $this->assertTrue($job->allowMessage($owner));
@@ -663,5 +630,106 @@ class JobTest extends CIUnit_TestCase
     $this->assertFalse($job->allowMessage($user->id));
     $this->assertFalse($job->allowMessage($candidate));
     $this->assertFalse($job->allowMessage($candidate->id));
+  }
+  
+  public function testAllowApplication()
+  {
+    global $job;
+    $owner = $this->CI->load->model_temp('HTW_User', true, false);
+    $candidate = $this->CI->load->model_temp('HTW_User', true, false);
+    $user = $this->CI->load->model_temp('HTW_User', true, false);
+    $nonexist_user = $this->CI->load->model_temp('HTW_User', true, false);
+    $this->dbfixt(array('fr_candidates' => 'JobTest/candidates'));
+    
+    
+    // init
+    $job->owner_id = 123; // owner id does not matter
+    $user->id = 111;      // assign a random id to user
+    $candidate->id = 60;  // match the provider_id
+    $owner->id = $job->owner_id;
+    
+    // non existing job should not allow application
+    $job->status = Job::$_STATUS['open'];
+    $this->assertFalse($job->allowApplication($owner));
+    $this->assertFalse($job->allowApplication($owner->id));
+    $this->assertFalse($job->allowApplication($candidate));
+    $this->assertFalse($job->allowApplication($candidate->id));
+    
+    /*****************
+      (job_id) = (candidate status):
+      1 = draft
+      2 = withdrawn
+      3 = rejected
+      4 = invited
+      5 = applied
+      6 = interviewing
+      7 = pending
+      8 = hired
+    *****************/
+    for( $i = 1; $i <= 8; $i++){
+      $job->id = $i; 
+      if( $i == 3 ) 
+      { 
+        // any contractor beside the rejected candidate can apply
+        //  owner
+        $this->assertTrue($job->allowApplication($owner));
+        $this->assertTrue($job->allowApplication($owner->id));
+        
+        // other contractor
+        $this->assertTrue($job->allowApplication($user));
+        $this->assertTrue($job->allowApplication($user->id));
+        
+        // rejected candidate
+        $this->assertFalse($job->allowApplication($candidate));
+        $this->assertFalse($job->allowApplication($candidate->id));
+        
+        // user without id
+        $this->assertFalse($job->allowApplication($nonexist_user));
+        $this->assertFalse($job->allowApplication($nonexist_user->id));
+      }
+      
+      // any contractor should be able to apply
+      else
+      {
+        $this->assertTrue($job->allowApplication($owner));
+        $this->assertTrue($job->allowApplication($owner->id));
+        $this->assertTrue($job->allowApplication($user));
+        $this->assertTrue($job->allowApplication($user->id));
+        $this->assertTrue($job->allowApplication($candidate));
+        $this->assertTrue($job->allowApplication($candidate->id));
+        
+        // user without id
+        $this->assertFalse($job->allowApplication($nonexist_user));
+        $this->assertFalse($job->allowApplication($nonexist_user->id));
+      }
+    }
+   
+    
+    // no application should be allowed under these conditions
+    $jobStatus = array('draft', 'canceled', 'pending', 'hired', 'ended');
+    foreach($jobStatus as $status)
+    {
+      /*****************
+        (job_id) = (candidate status):
+        1 = draft
+        2 = withdrawn
+        3 = rejected
+        4 = invited
+        5 = applied
+        6 = interviewing
+        7 = pending
+        8 = hired
+      *****************/
+      for( $i = 1; $i <= 8; $i++ ){
+      $job->status = Job::$_STATUS[$status];
+      $job->id = $i;  
+      $this->assertFalse($job->allowApplication($owner));
+      $this->assertFalse($job->allowApplication($owner->id));
+      $this->assertFalse($job->allowApplication($user));
+      $this->assertFalse($job->allowApplication($user->id));
+      $this->assertFalse($job->allowApplication($candidate));
+      $this->assertFalse($job->allowApplication($candidate->id));
+      }
+    }
   }
 }
