@@ -38,12 +38,14 @@ class Projects extends CI_Controller
   private function getUpdateData()
   {
     // apply filter to SystemProject list
-    $per_page = (int)$this->input->get('per_page');
-    $per_page += ($per_page <= 0) ? 0 : -1;
+    $thispage = $this->input->post('thispage');
+    $per_page = (empty($thispage)) ? $this->input->get('per_page') : $thispage;
+    $per_page = (int)$per_page;
+    $begin_page = ($per_page <= 0) ? 0 : $per_page - 1;
 
     $data['filters'] = $this->auth_user->filters();
 
-    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, $per_page * 10);
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, $begin_page * 10);
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UsersFilters;
 
@@ -52,9 +54,14 @@ class Projects extends CI_Controller
     $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
     $config['num_links'] = 3;
     $config['per_page'] = 1;
+    $config['cur_page'] = $per_page;
     $config['page_query_string'] = true;
     $this->pagination->initialize($config);
     $data['links'] = $this->pagination->create_links();
+
+    // keep track of the actual page number so that we can jump back to
+    // the 'current' page after the 'back' button is clicked
+    $data['thispage'] = $per_page;
 
     return $data;
   }
@@ -88,6 +95,7 @@ class Projects extends CI_Controller
     // data for function update
     $data['update_data'] = $this->getUpdateData();
     $data['update_view'] = 'projects/update';
+    $data['postdata'] = '';
 
     $this->load->view('includes/main', $data);
   }
@@ -121,6 +129,7 @@ class Projects extends CI_Controller
     $this->UsersFilters->populateFromJSON($postdata);
 
     $data = $this->getUpdateData();
+    $data['postdata'] = $postdata;
 
     $this->load->view('projects/update', $data);
   }
