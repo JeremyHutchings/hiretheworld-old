@@ -93,7 +93,7 @@ class Jobs extends CI_Controller {
         $data['page'] = 'candidates';
         $data['filter'] = $filter;
       }
-      
+
       $this->load->model('candidate', 'application', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
@@ -220,13 +220,13 @@ class Jobs extends CI_Controller {
 
       if( $this->job->exists() ) $edit = true;
       else $edit = false;
-      
+
       // Remember the status of this job before populating from the post data
-      $prevStatus = $this->job->status;      
+      $prevStatus = $this->job->status;
 
       // Automatically activates your employer account when you post a job
       $this->auth_user->addType('Client');
-      
+
       // sanitize budget amount
       if ($this->input->post('type') == job:: $_FIXED_BUDGET_TYPE)
         $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
@@ -258,7 +258,7 @@ class Jobs extends CI_Controller {
               $errors = 'Error uploading file. Please try again';
           }
         }
-        
+
         if( !$errors )
         {
           if( !$this->input->post('private') ) $this->job->private = 0;
@@ -283,10 +283,10 @@ class Jobs extends CI_Controller {
           if( $source = $this->input->post('heard-about-us') )
           {
             $other_source = $this->input->post( 'heard-elsewhere' );
-          
+
             // We're only saving if the employer filled out the other field ( non empty )
             // or selected a pre-filled option
-            if( ( $other_source !== false and trim( $other_source ) !== ''  ) ) 
+            if( ( $other_source !== false and trim( $other_source ) !== ''  ) )
               $this->auth_user->saveHeardSource( $other_source );
             elseif( $other_source === false )
               $this->auth_user->saveHeardSource( $source );
@@ -324,7 +324,7 @@ class Jobs extends CI_Controller {
               $data['view'] = 'emails/admin/new-job-posted';
               sendEmail($data, false);
             }
-            
+
             if( $edit )// Notify all active applicants that the job criteria has been changed
             {
               $this->jobChangeNotification($this->job->id);
@@ -426,7 +426,7 @@ class Jobs extends CI_Controller {
   public function changeVisibility($id)
   {
     $this->job->read($id);
-    
+
     if( $this->auth_user->owns($this->job) )
     {
       $this->job->private = !$this->job->private;
@@ -436,7 +436,7 @@ class Jobs extends CI_Controller {
         $this->session->set_usermsg(2, 'A moderator will look over your job posting and change the visibility for you shortly. Thank you for your patience.');
       else
         $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
-      
+
       redirect('freelance/jobs/'.$this->job->id);
     }
     else
@@ -449,7 +449,7 @@ class Jobs extends CI_Controller {
   public function close($id)
   {
     $this->job->read($id);
-    
+
     if( $this->auth_user->owns($this->job) )
     {
       $this->job->close();
@@ -466,7 +466,7 @@ class Jobs extends CI_Controller {
   public function delete($id)
   {
     $this->job->read($id);
-    
+
     if( $this->auth_user->owns($this->job) )
     {
       if( $this->job->is('draft') )
@@ -562,10 +562,10 @@ class Jobs extends CI_Controller {
       $this->application->invite_msg = $msg;
       $this->application->invite($job_id, $candidate_id);
       $this->application->read( array('provider_id' => $candidate_id, 'job_id' => $job_id) );
-      
+
       $this->load->model('notification', 'notification', true);
       $this->notification->jobInvitation($this->job, $this->application);
-      
+
       $data['data'] = true;
     }
     else
@@ -638,6 +638,11 @@ class Jobs extends CI_Controller {
         foreach( $this->input->post('categories') as $category_id )
           $id[] = $category_id;
     }
+    else
+    {
+      $type = '';
+    }
+
     if( !is_array($id) ) $id = array($id);
 
     $conditions = array(
@@ -645,7 +650,7 @@ class Jobs extends CI_Controller {
       'private'  => 0,
       'deleted'  => 0
     );
-    
+
     switch( $type )
     {
       case 'categories':
@@ -665,6 +670,9 @@ class Jobs extends CI_Controller {
         $conditions['subcategory_id'] = $id;
         $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/subcategories/'.$id[0]);
       break;
+      default :
+        // need a default base_url (or else it will default to '/')
+        $pagination['base_url'] = site_url('freelance/jobs/browse');
     }
     if( !isNull($this->input->post('search'), true) or $type == 'search' )
     {
@@ -679,6 +687,7 @@ class Jobs extends CI_Controller {
       $data['jobs'] = $this->job->get( $conditions );
     $data['jobObject'] = $this->job;
 
+    $pagination['base_url'] = preg_replace('/#.*$/', '', $pagination['base_url']);
     $pagination['uri_segment'] = 5;
     $pagination['total_rows'] = ceil( $this->job->count($conditions) / 20 );
     $pagination['per_page'] = 1;
