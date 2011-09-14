@@ -63,6 +63,8 @@
         </div>
         <div class="portalContent">
           <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>
+            <input id="postdata" class="hidden" />
+            <input id="thispage" name="thispage" class="hidden" />
             <? if ($this->auth_user->exists()): ?>
               <div class="filter-form">
                 <?= form_input(array('name'=>'filter_name', 'class'=>'hidden', 'maxlength' => 60)) ?>

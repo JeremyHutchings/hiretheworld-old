@@ -26,26 +26,32 @@ function update(url) {
     maxWidth: 120
   });
   $('#filter').attr('action', $('#base_url').val() + 'projects/update');
-  if ( typeof(url) !== 'string' ) {
-    $('#filter').ajaxSubmit({
-      success: function(data){
-        $('#list').html(data);
-
-        // switch to custom filter tab
-        $('#sub-tabs li').removeClass('current');
-        $('#custom_filter_tab').addClass('current');
-
-        $.modal.close();
-        qtips();
-      }
-    });
-  } else {
+  if (typeof(url) === 'string')
+  {
     $('#filter').ajaxSubmit({
       url: url,
       success: function(data){
         // javascript doesn't support dots.  to catch all characters, we have to use a character class and its negation. DERP DERP DERP
-        data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
+        //data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
         $('#list').html(data);
+        $('#postdata').val($('#post-data', $('#list')).html());
+        $('#thispage').val($('#this-page', $('#list')).html());
+        $.modal.close();
+        qtips();
+      }
+    });
+  }
+  else
+  {
+    $('#filter').ajaxSubmit({
+      success: function(data){
+        // switch to custom filter tab
+        $('#sub-tabs li').removeClass('current');
+        $('#custom_filter_tab').addClass('current');
+
+        $('#list').html(data);
+        $('#postdata').val($('#post-data', $('#list')).html());
+        $('#thispage').val($('#this-page', $('#list')).html());
         $.modal.close();
         qtips();
       }
@@ -54,6 +60,7 @@ function update(url) {
 }
 
 $(function(){
+
   qtips();
   $('a.delete-filter').live('click', function(ev) {
     ev.preventDefault();
@@ -250,7 +257,12 @@ $(function(){
 
   $('.pagination a').live('click', function(ev){
     ev.preventDefault();
-    update($(this).attr('href'));
+
+    // track current page number
+    var href = $(this).attr('href');
+    $('#thispage').val(href.replace(/^[\s\S]*=(\d+)$/, '$1'));
+
+    update(href);
   });
 
   $('h1', '.portalContent').click(function(ev){
@@ -258,75 +270,87 @@ $(function(){
     $(this).toggleClass('up');
   });
 
+  $('#budget-range').data('updateUi', function() {
+    var ui = { values : $('#budget-range').slider('values') };
+    $('input[name="budget_range"]').val(ui.values[0] + ',' + ui.values[1]);
+
+    minlbl = ui.values[0];
+    maxlbl = ui.values[1];
+
+    minlbl = (minlbl > 150) ? '$' + minlbl : '$0';
+    maxlbl = (maxlbl < 5000) ? '$' + maxlbl : 'unlimited';
+
+    $('#budget-range-values').html(minlbl + ' - ' + maxlbl);
+  });
   $('#budget-range').slider({
     range: true,
     min: 150,
     max: 5000,
     values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
     slide: function(event, ui) {
-      $('input[name="budget_range"]').val(ui.values[0] + ',' + ui.values[1]);
-
-      minlbl = ui.values[0];
-      maxlbl = ui.values[1];
-
-      minlbl = (minlbl > 150) ? '$' + minlbl : '$0';
-      maxlbl = (maxlbl < 5000) ? '$' + maxlbl : 'unlimited';
-
-      $('#budget-range-values').html(minlbl + ' - ' + maxlbl);
+      $(this).data('updateUi')();
     },
     change: update
   });
 
+  $('#end-date').data('updateUi', function() {
+    var ui = { value : $('#end-date').slider('value') };
+    $('input[name="end_date"]').val(ui.value);
+
+    maxlbl = '';
+    if (ui.value <= 1)
+    {
+      maxlbl = '< 1 Day Left';
+    }
+    else if (ui.value < 30)
+    {
+      maxlbl = '< ' + ui.value + ' Days Left';
+    }
+    else
+    {
+      maxlbl = 'all future dates';
+    }
+
+    $('#end-date-values').html(maxlbl);
+  });
   $('#end-date').slider({
     range: 'min',
     value: $('#end-date').attr('maxval'),
     min: 1,
     max: 30,
     slide: function(event, ui) {
-      $('input[name="end_date"]').val(ui.value);
-
-      maxlbl = '';
-      if (ui.value <= 1)
-      {
-        maxlbl = '< 1 Day Left';
-      }
-      else if (ui.value < 30)
-      {
-        maxlbl = '< ' + ui.value + ' Days Left';
-      }
-      else
-      {
-        maxlbl = 'all future dates';
-      }
-
-      $('#end-date-values').html(maxlbl);
+      $(this).data('updateUi')();
     },
     change: update
   });
 
+  $('#posted-since').data('updateUi', function() {
+    var ui = { value : $('#posted-since').slider('value') };
+    $('input[name="posted_since"]').val(ui.value);
+
+    maxlbl = '';
+    if (ui.value <= 1)
+    {
+      maxlbl = 'Yesterday';
+    }
+    else if (ui.value < 30)
+    {
+      maxlbl = 'Last ' + ui.value + ' Days';
+    }
+    else
+    {
+      maxlbl = 'all past dates';
+    }
+
+    $('#posted-since-values').html(maxlbl);
+  });
   $('#posted-since').slider({
     range: 'min',
     value: $('#posted-since').attr('maxval'),
     min: 1,
     max: 30,
     slide: function(event, ui) {
-      $('input[name="posted_since"]').val(ui.value);
-
-      maxlbl = '';
-      if (ui.value <= 1)
-      {
-        maxlbl = 'Yesterday';
-      }
-      else if (ui.value < 30)
-      {
-        maxlbl = 'Last ' + ui.value + ' Days';
-      }
-      else
-      {
-        maxlbl = 'all past dates';
-      }
-
-      $('#posted-since-values').html(maxlbl);
+      $(this).data('updateUi')();
     },
     change: update
   });
@@ -446,5 +470,27 @@ $(function(){
       }
     }
   });
+
+  // reload results of last filter if we've just gone 'back'
+  var postdata = $('#postdata').val();
+  if (postdata)
+  {
+    // reload from saved values
+    postdata = $.parseJSON(postdata);
+
+    values = postdata.budget_range.split(',');
+    $('#budget-range').slider('values', 0, values[0]);
+    $('#budget-range').slider('values', 1, values[1]);
+    $('#budget-range').data('updateUi')();
+
+    $('#end-date').slider('value', postdata.end_date);
+    $('#end-date').data('updateUi')();
+
+    $('#posted-since').slider('value', postdata.posted_since);
+    $('#posted-since').data('updateUi')();
+
+    // call update
+    update();
+  }
 
 });
