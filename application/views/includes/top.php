@@ -97,7 +97,6 @@
           <li><a href="<?= site_url('freelance/assignments') ?>">My Contracts</a></li>
         <? else: ?>
           <li><a href="<?= site_url('freelance/jobs/') ?>">My Job Postings</a></li>
-          <li><a href="<?= site_url('freelance/assignments') ?>">My Contracts</a></li>
           <li><a href="<?= site_url('freelance/jobs/create/') ?>">Post a Job</a></li>
         <? endif ?>
           <!--<li><a href="<?= site_url('freelance/manage/') ?>">Work &amp; Manage</a></li>-->
