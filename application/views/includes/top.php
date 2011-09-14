@@ -114,7 +114,7 @@
 
       <? // Browse section ?>
       <li class="<?= ($assets['category'] == 'browse')? 'nav-active' : 'nav-inactive' ?>">
-        <? if( $this->auth_user->isProvider() ): ?>
+        <? if ($this->auth_user->isProvider()): ?>
           <a class="aTop" href="<?= site_url('browse/OPEN') ?>">Browse</a>
         <? else: ?>
           <a class="aTop" href="<?= site_url('browse/ALL') ?>">Browse</a>

@@ -6,7 +6,13 @@
 
   // default 'all jobs and contests' tab should be the 'ALL' default if
   // not logged in, and 'OPEN' if logged in
-  $defaultTab = ($this->auth_user->exists()) ? 'OPEN' : '';
+  // default behaviour of 'all' is dependent on if the current user is
+  // a provider or not
+  $defaultTab = '';
+  if ($this->auth_user->exists())
+  {
+    $defaultTab = ($this->auth_user->isProvider()) ? 'OPEN' : 'ALL';
+  }
 
   $tabs = array();
   $tabs[] = (object)array('text' => 'All Jobs & Contests', 'auto' => $defaultTab);
