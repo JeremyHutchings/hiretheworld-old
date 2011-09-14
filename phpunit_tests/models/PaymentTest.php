@@ -49,7 +49,7 @@ class PaymentTest extends CIUnit_TestCase
     $assignment = m::mock('Assignment');
     $assignment->id = 1234;
 
-    $this->CI->payment->readBySource($assignment, 1);
+    $this->CI->payment->readBySource($assignment, Payment::$_TYPES['assignment']);
     $this->assertEquals('Pretty ok work', $this->CI->payment->note);
   }
 
