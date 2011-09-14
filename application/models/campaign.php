@@ -129,7 +129,7 @@ class Campaign extends BaseModel
   public function addUser($user)
   {
     // We don't assign expired campaigns
-    if( $this->exists() and !$ci->campaign->expired() )
+    if( $this->exists() and !$this->expired() )
     {
       // Update DB
       $this->db->insert('users_campaigns', array('user_id'=>$user->id, 'campaign_id'=>$this->id));

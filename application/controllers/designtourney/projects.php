@@ -260,7 +260,7 @@ class Projects extends CI_Controller {
       }
       elseif( $this->auth_user->promoCode()->exists() )
         $this->project->savePromoCode($this->auth_user->promoCode());
-      if( $this->project->owner()->exists() )
+      if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
         $tax = $this->project->tax();
       else
         $tax = $this->project->tax( null, $this->input->post('provinceCode') );
