@@ -87,11 +87,21 @@
           <tr>
             <th>Phone Number:</th>
             <td id="phone-tooltip">
-              <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="span-1 required digits"') ?>
-              <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="span-2 required digits"') ?>
-              <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="span-4 required digits"') ?>
+              <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code required digits"') ?>
+              <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code required digits"') ?>
+              <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
               <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
             </td>
+          </tr>
+          <tr id="phone-desc">
+            <th></th>
+            <td class="country-code">(Country Code)</td> 
+            <td class="area-code">(Area Code)</td>
+            <td class="local-number">(Dialing Number)</td>
+          </tr>
+          <tr id="privacy">
+          <th></th>
+          <td>HiretheWorld will not share your personal information. <br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/static/privacy_policy.pdf" target="_blank">Preview Privacy Policy</a><td>
           </tr>
         </table>
       </div>
