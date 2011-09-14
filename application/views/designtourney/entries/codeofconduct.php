@@ -26,8 +26,8 @@
         </li>
       </ol>
       <p>Read our full list of <a href="http://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct">guidelines</a>.</p>
-      <form id="code-of-conduct-form" action="<?= site_url('designtourney/entries/setCodeOfConduct/') ?>" method="post" enctype="multipart/form-data">
-        <?= form_checkbox( array('id'=>'agree', 'value'=>'accept', 'checked' => FALSE, 'class'=>'required') ) ?>
+      <form id="code-of-conduct-form" action="<?= site_url('designtourney/entries/setCodeOfConduct/') ?>" method="post">
+        <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
         <?= form_label('I have read and agree','agree') ?>
       </form>
         <br />

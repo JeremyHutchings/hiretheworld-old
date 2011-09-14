@@ -1298,9 +1298,9 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('negotiation', true) > 0 )
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('active', true) > 0 )
       {
-        $openJobs = $this->auth_user->jobs('negotiation', true);
+        $openJobs = $this->auth_user->jobs('active', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
@@ -1435,9 +1435,9 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('negotiation', true) > 0 )
+    if( $this->auth_user->numberOfJobs('active', true) > 0 )
     {
-      $openJobs = $this->auth_user->jobs('negotiation', true);
+      $openJobs = $this->auth_user->jobs('active', true);
       $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
