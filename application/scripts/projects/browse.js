@@ -59,12 +59,12 @@ $(function(){
     ev.preventDefault();
 
     var id = $(this).attr('href');
-    $("#browse .confirm-delete-dialog").dialog({
+    $("#browse .confirm-delete-dialog").clone().dialog({
       resizable: false,
       modal: true,
       buttons: {
         Cancel: function() {
-          $( this ).dialog( "close" );
+          $(this).dialog('destroy');
         },
         Ok: function() {
           $.getJSON(
@@ -77,7 +77,7 @@ $(function(){
               }
             });
 
-          $( this ).dialog( "close" );
+          $(this).dialog('destroy');
         }
       }
     });
