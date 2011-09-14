@@ -43,6 +43,12 @@ class AssignmentTest extends CIUnit_TestCase
   {
   }
 
+  /**
+   * test_parseConditions_withoutOwnerID 
+   * 
+   * @access public
+   * @return void
+   */
   public function test_parseConditions_withoutOwnerID()
   {
     $conditons = array('id' => 1, 'not_owner_id' => '2');
@@ -50,11 +56,23 @@ class AssignmentTest extends CIUnit_TestCase
     //$this->CI->assignment->parseConditions($conditions);
   }
 
+  /**
+   * test_get 
+   * 
+   * @access public
+   * @return void
+   */
   public function test_get()
   {
     //todo
   }
 
+  /**
+   * test_count 
+   * 
+   * @access public
+   * @return void
+   */
   public function test_count()
   {
     //todo
