@@ -91,12 +91,8 @@
           ?>
           <strong><?= $num_pages->question_text ?></strong> 
           <? foreach( $options as $option ): ?>
-            <? 
-              $budgetType = (object) $project->budgetType();
-              $price = ( $project_type->minimum_price + ( $option->value - 1 ) * 150 ) * $budgetType->prize_multiplier + $budgetType->fee;
-            ?>
             <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?> 
-            <?= form_label( $radio.$option->text.' ( '.money( $price, true ) .' )', 'option_'.$option->value) ?>
+            <?= form_label( $radio.$option->text, 'option_'.$option->value) ?>
           <? endforeach ?> 
         </div>
         <div class="append-bottom span-13 append-10">
