@@ -1,0 +1,545 @@
+- job_id: 1
+  provider_id: 47
+  cover_letter: asdf
+  activity_date: |
+    2010-10-21 11:36:49
+  status: 1
+  invite_msg: 
+  bid: 5.04
+  upfront_payment: 0
+  delivery: 1
+  file: c651daa31fba6825c4d786783d6a9a30.JPG
+  id: 1
+  provider_title: Awesome Designer Dude
+- job_id: 2
+  provider_id: 60
+  cover_letter: |
+    Hello sir,
+    I am totally qualified for this job.
+    Would you hire me?
+    
+    P.S Here's a picture of my dog
+  activity_date: |
+    2010-10-25 15:38:17
+  status: 3
+  invite_msg: 
+  bid: 15.11
+  upfront_payment: 0
+  delivery: 5
+  file: fc5bb08fb2507c5931bed2e343a3f8c1.JPG
+  id: 2
+  provider_title: 
+- job_id: 3
+  provider_id: 60
+  cover_letter: |
+    Hello Doug,
+    
+    I am interested in applying for the data entry job. I have enough time and reliable internet connection to support the job. I am knowledgeable in excel and sending emails.
+    
+    Thank you.
+    
+    Best regards,
+    Mary Jane
+  activity_date: |
+    2011-04-25 11:56:19
+  status: 4
+  invite_msg: 
+  bid: 17.65
+  upfront_payment: 0
+  delivery: 5
+  file: 
+  id: 3
+  provider_title: email marketing assistant
+- job_id: 4
+  provider_id: 60
+  cover_letter: |
+    I can accomplish the following:
+    - coding of the theme
+    - integration with wordpress 
+    - automation with facebook and twitter
+    - facebook and twitter setup 
+    - documentation and how-to guide creation
+    - mobile theme creation and integration (for iPhone, iPod touch, Android, Palm Pre/Pixi, and BlackBerry Storm/Torch)
+  activity_date: |
+    2010-11-03 14:16:45
+  status: 5
+  invite_msg: 
+  bid: 2215.95
+  upfront_payment: 553.99
+  delivery: 2
+  file: 
+  id: 4
+  provider_title: Web, SEO and Social Media developer
+- job_id: 5
+  provider_id: 60
+  cover_letter: |
+    Hi,
+    
+    I have excellent skills with twitter and can complete this job for you.
+  activity_date: |
+    2010-11-08 14:48:09
+  status: 6
+  invite_msg: 
+  bid: 17.65
+  upfront_payment: 2.65
+  delivery: 3
+  file: 
+  id: 5
+  provider_title: 
+- job_id: 6
+  provider_id: 60
+  cover_letter: As provided earlier
+  activity_date: |
+    2010-11-15 22:57:23
+  status: 7
+  invite_msg: 
+  bid: 11.76
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 6
+  provider_title: Developer
+- job_id: 7
+  provider_id: 60
+  cover_letter: |
+    hello Fraser,
+    this is George
+  activity_date: |
+    2010-11-23 14:05:05
+  status: 8
+  invite_msg: 
+  bid: 1.18
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 7
+  provider_title: SEO expert
+- job_id: 8
+  provider_id: 60
+  cover_letter: bid based on 15 * $3
+  activity_date: |
+    2010-11-24 19:25:50
+  status: 9
+  invite_msg: 
+  bid: 52.94
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 8
+  provider_title: 
+- job_id: 19
+  provider_id: 61
+  cover_letter: hi
+  activity_date: |
+    2010-12-07 13:46:05
+  status: 9
+  invite_msg: 
+  bid: 49.86
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 9
+  provider_title: Graphic Designer
+- job_id: 14
+  provider_id: 61
+  cover_letter: |
+    Hi,
+    No problem, will be done in less than two hours!
+    Contact me!
+  activity_date: |
+    2010-12-19 06:56:06
+  status: 6
+  invite_msg: 
+  bid: 35.29
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 10
+  provider_title: 
+- job_id: 15
+  provider_id: 61
+  cover_letter: |
+    Hello,
+    I can get you what you want! Contact me!
+    Best Regards.
+  activity_date: |
+    2010-12-19 06:42:40
+  status: 6
+  invite_msg: 
+  bid: 58.82
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 11
+  provider_title: 
+- job_id: 10
+  provider_id: 61
+  cover_letter: |
+    Dear Sir,
+    I would like to offer my services for your project. I am a very experienced Designer/Developer with over 3 years of experience in different areas of Designing (logos,web,graphics) and development( PHP/MYSQL/AJAX).
+    Please also take a look at some of the other projects that I have completed recently.
+    http://www.optionsm.com (this link goes outside odesk.com)
+    http://www.sickmanentertainment.com (this link goes outside odesk.com)
+    http://www.giki.edu.pk (this link goes outside odesk.com) (Website for my University with my team.)
+    (You can visit the Portfolio section of my profile to find out more about these projects).
+    Although I was not active on oDesk recently, and understand that this might be a cause of hesitation on your part to hire me, it is my request that you base your decision on my portfolio and samples of my work.
+    I am a dedicated and devoted individual and would try to do the job to your utmost satisfaction. We can discuss this and other details any day of the week , any time on Google Talk, Yahoo , MSN or SKYPE(bilalahmed55) .
+    Thankyou.
+  activity_date: |
+    2010-12-01 00:36:07
+  status: 7
+  invite_msg: 
+  bid: 47.06
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 12
+  provider_title: 
+- job_id: 9
+  provider_id: 61
+  cover_letter: |
+    Dear Sir,
+    I would like to offer my services for your project. I am a very experienced Designer/Developer with over 3 years of experience in different areas of Designing (logos,web,graphics) and development( PHP/MYSQL/AJAX).
+    Please also take a look at some of the other projects that I have completed recently.
+    http://www.optionsm.com (this link goes outside odesk.com)
+    http://www.sickmanentertainment.com (this link goes outside odesk.com)
+    http://www.giki.edu.pk (this link goes outside odesk.com) (Website for my University with my team.)
+    (You can visit the Portfolio section of my profile to find out more about these projects).
+    Although I was not active on oDesk recently, and understand that this might be a cause of hesitation on your part to hire me, it is my request that you base your decision on my portfolio and samples of my work.
+    I am a dedicated and devoted individual and would try to do the job to your utmost satisfaction. We can discuss this and other details any day of the week , any time on Google Talk, Yahoo , MSN or SKYPE(bilalahmed55) .
+    Thankyou.
+  activity_date: |
+    2010-12-01 00:37:06
+  status: 7
+  invite_msg: 
+  bid: 11.76
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 13
+  provider_title: 
+- job_id: 12
+  provider_id: 60
+  cover_letter: |
+    Dear Sir,
+    I would like to offer my services for your project. I am a very experienced Designer/Developer with over 3 years of experience in different areas of Designing (logos,web,graphics) and development( PHP/MYSQL/AJAX).
+    Please also take a look at some of the other projects that I have completed recently.
+    http://www.optionsm.com (this link goes outside odesk.com)
+    http://www.sickmanentertainment.com (this link goes outside odesk.com)
+    http://www.giki.edu.pk (this link goes outside odesk.com) (Website for my University with my team.)
+    (You can visit the Portfolio section of my profile to find out more about these projects).
+    Although I was not active on oDesk recently, and understand that this might be a cause of hesitation on your part to hire me, it is my request that you base your decision on my portfolio and samples of my work.
+    I am a dedicated and devoted individual and would try to do the job to your utmost satisfaction. We can discuss this and other details any day of the week , any time on Google Talk, Yahoo , MSN or SKYPE(bilalahmed55) .
+    Thankyou.
+  activity_date: |
+    2010-12-01 00:38:48
+  status: 7
+  invite_msg: 
+  bid: 35.29
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 14
+  provider_title: 
+- job_id: 13
+  provider_id: 63
+  cover_letter: 
+  activity_date: |
+    2010-12-01 17:20:42
+  status: 5
+  invite_msg: 
+  bid: 0
+  upfront_payment: 0
+  delivery: 0
+  file: 
+  id: 15
+  provider_title: 
+- job_id: 0
+  provider_id: 72
+  cover_letter: 
+  activity_date: |
+    2010-12-06 14:26:02
+  status: 6
+  invite_msg: 
+  bid: 0
+  upfront_payment: 0
+  delivery: 0
+  file: 
+  id: 16
+  provider_title: 
+- job_id: 16
+  provider_id: 72
+  cover_letter: |
+    Hi
+    
+      I am interested.
+  activity_date: |
+    2010-12-06 14:26:17
+  status: 9
+  invite_msg: 
+  bid: 21.15
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 17
+  provider_title: Graphic Designer
+- job_id: 17
+  provider_id: 71
+  cover_letter: hii
+  activity_date: |
+    2010-12-07 11:03:20
+  status: 4
+  invite_msg: 
+  bid: 24.71
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 18
+  provider_title: 
+- job_id: 18
+  provider_id: 66
+  cover_letter: 
+  activity_date: |
+    2010-12-07 10:58:58
+  status: 7
+  invite_msg: 
+  bid: 0
+  upfront_payment: 0
+  delivery: 0
+  file: 
+  id: 19
+  provider_title: 
+- job_id: 17
+  provider_id: 47
+  cover_letter: Let's see if this shows up for you as 21 dollars
+  activity_date: |
+    2010-12-07 11:12:56
+  status: 6
+  invite_msg: 
+  bid: 17.65
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 20
+  provider_title: 
+- job_id: 0
+  provider_id: 71
+  cover_letter: 
+  activity_date: |
+    2010-12-07 13:45:47
+  status: 6
+  invite_msg: 
+  bid: 0
+  upfront_payment: 0
+  delivery: 0
+  file: 
+  id: 21
+  provider_title: 
+- job_id: 20
+  provider_id: 66
+  cover_letter: Bid changed.
+  activity_date: |
+    2010-12-10 17:37:46
+  status: 9
+  invite_msg: 
+  bid: 81
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 22
+  provider_title: Designer
+- job_id: 20
+  provider_id: 47
+  cover_letter: How much will this be?
+  activity_date: |
+    2010-12-08 10:50:43
+  status: 6
+  invite_msg: 
+  bid: 81.59
+  upfront_payment: 0
+  delivery: 2
+  file: 
+  id: 23
+  provider_title: 
+- job_id: 1
+  provider_id: 2666
+  cover_letter: |
+    is this still open?
+    
+    the details are confusing
+  activity_date: |
+    2011-01-08 03:10:08
+  status: 6
+  invite_msg: 
+  bid: 205.88
+  upfront_payment: 102.94
+  delivery: 1
+  file: 
+  id: 24
+  provider_title: 
+- job_id: 21
+  provider_id: 2461
+  cover_letter: |
+    Hi 
+    I can do it v easily  .
+    Just  look at my work 
+    www.clinicyou.com
+    www.path2usa.com
+    
+    Thanks
+    Regards
+    Jimmy
+  activity_date: |
+    2011-01-12 04:14:35
+  status: 6
+  invite_msg: 
+  bid: 906.53
+  upfront_payment: 226.64
+  delivery: 2
+  file: b772f7ecaa4934547492e94d1e1a17cf.pdf
+  id: 25
+  provider_title: 
+- job_id: 25
+  provider_id: 1535
+  cover_letter: I am sending you a sample of one of my works.
+  activity_date: |
+    2011-01-12 08:13:08
+  status: 6
+  invite_msg: 
+  bid: 41.18
+  upfront_payment: 0
+  delivery: 1
+  file: 15ea4cd0a9b0b0c27017e1caa7277fb3.jpg
+  id: 26
+  provider_title: 
+- job_id: 26
+  provider_id: 50
+  cover_letter: |
+    Hello,
+    
+    I am knowledgeable in MS Office (word and excel) and have several experiences in data entry jobs.
+    
+    Thank you.
+  activity_date: |
+    2011-01-13 18:23:19
+  status: 9
+  invite_msg: 
+  bid: 50.36
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 27
+  provider_title: freelance administrative support
+- job_id: 30
+  provider_id: 2813
+  cover_letter: Hi Bobbie ..as u said...Thanks!
+  activity_date: |
+    2011-02-10 16:14:32
+  status: 9
+  invite_msg: 
+  bid: 175
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 28
+  provider_title: Rify29
+- job_id: 32
+  provider_id: 3527
+  cover_letter: |
+    Hi,
+    
+    I am applying for the job posting. Thank you very much!
+    
+    Judi
+  activity_date: |
+    2011-04-25 17:47:10
+  status: 9
+  invite_msg: 
+  bid: 5.88
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 29
+  provider_title: Lead Researcher
+- job_id: 33
+  provider_id: 3529
+  cover_letter: I want to continue my job.
+  activity_date: |
+    2011-05-01 07:57:52
+  status: 9
+  invite_msg: 
+  bid: 19
+  upfront_payment: 0
+  delivery: 5
+  file: 
+  id: 30
+  provider_title: Crazed List Marketing
+- job_id: 34
+  provider_id: 3529
+  cover_letter: 
+  activity_date: |
+    2011-04-28 18:29:11
+  status: 5
+  invite_msg: 
+  bid: 0
+  upfront_payment: 0
+  delivery: 0
+  file: 
+  id: 31
+  provider_title: 
+- job_id: 37
+  provider_id: 60
+  cover_letter: |
+    Dear Sir,
+    I would like to offer my services for your project. I am a very experienced Designer with over 3 years of experience in different areas of Designing (logos,web,graphics). 
+    
+    Please also take a look at some of the other Graphic related projects that I have completed recently.
+    
+    http://www.optionsm.com
+    http://www.bismillah.com    
+    http://www.giki.edu.pk    (Website for my University with my team.)
+     (You can visit the Portfolio section of my profile to find out more about these projects).
+      
+    Although I have just started working on HireTheWorld, and understand that this might be a cause of hesitation on your part to hire me, it is my request that you base your decision on my portfolio and samples of my work.
+    
+    I  am a dedicated and devoted individual and would try to do the job to your utmost satisfaction. We can discuss this and other details any day of the week , any time on Google Talk, Yahoo or MSN.  
+    
+     Thankyou.
+  activity_date: |
+    2011-05-05 13:40:08
+  status: 7
+  invite_msg: 
+  bid: 25
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 32
+  provider_title: 
+- job_id: 36
+  provider_id: 60
+  cover_letter: |
+    Dear Sir,
+    I would like to offer my services for your project. I am a very experienced Designer with over 3 years of experience in different areas of Designing (logos,web,graphics). 
+    
+    Please also take a look at some of the other Graphic related projects that I have completed recently.
+    
+    http://www.optionsm.com
+    http://www.bismillah.com    
+    http://www.giki.edu.pk    (Website for my University with my team.)
+     (You can visit the Portfolio section of my profile to find out more about these projects).
+      
+    Although I have just started working on HireTheWorld, and understand that this might be a cause of hesitation on your part to hire me, it is my request that you base your decision on my portfolio and samples of my work.
+    
+    I  am a dedicated and devoted individual and would try to do the job to your utmost satisfaction. We can discuss this and other details any day of the week , any time on Google Talk, Yahoo or MSN.  
+    
+     Thankyou.
+  activity_date: |
+    2011-05-05 13:40:25
+  status: 7
+  invite_msg: 
+  bid: 25
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 33
+  provider_title:

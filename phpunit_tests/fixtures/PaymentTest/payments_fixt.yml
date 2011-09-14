@@ -1,0 +1,138 @@
+### fixtures for test_readBySource 
+- id: 51
+  source_id: 1357
+  site: 2
+  amount: 1000
+  date: 2011-09-12
+  type: 5
+  note: "Some contest with ID 1357"
+  funded: 1
+  subtype: 1
+- id: 52
+  source_id: 1357
+  site: 2
+  amount: 176.47
+  date: 2011-09-12
+  type: 6
+  note: "Fee on some contest with ID 1357"
+  funded: 1
+  subtype: 1
+- id: 53
+  source_id: 1357
+  site: 2
+  amount: 1000
+  date: 2011-09-12
+  type: 2
+  note: "Refund on contest with ID 1357"
+  funded: 1
+  subtype: 1
+
+# fixtures for test_source
+- id: 1
+  source_id: 1
+  site: 3
+  amount: 1000
+  date: 2011-09-08
+  type: 1
+  note: "Milestone payment for assignment with ID 1"
+  funded: 1
+  subtype: 1
+- id: 2
+  source_id: 1
+  site: 3
+  amount: 1000
+  date: 2011-09-09
+  type: 1
+  note: "Milestone payment for assignment with ID 1"
+  funded: 1
+  subtype: 1
+- id: 3
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 4
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 5
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 6
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 7
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 8
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 9
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 10
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 11
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
+- id: 12
+  source_id: 1
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "Pretty ok work"
+  funded: 1
+  subtype: 1
