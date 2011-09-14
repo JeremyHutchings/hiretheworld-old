@@ -533,7 +533,7 @@ class Job extends BaseProject
   public function allowInterview($user)
   {    
     // The job should exist
-    if( !$job->exists() or $this->deleted ) return false;
+    if( !$this->exists() or $this->deleted ) return false;
     
     // The user should exist
     $user_id = self::checkUser($user);
@@ -553,7 +553,7 @@ class Job extends BaseProject
   public function allowMessage($user)
   {
     // The job should exist and should not be in the 'draft' stage
-    if( !$job->exists() or $this->deleted or $this->status == self::$_STATUS['draft'] ) return false;
+    if( !$this->exists() or $this->deleted or $this->status == self::$_STATUS['draft'] ) return false;
     
     // The user should exist
     $user_id = self::checkUser($user);
