@@ -84,7 +84,11 @@ class Applications extends CI_Controller {
     else $this->application->read( array('provider_id' => $provider_id, 'job_id' => $object_id) );
     
     $job = $this->application->job();
-    if( $this->auth_user->owns($job) )
+    if( $this->auth_user->id == $this->application->provider_id )
+    {
+      redirect('freelance/jobs/view/'.$job->id); 
+    }
+    elseif( $this->auth_user->owns($job) )
     {
       $this->load->model('dt_user', 'dt_user', true);
       $this->load->model('comment', 'comment', true);
@@ -120,44 +124,32 @@ class Applications extends CI_Controller {
 
       if( !$this->application->status or !$this->application->isApplied() ) // If withdrawn, can still re-apply
       {
-        // check if user has already applied or been rejected
-        $this->application->read( $this->auth_user->id, $jobID );
+        $this->load->model('assignment', 'assignment', true);
+        $this->job->read($jobID);
 
-        if( !$this->application->status or !$this->application->isApplied() ) // If withdrawn, can still re-apply
+        if ($this->auth_user->id != $this->job->owner_id)
         {
-          $this->load->model('assignment', 'assignment', true);
-          $this->job->read($jobID);
+          $data['job'] = $this->job;
+          $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
+          $data['assignment'] = $this->assignment;
 
-          if ($this->auth_user->id != $this->job->owner_id)
-          {
-            $data['job'] = $this->job;
-            $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-            $data['assignment'] = $this->assignment;
-
-            $data['assets'] = get_assets('freelance/applications/form');
-            $data['page_title'] ='Apply for '.$this->job->title;
-            $data['page_description'] = '';
-            $data['view'] = 'applications/form';
-            $data['page'] = 'form';
-            $this->load->view('includes/main', $data);
-          }
-          else
-          {
-            $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
-            redirect('freelance/jobs/view/'.$jobID);
-          }
-
+          $data['assets'] = get_assets('freelance/applications/form');
+          $data['page_title'] ='Apply for '.$this->job->title;
+          $data['page_description'] = '';
+          $data['view'] = 'applications/form';
+          $data['page'] = 'form';
+          $this->load->view('includes/main', $data);
         }
         else
         {
-          $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
+          $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
           redirect('freelance/jobs/view/'.$jobID);
         }
       }
       else
       {
-        $this->session->set_usermsg(3, 'Please complete your profile before applying to a job.');
-        redirect('home');
+        $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
+        redirect('freelance/jobs/view/'.$jobID);
       }
     }
     else
@@ -343,8 +335,8 @@ class Applications extends CI_Controller {
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->toApplication($this->application);
 
-        if( !$this->application->is('hired') and !$this->application->is('pending') and !$this->application->is('interviewing') )
-          $this->application->interview();
+        // Update last activity date of the application object and change application status to 'interviewing' if necessary
+        $this->application->interview();
 
         if( $this->application->is('hired') ) // if the candidate is hired for this job
           $this->notification->commentOnContract($this->comment, $this->application->assignment());
@@ -440,7 +432,8 @@ class Applications extends CI_Controller {
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
-      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->bid, 2)) )
+      //if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->bid, 2)) )
+      if(true)
       {
         $this->load->model('dt_user', 'dt_user', true);
         $this->load->model('assignment', 'assignment', true);
@@ -491,24 +484,58 @@ class Applications extends CI_Controller {
       $title = $this->input->post('provider_title');
 
       $this->application->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
-
-      if( $title ) $this->application->provider_title = $title;
-      $this->application->makeJobOffer();
-      
       $this->load->model('comment', 'comment', true);
-      $this->comment->populate( $this->input );
-      $this->comment->user_id = $this->auth_user->id;
-      $this->comment->date = date('Y-m-d H:i:s');
-      $this->comment->toApplication($this->application);
-
-      $this->load->model('notification', 'notification', true);
-      $this->notification->jobOffer($this->job, $this->application);
-
-      $data['data'] = true;
-      $this->session->set_usermsg(2, 'You have successfully sent a job offer to '.$this->application->provider()->displayName().'.');
+      
+      $errors = false;
+      if( trim($_FILES['attachment']['name']) !='' )
+      {
+        $config['upload_path'] = './application/tmp/';
+        $config['max_size'] = '5120';
+        $config['encrypt_name'] = true;
+        $config['allowed_types'] = '*';
+        $this->load->library('upload', $config);
+        if( !$this->upload->do_upload('attachment') )
+        {
+          $errors = $this->upload->display_errors();
+        }
+        else
+        {
+          $data = $this->upload->data();
+          if( !$this->comment->saveFile($data) )
+            $errors = true;
+        }
+      }
+      
+      if( !$errors )
+      {
+        $this->comment->populate( $this->input );
+        $this->comment->user_id = $this->auth_user->id;
+        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->toApplication($this->application);
+      
+        if( $title ) $this->application->provider_title = $title;
+        $this->application->makeJobOffer();
+  
+        $this->load->model('notification', 'notification', true);
+        $this->notification->jobOffer($this->job, $this->application);
+  
+        $this->session->set_usermsg(2, 'You have successfully sent a job offer to '.$this->application->provider()->displayName().'.');
+      }
+      else
+      {
+        if ( $this->upload->file_size > $config['max_size'] )
+        {
+          $this->session->set_usermsg(4, 'Sorry, the file you are attempting to upload is larger than the permitted size. <br />Please make sure the file size
+          is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#message-form">try again</a>.');
+        }
+        else 
+        {
+          $this->session->set_usermsg(4, 'Sorry, we were unable to send your message. There was a problem uploading the file. 
+          You may <a class="scroll-to-interview-thread" href="#message-form">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        }
+        redirect($redirect_link, true);
+      }
     }
-    else
-      $data['data'] = false;
 
     redirect("freelance/applications/view/$job_id/$provider_id");
   }

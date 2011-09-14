@@ -116,15 +116,15 @@
       </div>
       <? // PAYMENTS BOX ?>
       <div class="span-15 box prepend-top">
-        <div class="span-11 header-xlg"><strong>Payment Log</strong></div>
+        <div class="span-10 header-xlg"><strong>Payment Log</strong></div>
         <? if( $application->is('pending') ): ?>
           <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has not accepted your job offer yet.' ?></div>
         <? elseif( $application->is('withdrawn') ): ?>
           <div class="span-12 header-lg"><? echo $assignment->provider()->_html->displayName().' has withdrawn from this assignment.' ?></div>
         <? elseif( $application->is('hired') ): ?>
           <? if( $this->auth_user->owns($job) and !$assignment->isEnded() ): ?>
-          <div class="span-4 align-right last">
-            <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action" id="pay-link" title="Make Payment">Make Payment</a>
+          <div class="span-5 align-right last">
+            <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action small" id="pay-link" title="Make Payment">Make one time payment</a>
           </div>
           <? endif ?>
         <? endif ?>

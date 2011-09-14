@@ -187,7 +187,6 @@ class Notification extends BaseModel
       'label' => 'Application Rejected',
       'code'  => 'j',
       'email' => 'emails/application-rejected',
-      'link'  => 'freelance/applications/archive',
       'user'  => 'p',
       'default' => true
     ),
@@ -524,7 +523,6 @@ class Notification extends BaseModel
   *
   *
   */
-
   function defaultFor($groupCode = null, $user = null)
   {
     return $this->allInGroup($groupCode, $user, true);
@@ -681,17 +679,7 @@ class Notification extends BaseModel
    */
   function user()
   {
-    $index = '_notification_user_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('htw_user', $name, true);
-      $ci->$name->read($this->user_id);
-      $this->$index = $ci->$name;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'user_id');
   }
 
   /**
@@ -738,6 +726,9 @@ class Notification extends BaseModel
       break;
       case '14':  // Assignment Ended and feedback wanted
         return site_url('freelance/assignments/feedback/'.$this->source_id);
+      break;
+      case '18':  // Application Rejected
+        return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19':  // Comments on Contract
         return site_url('freelance/assignments/view/'.$this->source_id.'/#interview-thread', true);
@@ -823,7 +814,10 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
-        return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
+        if( $ci->project->is('dt_project') )
+          return site_url('designtourney/projects/new/'.$ci->project->id);
+        else
+          return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;
       case '53':
         $contest = $this->db->select('id, name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
@@ -1198,7 +1192,7 @@ class Notification extends BaseModel
     $data['project'] = $entry->project();
     $data['prize_rank'] = $entry->rank();
     $budget = $entry->project()->budgetType();
-    $data['minimum_prize'] = $entry->project()->projectType()->minimum_price * $budget['prize_multiplier'];
+    $data['minimum_prize'] = $entry->project()->minimumPrize() * $budget['prize_multiplier'];
     $data['source_id'] = $entry->project()->id;
     $data['body'] = 'You Won the "' . $entry->project()->name .'" Contest';
     $data['subject'] = 'You Won the "' . $entry->project()->name .'" Contest';

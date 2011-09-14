@@ -155,7 +155,7 @@ class PaymentMethod extends BaseModel
 
     if ( !$includeExternal ) $conditions['external'] = 0;
 
-    return parent::get($conditions, array('primary'=>'desc','id'=>'asc'));
+    return parent::get($conditions, array('primary'=>'desc', 'id'=>'asc'));
   } // get
 
   /**

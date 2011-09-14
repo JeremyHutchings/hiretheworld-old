@@ -5,7 +5,6 @@
   </div>
 </div>
 
-<? // JOB POSTINGS ?>
 <div class="portalBlock span-24 prepend-top">
   <div class="portalHeader span-24">
     <h3><?= $page_subtitle ?></h3>

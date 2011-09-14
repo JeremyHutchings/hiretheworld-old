@@ -25,29 +25,79 @@
           <?= form_textarea('description','','class="char-count help" maxlength="500"') ?>
         </div>
       </div>
-      <div class="span-22 last append-bottom">
-        <strong>Any stock images or clipart must be declared to the project leader</strong>
-      </div>
-      <div class="span-22 last">
-        <div class="span-1">
-    		  <?= form_radio(array('name'=>'originality','id'=>'originality','value'=>'original','checked'=>false,'class'=>'required')) ?>
+
+      <!-- For logo contests, remove the radio button to choose stock images, and replace with 2 checkboxes
+           one for originality and one for no stock images -->
+      <? if (strtolower($project->projectType()->name) == 'logo' ): ?>
+        <div class="span-22 last append-bottom">
+          <strong>Please confirm the following:</strong>
         </div>
-        <div class="span-21 last">
-   			  <?= form_label('My Entry is 100% original','originality') ?>
-        </div>
-      </div>
-      <div class="span-22 last append-bottom">
-        <div class="span-1">
-    		  <?= form_radio(array('name'=>'originality','id'=>'originalitynot','value'=>'clip-stock','checked'=>false,'class'=>'required')) ?>
-        </div>
-        <div class="span-21 last">
-   			  <?= form_label('Entry contains images that are not my own','originalitynot') ?>
-        </div>
-      </div>
-      <div class="span-22 last hidden append-bottom" id="clipart">
         <div class="span-22 last">
-          <a href="#" id="add_more">Add another URL</a>
+          <div class="span-1">
+            <?= form_checkbox(array('name'=>'originality','id'=>'originality','value'=>'original','checked'=>false,'class'=>'required')) ?>
+          </div>
+          <div class="span-21 last">
+            <?= form_label('My Entry is 100% original','originality') ?>
+          </div>
         </div>
+        <div class="span-22 last">
+          <div class="span-1">
+            <?= form_checkbox(array('name'=>'no_stock_photos','id'=>'no_stock_photos','value'=>'original','checked'=>false,'class'=>'required')) ?>
+          </div>
+          <div class="span-21 last">
+            <?= form_label('My Entry does not use stock photos','no_stock_photos') ?>
+          </div>
+        </div>
+        
+      <!-- Non logo contests use the normal setup -->
+      <? else: ?>      
+        <div class="span-22 last append-bottom">
+          <strong>Any stock images or clipart must be declared to the project leader</strong>
+        </div>
+        <div class="span-22 last append-bottom">
+          <strong>Please confirm the following:</strong>
+        </div>
+        <div class="span-22 last">
+          <div class="span-1">
+            <?= form_radio(array('name'=>'originality','id'=>'originality','value'=>'original','checked'=>false,'class'=>'required')) ?>
+          </div>
+          <div class="span-21 last">
+            <?= form_label('My Entry is 100% original','originality') ?>
+          </div>
+        </div>
+        <div class="span-22 last append-bottom">
+          <div class="span-1">
+            <?= form_radio(array('name'=>'originality','id'=>'originalitynot','value'=>'clip-stock','checked'=>false,'class'=>'required')) ?>
+          </div>
+          <div class="span-21 last">
+            <?= form_label('Entry contains images that are not my own','originalitynot') ?>
+          </div>
+        </div>
+        <div class="span-22 last hidden append-bottom" id="clipart">
+          <div class="span-22 last">
+            <a href="#" id="add_more">Add another URL</a>
+          </div>
+        </div>
+        
+        <!-- Contests that involve materials which get printed have a checkbox to indicate the file is designed for 300 DPI printing and fits a CMYK gamut -->
+        <? if ($project->projectType()->isPrintedType()): ?>
+          <div class="span-22 last">
+            <div class="span-1">
+              <?= form_checkbox(array('name'=>'printer_safe','id'=>'printer_safe','value'=>'printer_safe','checked'=>false,'class'=>'required')) ?>
+            </div>
+            <div class="span-21 last">
+              <?= form_label('My entry is made at 300 DPI and is visible in CMYK','printer_safe') ?>
+            </div>
+          </div>
+        <? endif ?>
+      <? endif ?>
+      <div class="span-22 last">
+          <div class="span-1">
+            <?= form_checkbox(array('name'=>'design_brief','id'=>'design_brief','value'=>'design_brief','checked'=>false,'class'=>'required')) ?>
+          </div>
+          <div class="span-21 last">
+            <?= form_label('I have read the design brief','design_brief') ?>
+          </div>
       </div>
       <div class="span-22 last">
         <div class="span-1">
@@ -81,13 +131,13 @@
       <?= form_input('url[]','','class="required"') ?>
     </div>
     <div class="span-1 text-left">
-      <?= form_checkbox(array('name'=>'must_purchase[]', 'id'=>'must_purchase[]','value'=>0)) ?>
+      <?= form_checkbox(array('name'=>'must_purchase[]', 'id'=>'must_purchase[0]','value'=>0)) ?>
     </div>
     <div class="span-4">
-      <?= form_label('Must Purchase','must_purchase[]') ?>
+      <?= form_label('Must Purchase','must_purchase[0]') ?>
     </div>
-    <div class="span-5 text-left">
-      $<?= form_input('price[]') ?>
+    <div class="span-5 text-left hidden price">
+      $<?= form_input('price[]','','class="digits"') ?>
     </div> 
     <div class="span-2 last">
       <a href="#" class="remove">remove</a>

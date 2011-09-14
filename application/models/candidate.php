@@ -64,7 +64,7 @@ class Candidate extends BaseModel
    * prepares an application status for the filter
    *
    * @param {mixed} $status null by default
-   * 
+   *
    * @return {array}
    */
   protected static function statusFilter( $status )
@@ -93,7 +93,7 @@ class Candidate extends BaseModel
           return array($status);
       }
     }
-    
+
     return array();
   }
 
@@ -111,8 +111,7 @@ class Candidate extends BaseModel
   {
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
-      
-    $this->db->group_by($this->_table.'.id');
+
     if ( is_null($order_by) ) $order_by = array( 'activity_date' => 'DESC' );
     if ( !is_null($limit) )
     {
@@ -127,13 +126,13 @@ class Candidate extends BaseModel
    *
    * @param {array} $conditions : filters
    *
-   * @return {integer} 
+   * @return {integer}
    */
   public function count( $conditions = null )
   {
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
-    
+
     return parent::count( $conditions );
   }
 
@@ -182,7 +181,11 @@ class Candidate extends BaseModel
   }
 
   /**
-   * returns an instance of the assignment model object for the candidate's assignment
+   * returns an instance of the assignment model object for the
+   * candidate's assignment
+   *
+   * We are NOT calling getRelatedModel because $this->id is not the
+   * primary key of the assignment model.  (TODO)
    *
    * @return object
    */
@@ -226,7 +229,7 @@ class Candidate extends BaseModel
     if (!array_key_exists($this->delivery, self::$_DELIVERY)) return "";
     return self::$_DELIVERY[$this->delivery];
   }
-  
+
   /**
    * returns the bid description
    *
@@ -259,7 +262,7 @@ class Candidate extends BaseModel
         return number_format($this->bid, 2, '.', '');
     }
   }
-  
+
   /**
    * returns the upfront payment percent
    *
@@ -267,8 +270,8 @@ class Candidate extends BaseModel
    */
   public function upfrontPaymentPercent()
   {
-	if( $this->bid > 0 )
-	  return round($this->upfront_payment / $this->bid * 100, 0);
+  if( $this->bid > 0 )
+    return round($this->upfront_payment / $this->bid * 100, 0);
     else
       return 0;
   }
@@ -302,8 +305,8 @@ class Candidate extends BaseModel
     else
     {
       $diff = diffToString(diff($now, $this->activity_date));
-  
-      if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Message sent '.$diff;
+
+      if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Last message '.$diff;
       elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
       elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
       elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
@@ -317,7 +320,7 @@ class Candidate extends BaseModel
    * Returns 'true' if a the application has the given status.
    * If the applcation doesn't exist it has no status
    *
-   * @param {mixed} $status 
+   * @param {mixed} $status
    *
    * @return boolean
    */
@@ -350,7 +353,7 @@ class Candidate extends BaseModel
    */
   public function isArchived()
   {
-    return ($this->exists() 
+    return ($this->exists()
        and ($this->status == self::$_STATUS['rejected']
          or $this->status == self::$_STATUS['withdrawn']));
   }
@@ -410,10 +413,10 @@ class Candidate extends BaseModel
   public function allowMessage($user)
   {
     if( !$this->exists() ) return false;
-    
+
     if( is_object($user) ) $userId = $user->id;
     else $userId = $user;
-    
+
     if( $this->job()->owner_id ==  $userId )
       return ($this->status != self::$_STATUS['draft']);
     elseif( $this->provider_id ==  $userId )
@@ -429,7 +432,7 @@ class Candidate extends BaseModel
    */
   public function paidToContractor()
   {
-	// @todo don't load model objects here. 
+  // @todo don't load model objects here.
     $name = '_candidate_'.$this->id.'_assignment';
     $CI = &get_instance();
     $CI->load->model('assignment', $name, true);
@@ -443,7 +446,7 @@ class Candidate extends BaseModel
    */
   public function totalCharged()
   {
-	// @todo don't load model objects here. 
+  // @todo don't load model objects here.
     $name = '_candidate_'.$this->id.'_assignment';
     $CI = &get_instance();
     $CI->load->model('assignment', $name, true);
@@ -499,7 +502,7 @@ class Candidate extends BaseModel
   public function createNew($jobId, $user, $input = null, $startStatus = null)
   {
     $ci = &get_instance();
-   
+
     // Create a model for the application's provider if an ID is all we have so far
     if( !is_object($user) )
     {
@@ -520,16 +523,16 @@ class Candidate extends BaseModel
     }
     else
     {
-      // For completely new applications: clear the application content 
+      // For completely new applications: clear the application content
       $this->clear();
     }
 
     // Populate application with new data
-    if( !is_null($input) ) $this->populate($input);  
-    
+    if( !is_null($input) ) $this->populate($input);
+
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
-    $this->provider_id = $user->id;   
+    $this->provider_id = $user->id;
 
     // If the initial status was specified - start with it
     if( !is_null($startStatus) )
@@ -539,25 +542,25 @@ class Candidate extends BaseModel
       $this->status = self::$_STATUS['interviewing'];
     elseif( $previousStatus > 0 )
       $this->status = $previousStatus;
-    // The application initial status depends on the freelancer's profile: 
+    // The application initial status depends on the freelancer's profile:
     // he can't really aply for jobs until he reaches the certain percent of profile completeness
     elseif( !$ci->htw_user->hasCompleted('registration') )
       $this->status = self::$_STATUS['draft'];
     else
       $this->status = self::$_STATUS['applied'];
-    
+
     // For some reason we store an actual dollar amount for upfront payments while changing a persent on the front-end...
     if( !is_null($input) and $input->post('upfront_percent') !== false )
       $this->upfront_payment = round($this->bid * $input->post('upfront_percent') / 100, 2);
 
     $this->save();
-    
+
     return $this;
   } // createNew
 
   /**
    * apply
-   * 
+   *
    * creates a new application for a given user and a given job.
    * A local synonym for the conventional method createNew()
    * @todo: remove this function when nobody uses it
@@ -570,12 +573,12 @@ class Candidate extends BaseModel
    */
   public function apply($jobId, $user, $input = null)
   {
-    return $this->createNew($jobId, $user, $input);    
+    return $this->createNew($jobId, $user, $input);
   } // apply
 
   /**
    * invites a freelancer to work
-   * 
+   *
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job
    */
@@ -590,12 +593,13 @@ class Candidate extends BaseModel
    */
   public function interview()
   {
-    $this->status = self::$_STATUS['interviewing'];
+    if( !$this->is('hired') and !$this->application->is('pending') )
+      $this->status = self::$_STATUS['interviewing'];
     $this->save();
   }
 
   /**
-   * updates the status of this aplication for a job to "rejected" 
+   * updates the status of this aplication for a job to "rejected"
    */
   public function reject()
   {
@@ -604,7 +608,7 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "withdrawn" 
+   * updates the status of this aplication for a job to "withdrawn"
    */
   public function withdraw()
   {
@@ -613,7 +617,7 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "rejected" 
+   * updates the status of this aplication for a job to "rejected"
    */
   public function makeJobOffer()
   {
@@ -640,7 +644,7 @@ class Candidate extends BaseModel
   {
     $this->status = self::$_STATUS['hired'];
     $this->save();
-    
+
     $assignment = $this->assignment();
     $assignment->job_id = $this->job_id;
     $assignment->provider_id = $this->provider_id;
@@ -654,19 +658,19 @@ class Candidate extends BaseModel
 
   /**
    * Passes the save call up to parent::save().
-   * 
+   *
    * Because the candidate model is independent of the job model and
    * does its own updates to the database, we need to hook onto the
    * places where it does updates to also update the SystemProject model
    * too.
-   * 
-   * @return boolean 
+   *
+   * @return boolean
    */
   public function save()
   {
     // Last activity date is now
     $this->activity_date = date('Y-m-d H:i:s');
-    
+
     // Save the record
     $ret = parent::save();
 
@@ -676,7 +680,7 @@ class Candidate extends BaseModel
     $CI = & get_instance();
     $CI->load->model_only('SystemProject');
     SystemProject::update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
-    
+
     return $ret;
   }
 

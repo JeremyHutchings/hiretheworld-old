@@ -158,6 +158,16 @@ img.flag
   margin: 0;
   padding: 4px;
 }
+
+#actions-right a.action
+{
+  display: block;
+  margin-left: 5px;
+  padding: 4px;
+  min-width: 100px;
+  float: right;
+}
+
 .hired-notice
 {
   border: 1px solid #609ED0;

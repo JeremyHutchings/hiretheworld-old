@@ -151,16 +151,20 @@ class HTW_Pagination extends CI_Pagination {
     $start = (($this->cur_page - $this->num_links) > 0) ? $this->cur_page - ($this->num_links - 1) : 1;
     $end   = (($this->cur_page + $this->num_links) < $num_pages) ? $this->cur_page + $this->num_links : $num_pages;
 
-    // Is pagination being used over GET or POST?  If get, add a per_page query
-    // string. If post, add a trailing slash to the base URL if needed
+    // Is pagination being used over GET or POST?  If get, add a
+    // per_page query string.  If post, add a trailing slash to the base
+    // URL if needed.  In either case, set the $suffix_char.  This
+    // should be blank for query strings, and a forward slash otherwise.
     if ($this->page_query_string === TRUE)
     {
       $glue_char = strpos($this->base_url, '?') ? '&' : '?';
       $this->base_url = rtrim($this->base_url) . $glue_char . $this->query_string_segment.'=';
+      $suffix_char = '';
     }
     else
     {
       $this->base_url = rtrim($this->base_url, '/') .'/';
+      $suffix_char = '/';
     }
 
       // And here we go...
@@ -169,7 +173,7 @@ class HTW_Pagination extends CI_Pagination {
     // Render the "First" link
     if  ($this->cur_page > ($this->num_links + 1))
     {
-      $output .= $this->first_tag_open.'<a href="'.$this->base_url.'1/">'.$this->first_link.'</a>'.$this->first_tag_close;
+      $output .= $this->first_tag_open.'<a href="'.$this->base_url.'1'.$suffix_char.'">'.$this->first_link.'</a>'.$this->first_tag_close;
     }
 
     // Render the "previous" link
@@ -177,7 +181,7 @@ class HTW_Pagination extends CI_Pagination {
     {
       $i = $uri_page_number - $this->per_page;
       if ($i == 0) $i = '';
-      $output .= $this->prev_tag_open.'<a href="'.$this->base_url.$i.'/">'.$this->prev_link.'</a>'.$this->prev_tag_close;
+      $output .= $this->prev_tag_open.'<a href="'.$this->base_url.$i.$suffix_char.'">'.$this->prev_link.'</a>'.$this->prev_tag_close;
     }
 
     // Write the digit links
@@ -195,7 +199,7 @@ class HTW_Pagination extends CI_Pagination {
         {
           $n = ($i == 0) ? '' : $i;
           $num_tag_open = str_replace('(:num)',$loop,$this->num_tag_open);
-          $output .= $num_tag_open.'<a href="'.$this->base_url.($n+1).'/">'.$loop.'</a>'.$this->num_tag_close;
+          $output .= $num_tag_open.'<a href="'.$this->base_url.($n+1).$suffix_char.'">'.$loop.'</a>'.$this->num_tag_close;
         }
       }
     }
@@ -203,14 +207,14 @@ class HTW_Pagination extends CI_Pagination {
     // Render the "next" link
     if ($this->cur_page < $num_pages)
     {
-      $output .= $this->next_tag_open.'<a href="'.$this->base_url.($this->cur_page * $this->per_page + 1).'/">'.$this->next_link.'</a>'.$this->next_tag_close;
+      $output .= $this->next_tag_open.'<a href="'.$this->base_url.($this->cur_page * $this->per_page + 1).$suffix_char.'">'.$this->next_link.'</a>'.$this->next_tag_close;
     }
 
     // Render the "Last" link
     if (($this->cur_page + $this->num_links) < $num_pages)
     {
       $i = (($num_pages * $this->per_page) - $this->per_page + 1);
-      $output .= $this->last_tag_open.'<a href="'.$this->base_url.$i.'/">'.$this->last_link.'</a>'.$this->last_tag_close;
+      $output .= $this->last_tag_open.'<a href="'.$this->base_url.$i.$suffix_char.'">'.$this->last_link.'</a>'.$this->last_tag_close;
       $this->last_page = $i;
     }
 

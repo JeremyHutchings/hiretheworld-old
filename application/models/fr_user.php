@@ -243,10 +243,11 @@ class FR_User extends HTW_User
     $index = '_hasApplied_'.$this->id.'_'.$jobId;
     if( !isset($this->_custom_vars[$index]) )
     {
+      $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
-      $ci->application->read( array('job_id' => $jobId, 'provider_id' => $this->id) );
-      $this->_custom_vars[$index] = $ci->application->isApplied();
+      $ci->load->model('candidate', $name, true);
+      $ci->$name->read( array('job_id' => $jobId, 'provider_id' => $this->id) );
+      $this->_custom_vars[$index] = $ci->$name->isApplied();
     }
     return $this->_custom_vars[$index];
   }

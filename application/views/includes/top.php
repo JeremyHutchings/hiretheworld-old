@@ -97,7 +97,6 @@
           <li><a href="<?= site_url('freelance/assignments') ?>">My Contracts</a></li>
         <? else: ?>
           <li><a href="<?= site_url('freelance/jobs/') ?>">My Job Postings</a></li>
-          <li><a href="<?= site_url('freelance/assignments') ?>">My Contracts</a></li>
           <li><a href="<?= site_url('freelance/jobs/create/') ?>">Post a Job</a></li>
         <? endif ?>
           <!--<li><a href="<?= site_url('freelance/manage/') ?>">Work &amp; Manage</a></li>-->
@@ -108,7 +107,7 @@
         <a class="aTop" href="<?= site_url('my-contests/') ?>">My Contests</a>
         <ul>
           <li><a href="<?= site_url('my-contests/') ?>">My Contests</a></li>
-          <li><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Contest</a></li>
+          <li><a href="<?= site_url('start-a-contest') ?>">Start a Contest</a></li>
         </ul>
       </li>
 
@@ -120,7 +119,7 @@
           <a class="aTop" href="<?= site_url('browse/ALL') ?>">Browse</a>
         <? endif ?>
         <ul>
-          <li><a href="<?= site_url('browse/') ?>">Find Jobs &amp; Contests</a></li>
+          <li><a href="<?= site_url('browse/OPEN') ?>">Find Jobs &amp; Contests</a></li>
           <li><a href="<?= site_url('contractors/browse-by-category/') ?>">Find Contractors</a></li>
         </ul>
       </li>

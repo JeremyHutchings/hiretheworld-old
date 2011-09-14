@@ -3,7 +3,7 @@
     <div class="span-23 prepend-1 last">Hire <?= $candidate->_html->displayName() ?></div>
   </div>
   <div class="span-24 last" id="form">
-    <form id="hire" method="post" action="<?= HTW.'freelance/applications/hireSubmit' ?>">
+    <form id="hire" action="<?= HTW.'freelance/applications/hireSubmit' ?>" method="post" enctype="multipart/form-data">
       <div class="span-15 last append-bottom prepend-top">
         <div class="span-4 align-right header-sm">
           <?= form_label('Contractor\'s Title') ?>:
@@ -18,6 +18,13 @@
         </div>
         <div class="span-19 align-right header-sm">
           <?= form_textarea('body',set_value('body'),'class="span-19 grey-background required"') ?>
+        </div>
+        <div class="span-4 align-right header-sm">
+          <?= form_label('Attachment','attachment') ?>
+        </div>
+        <div class="span-17 last">
+          <?= form_upload('attachment') ?>
+          <br /><br />&nbsp;Files may not be over the size of 4 MB
         </div>
       </div>
       <div class="span-8 last">
@@ -103,7 +110,7 @@
           <? endif ?>
         </div>
       </div>
-      <?= form_hidden('provider_id', $application->id) ?>
+      <?= form_hidden('provider_id', $application->provider_id) ?>
       <?= form_hidden('job_id', $job->id) ?>
       <div class="span-24 last append-bottom prepend-top">
         <div class="span-6 prepend-14"><a class="btn-submit action" href="#">Offer Job to Contractor</a></div>

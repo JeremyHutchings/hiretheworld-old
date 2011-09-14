@@ -51,7 +51,7 @@ class Projects extends CI_Controller
   {
     $this->project->initializeProject($project_type_id, $budget_type_id);
     if (
-        is_null($this->project->projectTypeMinimumPrice($project_type_id)) ||
+        is_null($this->project->minimumPrize($project_type_id)) ||
         !$this->project->budgetTypeExists($budget_type_id)
        )
     {
@@ -79,8 +79,8 @@ class Projects extends CI_Controller
       $data['budgetType'] = $this->project->budgetType();
       $data['project'] = $this->project;
 
-      $data['mandatory_questions'] = $this->project->getMandatoryQuestions();
-      $data['optional_questions'] = $this->project->getOptionalQuestions();
+      $data['mandatory_questions'] = $this->project->questions( 'mandatory' );
+      $data['optional_questions'] = $this->project->questions( 'optional' );
       $data['view'] = 'projects/default-form';
       $data['styles'] = $this->getStyles();
       $data['page'] = 'create';
@@ -115,7 +115,7 @@ class Projects extends CI_Controller
 
     $this->load->model('budget_types');
     $budgetType = $this->budget_types->get($this->input->post('budget_type_id'));
-    $projectMinPrice = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+    $projectMinPrice = $this->project->minimumPrize() * $budgetType['prize_multiplier'];
     $projectMinLength = $budgetType['min_length'];
     $projectMaxLength = $budgetType['max_length'];
 
@@ -130,7 +130,7 @@ class Projects extends CI_Controller
          ($this->input->post('draft') == 1) ||
          (
            $this->form_validation->run() &&
-        !is_null($this->project->projectTypeMinimumPrice($this->input->post('project_type_id'))) &&
+        !is_null($this->project->minimumPrize($this->input->post('project_type_id'))) &&
         $this->project->budgetTypeExists($this->input->post('budget_type_id'))
          )
        )
@@ -624,13 +624,6 @@ class Projects extends CI_Controller
     $data['project_awards'] = $this->project->combinedPrizeAmounts();
     $data['average_awards'] = $this->project->averageAwardAmount();
     $this->load->view('projects/statistics', $data);
-  }
-
-  function waitEmailConfirmation($project_id)
-  {
-    $this->auth_user->saveLastProject($project_id);
-    $this->session->set_usermsg(2, 'Your contest brief has been saved successfully. However, we have to confirm your email address before the contest gets published.');
-    redirect();
   }
 
   function pay($id, $type = "credit card", $purpose = 'publish')
@@ -1394,6 +1387,7 @@ class Projects extends CI_Controller
     if( $this->auth_user->loggedIn() )
     {
       $data['project'] = $this->project;
+      $this->project->initializeProject(0);
       $this->load->model('category', 'category', true);
       $this->load->model('projectType', 'projectType', true);
       $data['projectTypeObject'] = $this->projectType;

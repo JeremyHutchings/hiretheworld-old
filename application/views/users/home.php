@@ -191,7 +191,11 @@
                     <a href="<?= site_url(contest_uri($contest).'projects/preview/'.$contest->id) ?>"><?= $contest->_html->name ?></a>
                   <? endif ?>
                 <? elseif ( $contest->status('Draft') and $dt_user->owns($contest) ): ?>
-                  <a href="<?= site_url(contest_uri($contest).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id) ?>"><?= $contest->_html->name ?></a>
+                  <? if( $contest->isType('dt_project') ): ?>
+                    <a href="<?= site_url(contest_uri($contest).'projects/new/'.$contest->id) ?>"><?= $contest->_html->name ?></a>
+                  <? else: ?>
+                    <a href="<?= site_url(contest_uri($contest).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id) ?>"><?= $contest->_html->name ?></a>
+                  <? endif ?>
                 <? elseif ( $contest->status('Wrap Up') and $contest->winnersSelected() or $contest->status('Complete') ): ?>
                   <? if ( $dt_user->owns($contest) or $dt_user->wins($contest) ): ?>
                     <a href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>"><?= $contest->_html->name ?></a>

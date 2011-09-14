@@ -179,12 +179,12 @@ class Job extends BaseProject
       $conditions['status'] = self::statusFilter($conditions['status']);
     if ( isset($conditions['date_from']) )
     {
-      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($conditions['date_from']));
+      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
       unset($conditions['date_from']);
     }
     if ( isset($conditions['date_to']) )
     {
-      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($conditions['date_to']));
+      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($conditions['date_to']));
       unset($conditions['date_to']);
     }
     if ( isset($conditions['search']) )
@@ -457,9 +457,25 @@ class Job extends BaseProject
   }
 
   /**
+   * checks if the given user can apply for this job.
+   * Currently any contractor can apply to any 'open' unless his application was already rejectet
+   *
+   * @param {mixed} $user 
+   *
+   * @return boolean
+   */
+  public function allowApplication($user)
+  {
+    if( !$this->is('open') ) return false;
+    
+    $candidate = $this->candidate($user);
+    return( !$candidate->exists() or !$candidate->is('rejected') );
+  }
+
+  /**
    * checks if the given user can invite contractors for this job.
    * Currently the job owner is the only person who can invite contractors to work
-   * and the invitation can only happen for pending and open jobs that are not deleted
+   * and the invitation can only happen for pending, open and hired jobs that are not deleted
    *
    * @param {mixed} $user 
    *
@@ -471,7 +487,7 @@ class Job extends BaseProject
     else $user_id = $user;
     
     return ($this->owner_id == $user_id
-        and $this->is('negotiation'));
+        and $this->is('active'));
   }
 
   /**
@@ -489,7 +505,10 @@ class Job extends BaseProject
     if( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
     
-    return (!$this->deleted and $this->owner_id == $user_id and $this->status != self::$_STATUS['draft']);
+    return ($this->exists()
+       and !$this->deleted
+       and $this->owner_id == $user_id
+       and $this->status != self::$_STATUS['draft']);
   }
 
   /**
@@ -512,14 +531,10 @@ class Job extends BaseProject
     if( $this->owner_id == $user_id ) return true;
     
     // Contractors can not message on jobs unless:
-    // - they are hired for the job
-    // - they are currently in the interview process for this job and nobody is hired for it yet
+    // - they are hired for the job, pending or being interviewed
     $candidate = $this->candidate($user_id);
     if( !$candidate->exists() ) return false;
-    return ($candidate->is('hired')
-        or ($candidate->is('interviewing')
-          and $this->status != self::$_STATUS['hired']
-          and $this->status != self::$_STATUS['ended']));
+    return ($candidate->is('hired') or $candidate->is('interviewing') or $candidate->is('pending'));
   }
 
   /**
@@ -1004,11 +1019,11 @@ class Job extends BaseProject
     switch ((int)$this->status)
     {
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['stage'];
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['hired'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['archive'];
-      case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['archive'];
+      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['close'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
   }

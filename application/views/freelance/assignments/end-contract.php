@@ -48,7 +48,7 @@
               Amount Remaining:
             </div>
             <div class="span-4 last">
-              <?= money($paid) ?>
+              <?= money(($paid>0) ? $paid : 0) ?>
             </div>
           </div>
         <? endif ?>
@@ -58,7 +58,7 @@
           </div>
           <div class="span-4 last">
             <? if($assignment->job()->isHourly()) $paid = 0; ?>
-            <?= form_input('amount',$paid,'class="required number"') ?>
+            <?= form_input('amount',($paid>0) ? money($paid) : 0,'class="required number"') ?>
           </div>
 <!--          <div class="span-4 last hint">
             (could be $0...)

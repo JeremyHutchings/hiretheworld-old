@@ -1,0 +1,122 @@
+/* tipTip override styles */
+body #tiptip_content {
+  font-size: 115%;
+}
+
+
+
+.budget-level table {
+  border-collapse: collapse;
+}
+.budget-level table .feature-col {
+  width: 168px;
+}
+.budget-level table td.feature-col {
+  text-align: center;
+}
+
+.budget-level th {
+  background: #fff;
+  font-size: 140%;
+  text-align: center;
+  color: #fff;
+  padding: 0;
+  vertical-align: bottom;
+}
+.budget-level th.first {
+  color: #3a3130;
+  font-size: 200%;
+  vertical-align: middle;
+}
+
+
+.budget-level th.popular,
+.budget-level td.popular {
+  border-left: 1px solid #79706f;
+  border-right: 1px solid #79706f;
+}
+
+.budget-level th .budget-type {
+  font-size: 140%;
+  background: #000 url('/mkt/images/nav-bg.png') repeat-x 50% 100%;
+}
+.budget-level th .budget-level-top {
+  background: #0a78be url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% top;
+}
+
+.budget-level th .budget-level-bottom {
+  background: #c8e9ff url('/mkt/images/budget-level/new-pointy-bit.png') no-repeat 50% -4px;
+  padding: 40px 0 1em 0;
+}
+.budget-level th.popular .budget-level-bottom {
+  background: #c8e9ff url('/mkt/images/budget-level/new-pointy-bit-popular.png') no-repeat 50% -5px;
+}
+
+.budget-level th .budget-level-bottom.popular {
+  background-color: #91d4fe;
+}
+.budget-level th .price {
+  font-size: 310%;
+  font-weight: bold;
+}
+.budget-level th p {
+  font-size: 65%;
+  font-weight: normal;
+  margin: 0;
+}
+.budget-level th p.popular {
+  font-size: 80%;
+  font-weight: bold;
+}
+
+.budget-level td {
+  padding: 1em;
+}
+.budget-level td.feature span {
+  font-size: 150%;
+  font-weight: bold;
+  color: #3a3130;
+}
+
+
+/* Extra bottom bit for the popular column */
+#content.budget-level table tfoot td {
+  padding: 0;
+}
+.budget-level tfoot td {
+  padding: 0;
+}
+.budget-level tfoot td.feature-col.popular {
+  height: 10px;
+  padding: 0;
+  background: #91d4fe;
+  border-bottom: 1px solid #79706f;
+}
+
+/*  Stripes and row colours   */
+
+/* Reset blueprint default stripes to odd: grey, even: white */
+.budget-level tbody tr:nth-child(even) td, tbody tr.even td {
+  background: #fff;
+}
+.budget-level tbody tr:nth-child(odd) td, tbody tr.odd td {
+  background: #eae6e5;
+}
+/* Add blue stripes for feature columns */
+.budget-level tbody tr:nth-child(odd) td.feature-col, tbody tr.odd td.feature-col {
+  background: #b7e1fb;
+}
+.budget-level tbody tr:nth-child(even) td.feature-col, tbody tr.even td.feature-col {
+  background: #c8e9ff;
+}
+/* Add blue stripes for popular column */
+.budget-level tbody tr:nth-child(odd) td.feature-col.popular, tbody tr.odd td.feature-col.popular {
+  background: #87c4eb;
+}
+.budget-level tbody tr:nth-child(even) td.feature-col.popular, tbody tr.even td.feature-col.popular {
+  background: #91d4fe;
+}
+
+.budget-level .bottom-box p {
+  font-size: 130%;
+}

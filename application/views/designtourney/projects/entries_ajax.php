@@ -33,7 +33,7 @@
                   <div class="tooltip">
                     <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                     <div class="text-left font-white word-wrap">
-                      <?= $entry->description.'<br /><hr />'.$entry->disclaimer ?>
+                      <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                     </div>
                   </div>
                 </div>
@@ -96,7 +96,7 @@
                   <div class="tooltip">
                     <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                     <div class="text-left font-white word-wrap">
-                      <?= $entry->description.'<br /><hr />'.$entry->disclaimer ?>
+                      <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                     </div>
                   </div>
                 </div>
@@ -203,7 +203,7 @@
               <div class="tooltip gray18_tooltip_adapter">
                 <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                 <div class="text-left font-white word-wrap">
-                  <?= $entry->description.'<br /><hr />'.$entry->disclaimer ?>
+                  <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                 </div>
               </div>
             </div>

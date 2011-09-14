@@ -73,7 +73,7 @@ class Assignment extends BaseModel
     
     if( isset($conditions['owner_id']) )
     {
-      $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'job_id', 'LEFT');
+      $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'.job_id', 'LEFT');
       $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
       unset($conditions['owner_id']);
     }
@@ -441,7 +441,7 @@ class Assignment extends BaseModel
         $this->db->where('payments.funded = 0');
       }
 
-      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date','desc')->get()->result();
+      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date', 'desc')->get()->result();
 
     }
     return $this->$index;
@@ -699,6 +699,21 @@ class Assignment extends BaseModel
     {
       return $this->feedbackComments('client_comments');
     }
+  }
+
+  /**
+   * Passes the save call up to parent::save().
+   * 
+   * @return boolean 
+   */
+  public function save()
+  {
+    // Save the record
+    $ret = parent::save();
+
+    if( !empty($this->end_date) ) $ret = $this->job()->end();
+    
+    return $ret;
   }
 
   public function validateChild()

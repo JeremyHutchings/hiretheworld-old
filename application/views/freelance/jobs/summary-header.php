@@ -17,7 +17,7 @@
             <? if( $job->is('draft') ): ?>
               <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit Job</a></li>
               <li><a href="<?= HTW.'freelance/jobs/delete/'.$job->id ?>" class="delete">Delete</a></li>
-            <? elseif( $job->is('closed') ): ?>
+            <? elseif( $job->is('canceled') or $job->is('ended') ): ?>
               <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
             <? else: // pending and open ?>
               <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit Job</a></li>

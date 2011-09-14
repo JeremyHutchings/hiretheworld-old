@@ -213,7 +213,7 @@ class UsersFiltersTest extends CIUnit_TestCase
           ),
         'DEFAULT' =>
           array(
-            'status' => $filter->getStatusGroup('OPEN'),
+            'status' => $filter->getStatusGroup('OPEN') | $filter->getStatusGroup('CLOSE'),
           ),
         );
 
@@ -226,7 +226,7 @@ class UsersFiltersTest extends CIUnit_TestCase
       $this->assertFalse($filter->objDiff($compareFilter));
 
       // check status groups and subcategories of $filter
-      $this->assertEquals($filterState['status'], $filter->global_status_mask);
+      $this->assertEquals($filterState['status'], $filter->global_status_mask, "Checking filter $filterName");
 
       $subcategory_contest = '';
       if (isset($filterState['subcategory_contest']))
