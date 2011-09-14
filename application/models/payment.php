@@ -12,23 +12,25 @@ class Payment extends BaseModel
   // db attributes;
   /** @var integer payments id */
   var $id;
-  /** @var integer */
+  /** @var integer the source of the payment: could be a dt_projects or a fr_job */
   var $source_id;
-  /** @var integer */
+  /** @var integer the site ID, from the _SITES static variable */
   var $site;
   /** @var float */
   var $amount;
   /** @var datetime */
   var $date;
-  /** @var integer */
+  /** @var integer the type ID, from the _TYPES static variable*/
   var $type;
-  /** @var integer */
+  /** @var boolean whether the payment has actually been paid.  Some payments 
+   * are logged to the account but not actually deducted from the user's 
+   * payment method until a nightly job is run. */
   var $funded;
-  /** @var @todo */
+  /** @var tinyint the subtype, from the _SUBTYPES static variable*/
   var $subtype;
   /** @var string */
   var $note;
-  /* @var integer */
+  /* @var @todo this field is not in the db, why is this in the fields list */
   var $project_id;
 
   // Any NON-DB Attribute MUST start with _
