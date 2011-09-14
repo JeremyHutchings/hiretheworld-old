@@ -4,7 +4,7 @@
 use \Mockery as m;
 
 /**
- * Notificationtest_
+ * Assignment_paidReceidvedToDateTest
  *
  * @uses CIUnit_test_Case
  * @package Modelstest_s
@@ -29,20 +29,21 @@ class Assignment_paidReceidvedToDateTest extends CIUnit_TestCase
 
   public function setUp() {
     parent::setUp();
-    global $a, $client, $current_user, $job, $provider, $payment;
+    global $a;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Payment');
-    $payment = m::mock('Payment');
 
-    $a = $this->CI->load->model('Assignment');
+    $this->CI->load->model('Assignment', 'assignment');
+    $a = $this->CI->assignment;
 
-    $this->dbfixt(array('payments' => 'payments'));
+    //$this->dbfixt(array('payments' => 'payments'));
 
   }
 
   public function tearDown()
   {
+
   }
 
   public function test_paidToDate()
