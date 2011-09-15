@@ -225,6 +225,21 @@ class SystemLog extends BaseModel
   }
 
   /**
+   * set the processed field
+   *
+   * Set the processed field to now() if it is null
+   */
+  public function setProcessed()
+  {
+    if (this->exists() && (!empty($this->processed)))
+    {
+      $this->processed = date('Y-m-d H:i:s');
+      $this->save();
+    }
+
+  }
+
+  /**
    * render a log message
    *
    * Create a model of the appropriate type, load it with a primary
@@ -239,7 +254,7 @@ class SystemLog extends BaseModel
    * @param string
    * @return string
    */
-  public function render($mode)
+  public function renderOnly($mode)
   {
     if (!$this->exists())
     {
@@ -267,6 +282,18 @@ class SystemLog extends BaseModel
 
     // ask the model to render
     return $obj->renderMessage($mode, $this->modified, $this->message_type, $this->message_text);
+  }
+
+  /**
+   * render and set processed
+   *
+   * calls setProcessed and renderOnly.  See documentation for
+   * renderOnly.
+   */
+  public function render($mode)
+  {
+    $this->setProcessed();
+    return $this->renderOnly($mode);
   }
 
   /**
