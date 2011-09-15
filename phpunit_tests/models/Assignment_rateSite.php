@@ -182,12 +182,11 @@ class Assignment_rateSite extends CIUnit_TestCase
   
   function testComments()
   {
-    // @todo: codestyle: we can safely remove the else clause in commenets function
     global $a;
     $user = $this->CI->load->model_temp('HTW_User', true, false);
     $this->dbfixt(array('provider_comments' => 'AssignmentTest_rateSite/provider_comments','client_comments' => 'AssignmentTest_rateSite/client_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
     
-    // @todo: non existing user
+    // non existing user
     $this->assertEquals('', $a->comments($user));
     
     // user_id != provider_id
@@ -196,7 +195,7 @@ class Assignment_rateSite extends CIUnit_TestCase
     $a->provider_id = 100;
     $user->id = 102;
     $this->assertEquals('', $a->comments($user));
-    //$this->assertEquals('', $a->comments($user->id)); // todo: for all models to be consistent, shouldn't we add user_id to a possible input??
+    $this->assertEquals('', $a->comments($user->id)); 
     
     // something matches this client_id in database
     $a->id = 206;
