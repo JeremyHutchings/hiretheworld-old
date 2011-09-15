@@ -126,7 +126,9 @@ abstract class ActivityLog extends BaseModel
   /**
    * log a message
    *
-   * Saves into the log after populating a new log object
+   * Saves into the log after populating a new log object.  $globalclass
+   * and $globalkey should be available if thie method is called from a
+   * BaseModel global object (e.g. BaseProject).
    *
    * globalclass - the class of the global object (see _GLOBAL_TYPES)
    * globalkey   - primary key into the global object

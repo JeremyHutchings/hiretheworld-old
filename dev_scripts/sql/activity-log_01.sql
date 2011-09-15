@@ -15,6 +15,7 @@ CREATE TABLE `activity_log` (
   `message_text_only` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'use the message text only instead of passing the log entry into a render function',
   PRIMARY KEY (`id`),
   KEY `modified` (`modified`),
+  KEY `global_key` (`global_key`),
   KEY `object_type` (`object_type`),
   KEY `object_key` (`object_key`),
   KEY `message_type` (`message_type`)

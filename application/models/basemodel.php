@@ -617,6 +617,10 @@ class BaseModel extends CI_Model
    * Calls ActivityLog::log.  In order to get an optional global key,
    * this function should be called after a call to 'save'.
    *
+   * Every global model should implement its own version of this method
+   * because we want the get_class() call to be in the context of that
+   * model.  The method should exactly copy the method below.
+   *
    * type - client-defined message type
    * text - client-supplied message text
    *
