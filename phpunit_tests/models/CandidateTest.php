@@ -462,7 +462,9 @@ class CandidateTest extends CIUnit_TestCase
     global $candidate;
 
     // Candidate status is 4 = Rejected or Candidate status is 5 = Invited or Candidate status is 3 = Withdrawn or Candidate status is 6 = applied this will return false
-    if( $candidate->status = 4 ||  $candidate->status = 5 || $candidate->status = 3 || $candidate->status = 6 );
+    if(( is_numeric($candidate->id) && ($candidate->status != 4 ||  $candidate->status != 5 || $candidate->status != 3 )))
+      $this->assertTrue($candidate->isApplied());
+    else
       $this->assertFalse($candidate->isApplied());
 
     // No candidate->id the above passing previous tests will now return false
@@ -483,17 +485,21 @@ class CandidateTest extends CIUnit_TestCase
     global $candidate;
 
     // Candidate status is 3 = withdrawn or 4 = Rejected, this will return true
-    if( $candidate->status = 4 || $candidate->status = 3)
+    if( is_numeric($candidate->id) && ($candidate->status == 4 || $candidate->status == 3))
     {
       $this->assertTrue($candidate->isArchived());
     }
+    else
+      $this->assertFalse($candidate->isArchived());
     // No candidate->id the passing 2 above previous tests will now return false
     $idHolder = $candidate->id;
     $candidate->id = '';
-    if( $candidate->status = 3 || $candidate->status = 4)
+    if( $candidate->status == 3 || $candidate->status == 4)
     {
       $this->assertFalse($candidate->isArchived());
     }
+    else
+      $this->assertFalse($candidate->isArchived());
     $candidate->id = $idHolder; // reestablishing the id
   }
 
@@ -508,6 +514,8 @@ class CandidateTest extends CIUnit_TestCase
     // If draft, hired, withdrawn, or rejected is specified return false
     if( $candidate->status == 1 || $candidate->status == 9 || $candidate->status == 3 || $candidate->status == 4 )
       $this->assertFalse($candidate->allowWithdraw());
+    else
+      $this->assertTrue($candidate->allowWithdraw());
   }
 
   /**
@@ -520,6 +528,8 @@ class CandidateTest extends CIUnit_TestCase
     global $candidate;
     if( $candidate->status == 1 || $candidate->status == 4 || $candidate->status == 3 || $candidate->status == 8 || $candidate->status == 9 )
       $this->assertFalse($candidate->allowReject());
+    else
+      $this->assertTrue($candidate->allowReject());
   }
 
   /**
@@ -529,6 +539,13 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_allowBidChange()
   {
+    global $candidate;
+    if( is_numeric($candidate->id) && $candidate->job()->is('negotiation') && ( $candidate->status != 6 || $candidate->status != 8 || $candidate->status != 9 || $candidate->status != 3 || $candidate->status != 4 ) )
+    {
+      $this->assertTrue($candidate->allowBidChange());
+    }
+    else
+      $this->assertFalse($candidate->allowBidChange());
   }
 
   /**
@@ -538,7 +555,31 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_allowMessage()
   {
+    global $candidate;
+    // We pass in a $user object
+    if( !is_numeric($candidate->id) )
+      $this->assertFalse($candidate->allowMessage($candidate));
+    $candidate->job()->owner_id = 4; // Our user_id is 4.
+
+    if ($candidate->job()->owner_id == $candidate->id && $candidate->status != 1)
+    {
+      $this->assertTrue($candidate->allowMessage($candidate));
+    }
+    else
+      $this->assertFalse($candidate->allowMessage($candidate));
+
+    // Let us change the owner_id to null so we can get into our elseif statement
+    $candidate->provider_id == $candidate->job()->owner_id;
+    $candidate->job()->owner_id = null;
+    if ( $candidate->provider_id == $candidate->id && ( $candidate->status != 1 || $candidate->status != 6))
+    {
+      $this->assertTrue($candidate->allowMessage($candidate));
+    }
+    else
+      $this->assertFalse($candidate->allowMessage($candidate));
+
   }
+
 
   /**
    * test function: paidToContractor
@@ -547,6 +588,9 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_paidToContractor()
   {
+    global $candidate;
+    $candidate->bid = 1256.789;
+    $this->assertEquals(1068.27, $candidate->paidToContractor(), "Amount to be paid to contracter");
   }
 
   /**
@@ -556,6 +600,53 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_totalCharged()
   {
+    //Candidate is not from CA, taxRate = 0, let's make his bid = 1256.789
+    global $candidate;
+    $candidate->bid = 1256.789;
+    $this->assertEquals(1256.79, $candidate->totalCharged(), "Total amount to be charged for non-canadian owner");
+
+    //Candidate is from CA
+    $candidate->bid = 1256.789;
+    $candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->country()->code = 'CA';
+    $candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'YT';
+    if ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'AB')
+      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'BC')
+      $this->assertEquals(1279.41, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'MB')
+      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NB')
+      $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NL')
+      $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NS')
+      $this->assertEquals(1285.07, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NT')
+      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NU')
+      $this->assertEquals(11266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'ON')
+      $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'PE')
+      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'QC')
+      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'SK')
+      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'YT')
+      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
   }
 
   /**
@@ -565,6 +656,8 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_fileBucket()
   {
+    global $candidate;
+    $this->assertSame('fr-candidates-files', $candidate->fileBucket(), "Testing for the same field in fileBucket to be returned");
   }
 
   /**
@@ -576,6 +669,7 @@ class CandidateTest extends CIUnit_TestCase
   {
     // TODO: not sure how we can test a save to s3?
     // - maybe mock the s3 object?
+    $mockedSaved = $this->getMock('Candidate');
   }
 
   /**
@@ -585,6 +679,14 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_createNew()
   {
+
+    /*$mockedNewUser = m::mock('Candidate[save]');
+    $mockedNewUser->id = 1;
+    $mockedNewUser->job_id = 2;
+    $mockedNewUser->shouldReceive('save');
+    $mockedNewUser->createNew(2,$mockedNewUser);
+    */
+
   }
 
   /**
