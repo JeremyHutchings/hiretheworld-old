@@ -76,7 +76,7 @@ class SystemLog extends BaseModel
   public function __construct()
   {
     parent::__construct();
-    $this->_table = 'activity_log';
+    $this->_table = 'system_log';
   }
 
   /**
