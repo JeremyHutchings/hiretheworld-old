@@ -20,6 +20,10 @@ abstract class ActivityLog extends BaseModel
   /** @var date */
   public $modified;
   /** @var integer */
+  public $global_type;
+  /** @var integer */
+  public $global_key;
+  /** @var integer */
   public $object_type;
   /** @var integer */
   public $object_key;
@@ -36,11 +40,18 @@ abstract class ActivityLog extends BaseModel
 
   /** @var string table name */
   public var $_table;
+
   /** @var array - mapping table to give each base model object an id */
   protected static $_OBJECT_TYPES = array(
     'Project'       => 2,  // contests (both design and idea contests)
     'Job'           => 3,  // freelance jobs
     'VT_Contest'    => 5,  // video contests
+  );
+
+  /** @var array - mapping table to give each global model object an id */
+  protected static $_GLOBAL_TYPES = array(
+    'BaseModel'     => 0,  // base model
+    'BaseProject'   => 1,  // jobs (contests, freelance, video)
   );
 
   /**
@@ -56,7 +67,7 @@ abstract class ActivityLog extends BaseModel
    * get the object type id given a base model name
    *
    * Intended usage is to pass the __CLASS__ magic constant in as the
-   * first parameter.
+   * first parameter.  Alternatively, we can use get_class().
    *
    * @param string
    * @return mixed (int or false on error)
@@ -83,13 +94,43 @@ abstract class ActivityLog extends BaseModel
   }
 
   /**
+   * get the global type id given a base model name
+   *
+   * Intended usage is to pass the __CLASS__ magic constant in as the
+   * first parameter.  Alternatively, we can use get_class().
+   *
+   * @param string
+   * @return mixed (int or false on error)
+   */
+  public static function getGlobalType($class)
+  {
+    if (isset(self::$_GLOBAL_TYPES[$class]))
+    {
+      return self::$_GLOBAL_TYPES[$class];
+    }
+
+    return false;
+  }
+
+  /**
+   * get the global model name given an object type id
+   *
+   * @param int
+   * @return mixed (string or false on error)
+   */
+  public static function getGlobalClass($type_id)
+  {
+    return array_search($type_id, self::$_GLOBAL_TYPES);
+  }
+
+  /**
    * log a message
    *
    * Saves into the log after populating a new log object
    *
-   * globalclass - the class of the global object
+   * globalclass - the class of the global object (see _GLOBAL_TYPES)
    * globalkey   - primary key into the global object
-   * class       - the class of the client object
+   * class       - the class of the client object (see _OBJECT_TYPES)
    * key         - primary key into the client object
    * type        - client-defined message type
    * text        - client-supplied message text
@@ -110,6 +151,8 @@ abstract class ActivityLog extends BaseModel
     $obj = new $myclass;
 
     $obj->modified = date('Y-m-d H:i:s');
+    $obj->global_type = self::getGlobalType($globalclass);
+    $obj->global_key = $globalkey;
     $obj->object_type = self::getObjectType($class);
     $obj->object_key = $key;
     $obj->processed = 0;
