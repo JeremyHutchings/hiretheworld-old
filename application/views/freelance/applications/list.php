@@ -17,6 +17,11 @@
           Closed<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
+      <li class="<?= ($filter_tab == 'invited') ? 'current' : '' ?>">
+        <a href="<?= HTW.'freelance/applications/invited' ?>" title="<?= $page_subtitle ?>">
+          Invitations<? $cnt = $this->auth_user->numberOfApplications('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+        </a>
+      </li>
     </ul>
   </div>
 </div>
