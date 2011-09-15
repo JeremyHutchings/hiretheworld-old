@@ -26,7 +26,7 @@ class SystemLog extends BaseModel
   public $id;
   /** @var date */
   public $modified;
-  /** @var boolean */
+  /** @var date */
   public $processed;
   /** @var integer */
   public $global_type;
@@ -67,6 +67,7 @@ class SystemLog extends BaseModel
     1     => 'record created',
     2     => 'record updated',
     3     => 'record deleted',
+    998   => 'generic message', // use $message_text field
     999   => 'max base model message',
   );
 
@@ -204,20 +205,21 @@ class SystemLog extends BaseModel
    * @param string
    * @return bool
    */
-  public static function log($globalClass, $globalKey, $objectClass, $objectKey, $type, $text = null, $customType = false)
+  public static function log($globalClass, $globalKey, $objectClass, $objectKey, $type, $text = null, $textOnly = false, $customType = false)
   {
     $type = ($customType) ? self::getMessageOffset($objectClass) : $type;
 
     $obj = new self();
 
     $obj->modified = date('Y-m-d H:i:s');
-    $obj->processed = 0;
+    $obj->processed = null;
     $obj->global_type = self::getGlobalType($globalClass);
     $obj->global_key = $globalKey;
     $obj->object_type = self::getObjectType($objectClass);
     $obj->object_key = $objectKey;
     $obj->message_type = $type;
     $obj->message_text = $text;
+    $obj->message_text_only = $textOnly;
 
     return $obj->save();
   }

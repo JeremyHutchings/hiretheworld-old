@@ -619,9 +619,9 @@ class BaseModel extends CI_Model
    *
    * See documentation for function logMessage
    */
-  public function logClassMessage($type, $text = null)
+  public function logClassMessage($type, $text = null, $textOnly = false)
   {
-    return $this->logMessage($type, $text, true);
+    return $this->logMessage($type, $text, $textOnly, true);
   }
 
   /**
@@ -636,16 +636,18 @@ class BaseModel extends CI_Model
    *
    * type       - client-defined message type
    * text       - client-supplied message text
+   * textOnly   - use message text only?
    * customType - translate type using SystemLog::getMessageOffset?
    *
    * @param int
    * @param string
    * @param bool
+   * @param bool
    * @return bool - result of SystemLog::log
    */
-  public function logMessage($type, $text = null, $customType = false)
+  public function logMessage($type, $text = null, $textOnly = false, $customType = false)
   {
-    return $this->logMessageEx(get_class(), 0, $type, $text, $customType);
+    return $this->logMessageEx(get_class(), 0, $type, $text, $textOnly, $customType);
   }
 
   /**
@@ -653,7 +655,7 @@ class BaseModel extends CI_Model
    *
    * same parameters as logMessage, but also takes global class and key
    */
-  protected function logMessageEx($globalClass, $globalKey, $type, $text = null, $customType = false)
+  protected function logMessageEx($globalClass, $globalKey, $type, $text = null, $textOnly = false, $customType = false)
   {
     // don't log empty objects
     if (!$this->exists())
@@ -669,7 +671,7 @@ class BaseModel extends CI_Model
     $CI = & get_instance();
     $CI->load->model_only('SystemLog');
 
-    return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $customType);
+    return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $textOnly, $customType);
   }
 
   /**

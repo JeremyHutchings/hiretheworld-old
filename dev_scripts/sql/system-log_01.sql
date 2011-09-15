@@ -5,7 +5,7 @@ DROP TABLE IF EXISTS `system_log`;
 CREATE TABLE `system_log` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'running id of log entries',
   `modified` datetime NOT NULL COMMENT 'timestamp of the log entry',
-  `processed` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'processed flag should be set the first the log entry is consumed',
+  `processed` datetime DEFAULT NULL COMMENT 'date the log entry was first processed',
   `global_type` int(11) NOT NULL DEFAULT '0' COMMENT 'type id of a global aggregate object (assigned by the log object); 0 means the base model',
   `global_key` bigint(20) DEFAULT NULL COMMENT 'primary key into the global aggregate object of global_type; may be null',
   `object_type` int(11) NOT NULL DEFAULT '0' COMMENT 'type id of base model object (assigned by the log object); 0 means the global object',
@@ -23,9 +23,14 @@ CREATE TABLE `system_log` (
 
 CREATE TABLE `users_subscriptions` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'subscription id',
-  `modified` datetime DEFAULT NULL COMMENT 'when was the subscription modified?',
-  `object_type` int(11) DEFAULT NULL COMMENT 'base model object type to subscribe to',
+  `modified` datetime DEFAULT NULL COMMENT 'date the subscription was last modified',
+  `processed` datetime DEFAULT NULL COMMENT 'date the subscription was last processed',
+  `global_type` int(11) NOT NULL DEFAULT '0' COMMENT 'global model object type to subscribe to',
+  `object_type` int(11) NOT NULL DEFAULT '0' COMMENT 'base model object type to subscribe to',
+  `object_key` int(11) NOT NULL DEFAULT '0' COMMENT 'object type-specific key (e.g. job filter id)',
   `message_type` int(11) NOT NULL DEFAULT '0' COMMENT 'message type to subscribe to',
+  `immediate_global` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'boolean: follow the globa immediate options',
+  `digest_global` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'boolean: follow the global digest options',
   `immediate` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'boolean: should the message be delivered immediately?',
   `digest_mon` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'boolean: want digest on monday',
   `digest_tue` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'boolean: want digest on tuesday',
