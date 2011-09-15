@@ -78,6 +78,7 @@
               <div class="span-8 append-1">
               <div id="question_<?= $slider->id ?>" class="value-slider"></div>
               </div>
+              <div class="span-3"><?=$label[1]?></div>
             </div>
             <input type="hidden" name="question_<?= $slider->id ?>" value="<?= $slider_val ?>">
         <? endforeach ?>
@@ -90,12 +91,8 @@
           ?>
           <strong><?= $num_pages->question_text ?></strong> 
           <? foreach( $options as $option ): ?>
-            <? 
-              $budgetType = (object) $project->budgetType();
-              $price = ( $project_type->minimum_price + ( $option->value - 1 ) * 150 ) * $budgetType->prize_multiplier + $budgetType->fee;
-            ?>
             <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?> 
-            <?= form_label( $radio.$option->text.' ( '.money( $price, true ) .' )', 'option_'.$option->value) ?>
+            <?= form_label( $radio.$option->text, 'option_'.$option->value) ?>
           <? endforeach ?> 
         </div>
         <div class="append-bottom span-13 append-10">
@@ -131,6 +128,16 @@
         <? endforeach ?>
         <?= form_upload('file_1','','class="help"') ?>
       </div>
+      <? if( !$this->auth_user->loggedIn() ): ?>
+        <div class="span-13 append-10 last prepend-top">
+          <hr />
+          <h3>Contact Information</h3>
+          <p>We will use your email address to create you an account. You can skip this until the last step.</p>
+          <?= form_label('Email Address', 'email_address') ?>
+          <br />
+          <?= form_input( array('id'=>'email_address','name'=>'email_address') ); ?>
+        </div>
+      <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-create-brief" class="action confirm last">Continue</a>
         <a href="#" class="action save silver cancel">Save for Later</a>

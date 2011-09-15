@@ -204,6 +204,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
     form_fill_third_page
+    $driver[:id => 'copyright'].click
     $driver[:id => 'from-start-contest'].click
 
     $wait.until { $driver[:id => "notification-message-container"].displayed? }
@@ -248,6 +249,114 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $driver[:id => 'from-create-brief'].click
     $wait.until { $driver[:id => 'standard'].displayed? }
     assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
+
+  end
+
+  def test_user_reg
+
+    browse_to_new_project
+    click_logo_design
+    form_fill_first_page
+    $driver[:name => 'email_address'].send_keys 'han_solo@mailinator.com'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-create-brief'].click
+
+    $wait.until { $driver[:id => 'standard'].displayed? }
+    sleep 1
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    assert_false $driver[:name => 'email'].displayed?
+    
+  end
+
+  def test_early_reg_default_logo
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
+
+    $driver[:name => 'email_address'].send_keys 'han_solo@mailinator.com'
+    $driver[:id => 'copyright'].click
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    form_fill_third_page
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+
+    $wait.until { $driver[:id => "notification-message-container"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+  end
+
+  def test_early_reg_bad_input
+
+    browse_to_new_project
+    click_logo_design
+    form_fill_first_page
+
+    $driver[:name => 'email_address'].send_keys 'wtf@somedomainthatdoesntexist.com'
+    $driver[:id => 'copyright'].click
+    sleep 1
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
+
+    $driver[:name => 'email_address'].clear
+    $driver[:name => 'email_address'].send_keys 'wtf'
+    $driver[:id => 'copyright'].click
+    sleep 1
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
+    
+    $driver[:name => 'email_address'].clear
+    $driver[:name => 'email_address'].send_keys 'han_solo@mailinator.com'
+    $driver[:id => 'copyright'].click
+    sleep 1
+    assert_false $driver[:name => 'email_address'].attribute('class').include? "error"
+
+  end
+
+  def test_bad_email_last_step
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    form_fill_third_page
+    $driver[:name => 'email'].clear
+    $driver[:name => 'email'].send_keys 'wtf@somedomainthatdoesntexist.com'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+    sleep 1
+    assert_true $driver[:name => 'email'].attribute('class').include? "error"
+
+    $driver[:name => 'email'].clear
+    $driver[:name => 'email'].send_keys 'wtf'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+    sleep 1
+    assert_true $driver[:name => 'email'].attribute('class').include? "error"
+    
+    $driver[:name => 'email'].clear
+    $driver[:name => 'email'].send_keys 'han_solo@mailinator.com'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+    sleep 1
+    assert_false $driver[:name => 'email'].attribute('class').include? "error"
+
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+
+    $wait.until { $driver[:id => "notification-message-container"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
 
   end
 

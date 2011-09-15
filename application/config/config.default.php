@@ -14,10 +14,8 @@
 | path to your installation.
 |
 */
-if( ENVIRONMENT == 'production')
-  $config['base_url'] = 'https://'.$_SERVER['HTTP_HOST'].'/';
-else
-  $config['base_url'] = 'http://'.$_SERVER['HTTP_HOST'].'/';
+$protocol = ((ENVIRONMENT == 'production') || isset($_SERVER['HTTPS'])) ? 'https' : 'http';
+$config['base_url'] = $protocol.'://'.$_SERVER['HTTP_HOST'].'/';
 
 /*
 |--------------------------------------------------------------------------
