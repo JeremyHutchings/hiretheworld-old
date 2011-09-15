@@ -148,7 +148,8 @@ class HTW_User extends BaseModel
     if( isset($conditions['activity']) )
     {
       $withStats = true;
-      $fullKey = ''; $div = '';
+      $fullKey = '';
+      $div = '';
       foreach( $conditions['activity'] as $key => $value )
       {
         $fullKey = $fullKey.$div.$key;
@@ -173,12 +174,12 @@ class HTW_User extends BaseModel
 
     return $conditions;
   }
-  
+
   /**
    * Checks if the user has agreed to the code of conduct for a site
-   * 
+   *
    * @param (mixed) $site : name or integer type of site
-   * 
+   *
    * @return (boolean) : whether the user has agreed to the code of conduct for that site
    */
   public function hasAgreedCodeOfConduct($site)
@@ -188,13 +189,13 @@ class HTW_User extends BaseModel
     {
       $site_id = config_item("sites")->$site;
     }
-    
-    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site',$site_id)->get()->num_rows == 1;
+
+    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows == 1;
   }
 
   /**
    * Sets the code of conduct entry, as it has been accepted
-   * 
+   *
    * @params (mixed) $site : Site for which the code of conduct is being accepted
    */
   public function isAgreeingCodeOfConduct($site)
@@ -204,10 +205,10 @@ class HTW_User extends BaseModel
     {
       $site_id = config_item("sites")->$site;
     }
-    
-    $this->db->insert('code_of_conduct',array('user_id'=>$this->id,'date'=>date('Y-m-d H:i:s'),'site'=>$site_id));
+
+    $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
   }
-  
+
   /**
    * returns a list of all users filtered by given parameters
    *
@@ -282,11 +283,11 @@ class HTW_User extends BaseModel
     else $job_id = $job;
 
     if( !$job_id ) return false;
-    
+
     $CI = &get_instance();
     $CI->load->model('assignment', 'assignment', true);
     $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
-    
+
     return ( $cnt > 0 );
   }
 
@@ -303,11 +304,11 @@ class HTW_User extends BaseModel
     else $contract_id = $contract;
 
     if( !$contract_id ) return false;
-    
+
     $CI = &get_instance();
     $CI->load->model('assignment', 'assignment', true);
     $CI->assignment->read( $contract_id );
-    
+
     if( $CI->assignment->provider_id == $this->id ) return true;
     elseif( $CI->assignment->job()->owner_id == $this->id ) return true;
     else return false;
@@ -612,7 +613,7 @@ class HTW_User extends BaseModel
   function saveToken($token, $type)
   {
     $this->removeToken($type);
-    $this->db->insert( 'users_tokens' , array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
+    $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
   }
 
   /**
@@ -635,7 +636,7 @@ class HTW_User extends BaseModel
     else
       return $CI->notification->defaultFor(null, 'c');
   }
-  
+
   /**
    * subscribe
    *
@@ -651,7 +652,7 @@ class HTW_User extends BaseModel
     foreach( $notifications as $cur ) if( !in_array($cur, $currentSubscription) ) $currentSubscription[] = $cur;
     $this->notifications = implode( '|', $currentSubscription );
   } // subscribe
-  
+
   /**
    * unsubscribe
    *
@@ -980,8 +981,8 @@ class HTW_User extends BaseModel
    */
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
-    $start_date .=' 00:00:00';
-    $end_date .=' 23:59:59';
+    $start_date .= ' 00:00:00';
+    $end_date .= ' 23:59:59';
     $index = '_debits_'.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -1119,9 +1120,9 @@ class HTW_User extends BaseModel
 
   /**
    * Returns the user's rating summary separately for each criteria in an array.
-   * 
+   *
    * @param string $userType : client, provider, cl, pr
-   * 
+   *
    * @return array : stdClass (ratings)
    */
   public function feedbackFull($userType)
@@ -1445,7 +1446,7 @@ class HTW_User extends BaseModel
     $this->reset_password = 0;
     $this->save();
   }
-  
+
   /**
    * returns the last login error if there is any
    *
@@ -1560,7 +1561,7 @@ class HTW_User extends BaseModel
    * returns user's profile completeness index, from 0 to 1
    *
    * A user's profile completeness is calculated based on rules defined in #1389, first defined in #607, then in #1073.
-   * 
+   *
    * @access public
    * @return integer
    */
@@ -2220,7 +2221,8 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function getUsersList() {
+  public function getUsersList()
+  {
     return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'null\') as user_name, coalesce(nullif(first_name, \'\'), \'null\') as first_name, coalesce(nullif(last_name, \'\'), \'null\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'null\') as first_char from users order by first_char, user_name;')->result_array();
   }
 
@@ -2359,7 +2361,7 @@ class HTW_User extends BaseModel
 
       SELECT 'job' activity_type, fr_assignments.id AS `source_id`, fr_assignments.job_id AS `project_id`, 0 AS `entry_id`, fr_assignments.provider_id AS `user_id`, fr_assignments.start_date, fr_assignments.end_date AS `end_date`, DATEDIFF(fr_assignments.end_date, fr_assignments.start_date) AS `duration_days`
       FROM fr_assignments WHERE (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4)) AS activities
-      
+
       WHERE user_id = $this->id
       ORDER BY end_date DESC;
       "
@@ -2415,7 +2417,7 @@ class HTW_User extends BaseModel
     }
     return $this->_custom_vars[$index];
   }
-  
+
   /**
    * newsletterSubscription
    *
@@ -2486,27 +2488,27 @@ class HTW_User extends BaseModel
   function createNew($emailAddr, $input = false, $newsletter = false)
   {
     $ci = &get_instance();
-    
+
     // Check if the email adress already exists
     if( $this->checkEmailExists($emailAddr) ) return false;
 
     // Creating a new user, use input data
     if( $input !== false ) $this->populate($input);
     $this->email_address = $emailAddr;
-    
+
     // Remember registration and last activity dates
     $this->registration_date = date('Y-m-d');
     $this->last_active = date('Y-m-d H:i:s');
-    
+
     // Default notification settings
     $this->notifications = $this->defaultNotifications();
-    
+
     // Newsletter subscription
     if( $newsletter === true ) $this->newsletterSubscription(true);
-    
+
     // Default user's avatar to gravtar.com
     $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
-    
+
     // Generate a username if no one was specified in the input
     $nameGenerated = false;
     if( !isset($this->user_name) )
@@ -2519,19 +2521,20 @@ class HTW_User extends BaseModel
       elseif( $this->first_name ) $baseUsername = str_replace(' ', '', $this->first_name);
       // Use a word 'user' otherwise
       else $baseUsername = 'user1';
-      
+
       // Add a number to the user name. Keep trying different numbers until the name becomes unique
-      $i = 1; $username = $baseUsername;
+      $i = 1;
+      $username = $baseUsername;
       while( $this->checkUsernameExists($username) )
       {
         $username = $baseUsername.$i;
         $i++;
       }
-      
+
       $this->user_name = $username;
       $nameGenerated = true;
     }
-    
+
     // Generate a random password if no password was specified in the input
     if( !isset($this->password) )
     {
@@ -2540,20 +2543,20 @@ class HTW_User extends BaseModel
     }
     else
       $password = $this->password;
-    
+
     $this->password = md5( $password );
-    
-    // Save the user 
+
+    // Save the user
     if( $this->save() )
     {
       $ci->session->set_userdata('auth_user_id', $this->id);
-      
+
       // The user is a client by default
       if( $this->input->post('user_type_id', true) == 2)
         $this->setType(2);
       else
         $this->setType(1);
-      
+
       // Send a confirmation email
       $ci->load->helper('email');
       $data['user'] = $this;
@@ -2566,18 +2569,18 @@ class HTW_User extends BaseModel
       }
       else
         $data['view'] = 'emails/confirmation';
-      
+
       sendEmail($data);
-      
+
       $ci->load->helper('campaign_tracking_helper');
       register_user_to_campaign($this);
 
       return $this;
     }
-    $this->clear(); 
+    $this->clear();
     return $this;
   }
-  
+
   /**
    * returns the array of objects to populate the dropdown field for 'heard about us' options
    *
@@ -2615,7 +2618,7 @@ class HTW_User extends BaseModel
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
     {
       // if the client did not choose the "other" option, and the number corresponds to an actual entry in the table, then save it.
-      if ( is_numeric( $source ) and $this->db->where('id', $source)->get('heard_about_us_sources')->num_rows == 1 ) 
+      if ( is_numeric( $source ) and $this->db->where('id', $source)->get('heard_about_us_sources')->num_rows == 1 )
       {
         $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source ) );
       }
@@ -2626,7 +2629,7 @@ class HTW_User extends BaseModel
           $this->db->insert('heard_about_us_sources', array('name'=>$source) );
           $heard_new_id = $this->db->insert_id();
         }
-        // If we didn't JUST insert this into the table, then 
+        // If we didn't JUST insert this into the table, then
         if( !isset($heard_new_id) )
           $heard_new_id = $this->db->select('id')->from('heard_about_us_sources')->where('name', $source)->get()->row()->id;
         $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$heard_new_id ) );
@@ -2636,14 +2639,14 @@ class HTW_User extends BaseModel
 
   /**
    * gets all the user filters for the currently logged in user
-   * 
+   *
    * @return array of stdClass objects with user_filter member vars
    */
   public function filters()
   {
     return $this->db->get_where('users_filters', array('user_id'=>$this->id))->result();
   }
-  
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

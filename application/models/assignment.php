@@ -73,7 +73,7 @@ class Assignment extends BaseModel
     
     if( isset($conditions['owner_id']) )
     {
-      $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'job_id', 'LEFT');
+      $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'.job_id', 'LEFT');
       $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
       unset($conditions['owner_id']);
     }

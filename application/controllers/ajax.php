@@ -104,25 +104,33 @@ class Ajax extends CI_Controller {
   {
     if( !$this->auth_user->loggedIn() )
     {
-      // If there is a project_id in the session and the auth_user is not logged in, 
-      // that means there is a user who hasn't logged in that's starting the contest.
-      if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
+      $this->load->library('form_validation');
+      
+      if( $this->form_validation->email( $this->input->post('email') ) )
       {
-        if( $source == 'credit-card' )
+        // If there is a project_id in the session and the auth_user is not logged in, 
+        // that means there is a user who hasn't logged in that's starting the contest.
+        if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
         {
-          $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-          $this->auth_user->first_name = $name[0];
-          $this->auth_user->last_name = $name[1];
+          if( $source == 'credit-card' )
+          {
+            $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+            $this->auth_user->first_name = $name[0];
+            $this->auth_user->last_name = $name[1];
+          }
+          $this->auth_user->email_address = $this->input->post('email');
+          $this->auth_user->company_name = $this->input->post('organization_name');
+
+          $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
         }
-        $this->auth_user->email_address = $this->input->post('email');
-        $this->auth_user->company_name = $this->input->post('organization_name');
-
-        $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
       }
+    }
 
-      // If the user has not completed their contact information, 
-      // but they've submitted a credit card, let's get that info
-      // from their credit card and fill the database with it
+    // If the user has not completed their contact information, 
+    // but they've submitted a credit card, let's get that info
+    // from their credit card and fill the database with it
+    if( $this->auth_user->loggedIn() )
+    {
       if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
       {
         $this->load->model('address');
@@ -151,10 +159,9 @@ class Ajax extends CI_Controller {
         $this->address->user_id = $this->auth_user->id;
         $this->address->save();
       }
-      $data['response'] = true;
     }
-    elseif( $this->auth_user->loggedIn() )
-      $data['response'] = true;
+    
+    $data['response'] = $this->auth_user->exists();
 
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
@@ -179,7 +186,7 @@ class Ajax extends CI_Controller {
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
     $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
-    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/payment/'.$this->project->id);
+    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/new/'.$this->project->id);
     $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
 
     $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);

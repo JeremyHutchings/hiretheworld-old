@@ -35,7 +35,7 @@ function updateViews( data ) {
     $('.total-amount').text( data.project.total );
     $('.tax-amount').text( data.project.tax );
     $('.promo-amount').text( data.project.adjustment );
-    $('.contest-name').text( data.project.name );
+    $('.contest-name').html( data.project.name );
     $('.contest-summary').text( data.project.public_description );
   } 
   if( data.user ) {
@@ -138,17 +138,28 @@ function setup()
       ev.preventDefault(); 
     }); 
   }
-  $('#brief-form').validate();
+  $('#brief-form').validate({
+    invalidHandler: function(form)
+    {
+      setTimeout(function()
+      {
+        var top = $(':input.error:first').offset().top;
+        $(document).scrollTop(top - 20);
+      }, 0);
+    }
+  });
   var i, collection = $('input, select, radio', '.payment-details');
 
   if( $('input[name="step"]').val() == 4 ) {
     if( collection.length > 0 ) {
       for( i = 0; i < collection.length; i++ ) {
-        $(collection[i]).rules('add', {
-          required : function(element) {
-            return $(element).is(':visible'); 
-          }
-        });
+        if( $(collection[i]).attr('name') != 'address2' ) {
+          $(collection[i]).rules('add', {
+            required : function(element) {
+              return $(element).is(':visible'); 
+            }
+          });
+        }
       } 
       if( $('input[type="text"][name="email"]').length > 0) {
         $('input[type="text"][name="email"]').rules('add', {
@@ -160,7 +171,6 @@ function setup()
           }
         });
       }
-      $('input[name="address2"]').rules('remove','required');
       if( $('#payment_method_id1').length > 0 ) {
         $('#payment_method_id1').attr('checked','checked');
         $('#new-card').hide();
@@ -365,7 +375,7 @@ $(function()
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
-    $('#brief-form').validate();
+    var validator = $('#brief-form').validate();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       var payment_form, registration_form, collection, i, new_element, email_address, type, company;
@@ -414,12 +424,15 @@ $(function()
         registration_form.ajaxSubmit({
           dataType: 'json',
           success: function(data) {
+            registration_form.remove();
             if( data.response === true ) {
               $('body').append($(payment_form).hide());
               payment_form.submit(); 
             }
-            else
-              window.location.href = $('#base_url').val()+'users/register';
+            else {
+              $.modal.close();
+              validator.showErrors({'email' : 'Invalid email address. Make sure the spelling is correct!'});
+            }
           }
         });
       }
@@ -428,6 +441,7 @@ $(function()
         registration_form.ajaxSubmit({
           dataType: 'json',
           success: function(data) {
+            registration_form.remove();
             if( data.response === true ) {
               $('#brief-form').ajaxSubmit({
                 dataType: 'json',
@@ -441,11 +455,49 @@ $(function()
                 }
               });
             }
-            else
-              window.location.href = $('#base_url').val()+'users/register';
+            else {
+              $.modal.close();
+              validator.showErrors({'email' : 'Invalid email address. Make sure the spelling is correct!'});
+            }
           }
         });
       }
+    }
+  });
+
+  $('input[name="email_address"]').live('change', function(ev) {
+    var reg_url = $('#base_url').val()+'ajax/autoRegister/';
+    var type = 'email';
+    var registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>');
+    var email_address = $('input[name="email_address"]').clone(true);
+    email_address.attr('name', 'email');
+
+    $(this).rules('add', {
+      email: true,
+      remote: $('#base_url').val()+'validate/unique/email_address',
+      messages : {
+        remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
+      }
+    });
+
+    var validator = $('#brief-form').validate();
+    registration_form.append(email_address);
+    var company = $('input[name="organization_name"]','#brief-form').clone(true);
+    registration_form.append(company);
+    $('body').append($(registration_form).hide());
+    if( $('#brief-form').valid() ) {
+      registration_form.ajaxSubmit({
+        dataType: 'json',
+        success: function(data) {
+          registration_form.remove();
+          if( data.response === true ) {
+            $('#brief-form').ajaxSubmit();
+          }
+          else {
+            validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
+          }
+        }
+      });
     }
   });
 

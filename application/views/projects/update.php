@@ -5,6 +5,8 @@
 <?= form_hidden('expand-img', site_url('application/images/expand.png')) ?>
 <?= form_hidden('collapse-img', site_url('application/images/collapse.png')) ?>
 <!-- BEGIN CONTENT -->
+<div id="post-data" class="hidden"><?= $postdata ?></div>
+<div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
   <div class="span-7">
     <a href="#" class="action small expand-all">Expand All</a>

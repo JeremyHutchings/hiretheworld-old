@@ -104,7 +104,7 @@ class Project extends BaseProject
     3 => 'Unique project_type_name Design Wanted for company_name',
     4 => 'New project_type_name Design for company_name',
     5 => 'project_type_name Design Needed for Exciting New Company company_name'
-  ); 
+  );
   static $_TAXES = array(
     array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
     array('state'=>'BC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
@@ -279,7 +279,7 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns the budget type of the project, or the budget type associated with 
+   * Returns the budget type of the project, or the budget type associated with
    * the name parameter ( if one exists ).
    * On failure (no budget types match the project) the function returns 'false'.
    *
@@ -301,7 +301,7 @@ class Project extends BaseProject
     {
       foreach( self::$_BUDGET_TYPES as $type )
         if( strtolower( $type['name'] ) == strtolower( $name ) )
-          return (object) $type; 
+          return (object) $type;
     }
     return false;
   }
@@ -344,7 +344,7 @@ class Project extends BaseProject
     if( $return and $return_object )
       return (object) $return;
     else
-      return $return; 
+      return $return;
   }
 
   /**
@@ -703,7 +703,7 @@ class Project extends BaseProject
     }
     return true;
   }
-  
+
   /** Get project contest brief files **/
 
   public function files()
@@ -1275,12 +1275,12 @@ class Project extends BaseProject
    */
   public function inBudgetType( $feature )
   {
-    $budgetType = $this->budgetType(); 
+    $budgetType = $this->budgetType();
     if( !is_array($feature) )
       $feature = $this->feature( $feature );
     if( $budgetType and in_array($feature['id'], $budgetType['features']) )
       return true;
-    return false; 
+    return false;
   }
 
   /**
@@ -2134,16 +2134,16 @@ class Project extends BaseProject
         default:
           break;
       }
-     
+
     if ($type) {
       $types_array = explode(',', $type);
       foreach( $types_array as $type )
         $types[] = self::$_QUESTION_TYPES[ trim( $type ) ];
       $this->db->where_in('type', $types);
     }
-      
-    return $this->db->select('question_name, question_text, id, brief_statement, max_length, options, type')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get()->result();  
-    
+
+    return $this->db->select('question_name, question_text, id, brief_statement, max_length, options, type')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get()->result();
+
   }
 
   /**
@@ -2354,7 +2354,7 @@ class Project extends BaseProject
    * Returns true if the project is of the given type
    *
    * @access public
-   * @param string $type: possible values are the types in the category class 
+   * @param string $type: possible values are the types in the category class
    */
 
   public function isType($type)

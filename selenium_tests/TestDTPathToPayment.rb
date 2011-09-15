@@ -28,7 +28,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
 
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 10)
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 3) # if elem isn't ready in 3s, it's too slow and something's gone wrong
   end
 
   def browse_to_new_project
@@ -204,6 +204,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
     form_fill_third_page
+    $driver[:id => 'copyright'].click
     $driver[:id => 'from-start-contest'].click
 
     $wait.until { $driver[:id => "notification-message-container"].displayed? }
@@ -249,6 +250,135 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $wait.until { $driver[:id => 'standard'].displayed? }
     assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
 
+  end
+
+  def test_user_reg
+
+    browse_to_new_project
+    click_logo_design
+    form_fill_first_page
+    $driver[:name => 'email_address'].send_keys 'han_solo@mailinator.com'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-create-brief'].click
+
+    $wait.until { $driver[:id => 'standard'].displayed? }
+    sleep 1
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    assert_false $driver[:name => 'email'].displayed?
+    
+  end
+
+  def test_early_reg_default_logo
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
+
+    $driver[:name => 'email_address'].send_keys 'han_solo@mailinator.com'
+    $driver[:id => 'copyright'].click
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    form_fill_third_page
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+
+    $wait.until { $driver[:id => "notification-message-container"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+  end
+
+  def test_early_reg_bad_input
+
+    browse_to_new_project
+    click_logo_design
+    form_fill_first_page
+
+    $driver[:name => 'email_address'].send_keys 'wtf@somedomainthatdoesntexist.com'
+    $driver[:id => 'copyright'].click
+    sleep 1
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
+
+    $driver[:name => 'email_address'].clear
+    $driver[:name => 'email_address'].send_keys 'wtf'
+    $driver[:id => 'copyright'].click
+    sleep 1
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
+    
+    $driver[:name => 'email_address'].clear
+    $driver[:name => 'email_address'].send_keys 'han_solo@mailinator.com'
+    $driver[:id => 'copyright'].click
+    sleep 1
+    assert_false $driver[:name => 'email_address'].attribute('class').include? "error"
+
+  end
+
+  def test_bad_email_last_step
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    form_fill_third_page
+    $driver[:name => 'email'].clear
+    $driver[:name => 'email'].send_keys 'wtf@somedomainthatdoesntexist.com'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+    sleep 1
+    assert_true $driver[:name => 'email'].attribute('class').include? "error"
+
+    $driver[:name => 'email'].clear
+    $driver[:name => 'email'].send_keys 'wtf'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+    sleep 1
+    assert_true $driver[:name => 'email'].attribute('class').include? "error"
+    
+    $driver[:name => 'email'].clear
+    $driver[:name => 'email'].send_keys 'han_solo@mailinator.com'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+    sleep 1
+    assert_false $driver[:name => 'email'].attribute('class').include? "error"
+
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+
+    $wait.until { $driver[:id => "notification-message-container"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+
+  end
+
+  def test_logo_paypal
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+    
+    $driver[:id => 'pay-with-paypal'].click
+    form_fill_third_page 'paypal'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+
+    $wait.until { $driver[:id => "main"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"  
   end
 
   def wait_for_error

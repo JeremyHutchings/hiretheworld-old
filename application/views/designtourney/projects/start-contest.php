@@ -1,3 +1,14 @@
+<? 
+  if
+  ( 
+    strtolower( $project->projectType()->name ) != 'custom design'
+    and 
+    strtolower( $project->projectType()->name ) != 'custom' 
+  ) 
+    $has = 'has="'.$project->projectType()->name.' Design"';
+  else 
+    $has = ''; 
+?>
 <div id="start-contest">
   <?= form_hidden('project_id',$project->id) ?>
   <div class="span-24 box">
@@ -10,24 +21,13 @@
     <div class="boxContent">
       <div class="span-23 prepend-top append-bottom">
       	<h2> Your Contest is Ready to Start!</h2>
-        <span> You may edit the title for your contest but you must have the words 'Logo Design' so designers can easily see what your contest is.<br/>  Keep in mind this is the first thing designers will see. </span>
+        <span> You may edit the title for your contest but you must have the words '<?= $project->projectType()->name ?> Design' so designers can easily see what your contest is.<br/>  Keep in mind this is the first thing designers will see. </span>
       </div>
       <div class="button-container silver span-19 append-bottom">
       	<label for="name" class="span-10 last append-10">Contest Title:</label>
         <span class="contest-name append-1"><?= $project->name ?></span>
       	<a href="#" id="edit-contest-name">Edit?</a>
         <br />
-        <? 
-          if
-          ( 
-            strtolower( $project->projectType()->name ) != 'custom design'
-            and 
-            strtolower( $project->projectType()->name ) != 'custom' 
-          ) 
-            $has = 'has="'.$project->projectType()->name.' Design"';
-          else 
-            $has = ''; 
-        ?>
         <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15" '.$has) ?>
       </div>
       <div class="button-container silver span-19 append-bottom">
@@ -35,7 +35,7 @@
         <span class="contest-summary append-1"><?=  $project->_html->public_description ?></span>
       	<a href="#" id="edit-contest-summary">Edit?</a>
         <br />
-        <?= form_textarea('public_description', $project->public_description, 'class="hidden span-15 required" maxlength="300"') ?>
+        <?= form_textarea('public_description', $project->_html->public_description, 'class="hidden span-15 required" maxlength="300"') ?>
       </div>
       <hr class="append-bottom" />
       <? if( $balance_credit < $project->amount() ): ?>
@@ -202,7 +202,9 @@
             <div class="span-3">Sub-total</div>
             <div class="span-4"><?= money( $project->amount(false, false) ) ?></div>
           </div>
-          <div class="span-5 append-10 last"><a href="#" class="help">( ? )</a></div>
+          <div class="span-1 append-14 last">
+            <a href="#" class="help">( ? )</a>
+          </div>
           <div class="tooltip span-10 append-13 last">
             <div class="span-6"><?= $budgetType['name'] ?> package</div>
             <div class="span-4 last"><?= money( $price ) ?></div>
