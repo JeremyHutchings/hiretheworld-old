@@ -1,11 +1,18 @@
 /*----------------------------------------
  *
- * Tables Styles
+ * List Table Styles
  *
  ----------------------------------------*/
 table.records-list tbody td {
   padding-top: 10px;
   padding-bottom: 10px;
+}
+
+table.records-list tbody a.title, table.records-list tbody a.title:visited {
+  color:#0987be;
+  font-weight: bold;
+  vertical-align: middle;
+  padding-left: 10px;
 }
 
 table.records-list tbody tr:nth-child(odd) td {
@@ -14,4 +21,85 @@ table.records-list tbody tr:nth-child(odd) td {
 
 table.records-list tbody tr:nth-child(even) td {
   background: #ffffff;
+}
+
+/*----------------------------------------
+ *
+ * Toolbar/Statusbar Styles
+ *
+ ----------------------------------------*/
+div.frame.toolbar {
+  padding-left: 0;
+}
+
+.toolbar table {
+  width: 70%;
+}
+
+.statusbar {
+  display: block;
+  line-height: 1em;
+  margin-bottom: 0;
+}
+
+.statusbar td,
+.statusbar th {
+  margin: 0;
+  padding: 0;
+  padding-left: 20px;
+  padding-right: 20px;
+  background-color: transparent;
+  border-right: 1px solid #999;
+}
+
+.statusbar th {
+  color: #666;
+  font-size: 1.5em;
+  font-weight: normal;
+  padding-bottom: 5px;
+}
+
+.statusbar.small th {
+  color: #666;
+  padding-bottom: 0px;
+  padding-top: 5px;
+}
+
+.statusbar td {
+  color: #222;
+  font-size: 3em;
+  font-weight: bold;
+}
+
+.statusbar.small td {
+  color: #222;
+  font-size: 1.6em;
+  font-weight: bold;
+}
+
+.statusbar td:last-child,
+.statusbar th:last-child {
+  border-right: none;
+  padding-right: 10px;
+}
+
+.statusbar td:first-child,
+.statusbar th:first-child {
+  padding-left: 10px;
+}
+
+.statusbar ul {
+  list-style-type: none;
+  float: right;
+  margin: 0;
+  margin-bottom: 5px;
+}
+
+.statusbar li {
+  margin-bottom: 5px;
+}
+
+.statusbar li a {
+  color: #0978BE;
+  font-size: 12px;
 }

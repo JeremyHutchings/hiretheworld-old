@@ -1,0 +1,117 @@
+/*----------------------------------------
+ *
+ * Medium size icons for action links and header fields
+ *
+ ----------------------------------------*/
+.icon-mail {
+	background: url("/application/images/icons/mail.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-facebook {
+	background: url("/application/images/icons/toolbars-icons-facebook.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-twitter {
+	background: url("/application/images/icons/toolbars-icons-twitter.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-question {
+	background: url("/application/images/icons/question.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-edit {
+	background: url("/application/images/icons/pencil.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-delete {
+	background: url("/application/images/icons/toolbars-icons-close.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-pdf {
+	background: url("/application/images/icons/pdf.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-statistics {
+	background: url("/application/images/icons/toolbars-icons-statistics.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-colleagues {
+	background: url("/application/images/icons/toolbars-icons-colleagues.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-private {
+	background: url("/application/images/icons/lock.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-repost {
+	background: url("/application/images/icons/repost.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-prize {
+	background: url("/application/images/icons/toolbars-icons-prize.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-entries {
+	background: url("/application/images/icons/toolbars-icons-entries.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-time {
+	background: url("/application/images/icons/toolbars-icons-time.png") no-repeat left;
+	padding-left: 24px;
+}
+.icon-rated {
+	background: url("/application/images/icons/toolbars-icons-rated.png") no-repeat left;
+	padding-left: 24px;
+}
+
+/*----------------------------------------
+ *
+ * Small icons for browse and list pages
+ *
+ ----------------------------------------*/
+.icon-prize-small {
+	background: url("/application/images/icons/browse-icons-prize.png") no-repeat left;
+	padding-left: 14px;
+	font-size: 0.8em;
+}
+.icon-entries-small {
+	background: url("/application/images/icons/browse-icons-entries.png") no-repeat left;
+	padding-left: 14px;
+	font-size: 0.8em;
+}
+.icon-time-small {
+	background: url("/application/images/icons/browse-icons-time.png") no-repeat left;
+	padding-left: 14px;
+	font-size: 0.8em;
+}
+.icon-bid-small {
+	background: url("/application/images/icons/browse-icons-bid.png") no-repeat left;
+	padding-left: 16px;
+	font-size: 0.8em;
+}
+
+/*----------------------------------------
+ *
+ * Small status icons
+ *
+ ----------------------------------------*/
+.icon-status-green {
+	background: url("/application/images/icons/status-green.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+	font-size: 0.8em;
+}
+
+.icon-status-red {
+	background: url("/application/images/icons/status-red.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+	font-size: 0.8em;
+}
+
+.icon-right {
+	padding-right: 16px;
+	padding-left: 0px;
+	background-position: right;
+	float: right;
+}

@@ -289,20 +289,18 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns if the job is 'Public' or 'Invite Only'.
+   * returns if the job posting visibility description.
    *
    * @return string
    */
   public function visibility()
   {
-    if( $this->is('draft') or $this->is('canceled'))
-      return 'Not Active';
+    if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('canceled'))
+      return 'Closed';
     elseif( $this->isPrivate() or $this->is('pending') )
       return 'Invite Only';
     else
       return 'Public';
-      
-      // @todo: check for job existence before putting out the string
   }
 
   /**
