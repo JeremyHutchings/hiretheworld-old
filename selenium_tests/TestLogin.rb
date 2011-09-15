@@ -13,9 +13,8 @@ class TestLogin < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    `php #{File.dirname(__FILE__)}/../dev_scripts/db_clean_local.php`
+    `ruby #{File.dirname(__FILE__)}/helpers/DBCleanLocal.rb`
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 5)
   end
 
   # teardown is run after every test

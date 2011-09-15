@@ -23,7 +23,7 @@ module MainButtonHelper
   end
 
   def wait_for_page_load
-    $wait.until { $driver[:id => 'copyright'].displayed? } # element near the bottom of the page, means the page is done loading-ish
+    $driver[:id => 'copyright'].displayed? # element near the bottom of the page, means the page is done loading-ish
   end
 
 end
