@@ -22,6 +22,7 @@
  */
 class SystemLog extends BaseModel
 {
+  // db attributes;
   /** @var integer */
   public $id;
   /** @var date */
@@ -71,7 +72,10 @@ class SystemLog extends BaseModel
     999   => 'max base model message',
   );
 
+  // number of message types per object type
   private static $_object_group_size = 1000;
+
+  // global object types start at _global_offset
   private static $_global_offset = 1000000000;
 
   /**
@@ -227,14 +231,22 @@ class SystemLog extends BaseModel
   /**
    * set the processed field
    *
-   * Set the processed field to now() if it is null
+   * Set the processed field to now() if it is null.
+   * Optionally save the processed time into the database.
+   *
+   * @param bool
    */
-  public function setProcessed()
+  public function setProcessed($updateDB = false)
   {
     if (this->exists() && (!empty($this->processed)))
     {
       $this->processed = date('Y-m-d H:i:s');
-      $this->save();
+
+      if ($updateDB)
+      {
+        $this->save();
+      }
+
     }
 
   }

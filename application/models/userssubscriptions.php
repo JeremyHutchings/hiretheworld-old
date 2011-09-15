@@ -1,0 +1,210 @@
+<?
+/**
+ * the users subscriptions model
+ *
+ * This class manages the table of user subscriptions.
+ *
+ * Users can subscribe to a global, object, and message type.  There may
+ * also be an object_key specific to a particular object_type.
+ *
+ * The negation of global_mask is AND'ed against the global delivery
+ * options, and the result of that is OR'ed against delivery_options.
+ * These values are used to determine when each subscription runs.
+ *
+ * The want_* flags determine the action to take when the subscription
+ * is processed.  These flags are transferred to the users_log_messages
+ * table.
+ *
+ * The 'processed' field should be set whenever the subscription record
+ * is processed.  This means that if a subscription run 'immediate'ly,
+ * it will not be run on any of the digest days because 'immediate'
+ * takes precedence.  i.e. the delivery options tell each subscription
+ * record when to run, and the subscription should not care why it is
+ * being run.
+ *
+ * @package Application
+ * @subpackage Models
+ */
+class UsersSubscriptions extends BaseModel
+{
+  // db attributes;
+  /** @var integer */
+  public $id;
+  /** @var date */
+  public $modified;
+  /** @var date */
+  public $processed;
+  /** @var integer */
+  public $global_type;
+  /** @var integer */
+  public $object_type;
+  /** @var integer */
+  public $object_key;
+  /** @var integer */
+  public $message_type;
+  /** @var integer */
+  public $global_mask;
+  /** @var integer */
+  public $delivery_options;
+  /** @var boolean */
+  public $want_email;
+  /** @var boolean */
+  public $want_rss;
+  /** @var boolean */
+  public $want_dashboard;
+
+  // Any NON-DB Attribute MUST start with _
+
+  /** @var string table name */
+  public $_table;
+
+  // digests currently run at midnight
+  public static $_DELIVERY_OPTIONS = array(
+    1   => 'immediate',         // immediate delivery (regularly over the day at system-determined intervals)
+    2   => 'two times daily',   // run at system-determined times twice daily (once is at the daily digest time)
+    4   => 'three times daily', // run at system-determined times three times daily (once is at the daily digest time)
+    8   => 'digest sunday',     // digest on a certain day (at a system-determined time)
+    16  => 'digest monday',
+    32  => 'digest tuesday',
+    64  => 'digest wednesday',
+    128 => 'digest thursday',
+    256 => 'digest friday',
+    512 => 'digest saturday',
+  );
+
+  /**
+   * standard constructor
+   */
+  public function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'users_subscriptions';
+  }
+
+  /**
+   * get global delivery options
+   *
+   * The global delivery options are set outside the subscriptions
+   * table.  Currently, they are found in htw_user(?).
+   *
+   * @return int
+   */
+  public function getGlobalDeliveryOptions()
+  {
+    return 1; // testing for immediate delivery
+  }
+
+  /**
+   * get processed delivery options
+   *
+   * The negation of global_mask is AND'ed against the global delivery
+   * options, and the result of that is OR'ed against delivery_options.
+   * These values are used to determine when each subscription runs.
+   *
+   * @return int
+   */
+  public function getDeliveryOptions()
+  {
+    $globalOptions = $this->getGlobalDeliveryOptions();
+    $options = ((~$this->global_mask) & $globalOptions);
+    return ($options | $this->delivery_options);
+  }
+
+  /**
+   * should this subscription record be run right now?
+   *
+   * Take the last processed time into account, mask against the global
+   * delivery options and return true if this subscription record should
+   * be run right now.
+   *
+   * see $_DELIVERY_OPTIONS for flag definitions.
+   *
+   * @return bool
+   */
+  public function shouldRun()
+  {
+    $options = $this->getDeliveryOptions();
+
+    if ($options & 1)
+    {
+      // immediate always runs
+      return true;
+    }
+
+    // For all other options, since every subscription should be run
+    // at midnight, if the last subscription was run before midnight,
+    // and the delivery option is set, we should run the subscription
+    // now.
+    $processed = strtotime($this->processed);
+
+    // get time at midnight today
+    $midnight = strtotime(date('Y-m-d 00:00:00'));
+    if (($options & (2 | 4)) && ($processed < $midnight))
+    {
+      return true;
+    }
+
+    // handle 2 or 3 times per day
+    // - 2 times a day also runs at 12:00 (noon)
+    // - 3 times a day also runs at 08:00 and 16:00
+    $time_now  = strtotime(date('Y-m-d H:i:s')); // using strtotime for consistent timezone handling
+    $time_0800 = strtotime(date('Y-m-d 08:00:00'));
+    $time_1200 = strtotime(date('Y-m-d 12:00:00'));
+    $time_1600 = strtotime(date('Y-m-d 16:00:00'));
+
+    if (($options & 2) && ($processed < $time_1200) && ($time_1200 <= $time_now))
+    {
+      return true;
+    }
+
+    if (($options & 4) &&
+        (($processed < $time_0800) && ($time_0800 <= $time_now) ||
+        (($processed < $time_1600) && ($time_1600 <= $time_now)))
+    {
+      return true;
+    }
+
+    // see if each day's digest should run (if the day's digest flag is
+    // set)
+
+    // current day of the week (sunday is 0)
+    $dow = (int)date('w');
+
+    // 'digest sunday' starts at 2^3
+    $dayMask = pow(2, $dow + 3);
+    if (($options & $dayMask) && ($processed < $midnight))
+    {
+      return true;
+    }
+
+    // don't need to run right now
+    return false;
+  }
+
+  /**
+   * update the processed time
+   *
+   * Optionally save the processed time into the database.
+   *
+   * @param bool
+   */
+  public function setProcessed($updateDB = false)
+  {
+    $this->processed = date('Y-m-d H:i:s');
+    if ($updateDB)
+    {
+      $this->save();
+    }
+
+  }
+
+  /**
+   * return a list of subscription records (ids) to run
+   *
+   * @return array
+   */
+  public static function getPendingList()
+  {
+  }
+
+}
