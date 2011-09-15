@@ -5,11 +5,11 @@ DROP TABLE IF EXISTS `activity_log`;
 CREATE TABLE `activity_log` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'running id of log entries',
   `modified` datetime NOT NULL COMMENT 'timestamp of the log entry',
+  `processed` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'processed flag should be set the first the log entry is consumed',
   `global_type` int(11) NOT NULL DEFAULT '0' COMMENT 'type id of a global aggregate object (assigned by the log object); 0 means the base model',
   `global_key` bigint(20) DEFAULT NULL COMMENT 'primary key into the global aggregate object of global_type; may be null',
   `object_type` int(11) NOT NULL DEFAULT '0' COMMENT 'type id of base model object (assigned by the log object); 0 means the global object',
   `object_key` int(11) DEFAULT NULL COMMENT 'primary key into the base model object of object_type; may be null if object_type is null',
-  `processed` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'processed flag should be set the first the log entry is consumed',
   `message_type` int(11) NOT NULL DEFAULT '0' COMMENT 'message type is interpreted by base model objects (of object_type)',
   `message_text` text COMMENT 'optional message text',
   `message_text_only` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'use the message text only instead of passing the log entry into a render function',

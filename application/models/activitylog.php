@@ -26,6 +26,8 @@ abstract class ActivityLog extends BaseModel
   public $id;
   /** @var date */
   public $modified;
+  /** @var boolean */
+  public $processed;
   /** @var integer */
   public $global_type;
   /** @var integer */
@@ -34,8 +36,6 @@ abstract class ActivityLog extends BaseModel
   public $object_type;
   /** @var integer */
   public $object_key;
-  /** @var boolean */
-  public $processed;
   /** @var integer */
   public $message_type;
   /** @var string */
@@ -176,14 +176,14 @@ abstract class ActivityLog extends BaseModel
   /**
    * log a message
    *
-   * Saves into the log after populating a new log object.  $globalclass
-   * and $globalkey should be available if thie method is called from a
+   * Saves into the log after populating a new log object.  $globalClass
+   * and $globalKey should be available if thie method is called from a
    * BaseModel global object (e.g. BaseProject).
    *
-   * globalclass - the class of the global object (see _GLOBAL_TYPES)
-   * globalkey   - primary key into the global object
-   * class       - the class of the client object (see _OBJECT_TYPES)
-   * key         - primary key into the client object
+   * globalClass - the class of the global object (see _GLOBAL_TYPES)
+   * globalKey   - primary key into the global object
+   * objectClass - the class of the client object (see _OBJECT_TYPES)
+   * objectKey   - primary key into the client object
    * type        - client-defined message type
    * text        - client-supplied message text
    *
@@ -197,17 +197,18 @@ abstract class ActivityLog extends BaseModel
    * @param string
    * @return bool
    */
-  public static function log($globalclass, $globalkey, $class, $key, $type, $text = null)
+  public static function log($globalClass, $globalKey, $objectClass, $objectKey, $type, $text = null, $customType = false)
   {
-    $myclass = get_class();
-    $obj = new $myclass;
+    $type = ($customType) ? $type : self::getMessageOffset($objectClass);
+
+    $obj = new self();
 
     $obj->modified = date('Y-m-d H:i:s');
-    $obj->global_type = self::getGlobalType($globalclass);
-    $obj->global_key = $globalkey;
-    $obj->object_type = self::getObjectType($class);
-    $obj->object_key = $key;
     $obj->processed = 0;
+    $obj->global_type = self::getGlobalType($globalClass);
+    $obj->global_key = $globalKey;
+    $obj->object_type = self::getObjectType($objectClass);
+    $obj->object_key = $objectKey;
     $obj->message_type = $type;
     $obj->message_text = $text;
 

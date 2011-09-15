@@ -669,9 +669,7 @@ class BaseModel extends CI_Model
     $CI = & get_instance();
     $CI->load->model_only('ActivityLog');
 
-    $type = ($customType === false) ? $type : ActivityLog::getMessageOffset($objClass);
-
-    return ActivityLog::log($globalClass, $globalKey, $objClass, $this->_$pk, $type, $text);
+    return ActivityLog::log($globalClass, $globalKey, $objClass, $this->_$pk, $type, $text, $customType);
   }
 
   /**
