@@ -31,6 +31,8 @@ class PaymentTest extends CIUnit_TestCase
 
     $this->CI->load->model('Payment','payment', true);
     $this->dbfixt(array('payments' => 'PaymentTest/payments'));
+
+    $this->CI->load->model('HTW_User');
   }
 
   public function tearDown()
@@ -40,7 +42,9 @@ class PaymentTest extends CIUnit_TestCase
   /**
    * test function: readBySource
    *
-   * Test loading a record by source_id with fixture file containing multiple records
+   * Test loading a record by source_id with fixture file containing multiple 
+   * records
+   *
    * TODO: how do we test an invalid read?
    *
    */
@@ -57,6 +61,10 @@ class PaymentTest extends CIUnit_TestCase
     $this->assertEquals('Fee on some contest with ID 1357', $this->CI->payment->note);
   }
 
+  /**
+   * test function: source 
+   * 
+   */
   public function test_source()
   {
     for( $i=1; $i++; $i<11 )
@@ -101,13 +109,34 @@ class PaymentTest extends CIUnit_TestCase
     }
   }
 
+  /**
+   * test function: is 
+   * 
+   * Sanity checking test to make sure
+   */
   public function test_is()
   {
+    // foreach $_TYPES as key => value
+    //   somehow read/load the payment object
+    //   assertTrue is(key)
+    //   assertTrue is(value)
   }
 
-  public function test_amount()
+  /**
+   * test function: amount 
+   * 
+   * 
+   */
+  public function test_amount_debited_assignment()
   {
+    $user = m::mock('User');
+    $user->shouldReceive('getsDebitedFor')->andReturn(true);
+
+    $this->CI->payment->amount($user);
+    $this->assertTrue(true);
   }
+
+  public function test_amount_notdebited_assignment() {}
 
   public function test_totalPaidFor()
   {
@@ -117,7 +146,7 @@ class PaymentTest extends CIUnit_TestCase
   {
   }
 
-  public function test_paypay()
+  public function test_paypal()
   {
   }
 
