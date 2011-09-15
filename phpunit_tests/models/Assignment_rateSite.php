@@ -4,14 +4,14 @@
 use \Mockery as m;
 
 /**
- * AssignmentPaymentStuffTest
+ * Assignment_rateSite
  *
  * @uses CIUnit_test_Case
  * @package Modelstest_s
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  */
-class AssignmentPaymentStuffTest extends CIUnit_TestCase
+class Assignment_rateSite extends CIUnit_TestCase
 {
 
   /**
@@ -44,13 +44,12 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     $this->CI->load->model('Address');
     $this->CI->load->model('Country');
     $this->CI->load->model('Candidate');
-    $this->CI->load->model('Rating');
     $job     = m::mock('Job');
     $owner   = m::mock('HTW_User');
     $address = m::mock('Address');
     $country = m::mock('Country');
     $candidate = m::mock('Candidate');
-    $rating = m::mock('Rating');
+    
 
     // ...and chain them back to $a!
     $a->shouldReceive('application')->andReturn($candidate);
@@ -68,7 +67,6 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
   
   function testRateSite()
   {
-    $this->dbfixt(array('site_ratings' => 'AssignmentTest_rateSite/site_ratings'));
     
   }
   
@@ -114,14 +112,127 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
   
   function testFeedbackScore()
   {
-    global $a, $rating, $job;
-    $a->provider_id = 123;
+    // global $a, $rating, $job;
+    // $a->provider_id = 123;
     
-    //echo $a->provider_id;
-    $rating->shouldReceive('score')->with(m::any(), m::any())->andReturn(2.0);
-    $this->assertEquals(2.0,$a->feedbackScore('client'));
-    $this->assertEquals(2.0,$a->feedbackScore('client'));
-    $this->assertEquals(2.0,$a->feedbackScore('client'));
-    $this->assertEquals(2.0,$a->feedbackScore('client'));
+    // $mock_rating = m::mock('alias:rating');
+    // echo $a->provider_id;
+    // $mock_rating->shouldReceive('score')->with(m::any(), m::any())->andReturn(2.0);
+    // $this->assertEquals(2.0,$a->feedbackScore('client'));
+    // $this->assertEquals(2.0,$a->feedbackScore('client'));
+    // $this->assertEquals(2.0,$a->feedbackScore('client'));
+    // $this->assertEquals(2.0,$a->feedbackScore('client'));
+  }
+  
+  function testFeedbackCommentsProvider()
+  {
+    // comment_id in provider_comment has to match id in comments
+    global $a;    // freelance site = 3
+    $this->dbfixt(array('provider_comments' => 'AssignmentTest_rateSite/provider_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
+    
+    // @todo: non exisiting assignments
+    //$this->assertEquals('', $a->feedbackCommentsProvider());
+    
+    //regular test
+    $a->id = 201; // assignment id has to match the source id in provider_comments
+    //echo $this->CI->db->last_query();
+    $this->assertEquals('LOVE THE STOCK CLIPART ROSES...GEEESH PEOPLE COME ON BE AN ARTIST AND CREATE YOUR OWN ROSES PATTERNS', $a->feedbackCommentsProvider());
+    
+    // two of the records match this condition
+    // @todo: feedbackcomments() will only retrive the first row's body
+    $a->id = 203;
+    $this->assertEquals('This\'s gonna be interesting. Clipart is bad for sure.', $a->feedbackCommentsProvider());
+    
+    // none of the records matches this condition
+    $a->id = 123;
+    $this->assertEquals('', $a->feedbackCommentsProvider());
+    
+    // when the _custom_vars is set
+    $a->_custom_vars['_provider_comments_123'] = true;
+    $this->assertEquals('', $a->feedbackCommentsProvider());
+  }
+  
+  function testFeedbackCommentsClient()
+  {
+    global $a;    // freelance site = 3   
+    $this->dbfixt(array('client_comments' => 'AssignmentTest_rateSite/client_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
+    
+    // @todo: non exisiting assignments
+    //$this->assertEquals('', $a->feedbackCommentsClient());
+    
+    //regular test
+    $a->id = 206; // assignment id has to match the source id in client_comments
+    $this->assertEquals('Nice start ;)', $a->feedbackCommentsClient());
+    
+    // two of the records match this condition
+    // @todo: feedbackcomments() will only retrive the first row's body
+    $a->id = 207;
+    $this->assertEquals('I\'m glad to see another opportunity for all designers...Wish DT all the best for the start.', $a->feedbackCommentsClient());
+    
+    // none of the records matches this condition
+    $a->id = 123;
+    $this->assertEquals('', $a->feedbackCommentsClient());
+    
+    // when the _custom_vars is set
+    $a->_custom_vars['_provider_comments_123'] = true;
+    $this->assertEquals('', $a->feedbackCommentsClient());
+  }
+  
+  function testComments()
+  {
+    // @todo: codestyle: we can safely remove the else clause in commenets function
+    global $a;
+    $user = $this->CI->load->model_temp('HTW_User', true, false);
+    $this->dbfixt(array('provider_comments' => 'AssignmentTest_rateSite/provider_comments','client_comments' => 'AssignmentTest_rateSite/client_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
+    
+    // @todo: non existing user
+    //$this->assertEquals('', $a->comments($user));
+    
+    // user_id != provider_id
+    // nothing matchest this client_id in database
+    $a->id = 203;
+    $a->provider_id = 100;
+    $user->id = 102;
+    $this->assertEquals('', $a->comments($user));
+    //$this->assertEquals('', $a->comments($user->id)); // todo: for all models to be consistent, shouldn't we add user_id to a possible input??
+    
+    // something matches this client_id in database
+    $a->id = 206;
+    $this->assertEquals('Nice start ;)', $a->comments($user));
+    
+    // nothing matches this provider_id in database
+    $user->id = $a->provider_id;
+    $this->assertEquals('', $a->comments($user));
+    
+    // something matches the provider_id in database
+    $a->id = 201;
+    $this->assertEquals('LOVE THE STOCK CLIPART ROSES...GEEESH PEOPLE COME ON BE AN ARTIST AND CREATE YOUR OWN ROSES PATTERNS', $a->comments($user));
+  }
+  
+  function testSave()
+  {
+    /*global $a, $job;
+    $this->CI->load->model('Basemodel');
+    $basemodel = m::mock('Basemodel');
+    
+    // no end dates
+    // save() returns true
+    $basemodel->shouldReceive('save')->andReturn(true);
+    
+    $job->shouldReceive('end')->andReturn(true)->once();
+    $a->shouldReceive('parent')->andReturn($basemodel);
+    echo $a->save();
+    
+    // $job->shouldReceive('end')->andReturn(false)->once();
+    // $this->assertTrue($a->save());
+    
+    // save() returns false
+    // $basemodel->shouldReceive('save')->andReturn(false)->twice();
+    // $job->shouldReceive('end')->andReturn(true)->once();
+    // $this->assertFalse($a->save());
+    
+    // $job->shouldReceive('end')->andReturn(false)->once();
+    // $this->assertFalse($a->save());
+    */
   }
 }
