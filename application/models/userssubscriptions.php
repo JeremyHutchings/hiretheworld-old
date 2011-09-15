@@ -87,11 +87,13 @@ class UsersSubscriptions extends BaseModel
    * The global delivery options are set outside the subscriptions
    * table.  Currently, they are found in htw_user(?).
    *
+   * This function MUST return an integer.
+   *
    * @return int
    */
   public function getGlobalDeliveryOptions()
   {
-    return 1; // testing for immediate delivery
+    return ~0; // testing for immediate delivery
   }
 
   /**
@@ -106,8 +108,8 @@ class UsersSubscriptions extends BaseModel
   public function getDeliveryOptions()
   {
     $globalOptions = $this->getGlobalDeliveryOptions();
-    $options = ((~$this->global_mask) & $globalOptions);
-    return ($options | $this->delivery_options);
+    $options = ((~(int)$this->global_mask) & $globalOptions);
+    return ($options | (int)$this->delivery_options);
   }
 
   /**
@@ -135,7 +137,7 @@ class UsersSubscriptions extends BaseModel
     // at midnight, if the last subscription was run before midnight,
     // and the delivery option is set, we should run the subscription
     // now.
-    $processed = strtotime($this->processed);
+    $processed = (empty($this->processed)) ? 0 : strtotime($this->processed);
 
     // get time at midnight today
     $midnight = strtotime(date('Y-m-d 00:00:00'));
@@ -159,7 +161,7 @@ class UsersSubscriptions extends BaseModel
 
     if (($options & 4) &&
         (($processed < $time_0800) && ($time_0800 <= $time_now) ||
-        (($processed < $time_1600) && ($time_1600 <= $time_now)))
+         (($processed < $time_1600) && ($time_1600 <= $time_now))))
     {
       return true;
     }
@@ -205,6 +207,28 @@ class UsersSubscriptions extends BaseModel
    */
   public static function getPendingList()
   {
+    // TODO: we should write sql to only pull in subscriptions that
+    // haven't been run yet, but for now, we'll run through every
+    // subscription record and test with function shouldRun
+
+    $obj = new self();
+    $table = $obj->_table;
+
+    $ci = &get_instance();
+    $results = $ci->db->get($table)->result();
+
+    $list = array();
+    foreach ($results as $result)
+    {
+      $obj->populate((array)$result);
+      if ($obj->shouldRun())
+      {
+        $list[] = $obj->id;
+      }
+
+    }
+
+    return $list;
   }
 
 }
