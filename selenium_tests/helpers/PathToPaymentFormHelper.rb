@@ -1,5 +1,6 @@
 module PathToPaymentFormHelper
   def form_fill_first_page type = 'good'
+    $driver[:name => 'organization_name'].clear
     if type == 'good'
       $driver[:name => 'organization_name'].send_keys 'Magic/More Magic'
       $driver[:name => 'question_38'].send_keys 'As mentioned above, we make magic and more magic.'
@@ -19,6 +20,10 @@ module PathToPaymentFormHelper
       $driver[:name => 'question_39'].send_keys long_string
       $driver[:name => 'question_41'].send_keys long_string
       $driver[:name => 'question_45'].send_keys long_string
+    elsif type == 'print'
+      $driver[:name => 'organization_name'].send_keys 'Magic/More Magic'
+      $driver[:name => 'question_144'].send_keys 'As mentioned above, we make magic and more magic.'
+      $driver[:name => 'question_145'].send_keys 'People who like magic and more magic, as opposed to less magic.'
     end
   end
 
@@ -79,7 +84,9 @@ module PathToPaymentFormHelper
       $driver[:name => 'phone'].send_keys '123456789'
       $driver[:id => 'add-promo-code'].click
       $driver[:name => 'promo_code'].send_keys 'cr001'
-      $driver[:name => 'email'].send_keys 'han_solo_dude@mailinator.com'
+      if( $driver[:name => 'email'].displayed? )
+        $driver[:name => 'email'].send_keys 'han_solo_dude@mailinator.com'
+      end
     elsif type == 'bad_name'
       $driver[:id => 'edit-contest-name'].click
       $driver[:name => 'name'].clear

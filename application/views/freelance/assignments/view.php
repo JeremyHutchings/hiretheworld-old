@@ -124,7 +124,7 @@
         <? elseif( $application->is('hired') ): ?>
           <? if( $this->auth_user->owns($job) and !$assignment->isEnded() ): ?>
           <div class="span-5 align-right last">
-            <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action" id="pay-link" title="Make Payment">Make one time payment</a>
+            <a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="action small" id="pay-link" title="Make Payment">Make one time payment</a>
           </div>
           <? endif ?>
         <? endif ?>
