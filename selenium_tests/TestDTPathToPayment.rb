@@ -360,6 +360,27 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
+  def test_logo_paypal
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+    
+    $driver[:id => 'pay-with-paypal'].click
+    form_fill_third_page 'paypal'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+
+    $wait.until { $driver[:id => "main"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"  
+  end
+
   def wait_for_error
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
   end
