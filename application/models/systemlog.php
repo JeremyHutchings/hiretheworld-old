@@ -20,7 +20,7 @@
  * @package Application
  * @subpackage Models
  */
-class ActivityLog extends BaseModel
+class SystemLog extends BaseModel
 {
   /** @var integer */
   public $id;

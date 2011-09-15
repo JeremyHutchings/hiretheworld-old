@@ -615,7 +615,7 @@ class BaseModel extends CI_Model
    * log a custom message type to the activity log
    *
    * This is the same as logMessage except that it calls
-   * ActivityLog::getMessageOffset on $type.
+   * SystemLog::getMessageOffset on $type.
    *
    * See documentation for function logMessage
    */
@@ -627,8 +627,8 @@ class BaseModel extends CI_Model
   /**
    * log a message to the activty log
    *
-   * Calls ActivityLog::log.  In order to get an optional global key,
-   * this function should be called after a call to 'save'.
+   * Calls SystemLog::log.  In order to get an optional global key, this
+   * function should be called after a call to 'save'.
    *
    * Every global model should implement its own version of this method
    * because we want the get_class() call to be in the context of that
@@ -636,12 +636,12 @@ class BaseModel extends CI_Model
    *
    * type       - client-defined message type
    * text       - client-supplied message text
-   * customType - translate type using ActivityLog::getMessageOffset?
+   * customType - translate type using SystemLog::getMessageOffset?
    *
    * @param int
    * @param string
    * @param bool
-   * @return bool - result of ActivityLog::log
+   * @return bool - result of SystemLog::log
    */
   public function logMessage($type, $text = null, $customType = false)
   {
@@ -667,9 +667,9 @@ class BaseModel extends CI_Model
 
     // need the activity log class only (not a model)
     $CI = & get_instance();
-    $CI->load->model_only('ActivityLog');
+    $CI->load->model_only('SystemLog');
 
-    return ActivityLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $customType);
+    return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $customType);
   }
 
   /**
