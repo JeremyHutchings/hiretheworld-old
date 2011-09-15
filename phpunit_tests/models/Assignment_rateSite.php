@@ -65,11 +65,6 @@ class Assignment_rateSite extends CIUnit_TestCase
   {
   }
   
-  function testRateSite()
-  {
-    
-  }
-  
   function testTerms()
   {
     global $a, $candidate, $job;
@@ -110,6 +105,7 @@ class Assignment_rateSite extends CIUnit_TestCase
     $this->assertEquals(2.3456, $temp_a->hoursBilled());
   }
   
+  // @todo
   function testFeedbackScore()
   {
     // global $a, $rating, $job;
@@ -122,6 +118,18 @@ class Assignment_rateSite extends CIUnit_TestCase
     // $this->assertEquals(2.0,$a->feedbackScore('client'));
     // $this->assertEquals(2.0,$a->feedbackScore('client'));
     // $this->assertEquals(2.0,$a->feedbackScore('client'));
+  }
+  
+  // @todo
+  function testFeedbackScoreText()
+  {
+  
+  }
+  
+  //@todo
+  function testFeedbackRatings()
+  {
+  
   }
   
   function testFeedbackCommentsProvider()
@@ -209,6 +217,7 @@ class Assignment_rateSite extends CIUnit_TestCase
     $this->assertEquals('LOVE THE STOCK CLIPART ROSES...GEEESH PEOPLE COME ON BE AN ARTIST AND CREATE YOUR OWN ROSES PATTERNS', $a->comments($user));
   }
   
+  // @todo
   function testSave()
   {
     /*global $a, $job;
