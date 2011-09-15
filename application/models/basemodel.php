@@ -612,6 +612,19 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * log a custom message type to the activity log
+   *
+   * This is the same as logMessage except that it calls
+   * ActivityLog::getMessageOffset on $type.
+   *
+   * See documentation for function logMessage
+   */
+  public function logClassMessage($type, $text = null)
+  {
+    return $this->logMessage($type, $text, true);
+  }
+
+  /**
    * log a message to the activty log
    *
    * Calls ActivityLog::log.  In order to get an optional global key,
@@ -621,16 +634,18 @@ class BaseModel extends CI_Model
    * because we want the get_class() call to be in the context of that
    * model.  The method should exactly copy the method below.
    *
-   * type - client-defined message type
-   * text - client-supplied message text
+   * type       - client-defined message type
+   * text       - client-supplied message text
+   * customType - translate type using ActivityLog::getMessageOffset?
    *
    * @param int
    * @param string
+   * @param bool
    * @return bool - result of ActivityLog::log
    */
-  public function logMessage($type, $text = null)
+  public function logMessage($type, $text = null, $customType = false)
   {
-    return $this->logMessageEx(get_class(), 0, $type, $text);
+    return $this->logMessageEx(get_class(), 0, $type, $text, $customType);
   }
 
   /**
@@ -638,7 +653,7 @@ class BaseModel extends CI_Model
    *
    * same parameters as logMessage, but also takes global class and key
    */
-  protected function logMessageEx($globalclass, $globalkey, $type, $text = null)
+  protected function logMessageEx($globalClass, $globalKey, $type, $text = null, $customType = false)
   {
     // don't log empty objects
     if (!$this->exists())
@@ -648,13 +663,15 @@ class BaseModel extends CI_Model
 
     // the class of the object calling the function
     // - should not be 'BaseModel'
-    $myclass = get_class($this);
+    $objClass = get_class($this);
 
     // need the activity log class only (not a model)
     $CI = & get_instance();
     $CI->load->model_only('ActivityLog');
 
-    return ActivityLog::log($globalclass, $globalkey, $myclass, $this->_$pk, $type, $text);
+    $type = ($customType === false) ? $type : ActivityLog::getMessageOffset($objClass);
+
+    return ActivityLog::log($globalClass, $globalKey, $objClass, $this->_$pk, $type, $text);
   }
 
   /**

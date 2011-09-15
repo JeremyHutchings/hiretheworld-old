@@ -10,6 +10,13 @@
  * - message_type (message type defined by the client class)
  * - message_text (message text supplied by the client class)
  *
+ * Message types are defined by each client object.  Predefined types
+ * may be found in self::$_MESSAGE_TYPES.  Each object type may define
+ * up to 1000 message types.  Message types for global models start from
+ * 1e9.  Message types for other object types start from the object type
+ * id multiplied by 1000.  Client classes should use getMessageOffset to
+ * manage their own message types.
+ *
  * @package Application
  * @subpackage Models
  */
@@ -52,6 +59,15 @@ abstract class ActivityLog extends BaseModel
   protected static $_GLOBAL_TYPES = array(
     'BaseModel'     => 0,  // base model
     'BaseProject'   => 1,  // jobs (contests, freelance, video)
+  );
+
+  /** @var array - predefined message types (belongs to base model) */
+  protected static $_MESSAGE_TYPES = array(
+    0     => 'undefined',
+    1     => 'record created',
+    2     => 'record updated',
+    3     => 'record deleted',
+    999   => 'max base model message',
   );
 
   /**
@@ -121,6 +137,40 @@ abstract class ActivityLog extends BaseModel
   public static function getGlobalClass($type_id)
   {
     return array_search($type_id, self::$_GLOBAL_TYPES);
+  }
+
+  /**
+   * get message (type) offset
+   *
+   * Given a classname, determine its message type offset.  If the
+   * classname is not recognized, return false.
+   *
+   * @param string
+   * @return mixed int or false on failure
+   */
+  public static function getMessageOffset($class)
+  {
+    // search global types first
+    $type_id = self::getGlobalType($class)
+    if ($type_id === 0)
+    {
+      // BaseModel
+      return ($type_id * 1000);
+    }
+    elseif ($type_id !== false)
+    {
+      return ($type_id * 1000) + 1000000000;
+    }
+
+    // search normal types
+    $type_id = self::getObjectType($class)
+    if ($type_id !== false)
+    {
+      return ($type_id * 1000);
+    }
+
+    // classname not recognized
+    return false;
   }
 
   /**

@@ -122,6 +122,12 @@ abstract class BaseProject extends BaseModel
         // back-synchronize project id (used for logging)
         $this->_project_id = $tempSystemProject->project_id;
 
+        // log record creation for all jobs that inherit from this class
+        if (!$exists)
+        {
+          $this->logMessage(1);
+        }
+
         return $status;
       }
 
