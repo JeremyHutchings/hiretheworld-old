@@ -38,7 +38,7 @@
           case 'Design Contest' :
             $icon_src = site_url('application/images/job-type-design.png');
             $icon_alt = $contest_type_string;
-            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
+            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/entries/' . $proj->obj->id);
             $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
             break;
           case 'Idea Contest' :
@@ -50,7 +50,7 @@
           case 'Video Contest' :
             $icon_src = site_url('application/images/job-type-video.png');
             $icon_alt = $contest_type_string;
-            $proj_url = site_url('viral-contests/brief/' . url_title($proj->project_name) . '/' . $proj->obj->id);
+            $proj_url = site_url('viral-contests/entries/' . url_title($proj->project_name) . '/' . $proj->obj->id);
             $submit_url = site_url('viral-contests/contests/upload-entry/' . $proj->obj->id);
             break;
         }
