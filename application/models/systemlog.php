@@ -11,11 +11,11 @@
  * - message_text (message text supplied by the client class)
  *
  * Message types are defined by each client object.  Predefined types
- * may be found in self::$_MESSAGE_TYPES.  Each object type may define
- * up to 1000 message types.  Message types for global models start from
- * 1e9.  Message types for other object types start from the object type
- * id multiplied by 1000.  Client classes should use getMessageOffset to
- * manage their own message types.
+ * may be found in self::$_BASE_MESSAGE_TYPES.  Each object type may
+ * define up to 1000 message types.  Message types for global models
+ * start from 1e9.  Message types for other object types start from the
+ * object type id multiplied by 1000.  Client classes should use
+ * getMessageOffset to manage their own message types.
  *
  * @package Application
  * @subpackage Models
@@ -62,13 +62,16 @@ class SystemLog extends BaseModel
   );
 
   /** @var array - predefined message types (belongs to base model) */
-  protected static $_MESSAGE_TYPES = array(
+  protected static $_BASE_MESSAGE_TYPES = array(
     0     => 'undefined',
     1     => 'record created',
     2     => 'record updated',
     3     => 'record deleted',
     999   => 'max base model message',
   );
+
+  private static $_object_group_size = 1000;
+  private static $_global_offset = 1000000000;
 
   /**
    * standard constructor
@@ -145,28 +148,32 @@ class SystemLog extends BaseModel
    * Given a classname, determine its message type offset.  If the
    * classname is not recognized, return false.
    *
+   * class - result of get_class
+   * type  - message type
+   *
    * @param string
+   * @param int
    * @return mixed int or false on failure
    */
-  public static function getMessageOffset($class)
+  public static function getMessageOffset($class, $type = 0)
   {
     // search global types first
     $type_id = self::getGlobalType($class);
     if ($type_id === 0)
     {
       // BaseModel
-      return ($type_id * 1000);
+      return ($type_id * self::$_object_group_size) + $type;
     }
     elseif ($type_id !== false)
     {
-      return ($type_id * 1000) + 1000000000;
+      return ($type_id * self::$_object_group_size) + $type + self::$_global_offset;
     }
 
     // search normal types
     $type_id = self::getObjectType($class);
     if ($type_id !== false)
     {
-      return ($type_id * 1000);
+      return ($type_id * self::$_object_group_size) + $type;
     }
 
     // classname not recognized
@@ -199,7 +206,7 @@ class SystemLog extends BaseModel
    */
   public static function log($globalClass, $globalKey, $objectClass, $objectKey, $type, $text = null, $customType = false)
   {
-    $type = ($customType) ? $type : self::getMessageOffset($objectClass);
+    $type = ($customType) ? self::getMessageOffset($objectClass) : $type;
 
     $obj = new self();
 
