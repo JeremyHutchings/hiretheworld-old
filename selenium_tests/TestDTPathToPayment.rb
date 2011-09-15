@@ -28,7 +28,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
 
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 10)
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 3) # if elem isn't ready in 3s, it's too slow and something's gone wrong
   end
 
   def browse_to_new_project
