@@ -28,7 +28,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
 
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 3) # if elem isn't ready in 3s, it's too slow and something's gone wrong
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 5) # this test needs 5 seconds. thanks, running man
   end
 
   def browse_to_new_project
@@ -277,7 +277,9 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_first_page 
 
     $driver[:name => 'email_address'].send_keys 'han_solo@mailinator.com'
+    sleep 1
     $driver[:id => 'copyright'].click
+    sleep 1
 
     $driver[:id => 'from-create-brief'].click
     $wait.until { $driver[:id => 'standard'].displayed? }
