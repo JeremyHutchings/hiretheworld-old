@@ -669,7 +669,7 @@ class BaseModel extends CI_Model
     $CI = & get_instance();
     $CI->load->model_only('ActivityLog');
 
-    return ActivityLog::log($globalClass, $globalKey, $objClass, $this->$_pk, $type, $text, $customType);
+    return ActivityLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $customType);
   }
 
   /**

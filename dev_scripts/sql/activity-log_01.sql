@@ -1,8 +1,8 @@
 DROP TABLE IF EXISTS `users_log_messages`;
 DROP TABLE IF EXISTS `users_subscriptions`;
-DROP TABLE IF EXISTS `activity_log`;
+DROP TABLE IF EXISTS `system_log`;
 
-CREATE TABLE `activity_log` (
+CREATE TABLE `system_log` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'running id of log entries',
   `modified` datetime NOT NULL COMMENT 'timestamp of the log entry',
   `processed` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'processed flag should be set the first the log entry is consumed',
@@ -44,7 +44,7 @@ CREATE TABLE `users_subscriptions` (
 
 CREATE TABLE `users_log_messages` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'message id',
-  `log_id` bigint(20) NOT NULL COMMENT 'foreign key into activity_log.id',
+  `log_id` bigint(20) NOT NULL COMMENT 'foreign key into system_log.id',
   `subscription_id` bigint(20) NOT NULL COMMENT 'foreign key into users_subscriptions.id',
   `emailed` datetime DEFAULT NULL COMMENT 'timestamp of when the message was emailed',
   `want_rss` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'boolean: show this message in an rss feed?',
@@ -53,6 +53,6 @@ CREATE TABLE `users_log_messages` (
   KEY `emailed` (`emailed`),
   KEY `log_id` (`log_id`),
   KEY `sub_id` (`subscription_id`),
-  CONSTRAINT `log_id` FOREIGN KEY (`log_id`) REFERENCES `activity_log` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `log_id` FOREIGN KEY (`log_id`) REFERENCES `system_log` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `sub_id` FOREIGN KEY (`subscription_id`) REFERENCES `users_subscriptions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED COMMENT='log of messages that has been pushed to the user';

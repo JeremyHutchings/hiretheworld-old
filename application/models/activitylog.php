@@ -20,7 +20,7 @@
  * @package Application
  * @subpackage Models
  */
-abstract class ActivityLog extends BaseModel
+class ActivityLog extends BaseModel
 {
   /** @var integer */
   public $id;
@@ -151,7 +151,7 @@ abstract class ActivityLog extends BaseModel
   public static function getMessageOffset($class)
   {
     // search global types first
-    $type_id = self::getGlobalType($class)
+    $type_id = self::getGlobalType($class);
     if ($type_id === 0)
     {
       // BaseModel
@@ -163,7 +163,7 @@ abstract class ActivityLog extends BaseModel
     }
 
     // search normal types
-    $type_id = self::getObjectType($class)
+    $type_id = self::getObjectType($class);
     if ($type_id !== false)
     {
       return ($type_id * 1000);
