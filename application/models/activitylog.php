@@ -46,7 +46,7 @@ abstract class ActivityLog extends BaseModel
   // Any NON-DB Attribute MUST start with _
 
   /** @var string table name */
-  public var $_table;
+  public $_table;
 
   /** @var array - mapping table to give each base model object an id */
   protected static $_OBJECT_TYPES = array(
