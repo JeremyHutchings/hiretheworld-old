@@ -42,7 +42,10 @@ alt_text = config.get('MAIN_IMAGE', 'alt_text')
 start_contest_now = config.get('CONTENT_FLAGS', 'start_contest_now')
 get_now_button_1 = config.get('CONTENT_FLAGS', 'get_now_button_1')
 three_simple_steps = config.get('CONTENT_FLAGS', 'three_simple_steps')
+contest_samples = config.get('CONTENT_FLAGS', 'contest_samples')
 under_samples_tagline = config.get('CONTENT_FLAGS', 'under_samples_tagline')
+great_designs = config.get('CONTENT_FLAGS', 'great_designs')
+recent_contests = config.get('CONTENT_FLAGS', 'recent_contests')
 faq = config.get('CONTENT_FLAGS', 'faq')
 get_now_button_2 = config.get('CONTENT_FLAGS', 'get_now_button_2')
 
@@ -147,7 +150,7 @@ if image != '':
             <img src="<?=$img_path?>%s" alt="%s" width="480px" height="321px" />""" % (image, alt_text)
 else:
   print """        
-            <img src="<?=$img_path?>/does-not-exist.png" alt="The alt text is a lie." width="480px" height="321px" />"""
+            <img src="<?=$img_path?>/does-not-exist.png" alt="%s" width="480px" height="321px" />""" % (alt_text)
 # display "Start Your Contest Now" button if value set to 'true'          
 if start_contest_now == 'true':
     print """          <div class="button-container short"><a href="/users/register/?register_action=start-a-contest" class="action-right large">Start Your Contest Now</a></div>"""
@@ -200,32 +203,33 @@ if three_simple_steps == 'true':
           </div>
         </div>""" % (category_text.title(), content_block_step_1, content_block_step_2, content_block_step_3)
 
-print """
-        <div class="span-24 center">
-          <h2>Take a look at some of our %s design contests!</h2>
-        </div>
-        <div class="span-24 center screenshots">""" % (category_text.title())
-
-# sets proper css class depending on number of contest samples      
-if len(r_names) == 2:
-    print """           <div class="two">""" 
-elif len(r_names) == 3:
-    print """           <div class="three">"""
-
-# display contest samples
-counter = 0
-for r_name in r_names:
-    counter= counter+1
-    c_id = r_name[0]
-    c_name = r_name[1]
-    if counter < len(r_names):
-        print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/mkt/images/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title())
-    else:
-        print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/mkt/images/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot last" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title())        
-
-print"""        <br class="clear" />
+if contest_samples == 'true':
+  print """
+          <div class="span-24 center">
+            <h2>Take a look at some of our successful %s design contests!</h2>
           </div>
-        </div>"""
+          <div class="span-24 center screenshots">""" % (category_text.title())
+
+  # sets proper css class depending on number of contest samples      
+  if len(r_names) == 2:
+      print """           <div class="two">""" 
+  elif len(r_names) == 3:
+      print """           <div class="three">"""
+
+  # display contest samples
+  counter = 0
+  for r_name in r_names:
+      counter= counter+1
+      c_id = r_name[0]
+      c_name = r_name[1]
+      if counter < len(r_names):
+          print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title())
+      else:
+          print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot last" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title())        
+
+  print"""        <br class="clear" />
+            </div>
+          </div>"""
 
 # display tagline to go under contest samples if value set to 'true' 
 if under_samples_tagline == 'true':
@@ -236,6 +240,40 @@ if under_samples_tagline == 'true':
             <a href="/users/register/?register_action=start-a-contest" class="action-right large long">Start Your Contest Now</a>
           </div>
         </div>""" % (category_text)
+        
+if great_designs == 'true':
+  print """
+          <div class="span-24 examples">
+            <h3>Great Logo Designs Purchased Through the Logo Contest Process:</h3>
+            <div class="span-12 example-logo">
+              <a href="/designtourney/project/Goldy-Toys-Logo/entries/434">
+                <img src="<?=$img_path?>/generic/case-studies-goldytoys.png"/>
+              </a>
+            </div>
+            <div class="span-12 example-logo last">
+              <a href="/designtourney/project/Logo-for-online-retail-aggregator-website/entries/573">
+                <img src="<?=$img_path?>/generic/case-studies-lovethestore.png"/>
+              </a>
+              </a>
+            </div>
+            <div class="span-12 example-logo">
+              <a href="/designtourney/project/Whistler-Capital-Conference/entries/372/">
+                <img src="<?=$img_path?>/generic/case-studies-WhistlerConference.png"/>
+              </a>
+            </div>
+            <div class="span-12 example-logo last">
+              <a href="/designtourney/project/Music-of-the-Nineties-Logo/entries/386">
+                <img src="<?=$img_path?>/generic/case-studies-musicofthe90s.png"/>
+              </a>
+            </div>
+          </div>"""       
+
+# include a list of randomised design contests if value set to 'true'
+if recent_contests == 'true':
+  print"""        <div class="span-24 recent-contests append-bottom">
+            <h3>Recent Graphic Design Contests</h3>
+            <? include('mkt/static/includes/contests/sample-contests-list-%s.php'); ?>
+          </div>""" % (category)
 
 # display FAQ section if value set to 'true'
 if faq == 'true':
