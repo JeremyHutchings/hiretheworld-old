@@ -28,7 +28,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
 
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 10)
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 5) # this test needs 5 seconds. thanks, running man
   end
 
   def browse_to_new_project
@@ -277,7 +277,9 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_first_page 
 
     $driver[:name => 'email_address'].send_keys 'han_solo@mailinator.com'
+    sleep 1
     $driver[:id => 'copyright'].click
+    sleep 1
 
     $driver[:id => 'from-create-brief'].click
     $wait.until { $driver[:id => 'standard'].displayed? }
@@ -358,6 +360,27 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-message-container"].displayed? }
     assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
 
+  end
+
+  def test_logo_paypal
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page 
+
+    $driver[:id => 'from-create-brief'].click
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    $driver[:id => 'from-contest-details'].click
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+    
+    $driver[:id => 'pay-with-paypal'].click
+    form_fill_third_page 'paypal'
+    $driver[:id => 'copyright'].click
+    $driver[:id => 'from-start-contest'].click
+
+    $wait.until { $driver[:id => "main"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"  
   end
 
   def wait_for_error

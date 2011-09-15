@@ -1,0 +1,11 @@
+#start-a-contest #tabs.steps li {
+  display: inline;
+}
+#start-a-contest #tabs.steps li span {
+  display: inline;
+}
+#start-a-contest #tabs.steps ul {
+  padding-bottom: 1.2em;
+}
+
+#start-a-contest p { font-size: 100%; }

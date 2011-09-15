@@ -37,6 +37,7 @@ function update(url) {
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
         $.modal.close();
+        browse_save_state_shim();
         qtips();
       }
     });
@@ -53,10 +54,26 @@ function update(url) {
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
         $.modal.close();
+        browse_save_state_shim();
         qtips();
       }
     });
   }
+}
+
+function browse_save_state_shim()
+{
+  var loc = $(location);
+  var protocol_host = loc.attr('protocol') + '//' + loc.attr('host');
+  $('a:not([href^=#],[href^=' + protocol_host + '/browse/],[href^=' + protocol_host + '/projects/])', $('#results')).click(function(ev) {
+    var url = $(this).attr('href');
+    $.post(protocol_host + '/projects/flagFilter', function(data) {
+      window.location = url;
+    });
+
+    // don't allow the original click to go through
+    return false;
+  });
 }
 
 $(function(){
@@ -494,4 +511,6 @@ $(function(){
     setTimeout(update, 100);
   }
 
+  // handle browse save state
+  browse_save_state_shim();
 });

@@ -31,27 +31,24 @@
       </div>
     </div>
     <div class="span-24">
-      <div class="span-24">
-        <ul id="tabs" class="steps">
-          <?
-            if( !$step = $this->input->get('continue') )
-              $step = 1;
-            for( $i = 1 ; $i <= 4; $i++ ) {
-              if( $step == $i )
-                $class[$i] = 'current';
-              elseif( $step > $i )
-                $class[$i] = 'past';
-              else
-                $class[$i] = 'future';
-            }
-          ?>
-          <li class="<?= $class[1] ?>"><a href="#project-type" id="tab1"><span>1</span>Design Project Type</a></li>
-          <li class="<?= $class[2] ?>"><a href="#create-brief" id="tab2"><span>2</span>Design Brief</a></li>
-          <li class="<?= $class[3] ?>"><a href="#contest-details" id="tab3"><span>3</span>Design Contest Details</a></li>
-          <li class="<?= $class[4] ?>"><a href="#start-contest" id="tab4">Start Your Contest</a></li>
-        <ul>
-      </div>
-    
+      <ul id="tabs" class="steps">
+        <?
+          if( !$step = $this->input->get('continue') )
+            $step = 1;
+          for( $i = 1 ; $i <= 4; $i++ ) {
+            if( $step == $i )
+              $class[$i] = 'current';
+            elseif( $step > $i )
+              $class[$i] = 'past';
+            else
+              $class[$i] = 'future';
+          }
+        ?>
+        <li class="<?= $class[1] ?>"><a href="#project-type" id="tab1"><span>1</span>Design Project Type</a></li>
+        <li class="<?= $class[2] ?>"><a href="#create-brief" id="tab2"><span>2</span>Design Brief</a></li>
+        <li class="<?= $class[3] ?>"><a href="#contest-details" id="tab3"><span>3</span>Design Contest Details</a></li>
+        <li class="<?= $class[4] ?>"><a href="#start-contest" id="tab4">Start Your Contest</a></li>
+      </ul>
     </div>
 
     <form id="brief-form" action="<?= HTW.'designtourney/projects/saveBrief' ?>" method="post" enctype="multipart/form-data">

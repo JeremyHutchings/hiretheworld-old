@@ -40,7 +40,7 @@
     </div>
     <? endif ?>
     <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
-    <? if( isset($application) and $application->is('pending') ): ?>
+    <? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
       <div id="notification-message-container">
         <div class="notification-message-container notification-class-general">
           <div class="notification-message-content">
