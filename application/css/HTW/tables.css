@@ -1,0 +1,17 @@
+/*----------------------------------------
+ *
+ * Tables Styles
+ *
+ ----------------------------------------*/
+table.records-list tbody td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+table.records-list tbody tr:nth-child(odd) td {
+  background: #eff9ff;
+}
+
+table.records-list tbody tr:nth-child(even) td {
+  background: #ffffff;
+}

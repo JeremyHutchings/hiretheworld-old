@@ -30,8 +30,7 @@ class Applications extends CI_Controller {
       $data['applications'] = $this->application->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
 
       $data['page'] = 'applications';
-      $data['view'] = 'list-view';
-      $data['view_tab'] = 'applications/list';
+      $data['view'] = 'applications/list';
       $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Applications';

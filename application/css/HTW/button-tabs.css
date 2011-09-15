@@ -1,0 +1,61 @@
+/*----------------------------------------
+ *
+ * Button Tab Styles
+ *
+ ----------------------------------------*/
+.button-tabs {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.button-tabs li {
+  display: block;
+  float: left;
+}
+
+.button-tabs li a {
+  background: #0978BE url('/application/images/cta-blue-button-bg.png') repeat-x 50% 0;
+  color: #fff;
+  font-weight: bold;
+  padding: 1em;
+  text-decoration: none;
+  font-size: 115%;
+  text-shadow:1px 1px 2px #333333;
+  border: 1px solid #0978BE;
+  border-bottom: 1px solid #4B4B4B;
+  box-shadow: 0px 2px 4px #C3C3C3;
+}
+
+.button-tabs li:first-child a {
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+  -moz-border-radius-topleft: 5px;
+  -moz-border-radius-bottomleft: 5px;
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+
+.button-tabs li:last-child a {
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 5px;
+  -moz-border-radius-topright: 5px;
+  -moz-border-radius-bottomright: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+
+.button-tabs li.current a{
+  background: #0978BE url('/application/images/cta-blue-button-bg-flipped.png') repeat-x 50% 0;
+}
+
+/* Tab pane content styles */
+.button-tabs .tabContent {
+  margin-top: 1.5em;
+  padding: 1em;
+  border: 1px solid #000;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
