@@ -582,9 +582,64 @@ class BaseModel extends CI_Model
     return $this->validateChild();
   }
 
-  function validateChild()
+  public function validateChild()
   {
     return false;
+  }
+
+  /**
+   * render a message
+   *
+   * Each base model object is expected to know how to render a message
+   * given the following parameters:
+   * - mode ('email', 'rss', 'dashboard')
+   * - modified
+   * - message_type (message type defined by the client class)
+   * - message_text (message text supplied by the client class)
+   *
+   * Descendent classes should override this function to provide their
+   * own messages.
+   *
+   * @param string
+   * @param datetime
+   * @param int
+   * @param string
+   * @return string
+   */
+  public function renderMessage($mode, $modified, $type, $text)
+  {
+    return '';
+  }
+
+  /**
+   * log a message to the activty log
+   *
+   * Calls ActivityLog::log
+   *
+   * type - client-defined message type
+   * text - client-supplied message text
+   *
+   * @param int
+   * @param string
+   * @return bool - result of ActivityLog::log
+   */
+  public function logMessage($type, $text = null)
+  {
+    // don't log empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('ActivityLog');
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $myclass = get_class($this);
+
+    return ActivityLog::log($myclass, $this->_$pk, $type, $text);
   }
 
   /**

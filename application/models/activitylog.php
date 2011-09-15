@@ -1,0 +1,172 @@
+<?
+/**
+ * the activity log model
+ *
+ * This class stores the activity logs for all BaseModel type objects.
+ * Each BaseModel object is expected to be able to render its own log
+ * entry given the following parameters:
+ * - mode ('email', 'rss', 'dashboard')
+ * - modified
+ * - message_type (message type defined by the client class)
+ * - message_text (message text supplied by the client class)
+ *
+ * @package Application
+ * @subpackage Models
+ */
+abstract class ActivityLog extends BaseModel
+{
+  /** @var integer */
+  public $id;
+  /** @var date */
+  public $modified;
+  /** @var integer */
+  public $object_type;
+  /** @var integer */
+  public $object_key;
+  /** @var boolean */
+  public $processed;
+  /** @var integer */
+  public $message_type;
+  /** @var string */
+  public $message_text;
+  /** @var boolean */
+  public $message_text_only;
+
+  // Any NON-DB Attribute MUST start with _
+
+  /** @var string table name */
+  public var $_table;
+  /** @var array - mapping table to give each base model object an id */
+  protected static $_OBJECT_TYPES = array(
+    'Project'       => 2,  // contests (both design and idea contests)
+    'Job'           => 3,  // freelance jobs
+    'VT_Contest'    => 5,  // video contests
+  );
+
+  /**
+   * standard constructor
+   */
+  public function __construct()
+  {
+    parent::__construct();
+    $this->_table = 'activity_log';
+  }
+
+  /**
+   * get the object type id given a base model name
+   *
+   * Intended usage is to pass the __CLASS__ magic constant in as the
+   * first parameter.
+   *
+   * @param string
+   * @return mixed (int or false on error)
+   */
+  public static function getObjectType($class)
+  {
+    if (isset(self::$_OBJECT_TYPES[$class]))
+    {
+      return self::$_OBJECT_TYPES[$class];
+    }
+
+    return false;
+  }
+
+  /**
+   * get the base model name given an object type id
+   *
+   * @param int
+   * @return mixed (string or false on error)
+   */
+  public static function getObjectClass($type_id)
+  {
+    return array_search($type_id, self::$_OBJECT_TYPES);
+  }
+
+  /**
+   * log a message
+   *
+   * Saves into the log after populating a new log object
+   *
+   * class - the class of the client object
+   * key   - primary key into the client object
+   * type  - client-defined message type
+   * text  - client-supplied message text
+   *
+   * Returns if the save (insert) was successful or not.
+   *
+   * @param string
+   * @param int
+   * @param int
+   * @param string
+   * @return bool
+   */
+  public static function log($class, $key, $type, $text = null)
+  {
+    $myclass = get_class();
+    $obj = new $myclass;
+
+    $obj->object_type = self::getObjectType($class);
+    $obj->modified = date('Y-m-d H:i:s');
+    $obj->object_key = $key;
+    $obj->processed = 0;
+    $obj->message_type = $type;
+    $obj->message_text = $text;
+
+    return $obj->save();
+  }
+
+  /**
+   * render a log message
+   *
+   * Create a model of the appropriate type, load it with a primary
+   * key and ask it to render a message.
+   *
+   * $mode is passed into the BaseModel descendent object's
+   * renderMessage function.  Supported modes are:
+   * - email
+   * - rss
+   * - dashboard
+   *
+   * @param string
+   * @return string
+   */
+  public function render($mode)
+  {
+    if (!$this->exists())
+    {
+      return '';
+    }
+
+    // don't need to do any further processing if this log entry is
+    // message text only
+    if ($this->message_text_only)
+    {
+      return $this->message_text;
+    }
+
+    // get class to load
+    $class = $this->getObjectClass($this->object_type);
+    if ($class === false)
+    {
+      return '';
+    }
+
+    // load the model with primary key
+    $CI = & get_instance();
+    $obj = $CI->load->model_temp($class);
+    $obj->read($this->object_key);
+
+    // ask the model to render
+    return $obj->renderMessage($mode, $this->modified, $this->message_type, $this->message_text);
+  }
+
+  /**
+   * this class does not need to be validated because it only takes
+   * internal input
+   */
+  public function validateChild()
+  {
+    return true;
+  }
+
+}
