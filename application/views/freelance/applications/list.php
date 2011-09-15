@@ -30,12 +30,12 @@
 <div id="content" class="container">
   <table class="records-list span-24">
     <tbody>
-    <? foreach($applications as $application): $application = $applicationObject->load($application) ?>
+    <? foreach($jobs as $job): $job = $jobObject->load($job) ?>
       <tr>
         <td class="span-11">
           <? // CURRENT APPLICATION TITLE ?>
-          <a href="<?= site_url('freelance/jobs/view/'.$application->job_id) ?>" class="title" title="View Application">
-            <?= _htmltransform($application->job()->title) ?>
+          <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>" class="title" title="View Application">
+            <?= _htmltransform($job->title) ?>
           </a>
         </td>
         <td class="span-13">
@@ -47,19 +47,19 @@
               <th class="span-9">
                 <span class="icon-time-small">status</span>
                 <?
-                  if( $application->job()->visibility() == 'Public' or $application->job()->visibility() == 'Invite Only' )
+                  if( $job->visibility() == 'Public' or $job->visibility() == 'Invite Only' )
                     $statusClass = 'icon-status-green';
                   else
                     $statusClass = 'icon-status-red icon-right';
                 ?>
-                <span class="<?= $statusClass ?> icon-right"><?= $application->job()->visibility() ?></span>
+                <span class="<?= $statusClass ?> icon-right"><?= $job->visibility() ?></span>
               </th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><?= $application->bidDescription('short') ?></td>
-              <td><?= $application->status() ?></td>
+              <td><?= '100'//$application->bidDescription('short') ?></td>
+              <td><?= 'test'//$application->status() ?></td>
             </tr>
           </tbody>
           </table>
