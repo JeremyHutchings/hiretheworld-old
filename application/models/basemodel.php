@@ -614,7 +614,8 @@ class BaseModel extends CI_Model
   /**
    * log a message to the activty log
    *
-   * Calls ActivityLog::log
+   * Calls ActivityLog::log.  In order to get an optional global key,
+   * this function should be called after a call to 'save'.
    *
    * type - client-defined message type
    * text - client-supplied message text
@@ -625,21 +626,31 @@ class BaseModel extends CI_Model
    */
   public function logMessage($type, $text = null)
   {
+    return $this->logMessageEx(get_class(), 0, $type, $text);
+  }
+
+  /**
+   * helper for logMessage
+   *
+   * same parameters as logMessage, but also takes global class and key
+   */
+  protected function logMessageEx($globalclass, $globalkey, $type, $text = null)
+  {
     // don't log empty objects
     if (!$this->exists())
     {
       return false;
     }
 
-    // need the activity log class only (not a model)
-    $CI = & get_instance();
-    $CI->load->model_only('ActivityLog');
-
     // the class of the object calling the function
     // - should not be 'BaseModel'
     $myclass = get_class($this);
 
-    return ActivityLog::log($myclass, $this->_$pk, $type, $text);
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('ActivityLog');
+
+    return ActivityLog::log($globalclass, $globalkey, $myclass, $this->_$pk, $type, $text);
   }
 
   /**

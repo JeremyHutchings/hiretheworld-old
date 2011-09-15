@@ -87,26 +87,30 @@ abstract class ActivityLog extends BaseModel
    *
    * Saves into the log after populating a new log object
    *
-   * class - the class of the client object
-   * key   - primary key into the client object
-   * type  - client-defined message type
-   * text  - client-supplied message text
+   * globalclass - the class of the global object
+   * globalkey   - primary key into the global object
+   * class       - the class of the client object
+   * key         - primary key into the client object
+   * type        - client-defined message type
+   * text        - client-supplied message text
    *
    * Returns if the save (insert) was successful or not.
    *
+   * @param string
+   * @param int
    * @param string
    * @param int
    * @param int
    * @param string
    * @return bool
    */
-  public static function log($class, $key, $type, $text = null)
+  public static function log($globalclass, $globalkey, $class, $key, $type, $text = null)
   {
     $myclass = get_class();
     $obj = new $myclass;
 
-    $obj->object_type = self::getObjectType($class);
     $obj->modified = date('Y-m-d H:i:s');
+    $obj->object_type = self::getObjectType($class);
     $obj->object_key = $key;
     $obj->processed = 0;
     $obj->message_type = $type;

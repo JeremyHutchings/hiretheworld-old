@@ -356,4 +356,12 @@ abstract class BaseProject extends BaseModel
     return null;
   }
 
+  /**
+   * see superclass documentation
+   */
+  public function logMessage($type, $text = null)
+  {
+    return $this->logMessageEx(get_class(), $this->_project_id, $type, $text);
+  }
+
 }
