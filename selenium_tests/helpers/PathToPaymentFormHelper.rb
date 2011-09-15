@@ -99,6 +99,21 @@ module PathToPaymentFormHelper
       $driver[:id => 'add-promo-code'].click
       $driver[:name => 'promo_code'].send_keys 'abc'
       $driver[:name => 'email'].send_keys 'abc'
+    elsif type == 'paypal'
+      countryCode = $driver[:name => 'paypal-country']
+      countryCode.click
+      countryCode.find_elements( :tag_name => 'option' ).find do |option|
+        option.text == 'Canada'
+      end.click
+      sleep 1
+      province = $driver[:name => 'paypal-province']
+      province.click
+      province.find_elements( :tag_name => 'option' ).find do |option|
+        option.text == 'British Columbia'
+      end.click
+      if( $driver[:name => 'email'].displayed? )
+        $driver[:name => 'email'].send_keys 'han_solo_dude@mailinator.com'
+      end
     end
     # $driver[:name => 'email'].send_keys 'htw+hansolo@mailinator.com' # don't think this is required yet
   end

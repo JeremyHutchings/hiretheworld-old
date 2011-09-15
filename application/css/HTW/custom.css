@@ -59,7 +59,7 @@ a:hover {
 
 #header {
   width: 100%;
-  height: 106px;
+  height: 47px;
   background: url("/application/images/nav-bg.png") repeat-x;
 }
 
@@ -75,7 +75,7 @@ a:hover {
 
 #logo {
   float: left;
-  margin: 10px 0 0 0;
+  margin: 4px 0 0 0;
   padding: 0;
 }
 
@@ -279,63 +279,53 @@ a:hover {
   text-decoration: none;
 }
 
-/* NAVIGATION */
+/*----------------------------------------
+ *
+ * Top Navigation Bar Styles
+ *
+ ----------------------------------------*/
 
 #nav, #navRight {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-
-#nav li {
+#nav li, #navRight li {
   float: left;
-  /*height: 44px;*/
   margin: 0;
   padding: 0 0 7px 0;
 }
 
 #navRight li {
   float: right;
-  /*height: 44px;*/
-  margin: 0;
-  padding: 0 0 7px 0;
 }
 
-#nav a.aTop, #nav a.aTop:visited {
+#nav a.aTop,
+#nav a.aTop:visited,
+#navRight a.aTop,
+#navRight a.aTop:visited {
   text-decoration: none;
   color: #eee;
   margin: 8px 0 0 0;
-  padding: 14px 25px 0 25px;
+  padding: 7px 20px 0 20px;
   display: block;
-  font:12px Arial, Helvetica, sans-serif;
-  font-weight: bold;
+  font: 12px Arial, Helvetica, sans-serif;
+}
+#navRight a.aTop,
+#navRight a.aTop:visited {
+  padding: 7px 10px 0 10px;
 }
 
-#nav a.aTop:hover {
-  text-decoration: none;
-  margin: 8px 0 0 0;
-  padding: 14px 25px 0 25px;
-  display: block;
-  color: #eeeeee;
-}
-
-#navRight a.aTop, #navRight a.aTop:visited {
-  text-decoration: none;
-  color: #eee;
-  margin: 8px 0 0 0;
-  padding: 14px 15px 0 15px;
-  display: block;
-  font:12px Arial, Helvetica, sans-serif;
-  font-weight: bold;
-  height: 32px;
-}
-
+#nav a.aTop:hover,
 #navRight a.aTop:hover {
   text-decoration: none;
   margin: 8px 0 0 0;
-  padding: 14px 15px 0 15px;
+  padding: 7px 20px 0 20px;
   display: block;
   color: #eeeeee;
+}
+#navRight a.aTop:hover {
+  padding: 7px 10px 0 10px;
 }
 
 .nothingNew img.normal {
@@ -346,7 +336,7 @@ a:hover {
   text-decoration: none;
   color: #eee;
   margin: 8px 0 0 0;
-  padding: 14px 25px 0 25px;
+  padding: 7px 20px 0 20px;
   display: block;
   font: 12px Arial, Helvetica, sans-serif;
   font-weight: bold;
@@ -358,7 +348,7 @@ a:hover {
   height: 30px !important;
   text-decoration: none;
   margin: 8px 0 0 0;
-  padding: 14px 25px 0 25px;
+  padding: 7px 20px 0 20px;
   display: block;
   font: 12px Arial, Helvetica, sans-serif;
   font-weight: bold;
@@ -371,7 +361,7 @@ a:hover {
   text-decoration: none;
   color: #eee;
   margin: 8px 0 0 0;
-  padding: 14px 25px 0 25px;
+  padding: 7px 20px 0 20px;
   display: block;
   font: 12px Arial, Helvetica, sans-serif;
   font-weight: bold;
@@ -384,7 +374,7 @@ a:hover {
   height: 30px !important;
   text-decoration: none;
   margin: 8px 0 0 0;
-  padding: 14px 25px 0 25px;
+  padding: 7px 20px 0 20px;
   display: block;
   font: 12px Arial, Helvetica, sans-serif;
   font-weight: bold;
@@ -397,7 +387,7 @@ a:hover {
   height: 30px !important;
   text-decoration: none;
   margin: 8px 0 0 0;
-  padding: 14px 25px 0 25px;
+  padding: 7px 20px 0 20px;
   display: block;
   font: 12px Arial, Helvetica, sans-serif;
   font-weight: bold;

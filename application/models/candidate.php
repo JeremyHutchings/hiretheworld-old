@@ -173,7 +173,7 @@ class Candidate extends BaseModel
   /**
    * returns an instance of the job model object for the candidate's job
    *
-   * @return string
+   * @return object
    */
   public function job()
   {
@@ -318,7 +318,6 @@ class Candidate extends BaseModel
     else
     {
       $diff = diffToString(diff($now, $this->activity_date));
-
       if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Last message '.$diff;
       elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
       elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;

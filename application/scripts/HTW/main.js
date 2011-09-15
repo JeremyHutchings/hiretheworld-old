@@ -110,7 +110,7 @@ function displayNotificationMessage() {
           }
         } else {
           $('.container').each(function() {
-            if ( $(this).attr('id') != 'header-top' && $(this).attr('id') != 'header-bottom' ) {
+            if ( $(this).attr('id') = 'header-bottom' ) {
               content_container = $(this);
               return false;
             }
@@ -197,18 +197,27 @@ $(function() {
     hoverTimeoutObj = setTimeout(function() {
       liContext.addClass("hover");
       liContext.find("a:first").addClass("hover");
-      var activeOffset = 7;
+      var activeOffset = 7; // Used to move the dropdown menu up by activeOffset pixels.
       if( (!liContext.is('.nav-active') && !liContext.is('.emptyNav-active')) || (liContext.is('.nav-active')) || (liContext.is('.emptyNav-active')) ) {
         liContext.find('img.invert').removeClass('hide');
         liContext.find('img.normal').addClass('hide');
       }
 
+      // Get a reference to the dropdown menu (ulFirst) and the hovered element:
+      // tabObj: the hovered element itself; tabOffset: a reference to get tabObj's position
       var ulFirst = $('ul:first', liContext);
       var tabObj = liContext;
       var tabOffset = tabObj.offset();
 
+      // Position the dropdown menu under the hovered element:
+      // to the left for navIcons, to the right for normal menus
+      if (tabObj.hasClass('navIcon')) {
+        ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset, left: tabOffset.left - (215 - tabObj.outerWidth()) } );
+      } else {
+        ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset, left: tabOffset.left } );
+      }
+      // Show the dropdown menu
       ulFirst.css('visibility', 'visible');
-      ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset } );
     }, 50);
   },
   function() {
