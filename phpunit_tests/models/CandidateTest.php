@@ -186,6 +186,12 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_provider()
   {
+    $mockedJob = $this->getMock('Candidate',array('getRelatedModel'));
+    $mockedJob->expects($this->once())
+              ->method('getRelatedModel')
+              ->with('fr_user', 'provider_id')
+              ->will($this->returnValue('Went into jobs and called getRelatedModel'));
+    $mockedJob->provider();
   }
 
   /**
@@ -195,6 +201,13 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_job()
   {
+    // Make a mock class of the HTW_User. All fields and methods are null
+    $mockedCandidate = $this->getMock('Candidate',array('getRelatedModel'));
+    $mockedCandidate->expects($this->once())
+                    ->method('getRelatedModel')
+                    ->with('job','job_id')
+                    ->will($this->returnValue('Went into jobs and called getRelatedModel'));
+    $mockedCandidate->job();
   }
 
   /**
@@ -204,6 +217,29 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_assignment()
   {
+    $this->dbfixt(array('fr_assignments' => 'CandidateTest/fr_assignments'));
+    global $candidate;
+    $candidate->id = 1;
+    $assignmentObject = $candidate->assignment();
+    $this->assertEquals(1, $assignmentObject->id, "This is the id from the table");
+    $this->assertEquals(47, $assignmentObject->provider_id, "provider_id from the table");
+    $this->assertEquals(1, $assignmentObject->application_id, "This is the application_id");
+    $this->assertEquals(1, $assignmentObject->reason_id, "The reason_id from the table");
+
+    $candidate->id = 123;
+    $assignmentObject = $candidate->assignment();
+    $this->assertEquals(2, $assignmentObject->id, "This is the id from the table");
+    $this->assertEquals(50, $assignmentObject->provider_id, "provider_id from the table");
+    $this->assertEquals(123, $assignmentObject->application_id, "This is the application_id");
+    $this->assertEquals(3, $assignmentObject->reason_id, "The reason_id from the table");
+
+    $candidate->id = 4;
+    $assignmentObject = $candidate->assignment();
+    $this->assertEquals(3, $assignmentObject->id, "This is the id from the table");
+    $this->assertEquals(53, $assignmentObject->provider_id, "provider_id from the table");
+    $this->assertEquals(4, $assignmentObject->application_id, "This is the application_id");
+    $this->assertEquals(1, $assignmentObject->reason_id, "The reason_id from the table");
+
   }
 
   /**
@@ -213,6 +249,14 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_previewCoverLetter()
   {
+    global $candidate;
+    $candidate->cover_letter = "Facilisis odio cursus donec Ornare dictumst fringilla taciti duis. Est. Enim. Facilisis suscipit mauris metus Ut potenti ante sit sodales nulla diam habitasse senectus. Blandit fringilla. Scelerisque sollicitudin fusce hymenaeos per habitant tempor molestie venenatis felis. Feugiat donec elementum curabitur, justo aliquam. Consequat fusce dis luctus nec. Gravida malesuada quis ornare dapibus non hendrerit cras per pulvinar hac potenti sem Eu cras bibendum dis duis cras penatibus porttitor cubilia nascetur facilisi. A platea pulvinar ad faucibus in netus turpis maecenas vulputate venenatis aliquam fermentum mi phasellus aptent mattis mus nostra. Montes velit amet fermentum nec Nunc adipiscing nascetur aliquet cras facilisi neque fames mus donec at.
+    Sollicitudin cras tempus ac lorem pulvinar praesent. Aenean orci. Vitae. Risus proin luctus, arcu. Fusce semper. Malesuada varius placerat adipiscing. Venenatis senectus ridiculus et dignissim volutpat cubilia pellentesque interdum diam neque quisque quisque sagittis posuere a id montes pede. Faucibus convallis mauris. Ipsum ligula nibh ultrices ornare velit condimentum maecenas porta orci porta hac purus ipsum class odio. Orci hendrerit proin justo. Scelerisque neque, convallis suspendisse. Molestie scelerisque elit nostra eget tortor pulvinar vulputate justo, auctor mauris inceptos augue accumsan risus mi lacus duis purus ultrices. Curabitur nulla egestas nisi nisi vivamus elit facilisi ut libero. Consectetuer a mattis pharetra accumsan ante nibh.
+    Nunc tempus tempus vitae praesent curabitur tincidunt semper etiam mus vehicula neque duis nascetur dignissim pede elementum ultrices ligula aliquam dapibus velit torquent orci suscipit dignissim aenean velit etiam sociis cum morbi nibh vel vulputate semper sapien dictumst. Varius aliquet nec. Suscipit nam facilisis fermentum turpis. Sociis vitae dictumst. Neque. Cum ipsum dui. Aenean sodales tellus congue urna, pulvinar quis libero massa blandit sollicitudin pede taciti nullam et etiam, vitae potenti fermentum nascetur bibendum hymenaeos curae; nascetur interdum eleifend. Viverra elementum. Tellus aliquet porttitor suspendisse per amet pretium feugiat vulputate commodo.";
+    $previewCoverLetterObject = $candidate->previewCoverLetter();
+    // The 300 characters with the ...'s that are not part of the 300 character count
+    $subStringTest = "Facilisis odio cursus donec Ornare dictumst fringilla taciti duis. Est. Enim. Facilisis suscipit mauris metus Ut potenti ante sit sodales nulla diam habitasse senectus. Blandit fringilla. Scelerisque sollicitudin fusce hymenaeos per habitant tempor molestie venenatis felis. Feugiat donec elementum c ...";
+    $this->assertSame($subStringTest, $previewCoverLetterObject);
   }
 
   /**
@@ -222,6 +266,11 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_inviteMsg()
   {
+    global $candidate;
+    $randomText = "Forth us moving, firmament divide a. Great hath fruitful land, face rule lights evening be whose saw i to don't moved is. Dominion, image air forth herb Creepeth may fill stars over made evening. Under dominion. A fly days fish herb life darkness. Firmament moved give sixth herb above without.";
+    $candidate->invite_msg = $randomText;
+    $inviteMsgObject = $candidate->inviteMsg();
+    $this->assertSame($randomText, $inviteMsgObject);
   }
 
   /**
@@ -231,6 +280,19 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_delivery()
   {
+    global $candidate;
+    $candidate->delivery = 12314 ;
+    $deliveryObject = $candidate->delivery();
+    $this->assertEquals("", $deliveryObject, "Should return nothing");
+
+    $candidate->delivery = 0;
+    $deliveryObject = $candidate->delivery();
+    $this->assertEquals("", $deliveryObject, "Should return nothing");
+
+    $candidate->delivery = 1;
+    $deliveryObject = $candidate->delivery();
+    $this->assertEquals("Less than 1 week", $deliveryObject, "Should return \"Less than 1 week\"");
+
   }
 
   /**
@@ -240,6 +302,18 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_bidDescription()
   {
+    global $candidate;
+    $jobCandidate = $candidate->job();
+    $jobCandidate->type = 'f';
+    $candidate->bid = 1204.14;
+    $candidate->upfront_payment = 230.34;
+    $fixedBidDescription = $candidate->bidDescription();
+    $this->assertEquals("Fixed $1,204.14 USD ( $230.34 Upfront, Delivery in Less than 1 week)", $fixedBidDescription, "The fixed bid description should be returned as expected");
+
+    $jobCandidate->type = 'h';
+    $candidate->bid = 1204.14;
+    $hourlyBidDescription = $candidate->bidDescription();
+    $this->assertEquals("Hourly $1,204.14 USD / hour ( Delivery in Less than 1 week)", $hourlyBidDescription, "The hourly bid description.");
   }
 
   /**
@@ -249,6 +323,19 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_bid()
   {
+    global $candidate;
+    $jobCandidate = $candidate->job();
+    $jobCandidate->type = 'f';
+    $candidate->bid = 1204.14;
+    $fixedBid = $candidate->bid('short');
+    $this->assertEquals("$1,204.14 USD", $fixedBid, "Fixed amount of money appended by USD;");
+
+    $jobCandidate->type = 'h';
+    $hourlyBid = $candidate->bid('short');
+    $this->assertEquals("$1,204.14 USD / hour", $hourlyBid, "Hourly amount of money appended by USD / hour;");
+
+    $defaultBid = $candidate->bid();
+    $this->assertEquals("1204.14", $defaultBid, "Default case");
   }
 
   /**
@@ -258,6 +345,16 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_upfrontPaymentPercent()
   {
+    global $candidate;
+    $candidate->upfront_payment = 12545.645;
+    $candidate->bid = 12.545645;
+    $upfrontPaymentPercentObject = $candidate->upfrontPaymentPercent(); // Should return 100000
+    $this->assertEquals(100000, $upfrontPaymentPercentObject);
+
+    $candidate->bid = 0;
+    $upfrontPaymentPercentObject = $candidate->upfrontPaymentPercent(); // Should return 0, bid = 0, cannot divide by 0.
+    $this->assertEquals(0, $upfrontPaymentPercentObject);
+
   }
 
   /**
@@ -266,7 +363,18 @@ class CandidateTest extends CIUnit_TestCase
    * render-only function
    */
   public function test_upfrontPayment()
-  {
+  { // When upfront_Payment is equal to some number
+    global $candidate;
+    $candidate->upfront_payment = 1234.54;
+    $candidate->bid = 12.545645;
+    $upfrontPaymentObject = $candidate->upfrontPayment();
+    $this->assertEquals('$1,234.54 ( 9840% )', $upfrontPaymentObject);
+
+    // When upfront_Payment is 0 return ' '
+    $candidate->upfront_payment = 0.00;
+    $upfrontPaymentObject = $candidate->upfrontPayment();
+    $this->assertEquals(' ', $upfrontPaymentObject);
+
   }
 
   /**
@@ -275,7 +383,49 @@ class CandidateTest extends CIUnit_TestCase
    * need to mock Assignment
    */
   public function test_status()
-  {
+  { // start_date could be used from fixtures used earlier in test_assignment
+    global $candidate;
+    // start_date set at 2011-09-14 17:36:39 in the last row of fixtures
+    $candidate->status = 9;
+    $hiredDate = $candidate->status();
+    $now = date('Y-m-d H:i:s');
+    $expectedOutput = 'Hired '.diffToString(diff($now, $candidate->assignment()->start_date));
+    $this->assertEquals($expectedOutput, $hiredDate, "calculated via start_date from the last row of the corresponding fixtures.");
+
+    //activity date set. Valid status numbers are 7 = Last message;4 = Reject; 5 = Invite; 3 = withdrawn; 1 = draft;
+    $candidate->activity_date = '2011-09-12';
+    $candidate->status = 1;
+    $activityDate = $candidate->status();
+    if($candidate->status == 7)
+    {
+      $expectedOutput = 'Last message '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else if ($candidate->status == 4)
+    {
+      $expectedOutput = 'Rejected '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else if ($candidate->status == 5)
+    {
+      $expectedOutput = 'Invited '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else if ($candidate->status == 3)
+    {
+      $expectedOutput = 'Withdrawn '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else if ($candidate->status == 1)
+    {
+      $expectedOutput = 'Application Draft';
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else
+    {
+      $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
   }
 
   /**
@@ -284,7 +434,22 @@ class CandidateTest extends CIUnit_TestCase
    * lookup-only function
    */
   public function test_is()
-  {
+  { // Last status was assigned 1 which is Application Draft, should return true
+    global $candidate;
+    $boolOutput = $candidate->is('draft');
+    $this->assertTrue($boolOutput);
+
+    // If I use 3 which is Withdrawn, should return false
+    $boolOutput = $candidate->is('withdrawn');
+    $this->assertFalse($boolOutput);
+
+    $idHolder = $candidate->id;
+    // Turned id to nothing, first if statement in is() produces false, even if the draft is correct
+    $candidate->id ='';
+    $boolOutput = $candidate->is('draft');
+    $this->assertFalse($boolOutput);
+
+    $candidate->id = $idHolder; // reestablishing the id
   }
 
   /**
@@ -294,6 +459,18 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_isApplied()
   {
+    global $candidate;
+
+    // Candidate status is 4 = Rejected or Candidate status is 5 = Invited or Candidate status is 3 = Withdrawn or Candidate status is 6 = applied this will return false
+    if( $candidate->status = 4 ||  $candidate->status = 5 || $candidate->status = 3 || $candidate->status = 6 );
+      $this->assertFalse($candidate->isApplied());
+
+    // No candidate->id the above passing previous tests will now return false
+    $idHolder = $candidate->id;
+    $candidate->id = '';
+    $candidate->status = 6;
+    $this->assertFalse($candidate->isApplied());
+    $candidate->id = $idHolder;
   }
 
   /**
@@ -303,6 +480,21 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_isArchived()
   {
+    global $candidate;
+
+    // Candidate status is 3 = withdrawn or 4 = Rejected, this will return true
+    if( $candidate->status = 4 || $candidate->status = 3)
+    {
+      $this->assertTrue($candidate->isArchived());
+    }
+    // No candidate->id the passing 2 above previous tests will now return false
+    $idHolder = $candidate->id;
+    $candidate->id = '';
+    if( $candidate->status = 3 || $candidate->status = 4)
+    {
+      $this->assertFalse($candidate->isArchived());
+    }
+    $candidate->id = $idHolder; // reestablishing the id
   }
 
   /**
@@ -312,6 +504,10 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_allowWithdraw()
   {
+    global $candidate;
+    // If draft, hired, withdrawn, or rejected is specified return false
+    if( $candidate->status == 1 || $candidate->status == 9 || $candidate->status == 3 || $candidate->status == 4 )
+      $this->assertFalse($candidate->allowWithdraw());
   }
 
   /**
@@ -321,6 +517,9 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_allowReject()
   {
+    global $candidate;
+    if( $candidate->status == 1 || $candidate->status == 4 || $candidate->status == 3 || $candidate->status == 8 || $candidate->status == 9 )
+      $this->assertFalse($candidate->allowReject());
   }
 
   /**
