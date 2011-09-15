@@ -34,8 +34,11 @@ class Assignment_paidReceidvedToDateTest extends CIUnit_TestCase
     // Load the models that the tests below will need to use
     $this->CI->load->model('Payment');
 
-    $this->CI->load->model('Assignment', 'assignment');
-    $a = $this->CI->assignment;
+    // partially mock the assignment
+    $this->CI->load->model('Assignment');
+    $a = m::mock('Assignment[payments, refunds]');
+    
+    
 
     //$this->dbfixt(array('payments' => 'payments'));
 
@@ -48,6 +51,11 @@ class Assignment_paidReceidvedToDateTest extends CIUnit_TestCase
 
   public function test_paidToDate()
   {
+    global $a;
+    $a->shouldReceive('payments')->andReturn();
+    $a->shouldReceive('refunds')->andReturn();
+    
+    $this->assertEquals(10, $a->paidToDate());
   }
 
   public function test_receivedToDate()
