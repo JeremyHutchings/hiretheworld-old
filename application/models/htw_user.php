@@ -2514,17 +2514,18 @@ class HTW_User extends BaseModel
     if( !isset($this->user_name) )
     {
       // Try to use company name
-      if( $this->company_name ) $baseUsername = str_replace(' ', '', $this->company_name);
+      if( $this->company_name ) $baseUsername = $this->company_name;
       // Try last name if there is no company name
-      elseif( $this->last_name ) $baseUsername = str_replace(' ', '', $this->last_name);
+      elseif( $this->last_name ) $baseUsername = $this->last_name;
       // Try first name if there is no last name
-      elseif( $this->first_name ) $baseUsername = str_replace(' ', '', $this->first_name);
+      elseif( $this->first_name ) $baseUsername = $this->first_name;
       // Use a word 'user' otherwise
-      else $baseUsername = 'user1';
+      else $baseUsername = 'user';
 
       // Add a number to the user name. Keep trying different numbers until the name becomes unique
       $i = 1;
-      $username = $baseUsername;
+      $username = substr( $baseUsername, 0, 25 );
+      $username = preg_replace('/([\w\.-_]+).*$/', '$1', $username);
       while( $this->checkUsernameExists($username) )
       {
         $username = $baseUsername.$i;
