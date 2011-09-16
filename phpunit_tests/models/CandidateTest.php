@@ -679,12 +679,15 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_createNew()
   {
+    /*$this->dbfixt(array('users' => 'CandidateTest/users'));
 
-    /*$mockedNewUser = m::mock('Candidate[save]');
     $mockedNewUser->id = 1;
     $mockedNewUser->job_id = 2;
-    $mockedNewUser->shouldReceive('save');
-    $mockedNewUser->createNew(2,$mockedNewUser);
+    //var_dump($mockedNewUser);
+    $newUser = $this->CI->load->model_temp('Candidate', true, false);
+    $newUser->id = 1;
+    $newUser->job_id = 2;
+    $newUser->createNew(2,$newUser);
     */
 
   }
@@ -696,6 +699,7 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_apply()
   {
+
   }
 
   /**
@@ -724,7 +728,10 @@ class CandidateTest extends CIUnit_TestCase
    * - mock out 'save' function
    */
   public function test_reject()
-  {
+  { // Not mocking anything because save is part of candidate we need its functionality
+     global $candidate;
+     $candidate->reject();
+     $this->assertEquals(4, $candidate->status, "Gives you the change in status");
   }
 
   /**
@@ -735,6 +742,9 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_withdraw()
   {
+    global $candidate;
+    $candidate->withdraw();
+    $this->assertEquals(3, $candidate->status, "Gives you the change in status");
   }
 
   /**
@@ -745,6 +755,9 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_makeJobOffer()
   {
+    global $candidate;
+    $candidate->makeJobOffer();
+    $this->assertEquals(8, $candidate->status, "Gives you the change in status");
   }
 
   /**
@@ -755,6 +768,9 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_declineJobOffer()
   {
+    global $candidate;
+    $candidate->declineJobOffer();
+    $this->assertEquals(7, $candidate->status, "Gives you the change in status");
   }
 
   /**
@@ -766,6 +782,14 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_acceptJobOffer()
   {
+    global $candidate;
+    $candidate->job_id = 1;
+    $candidate->provider_id = 47;
+    $candidate->id = 1;
+    $candidate->acceptJobOffer();
+    $this->assertEquals(9, $candidate->status, "Gives you the change in status");
+
+
   }
 
   /**
@@ -778,6 +802,9 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_save()
   {
+    $mockedSave = m::mock('SystemProject');
+
+
   }
 
   /**
