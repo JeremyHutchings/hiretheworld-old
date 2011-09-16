@@ -285,4 +285,91 @@ class Assignment_rateSite extends CIUnit_TestCase
     // $this->assertFalse($a->save());
     */
   }
+  
+  public function tesetValidateChild()
+  {
+    /***************** Attribute of Assignment ******************
+      
+      id, job_id, provider_id, start_date, end_date, reason_id
+    
+    ************************************************************/
+    
+    //id
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    //$a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());  
+    
+    //job_id
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    //$a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    $a->job_id = -1;
+    $this->assertFalse($a->validateChild());
+    
+    // provider_id
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    //$a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    $a->provider_id = 0;
+    $this->assertFalse($a->validateChild());
+    
+    // start_date
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    //$a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    $a->start_date = 1;
+    $this->assertFalse($a->validateChild());
+    
+    // end_date
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    //$a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    $a->end_date = 1;
+    $this->assertFalse($a->validateChild());
+    
+    // reason_id
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    //$a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    
+    // return true
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertTrue($a->validateChild());
+  }
 }
