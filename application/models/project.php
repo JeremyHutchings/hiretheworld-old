@@ -243,7 +243,7 @@ class Project extends BaseProject
     $new_project_type_id = intval($new_project_type_id);
     $new_budget_type_id = intval($new_budget_type_id);
 
-    $results = $this->db->query('select contest_features_available.id, code, name, can_edit, price, `default`, description from contest_features_available inner join contest_features_project_types on contest_features_available.id = contest_features_project_types.feature_id inner join contest_budget_types_features_project_types on contest_features_available.id = contest_budget_types_features_project_types.feature_id where contest_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.contest_budget_type_id = '.$new_budget_type_id.';')->result_array();
+    $results = $this->db->query('select contest_features_available.id, code, name, can_edit, price, contest_budget_types_features_project_types.`default`, description from contest_features_available inner join contest_features_project_types on contest_features_available.id = contest_features_project_types.feature_id inner join contest_budget_types_features_project_types on contest_features_available.id = contest_budget_types_features_project_types.feature_id where contest_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.contest_budget_type_id = '.$new_budget_type_id.';')->result_array();
 
     foreach ( $results as $row)
     {
