@@ -1882,7 +1882,18 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Return 'true' if the user should get debited for the transaction
+   * Checks if the user should get debited for the transaction
+   *
+   * True if:
+   * - $payment is for a freelance project (milestone, bonus, or final payment) AND the user is the job's owner
+   * - $payment is a refund AND the user is the provider
+   * - $payment is a withdrawal
+   * - $payment is a design or idea contest fee AND the user is the contest's owner
+   * - $payment is a viral contest fee AND the user is the contest's owner
+   *
+   * False if:
+   * - $payment is a payment method
+   * - $payment is a design or idea contest prize
    *
    * @param payment object $payment
    *
