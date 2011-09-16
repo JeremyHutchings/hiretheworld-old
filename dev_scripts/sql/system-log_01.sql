@@ -1,5 +1,5 @@
-DROP TABLE IF EXISTS `users_log_messages`;
-DROP TABLE IF EXISTS `users_subscriptions`;
+DROP TABLE IF EXISTS `sent_log`;
+DROP TABLE IF EXISTS `subscriptions`;
 DROP TABLE IF EXISTS `system_log`;
 
 CREATE TABLE `system_log` (
@@ -21,7 +21,7 @@ CREATE TABLE `system_log` (
   KEY `message_type` (`message_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='system activity message log (may be used by all BaseModel objects)';
 
-CREATE TABLE `users_subscriptions` (
+CREATE TABLE `subscriptions` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'subscription id',
   `modified` datetime DEFAULT NULL COMMENT 'date the subscription was last modified',
   `processed` datetime DEFAULT NULL COMMENT 'date the subscription was last processed',
@@ -39,7 +39,7 @@ CREATE TABLE `users_subscriptions` (
   KEY `message_type` (`message_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED COMMENT='user subscriptions into activity log';
 
-CREATE TABLE `users_log_messages` (
+CREATE TABLE `sent_log` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'message id',
   `user_id` int(11) NOT NULL COMMENT 'user id from users.id',
   `log_id` bigint(20) NOT NULL COMMENT 'foreign key into system_log.id',
@@ -52,5 +52,5 @@ CREATE TABLE `users_log_messages` (
   KEY `log_id` (`log_id`),
   KEY `sub_id` (`subscription_id`),
   CONSTRAINT `log_id` FOREIGN KEY (`log_id`) REFERENCES `system_log` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `sub_id` FOREIGN KEY (`subscription_id`) REFERENCES `users_subscriptions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT `sub_id` FOREIGN KEY (`subscription_id`) REFERENCES `subscriptions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED COMMENT='log of messages that has been pushed to the user';

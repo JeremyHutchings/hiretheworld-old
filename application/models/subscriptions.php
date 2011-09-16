@@ -25,7 +25,7 @@
  * @package Application
  * @subpackage Models
  */
-class UsersSubscriptions extends BaseModel
+class Subscriptions extends BaseModel
 {
   // db attributes;
   /** @var integer */
@@ -78,7 +78,7 @@ class UsersSubscriptions extends BaseModel
   public function __construct()
   {
     parent::__construct();
-    $this->_table = 'users_subscriptions';
+    $this->_table = 'subscriptions';
   }
 
   /**
