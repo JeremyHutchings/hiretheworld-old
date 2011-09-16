@@ -22,8 +22,8 @@ class Payment extends BaseModel
   var $date;
   /** @var integer the type ID, from the _TYPES static variable*/
   var $type;
-  /** @var boolean whether the payment has actually been paid.  Some payments 
-   * are logged to the account but not actually deducted from the user's 
+  /** @var boolean whether the payment has actually been paid.  Some payments
+   * are logged to the account but not actually deducted from the user's
    * payment method until a nightly job is run. */
   var $funded;
   /** @var tinyint the subtype, from the _SUBTYPES static variable*/
@@ -183,9 +183,8 @@ class Payment extends BaseModel
 
   /** Gets the caption to put on the invoice payment type
    *
-   * @param $type : Defaults to 'freelance', indicating this is for the freelance invoices.
    */
-  public function getSubtype($type = 'freelance')
+  public function getSubtype()
   {
     if ($this->subtype == self::$_SUBTYPES['milestone']['id'])
     {
@@ -213,18 +212,6 @@ class Payment extends BaseModel
 
       return 'Upfront Payment';
     }
-  }
-
-  /** This loads the first row from payment_methods with the paypal identifier. @todo verify */
-  public function paypal()
-  {
-    $this->load( $this->db->where( array('identifier'=>'paypal') )->get('payment_methods')->row() );
-  }
-
-  /** This loads the first row from payment_methods with an unknown identifier. @todo verify */
-  public function unknown()
-  {
-    $this->load( $this->db->where( array('identifier'=>'unknown') )->get('payment_methods')->row() );
   }
 
   /** @todo creates a payment entry using the payment type and account credits; unsure + elaboration needed */
