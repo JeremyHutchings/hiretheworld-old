@@ -703,7 +703,7 @@ class BaseModel extends CI_Model
    *
    * @return string
    */
-  protected function logGetGlobalClass()
+  public function logGetGlobalClass()
   {
     return get_class();
   }

@@ -237,6 +237,20 @@ class Subscriptions extends BaseModel
   }
 
   /**
+   * set global, object types
+   *
+   * obj is the BaseModel object we initialize from.  object_key and
+   * message_type are optional and will be set if they are supplied.
+   *
+   * @params string
+   */
+  public function setFromObj($obj)
+  {
+    $this->global_type = $obj->logGetGlobalClass();
+    $this->object_type = get_class($obj);
+  }
+
+  /**
    * return a list of subscription records (ids) to run
    *
    * @return array
