@@ -12,6 +12,15 @@ table
 {
   border-collapse:collapse !important;
 }
+h1 a
+{
+  text-decoration:none !important;
+  color: #000 !important;
+}
+h1 a:hover
+{
+  text-decoration:underline !important;
+}
 h3 a
 {
   text-decoration:none !important;

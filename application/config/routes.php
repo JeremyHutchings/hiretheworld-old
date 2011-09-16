@@ -41,6 +41,7 @@
 $route['default_controller'] = "home";
 $route['404_override'] = '';
 
+$route['careers'] = "home/careers";
 $route['my-contests'] = "users/myContests";
 $route['contact-us'] = "home/contactUs";
 $route['users/login/process'] = "users/processLogin";

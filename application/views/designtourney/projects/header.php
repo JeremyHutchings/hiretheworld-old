@@ -44,7 +44,7 @@
           </li>
           <li>
             Contest Type:
-            <a href="<?= site_url('designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
+            <a href=<?= site_url("/browse/".url_title("{$project->projectType()->name} Design Contests") . ":(c{$project->projectType()->id})") ; ?> title="view all projects in this category">
               <?= $project->projectType()->_html->name ?> Design
             </a>
             <meta itemprop="description" content="<?= $project->projectType()->_html->name ?> Design Contest">
@@ -163,10 +163,16 @@
               <? else: ?>
                 <? $name_plural = $name.'s'; ?>
               <? endif ?>
-              <? if( $name == 'logo' ): ?>
-                <a href="<?= site_url('logo-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+              <? if( $name == 'package graphics' ): ?>
+                <a href="<?= site_url('packaging-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+              <? elseif( $name == 'web page'): ?>
+                <a href="<?= site_url('website-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+              <? elseif( $name == 'button & icon'): ?>
+                <a href="<?= site_url('icons-buttons-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+              <? elseif(! $name == 'banner ad' || !$name == 'clothing' || !$name == 'twitter background'): ?>
+                <a href="<?= site_url(url_title($name . "design")) ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? else: ?>
-                <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.url_title($name).'/'.$project->projectType()->id.'/1') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+                <a href="<?= site_url('graphic-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? endif ?>
             </div>
           </div>
