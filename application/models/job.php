@@ -92,10 +92,20 @@ class Job extends BaseProject
    * job posting visibility
    */
   static $_VISIBILITY = array(
-    'hidden'       => 1,   // Visible for the owner only. 
+    'closed'       => 1,   // Visible for the owner only. 
     'private'      => 2,   // Visible for the owner and for those freelancers who were invited
-    'public'       => 3,   // Visible on the browse page
+    'public'       => 3    // Visible on the browse page
   );
+
+  /**
+   * possible status/visibility combinations:
+   * 'draft' - 'hidden'
+   * 'canceled' - 'hidden'
+   * 'pending' - 'private' @todo: should be 'hidden'
+   * 'open' - 'public', 'private'
+   * 'hired' - 'public', 'private', 'closed'
+   * 'ended' - 'closed', 'hidden'
+   */
 
   // All the select filters applicable to this model
   /** @var static array */
