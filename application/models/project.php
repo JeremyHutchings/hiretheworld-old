@@ -2162,24 +2162,43 @@ class Project extends BaseProject
     return $this->db->query($query)->row()->type;
   }
 
-  public function getContestTypeImg()
+  /**
+   * returns a CSS class with a background icon indicating this contest's type
+   *
+   * @return {string}
+   */
+  public function getTypeIcon()
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
+    
     $contestType = $this->getContestType();
-    switch ($contestType) {
-      case category::$_TYPES['dt_project']:
-        return 'my-contest-icons-design';
-        break;
-      case category::$_TYPES['idea_contest']:
-        return 'my-contest-icons-idea';
-        break;
-      case category::$_TYPES['video_contest'];
-        return 'my-contest-icons-video';
-        break;
-      default: //something broke, we should probably go to home page
-        return 'Contest';
-    }
+    
+    if( $contestType == category::$_TYPES['dt_project'] )
+      return 'icon-design-contest';
+    elseif( $contestType == category::$_TYPES['idea_contest'] )
+      return 'icon-idea-contest';
+    elseif( $contestType == category::$_TYPES['video_contest'] )
+      return 'icon-video-contest';
+    else //something broke, however we should show something
+      return 'icon-idea-contest';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this contest's status
+   *
+   * @return {string}
+   */
+  public function getStatusIcon()
+  {
+    if( $this->status == self::$_STATUS['Open'] )
+      return 'icon-status-green';
+    elseif( $this->status == self::$_STATUS['Wrap Up'] )
+      return 'icon-status-yellow';
+    elseif( $this->status == self::$_STATUS['Draft'] )
+      return 'icon-status-white';
+    else
+      return 'icon-status-red';
   }
 
   public function getContestTypeString()
@@ -2337,14 +2356,28 @@ class Project extends BaseProject
   {
     if( $date = diff( $this->end_date() ) )
     {
-      if ( $date->days > 0 and $date->hours > 0 )
-        return $date->days.' days '.$date->hours.' hours';
-      elseif ( $date->days > 0 )
-        return $date->days.' days';
-      elseif ( $date->hours > 0 )
-        return $date->hours.' hours';
-      elseif ( $date->minutes > 0 )
-        return $date->minutes.' minutes';
+      $ret = '';
+
+      // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours
+      // Otherwise we just return one number
+      if( $date->days > 0 )
+        if( $date->days == 1 )
+          $ret = $date->days.' day';
+        else
+          $ret = $date->days.' days';
+      
+      if( $date->hours > 0 )
+        if( $date->hours == 1 )
+          return (( !empty($ret) ) ? ' ' : '').$ret.$date->hours.' hour';
+        else
+          return (( !empty($ret) ) ? ' ' : '').$ret.$date->hours.' hours';
+          
+      elseif( $date->minutes > 0 )
+        if( $date->minutes == 1 )
+          return $date->minutes.' minute';
+        else
+          return $date->minutes.' minutes';
+      
       else
         return 0;
     }

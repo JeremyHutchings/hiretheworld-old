@@ -8,19 +8,24 @@ table.records-list tbody td {
   padding-bottom: 10px;
 }
 
-table.records-list tbody a.title, table.records-list tbody a.title:visited {
-  color:#0987be;
-  font-weight: bold;
-  vertical-align: middle;
-  padding-left: 10px;
-}
-
 table.records-list tbody tr:nth-child(odd) td {
-  background: #eff9ff;
+  background-color: #eff9ff;
 }
 
 table.records-list tbody tr:nth-child(even) td {
-  background: #ffffff;
+  background-color: #ffffff;
+}
+
+table.records-list tbody .title, table.records-list tbody .title {
+  padding-left: 10px;
+  padding-top: 5px;
+  vertical-align: top;
+	min-height: 56px;
+}
+
+table.records-list tbody .title a, table.records-list tbody .title a:visited {
+  color:#0987be;
+  font-weight: bold;
 }
 
 /*----------------------------------------

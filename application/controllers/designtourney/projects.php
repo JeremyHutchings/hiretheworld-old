@@ -1185,39 +1185,38 @@ class Projects extends CI_Controller {
     both active and non-active.
    */
 
-  function mine()
+  function mine($tab = 'all', $page_subtitle = 'Contests')
   {
     if( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    elseif( $this->auth_user->isClient() )
-    {
-      $data['user'] = $this->auth_user;
-      $this->project->setOwner($this->auth_user);
-      $data['projects'] = $this->project->get( array(), array('end_date'=>'desc') );
-      if( $this->auth_user->isAdministrator() )
-        $data['projects'] += $this->project->recent();
-    }
-    elseif( $this->auth_user->isProvider() )
-    {
-      $data['user'] = $this->auth_user;
-      $this->project->setWatcher($this->auth_user);
-      $projects = $this->project->paidProjects();
-      $data['projects'] = array();
-      foreach( $projects as $project)
-      {
-        $this->project->load($project);
-        $data['projects'][] = $project;
-      }
-    }
+
+    $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id), array('end_date' => 'desc') );
+    if( $this->auth_user->isAdministrator() )
+      $data['projects'] += $this->project->recent();
+
+    //elseif( $this->auth_user->isProvider() )
+    //{
+    //  $data['user'] = $this->auth_user;
+    //  $this->project->setWatcher($this->auth_user);
+    //  $projects = $this->project->paidProjects();
+    //  $data['projects'] = array();
+    //  foreach( $projects as $project)
+    //  {
+    //    $this->project->load($project);
+    //    $data['projects'][] = $project;
+    //  }
+    //}
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
-    $data['assets'] = get_assets('projects/mine');
+    $data['filter_tab'] = $tab;    
     $data['page_title'] = 'My Contests';
+    $data['page_subtitle'] = $page_subtitle;    
     $data['page_description'] = '';
+    $data['assets'] = get_assets('projects/mine');
     $this->load->view('includes/main', $data);
   }
 

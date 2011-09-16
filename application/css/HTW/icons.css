@@ -1,5 +1,35 @@
 /*----------------------------------------
  *
+ * Medium size project type icons
+ *
+ ----------------------------------------*/
+.icon-design-contest {
+	background: url("/application/images/project-types/design-contest.png") no-repeat left !important;
+	padding-left: 56px !important;
+}
+
+.icon-idea-contest {
+	background: url("/application/images/project-types/idea-contest.png") no-repeat left !important;
+	padding-left: 56px !important;
+}
+
+.icon-video-contest {
+	background: url("/application/images/project-types/video-contest.png") no-repeat left !important;
+	padding-left: 56px !important;
+}
+
+.icon-job-fixed {
+	background: url("/application/images/project-types/job-fixed.png") no-repeat left !important;
+	padding-left: 56px !important;
+}
+
+.icon-job-per-unit {
+	background: url("/application/images/project-types/job-per-unit.png") no-repeat left !important;
+	padding-left: 56px !important;
+}
+
+/*----------------------------------------
+ *
  * Medium size icons for action links and header fields
  *
  ----------------------------------------*/
