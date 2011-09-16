@@ -1,4 +1,4 @@
-### fixtures for test_readBySource 
+### fixtures for test_readBySource
 - id: 51
   source_id: 1357
   site: 2
@@ -27,8 +27,8 @@
   funded: 1
   subtype: 1
 
-# fixtures for test_source -- id and type just happens to be the same; they don't have to be
-- id: 1
+# fixtures for test_source -- id and type just happens to be the same
+- id: 1 # this record also used for test_totalPaidFor
   source_id: 1
   site: 3
   amount: 1000
