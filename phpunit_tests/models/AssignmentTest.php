@@ -120,6 +120,10 @@ class AssignmentTest extends CIUnit_TestCase
     // assignment with unset end date has ended
     $this->assertFalse($a->isEnded());
   }
-
+  
+  function testWithheldPayment()
+  {
+    global $a;
+  }
 }
 
