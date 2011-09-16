@@ -103,6 +103,14 @@ class Assignment_rateSite extends CIUnit_TestCase
     foreach ($query as $row){
       $this->assertEquals(1314, $row->source_id);
     }
+    
+    $a->provider_id = 1314;
+    $a->rateSite($rating, 'provider');
+    $query = $this->CI->db->where(array('source_id' => 1314, 'rating_id' => 5, 'user_id' => 7))->get('site_ratings')->result();
+    
+    foreach ($query as $row){
+      $this->assertEquals(1314, $row->source_id);
+    }
   }
   function testTerms()
   {
