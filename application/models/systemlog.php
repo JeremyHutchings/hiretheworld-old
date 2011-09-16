@@ -55,9 +55,10 @@ class SystemLog extends BaseModel
 
   /** @var array - mapping table to give each base model object an id */
   protected static $_OBJECT_TYPES = array(
-    'Project'       => 2,  // contests (both design and idea contests)
-    'Job'           => 3,  // freelance jobs
-    'VT_Contest'    => 5,  // video contests
+    'Project'       => 2,   // contests (both design and idea contests)
+    'Job'           => 3,   // freelance jobs
+    'VT_Contest'    => 5,   // video contests
+    'UsersFilters'  => 100, // custom user filters
   );
 
   /** @var array - mapping table to give each global model object an id */
