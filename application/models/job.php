@@ -43,7 +43,9 @@ class Job extends BaseProject
   var $status;
   /** @var integer */
   var $private;
-  /** @var @todo */
+  /** @var integer */
+  var $visibility;
+  /** @var integer */
   var $hours_billed;
   /** @var string */
   var $english_req;
@@ -84,6 +86,17 @@ class Job extends BaseProject
     'hired'        => 5,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
     'ended'        => 6    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
                            // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
+  );
+  
+  /**
+   * @var static array
+   * job posting visibility
+   */
+  static $_VISIBILITY = array(
+    'hidden'       => 1,   // Visible for the owner only. 
+    'private'      => 2,   // Visible for the owner and for those freelancers who were invited
+    'public'       => 3,   // Visible on the browse page
+    'closed'       => 4    // Visible on the browse page for the HTW marketing purposes.
   );
 
   // All the select filters applicable to this model
@@ -184,6 +197,12 @@ class Job extends BaseProject
   protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
+    if ( isset($conditions['provider_id']) )
+    {
+      $this->db->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id');
+      $conditions['fr_candidates.provider_id'] = $conditions['provider_id'];
+      unset($conditions['provider_id']);
+    }
     if ( isset($conditions['category_id']) )
     {
       $this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
