@@ -97,8 +97,8 @@
         <? // Financials section ?>
         <li class="navIcon <?= ($assets['category'] == 'account')? 'nav-active' : 'nav-inactive' ?>">
           <a id="navFinancials" href="<?= site_url('financials/') ?>" class="aTop nothingNew">
-            <img class="normal" src="<?= site_url('application/images/navigation/navigation-financial.png') ?>" alt="Financials" />
-            <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-financial-active.png') ?>" alt="Financials" />
+            <img class="normal" src="<?= site_url('application/images/navigation/navigation-financials.png') ?>" alt="Financials" />
+            <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-financials-active.png') ?>" alt="Financials" />
           </a>
           <ul>
             <li><a href="<?= site_url('financials/') ?>" title="Financial Activities">Financial Activities</a></li>

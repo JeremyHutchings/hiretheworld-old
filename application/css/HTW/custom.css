@@ -60,7 +60,7 @@ a:hover {
 #header {
   width: 100%;
   height: 47px;
-  background: url("/application/images/nav-bg.png") repeat-x;
+  background: #000 url("/application/images/nav-bg.png") repeat-x 50% 100%;
 }
 
 #header-top {
@@ -279,6 +279,7 @@ a:hover {
   text-decoration: none;
 }
 
+
 /*----------------------------------------
  *
  * Top Navigation Bar Styles
@@ -290,128 +291,77 @@ a:hover {
   margin: 0;
   padding: 0;
 }
-#nav li, #navRight li {
+#nav li,
+#navRight li {
   float: left;
   margin: 0;
-  padding: 0 0 7px 0;
+  padding: 0 0 11px 0;
 }
-
 #navRight li {
   float: right;
 }
 
-#nav a.aTop,
-#nav a.aTop:visited,
-#navRight a.aTop,
-#navRight a.aTop:visited {
-  text-decoration: none;
+a.aTop {
   color: #eee;
-  margin: 8px 0 0 0;
-  padding: 7px 20px 0 20px;
+  text-decoration: none;
+  margin: 0;
+  padding: 16px 15px 7px 15px;
   display: block;
   font: 12px Arial, Helvetica, sans-serif;
+  height: 25px;
 }
-#navRight a.aTop,
-#navRight a.aTop:visited {
-  padding: 7px 10px 0 10px;
+a.aTop:hover {
+  color: #000;
+  background-color: #fff;
+}
+#nav a.aTop,
+#navRight a.aTop {
 }
 
-#nav a.aTop:hover,
-#navRight a.aTop:hover {
-  text-decoration: none;
-  margin: 8px 0 0 0;
-  padding: 7px 20px 0 20px;
-  display: block;
-  color: #eeeeee;
-}
-#navRight a.aTop:hover {
-  padding: 7px 10px 0 10px;
-}
 
 .nothingNew img.normal {
   opacity: 0.5;
 }
 
-.nav-inactive a.aTop:visited {
-  text-decoration: none;
-  color: #eee;
-  margin: 8px 0 0 0;
-  padding: 7px 20px 0 20px;
-  display: block;
-  font: 12px Arial, Helvetica, sans-serif;
-  font-weight: bold;
-}
 
-.nav-inactive a.aTop:hover, .nav-inactive a.aTop.hover {
-  background-color: #ffffff;
-  color: #000 !important;
-  height: 30px !important;
-  text-decoration: none;
-  margin: 8px 0 0 0;
-  padding: 7px 20px 0 20px;
-  display: block;
-  font: 12px Arial, Helvetica, sans-serif;
-  font-weight: bold;
-}
-
-.emptyNav-active a.aTop, .emptyNav-active a.aTop:visited,
-.nav-active a.aTop, .nav-active a.aTop:visited {
+/* The arrow on the bottom of the -active menu item */
+.emptyNav-active a.aTop,
+.nav-active a.aTop {
   background: url("/application/images/nav-active-point-new.png") no-repeat bottom;
-  height: 38px !important;
-  text-decoration: none;
-  color: #eee;
-  margin: 8px 0 0 0;
-  padding: 7px 20px 0 20px;
-  display: block;
-  font: 12px Arial, Helvetica, sans-serif;
-  font-weight: bold;
+  padding-bottom: 15px;
+}
+/* The hover state for items which have the arrow on the bottom */
+.nav-active a.aTop:hover,
+ul.dropdown li.hover a.aTop {
+  background: #fff;
+  color: #000;
 }
 
-.emptyNav-active a.aTop:hover {
-  background-image: none;
-  background-color: #fff;
-  color: #000 !important;
-  height: 30px !important;
-  text-decoration: none;
-  margin: 8px 0 0 0;
-  padding: 7px 20px 0 20px;
-  display: block;
-  font: 12px Arial, Helvetica, sans-serif;
-  font-weight: bold;
-}
 
-.nav-active a.aTop:hover, ul.dropdown li.hover a.aTop {
-  background-image: none;
-  background-color: #fff;
-  color: #000 !important;
-  height: 30px !important;
-  text-decoration: none;
-  margin: 8px 0 0 0;
-  padding: 7px 20px 0 20px;
-  display: block;
-  font: 12px Arial, Helvetica, sans-serif;
-  font-weight: bold;
-}
-
+/* Little red message counter */
 .messageCount {
+  position: absolute;
+  top: 5px;
   text-align: center;
-  margin: 63px 0 0 0;
-  padding: 0 1px 2px 1px;
+  padding: 0 1px 3px 1px;
   min-width: 12px;
   height: 14px;
   font-size: 12px;
   font-weight: bold;
   background-color: #ec0000;
   color: #ffffff;
-  position: absolute;
-  top: 5px;
   visibility: hidden;
   z-index: 10;
+  
+  -webkit-border-radius: 2px;
+  -moz-border-radius: 2px;
+  border-radius: 2px;
 }
 
 /* UNREAD MESSAGES QUICK VIEW */
 #messagesDropdown {
   position: absolute;
+  top: 47px;
   width: 250px;
   margin: 0;
   z-index: 5;
