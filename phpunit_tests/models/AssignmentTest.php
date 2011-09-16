@@ -64,7 +64,21 @@ class AssignmentTest extends CIUnit_TestCase
    */
   public function test_get()
   {
-    //todo
+    global $a;
+    $a->provider_id = 48;
+    $condition = array();
+    $condition['owner_id'] = $a->provider_id;
+    $this->dbfixt(array('fr_assignments' => 'AssignmentTest/fr_assignments', 'fr_jobs' => 'AssignmentTest/fr_jobs'));
+    
+    // if the owner_id is assigned, all returned values fr_jobs.id == fr_assignments.job_id
+    $query = $a->get($condition, array('id' => 'ASC'), 0, 1);
+    foreach($query as $row)
+    {
+      $this->assertEquals($row->id, $row->job_id);
+    }
+    
+    // ten records in the fixture fr_jobs
+    $this->assertEquals(10, count($a->get()));
   }
 
   /**
@@ -75,7 +89,17 @@ class AssignmentTest extends CIUnit_TestCase
    */
   public function test_count()
   {
-    //todo
+    global $a;
+    $a->provider_id = 48;
+    $condition = array();
+    $condition['owner_id'] = $a->provider_id;
+    $this->dbfixt(array('fr_assignments' => 'AssignmentTest/fr_assignments', 'fr_jobs' => 'AssignmentTest/fr_jobs'));
+    
+    // two records match in the fixtures
+    $this->assertEquals(2, $a->count($condition, array('id' => 'ASC'), 0, 1));
+    
+    // ten records in fixture fr_jobs
+    $this->assertEquals(10, $a->count());
   }
 
   public function test_isActive()
