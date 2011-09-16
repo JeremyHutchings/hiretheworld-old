@@ -43,7 +43,7 @@ CREATE TABLE `sent_log` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'message id',
   `user_id` int(11) NOT NULL COMMENT 'user id from users.id',
   `log_id` bigint(20) NOT NULL COMMENT 'foreign key into system_log.id',
-  `subscription_id` bigint(20) NOT NULL COMMENT 'foreign key into users_subscriptions.id',
+  `subscription_id` bigint(20) NOT NULL COMMENT 'foreign key into subscriptions.id',
   `emailed` datetime DEFAULT NULL COMMENT 'timestamp of when the message was emailed',
   `want_rss` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'boolean: show this message in an rss feed?',
   `want_dashboard` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'boolean: show this message on the dashboard?',
