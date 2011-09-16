@@ -117,6 +117,18 @@ RewriteRule designtourney/projects/entries/(.*) /designtourney/entries/view/$1 [
 RewriteRule designtourney/portfolio/(.*) /profile/$1 [R=301,L]
 # 11. no more registration dashboard, go home for dashboard
 RewriteRule users/registration-dashboard / [R=301,L]
+# 12. Browse pages need to be always new browse pages
+RewriteRule freelance/jobs/browse/ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
+RewriteRule designtourney/projects/$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/open/$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/.+?/(.+?)/(\d+?)/1/ /browse/$1-Design-Contests:(c$2)/ [R=301,L]
+RewriteRule designtourney/projects/open/.+?/(.+?)/(\d+?)/1/ /browse/$1-Design-Contests:(c$2)/ [R=301,L]
+RewriteRule idea-contests/projects/$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/open/$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/.+?/(.+?)/(\d+?)/1/ /browse/$1-Idea-Contests:(c$2)/ [R=301,L]
+RewriteRule idea-contests/projects/open/.+?/(.+?)/(\d+?)/1/ /browse/$1-Idea-Contests:(c$2)/ [R=301,L]
 
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
 # 1. index.html in profile urls is a baddie
