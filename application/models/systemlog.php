@@ -229,6 +229,19 @@ class SystemLog extends BaseModel
   }
 
   /**
+   * get matching object and message types
+   *
+   * Given objectType and messageType, return all matching entries from
+   * the system_log table that are not already in the user_log_messages
+   * table for a given user.
+   *
+   * @return array
+   */
+  public static function getMatchingObjectMessages($objectType, $messageType, $userId)
+  {
+  }
+
+  /**
    * set the processed field
    *
    * Set the processed field to now() if it is null.

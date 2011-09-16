@@ -41,6 +41,7 @@ CREATE TABLE `users_subscriptions` (
 
 CREATE TABLE `users_log_messages` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'message id',
+  `user_id` int(11) NOT NULL COMMENT 'user id from users.id',
   `log_id` bigint(20) NOT NULL COMMENT 'foreign key into system_log.id',
   `subscription_id` bigint(20) NOT NULL COMMENT 'foreign key into users_subscriptions.id',
   `emailed` datetime DEFAULT NULL COMMENT 'timestamp of when the message was emailed',

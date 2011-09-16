@@ -588,6 +588,30 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * get list of log entries to process
+   *
+   * Given the following parameters:
+   * - objectKey
+   * - messageType
+   *
+   * Determine which log entries need to be processed, and return the
+   * result as an array.  The returned array may be empty.
+   *
+   * The default implementation returns all matching object and message
+   * types.  The object type is queried from the SystemLog class.
+   *
+   * This method should be overriden for classes like the job filter
+   * which do additional processing according to the object_key.
+   *
+   * @return array
+   */
+  public function getMessageList($objectKey, $messageType)
+  {
+    $objType = SystemLog::getObjectType(get_class($this));
+    return SystemLog::getMatchingObjectMessages($objType, $messageType);
+  }
+
+  /**
    * render a message
    *
    * Each base model object is expected to know how to render a message
