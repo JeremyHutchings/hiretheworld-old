@@ -6,7 +6,6 @@
 /ant-build/coverage
 /application/config/config.php
 /application/config/database.php
-/application/controllers/test.php
 /application/tmp
 /phpunit_tests/artefacts/*
 /selenium_tests/config/dblogin.yml
