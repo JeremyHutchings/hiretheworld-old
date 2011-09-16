@@ -239,23 +239,36 @@ class Subscriptions extends BaseModel
   /**
    * set global, object types
    *
-   * obj is the BaseModel object we initialize from.  object_key and
-   * message_type are optional and will be set if they are supplied.
+   * obj is the BaseModel object we initialize from.  If objKey is true,
+   * set object_key from $obj->$_pk, else use objKey directly if it is
+   * not false.
    *
-   * @params string
+   * @param string
+   * @param mixed
    */
-  public function setFromObj($obj)
+  public function setFromObj($obj, $objKey = false)
   {
     $this->global_type = $obj->logGetGlobalClass();
     $this->object_type = get_class($obj);
+
+    if ($objKey === true)
+    {
+      $this->object_key = $this->getPK();
+    }
+    elseif ($objKey !== false)
+    {
+      $this->object_key = $objKey;
+    }
+
   }
 
   /**
    * return a list of subscription records (ids) to run
    *
+   * @param int
    * @return array
    */
-  public static function getPendingList()
+  public static function getPendingList($user_id = null)
   {
     // TODO: we should write sql to only pull in subscriptions that
     // haven't been run yet, but for now, we'll run through every
@@ -265,9 +278,13 @@ class Subscriptions extends BaseModel
     $table = $obj->_table;
 
     $ci = &get_instance();
-    $results = $ci->db->get($table)->result();
+    if (!empty($user_id))
+    {
+      $ci->db->where('user_id', $user_id);
+    }
 
     $list = array();
+    $results = $ci->db->get($table)->result();
     foreach ($results as $result)
     {
       $obj->populate((array)$result);
