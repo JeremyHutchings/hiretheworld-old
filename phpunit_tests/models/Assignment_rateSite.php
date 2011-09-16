@@ -138,16 +138,13 @@ class Assignment_rateSite extends CIUnit_TestCase
     global $a;    // freelance site = 3
     $this->dbfixt(array('provider_comments' => 'AssignmentTest_rateSite/provider_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
     
-    // @todo: non exisiting assignments
-    //$this->assertEquals('', $a->feedbackCommentsProvider());
-    
     //regular test
     $a->id = 201; // assignment id has to match the source id in provider_comments
     //echo $this->CI->db->last_query();
     $this->assertEquals('LOVE THE STOCK CLIPART ROSES...GEEESH PEOPLE COME ON BE AN ARTIST AND CREATE YOUR OWN ROSES PATTERNS', $a->feedbackCommentsProvider());
     
     // two of the records match this condition
-    // @todo: feedbackcomments() will only retrive the first row's body
+    // impossible to have two records matcheing
     $a->id = 203;
     $this->assertEquals('This\'s gonna be interesting. Clipart is bad for sure.', $a->feedbackCommentsProvider());
     
@@ -165,15 +162,12 @@ class Assignment_rateSite extends CIUnit_TestCase
     global $a;    // freelance site = 3   
     $this->dbfixt(array('client_comments' => 'AssignmentTest_rateSite/client_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
     
-    // @todo: non exisiting assignments
-    //$this->assertEquals('', $a->feedbackCommentsClient());
-    
     //regular test
     $a->id = 206; // assignment id has to match the source id in client_comments
     $this->assertEquals('Nice start ;)', $a->feedbackCommentsClient());
     
     // two of the records match this condition
-    // @todo: feedbackcomments() will only retrive the first row's body
+    // impossible to have two records matcheing
     $a->id = 207;
     $this->assertEquals('I\'m glad to see another opportunity for all designers...Wish DT all the best for the start.', $a->feedbackCommentsClient());
     
@@ -188,13 +182,12 @@ class Assignment_rateSite extends CIUnit_TestCase
   
   function testComments()
   {
-    // @todo: codestyle: we can safely remove the else clause in commenets function
     global $a;
     $user = $this->CI->load->model_temp('HTW_User', true, false);
     $this->dbfixt(array('provider_comments' => 'AssignmentTest_rateSite/provider_comments','client_comments' => 'AssignmentTest_rateSite/client_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
     
-    // @todo: non existing user
-    //$this->assertEquals('', $a->comments($user));
+    // non existing user
+    $this->assertEquals('', $a->comments($user));
     
     // user_id != provider_id
     // nothing matchest this client_id in database
@@ -202,7 +195,7 @@ class Assignment_rateSite extends CIUnit_TestCase
     $a->provider_id = 100;
     $user->id = 102;
     $this->assertEquals('', $a->comments($user));
-    //$this->assertEquals('', $a->comments($user->id)); // todo: for all models to be consistent, shouldn't we add user_id to a possible input??
+    $this->assertEquals('', $a->comments($user->id)); 
     
     // something matches this client_id in database
     $a->id = 206;
