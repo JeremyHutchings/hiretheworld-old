@@ -654,10 +654,6 @@ class BaseModel extends CI_Model
    * Calls SystemLog::log.  In order to get an optional global key, this
    * function should be called after a call to 'save'.
    *
-   * Every global model should implement its own version of this method
-   * because we want the get_class() call to be in the context of that
-   * model.  The method should exactly copy the method below.
-   *
    * type       - client-defined message type
    * text       - client-supplied message text
    * textOnly   - use message text only?
@@ -671,7 +667,7 @@ class BaseModel extends CI_Model
    */
   public function logMessage($type, $text = null, $textOnly = false, $customType = false)
   {
-    return $this->logMessageEx(get_class(), 0, $type, $text, $textOnly, $customType);
+    return $this->logMessageEx($this->logGetGlobalClass(), 0, $type, $text, $textOnly, $customType);
   }
 
   /**
@@ -696,6 +692,20 @@ class BaseModel extends CI_Model
     $CI->load->model_only('SystemLog');
 
     return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $textOnly, $customType);
+  }
+
+  /**
+   * get what the log expects as as the global class
+   *
+   * All base* models should implement their own version of this method
+   * because we want the get_class() call to be in the context of that
+   * model.  The method should exactly copy the method below.
+   *
+   * @return string
+   */
+  protected function logGetGlobalClass()
+  {
+    return get_class();
   }
 
   /**
