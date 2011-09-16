@@ -19,15 +19,28 @@
       <? foreach($projects as $project): ?>
       <?
         $project = $projectObject->load($project);
-        $remaining = $project->remainingTime();        
+        $remaining = $project->remainingTime();
+        
+        if( $project->status('Draft') )
+          if( $project->isType('dt_project') )
+            $link = site_url('designtourney/projects/new/'.$this->project->id);
+          else
+            $link = site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id );
+      
+        elseif( ($project->status('Wrap Up') and $project->winnersSelected()) or $project->status('Complete') )
+          $link = site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id );
+      
+        elseif( $project->status('Wrap Up') )
+          $link = site_url( contest_uri( $project ) . 'entries/rate/'.$project->id );
+      
+        else
+          $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
       ?>
       <tr>
         <td class="span-10">
           <? // CURRENT CONTEST TITLE: use a 'div' tag to keep the background colour from the table CSS ?>
           <div class="title <?= $project->getTypeIcon() ?>">
-            <a href="<?= site_url('designtourney/projects/new/'.$this->project->id)  ?>" class="">
-              <?= $project->_html->name ?>
-            </a>
+            <a href="<?= $link ?>"><?= $project->_html->name ?></a>
           </div>
         </td>
         <td class="span-14">
