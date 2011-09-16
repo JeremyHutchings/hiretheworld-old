@@ -6,11 +6,14 @@ body {
 }
 
 .box {
-    -moz-border-radius: 5px 5px 5px 5px;
-    background: none repeat scroll 0 0 #FFFFFF;
-    border: 1px solid #CECECE;
-    margin-bottom: 1.5em;
-    padding: 1.5em;
+  background: none repeat scroll 0 0 #FFFFFF;
+  border: 1px solid #CECECE;
+  margin-bottom: 1.5em;
+  padding: 1.5em;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
 }
 
 h3 {
@@ -125,57 +128,6 @@ a:hover {
   color: #FCBA05;
 }
 
-/* HELP MENU */
-
-#helpLeft {
-  float: right;
-  margin: 22px 0 0 0;
-  padding: 0;
-}
-
-#helpBg {
-  float: right;
-  background: url("/application/images/nav-dropdown-text.png") repeat-x;
-  height: 20px;
-  width: 41px;
-  margin: 22px 0 0 0;
-  padding: 0;
-}
-
-#helpText {
-  float: right;
-  position: absolute;
-  font: 11px Arial, Helvetica, sans-serif;
-  font-weight: bold;
-  margin: 3px 0 0 8px;
-  padding: 0;
-  color: #000000;
-}
-
-#helpRight {
-  float: right;
-  margin: 22px 10px 0 0;
-  padding: 0;
-}
-
-#help {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-  z-index: 20;
-}
-
-#help li {
-  float: right;
-  margin: 0;
-  padding: 0;
-}
-
-#help a, #help a:hover {
-  text-decoration: none;
-}
-
 #searchRow {
   height: 25px;
 }
@@ -227,58 +179,6 @@ a:hover {
   width: 24px;
 }
 
-/* COMMUNITY MENU */
-
-#commLeft {
-  float: right;
-  margin: 22px 0 0 0;
-  padding: 0;
-}
-
-#commBg {
-  float: right;
-  background: url("/application/images/nav-dropdown-text.png") repeat-x;
-  height: 20px;
-  width: 82px;
-  margin: 22px 0 0 0;
-  padding: 0;
-}
-
-#commText {
-  float: right;
-  position: absolute;
-  color: #000000;
-  font: 11px Arial, Helvetica, sans-serif;
-  font-weight: bold;
-  margin: 3px 0 0 8px;
-  padding: 0;
-  color: #000000;
-}
-
-#commRight {
-  float: right;
-  margin: 22px 0 0 0;
-  padding: 0;
-}
-
-#comm {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-  z-index: 20;
-}
-
-#comm li {
-  float: right;
-  margin: 0;
-  padding: 0;
-}
-
-#comm a, #comm a:hover {
-  text-decoration: none;
-}
-
 
 /*----------------------------------------
  *
@@ -315,12 +215,6 @@ a.aTop:hover {
   background-color: #fff;
 }
 
-
-.nothingNew img.normal {
-  opacity: 0.5;
-}
-
-
 /* The arrow on the bottom of the -active menu item */
 .emptyNav-active a.aTop,
 .nav-active a.aTop {
@@ -333,7 +227,6 @@ ul.dropdown li.hover a.aTop {
   background: #fff;
   color: #000;
 }
-
 
 /* Little red message counter */
 .messageCount {
@@ -354,8 +247,16 @@ ul.dropdown li.hover a.aTop {
   -moz-border-radius: 2px;
   border-radius: 2px;
 }
+/* Dim icons which have no new notifications */
+.nothingNew img.normal {
+  opacity: 0.5;
+}
 
-/* UNREAD MESSAGES QUICK VIEW */
+/*----------------------------------------
+ *
+ * Unread messages quick view dropdown
+ *
+ ----------------------------------------*/
 #messagesDropdown {
   position: absolute;
   top: 47px;
@@ -363,7 +264,6 @@ ul.dropdown li.hover a.aTop {
   margin: 0;
   z-index: 5;
 }
-
 .mdd {
   background-color: #ffffff;
   padding: 4px;
@@ -372,63 +272,52 @@ ul.dropdown li.hover a.aTop {
   border-bottom: 1px solid black;
   font-size: 12px;
 }
-
 .mdd-top {
   border-bottom: 1px solid black;
   color: #111111;
   display: block;
   font-weight: bold;
 }
-
 a.mdd-top:link, a.mdd-top:visited {
   color: #111111;
   text-decoration: none;
 }
-
 a.mdd-top:hover {
   color: #21a8cf;
   text-decoration: none;
 }
-
 .mdd-message {
   border-top: 1px solid #888888;
   padding-top: 2px;
   padding-bottom: 2px;
   height: 60px;
 }
-
 .mdd-message-avatar {
   float: left;
   margin: 2px;
 }
-
 .mdd-message-avatar img {
   width: 50px;
   height: 50px;
 }
-
 .mdd-message-body {
   padding-left: 2px;
 }
-
 .mdd-message-body a {
   text-decoration: none;
 }
-
 .mdd-message-sender {
   color: #21a8cf;
   text-align: left;
   font-weight: bold;
   float: left;
 }
-
 .mdd-message-date {
   color: #888888;
   text-align: right;
   float: right;
   font-size: 11px;
 }
-
 .mdd-message-text{
   color: #666666;
   font-size: 11px;
@@ -437,7 +326,13 @@ a.mdd-top:hover {
   height: 36px;
 }
 
-/* FORMS */
+
+
+/*----------------------------------------
+ *
+ * Forms Styles
+ *
+ ----------------------------------------*/
 label {
   vertical-align: middle;
 }
@@ -591,7 +486,12 @@ label {
   font: 11px Arial, Helvetica, sans-serif;
 }
 
-/*      Footer     */
+
+/*----------------------------------------
+ *
+ * Footer Styles
+ *
+ ----------------------------------------*/
 
 .footer {
   background: #110E0E url('/mkt/images/footer-bg.png') repeat-x 50% 100%;
@@ -678,85 +578,12 @@ h2#error-header {
   font-weight: bold;
 }
 
-/* SUBNAVIGATION & NEED HELP */
 
-/*#sub-tabs*/
-/*{*/
-/*  height: 30px; */
-/*}*/
-/*#sub-tabs ul {*/
-/*  margin: 0;*/
-/*  padding: 0;*/
-/*  list-style: none;*/
-/*}*/
-
-/*#sub-tabs ul li {*/
-/*  float: left;*/
-/*  padding-right: 1px;*/
-/*}*/
-/*#sub-tabs ul li a*/
-/*{*/
-/*  background: url("/application/images/tab-bg.gif") repeat-x; */
-/*  height: 30px;*/
-/*  padding: 10px 35px 15px;*/
-/*  text-decoration: none;*/
-/*  color: #fff;*/
-/*  font-weight: bold;*/
-/*}*/
-/*#sub-tabs ul li a.current,*/
-/*#sub-tabs ul li a:hover*/
-/*{*/
-/*  background: url("/application/images/tab-hover.png") repeat-x;*/
-/*  height: 30px;*/
-/*  padding: 15px 35px 15px;*/
-/*  text-decoration: none;*/
-/*  color: #000;*/
-/*  font-weight: bold;*/
-/*}*/
-
-
-/*.subnav-active-design {*/
-/*  background: url("/application/images/icon-active-design.jpg") no-repeat;*/
-/*  background-color: #fff;*/
-/*  width: 100px;*/
-/*  height: 34px;*/
-/*  font: 16px Arial, Helvetica, sans-serif;*/
-/*  line-height: 14px;*/
-/*  color: #000;*/
-/*  font-weight: bold;*/
-/*  text-transform: lowercase;*/
-/*  border: none;*/
-/*  padding: 3px 0 0 42px;*/
-/*}*/
-
-
-
-/*#sub-tabs .subnav-active {*/
-/*  background-color: #fff;*/
-/*  font: 16px Arial, Helvetica, sans-serif;*/
-/*  line-height: 14px;*/
-/*  color: #000;*/
-/*  font-weight: bold;*/
-/*  text-transform: lowercase;*/
-/*  border: none;*/
-/*  padding: 3px 0 0 42px;*/
-/*  margin: 0 3px 0 0;*/
-/*}*/
-
-
-/*#sub-tabs .subnav-inactive {*/
-/*  background-color: #000;*/
-/*  font: 12px Arial, Helvetica, sans-serif;*/
-/*  line-height: 10px;*/
-/*  color: #fff;*/
-/*  font-weight: bold;*/
-/*  text-transform: lowercase;*/
-/*  padding: 10px 0 0 30px;*/
-/*  margin: 8px 3px 0 0;*/
-/*}*/
-
-
-
+/*----------------------------------------
+ *
+ * Subnavigation Tabs
+ *
+ ----------------------------------------*/
 div#sub-tabs {
   margin: 0;
   padding: 0;
@@ -813,14 +640,15 @@ div#sub-tabs {
   padding: 10px 10px 9px 35px;
 }
 
-#header-yellow {
-  background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
-  width: 100%;
-  padding: 10px 0 0 0;
-  margin: 0;
-}
 
-/* IF NOT USED REMOVE*/
+
+/* todo: IF NOT USED REMOVE
+ * 
+ * Only appears to be referenced by 
+ * mkt/application/views/home/how-it-works-*.php
+ * 
+ * Not sure if these are still used
+ * */
 #need-help {
   background: url("/application/images/need-help.png");
   height: 28px;
@@ -836,8 +664,6 @@ div#sub-tabs {
   color: #ffffff;
   text-decoration: underline;
 }
-/**/
-
 #need-help-banner {
   background: url("/application/images/need-help.png");
   width: 260px;
@@ -849,12 +675,10 @@ div#sub-tabs {
   left: 650px;
   padding: 0 0 0 40px;
 }
-
 #need-help-banner a {
   color: #fff;
   text-decoration: underline;
 }
-
 #need-help-text {
   width: 70px;
   height: 20px;
@@ -862,7 +686,6 @@ div#sub-tabs {
   top: 2px;
   left: -5px;
 }
-
 #need-help-FAQ {
   background: url("/application/images/icon-FAQ.png") no-repeat 0 2px;
   width: 45px;
@@ -873,7 +696,6 @@ div#sub-tabs {
   top: -18px;
   left: 70px;
 }
-
 #need-help-phone {
   background: url("/application/images/icon-phone.png") no-repeat 0 2px;
   width: 118px;
@@ -884,7 +706,6 @@ div#sub-tabs {
   top: -39px;
   left: 128px;
 }
-
 #need-help-phone-hours {
   font: 9px Arial, Helvetica, sans-serif;
   color: #dddddd;
@@ -895,7 +716,15 @@ div#sub-tabs {
   top: -45px;
   white-space: nowrap;
 }
+/**/
 
+
+#header-yellow {
+  background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
+  width: 100%;
+  padding: 10px 0 0 0;
+  margin: 0;
+}
 #header-yellow h1 {
   font: 21px Arial, Helvetica, sans-serif;
   padding: 5px 0 10px 0;
@@ -1105,7 +934,7 @@ table.summary tbody {
   margin-top: 1em;
 }
 a.reject-offer {
-  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eeeeee;
+  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eee;
   color: #0978BE !important;
   border: #c9c9c9 1px solid;
 }
