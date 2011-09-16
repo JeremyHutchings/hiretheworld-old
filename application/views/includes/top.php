@@ -62,7 +62,7 @@
       <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
       <ul id="navRight" class="dropdown">
         <? // Help section ?>
-        <li class="right navIcon <?= ($assets['category'] == 'help')? 'emptyNav-active' : 'nav-inactive' ?>">
+        <li class="navIcon <?= ($assets['category'] == 'help')? 'emptyNav-active' : 'nav-inactive' ?>">
           <a id="navHelp" href="<?= site_url('notifications') ?>" class="aTop nothingNew">
             <img class="normal" src="<?= site_url('application/images/navigation/navigation-help.png') ?>" alt="Help" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-help-active.png') ?>" alt="Help" />
@@ -80,7 +80,7 @@
         </li>
         
         <? // Notifications section ?>
-        <li class="right navIcon <?= ($assets['category'] == 'notifications')? 'emptyNav-active' : 'nav-inactive' ?>">
+        <li class="navIcon <?= ($assets['category'] == 'notifications')? 'emptyNav-active' : 'nav-inactive' ?>">
           <a id="navNotifications" href="<?= site_url('notifications') ?>" class="aTop <?= ($this->auth_user->newNotifications()>0)?'':'nothingNew' ?>">
             <img class="normal" src="<?= site_url('application/images/navigation/navigation-notifications.png') ?>" alt="Notifications" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -107,7 +107,7 @@
           </ul>
         </li>
         <? // Profile section ?>
-        <li class="right <?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>">
+        <li class="<?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>">
           <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="aTop">
             <?= $this->auth_user->_html->user_name ?>
             <img class="normal" src="<?= site_url('application/images/navigation/nav-profile.png') ?>" />

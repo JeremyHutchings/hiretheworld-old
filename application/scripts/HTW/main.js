@@ -217,10 +217,10 @@ $(function() {
       //~ console.log(tabObj);
 
       // Used to move the dropdown menu up by activeOffset pixels.
-      var activeOffset = 12; 
+      var activeOffset = 11; 
       if (tabObj.hasClass('nav-active') || tabObj.hasClass('emptyNav-active')) {
         // If the hovered item has the arrow on the bottom, we need to move the menu up more, to compensate.
-        activeOffset = 20;
+        activeOffset = 19;
       }
 
       // Position the dropdown menu under the hovered element:

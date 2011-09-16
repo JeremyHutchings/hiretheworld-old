@@ -308,14 +308,11 @@ a.aTop {
   padding: 16px 15px 7px 15px;
   display: block;
   font: 12px Arial, Helvetica, sans-serif;
-  height: 25px;
+  height: 24px;
 }
 a.aTop:hover {
   color: #000;
   background-color: #fff;
-}
-#nav a.aTop,
-#navRight a.aTop {
 }
 
 
