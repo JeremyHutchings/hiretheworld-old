@@ -1,6 +1,6 @@
 <?
 /**
- * the users subscriptions model
+ * the subscriptions model
  *
  * This class manages the table of user subscriptions.
  *
