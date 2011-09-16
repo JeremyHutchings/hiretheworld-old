@@ -60,132 +60,27 @@ a:hover {
   float: none;
 }
 
+
+/*----------------------------------------
+ *
+ * Top Header Navigation Bar Styles
+ *
+ ----------------------------------------*/
 #header {
   width: 100%;
   height: 47px;
   background: #000 url("/application/images/nav-bg.png") repeat-x 50% 100%;
 }
-
-#header-top {
-  height: 54px;
-}
-
-#header-bottom {
+#header-nav {
   height: 61px;
 }
-
-/* LOGO AND BAR */
-
 #logo {
   float: left;
   margin: 4px 0 0 0;
   padding: 0;
 }
 
-#logoBar {
-  position: absolute;
-  float: left;
-  margin: 9px 0 0 192px;
-  padding: 0;
-}
-
-/* USER TYPE VIEW */
-
-#viewCurrent {
-  position: absolute;
-  float: left;
-  color: #EEEEEE;
-  font: 11px Arial, Helvetica, sans-serif;
-  margin: 17px 0 0 208px;
-  font-weight: bold;
-}
-
-#viewType {
-  position: absolute;
-  float: left;
-  color: #FCBA05;
-  font: 11px Arial, Helvetica, sans-serif;
-  margin: 17px 0 0 317px;
-  font-weight: bold;
-}
-
-#viewSwitch {
-  position: absolute;
-  float: left;
-  color: #eee;
-  font: 10px Arial, Helvetica, sans-serif;
-  margin: 36px 0 0 208px;
-  font-style: italic;
-}
-
-#viewSwitch a:link, #viewSwitch a:visited {
-  text-decoration: none;
-  color: #eee;
-}
-
-#viewSwitch a:hover {
-  text-decoration: none;
-  color: #FCBA05;
-}
-
-#searchRow {
-  height: 25px;
-}
-
-#searchLeft {
-  float: left;
-  height: 19px;
-  padding: 3px 0 0 3px;
-}
-
-#searchBg {
-  float: left;
-  background-color: #fff;
-  border-top: 1px solid #474747;
-  border-bottom: 1px solid #474747;
-  height: 17px;
-  margin-top: 3px;
-  padding: 0 0 0 2px;
-  width: 123px;
-}
-
-#searchForm {
-  background: none;
-  border: none;
-  padding: 0;
-  height: 11px;
-  width: 110px;
-  font: 11px Arial, Helvetica, sans-serif;
-}
-
-#searchText {
-  border: none;
-  color: #000000;
-  font: 11px Arial, Helvetica, sans-serif;
-  height: 16px;
-  margin: 0px;
-  padding: 0px;
-  width: 98%;
-}
-
-#searchRow a, #searchRow a:hover {
-  background: none;
-  display: block;
-  float: left;
-  height: 17px;
-  margin-top: 1px;
-  margin-left: -12px;
-  padding: 0px 0px 0px 0px;
-  width: 24px;
-}
-
-
-/*----------------------------------------
- *
- * Top Navigation Bar Styles
- *
- ----------------------------------------*/
-
+/* General Header list item styles */
 #nav, #navRight {
   list-style: none;
   margin: 0;
@@ -201,6 +96,7 @@ a:hover {
   float: right;
 }
 
+/* Top level header menu items */
 a.aTop {
   color: #eee;
   text-decoration: none;
@@ -326,6 +222,60 @@ a.mdd-top:hover {
   height: 36px;
 }
 
+/*----------------------------------------
+ *
+ * Search box in the top nav dropdown
+ *
+ ----------------------------------------*/
+
+#searchRow {
+  height: 25px;
+}
+#searchLeft {
+  float: left;
+  height: 19px;
+  padding: 3px 0 0 3px;
+}
+#searchBg {
+  float: left;
+  background-color: #fff;
+  border-top: 1px solid #474747;
+  border-bottom: 1px solid #474747;
+  height: 17px;
+  margin-top: 3px;
+  padding: 0 0 0 2px;
+  width: 180px;
+}
+#searchForm {
+  background: none;
+  border: none;
+  padding: 0;
+  height: 11px;
+/*
+  width: 110px;
+*/
+  font: 11px Arial, Helvetica, sans-serif;
+}
+#searchText {
+  border: none;
+  color: #000000;
+  font: 11px Arial, Helvetica, sans-serif;
+  height: 16px;
+  margin: 0px;
+  padding: 0px;
+  width: 95%;
+}
+#searchRow a,
+#searchRow a:hover {
+  background: none;
+  display: block;
+  float: left;
+  height: 17px;
+  margin-top: 3px;
+  margin-left: -5px;
+  padding: 0px 0px 0px 0px;
+  width: 24px;
+}
 
 
 /*----------------------------------------

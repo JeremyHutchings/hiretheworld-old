@@ -9,7 +9,7 @@
   <input type="hidden" id="htw_url" value="<?= site_url() ?>" />
   <input type="hidden" id="current_url" value="<?= current_page() ?>" />
 
-  <div class="container" id="header-bottom">
+  <div class="container" id="header-nav">
     <div id="logo" class="span-5">
       <a href="<?= site_url() ?>"><img itemprop="image" src="<?= site_url('application/images/nav-logo.png') ?>" alt="Hire the World" /></a>
       <meta itemprop="name" content="HiretheWorld" />

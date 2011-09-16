@@ -116,7 +116,7 @@ function displayNotificationMessage() {
           }
         } else {
           $('.container').each(function() {
-            if ( $(this).attr('id') = 'header-bottom' ) {
+            if ( $(this).attr('id') = 'header-nav' ) {
               content_container = $(this);
               return false;
             }
