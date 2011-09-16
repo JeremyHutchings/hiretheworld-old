@@ -24,9 +24,9 @@ CREATE TABLE `system_log` (
 
 CREATE TABLE `subscriptions` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'subscription id',
-  `user_id` int(11) NOT NULL COMMENT 'user id from users.id',
   `modified` datetime DEFAULT NULL COMMENT 'date the subscription was last modified',
   `processed` datetime DEFAULT NULL COMMENT 'date the subscription was last processed (we are only interested in log messages since the subscription was last processed)',
+  `user_id` int(11) NOT NULL COMMENT 'user id from users.id',
   `global_type` int(11) NOT NULL DEFAULT '0' COMMENT 'global model object type to subscribe to',
   `object_type` int(11) NOT NULL DEFAULT '0' COMMENT 'base model object type to subscribe to',
   `object_key` int(11) NOT NULL DEFAULT '0' COMMENT 'object type-specific key (e.g. job filter id)',

@@ -201,6 +201,42 @@ class Subscriptions extends BaseModel
   }
 
   /**
+   * load a subscription by object type
+   *
+   * Load a subscription object by objectType, messageType, objectKey
+   *
+   * @param int
+   * @param int
+   * @param int
+   * @return bool (result of read)
+   */
+  public function readByObjectType($objectType, $messageType = 0, $objectKey = null)
+  {
+    $conditions['object_type'] = $objectType;
+    $conditions['message_type'] = $messageType;
+
+    if (!is_null($objectKey))
+    {
+      $conditions['object_key'] = $objectKey;
+    }
+
+    return $this->read($conditions);
+  }
+
+  /**
+   * load a subscription by object class
+   *
+   * calls readByObjectType
+   */
+  public function readByObjectClass($objectClass, $messageType = 0, $objectKey = null)
+  {
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return $this->readByObjectType(SystemLog::getObjectType($objectClass), $messageType, $objectKey);
+  }
+
+  /**
    * return a list of subscription records (ids) to run
    *
    * @return array

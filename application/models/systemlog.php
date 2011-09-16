@@ -69,12 +69,12 @@ class SystemLog extends BaseModel
 
   /** @var array - predefined message types (belongs to base model) */
   protected static $_BASE_MESSAGE_TYPES = array(
-    0     => 'undefined',
-    1     => 'record created',
-    2     => 'record updated',
-    3     => 'record deleted',
-    998   => 'generic message', // use $message_text field
-    999   => 'max base model message',
+    0   => 'default',
+    1   => 'record created',
+    2   => 'record updated',
+    3   => 'record deleted',
+    998 => 'generic message', // use $message_text field
+    999 => 'max base model message',
   );
 
   // number of message types per object type
