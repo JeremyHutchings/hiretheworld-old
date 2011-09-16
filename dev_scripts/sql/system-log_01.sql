@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS `sent_log`;
+DROP TABLE IF EXISTS `feed_log`;
 DROP TABLE IF EXISTS `subscriptions`;
 DROP TABLE IF EXISTS `system_log`;
 
@@ -6,6 +6,7 @@ CREATE TABLE `system_log` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'running id of log entries',
   `modified` datetime NOT NULL COMMENT 'timestamp of the log entry',
   `processed` datetime DEFAULT NULL COMMENT 'date the log entry was first processed',
+  `successor` bigint(20) DEFAULT NULL COMMENT 'the id of the later log entry that succeeds this entry',
   `global_type` int(11) NOT NULL DEFAULT '0' COMMENT 'type id of a global aggregate object (assigned by the log object); 0 means the base model',
   `global_key` bigint(20) DEFAULT NULL COMMENT 'primary key into the global aggregate object of global_type; may be null',
   `object_type` int(11) NOT NULL DEFAULT '0' COMMENT 'type id of base model object (assigned by the log object); 0 means the global object',
@@ -23,6 +24,7 @@ CREATE TABLE `system_log` (
 
 CREATE TABLE `subscriptions` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'subscription id',
+  `user_id` int(11) NOT NULL COMMENT 'user id from users.id',
   `modified` datetime DEFAULT NULL COMMENT 'date the subscription was last modified',
   `processed` datetime DEFAULT NULL COMMENT 'date the subscription was last processed',
   `global_type` int(11) NOT NULL DEFAULT '0' COMMENT 'global model object type to subscribe to',
@@ -39,7 +41,7 @@ CREATE TABLE `subscriptions` (
   KEY `message_type` (`message_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED COMMENT='user subscriptions into activity log';
 
-CREATE TABLE `sent_log` (
+CREATE TABLE `feed_log` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'message id',
   `user_id` int(11) NOT NULL COMMENT 'user id from users.id',
   `log_id` bigint(20) NOT NULL COMMENT 'foreign key into system_log.id',

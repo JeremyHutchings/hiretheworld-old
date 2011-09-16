@@ -1,24 +1,28 @@
 <?
 /**
- * the sent log model
+ * the feed log model
  *
- * The sent log contains a list of log entries that have been sent to a
+ * The feed log contains a list of log entries that have been sent to a
  * user.  This is necessary because we don't want to re-send an email
  * to a user if a message had already been sent.  This log is also used
  * to decide when to display rss and dashboard feeds (with the want_rss
  * and want_dashboard flags).  Feed entries can be manually deleted by
  * users.
  *
- * Since the sent log has a foreign key into the system log, and the
+ * Only original log entries should be sent or shown to users.  This
+ * means that if two log entries for the same job exists, only the later
+ * entry should be shown.
+ *
+ * Since the feed log has a foreign key into the system log, and the
  * system log will be rotated periodically, every time an entry is
- * deleted from the system log the corresponding entry in the sent log
+ * deleted from the system log the corresponding entry in the feed log
  * will also be deleted (because the database is currently set to
  * cascade on delete).
  *
  * @package Application
  * @subpackage Models
  */
-class SentLog extends BaseModel
+class FeedLog extends BaseModel
 {
   // db attributes;
   /** @var integer */
@@ -47,7 +51,11 @@ class SentLog extends BaseModel
   public function __construct()
   {
     parent::__construct();
-    $this->_table = 'sent_log';
+    $this->_table = 'feed_log';
   }
+
+  /**
+   * get a list of queued emails
+   */
 
 }
