@@ -113,6 +113,28 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     $payment->amount = 1000;
     // British Columbians pay a 12% tax
     $this->assertEquals((double)0.12, $a->taxRate());
+    
+    $a->start_date = date('Y-m-d H:i:s');
+    $this->assertEquals((double)0.12, $a->taxRate());
+  }
+  
+  public function test_taxRate_US()
+  {
+     global $a, $address, $country, $payment;
+
+    $country->code = 'US';
+    $address->state = 'BC';
+    $payment->amount = 1000;
+    
+    $this->assertEquals(0, $a->taxRate());
+  }
+  
+  public function test_feeRate()
+  {
+    global $a;
+    
+    $a->start_date = date('Y-m-d H:i:s');
+    $this->assertEquals((double)0.15, $a->feeRate());
   }
 
   /*

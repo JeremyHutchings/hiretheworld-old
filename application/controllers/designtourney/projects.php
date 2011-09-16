@@ -245,7 +245,8 @@ class Projects extends CI_Controller {
     if( !isset( $this->project->public_description ) and isset($org_desc) )
       $this->project->public_description = $org_desc;
     $this->project->save();
-    $this->session->set_userdata('project_id', $this->project->id);
+    if( !$this->auth_user->loggedIn() )
+      $this->session->set_userdata('project_id', $this->project->id);
     $data['project']['name'] = $this->project->_html->name;
     
     // payment page
@@ -871,8 +872,11 @@ class Projects extends CI_Controller {
     // project. Then clear the proejct_id in the session and also the cookie.
     if( $this->auth_user->loggedIn() and $this->session->userdata('project_id') )
     {
-      $this->project->owner_id = $this->auth_user->id;
-      $this->project->save();
+      if( !$this->project->owner()->exists() )
+      {  
+        $this->project->owner_id = $this->auth_user->id;
+        $this->project->save();
+      }
       $this->session->unset_userdata('project_id'); 
       $contest_cookie_name = 'htw_design_contest';
       $contest_cookie_expire = 0;
@@ -1707,20 +1711,24 @@ class Projects extends CI_Controller {
       $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) ); 
       $this->project->saveFeatures( NULL, $budgetType->features );
     }
-    $contest_cookie_name = 'htw_design_contest';
-    if( $this->input->get('clear_old_contest') )
-      $contest_cookie_expire = 0;
-    else
-      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-    $cookie_object->id = $this->project->id;
-    if( $this->input->get('step') )
-      $cookie_object->step = $this->input->get('step');
-    elseif( isset( $contest_cookie ) and $contest_cookie !== false )
-      $cookie_object->step = $contest_cookie->step;
-    else
-      $cookie_object->step = 1;
-    $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-    setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+
+    if( !$this->auth_user->loggedIn() and !$this->auth_user->isHacked() )
+    {
+      $contest_cookie_name = 'htw_design_contest';
+      if( $this->input->get('clear_old_contest') )
+        $contest_cookie_expire = 0;
+      else
+        $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $cookie_object->id = $this->project->id;
+      if( $this->input->get('step') )
+        $cookie_object->step = $this->input->get('step');
+      elseif( isset( $contest_cookie ) and $contest_cookie !== false )
+        $cookie_object->step = $contest_cookie->step;
+      else
+        $cookie_object->step = 1;
+      $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+    }
 
     if( $this->input->get('clear_old_contest') ) {
       redirect('designtourney/projects/new');

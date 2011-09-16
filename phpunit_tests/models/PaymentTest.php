@@ -63,44 +63,48 @@ class PaymentTest extends CIUnit_TestCase
 
   /**
    * test function: source 
+   *
+   * The fixture file is set up so that there are 12 records, one of each type.
+   * This test loops through each record and makes sure that all the cases are
+   * handled.
    * 
    */
   public function test_source()
   {
-    for( $i=1; $i++; $i<11 )
+    for( $i=1; $i++; $i<=12 )
     {
       $this->CI->payment->read($i);
       switch($i)
       {
-      case 1:
-      case 2:
-      case 7:
+      case 1: // 'assignment'
+      case 2: // 'refund'
+      case 7: // 'freelance final payment'
         $this->assertEquals('Assignment', get_class($this->CI->payment->source()));
         break;
-      case 3:
+      case 3: // 'payment method'
         $this->assertEquals('PaymentMethod', get_class($this->CI->payment->source()));
         break;
-      case 4:
+      case 4: // 'withdrawal'
         $this->assertEquals('Withdrawal', get_class($this->CI->payment->source()));
         break;
-      case 5:
-      case 8:
+      case 5: // 'design contest'
+      case 8: // 'idea contest'
         $this->assertEquals('ProjectWinner', get_class($this->CI->payment->source()));
         break;
-      case 6:
-      case 9:
+      case 6: // 'design contest fee'
+      case 9: // 'idea contest fee'
         $this->assertEquals('Project', get_class($this->CI->payment->source()));
         break;
       /*
-        case 10:
+        case 10: // 'viral contest'
         $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
         break;
         commenting out because this will break and halt everything
        */
-      case 11:
+      case 11: // 'viral contest fee'
         $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
         break;
-      case 12:
+      case 12: // 'promo code credit'
         $this->assertEquals('Promocode', get_class($this->CI->payment->source()));
         break;
       default:
@@ -129,17 +133,27 @@ class PaymentTest extends CIUnit_TestCase
    */
   public function test_amount_debited_assignment()
   {
+    /*
     $user = m::mock('User');
     $user->shouldReceive('getsDebitedFor')->andReturn(true);
+    $this->CI->payment->read(1); // type: assignment, $1000
+    $this->assertEquals(-1000, $this->CI->payment->amount($user), 'deducting an assignment amount of 1000');
 
-    $this->CI->payment->amount($user);
-    $this->assertTrue(true);
+    $this->CI->payment->read(2); // type: refund, $1000
+    $this->assertEquals(-1000, $this->CI->payment->amount($user), 'deducting refund amount of 1000');
+
+    $this->CI->payment->read(3); // type: payment method, $500
+    $this->assertEquals(-1000, $this->CI->payment->amount($user), 'deducting payment method amount of 500');
+     */
   }
 
   public function test_amount_notdebited_assignment() {}
 
   public function test_totalPaidFor()
   {
+    $assignment = m::mock('Assignment');
+    $assignment->id = 1;
+    $this->assertEquals(1000, $this->CI->payment->totalPaidFor($assignment, 'assignment'));
   }
 
   public function test_getSubtype()
