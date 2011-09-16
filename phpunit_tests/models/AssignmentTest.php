@@ -145,9 +145,34 @@ class AssignmentTest extends CIUnit_TestCase
     $this->assertFalse($a->isEnded());
   }
   
-  function testWithheldPayment()
+  function testApplication()
   {
     global $a;
+    $this->assertTrue($a->application() instanceof Candidate);
+  }
+  
+  function testProvider()
+  {
+    global $a;
+    $this->assertTrue($a->provider() instanceof FR_User);
+  }
+  
+  function testClient()
+  {
+    global $a;
+    $this->assertTrue($a->Client() instanceof HTW_User);
+  }
+  
+  function testJob()
+  {
+    global $a;
+    $this->assertTrue($a->job() instanceof Job);
+  }
+  
+  function testReason()
+  {
+    global $a;
+    $this->assertTrue($a->reason() instanceof Reason);
   }
 }
 
