@@ -65,13 +65,53 @@ class Assignment_rateSite extends CIUnit_TestCase
   {
   }
   
+  public function testStatus()
+  {
+    $a = m::mock('Assignment[isActive, isEnded]');
+    $now = date('Y-m-d H:i:s');
+    $before = new DateTime(date('2011-09-14 17:00:00'));
+    $after = new DateTime(date('2015-09-14 17:00:00'));
+    
+    //echo 'Before: ' . $before->format('Y-m-d') . ' After: ' . $after->format('Y-m-d');
+    $a->shouldReceive('isActive')->andReturn(true)->once();
+    
+    $a->start_date = $before->format('Y-m-d H:i:s');
+    $a->end_date = $after->format('Y-m-d H:i:s');
+    
+    $this->assertEquals('Started ' . diffToString(diff($now, $before->format('Y-m-d H:i:s'))), $a->status());
+    
+    $a->shouldReceive('isActive')->andReturn(false);
+    $a->shouldReceive('isEnded')->andReturn(true)->once();
+    
+    $this->assertEquals('Ended ' . diffToString(diff($now, $after->format('Y-m-d H:i:s'))), $a->status());
+    
+    $a->shouldReceive('isEnded')->andReturn(false);
+    $this->assertEquals('', $a->status());
+  }
+  
+  public function testRateSite()
+  {
+    global $a, $owner;
+    $this->dbfixt(array('site_ratings' => 'AssignmentTest_rateSite/site_ratings'));
+    $rating = array('5' => 5);
+    $a->id = 1314;
+    $owner->id = 007;
+    
+    $a->rateSite($rating, 'client');
+    $sql = 'SELECT source_id FROM site_ratings WHERE source_id = 1314 AND rating_id = 5 AND user_id = 7';
+    $query = mysql_query($sql);
+    while($row = mysql_fetch_array($query)){
+      foreach ($row as $key => $value)
+        $this->assertEquals(1314, $value);
+    }
+  }
   function testTerms()
   {
     global $a, $candidate, $job;
     $user = $this->CI->load->model_temp('HTW_User', true, false);
     
     $job->shouldReceive('isFixed')->andReturn(true)->once();
-    $job->shouldReceive('isHourly')->andReturn(false);
+    $job->shouldReceive('isHourly')->andReturn(false)->once();
     
     $candidate->shouldReceive('bidDescription')->andReturn('full USD');
     $candidate->shouldReceive('bid')->with('money')->andReturn('money USD');
@@ -86,6 +126,9 @@ class Assignment_rateSite extends CIUnit_TestCase
     
     $job->shouldReceive('isFixed')->andReturn(false);
     $this->assertEquals('', $a->terms($user));
+    
+    $job->shouldReceive('isHourly')->andReturn(true);
+    $this->assertEquals('Hourly - short', $a->terms($user));
   }
   
   function testHoursBilled(){
