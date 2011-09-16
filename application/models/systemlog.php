@@ -1,6 +1,6 @@
 <?
 /**
- * the activity log model
+ * the system log model
  *
  * This class stores the activity logs for all BaseModel type objects.
  * Each BaseModel object is expected to be able to render its own log
@@ -16,6 +16,10 @@
  * start from 1e9.  Message types for other object types start from the
  * object type id multiplied by 1000.  Client classes should use
  * getMessageOffset to manage their own message types.
+ *
+ * The system log is meant to be 'rotated' every week or so.  On
+ * rotation, old log entries should be archived to another table to keep
+ * the system log relatively short (for better system performance).
  *
  * @package Application
  * @subpackage Models
