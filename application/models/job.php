@@ -84,8 +84,7 @@ class Job extends BaseProject
     'pending'      => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
     'open'         => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
     'hired'        => 5,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
-    'ended'        => 6    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
-                           // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
+    'ended'        => 6    // The job was successfully finished. Owner can repost (create another job posting with the same content)
   );
   
   /**
@@ -96,7 +95,6 @@ class Job extends BaseProject
     'hidden'       => 1,   // Visible for the owner only. 
     'private'      => 2,   // Visible for the owner and for those freelancers who were invited
     'public'       => 3,   // Visible on the browse page
-    'closed'       => 4    // Visible on the browse page for the HTW marketing purposes.
   );
 
   // All the select filters applicable to this model
