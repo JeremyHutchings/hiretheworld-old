@@ -1,5 +1,7 @@
 <?
 /**
+ * September 16, 2011 - THIS MODEL IS NOT CURRENTLY USED
+ *
  * the feed log model
  *
  * The feed log contains a list of log entries that have been sent to a
