@@ -27,14 +27,14 @@
   funded: 1
   subtype: 1
 
-# fixtures for test_source
+# fixtures for test_source -- id and type just happens to be the same; they don't have to be
 - id: 1
   source_id: 1
   site: 3
   amount: 1000
   date: 2011-09-08
   type: 1
-  note: "Milestone payment for assignment with ID 1"
+  note: "type 1"
   funded: 1
   subtype: 1
 - id: 2
@@ -42,8 +42,8 @@
   site: 3
   amount: 1000
   date: 2011-09-09
-  type: 1
-  note: "Milestone payment for assignment with ID 1"
+  type: 2
+  note: "type 2"
   funded: 1
   subtype: 1
 - id: 3
@@ -51,8 +51,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 3
+  note: "type 3"
   funded: 1
   subtype: 1
 - id: 4
@@ -60,8 +60,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 4
+  note: "type 4"
   funded: 1
   subtype: 1
 - id: 5
@@ -69,8 +69,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 5
+  note: "type 5"
   funded: 1
   subtype: 1
 - id: 6
@@ -78,8 +78,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 6
+  note: "type 6"
   funded: 1
   subtype: 1
 - id: 7
@@ -87,8 +87,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 7
+  note: "type 7"
   funded: 1
   subtype: 1
 - id: 8
@@ -96,8 +96,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 8
+  note: "type 8"
   funded: 1
   subtype: 1
 - id: 9
@@ -105,8 +105,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 9
+  note: "type 9"
   funded: 1
   subtype: 1
 - id: 10
@@ -114,8 +114,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 10
+  note: "type 10"
   funded: 1
   subtype: 1
 - id: 11
@@ -123,8 +123,8 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 11
+  note: "type 11"
   funded: 1
   subtype: 1
 - id: 12
@@ -132,7 +132,7 @@
   site: 3
   amount: 500
   date: 2011-09-10
-  type: 1
-  note: "Pretty ok work"
+  type: 12
+  note: "type 12"
   funded: 1
   subtype: 1

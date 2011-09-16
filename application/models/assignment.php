@@ -703,7 +703,7 @@ class Assignment extends BaseModel
 
   /**
    * Passes the save call up to parent::save().
-   * 
+   * @todo: still needed to be tested. The conditional is still questionable
    * @return boolean 
    */
   public function save()
