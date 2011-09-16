@@ -44,7 +44,7 @@
           </li>
           <li>
             Contest Type:
-            <a href=<?= site_url("/browse/".url_title("{$project->projectType()->name} Design Contests") . ":(c{$project->projectType()->id})") ; ?> title="view all projects in this category">
+            <a href=<?= site_url("browse/".url_title("{$project->projectType()->name} Design Contests") . ":(c{$project->projectType()->id})") ; ?> title="view all projects in this category">
               <?= $project->projectType()->_html->name ?> Design
             </a>
             <meta itemprop="description" content="<?= $project->projectType()->_html->name ?> Design Contest">

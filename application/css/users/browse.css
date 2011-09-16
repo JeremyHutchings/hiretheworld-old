@@ -12,14 +12,14 @@ table
 {
   border-collapse:collapse !important;
 }
-h1 a
+#browse-contractor-header h1 a
 {
-  text-decoration:none !important;
-  color: #000 !important;
+  text-decoration:none;
+  color: #000;
 }
-h1 a:hover
+#browse-contractor-header h1 a:hover
 {
-  text-decoration:underline !important;
+  text-decoration:underline;
 }
 h3 a
 {
