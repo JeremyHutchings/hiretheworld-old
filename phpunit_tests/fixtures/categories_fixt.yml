@@ -6,3 +6,131 @@
   name: Networking and Information Systems
   type: 1
   fr_ready: 0
+- id: 4
+  name: Writing and Translation
+  type: 1
+  fr_ready: 0
+- id: 5
+  name: Administrative Support
+  type: 1
+  fr_ready: 1
+- id: 6
+  name: Video & Multimedia
+  type: 1
+  fr_ready: 1
+- id: 7
+  name: Customer Service
+  type: 1
+  fr_ready: 0
+- id: 8
+  name: Sales and Marketing
+  type: 1
+  fr_ready: 0
+- id: 9
+  name: Finance & Management
+  type: 1
+  fr_ready: 0
+- id: 10
+  name: Programming
+  type: 2
+  fr_ready: 0
+- id: 11
+  name: Databases
+  type: 2
+  fr_ready: 0
+- id: 12
+  name: Mobile
+  type: 2
+  fr_ready: 0
+- id: 13
+  name: Design / Graphics
+  type: 2
+  fr_ready: 0
+- id: 14
+  name: System Admin
+  type: 2
+  fr_ready: 0
+- id: 15
+  name: Application Servers
+  type: 2
+  fr_ready: 0
+- id: 16
+  name: Platforms
+  type: 2
+  fr_ready: 0
+- id: 17
+  name: Concepts
+  type: 2
+  fr_ready: 0
+- id: 18
+  name: Other
+  type: 2
+  fr_ready: 0
+- id: 19
+  name: Identity
+  type: 3
+  fr_ready: 0
+- id: 20
+  name: Web
+  type: 3
+  fr_ready: 0
+- id: 21
+  name: Print
+  type: 3
+  fr_ready: 0
+- id: 22
+  name: Clothing
+  type: 3
+  fr_ready: 0
+- id: 23
+  name: Marketing
+  type: 4
+  fr_ready: 0
+- id: 24
+  name: Payroll
+  type: 4
+  fr_ready: 0
+- id: 25
+  name: Design
+  type: 1
+  fr_ready: 1
+- id: 26
+  name: Administrative
+  type: 4
+  fr_ready: 0
+- id: 27
+  name: Professional Fees
+  type: 4
+  fr_ready: 0
+- id: 39
+  name: Engineering & Manufacturing
+  type: 1
+  fr_ready: 0
+- id: 38
+  name: Legal
+  type: 1
+  fr_ready: 0
+- id: 32
+  name: Naming
+  type: 8
+  fr_ready: 0
+- id: 33
+  name: Characters
+  type: 5
+  fr_ready: 0
+- id: 34
+  name: Location
+  type: 5
+  fr_ready: 0
+- id: 35
+  name: Music
+  type: 5
+  fr_ready: 0
+- id: 36
+  name: Media Type
+  type: 5
+  fr_ready: 0
+- id: 37
+  name: Style
+  type: 5
+  fr_ready: 0
