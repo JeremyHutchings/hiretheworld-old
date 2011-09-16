@@ -87,6 +87,16 @@ class SystemProject extends BaseModel
       'archive' => 16,  // lifecycle completed - should be frozen
     );
 
+  /** @var array - message types (belongs to superclass project model) */
+  protected static $_BASE_LOG_TYPES =
+    array(
+      1   => 'transition to draft',
+      2   => 'transition to stage',
+      4   => 'transition to open',
+      8   => 'transition to close',
+      16  => 'transition to archive',
+    );
+
   /** constructor */
   public function __construct()
   {
@@ -528,8 +538,8 @@ class SystemProject extends BaseModel
     if ($sort_order)
     {
       // The only reason we're ordering by project_type
-      // is because for now, we want design contests to show up 
-      // on top of the list ( they have a project_type of 2 and jobs have a 
+      // is because for now, we want design contests to show up
+      // on top of the list ( they have a project_type of 2 and jobs have a
       // project type of 3)
       $sort_order = 'project_global_status, project_type,' . $sort_order;
       $this->db->order_by($sort_order);

@@ -11,10 +11,10 @@
  * - message_text (message text supplied by the client class)
  *
  * Message types are defined by each client object.  Predefined types
- * may be found in self::$_BASE_MESSAGE_TYPES.  Each object type may
- * define up to 1000 message types.  Message types for global models
- * start from 1e9.  Message types for other object types start from the
- * object type id multiplied by 1000.  Client classes should use
+ * may be found in self::$_BASE_LOG_TYPES.  Each object type may define
+ * up to 1000 message types.  Message types for global models starting
+ * from 1e9.  Message types for other object types start from the object
+ * type id multiplied by 1000.  Client classes should use
  * getMessageOffset to manage their own message types.
  *
  * The system log is meant to be 'rotated' every week or so.  On
@@ -68,7 +68,7 @@ class SystemLog extends BaseModel
   );
 
   /** @var array - predefined message types (belongs to base model) */
-  protected static $_BASE_MESSAGE_TYPES = array(
+  protected static $_BASE_LOG_TYPES = array(
     0   => 'default',
     1   => 'record created',
     2   => 'record updated',
