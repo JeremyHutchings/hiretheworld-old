@@ -98,11 +98,10 @@ class Assignment_rateSite extends CIUnit_TestCase
     $owner->id = 007;
     
     $a->rateSite($rating, 'client');
-    $sql = 'SELECT source_id FROM site_ratings WHERE source_id = 1314 AND rating_id = 5 AND user_id = 7';
-    $query = mysql_query($sql);
-    while($row = mysql_fetch_array($query)){
-      foreach ($row as $key => $value)
-        $this->assertEquals(1314, $value);
+    $query = $this->CI->db->where(array('source_id' => 1314, 'rating_id' => 5, 'user_id' => 7))->get('site_ratings')->result();
+    
+    foreach ($query as $row){
+      $this->assertEquals(1314, $row->source_id);
     }
   }
   function testTerms()
@@ -258,14 +257,20 @@ class Assignment_rateSite extends CIUnit_TestCase
   {
     /*global $a, $job;
     $this->CI->load->model('Basemodel');
-    $basemodel = m::mock('Basemodel');
+    //$basemodel = m::mock('Basemodel');
     
     // no end dates
     // save() returns true
-    $basemodel->shouldReceive('save')->andReturn(true);
+    //$basemodel->shouldReceive('save')->andReturn(true);
     
     $job->shouldReceive('end')->andReturn(true)->once();
-    $a->shouldReceive('parent')->andReturn($basemodel);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->application_id = 1;
+    $a->provider_id = 1;
+    $a->reason_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    //$a->shouldReceive('parent')->andReturn($basemodel);
     echo $a->save();
     
     // $job->shouldReceive('end')->andReturn(false)->once();
