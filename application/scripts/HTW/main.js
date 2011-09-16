@@ -28,10 +28,16 @@ function checkUserMsgs() {
   });
 }
 
+/*
+ * Hide the top nav header messages dropdown
+ */
 function hideTopMessages(ev) {
   $('#messagesDropdown').unbind('hover').hide();
 }
-
+/*
+ * Show the top nav header messages dropdown, if
+ * there are unread messages.
+ */
 function getTopMessages(ev) {
   var dd = $('#messagesDropdown');
   if (unreadMessages && dd.is(':hidden')) {
@@ -110,7 +116,7 @@ function displayNotificationMessage() {
           }
         } else {
           $('.container').each(function() {
-            if ( $(this).attr('id') = 'header-bottom' ) {
+            if ( $(this).attr('id') = 'header-nav' ) {
               content_container = $(this);
               return false;
             }
@@ -197,17 +203,25 @@ $(function() {
     hoverTimeoutObj = setTimeout(function() {
       liContext.addClass("hover");
       liContext.find("a:first").addClass("hover");
-      var activeOffset = 7; // Used to move the dropdown menu up by activeOffset pixels.
+      
       if( (!liContext.is('.nav-active') && !liContext.is('.emptyNav-active')) || (liContext.is('.nav-active')) || (liContext.is('.emptyNav-active')) ) {
         liContext.find('img.invert').removeClass('hide');
         liContext.find('img.normal').addClass('hide');
       }
 
       // Get a reference to the dropdown menu (ulFirst) and the hovered element:
-      // tabObj: the hovered element itself; tabOffset: a reference to get tabObj's position
+      // tabObj: the hovered element itself; tabOffset: a reference to tabObj's position
       var ulFirst = $('ul:first', liContext);
       var tabObj = liContext;
       var tabOffset = tabObj.offset();
+      //~ console.log(tabObj);
+
+      // Used to move the dropdown menu up by activeOffset pixels.
+      var activeOffset = 11; 
+      if (tabObj.hasClass('nav-active') || tabObj.hasClass('emptyNav-active')) {
+        // If the hovered item has the arrow on the bottom, we need to move the menu up more, to compensate.
+        activeOffset = 19;
+      }
 
       // Position the dropdown menu under the hovered element:
       // to the left for navIcons, to the right for normal menus
@@ -235,6 +249,7 @@ $(function() {
 
   $("ul.dropdown li ul li:has(ul)").find("a:first").append(" &raquo; ");
   $('input[type="password"],input.forget').attr('autocomplete','off');
+  // Hide or show the top nav header messages dropdown
   $('#navMessages').hover(getTopMessages, hideTopMessages);
 
   $(window).resize(repositioning);
@@ -246,16 +261,13 @@ $(function() {
     window.history.back();
   });
 
+  // Show the little red undread counter boxes, if required.
   if( $('#countUnreadMessages').html() !== '0' ) {
     $('#countUnreadMessages').show();
   }
-
   if( $('#countUnreadNotifications').html() !== '0' ) {
     $('#countUnreadNotifications').show();
   }
-
-  $("#help").click(clickDropdown);
-  $("#comm").click(clickDropdown);
 
   // global function to remove click dropdowns
   $('body').click(function() {

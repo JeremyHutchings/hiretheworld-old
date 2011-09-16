@@ -9,7 +9,7 @@
   <input type="hidden" id="htw_url" value="<?= site_url() ?>" />
   <input type="hidden" id="current_url" value="<?= current_page() ?>" />
 
-  <div class="container" id="header-bottom">
+  <div class="container" id="header-nav">
     <div id="logo" class="span-5">
       <a href="<?= site_url() ?>"><img itemprop="image" src="<?= site_url('application/images/nav-logo.png') ?>" alt="Hire the World" /></a>
       <meta itemprop="name" content="HiretheWorld" />
@@ -62,7 +62,7 @@
       <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
       <ul id="navRight" class="dropdown">
         <? // Help section ?>
-        <li class="right navIcon <?= ($assets['category'] == 'help')? 'emptyNav-active' : 'nav-inactive' ?>">
+        <li class="navIcon <?= ($assets['category'] == 'help')? 'emptyNav-active' : 'nav-inactive' ?>">
           <a id="navHelp" href="<?= site_url('notifications') ?>" class="aTop nothingNew">
             <img class="normal" src="<?= site_url('application/images/navigation/navigation-help.png') ?>" alt="Help" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-help-active.png') ?>" alt="Help" />
@@ -80,7 +80,7 @@
         </li>
         
         <? // Notifications section ?>
-        <li class="right navIcon <?= ($assets['category'] == 'notifications')? 'emptyNav-active' : 'nav-inactive' ?>">
+        <li class="navIcon <?= ($assets['category'] == 'notifications')? 'emptyNav-active' : 'nav-inactive' ?>">
           <a id="navNotifications" href="<?= site_url('notifications') ?>" class="aTop <?= ($this->auth_user->newNotifications()>0)?'':'nothingNew' ?>">
             <img class="normal" src="<?= site_url('application/images/navigation/navigation-notifications.png') ?>" alt="Notifications" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -97,8 +97,8 @@
         <? // Financials section ?>
         <li class="navIcon <?= ($assets['category'] == 'account')? 'nav-active' : 'nav-inactive' ?>">
           <a id="navFinancials" href="<?= site_url('financials/') ?>" class="aTop nothingNew">
-            <img class="normal" src="<?= site_url('application/images/navigation/navigation-financial.png') ?>" alt="Financials" />
-            <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-financial-active.png') ?>" alt="Financials" />
+            <img class="normal" src="<?= site_url('application/images/navigation/navigation-financials.png') ?>" alt="Financials" />
+            <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-financials-active.png') ?>" alt="Financials" />
           </a>
           <ul>
             <li><a href="<?= site_url('financials/') ?>" title="Financial Activities">Financial Activities</a></li>
@@ -107,7 +107,7 @@
           </ul>
         </li>
         <? // Profile section ?>
-        <li class="right <?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>">
+        <li class="<?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>">
           <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="aTop">
             <?= $this->auth_user->_html->user_name ?>
             <img class="normal" src="<?= site_url('application/images/navigation/nav-profile.png') ?>" />
