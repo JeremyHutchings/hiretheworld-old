@@ -802,6 +802,9 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_save()
   {
+    $mockedSave = m::mock('SystemProject');
+
+
   }
 
   /**
