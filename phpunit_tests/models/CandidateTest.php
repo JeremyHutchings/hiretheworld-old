@@ -157,7 +157,8 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_get_orderBy()
   {
-
+    //global $candidate;
+    //var_dump($candidate->get(null, null, 10));
   }
 
   /**
@@ -785,7 +786,9 @@ class CandidateTest extends CIUnit_TestCase
   public function test_interview()
   {
     global $candidate;
-    //$candidate->interview();
+    $candidate->status;
+    $candidate->interview();
+    $this->assertEquals(7,$candidate->status);
 
   }
 
