@@ -32,6 +32,7 @@ class PaymentTest extends CIUnit_TestCase
     $this->CI->load->model('Payment','payment', true);
     $this->dbfixt(array('payments' => 'PaymentTest/payments'));
 
+    $this->CI->load->model('Assignment');
     $this->CI->load->model('HTW_User');
   }
 
@@ -149,13 +150,24 @@ class PaymentTest extends CIUnit_TestCase
 
   public function test_amount_notdebited_assignment() {}
 
+  /**
+   * test function: totalPaidFor 
+   *
+   * Fetches a number of records and sums them.
+   */
   public function test_totalPaidFor()
   {
     $assignment = m::mock('Assignment');
+
+    // fetches what should be a single record of $1000
     $assignment->id = 1;
     $this->assertEquals(1000, $this->CI->payment->totalPaidFor($assignment, 'assignment'));
   }
 
+  /**
+   * test function: getSubtype 
+   *
+   */
   public function test_getSubtype()
   {
   }
