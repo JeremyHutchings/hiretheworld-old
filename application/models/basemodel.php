@@ -593,6 +593,7 @@ class BaseModel extends CI_Model
    * Given the following parameters:
    * - objectKey
    * - messageType
+   * - lastProcessed
    *
    * Determine which log entries need to be processed, and return the
    * result as an array.  The returned array may be empty.
@@ -600,15 +601,18 @@ class BaseModel extends CI_Model
    * The default implementation returns all matching object and message
    * types.  The object type is queried from the SystemLog class.
    *
+   * If lastProcessed is not null, the log should be filtered for
+   * entries >= lastProcessed.
+   *
    * This method should be overriden for classes like the job filter
    * which do additional processing according to the object_key.
    *
    * @return array
    */
-  public function getMessageList($objectKey, $messageType)
+  public function getMessageList($objectKey, $messageType, $lastProcessed = null)
   {
     $objType = SystemLog::getObjectType(get_class($this));
-    return SystemLog::getMatchingObjectMessages($objType, $messageType);
+    return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
   }
 
   /**

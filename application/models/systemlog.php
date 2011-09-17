@@ -245,13 +245,20 @@ class SystemLog extends BaseModel
    *
    * @return array
    */
-  public static function getMatchingObjectMessages($objectType, $messageType)
+  public static function getMatchingObjectMessages($objectType, $messageType, $lastProcessed = null)
   {
     $obj = new self();
     $table = $obj->_table;
 
+    $conditions['object_type'] = $objectType;
+    $conditions['message_type'] = $messageType;
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
     $ci = &get_instance();
-    return $ci->db->get($table)->where('object_type', $objectType)->where('message_type', $messageType)->result();
+    return $ci->db->get($table)->where($conditions)->result();
   }
 
   /**
