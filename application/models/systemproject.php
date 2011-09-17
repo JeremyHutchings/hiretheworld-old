@@ -440,7 +440,7 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return void
    */
-  private function createJobFilterQuery($filter)
+  public function createJobFilterQuery($filter)
   {
     // Need to load subcategory lists first because they interfere with
     // $this->db.

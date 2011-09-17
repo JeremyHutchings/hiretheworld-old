@@ -1336,6 +1336,89 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * delete filter
+   *
+   * Delete filter owned by $user_id by $id.  Return true if delete
+   * succeeded.
+   *
+   * @return boolean
+   */
+  public function delete($user_id, $id)
+  {
+    $this->read($id);
+    if ($this->user_id == $user_id)
+    {
+      return parent::delete();
+    }
+
+    return false;
+  }
+
+  /**
+   * rename filter
+   *
+   * Rename filter owned by $user_id.  If $new_name is blank, then
+   * delete the filter.  Return true if rename (or delete) succeeded.
+   *
+   * Succeed, but don't do anything if the new name is the same as the
+   * existing name.
+   *
+   * @return boolean
+   */
+  public function rename($user_id, $id, $new_name)
+  {
+    $new_name = trim($new_name);
+
+    $this->read($id);
+    if ($this->user_id == $user_id)
+    {
+      if ($new_name === '')
+      {
+        return $this->delete($user_id, $id);
+      }
+      elseif ($this->name != $new_name)
+      {
+        $this->name = $new_name;
+        return $this->save();
+      }
+      else
+      {
+        // new name is the same as the existing name
+        return true;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * see superclass documentation
+   *
+   * Read filter with id $objectKey and apply it to all log entries with
+   * $messageType and modified date >= $lastProcessed.
+   */
+  public function getMessageList($messageType, $lastProcessed = null)
+  {
+    $ci = &get_instance();
+    $systemProject = $ci->load->model_temp('SystemProject');
+
+    $systemProject->createJobFilterQuery($this);
+
+    // add additional db calls to join to system_log table
+    $ci->db->select('system_log.*');
+    $ci->db->join('system_log', "{$systemProject->_table}.{$systemProject->_pk} = system_log.object_key");
+    $ci->db->where('message_type', $messageType);
+
+    if (!is_null($lastProcessed))
+    {
+      $ci->db->where('modified >=', $lastProcessed);
+    }
+
+    return $ci->db->get($table)->where($conditions)->result();
+  }
+
+  /**
    * validateChild
    *
    * @access public
@@ -1589,63 +1672,6 @@ class UsersFilters extends BaseModel
     }
 
     return ($value < 0) ? -1 : $value;
-  }
-
-  /**
-   * delete filter
-   *
-   * Delete filter owned by $user_id by $id.  Return true if delete
-   * succeeded.
-   *
-   * @return boolean
-   */
-  public function delete($user_id, $id)
-  {
-    $this->read($id);
-    if ($this->user_id == $user_id)
-    {
-      return parent::delete();
-    }
-
-    return false;
-  }
-
-  /**
-   * rename filter
-   *
-   * Rename filter owned by $user_id.  If $new_name is blank, then
-   * delete the filter.  Return true if rename (or delete) succeeded.
-   *
-   * Succeed, but don't do anything if the new name is the same as the
-   * existing name.
-   *
-   * @return boolean
-   */
-  public function rename($user_id, $id, $new_name)
-  {
-    $new_name = trim($new_name);
-
-    $this->read($id);
-    if ($this->user_id == $user_id)
-    {
-      if ($new_name === '')
-      {
-        return $this->delete($user_id, $id);
-      }
-      elseif ($this->name != $new_name)
-      {
-        $this->name = $new_name;
-        return $this->save();
-      }
-      else
-      {
-        // new name is the same as the existing name
-        return true;
-      }
-
-    }
-
-    return false;
   }
 
 }

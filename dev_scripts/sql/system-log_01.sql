@@ -29,7 +29,7 @@ CREATE TABLE `subscriptions` (
   `user_id` int(11) NOT NULL COMMENT 'user id from users.id',
   `global_type` int(11) NOT NULL DEFAULT '0' COMMENT 'global model object type to subscribe to',
   `object_type` int(11) NOT NULL DEFAULT '0' COMMENT 'base model object type to subscribe to',
-  `object_key` int(11) NOT NULL DEFAULT '0' COMMENT 'object type-specific key (e.g. job filter id)',
+  `object_key` int(11) NOT NULL DEFAULT '0' COMMENT 'object type-specific primary key (e.g. job filter id)',
   `message_type` int(11) NOT NULL DEFAULT '0' COMMENT 'message type to subscribe to',
   `global_mask` int(11) NOT NULL DEFAULT '0' COMMENT 'binary flags: negation of this value is used as a mask to delivery_options',
   `delivery_options` int(11) NOT NULL DEFAULT '0' COMMENT 'binary flags: delivery options tell the system when to run this subscription',

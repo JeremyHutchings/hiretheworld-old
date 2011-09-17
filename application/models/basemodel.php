@@ -572,26 +572,10 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
-  public function validate()
-  {
-    $ci = &get_instance();
-    $ci->load->library('form_validation');
-    $this->_ov = &$ci->form_validation;
-    // The validateChild functions are broken. We need to return true here to short circuit it.
-    return true;
-    return $this->validateChild();
-  }
-
-  public function validateChild()
-  {
-    return false;
-  }
-
   /**
    * get list of log entries to process
    *
    * Given the following parameters:
-   * - objectKey
    * - messageType
    * - lastProcessed
    *
@@ -607,9 +591,9 @@ class BaseModel extends CI_Model
    * This method should be overriden for classes like the job filter
    * which do additional processing according to the object_key.
    *
-   * @return array
+   * @return array (ci db results from SystemLog)
    */
-  public function getMessageList($objectKey, $messageType, $lastProcessed = null)
+  public function getMessageList($messageType, $lastProcessed = null)
   {
     $objType = SystemLog::getObjectType(get_class($this));
     return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
@@ -686,6 +670,21 @@ class BaseModel extends CI_Model
   public function logGetGlobalClass()
   {
     return get_class();
+  }
+
+  public function validate()
+  {
+    $ci = &get_instance();
+    $ci->load->library('form_validation');
+    $this->_ov = &$ci->form_validation;
+    // The validateChild functions are broken. We need to return true here to short circuit it.
+    return true;
+    return $this->validateChild();
+  }
+
+  public function validateChild()
+  {
+    return false;
   }
 
   /**
