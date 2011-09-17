@@ -322,7 +322,7 @@ class Subscriptions extends BaseModel
       $obj->populate((array)$result);
       if ($obj->shouldRun())
       {
-        $list[] = $obj->id;
+        $list[] = $result;
       }
 
     }
@@ -352,7 +352,7 @@ class Subscriptions extends BaseModel
     $subscriptions = self::getPendingSubscriptions($user_id);
     foreach ($subscriptions as $subscription)
     {
-      $obj->populate($subscription);
+      $obj->populate((array)$subscription);
       $logEntries = $obj->getLogEntries();
       $obj->setProcessed(true);  // there's a race condition here when setting the processed time
 

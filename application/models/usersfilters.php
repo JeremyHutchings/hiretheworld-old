@@ -1415,7 +1415,7 @@ class UsersFilters extends BaseModel
       $ci->db->where('modified >=', $lastProcessed);
     }
 
-    return $ci->db->get($table)->where($conditions)->result();
+    return $ci->db->get($this->_table)->result();
   }
 
   /**
