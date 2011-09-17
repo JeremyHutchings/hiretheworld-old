@@ -321,6 +321,25 @@ class SystemLog extends BaseModel
   }
 
   /**
+   * overload populate with additional parameters
+   *
+   * see documentation on functions populate and load_logged_object
+   *
+   * @param bool $load_logged_object (calls load_logged_object if true)
+   * @return bool
+   */
+  public function populate($input, $load_logged_object = false, $updateProcessed = false, $detached = false)
+  {
+    parent::populate($input);
+    if ($load_logged_object === false)
+    {
+      return true;
+    }
+
+    return $this->load_logged_object($updateProcessed, $detached);
+  }
+
+  /**
    * this class does not need to be validated because it only takes
    * internal input
    */
