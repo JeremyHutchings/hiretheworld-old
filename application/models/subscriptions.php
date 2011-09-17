@@ -230,8 +230,8 @@ class Subscriptions extends BaseModel
    */
   public function readByObjectClass($objectClass, $messageType = 0, $objectKey = null)
   {
-    $CI = & get_instance();
-    $CI->load->model_only('SystemLog');
+    $ci = & get_instance();
+    $ci->load->model_only('SystemLog');
 
     return $this->readByObjectType(SystemLog::getObjectType($objectClass), $messageType, $objectKey);
   }
@@ -263,12 +263,44 @@ class Subscriptions extends BaseModel
   }
 
   /**
+   * run this subscription
+   *
+   * Returns an array, the result of a ci db query on the system_log
+   * table.
+   *
+   * We should not name this method getMessageList, even though that is
+   * what it does, to allow the subscription model to create log
+   * entries too.
+   *
+   * @return array
+   */
+  public function getLogEntries()
+  {
+    $ci = & get_instance();
+    $ci->load->model_only('SystemLog');
+
+    // load object of class mapped to object_type
+    $objClass = SystemLog::getObjectClass($this->object_type);
+    $obj = $ci->load->model_temp($objClass);
+
+    // if object_key is not empty, then try to read() into the linked
+    // object_type's object.
+    if (!empty($this->object_key))
+    {
+      $obj->read($this->object_key);
+    }
+
+    // call the getMessageList function and return the results
+    return $obj->getMessageList($this->message_type, $this->processed);
+  }
+
+  /**
    * return a list of subscription records (ids) to run
    *
    * @param int
    * @return array
    */
-  public static function getPendingList($user_id = null)
+  public static function getPendingSubscriptions($user_id = null)
   {
     // TODO: we should write sql to only pull in subscriptions that
     // haven't been run yet, but for now, we'll run through every
@@ -291,6 +323,43 @@ class Subscriptions extends BaseModel
       if ($obj->shouldRun())
       {
         $list[] = $obj->id;
+      }
+
+    }
+
+    return $list;
+  }
+
+  /**
+   * run pending subscriptions
+   *
+   * Get pending subscriptions list from getPendingSubscriptions() and
+   * run them by repeatedly populating a Subscriptions object.  Each
+   * Subscriptions object will have its getLogEntries method called.
+   *
+   * Returns an array of ci db query results on the system_log table.
+   * These should be fed into SystemLog::populate before being passed
+   * into a view.  The result array has duplicates removed.
+   *
+   * @param int
+   * @return array
+   */
+  public static function runPendingSubscriptions($user_id = null)
+  {
+    $obj = new self();
+
+    $list = array();
+    $subscriptions = self::getPendingSubscriptions($user_id);
+    foreach ($subscriptions as $subscription)
+    {
+      $obj->populate($subscription);
+      $logEntries = $obj->getLogEntries();
+      $obj->setProcessed(true);  // there's a race condition here when setting the processed time
+
+      // remove duplicates in return array
+      foreach ($logEntries as $logEntry)
+      {
+        $list[$logEntry->id] = $logEntry;
       }
 
     }
