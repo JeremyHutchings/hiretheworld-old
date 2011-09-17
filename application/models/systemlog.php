@@ -61,6 +61,7 @@ class SystemLog extends BaseModel
     'Project'       => 2,   // contests (both design and idea contests)
     'Job'           => 3,   // freelance jobs
     'VT_Contest'    => 5,   // video contests
+    'SystemProject' => 50,  // system projects
     'UsersFilters'  => 100, // custom user filters
   );
 
@@ -219,7 +220,7 @@ class SystemLog extends BaseModel
    */
   public static function log($globalClass, $globalKey, $objectClass, $objectKey, $type, $text = null, $textOnly = false, $customType = false)
   {
-    $type = ($customType) ? self::getMessageOffset($objectClass) : $type;
+    $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
 
     $obj = new self();
 

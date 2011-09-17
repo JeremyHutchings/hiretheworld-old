@@ -88,7 +88,7 @@ class SystemProject extends BaseModel
     );
 
   /** @var array - message types (belongs to superclass project model) */
-  protected static $_BASE_LOG_TYPES =
+  static $_BASE_LOG_TYPES =
     array(
       1   => 'transition to draft',
       2   => 'transition to stage',
@@ -170,6 +170,10 @@ class SystemProject extends BaseModel
    */
   public function save_project($project = null, $force_update = false)
   {
+    // detect global_status transition
+    $global_status = (int)$this->project_global_status;
+
+    // normal save activities
     $current_project_id = false;
     if ($force_update && (!is_null($this->{$this->_pk})))
     {
@@ -183,6 +187,19 @@ class SystemProject extends BaseModel
       $this->{$this->_pk} = $current_project_id;
     }
 
+    // log global_status transition
+    if ($global_status !== (int)$this->project_global_status)
+    {
+      switch ((int)$this->project_global_status)
+      {
+        case self::$_GLOBAL_STATUS['open'] :
+          $this->logClassMessage($this->project_global_status);
+          break;
+      }
+
+    }
+
+    // actually save
     return parent::save();
   }
 
