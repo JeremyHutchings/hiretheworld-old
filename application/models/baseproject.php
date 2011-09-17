@@ -381,7 +381,7 @@ abstract class BaseProject extends BaseModel
   /**
    * see superclass documentation
    */
-  protected function logGetGlobalClass()
+  public function logGetGlobalClass()
   {
     return get_class();
   }
