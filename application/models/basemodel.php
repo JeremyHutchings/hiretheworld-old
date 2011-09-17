@@ -612,30 +612,6 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * render a message
-   *
-   * Each base model object is expected to know how to render a message
-   * given the following parameters:
-   * - mode ('email', 'rss', 'dashboard')
-   * - modified
-   * - message_type (message type defined by the client class)
-   * - message_text (message text supplied by the client class)
-   *
-   * Descendent classes should override this function to provide their
-   * own messages.
-   *
-   * @param string
-   * @param datetime
-   * @param int
-   * @param string
-   * @return string
-   */
-  public function renderMessage($mode, $modified, $type, $text)
-  {
-    return '';
-  }
-
-  /**
    * log a custom message type to the activity log
    *
    * This is the same as logMessage except that it calls

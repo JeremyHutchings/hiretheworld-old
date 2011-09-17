@@ -53,6 +53,9 @@ class SystemLog extends BaseModel
   /** @var string table name */
   public $_table;
 
+  /** @var object BaseModel object of $object_type */
+  public $_logged_object;
+
   /** @var array - mapping table to give each base model object an id */
   protected static $_OBJECT_TYPES = array(
     'Project'       => 2,   // contests (both design and idea contests)
@@ -237,13 +240,17 @@ class SystemLog extends BaseModel
    * get matching object and message types
    *
    * Given objectType and messageType, return all matching entries from
-   * the system_log table that are not already in the user_log_messages
-   * table for a given user.
+   * the system_log table.
    *
    * @return array
    */
-  public static function getMatchingObjectMessages($objectType, $messageType, $userId)
+  public static function getMatchingObjectMessages($objectType, $messageType)
   {
+    $obj = new self();
+    $table = $obj->_table;
+
+    $ci = &get_instance();
+    return $ci->db->get($table)->where('object_type', $objectType)->where('message_type', $messageType)->result();
   }
 
   /**
@@ -270,60 +277,46 @@ class SystemLog extends BaseModel
   }
 
   /**
-   * render a log message
+   * load $_logged_object with the BaseModel descendent object of
+   * object_type
    *
-   * Create a model of the appropriate type, load it with a primary
-   * key and ask it to render a message.
+   * Call setProcessed($updateProcessed) if the read is successful.  By
+   * default, this does NOT write into the database, but it does update
+   * the processed date in the model.
    *
-   * $mode is passed into the BaseModel descendent object's
-   * renderMessage function.  Supported modes are:
-   * - email
-   * - rss
-   * - dashboard
+   * Pass $detached into CI->load->model_temp.  If $detached is true,
+   * then we create a new detached object.
    *
-   * @param string
-   * @return string
+   * Returns the status of read, or false if failed.
+   *
+   * @param bool
+   * @param bool
+   * @return bool
    */
-  public function renderOnly($mode)
+  public function load_logged_object($updateProcessed = false, $detached = false)
   {
     if (!$this->exists())
     {
-      return '';
-    }
-
-    // don't need to do any further processing if this log entry is
-    // message text only
-    if ($this->message_text_only)
-    {
-      return $this->message_text;
+      return false;
     }
 
     // get class to load
     $class = $this->getObjectClass($this->object_type);
     if ($class === false)
     {
-      return '';
+      return false;
     }
 
     // load the model with primary key
-    $CI = & get_instance();
-    $obj = $CI->load->model_temp($class);
-    $obj->read($this->object_key);
+    $ci = & get_instance();
+    $this->_logged_object = $ci->load->model_temp($class, $detached);
+    $status = $this->_logged_object->read($this->object_key);
+    if ($status)
+    {
+      $this->setProcessed($updateProcessed);
+    }
 
-    // ask the model to render
-    return $obj->renderMessage($mode, $this->modified, $this->message_type, $this->message_text);
-  }
-
-  /**
-   * render and set processed
-   *
-   * calls setProcessed and renderOnly.  See documentation for
-   * renderOnly.
-   */
-  public function render($mode)
-  {
-    $this->setProcessed();
-    return $this->renderOnly($mode);
+    return $status;
   }
 
   /**
