@@ -181,7 +181,8 @@ function setup()
     });
 
     $('input[name="name"]').rules('add', {
-      required : true 
+      required : true, 
+      maxlength : 100
     });
   }
   else {
