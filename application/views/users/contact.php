@@ -64,21 +64,21 @@
           </tr>
           <tr>
             <th>Address:</th>
-            <td><?= form_input('street', $this->auth_user->address()->street, 'class="required span-7"') ?></td>
+            <td><?= form_input('street', $this->auth_user->address()->street, 'class="span-7"') ?></td>
           </tr>
           <tr>
             <th>City:</th>
-            <td><?= form_input('city', $this->auth_user->address()->city, 'class="required span-7"') ?></td>
+            <td><?= form_input('city', $this->auth_user->address()->city, 'class="span-7"') ?></td>
           </tr>
           <tr>
             <th>Zip / Postal Code:</th>
-            <td><?= form_input('zip_code', $this->auth_user->address()->zip_code, 'class="required span-7"') ?></td>
+            <td><?= form_input('zip_code', $this->auth_user->address()->zip_code, 'class="span-7"') ?></td>
           </tr>
           <tr>
             <th>State / Province:</th>
             <td id="state-div">
               <? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
-                <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-7"') ?>
+                <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="span-7"') ?>
               <? else: ?>
                 <?= form_input('state', $this->auth_user->address()->state, 'class="span-7"') ?>
               <? endif ?>
