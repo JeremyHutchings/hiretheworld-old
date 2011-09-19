@@ -157,6 +157,8 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_get_orderBy()
   {
+    //global $candidate;
+    //var_dump($candidate->get(null, null, 10));
   }
 
   /**
@@ -167,6 +169,13 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_get_limit()
   {
+    $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
+
+    $condition = array();
+    global $candidate;
+    $candidate->provider_id = 47;
+    $candidate->get(null, null, 10000);
+    $candidate->get(null, null, 10000, 1);
   }
 
   /**
@@ -177,6 +186,13 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_open_rejected()
   {
+    $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
+    $this->dbfixt(array('fr_jobs' => 'CandidateTest/fr_jobs'));
+
+    global $candidate;
+
+    $this->assertContains(1, $candidate->open_rejected(47));
+
   }
 
   /**
@@ -392,6 +408,41 @@ class CandidateTest extends CIUnit_TestCase
     $expectedOutput = 'Hired '.diffToString(diff($now, $candidate->assignment()->start_date));
     $this->assertEquals($expectedOutput, $hiredDate, "calculated via start_date from the last row of the corresponding fixtures.");
 
+    //activity_date set, this will lead to the else statement
+    $candidate->activity_date = '2011-09-12';
+    $candidate->status = 121;
+    $activityDate = $candidate->status();
+    if($candidate->status == 7)
+    {
+      $expectedOutput = 'Last message '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else if ($candidate->status == 4)
+    {
+      $expectedOutput = 'Rejected '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else if ($candidate->status == 5)
+    {
+      $expectedOutput = 'Invited '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else if ($candidate->status == 3)
+    {
+      $expectedOutput = 'Withdrawn '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else if ($candidate->status == 1)
+    {
+      $expectedOutput = 'Application Draft';
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+    else
+    {
+      $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+    }
+
     //activity date set. Valid status numbers are 7 = Last message;4 = Reject; 5 = Invite; 3 = withdrawn; 1 = draft;
     $candidate->activity_date = '2011-09-12';
     $candidate->status = 1;
@@ -426,6 +477,7 @@ class CandidateTest extends CIUnit_TestCase
       $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
       $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
     }
+
   }
 
   /**
@@ -540,7 +592,7 @@ class CandidateTest extends CIUnit_TestCase
   public function test_allowBidChange()
   {
     global $candidate;
-    if( is_numeric($candidate->id) && $candidate->job()->is('negotiation') && ( $candidate->status != 6 || $candidate->status != 8 || $candidate->status != 9 || $candidate->status != 3 || $candidate->status != 4 ) )
+    if( is_numeric($candidate->id) && $candidate->job()->is('negotiation') &&  $candidate->status != 6 && $candidate->status != 8 && $candidate->status != 9 && $candidate->status != 3 && $candidate->status != 4  )
     {
       $this->assertTrue($candidate->allowBidChange());
     }
@@ -570,6 +622,7 @@ class CandidateTest extends CIUnit_TestCase
 
     // Let us change the owner_id to null so we can get into our elseif statement
     $candidate->provider_id == $candidate->job()->owner_id;
+
     $candidate->job()->owner_id = null;
     if ( $candidate->provider_id == $candidate->id && ( $candidate->status != 1 || $candidate->status != 6))
     {
@@ -577,6 +630,11 @@ class CandidateTest extends CIUnit_TestCase
     }
     else
       $this->assertFalse($candidate->allowMessage($candidate));
+
+    //When we pass in a object that is not an object
+    $candidate->status = 7;
+    $candidate->provider_id = 4;
+    $this->assertTrue($candidate->allowMessage(4));
 
   }
 
@@ -679,16 +737,29 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_createNew()
   {
-    /*$this->dbfixt(array('users' => 'CandidateTest/users'));
+    $this->dbfixt(array('users' => 'CandidateTest/users'));
+    $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
 
-    $mockedNewUser->id = 1;
-    $mockedNewUser->job_id = 2;
-    //var_dump($mockedNewUser);
-    $newUser = $this->CI->load->model_temp('Candidate', true, false);
+
+    // This will hit the first IF statement, the ELSE statement,
+    $this->CI->load->model('Candidate','cand',true);
+    $cand = $this->CI->cand->read(1);
+    //$cand->createNew(2,1); //This createNew will enter the first IF statement and all the else statements.
+
+    // Made a blank user with just the id = 1;
+    $this->CI->load->model('HTW_User', 'user', true);
+    $this->CI->user->read(1);
+    $user = $this->CI->user;
+    $cand->createNew(1,$user);
+
+
+
+    /*$newUser = $this->CI->load->model_temp('Candidate', true, false);
     $newUser->id = 1;
-    $newUser->job_id = 2;
-    $newUser->createNew(2,$newUser);
-    */
+    $newUser->job_id = 2;*/
+    //var_dump($newUser);
+    //$newUser->createNew(2,$newUser);
+
 
   }
 
@@ -709,6 +780,7 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_invite()
   {
+
   }
 
   /**
@@ -719,6 +791,11 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_interview()
   {
+    global $candidate;
+    $candidate->status;
+    $candidate->interview();
+    $this->assertEquals(7,$candidate->status);
+
   }
 
   /**

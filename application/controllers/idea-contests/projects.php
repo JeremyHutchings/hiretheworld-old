@@ -838,7 +838,7 @@ class Projects extends CI_Controller
       redirect('admin/refunds');
     }
     else {
-      redirect('idea-contests/projects');
+      redirect('browse/Idea-Contests:(IDEA)');
     }
   }
 
@@ -862,7 +862,7 @@ class Projects extends CI_Controller
       redirect('admin/refunds');
     }
     else {
-      redirect('idea-contests/projects');
+      redirect('browse/Idea-Contests:(IDEA)');
     }
   }
 
@@ -979,13 +979,13 @@ class Projects extends CI_Controller
       $category = strtolower(url_title($this->projectType->category()->name));
       $projectType = strtolower(url_title($this->projectType->name));
 
-      $config['base_url'] = site_url('idea-contests/projects/list/'.$category.'/'.$projectType.'/'.$this->projectType->id);
+      $config['base_url'] = site_url('browse/'.url_title($projectType."Idea Contests").':(c'.$this->projectType->id.')');
 
       $data['page_title'] .=' &raquo; '.$this->projectType->category()->name.' &raquo; '.$this->projectType->name;
     }
     else
     {
-      $config['base_url'] = site_url('idea-contests/projects/list/all-categories');
+      $config['base_url'] = site_url('browse/Idea-Contests:(IDEA)');
       $config['uri_segment'] = 5;
     }
 

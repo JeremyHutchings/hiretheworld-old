@@ -13,7 +13,7 @@
           </div>
         <? endif ?>
         <div class="span-24 last">
-          <a href="<?= HTW.'idea-contests/projects' ?>" class="font-white">Show All Open and Closed Idea Contests</a>
+          <a href="<?= HTW.'browse/Idea-Contests:(IDEA)/' ?>" class="font-white">Show All Open and Closed Idea Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
@@ -22,7 +22,7 @@
           </div>
         <? endif ?>
         <div class="span-24 last">
-          <a href="<?= HTW.'idea-contests/projects/open' ?>" class="font-white">Show All Open Idea Contests</a>
+          <a href="<?= HTW.'browse/Idea-Contests:(IDEA)/' ?>" class="font-white">Show All Open Idea Contests</a>
         </div>
       <? endif ?>
     </div>
