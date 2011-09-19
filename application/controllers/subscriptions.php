@@ -44,10 +44,14 @@ class Subscriptions extends CI_Controller
    */
   public function add($objectClass, $messageType = 0, $objectKey = null)
   {
+    // If the user is not logged in, we will always return false
+    $data['response'] = false;
     if ($this->auth_user->loggedIn())
     {
-      $this->Subscription->add($this->auth_user->id, $objectClass, $messageType, $objectKey);
+      $data['response'] = $this->Subscription->add($this->auth_user->id, $objectClass, $messageType, $objectKey);
     }
+    $data['data'] = json_encode( $data );
+    $this->load->view('ajax-response', $data);
 
   }
 

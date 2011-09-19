@@ -513,4 +513,24 @@ $(function(){
 
   // handle browse save state
   browse_save_state_shim();
+
+  // event handler for subscribing to user filters
+
+  $('.subscribe-link').live('click', function(ev) {
+    ev.preventDefault();
+
+    var subscribe_link = $(this);
+    var id = subscribe_link.prev('a').attr('id');
+    var url = subscribe_link.attr('href');
+    var new_url;
+
+    $.getJSON( url, function( data ) {
+      if( data.response === true ) {
+        subscribe_link.text( 'u' );
+        new_url = subscribe_link.attr('next_url');
+        subscribe_link.attr('next_url', subscribe_link.attr('href'));
+        subscribe_link.attr('href',new_url);
+      }
+    });
+  });
 });
