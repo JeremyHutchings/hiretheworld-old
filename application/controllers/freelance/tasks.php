@@ -55,9 +55,7 @@ class Tasks extends CI_Controller {
               $data['subject'] = 'ChiChing';
               $data['view'] = 'emails/admin/payment-received-admin';
               $data['payment'] = $this->payment;
-              // sendEmail($data);
-              
-              var_dump($data);echo "\n";
+              sendEmail($data);
               
               $processed_objects++;
               break;
