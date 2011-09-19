@@ -13,20 +13,20 @@
  * @package HTW
  * @subpackage Test
  */
-class Subscription extends CI_Controller
+class Subscribe extends CI_Controller
 {
 
   function __construct()
   {
     parent::__construct();
-    $this->load->model(array('Subscriptions', 'SystemLog'));
+    $this->load->model(array('Subscription', 'SystemLog'));
   }
 
   function index()
   {
     echo "<pre>";
 
-    $r = $this->Subscriptions->runPendingSubscriptions();
+    $r = $this->Subscription->runPendingSubscriptions();
     print_r($r);
 
     foreach ($r as $entry)

@@ -25,7 +25,7 @@
  * @package Application
  * @subpackage Models
  */
-class Subscriptions extends BaseModel
+class Subscription extends BaseModel
 {
   // db attributes;
   /** @var integer */
