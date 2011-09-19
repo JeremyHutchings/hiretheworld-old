@@ -136,3 +136,23 @@
   note: "type 12"
   funded: 1
   subtype: 1
+
+# this is for test_getSubtype
+- id: 32
+  source_id: 4958
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "assignment of id 4958"
+  funded: 1
+  subtype: ''
+- id: 33
+  source_id: 4959
+  site: 3
+  amount: 500
+  date: 2011-09-10
+  type: 1
+  note: "assignment of id 4958"
+  funded: 1
+  subtype: NULL
