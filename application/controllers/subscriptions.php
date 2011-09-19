@@ -13,7 +13,7 @@
  * @package HTW
  * @subpackage Test
  */
-class Subscribe extends CI_Controller
+class Subscriptions extends CI_Controller
 {
 
   public function __construct()
