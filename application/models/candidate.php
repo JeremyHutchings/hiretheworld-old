@@ -364,7 +364,7 @@ class Candidate extends BaseModel
    */
   public function allowWithdraw()
   {
-    return ($this->status != self::$_STATUS['draft'] 
+    return ($this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']);
@@ -507,6 +507,7 @@ class Candidate extends BaseModel
       $ci->load->model('htw_user', 'user');
       $ci->user->read($user);
       $user = $ci->user;
+      echo "entered where the object is not a user";
     }
 
     // We don't keep a log of all the applications for now, so whenever a new application
@@ -516,14 +517,13 @@ class Candidate extends BaseModel
     $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
     {
-      $this->read($currentApplication->row()->id); 
+      $this->read($currentApplication->row()->id);
       $previousStatus = $this->status;
     }
     else
     {
       // For completely new applications: clear the application content
       $this->clear();
-
     }
 
     // Populate application with new data
@@ -551,9 +551,8 @@ class Candidate extends BaseModel
     }
     // The application initial status depends on the freelancer's profile:
     // he can't really aply for jobs until he reaches the certain percent of profile completeness
-    elseif( !$ci->htw_user->hasCompleted('registration') )
+    elseif( !$ci->user->hasCompleted('registration') )
       $this->status = self::$_STATUS['draft'];
-
     else
     {
       $this->status = self::$_STATUS['applied'];
@@ -562,7 +561,7 @@ class Candidate extends BaseModel
     if( !is_null($input) and $input('upfront_percent') !== false)
     {
       $this->upfront_payment = round($this->bid * $input->post('upfront_percent') / 100, 2);
- 
+
     }
 
     $this->save();
@@ -604,7 +603,7 @@ class Candidate extends BaseModel
    * updates the status of this aplication to "interviewing"
    */
   public function interview()
-  { 
+  {
     if( !$this->is('hired') and !$this->is('pending') )
       $this->status = self::$_STATUS['interviewing'];
     $this->save();

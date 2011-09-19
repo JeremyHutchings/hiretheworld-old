@@ -174,7 +174,8 @@ class CandidateTest extends CIUnit_TestCase
     $condition = array();
     global $candidate;
     $candidate->provider_id = 47;
-    $candidate->get(null,null,10000);
+    $candidate->get(null, null, 10000);
+    $candidate->get(null, null, 10000, 1);
   }
 
   /**
@@ -739,18 +740,17 @@ class CandidateTest extends CIUnit_TestCase
     $this->dbfixt(array('users' => 'CandidateTest/users'));
     $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
 
-    $inputArray = array('id', 'job_id', 'cover_letter', 'invite_msg', 'provider_title', 'bid', 'upfront_payment', 'delivery');
 
     // This will hit the first IF statement, the ELSE statement,
     $this->CI->load->model('Candidate','cand',true);
     $cand = $this->CI->cand->read(1);
-    $cand->createNew(2,1,$inputArray);
+    //$cand->createNew(2,1); //This createNew will enter the first IF statement and all the else statements.
 
     // Made a blank user with just the id = 1;
     $this->CI->load->model('HTW_User', 'user', true);
     $this->CI->user->read(1);
     $user = $this->CI->user;
-    $user->id = 1;
+    $cand->createNew(1,$user);
 
 
 
