@@ -21,12 +21,6 @@ class UsersFilters extends BaseModel
   /** @var string: encoded as a string, but should be accessed as an array */
   var $sort_order;
   /** @var integer */
-  var $view_notification;
-  /** @var integer */
-  var $view_email;
-  /** @var integer */
-  var $view_rss;
-  /** @var integer */
   var $global_status_mask;
   /** @var integer */
   var $modified_low;
