@@ -169,6 +169,12 @@ class CandidateTest extends CIUnit_TestCase
    */
   public function test_get_limit()
   {
+    $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
+
+    $condition = array();
+    global $candidate;
+    $candidate->provider_id = 47;
+    $candidate->get(null,null,10000);
   }
 
   /**
