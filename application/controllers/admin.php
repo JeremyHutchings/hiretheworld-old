@@ -496,6 +496,7 @@ class Admin extends CI_Controller {
       $data['page'] = 'unpaidProjects';
       $data['page_description'] = '';
       $data['page_title'] = 'Unpaid Projects';
+      $data['filter'] = $this->input->post('filter');
       $this->load->view('includes/main', $data);
     }
     else
