@@ -12,9 +12,9 @@ class Payment extends BaseModel
   // db attributes;
   /** @var integer payments id */
   var $id;
-  /** @var integer the source of the payment: could be a dt_projects or a fr_job */
+  /** @var integer the source of the payment: could be ( assignment | withdrawal | paymentmethod | projectwinner | project | promocode )*/
   var $source_id;
-  /** @var integer the site ID, from the _SITES static variable */
+  /** @var integer the site ID: could be ( hiretheworld | designtourney | freelance | idea_contests) */
   var $site;
   /** @var float */
   var $amount;
@@ -181,37 +181,51 @@ class Payment extends BaseModel
     ->amount;
   }
 
-  /** Gets the caption to put on the invoice payment type
+  /**
+   * getSubtype : Gets the caption to put on the invoice payment type
    *
+   * @access public
+   * @return string
    */
   public function getSubtype()
   {
-    if ($this->subtype == self::$_SUBTYPES['milestone']['id'])
-    {
-      return self::$_SUBTYPES['milestone']['caption'];
-    }
-    elseif ($this->subtype == self::$_SUBTYPES['bonus']['id'])
-    {
-      return self::$_SUBTYPES['bonus']['caption'];
-    }
-    elseif ($this->subtype == self::$_SUBTYPES['expence']['id'])
-    {
-      return self::$_SUBTYPES['expence']['caption'];
-    }
-    else
+
+    $caption = '';
+
+    if (!isset($this->subtype) or empty($this->subtype))
     {
       // no subtype; assuming that these will be either upfront or final payments
-      if (isset($this->source()->end_date))
+      if (!empty($this->source()->end_date))
       {
         $close_id = $this->db->select_max('payments.id')->from('payments')->where('source_id = '.$this->source_id)->get()->row()->id;
         if ($close_id == $this->id)
         {
-          return 'Final Payment';
+          $caption = 'Final Payment';
         }
       }
-
-      return 'Upfront Payment';
+      else
+      {
+        $caption = 'Upfront Payment';
+      }
     }
+    else
+    {
+      switch ($this->subtype)
+      {
+      case self::$_SUBTYPES['milestone']['id'] :
+        $caption = self::$_SUBTYPES['milestone']['caption'];
+        break;
+      case self::$_SUBTYPES['bonus']['id'] :
+        $caption = self::$_SUBTYPES['bonus']['caption'];
+        break;
+      case self::$_SUBTYPES['expence']['id'] :
+        $caption = self::$_SUBTYPES['expence']['caption'];
+        break;
+      }
+
+    }
+
+    return $caption;
   }
 
   /** @todo creates a payment entry using the payment type and account credits; unsure + elaboration needed */

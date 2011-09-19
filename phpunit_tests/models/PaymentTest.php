@@ -134,9 +134,9 @@ class PaymentTest extends CIUnit_TestCase
   /**
    * test function: amount 
    * 
-   * @todo: need to figure out what amount is *supposed* to do before writing a test for it
+   * @todo: function will undergo refactoring soon so that it's easier to read, leave this out for now
    */
-  public function test_amount_debited_assignment()
+  public function test_amount()
   {
     /*
     $user = m::mock('User');
@@ -182,11 +182,16 @@ class PaymentTest extends CIUnit_TestCase
     $this->CI->payment->subtype = 3; // 1 is 'expence'
     $this->assertEquals('Expense Reimbursement', $this->CI->payment->getSubtype());
 
-    // unset; if end_date is not set then assignment/contest is new and this is an upfront payment
-    unset($this->CI->payment->subtype);
+    // load assignment fixture so that a source can be read
+    $this->dbfixt(array('fr_assignments' => 'PaymentTest/fr_assignments'));
+
+    // read a payment record with subtype = ''
+    $this->CI->payment->read(32);
+    // if end_date is not set then assignment/contest is new and this is an upfront payment
     $this->assertEquals('Upfront Payment', $this->CI->payment->getSubtype());
 
-    $this->CI->payment->source_id = 1357;
+    // read a payment record with subtype = null with an ended source and check for 'final payment'
+    $this->CI->payment->read(33);
     $this->assertEquals('Final Payment', $this->CI->payment->getSubtype());
 
   }
