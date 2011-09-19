@@ -35,7 +35,7 @@
                 <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
               </li>
             </ul>
-            <a href="<?= site_url('designtourney/projects/open') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
+            <a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
           </div>
           <hr class="span-14" />
           <div class="span-14 part">
@@ -98,7 +98,7 @@
               <span class="divider"> or </span>
               <a class="action" href="<?= site_url('freelance/jobs/create/')?>">Post a New Job</a>
             <? elseif ( $this->auth_user->isProvider() ): ?>
-              <a class="action" href="<?= site_url('designtourney/projects/open/')?>">View Current Contests</a>
+              <a class="action" href="<?= site_url('browse/Design-Contests:(DESIGN)/')?>">View Current Contests</a>
               <span class="divider"> or </span>
               <a class="action" href="<?= site_url('freelance/jobs/browse-by-category/')?>">Search for Job</a>
             <? endif ?>
@@ -287,7 +287,7 @@
           <? if ( $this->auth_user->isClient() ): ?>
             <a href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a>
           <? elseif( $this->auth_user->isProvider() ): ?>
-            <a href="<?= site_url('designtourney/projects/open/') ?>" class="action last">View Current Contests</a>
+            <a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>" class="action last">View Current Contests</a>
           <? endif ?>
         </div>
       </div>
