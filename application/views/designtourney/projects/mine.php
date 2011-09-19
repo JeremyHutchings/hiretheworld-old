@@ -4,13 +4,23 @@
     <ul class="button-tabs">
       <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/projects/mine/all') ?>" title="<?= $page_subtitle ?>">
-          Contests<? $cnt = $this->auth_user->numberOfTourneysStarted(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          All Contests<? $cnt = $this->auth_user->numberOfTourneysStarted(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+        </a>
+      </li>
+      <li class="<?= ($filter_tab == 'open') ? 'current' : '' ?>">
+        <a href="<?= site_url('designtourney/projects/mine/open') ?>" title="<?= $page_subtitle ?>">
+          Open<? $cnt = $this->auth_user->numberOfTourneysStarted(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+        </a>
+      </li>
+      <li class="<?= ($filter_tab == 'closed') ? 'current' : '' ?>">
+        <a href="<?= site_url('designtourney/projects/mine/closed') ?>" title="<?= $page_subtitle ?>">
+          Closed<? $cnt = $this->auth_user->numberOfTourneysStarted(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
     </ul>
+    <a href="/designtourney/projects/new" class="action right">Start a Contest</a>
   </div>
 </div>
-<? //      <a href="/designtourney/projects/new" class="action right">Create a Contest</a> ?>
 
 <? // LIST CONTENT ?>
 <div id="content" class="container">
@@ -38,15 +48,17 @@
       ?>
       <tr>
         <td class="span-10">
-          <? // CURRENT CONTEST TITLE: use a 'div' tag to keep the background colour from the table CSS ?>
+          <? // CURRENT CONTEST TITLE: use a 'div' tag to keep the table CSS background colour ?>
           <div class="title <?= $project->getTypeIcon() ?>">
-            <a href="<?= $link ?>"><?= $project->_html->name ?></a><br/>
-            <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
+            <a class="name" href="<?= $link ?>"><?= $project->_html->name ?></a>
+            <span class="category">
+              <?= $project->_html->getContestTypeString() ?>s&nbsp;&raquo;&nbsp;<?= $project->projectType()->_html->name ?>
+            </span>
           </div>
         </td>
         <td class="span-14">
           <? // CURRENT CONTEST STATUS BAR ?>
-          <span class="<?= $project->getStatusIcon() ?> icon-right"><?= $project->status() ?></span>
+          <span class="<?= $project->getStatusIcon() ?> icon-right status"><?= $project->status() ?></span>
           <table class="statusbar small">
           <thead>
             <tr>

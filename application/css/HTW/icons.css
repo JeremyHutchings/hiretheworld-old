@@ -137,32 +137,24 @@
  *
  ----------------------------------------*/
 .icon-status-green {
-	background: url("/application/images/icon/status-green.png") no-repeat;
+	background: url("/application/images/icon/status-green.png") no-repeat left;
 	padding-right: 0px;
 	padding-left: 16px;
-	display: block;
-	line-height: 10px;
 }
 .icon-status-red {
-	background: url("/application/images/icon/status-red.png") no-repeat;
+	background: url("/application/images/icon/status-red.png") no-repeat left;
 	padding-right: 0px;
 	padding-left: 16px;
-	display: block;
-	line-height: 10px;
 }
 .icon-status-white {
-	background: url("/application/images/icon/status-white.png") no-repeat;
+	background: url("/application/images/icon/status-white.png") no-repeat left;
 	padding-right: 0px;
 	padding-left: 16px;
-	display: block;
-	line-height: 10px;
 }
 .icon-status-yellow {
-	background: url("/application/images/icon/status-yellow.png") no-repeat;
+	background: url("/application/images/icon/status-yellow.png") no-repeat left;
 	padding-right: 0px;
 	padding-left: 16px;
-	display: block;
-	line-height: 10px;
 }
 
 .icon-right {

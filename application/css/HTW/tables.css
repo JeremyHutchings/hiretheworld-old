@@ -4,8 +4,9 @@
  *
  ----------------------------------------*/
 table.records-list tbody td {
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-top: 6px;
+  padding-bottom: 5px;
+	vertical-align: top;
 }
 
 table.records-list tbody tr:nth-child(odd) td {
@@ -18,14 +19,29 @@ table.records-list tbody tr:nth-child(even) td {
 
 table.records-list tbody .title, table.records-list tbody .title {
   padding-left: 10px;
-  padding-top: 5px;
+  padding-top: 10px;
+  margin-top: 2px;
   vertical-align: top;
-	min-height: 56px;
 }
 
 table.records-list tbody .title a, table.records-list tbody .title a:visited {
-  color:#0987be;
+  color: #0987be;
+}
+
+table.records-list tbody .title .name {
   font-weight: bold;
+  display: block;
+}
+
+table.records-list tbody .title .category {
+  font-size: 0.9em;
+}
+
+table.records-list tbody .status {
+	display: block;
+	line-height: 10px;
+	font-size: 10px;
+	color: #666;
 }
 
 /*----------------------------------------
@@ -82,6 +98,8 @@ div.frame.toolbar {
   color: #222;
   font-size: 1.6em;
   font-weight: bold;
+  padding-bottom: 0px;
+  padding-top: 0px;
 }
 
 .statusbar td:last-child,
