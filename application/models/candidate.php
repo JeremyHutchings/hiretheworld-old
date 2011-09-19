@@ -507,7 +507,6 @@ class Candidate extends BaseModel
       $ci->load->model('htw_user', 'user');
       $ci->user->read($user);
       $user = $ci->user;
-      echo "entered where the object is not a user";
     }
 
     // We don't keep a log of all the applications for now, so whenever a new application
@@ -558,7 +557,7 @@ class Candidate extends BaseModel
       $this->status = self::$_STATUS['applied'];
     }
     // For some reason we store an actual dollar amount for upfront payments while changing a persent on the front-end...
-    if( !is_null($input) and $input('upfront_percent') !== false)
+    if( !is_null($input) and $input->post('upfront_percent') !== false)
     {
       $this->upfront_payment = round($this->bid * $input->post('upfront_percent') / 100, 2);
 
