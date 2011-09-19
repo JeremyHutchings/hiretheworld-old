@@ -194,7 +194,7 @@
 #start-a-contest .contest-name {
   font-size: 180%;
 }
-#start-a-contest #edit-contest-name {
+#start-a-contest .edit-contest-name {
   font-size: 80%;
 }
 #start-a-contest #new-card div.span-23 {
