@@ -40,7 +40,8 @@
         <td class="span-10">
           <? // CURRENT CONTEST TITLE: use a 'div' tag to keep the background colour from the table CSS ?>
           <div class="title <?= $project->getTypeIcon() ?>">
-            <a href="<?= $link ?>"><?= $project->_html->name ?></a>
+            <a href="<?= $link ?>"><?= $project->_html->name ?></a><br/>
+            <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><?= $job->owner()->_html->displayName() ?></a></strong>
           </div>
         </td>
         <td class="span-14">
