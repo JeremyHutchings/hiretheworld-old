@@ -16,13 +16,13 @@
 class Subscribe extends CI_Controller
 {
 
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->load->model(array('Subscription', 'SystemLog'));
   }
 
-  function index()
+  public function index()
   {
     echo "<pre>";
 
@@ -33,6 +33,48 @@ class Subscribe extends CI_Controller
     {
       $logObj = $this->SystemLog->populate((array)$entry, true, true);
       print_r($logObj);
+    }
+
+  }
+
+  /**
+   * add a new subscription
+   *
+   * see documentation for Subscription::add
+   */
+  public function add($objectClass, $messageType = 0, $objectKey = null)
+  {
+    if ($this->auth_user->loggedIn())
+    {
+      $this->Subscription->add($this->auth_user->id, $objectClass, $messageType, $objectKey);
+    }
+
+  }
+
+  /**
+   * modify existing subscription
+   *
+   * see documentation for Subscription::modify
+   */
+  public function modify($objectClass, $messageType = 0, $objectKey = null)
+  {
+    if ($this->auth_user->loggedIn())
+    {
+      $this->Subscription->modify($this->auth_user->id, $objectClass, $messageType, $objectKey);
+    }
+
+  }
+
+  /**
+   * delete existing subscription
+   *
+   * see documentation for Subscription::remove
+   */
+  public function remove($id)
+  {
+    if ($this->auth_user->loggedIn())
+    {
+      $this->Subscription->remove($id, $this->auth_user->id);
     }
 
   }

@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the subscriptions model
  *
@@ -34,6 +34,8 @@ class Subscription extends BaseModel
   public $modified;
   /** @var date */
   public $processed;
+  /** @var integer */
+  public $user_id;
   /** @var integer */
   public $global_type;
   /** @var integer */
@@ -184,6 +186,23 @@ class Subscription extends BaseModel
   }
 
   /**
+   * update the modified time
+   *
+   * Optionally save the modified time into the database.
+   *
+   * @param bool
+   */
+  public function setModified($updateDB = false)
+  {
+    $this->modified = date('Y-m-d H:i:s');
+    if ($updateDB)
+    {
+      $this->save();
+    }
+
+  }
+
+  /**
    * update the processed time
    *
    * Optionally save the processed time into the database.
@@ -208,10 +227,12 @@ class Subscription extends BaseModel
    * @param int
    * @param int
    * @param int
+   * @param int
    * @return bool (result of read)
    */
-  public function readByObjectType($objectType, $messageType = 0, $objectKey = null)
+  public function readByObjectType($user_id, $objectType, $messageType = 0, $objectKey = null)
   {
+    $conditions['user_id'] = $user_id;
     $conditions['object_type'] = $objectType;
     $conditions['message_type'] = $messageType;
 
@@ -227,13 +248,25 @@ class Subscription extends BaseModel
    * load a subscription by object class
    *
    * calls readByObjectType
+
+   * @param int
+   * @param string
+   * @param int
+   * @param int
+   * @return bool (result of read)
    */
-  public function readByObjectClass($objectClass, $messageType = 0, $objectKey = null)
+  public function readByObjectClass($user_id, $objectClass, $messageType = 0, $objectKey = null)
   {
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
 
-    return $this->readByObjectType(SystemLog::getObjectType($objectClass), $messageType, $objectKey);
+    $objectType = SystemLog::getObjectType($objectClass);
+    if (empty($objectType))
+    {
+      return false;
+    }
+
+    return $this->readByObjectType($user_id, $objectType, $messageType, $objectKey);
   }
 
   /**
@@ -243,23 +276,35 @@ class Subscription extends BaseModel
    * set object_key from $obj->$_pk, else use objKey directly if it is
    * not false.
    *
+   * Return false if $obj is not a supported class, else true
+   *
    * @param string
    * @param mixed
+   * @return bool
    */
   public function setFromObj($obj, $objKey = false)
   {
-    $this->global_type = $obj->logGetGlobalClass();
-    $this->object_type = get_class($obj);
+    // make sure that $obj is a supported class first
+    $gblType = SystemLog::getGlobalType($obj->logGetGlobalClass());
+    $objType = SystemLog::getObjectType(get_class($obj));
+    if (($gblType === false) && ($objType === false))
+    {
+      return false;
+    }
+
+    $this->global_type = $gblType;
+    $this->object_type = $objType;
 
     if ($objKey === true)
     {
-      $this->object_key = $this->getPK();
+      $this->object_key = $obj->getPK();
     }
     elseif ($objKey !== false)
     {
       $this->object_key = $objKey;
     }
 
+    return true;
   }
 
   /**
@@ -365,6 +410,100 @@ class Subscription extends BaseModel
     }
 
     return $list;
+  }
+
+  /**
+   * add a new subscription
+   *
+   * $objectClass should be the classname of a model.  If it is numeric,
+   * the corresponding classname will be looked up.
+   *
+   * $message_type is the object--class-defined message type to
+   * subscribe to.
+   *
+   * $object_key is a key into $objectClass.  This method will first
+   * check to see if $object_key exists inside $object_type (as long as
+   * $object_key is not empty).
+   *
+   * this method will update an existing subscription matching the same
+   * $objectClass, $messageType, $objectKey
+   *
+   * @param int
+   * @param mixed string | int
+   * @param int
+   * @param int
+   * @return bool (true if record created or modified)
+   */
+  public static function add($user_id, $objectClass, $messageType = 0, $objectKey = null)
+  {
+    $ci = & get_instance();
+    $ci->load->model_only('SystemLog');
+
+    $thisObj = new self();
+
+    $className = (is_numeric($objectClass)) ? SystemLog::getObjectClass($objectClass) : $objectClass;
+    if (!$thisObj->readByObjectClass($user_id, $objectClass, $messageType, $objectKey))
+    {
+      // verify className exists
+      $objectType = SystemLog::getObjectType($className);
+      if ($objectType !== false)
+      {
+        // need an object of className to pass into $thisObj->setFromObj
+        $obj = $ci->load->model_temp($className);
+        if (!is_null($objectKey))
+        {
+          $obj->read($objectKey);
+          if (!$obj->exists())
+          {
+            // objectKey doesn't exist (when we expect it to exist)
+            return false;
+          }
+
+        }
+
+        $thisObj->setFromObj($obj, true);
+        $thisObj->user_id = $user_id;
+        $thisObj->message_type = $messageType;
+      }
+
+    }
+
+    $thisObj->setModified();
+    $thisObj->setProcessed();
+    $thisObj->save();
+
+    return true;
+  }
+
+  /**
+   * calls 'add' because 'add' does a modify-if-exists, and we want
+   * 'modify' to add-if-not-exist
+   */
+  public static function modify($user_id, $objectClass, $messageType = 0, $objectKey = null)
+  {
+    return self::add($user_id, $objectClass, $messageType, $objectKey);
+  }
+
+  /**
+   * remove an existing subscription by subscription id
+   * - check to make sure that the subscription belongs to the currently
+   *   logged in user if user_id is specified
+   *
+   * @param int
+   * @return bool (result of delete)
+   */
+  public static function remove($id, $user_id = null)
+  {
+    $obj = new self();
+
+    $conditions[$obj->_pk] = $id;
+    if (!is_null($user_id))
+    {
+      $conditions['user_id'] = $user_id;
+    }
+
+    $obj->read($conditions);
+    return $obj->delete();
   }
 
 }
