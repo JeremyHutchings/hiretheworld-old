@@ -4,12 +4,18 @@
   </div>
   <div class="span-24 last" id="form">
     <form id="hire" action="<?= HTW.'freelance/applications/hireSubmit' ?>" method="post" enctype="multipart/form-data">
-      <div class="span-15 last append-bottom prepend-top">
+      <div class="span-20 last prepend-top">
         <div class="span-4 align-right header-sm">
           <?= form_label('Contractor\'s Title') ?>:
         </div>
-        <div class="span-11 last">
-          <?= form_input('provider_title','','class="required span-10"') ?>
+        <div class="span-16 last">
+          <?= form_input('provider_title','','class="required span-13"') ?>
+        </div>
+      </div>
+      <div class="span-20 last">
+        <div class="span-4 append-bottom"> </div>
+        <div class="span-16 last">
+          <p class="small">Give your new hire a fitting position title. This title will help to differentiate between multiple contracts.</p>
         </div>
       </div>
       <div class="span-24 last append-bottom">
