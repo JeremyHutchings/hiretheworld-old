@@ -43,7 +43,6 @@ div.frame.toolbar {
 
 .statusbar {
   display: block;
-  line-height: 1em;
   margin-bottom: 0;
 }
 
@@ -61,13 +60,16 @@ div.frame.toolbar {
   color: #666;
   font-size: 1.5em;
   font-weight: normal;
-  padding-bottom: 5px;
+}
+
+.statusbar td {
+  line-height: 1;
 }
 
 .statusbar.small th {
   color: #666;
   padding-bottom: 0px;
-  padding-top: 5px;
+  padding-top: 0px;
 }
 
 .statusbar td {
@@ -93,18 +95,17 @@ div.frame.toolbar {
   padding-left: 10px;
 }
 
-.statusbar ul {
+.toolbar ul {
   list-style-type: none;
   float: right;
   margin: 0;
+}
+
+.toolbar li {
   margin-bottom: 5px;
 }
 
-.statusbar li {
-  margin-bottom: 5px;
-}
-
-.statusbar li a {
+.toolbar li a {
   color: #0978BE;
   font-size: 12px;
 }
