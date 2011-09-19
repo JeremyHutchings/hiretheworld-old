@@ -7,7 +7,7 @@
  * @package Application
  * @subpackage Models
  */
-class UsersFilters extends BaseModel
+class UserFilter extends BaseModel
 {
   // db attributes;
   /** @var integer */

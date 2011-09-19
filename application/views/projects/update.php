@@ -21,7 +21,7 @@
       $proj = $system_project->load($proj);
       $proj->obj = $proj->project_factory();
 
-      $breadcrumbs = UsersFilters::subcategoryBreadcrumbs($proj->project_type, $proj->project_subcategory_id);
+      $breadcrumbs = UserFilter::subcategoryBreadcrumbs($proj->project_type, $proj->project_subcategory_id);
       $breadcrumbStr = '';
       foreach ($breadcrumbs as $breadcrumb)
       {

@@ -62,7 +62,7 @@ class SystemLog extends BaseModel
     'Job'           => 3,   // freelance jobs
     'VT_Contest'    => 5,   // video contests
     'SystemProject' => 50,  // system projects
-    'UsersFilters'  => 100, // custom user filters
+    'UserFilter'    => 100, // custom user filters
   );
 
   /** @var array - mapping table to give each global model object an id */
