@@ -88,11 +88,11 @@ class Job extends BaseProject
   /** @var static array */
   static $_STATUS = array(
     'draft'        => 1,   // Visible for the owner only. Owner can edit/delete/publish
-    'canceled'     => 2,   // Visible for the owner only. Owner can repost (create another job posting with the same content)
+    'canceled'     => 2,   // Visible for the owner only. Owner can repost (create another job with the same content)
     'pending'      => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
     'open'         => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
     'hired'        => 5,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
-    'ended'        => 6    // Has an assignment finished. Visible on the browse page. Owner can repost (create another job posting with the same content)
+    'ended'        => 6    // Has an assignment finished. Visible on the browse page. Owner can repost (create another job with the same content)
   );
 
   // All the select filters applicable to this model
@@ -893,6 +893,9 @@ class Job extends BaseProject
 
   /**
    * Changes the job status to 'hired' and sets the start date.
+   *
+   * @param {boolean} $keepPosted: if set to true, the job posting will be kept open.
+   * By default we close job posting at this point
    *
    * @return {boolean}
    */
