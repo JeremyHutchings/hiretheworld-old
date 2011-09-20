@@ -1,7 +1,7 @@
 function qtips() {
   $('#user-filters a[id]').each(function(){
     $(this).qtip({
-      content: '<div class="user-filter-tooltip"><a class="delete-filter" href="'+$(this).attr('id')+'"><span class="user-filter-delete-icon-placeholder" /></a><span class="user-filter-icon-divider">|</span><a class="rename-filter" href="'+$(this).attr('id')+'"><span class="user-filter-pencil-icon-placeholder" /></a></div>',
+      content: $('#qtip-content').html(),
       position: {
         my: 'right center',
         at: 'left center'
@@ -526,10 +526,13 @@ $(function(){
 
     $.getJSON( url, function( data ) {
       if( data.response === true ) {
-        subscribe_link.text( 'u' );
         new_url = subscribe_link.attr('next_url');
+        new_text = subscribe_link.attr('next_text');
+        current_text = $('.email-text', subscribe_link).text();
         subscribe_link.attr('next_url', subscribe_link.attr('href'));
         subscribe_link.attr('href',new_url);
+        subscribe_link.attr('next_text', current_text);
+        $('.email-text', subscribe_link).text( new_text );
       }
     });
   });
