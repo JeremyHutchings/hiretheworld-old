@@ -330,6 +330,9 @@
         // MKTBASEPATH that will be available to $static_file
         define('MKTBASEPATH', $full_mkt_path);
 
+        // include general helper
+        include('mkt/helpers/general_helper.php');
+        
         // direct include
         include($static_file);
       }

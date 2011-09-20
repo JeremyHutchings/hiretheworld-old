@@ -2798,3 +2798,10 @@
   value: 5
   date: |
     2011-09-08 19:05:56
+- source_id: 1314
+  rating_id: 5
+  site: 3
+  user_id: 7
+  value: 5
+  date: |
+    2011-09-16 00:58:07

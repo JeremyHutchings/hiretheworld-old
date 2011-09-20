@@ -40,7 +40,7 @@
           </li>
           <li>
             Project type:
-            <a href="<?= site_url('idea-contests/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
+            <a href= <?=site_url("browse/".url_title("{$project->projectType()->name} Idea Contests") . ":(c{$project->projectType()->id})") ; ?> title="view all projects in this category">
               <?= $project->projectType()->_html->name ?>
             </a>
           </li>

@@ -65,13 +65,60 @@ class Assignment_rateSite extends CIUnit_TestCase
   {
   }
   
+  public function testStatus()
+  {
+    $a = m::mock('Assignment[isActive, isEnded]');
+    $now = date('Y-m-d H:i:s');
+    $before = new DateTime(date('2011-09-14 17:00:00'));
+    $after = new DateTime(date('2015-09-14 17:00:00'));
+    
+    //echo 'Before: ' . $before->format('Y-m-d') . ' After: ' . $after->format('Y-m-d');
+    $a->shouldReceive('isActive')->andReturn(true)->once();
+    
+    $a->start_date = $before->format('Y-m-d H:i:s');
+    $a->end_date = $after->format('Y-m-d H:i:s');
+    
+    $this->assertEquals('Started ' . diffToString(diff($now, $before->format('Y-m-d H:i:s'))), $a->status());
+    
+    $a->shouldReceive('isActive')->andReturn(false);
+    $a->shouldReceive('isEnded')->andReturn(true)->once();
+    
+    $this->assertEquals('Ended ' . diffToString(diff($now, $after->format('Y-m-d H:i:s'))), $a->status());
+    
+    $a->shouldReceive('isEnded')->andReturn(false);
+    $this->assertEquals('', $a->status());
+  }
+  
+  public function testRateSite()
+  {
+    global $a, $owner;
+    $this->dbfixt(array('site_ratings' => 'AssignmentTest_rateSite/site_ratings'));
+    $rating = array('5' => 5);
+    $a->id = 1314;
+    $owner->id = 007;
+    
+    $a->rateSite($rating, 'client');
+    $query = $this->CI->db->where(array('source_id' => 1314, 'rating_id' => 5, 'user_id' => 7))->get('site_ratings')->result();
+    
+    foreach ($query as $row){
+      $this->assertEquals(1314, $row->source_id);
+    }
+    
+    $a->provider_id = 1314;
+    $a->rateSite($rating, 'provider');
+    $query = $this->CI->db->where(array('source_id' => 1314, 'rating_id' => 5, 'user_id' => 7))->get('site_ratings')->result();
+    
+    foreach ($query as $row){
+      $this->assertEquals(1314, $row->source_id);
+    }
+  }
   function testTerms()
   {
     global $a, $candidate, $job;
     $user = $this->CI->load->model_temp('HTW_User', true, false);
     
     $job->shouldReceive('isFixed')->andReturn(true)->once();
-    $job->shouldReceive('isHourly')->andReturn(false);
+    $job->shouldReceive('isHourly')->andReturn(false)->once();
     
     $candidate->shouldReceive('bidDescription')->andReturn('full USD');
     $candidate->shouldReceive('bid')->with('money')->andReturn('money USD');
@@ -86,6 +133,9 @@ class Assignment_rateSite extends CIUnit_TestCase
     
     $job->shouldReceive('isFixed')->andReturn(false);
     $this->assertEquals('', $a->terms($user));
+    
+    $job->shouldReceive('isHourly')->andReturn(true);
+    $this->assertEquals('Hourly - short', $a->terms($user));
   }
   
   function testHoursBilled(){
@@ -138,16 +188,13 @@ class Assignment_rateSite extends CIUnit_TestCase
     global $a;    // freelance site = 3
     $this->dbfixt(array('provider_comments' => 'AssignmentTest_rateSite/provider_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
     
-    // @todo: non exisiting assignments
-    //$this->assertEquals('', $a->feedbackCommentsProvider());
-    
     //regular test
     $a->id = 201; // assignment id has to match the source id in provider_comments
     //echo $this->CI->db->last_query();
     $this->assertEquals('LOVE THE STOCK CLIPART ROSES...GEEESH PEOPLE COME ON BE AN ARTIST AND CREATE YOUR OWN ROSES PATTERNS', $a->feedbackCommentsProvider());
     
     // two of the records match this condition
-    // @todo: feedbackcomments() will only retrive the first row's body
+    // impossible to have two records matcheing
     $a->id = 203;
     $this->assertEquals('This\'s gonna be interesting. Clipart is bad for sure.', $a->feedbackCommentsProvider());
     
@@ -165,15 +212,12 @@ class Assignment_rateSite extends CIUnit_TestCase
     global $a;    // freelance site = 3   
     $this->dbfixt(array('client_comments' => 'AssignmentTest_rateSite/client_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
     
-    // @todo: non exisiting assignments
-    //$this->assertEquals('', $a->feedbackCommentsClient());
-    
     //regular test
     $a->id = 206; // assignment id has to match the source id in client_comments
     $this->assertEquals('Nice start ;)', $a->feedbackCommentsClient());
     
     // two of the records match this condition
-    // @todo: feedbackcomments() will only retrive the first row's body
+    // impossible to have two records matcheing
     $a->id = 207;
     $this->assertEquals('I\'m glad to see another opportunity for all designers...Wish DT all the best for the start.', $a->feedbackCommentsClient());
     
@@ -188,13 +232,12 @@ class Assignment_rateSite extends CIUnit_TestCase
   
   function testComments()
   {
-    // @todo: codestyle: we can safely remove the else clause in commenets function
     global $a;
     $user = $this->CI->load->model_temp('HTW_User', true, false);
     $this->dbfixt(array('provider_comments' => 'AssignmentTest_rateSite/provider_comments','client_comments' => 'AssignmentTest_rateSite/client_comments', 'comments' => 'AssignmentTest_rateSite/comments'));
     
-    // @todo: non existing user
-    //$this->assertEquals('', $a->comments($user));
+    // non existing user
+    $this->assertEquals('', $a->comments($user));
     
     // user_id != provider_id
     // nothing matchest this client_id in database
@@ -202,7 +245,7 @@ class Assignment_rateSite extends CIUnit_TestCase
     $a->provider_id = 100;
     $user->id = 102;
     $this->assertEquals('', $a->comments($user));
-    //$this->assertEquals('', $a->comments($user->id)); // todo: for all models to be consistent, shouldn't we add user_id to a possible input??
+    $this->assertEquals('', $a->comments($user->id)); 
     
     // something matches this client_id in database
     $a->id = 206;
@@ -222,14 +265,20 @@ class Assignment_rateSite extends CIUnit_TestCase
   {
     /*global $a, $job;
     $this->CI->load->model('Basemodel');
-    $basemodel = m::mock('Basemodel');
+    //$basemodel = m::mock('Basemodel');
     
     // no end dates
     // save() returns true
-    $basemodel->shouldReceive('save')->andReturn(true);
+    //$basemodel->shouldReceive('save')->andReturn(true);
     
     $job->shouldReceive('end')->andReturn(true)->once();
-    $a->shouldReceive('parent')->andReturn($basemodel);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->application_id = 1;
+    $a->provider_id = 1;
+    $a->reason_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    //$a->shouldReceive('parent')->andReturn($basemodel);
     echo $a->save();
     
     // $job->shouldReceive('end')->andReturn(false)->once();
@@ -243,5 +292,92 @@ class Assignment_rateSite extends CIUnit_TestCase
     // $job->shouldReceive('end')->andReturn(false)->once();
     // $this->assertFalse($a->save());
     */
+  }
+  
+  public function tesetValidateChild()
+  {
+    /***************** Attribute of Assignment ******************
+      
+      id, job_id, provider_id, start_date, end_date, reason_id
+    
+    ************************************************************/
+    
+    //id
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    //$a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());  
+    
+    //job_id
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    //$a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    $a->job_id = -1;
+    $this->assertFalse($a->validateChild());
+    
+    // provider_id
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    //$a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    $a->provider_id = 0;
+    $this->assertFalse($a->validateChild());
+    
+    // start_date
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    //$a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    $a->start_date = 1;
+    $this->assertFalse($a->validateChild());
+    
+    // end_date
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    //$a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    $a->end_date = 1;
+    $this->assertFalse($a->validateChild());
+    
+    // reason_id
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    //$a->reason_id = 1;
+    $this->assertFalse($a->validateChild());
+    
+    // return true
+    $a = $this->CI->load->model_temp('Assignment', true, false);
+    $a->id = 1;
+    $a->job_id = 1;
+    $a->provider_id = 1;
+    $a->start_date = date('Y-m-d H:i:s');
+    $a->end_date = date('Y-m-d H:i:s');
+    $a->reason_id = 1;
+    $this->assertTrue($a->validateChild());
   }
 }

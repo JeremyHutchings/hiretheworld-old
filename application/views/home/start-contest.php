@@ -28,7 +28,7 @@
       <div class="span-14 prepend-top last" id="idea">
         <h2>Domain Naming</h2>
         <h2>Company Naming</h2>
-        <h2>Creatvie Problem Solving</h2>
+        <h2>Creative Problem Solving</h2>
       </div>
       <div class="span-24 text-center prepend-top append-bottom">
         <a href="<?= site_url('idea-contests/projects/new') ?>" title="Start an idea contest" class="action large">Start an Idea Contest</a>

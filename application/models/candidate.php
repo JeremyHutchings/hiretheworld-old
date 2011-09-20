@@ -148,7 +148,7 @@ class Candidate extends BaseModel
     $xlist = $this->db
       ->select('fr_candidates.job_id')
       ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('fr_job.deleted=0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
+      ->where('fr_jobs.deleted = 0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
       ->get()->result();
 
     $arr = array();
@@ -156,7 +156,6 @@ class Candidate extends BaseModel
     {
       $arr[] = $obj->job_id;
     }
-
     return $arr;
   }
 
@@ -506,7 +505,7 @@ class Candidate extends BaseModel
    *
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job
-   * @param {object} $input : data to be populated (optional)
+   * @param {object} $input : data to be populated (optional) We're going to use an array because testing w/o we don't know how to do.
    * @param {string} $startStatus : an application status to start from (optional).
    *
    * @return {object}
@@ -518,9 +517,9 @@ class Candidate extends BaseModel
     // Create a model for the application's provider if an ID is all we have so far
     if( !is_object($user) )
     {
-      $ci->load->model('htw_user', 'htw_user');
-      $ci->htw_user->read($user);
-      $user = $ci->htw_user;
+      $ci->load->model('htw_user', 'user');
+      $ci->user->read($user);
+      $user = $ci->user;
     }
 
     // We don't keep a log of all the applications for now, so whenever a new application
@@ -540,30 +539,42 @@ class Candidate extends BaseModel
     }
 
     // Populate application with new data
-    if( !is_null($input) ) $this->populate($input);
-
+    if( !is_null($input) )
+    {
+      $this->populate($input);
+    }
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
     $this->provider_id = $user->id;
 
     // If the initial status was specified - start with it
     if( !is_null($startStatus) )
+    {
       $this->status = self::$_STATUS[$startStatus];
+    }
     // If the freelancer was previously invited for this job, the status changes straight to 'interviewing'
     elseif( $previousStatus == self::$_STATUS['invited'] )
+    {
       $this->status = self::$_STATUS['interviewing'];
+    }
     elseif( $previousStatus > 0 )
+    {
       $this->status = $previousStatus;
+    }
     // The application initial status depends on the freelancer's profile:
     // he can't really aply for jobs until he reaches the certain percent of profile completeness
-    elseif( !$ci->htw_user->hasCompleted('registration') )
+    elseif( !$ci->user->hasCompleted('registration') )
       $this->status = self::$_STATUS['draft'];
     else
+    {
       $this->status = self::$_STATUS['applied'];
-
+    }
     // For some reason we store an actual dollar amount for upfront payments while changing a persent on the front-end...
-    if( !is_null($input) and $input->post('upfront_percent') !== false )
+    if( !is_null($input) and $input->post('upfront_percent') !== false)
+    {
       $this->upfront_payment = round($this->bid * $input->post('upfront_percent') / 100, 2);
+
+    }
 
     $this->save();
 
@@ -605,7 +616,7 @@ class Candidate extends BaseModel
    */
   public function interview()
   {
-    if( !$this->is('hired') and !$this->application->is('pending') )
+    if( !$this->is('hired') and !$this->is('pending') )
       $this->status = self::$_STATUS['interviewing'];
     $this->save();
   }
@@ -626,6 +637,7 @@ class Candidate extends BaseModel
   {
     $this->status = self::$_STATUS['withdrawn'];
     $this->save();
+
   }
 
   /**

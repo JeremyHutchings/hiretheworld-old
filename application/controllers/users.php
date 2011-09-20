@@ -205,6 +205,15 @@ class Users extends CI_Controller {
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
 
+      if( $this->session->userdata('project_id') )
+      {
+        $this->load->model('project');
+        $this->project->read( $this->session->userdata('project_id') );
+        $this->project->owner_id = $this->user->id;
+        $this->project->save();
+        $this->session->unset_userdata('project_id');
+      }
+
       register_user_to_campaign( $this->user );
       redirect();
     }
@@ -422,6 +431,7 @@ class Users extends CI_Controller {
         $this->project->read( $this->session->userdata('project_id') );
         $this->project->owner_id = $this->auth_user->id;
         $this->project->save();
+        $this->session->unset_userdata('project_id');
       }
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
