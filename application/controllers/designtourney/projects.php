@@ -1677,6 +1677,7 @@ class Projects extends CI_Controller {
       $this->project->read( $contest_cookie->id ); 
       if( $this->project->exists() and !$this->input->get('continue') and !$this->input->get('step') )
       {
+        $link = '';
         if( $contest_cookie->step == 2 or !isset( $contest_cookie->step ) )
           $link = '<a href="'.site_url('designtourney/projects/new/?continue=2#tab-create-brief', true).'" title="Design Brief" class="action">Yes</a>';
         elseif( $contest_cookie->step == 3 )
@@ -1725,7 +1726,7 @@ class Projects extends CI_Controller {
       elseif( isset( $contest_cookie ) and $contest_cookie !== false )
         $cookie_object->step = $contest_cookie->step;
       else
-        $cookie_object->step = 1;
+        $cookie_object->step = 2;
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
