@@ -205,7 +205,8 @@
             $next_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
             $current_email_text = 'Turn Email Off';
             $next_email_text = 'Turn Email On';
-            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" />';
+            $next_email_src = site_url('application/images/icon/list-item-email-off.png');
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
           }
           else
           {
@@ -213,7 +214,8 @@
             $next_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
             $current_email_text = 'Turn Email On';
             $next_email_text = 'Turn Email Off';
-            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon hidden" />';
+            $next_email_src = site_url('application/images/icon/list-item-email.png');
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
           }
          
           // This is the content of the qTip 
