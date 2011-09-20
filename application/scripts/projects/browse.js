@@ -520,9 +520,9 @@ $(function(){
     ev.preventDefault();
 
     var subscribe_link = $(this);
-    var id = subscribe_link.prev('a').attr('id');
     var url = subscribe_link.attr('href');
-    var new_url;
+    var new_url, new_text, current_text, id;
+    id = $(this).attr('filter_id');
 
     $.getJSON( url, function( data ) {
       if( data.response === true ) {
@@ -532,6 +532,7 @@ $(function(){
         subscribe_link.attr('next_url', subscribe_link.attr('href'));
         subscribe_link.attr('href',new_url);
         subscribe_link.attr('next_text', current_text);
+        $('img.sub-icon','#'+id).toggle(); 
         $('.email-text', subscribe_link).text( new_text );
       }
     });

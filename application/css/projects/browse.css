@@ -168,3 +168,8 @@ label[for="filter_name"]
   width: 88px;
   height: 16px;
 }
+img.sub-icon
+{
+  margin-left: 5px; 
+  vertical-align:middle;
+}

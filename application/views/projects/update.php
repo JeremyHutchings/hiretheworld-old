@@ -205,6 +205,7 @@
             $next_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
             $current_email_text = 'Turn Email Off';
             $next_email_text = 'Turn Email On';
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" />';
           }
           else
           {
@@ -212,13 +213,14 @@
             $next_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
             $current_email_text = 'Turn Email On';
             $next_email_text = 'Turn Email Off';
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon hidden" />';
           }
          
           // This is the content of the qTip 
           echo '
             <div id="qtip-content" class="hidden">
               <div class="user-filter-tooltip">
-                <a class="subscribe-link" href="'.$current_action.'" next_url="'.$next_action.'" next_text="'.$next_email_text.'">
+                <a class="subscribe-link" href="'.$current_action.'" next_url="'.$next_action.'" next_text="'.$next_email_text.'" filter_id = "'.$user_filter->id.'">
                   <span class="user-filter-email-icon-placeholder" /><span class="email-text">'.$current_email_text.'</span>
                 </a>
                 <span class="user-filter-icon-divider">|</span>
@@ -232,7 +234,7 @@
               </div>
             </div>';
             
-          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-2" id="' . $user_filter->_html->id . '" current_action="'.$current_action.'" next_action="'.$next_action.'">' . $user_filter->_html->name . '</a>';
+          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-2" id="' . $user_filter->_html->id . '" current_action="'.$current_action.'" next_action="'.$next_action.'">' . $user_filter->_html->name .$sub_icon.'</a>';
         }
       ?>
     </div>
