@@ -272,9 +272,6 @@ class UserFilter extends BaseModel
     $this->name               = "ALL";
     $this->display_order      = 0;
     $this->sort_order         = "time|amount|total|entries|type";
-    $this->view_notification  = 0;
-    $this->view_email         = 0;
-    $this->view_rss           = 0;
     $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
     $this->modified_low       = -1;
     $this->modified_high      = -1;
@@ -1438,11 +1435,6 @@ class UserFilter extends BaseModel
       $valid = false;
     }
 
-    if ($this->invalidFlag(array('view_notification', 'view_email', 'view_rss')))
-    {
-      $valid = false;
-    }
-
     // global status mask currently only goes up to 2^5
     if ($this->global_status_mask >= 32)
     {
@@ -1596,8 +1588,6 @@ class UserFilter extends BaseModel
 
     $fixed_sort_order = $this->validateSortOrder();
     $this->sort_order = ($fixed_sort_order !== false) ? implode('|', $fixed_sort_order) : '';
-
-    $this->fixFlag(array('view_notification', 'view_email', 'view_rss'));
 
     // global status mask currently only goes up to 2^5
     $this->global_status_mask &= 32 - 1;
