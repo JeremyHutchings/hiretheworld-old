@@ -340,6 +340,22 @@ class Subscription extends BaseModel
   }
 
   /**
+   * return a list of user_id's that have subscriptions
+   *
+   * @return array
+   */
+  public static function getSubscribedUsers()
+  {
+    $obj = new self();
+    $table = $obj->_table;
+
+    $ci = &get_instance();
+    $ci->load->helper('array');
+
+    return extract_subelements_from_array($ci->db->select('user_id')->distinct()->get($table)->result(), 'user_id');
+  }
+
+  /**
    * return a list of subscription records (ids) to run
    *
    * @param int

@@ -57,22 +57,26 @@ class Tasks extends CI_Controller {
 
   function processSubscriptions($verification = null)
   {
-    echo "<pre>";
     // UPC code of crystal light.
     //if( $verification != '6810006839' )
     //  return;
 
     $this->load->model(array('Subscription', 'SystemLog'));
 
-    $logEntries = $this->Subscription->runPendingSubscriptions();
-    if (count($logEntries))
+    $users = $this->Subscription->getSubscribedUsers();
+    foreach ($users as $user)
     {
-      // emit email through standard email view
-      $data['logEntries'] = $logEntries;
-      $data['view'] = 'emails/batch-projects';
-      $buf = $this->load->view('emails/email', $data);
+      $logEntries = $this->Subscription->runPendingSubscriptions($user);
+      if (count($logEntries))
+      {
+        // emit email through standard email view
+        $data['logEntries'] = $logEntries;
+        $data['view'] = 'emails/batch-projects';
+        $buf = $this->load->view('emails/email', $data);
 
-      echo $buf;
+        echo $buf;
+      }
+
     }
 
   }
