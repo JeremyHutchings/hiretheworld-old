@@ -175,6 +175,206 @@
           </div>
         <? endif ?>
       </div>
+      
+      
+      <div class="widget">
+
+        <!-- Contest -->
+        <div class="widget grey">
+          <img class = "type" src="application/images/widget/dashboard-widgets-contests.png" />
+          <h4>
+            Contests I Am Managing 
+          </h4>
+          <span class = "status">(1 Open 
+          <div class="divide">&nbsp;</div>
+          1 Wrap Up
+          <div class="divide">&nbsp;</div>
+          3 Closed)</span>
+          
+          <div class ="down-arrow">
+            <img class = "down" src="application/images/widget/dashboard-widgets-down.png" />
+          </div>
+        </div>
+
+        
+        <ul>
+          <div class = "dropdown">
+          <table width = '100%'>
+            <tr>
+              <td >
+                <div class="span-5"><div class = "grey">Title</div></div>
+              </td>
+              <td ><div class = "icon-entries-small"><div class = "grey">entries</div></div>
+              </td>
+              <td ><div class = "icon-comments-small"><div class = "grey">comments</div></div>
+              </td>
+              <td colspan = '2'><div class = "icon-time-small"><div class = "grey">time remaining/date ended</div></div>
+              </td>
+            </tr>
+            
+            <tr>
+              <td colspan = '5'>
+                <hr>
+              </td>
+            </tr>
+            
+            <? foreach($contests as $contest): $contest = $contestObject->load($contest) ?>
+              <? if($dt_user->owns($contest)): // contests I am managing ?>
+                <tr>
+                  <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
+                  <td width = '50%'>
+                    <a class = "bluelink" href="<?= $default_href ?>"><?= $contest->_html->name ?></a>
+                  </td>
+                  
+                  <td  width = '15%'>
+                    <div class = "bluetext"><?= $contest->numberOfEntries() ?></div>
+                  </td>
+                  <td  width = '15%'>
+                    <div class = "bluetext"><?= $contest->commentsCount() ?></div>
+                  </td>
+                  <? if ( $contest->status('Open') ): ?>
+                    <td  width = '15%'>
+                      <div class = "time"> <?= $contest->remainingTime() ?> </div>
+                    </td>
+                    
+                    <td width = '5%'>
+                      <span class = "icon-status-green icon-left status">Open</span>
+                    </td>
+                  <? elseif ($contest->status('Wrap Up')): ?> 
+                    <td  width = '15%'>
+                      <div class = "time"> 0 
+                      <? if (!$contest->winnersSelected() and $contest->numberOfEntries() > 0): ?>
+                      <a class = "action yellow sticky">pick a winner!</a>
+                      </div>
+                      <? endif ?>
+                    </td>
+                    <td width = '5%'>
+                      <span class = "icon-status-yellow icon-left status">Wrap-up</span>
+                    </td>
+                  <? elseif ($contest->status('Complete')): ?>
+                    <td  width = '15%'>
+                      <div class = "time"> <?= dateShort($contest->end_date()) ?> </div>
+                    </td>
+                    <td width = '5%'>
+                      <span class = "icon-status-red icon-left status">Closed</span>
+                    </td>
+                  <? endif ?>
+                </tr>
+              <? endif ?>
+            <? endforeach ?>
+            
+            <tr>
+              <td colspan = '5'>
+                <hr>
+              </td>
+            </tr>
+          </table>
+      </div>
+
+        </ul>
+        
+        <div class = "foot">
+          <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
+          <div class="divide">&nbsp;</div>
+          <div class = "bluetext"><a class = "bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></div>
+        </div>
+      </div>
+
+      <p />
+      
+      <div class="widget">
+        <!-- Job -->
+        <div class="widget grey">
+          <img class = "type" src="application/images/widget/dashboard-widgets-jobs.png" />
+          <h4>
+            Jobs I Am Managing 
+          </h4>
+          <span class = "status">(1 Open 
+          <div class="divide">&nbsp;</div>
+          3 Closed)</span>
+          
+          <div class ="down-arrow">
+            <img class = "down" src="application/images/widget/dashboard-widgets-down.png" />
+          </div>
+        </div>
+
+        
+        <ul>
+          
+
+          <div class = "dropdown">
+              <table width = '100%'>
+                <tr>
+                  <td >
+                    <div class = "grey">Title</div>
+                  </td>
+                  <td><div class = "icon-entries-small"><div class = "grey">applicants</div></div>
+                  </td>
+                 
+                  </td>
+                  <td colspan = '2'><div class = "icon-time-small"><div class = "grey">status</div></div>
+                  </td>
+                </tr>
+                
+                <tr>
+                  <td colspan = '4'>
+                    <hr>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <a href = "#" class = "bluelink">This one's for you and me. </a>
+                  </td>
+                  <td>
+                    <div class = "bluetext" >6 &nbsp;</div><a class = "action yellow sticky">new!</a>
+                    
+                  </td>
+                  <td>
+                    <div class = "time">Last message sent 46 mins ago</div>
+                  </td>
+                  
+                  <td>
+                    <span class = "icon-status-green icon-left status">Open</span>
+                  </td>
+                </tr>
+                
+               
+                <tr>
+                  <td width = '50%'>
+                    <a href = "#" class = "bluelink">This one's for you and me. </a>
+                  </td>
+                  <td width = '15%'>
+                    <div class = "bluetext">150</div>
+                    
+                  </td>
+                  <td  width = '30%'>
+                    <div class = "time">Closed on Sep 12, 2011</div>
+                  </td>
+                  
+                  <td width = '5%'>
+                    <span class = "icon-status-red icon-left status">Closed</span>
+                  </td>
+                </tr>
+                
+                <tr>
+                  <td colspan = '4'>
+                    <hr>
+                  </td>
+                </tr>
+              </table>
+          </div>
+
+        </ul>
+        
+        <div class = "foot">
+          <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
+          <div class="divide">&nbsp;</div>
+          <div class = "bluetext"><a href = "#" class = "bluelink"> Post a New Job</a></div>
+        </div>
+      </div>
+       
+ 
+      
       <div class="portalBlock span-15">
         <div class="portalHeader">
           <h3>My Recent Contests</h3>

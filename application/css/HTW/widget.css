@@ -1,0 +1,180 @@
+﻿ /*----------------------------------------
+ *
+ * Navigation Bar, main components
+ *
+ ----------------------------------------*/
+
+/* Container */
+.widget {
+  display: inline-block;
+  width: 100%;
+  border: 1px solid #e5e6e6;
+  
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+
+/* Image properties */
+.widget img.type {
+  padding-right: 0.5em;
+  padding-left: 0.5em;
+  padding-top: 0;
+}
+
+/* Grey Text */
+.widget.grey {
+  background-color: #f2f5f4;
+  border: 0px;
+  -webkit-border-radius: 0px;
+  height: 24px;
+}
+
+/* Blue Text */
+.widget div.bluetext{
+  display: inline-block;
+  font-size: 110%;
+  color: #0978BE;
+  font-weight: bold;
+}
+
+/* Link Color */
+.widget a.bluelink {
+  color: #0978BE;
+}
+
+.widget h4 {
+  display: inline-block;
+  font-weight: bold;
+  vertical-align: super;
+}
+
+/* Status ( Open | Wrap Up | Closed ) */
+.widget .status{
+  font-size: 120%;
+  color: #8C8F94;
+  font-weight: bold;
+  display: inline-block;
+  vertical-align: super;
+}
+
+/* divider between texts */
+.widget div.divide {
+  background: #5c5c5c;
+  width: 1px;
+  margin: 0px 5px 0px 5px;
+  padding: 0px 0px 0px 0px;
+  display: inline-block;
+  height: 17px;
+  vertical-align: sub;
+}
+
+/* Widget Description */
+.widget .header {
+  padding-top: 2px;
+  font-size: 120%;
+  font-weight: bold;
+  vertical-align: super;
+  display: inline-block;
+}
+
+/* properties of Arrow pointing down */
+.widget .down-arrow {
+  float: right;
+  padding-top: 4px;
+  padding-right: 5px;
+}
+
+/* properties of arrow pointing up */
+.widget .up-arrow{
+  float: right;
+  display: inline-block;
+  vertical-align: sub;
+  padding-top: 4px;
+  padding-right: 5px;
+}
+
+/* properties of unorder list */
+.widget ul {
+  padding-left: 8px;
+  display: block;
+  margin: 0 0 0 0;
+}
+
+/* Footer of the widget */
+.widget div.foot{
+  padding-left: 15px;
+  padding-top: 15px;
+  display: inline-block;
+  padding-bottom: 15px;
+  font-size: 100%;
+}
+
+/*----------------------------------------
+ *
+ * dropdown css
+ *
+ ----------------------------------------*/
+
+/* Container */
+.widget .dropdown {
+  background: transparent;
+}
+
+/* Grey Text */
+.widget .dropdown div.grey{
+  color: #8C8F94;
+  display: inline-block;
+  font-size: 90%;
+  vertical-align: middle;
+}
+
+/* text related to time */
+.widget .dropdown div.time{
+  font-size: 105%;
+  font-weight: bold;
+}
+
+/* table properties */
+.widget .dropdown table{
+  padding: 0 0 0 0;
+  white-space:nowrap;
+  margin: 0 0 0 0;
+  border: 0px;
+}
+
+/* overwrite the td of stripped colors */
+.widget .dropdown tbody  td {
+  background-color: transparent;
+  padding-bottom: 4px;
+}
+
+/* properties of horizontal bar */
+.widget .dropdown hr{
+  padding: 0 0 0 0;
+  height: 1px;
+  margin: 0 0 0 0;
+}
+
+/* Yellow-bordered sticky button notice */
+.widget .dropdown a.sticky {
+  padding: 0px 2px 0px 2px;
+  min-width: 30px;
+  font-size: 90%;
+}
+
+
+
+.widget .dropdown a.sticky:hover {
+  cursor: default;
+  text-decoration: none;
+}
+
+/* properties of status (Open - green, Wrap up - yellow, Closed - red) */
+.widget .dropdown span{
+  font-size: 100%;
+  font-weight: normal;
+  vertical-align: middle;
+}
+
+
