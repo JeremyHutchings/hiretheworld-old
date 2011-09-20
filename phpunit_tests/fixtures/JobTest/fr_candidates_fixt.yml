@@ -1,0 +1,50 @@
+- job_id: 1
+  provider_id: 47
+  cover_letter: asdf
+  activity_date: |
+    2010-10-21 11:36:49
+  status: 3
+  invite_msg: 
+  bid: 5.04
+  upfront_payment: 0
+  delivery: 1
+  file: c651daa31fba6825c4d786783d6a9a30.JPG
+  id: 1
+- job_id: 2
+  provider_id: 47
+  cover_letter: |
+    Hello sir,
+    I am totally qualified for this job.
+    Would you hire me?
+    
+    P.S Here's a picture of my dog
+  activity_date: |
+    2010-10-25 15:38:17
+  status: 2
+  invite_msg: 
+  bid: 15.11
+  upfront_payment: 0
+  delivery: 5
+  file: fc5bb08fb2507c5931bed2e343a3f8c1.JPG
+  id: 2
+- job_id: 2
+  provider_id: 50
+  cover_letter: |
+    Hello Doug,
+    
+    I am interested in applying for the data entry job. I have enough time and reliable internet connection to support the job. I am knowledgeable in excel and sending emails.
+    
+    Thank you.
+    
+    Best regards,
+    Mary Jane
+  activity_date: |
+    2011-04-25 11:56:19
+  status: 3
+  invite_msg: 
+  bid: 17.65
+  upfront_payment: 0
+  delivery: 5
+  file: 
+  id: 3
+
