@@ -72,7 +72,7 @@ class Job extends BaseProject
     'h' => 'Hourly'
   );
   /** @var static string */
-  static $_EXPIRY_PERIOD = 7;
+  static $_EXPIRY_PERIOD = 14;
   /** @var static string */
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
@@ -501,7 +501,7 @@ class Job extends BaseProject
    *
    * @return string
    */
-  public function posted()
+  public function acceptsApplications()
   {
     return( $this->exists() and !$this->deleted and $this->accept_applications
         and !$this->is('draft') and !$this->is('canceled') );
@@ -518,7 +518,7 @@ class Job extends BaseProject
    */
   public function allowApplication($user)
   {
-    if( !$this->posted() ) return false;
+    if( !$this->acceptsApplications() ) return false;
 
     // The user should exist
     $user_id = self::checkUser($user);
@@ -872,7 +872,7 @@ class Job extends BaseProject
     {
       $this->status = self::$_STATUS['open'];
       $this->accept_applications = 1;
-      $this->expiry_date = date( 'Y-m-d', strtotime($this->publish_date).' +'.self::$_EXPIRY_PERIOD.' days' );
+      $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
       return $this->save();
     }
     else return false;
@@ -896,7 +896,7 @@ class Job extends BaseProject
    *
    * @return {boolean}
    */
-  public function start( $keepPosted = false )
+  public function start()
   {
     $this->status = self::$_STATUS['hired'];
     $this->start_date = date('Y-m-d H:i:s');
@@ -927,7 +927,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('canceled') ) return false;
     
     $this->accept_applications = 1;
-    $this->expiry_date = date( 'Y-m-d', strtotime('now +'.self::$_EXPIRY_PERIOD.' days') );
+    $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     return $this->save();
   }
 
@@ -1093,7 +1093,7 @@ class Job extends BaseProject
     {
       // Visibility returns false on private jobs, but we only have to
       // consider private jobs if the job is otherwise visible.
-      return (!$this->private) ? 1 : 0;
+      return( !$this->private and $this->status != self::$_STATUS['canceled'] ) ? 1 : 0;
     }
 
     return 0;
@@ -1117,7 +1117,7 @@ class Job extends BaseProject
       case self::$_STATUS['hired'] :
         if( $this->accept_applications ) return SystemProject::$_GLOBAL_STATUS['open'];
         else return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['close'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }

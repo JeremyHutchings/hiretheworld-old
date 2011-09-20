@@ -446,7 +446,7 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function close($id)
+  public function cancel($id)
   {
     $this->job->read($id);
 
