@@ -218,7 +218,7 @@
          
           // This is the content of the qTip 
           echo '
-            <div id="qtip-content" class="hidden">
+            <div class="hidden qtip-content-'.$user_filter->id.'">
               <div class="user-filter-tooltip">
                 <a class="subscribe-link" href="'.$current_action.'" next_url="'.$next_action.'" next_text="'.$next_email_text.'" filter_id = "'.$user_filter->id.'">
                   <span class="user-filter-email-icon-placeholder" /><span class="email-text">'.$current_email_text.'</span>
