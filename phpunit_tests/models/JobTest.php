@@ -910,8 +910,113 @@ class JobTest extends CIUnit_TestCase
     global $job;
     $job->id = 1;
     $job->status = 3;
-    $this->assertTrue($job->approve());
+    $approval = $job->approve();
+    $this->assertTrue($approval);
+    $this->assertEquals(4, $job->status);
     $job->status = 23;
     $this->assertFalse($job->approve());
+  }
+
+  public function testClose()
+  {
+    global $job;
+    $job->id = 1;
+    $job->status = 1;
+    $test = $job->close();
+    $this->assertTrue($test);
+    $this->assertEquals(2, $job->status);
+  }
+
+  public function testStart()
+  {
+    global $job;
+    $job->id = 1;
+    $job->status = 1;
+    $test = $job->start();
+    $this->assertTrue($test);
+    $this->assertEquals(5, $job->status);
+  }
+
+  public function testEnd()
+  {
+    global $job;
+    $job->id = 1;
+    $job->status = 1;
+    $test = $job->end();
+    $this->assertTrue($test);
+    $this->assertEquals(6, $job->status);
+  }
+
+  public function testDelete()
+  {
+    global $job;
+    $job->id = 1;
+    $job->status = 1;
+    $job->deleted = FALSE;
+    $test = $job->delete();
+    $this->assertEquals( 1, $job->deleted );
+    $this->assertTrue($test);
+  }
+
+  public function testRestore()
+  {
+    global $job;
+    $job->id = 1;
+    $job->status = 1;
+    $job->deleted = TRUE;
+    $test = $job->restore();
+    $this->assertEquals( 0, $job->deleted );
+    $this->assertTrue($test);
+  }
+
+  public function testFooter_Jobs()
+  {
+    global $job;
+    //Get back to this
+  }
+
+  public function testFeeRate()
+  {
+    global $job;
+    $job->id = 1;
+    $this->assertEquals( 0.15, $job->feeRate() );
+  }
+
+  public function testFee()
+  {
+    global $job;
+    $job->budget = 12345.978;
+    $calculatedFee = $job->budget * $job->feeRate();
+    $this->assertEquals($calculatedFee, $job->fee());
+  }
+
+  public function testFilterOptions()
+  {
+    global $job;
+    //Get back to this
+  }
+
+  public function testOptionValue()
+  {
+    global $job;
+
+  }
+
+  public function testProjectGetVisible()
+  {
+    global $job;
+    $parent = $job->parent;
+    $parent->project_deleted = 1; // Returns 0
+    $returnFalse = $job->project_get_visible(); // _project_deleted is returned 0, so first if statement is ditched, it will return 0.
+    $this->assertEquals( 0, $returnFalse );
+
+    $parent->project_global_status = 23; // Default case = 1, returns 1
+    $job->status = 1;
+    while( $job->status < 4 )
+    {
+      $this->assertEquals( 0, $job->project_get_visible() );
+    }
+    $job->status = 4; // visibility is public returns 1
+    $this->assertEquals( 1, $job->project_get_visible());
   }
 }
