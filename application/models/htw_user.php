@@ -1833,6 +1833,47 @@ class HTW_User extends BaseModel
     return $result->row()->number;
   }
 
+  public function systemMessages()
+  {
+    $system_msgs = '';
+
+    // Hardcoded to return just email and payment method verfs for now
+    // Check the database for all system/admin messages in the future
+
+    if( !$this->hasCompleted('email') )
+    {
+      // add email verification sticky to queue
+      $system_msgs[] = 'email';
+    }
+
+    if( !$this->hasVerifiedPaymentMethod() )
+    {
+      if( $this->isInterestedIn('freelance') )
+      {
+        $ci = &get_instance();
+        $ci->load->model('FR_User', 'fr_user', true);
+        $ci->fr_user->read($this->id);
+        if( $ci->fr_user->numberOfJobs() > 0 )
+        {
+          // add payment method sticky
+          $system_msgs[] = 'payment_method';
+        }
+      }
+      elseif( $this->isInterestedIn('design') ) {
+        $ci = &get_instance();
+        $ci->load->model('DT_User', 'dt_user', true);
+        $ci->dt_user->read($this->id);
+        if( $ci->dt_user->tourneysStarted() > 0 )
+        {
+          // add need payment method sticky
+          $system_msgs[] = 'payment_method';
+        }
+      }
+    }
+
+    return $system_msgs;
+  }
+
   /**
    * Return 'true' if the user sent $message (sender_id matches the user).
    *
