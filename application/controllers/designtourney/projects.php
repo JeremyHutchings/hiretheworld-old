@@ -1184,7 +1184,6 @@ class Projects extends CI_Controller {
     get a list of my projects,
     both active and non-active.
    */
-
   function mine($tab = 'all', $page_subtitle = 'Contests')
   {
     if( !$this->auth_user->loggedIn() )
@@ -1193,7 +1192,12 @@ class Projects extends CI_Controller {
       redirect('users/login');
     }
 
-    $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id), array('end_date' => 'desc') );
+    $conditions = array('owner_id' => $this->auth_user->id);
+    if( $tab == 'open' ) $conditions['status'] = array( project::$_STATUS['Open'], project::$_STATUS['Wrap Up'] );
+    elseif( $tab == 'closed' ) $conditions['status'] = array( project::$_STATUS['Complete'], project::$_STATUS['Refund'] );
+    elseif( $tab == 'draft' ) $conditions['status'] = project::$_STATUS['Draft'];
+
+    $data['projects'] = $this->project->get( $conditions, array('end_date' => 'desc') );
     if( $this->auth_user->isAdministrator() )
       $data['projects'] += $this->project->recent();
 

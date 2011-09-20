@@ -209,6 +209,42 @@ class DT_User extends HTW_User {
   }
 
   /**
+   * Returns all contests owned by this user with optional job status in parameter
+   *
+   * @param string $status job status
+   * @access public
+   * @return array
+   */
+  public function contests($status = 'all')
+  {
+    if( !$this->exists() ) return array();
+    
+    $name = 'user_projects_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('project', $name, true);
+    $filter = array(
+      'owner_id'  => $this->id,
+      'status'    => $status
+    );
+
+    return $CI->$name->get($filter);
+  }
+
+  /**
+   * Counts the number of jobs owned by this user with optional job status in parameter
+   *
+   * @param mixed $status
+   * @access public
+   * @return integer
+   */
+  public function numberOfJobs($status = 'all', $includePrivate = false)
+  {
+    $CI = &get_instance();
+    $filter = $this->jobFilter($status, $includePrivate);
+    return $CI->job->count($filter);
+  }
+
+  /**
    * returns an array of design contest objects owned by this user
    *
    * @return array: stdObject

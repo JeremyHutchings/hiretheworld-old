@@ -3,18 +3,23 @@
   <div id="subnavigation" class="container">
     <ul class="button-tabs">
       <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/projects/mine/all') ?>" title="<?= $page_subtitle ?>">
+        <a href="<?= site_url('designtourney/projects/mine/all') ?>" title="All Contests">
           All Contests<? $cnt = $this->auth_user->numberOfTourneysStarted(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'open') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/projects/mine/open') ?>" title="<?= $page_subtitle ?>">
+        <a href="<?= site_url('designtourney/projects/mine/open') ?>" title="Open Contests">
           Open<? $cnt = $this->auth_user->numberOfTourneysStarted(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'closed') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/projects/mine/closed') ?>" title="<?= $page_subtitle ?>">
+        <a href="<?= site_url('designtourney/projects/mine/closed') ?>" title="Closed Contests">
           Closed<? $cnt = $this->auth_user->numberOfTourneysStarted(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+        </a>
+      </li>
+      <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
+        <a href="<?= site_url('designtourney/projects/mine/draft') ?>" title="Draft Contests">
+          Drafts<? $cnt = $this->auth_user->numberOfTourneysStarted(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
     </ul>
