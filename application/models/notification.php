@@ -35,6 +35,7 @@ class Notification extends BaseModel
     'd' => 'Design Contests',
     't' => 'Tips and Tricks',
     'v' => 'Video Contests',
+    'p' => 'New Jobs and Contests',
     'n' => 'Newsletters'
   );
   /** @var static array */
@@ -303,14 +304,6 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => true
     ),
-    '34' => array(
-      'label' => 'New Jobs',
-      'code'  => 'j',
-      'email' => 'emails/new-job-notification',
-      'days'  => true,
-      'user'  => 'p',
-      'default' => true
-    ),
     '35' => array(
       'label' => 'Comments on my entries',
       'code'  => 'd',
@@ -326,9 +319,9 @@ class Notification extends BaseModel
       'default' => true
     ),
     '37' => array(
-      'label' => 'New Projects',
-      'code'  => 'd',
-      'email' => 'emails/new-projects',
+      'label' => 'New Jobs and Contest',
+      'code'  => 'p',
+      'email' => 'emails/batch-projects',
       'days'  => true,
       'user'  => 'p',
       'default' => true
