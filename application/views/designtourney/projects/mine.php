@@ -1,25 +1,28 @@
+<? $cnt = $this->auth_user->numberOfContests(); ?>
+<? if( $cnt > 0 ): ?>
+<? // PAGE HEADER ?>
 <div id="page-header" class="container prepend-top">
   <? // SUBNAVIGATION ?>
   <div id="subnavigation" class="container">
     <ul class="button-tabs">
       <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/projects/mine/all') ?>" title="All Contests">
-          All Contests<? $cnt = $this->auth_user->numberOfContests(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          All Contests<? if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/projects/mine/active') ?>" title="Open Contests">
-          Open<? $cnt = $this->auth_user->numberOfContests('active'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          Open<? $cnt = $this->auth_user->numberOfContests('active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/projects/mine/archive') ?>" title="Closed Contests">
-          Closed<? $cnt = $this->auth_user->numberOfContests('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          Closed<? $cnt = $this->auth_user->numberOfContests('archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/projects/mine/draft') ?>" title="Draft Contests">
-          Drafts<? $cnt = $this->auth_user->numberOfContests('draft'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          Drafts<? $cnt = $this->auth_user->numberOfContests('draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
     </ul>
@@ -88,3 +91,11 @@
     </tbody>
   </table>
 </div>
+<? else: ?>
+<div id="content" class="container">
+  <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
+  <div class="span-12">
+    <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
+  </div>
+</div>
+<? endif ?>

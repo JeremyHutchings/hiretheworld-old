@@ -1729,7 +1729,8 @@ class Projects extends CI_Controller {
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
 
-    if( $this->input->get('clear_old_contest') ) {
+    if( $this->input->get('clear_old_contest') )
+    {
       redirect('designtourney/projects/new');
       exit;
     }
