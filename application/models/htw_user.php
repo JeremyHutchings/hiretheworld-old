@@ -1833,8 +1833,17 @@ class HTW_User extends BaseModel
     return $result->row()->number;
   }
 
+  /**
+   * systemMessages : checks for whether user needs to see sticky system messages
+   *
+   * @access public
+   * @return {array} : array of 
+   */
   public function systemMessages()
   {
+    $ci = &get_instance();
+    $ci->load->model('SystemMessage');
+    
     $system_msgs = '';
 
     // Hardcoded to return just email and payment method verfs for now
@@ -1843,30 +1852,28 @@ class HTW_User extends BaseModel
     if( !$this->hasCompleted('email') )
     {
       // add email verification sticky to queue
-      $system_msgs[] = 'email';
+      $system_msgs[] = SystemMessage::$_TYPES['email'];
     }
 
     if( !$this->hasVerifiedPaymentMethod() )
     {
       if( $this->isInterestedIn('freelance') )
       {
-        $ci = &get_instance();
         $ci->load->model('FR_User', 'fr_user', true);
         $ci->fr_user->read($this->id);
         if( $ci->fr_user->numberOfJobs() > 0 )
         {
           // add payment method sticky
-          $system_msgs[] = 'payment_method';
+          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
         }
       }
       elseif( $this->isInterestedIn('design') ) {
-        $ci = &get_instance();
         $ci->load->model('DT_User', 'dt_user', true);
         $ci->dt_user->read($this->id);
         if( $ci->dt_user->tourneysStarted() > 0 )
         {
           // add need payment method sticky
-          $system_msgs[] = 'payment_method';
+          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
         }
       }
     }

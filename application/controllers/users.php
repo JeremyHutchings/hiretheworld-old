@@ -1968,6 +1968,7 @@ class Users extends CI_Controller {
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
   }
+
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/

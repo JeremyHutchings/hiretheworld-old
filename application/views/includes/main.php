@@ -33,6 +33,18 @@
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+    <?
+      // stack of "sticky" system messages
+      if (isset($system_messages) and count($system_messages))
+      {
+        echo "<div id=\"system-message\" class=\"\">";
+        foreach ($system_messages as $msg)
+        {
+          echo "<div class=\"\" type=\"sticky-" . $msg['sticky'] . "\">" . $msg['message'] . "</div>";
+        }
+        echo "</div>";
+      }
+    ?>
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
 <!-- Header Ends -->
