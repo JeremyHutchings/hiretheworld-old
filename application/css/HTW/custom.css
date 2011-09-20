@@ -114,7 +114,10 @@ a.aTop:hover {
 /* The arrow on the bottom of the -active menu item */
 .emptyNav-active a.aTop,
 .nav-active a.aTop {
+/*
   background: url("/application/images/nav-active-point-new.png") no-repeat bottom;
+*/
+  background: url("/application/images/nav-point.png") no-repeat bottom;
   padding-bottom: 15px;
 }
 /* The hover state for items which have the arrow on the bottom */

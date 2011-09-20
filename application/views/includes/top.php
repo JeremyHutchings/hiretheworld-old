@@ -22,13 +22,9 @@
         <li class="<?= ($assets['category'] == 'home')? 'emptyNav-active' : 'nav-inactive' ?>">
           <a class="aTop" href="<?= site_url() ?>">Dashboard</a>
         </li>
-        <? // My Jobs section (for logged in users) ?>
+        <? // Hire (for logged in users) ?>
         <li class="<?= ($assets['category'] == 'my jobs')? 'nav-active' : 'nav-inactive' ?>">
-          <? if( $this->auth_user->isProvider() ): ?>
-            <a class="aTop" href="<?= site_url('freelance/applications/') ?>">Hire</a>
-          <? else: ?>
-            <a class="aTop" href="<?= site_url('freelance/jobs/') ?>">Hire</a>
-          <? endif ?>
+          <a class="aTop" href="<?= site_url('/freelance/jobs/create/') ?>">Hire</a>
           <ul>
             <li><a href="<?= site_url('/freelance/jobs/create/') ?>">Post a Job</a></li>
             <li><a href="<?= site_url('contractors/browse-by-category/') ?>">Browse Contractors</a></li>
@@ -63,7 +59,7 @@
       <ul id="navRight" class="dropdown">
         <? // Help section ?>
         <li class="navIcon <?= ($assets['category'] == 'help')? 'emptyNav-active' : 'nav-inactive' ?>">
-          <a id="navHelp" href="<?= site_url('notifications') ?>" class="aTop nothingNew">
+          <a id="navHelp" href="http://hiretheworld.zendesk.com" class="aTop nothingNew">
             <img class="normal" src="<?= site_url('application/images/navigation/navigation-help.png') ?>" alt="Help" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-help-active.png') ?>" alt="Help" />
           </a>
@@ -101,7 +97,7 @@
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-financials-active.png') ?>" alt="Financials" />
           </a>
           <ul>
-            <li><a href="<?= site_url('financials/') ?>" title="Financial Activities">Financial Activities</a></li>
+            <li><a href="<?= site_url('financials/') ?>" title="Financial Transactions">Financial Transactions</a></li>
             <li><a href="<?= site_url('financials/payments/') ?>" title="Payment Methods">Payment Methods</a></li>
             <li><a href="<?= site_url('financials/withdrawals/') ?>" title="Withdrawal Methods">Withdrawal Methods</a></li>
           </ul>
@@ -115,23 +111,7 @@
           </a>
           <ul>
             <li><a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>">Profile</a></li>
-            <? if( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
-              <li><a href="<?= site_url('users/setType/Provider/') ?>">
-                <img src="<?= site_url('application/images/toggle-freelancer-employer.png') ?>" style="vertical-align: middle" /> Switch to Contractor
-              </a></li>
-            <? elseif( $this->auth_user->isProvider() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Client']) ): ?>
-              <li><a href="<?= site_url('users/setType/Client/') ?>">
-                <img src="<?= site_url('application/images/toggle-freelancer-employer.png') ?>" style="vertical-align: middle" /> Switch to Employer
-              </a></li>
-            <? elseif ($this->auth_user->isClient() ): ?>
-              <li><a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>">
-                <img src="<?= site_url('application/images/toggle-freelancer-employer.png') ?>" style="vertical-align: middle" /> Activate Contractor Account
-              </a></li>
-            <? elseif ($this->auth_user->isProvider() ): ?>
-              <li><a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>">
-                <img src="<?= site_url('application/images/toggle-freelancer-employer.png') ?>" style="vertical-align: middle" /> Activate Employer Account
-              </a></li>
-            <? endif ?>
+            <li><a href="<?= site_url('notifications/settings/') ?>">Settings</a></li>
             <li><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
           </ul>
         </li>
