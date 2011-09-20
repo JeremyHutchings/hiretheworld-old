@@ -2670,7 +2670,7 @@ class HTW_User extends BaseModel
 
   public function hasSubscribed( $userFilter )
   {
-    $index = '_user_has_subscribed_'.$userFilter->id;
+    $index = '_user_has_subscribed_'.$userFilter->id.'_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance(); 
@@ -2678,9 +2678,8 @@ class HTW_User extends BaseModel
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
       
-      $ci->load->model('subscription');
-      $ci->subscription->read( $conditions );
-      $this->_custom_vars[$index] = $ci->subscription->exists();
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
     }
     return $this->_custom_vars[$index];
   }

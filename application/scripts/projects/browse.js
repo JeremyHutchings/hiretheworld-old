@@ -1,7 +1,8 @@
 function qtips() {
   $('#user-filters a[id]').each(function(){
+    var id = $(this).attr('id');
     $(this).qtip({
-      content: $('#qtip-content').html(),
+      content: $('.qtip-content-'+id).html(),
       position: {
         my: 'right center',
         at: 'left center'
@@ -532,6 +533,7 @@ $(function(){
         subscribe_link.attr('next_url', subscribe_link.attr('href'));
         subscribe_link.attr('href',new_url);
         subscribe_link.attr('next_text', current_text);
+        console.log(id);
         $('img.sub-icon','#'+id).toggle(); 
         $('.email-text', subscribe_link).text( new_text );
       }
