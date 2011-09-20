@@ -234,9 +234,14 @@ class Projects extends CI_Controller {
     if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
       $this->project->read( $contest_project->id );
       
+    if( !$this->project->exists() )
+    {
+      $this->session->set_usermsg(4, 'Your browser does not seem to allow cookies.');
+      redirect('designtourney/projects/new');
+      exit;
+    }
     $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
     $this->project->populate( $this->input );
-    $this->project->status = project::$_STATUS['Draft'];
     $this->project->saved = date('Y-m-d H:i:s');
     $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name); 
     $project_name = str_replace('company_name', $this->project->organization_name, $project_name); 
@@ -868,10 +873,9 @@ class Projects extends CI_Controller {
   {
     $this->project->read($id);
     
-    // If an auth_user exists ( it's either created above, or they're already logged in )
-    // and there is a project_id in the session, then make sure to save the owner for that
+    // If an auth_user exists, then make sure to save the owner for that
     // project. Then clear the proejct_id in the session and also the cookie.
-    if( $this->auth_user->loggedIn() and $this->session->userdata('project_id') )
+    if( $this->auth_user->loggedIn() )
     {
       if( !$this->project->owner()->exists() )
       {  
