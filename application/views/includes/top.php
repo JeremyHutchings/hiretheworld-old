@@ -5,12 +5,24 @@
     // if logged in...
 ?>
 <div id="header">
-
+    <?
+      // stack of "sticky" system messages
+      if (isset($system_messages) and count($system_messages))
+      {
+        echo "<div id=\"system-message\" class=\"span-24\">";
+        foreach ($system_messages as $msg)
+        {
+          echo "<div class=\"span-24\" type=\"sticky-" . ($msg['sticky']?"yes":"no") . "\">" . $msg['message'] . "</div>";
+        }
+        echo "</div>";
+      }
+    ?>
   <? // TOP half of header: logo, view, and help ?>
   <div class="container" id="header-top">
     <input type="hidden" id="base_url" value="<?= base_url() ?>" />
     <input type="hidden" id="htw_url" value="<?= site_url() ?>" />
     <input type="hidden" id="current_url" value="<?= current_page() ?>" />
+
     <? // Logo and Bar section ?>
     <div id="logo">
       <a href="<?= site_url() ?>"><img src="<?= site_url('application/images/nav-logo.png') ?>" alt="Hire the World" /></a>
