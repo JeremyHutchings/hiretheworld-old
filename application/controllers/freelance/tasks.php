@@ -55,7 +55,6 @@ class Tasks extends CI_Controller {
               $users[$user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note);
               
               $processed_objects++;
-              continue;
             }
             else
             {
@@ -74,7 +73,6 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/payment-received-admin';
     $data['paying_users'] = $users;
     sendEmail($data);
-    // $this->load->view('emails/admin/payment-received-admin', $data);
               
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
