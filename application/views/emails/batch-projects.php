@@ -30,6 +30,8 @@
       $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
     }
 
+    $perHourLabel = '';
+
     if ($proj->project_type != $this->config->item('sites')->freelance)
     {
       // contests
@@ -47,8 +49,8 @@
           break;
       }
 
-      $budgetLabel = "Prize Amount";
       $proj_end_date = date('M j, Y', strtotime($proj->obj->end_date()));
+      $budgetLabel = 'Prize Amount';
     }
     else
     {
@@ -56,6 +58,7 @@
       if ($proj->obj->isHourly())
       {
         $proj_type_string = 'Hourly Freelance Job';
+        $perHourLabel = ' / hr';
       }
       elseif ($proj->obj->isFixed())
       {
@@ -64,10 +67,11 @@
 
       $proj_url = site_url('freelance/applications/create/'.$proj->obj->id);
       $proj_end_date = '';
+      $budgetLabel = 'Budget';
     }
 ?>
 <p><a href="<?= $proj_url ?>"><?= $proj_type_string ?>: <?= $proj->project_name ?></a> (posted in <?= $breadcrumbStr ?>)</p>
-<p>Budget: <?= money($proj->project_total, true) ?></p>
+<p><?= $budgetLabel ?>: <?= money($proj->project_total, true) . $perHourLabel ?></p>
 <? if (!empty($proj_end_date)): ?>
   <p>End Date: <?= $proj_end_date ?></p>
 <? endif ?>
