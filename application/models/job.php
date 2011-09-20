@@ -43,6 +43,8 @@ class Job extends BaseProject
   var $status;
   /** @var integer */
   var $private;
+  /** @var integer */
+  var $accept_applications;
   /** @var @todo */
   var $hours_billed;
   /** @var string */
@@ -282,6 +284,8 @@ class Job extends BaseProject
    */
   public function type()
   {
+    if( !$this->exists() ) return 'Wrong Job Id';
+    
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'Fixed Budget';
     else
@@ -295,14 +299,14 @@ class Job extends BaseProject
    */
   public function visibility()
   {
+    if( !$this->exists() ) return 'Wrong Job Id';
+    
     if( $this->is('draft') or $this->is('canceled'))
       return 'Not Active';
     elseif( $this->isPrivate() or $this->is('pending') )
       return 'Invite Only';
     else
       return 'Public';
-      
-      // @todo: check for job existence before putting out the string
   }
 
   /**
@@ -315,7 +319,7 @@ class Job extends BaseProject
   public function duration()
   {
     $this->load->model_only('candidate');
-    return candidate:: $_DELIVERY[$this->duration];
+    return candidate::$_DELIVERY[$this->duration];
   }
 
   /**
@@ -327,7 +331,7 @@ class Job extends BaseProject
    */
   public function workload()
   {
-    return self:: $_WORK_LOADS[$this->workload];
+    return self::$_WORK_LOADS[$this->workload];
   }
 
   /**
