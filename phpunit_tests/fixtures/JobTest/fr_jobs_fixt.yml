@@ -49,4 +49,64 @@
   approved: 1
   last_change_date: 
   start_date: 2010-10-26
+- id: 8
+  title: SEO
+  description: |
+    I have a website and need it submitted to the search engines.
+    
+    I just want to make sure when someone types the company name into the search engines it shows up.
+  subcategory_id: 39
+  type: f
+  duration: 
+  workload: 
+  budget: 1.11
+  estimated_start_date: |
+    2010-11-23 00:00:00
+  estimated_end_date: |
+    2010-11-23 00:00:00
+  file: 
+  owner_id: 64
+  private: 0
+  publish_date: |
+    2010-11-23 09:58:40
+  close_date: |
+    2010-11-24 10:38:04
+  status: 5
+  english_req: 
+  deleted: 0
+  notification_sent: 1
+  approved: 1
+  last_change_date: 
+  start_date: 2010-11-24
 
+- id: 19
+  title: 22 Graphic Designs Required
+  description: |
+    22 designs, 
+    
+    You take all our images and put them into 460X345 boxes.
+    
+    Must use Drop Box, Wait for further instructions
+  subcategory_id: 55
+  type: f
+  duration: 
+  workload: 
+  budget: 49.5
+  estimated_start_date: |
+    2010-12-07 00:00:00
+  estimated_end_date: |
+    2010-12-07 00:00:00
+  file: 
+  owner_id: 70
+  private: 1
+  publish_date: |
+    2010-12-07 11:43:06
+  close_date: |
+    2010-12-07 14:25:13
+  status: 5
+  english_req: 
+  deleted: 0
+  notification_sent: 1
+  approved: 1
+  last_change_date: 
+  start_date: 2010-12-07

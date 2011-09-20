@@ -166,16 +166,16 @@ class JobTest extends CIUnit_TestCase
 
   }
 
-  public function testOpen_Restricted()
+  public function testOpenRestricted()
   {
-    // Working on later
+
     global $job;
     $this->dbfixt(array('fr_candidates' => 'JobTest/fr_candidates'));
     $this->dbfixt(array('fr_jobs' => 'JobTest/fr_jobs'));
-
-    $this->CI->load->model('Job','j',true);
-    $job = $this->CI->j->read(1);
-
+    //$this->dbfixt(array('users' => 'JobTest/users'));
+    $this->CI->load->model('HTW_User','u',true);
+    $u = $this->CI->u->read(12);
+    //$job->open_restricted($u);
 
 
   }
@@ -893,16 +893,26 @@ class JobTest extends CIUnit_TestCase
   public function testSave()
   {
     global $job;
+    $job->id = 1;
     $job->type = 'h';
-    $job->estimated_start_date = '2021-12-12';
-    // Come back to this
+    $job->estimated_start_date = '1981/12/12';
+    $job->estimated_end_date = '1991/12/12';
+    $job->save();
+    $this->assertEquals(NULL, $job->estimated_end_date);
+    $job->type = 'f';
+    $job->duration = 1;
+    $job->workload = 1;
+    $job->save();
+    $this->assertEquals(NULL, $job->duration);
+    $this->assertEquals(NULL, $job->workload);
+
   }
 
   public function testSaveSkills()
   {
-    /*global $job;
+    global $job;
     $str = "Flight , fright, fight , nothing";
-    $job->saveSkills($str);*/
+    $job->saveSkills($str);
   }
 
   public function testApprove()
@@ -1003,20 +1013,74 @@ class JobTest extends CIUnit_TestCase
   }
 
   public function testProjectGetVisible()
+  { // Getting a CIUnit error perhaps it has something to do with the parent?
+    global $job;
+    $job->status = 1; // Not visible return 0
+    $job->synchronize();
+    $this->assertEquals( 0, $job->project_get_visible() );
+    $job->status = 2;
+    while($job->status < 7)
+    {
+      $job->synchronize();
+      $this->assertEquals( 1, $job->project_get_visible());
+      $job->status++;
+    }
+  }
+
+  public function testProjectGetGlobalStatus()
   {
     global $job;
-    $parent = $job->parent;
-    $parent->project_deleted = 1; // Returns 0
-    $returnFalse = $job->project_get_visible(); // _project_deleted is returned 0, so first if statement is ditched, it will return 0.
-    $this->assertEquals( 0, $returnFalse );
-
-    $parent->project_global_status = 23; // Default case = 1, returns 1
     $job->status = 1;
-    while( $job->status < 4 )
+    if( $job->status == 5 || $job->status == 2 || $job->status == 6 )
+      $this->assertEquals( 8, $job->project_get_global_status());
+    elseif( $job->status == 1 )
+      $this->assertEquals( 1, $job->project_get_global_status());
+    elseif( $job->status == 3 )
+      $this->assertEquals( 2, $job->project_get_global_status());
+    elseif( $job->status == 4 )
+      $this->assertEquals( 4, $job->project_get_global_status());
+  }
+
+  public function testProjectGetDate()
+  {
+    global $job;
+    $job->close_date = '1991/12/12';
+    $this->assertEquals( '1991/12/12', $job->project_get_date() );
+    $job->close_date = NULL;
+    $job->publish_date = '1992/12/1';
+    $this->assertEquals( '1992/12/1', $job->project_get_date() );
+    $job->publish_date = NULL;
+    $job->estimated_start_date = '2011/09/20';
+    $this->assertEquals( '2011/09/20', $job->project_get_date() );
+  }
+
+  public function testGet()
+  {
+    global $job;
+
+    $condition = array();
+    $condition['owner_id'] = 48;
+    $this->dbfixt(array('fr_jobs' => 'JobTest/fr_jobs'));
+
+    $query = $job->get( $condition, array('id' => 'ASC'), null, 1);
+    foreach($query as $row)
     {
-      $this->assertEquals( 0, $job->project_get_visible() );
+      $this->assertEquals(48, $row->owner_id);
     }
-    $job->status = 4; // visibility is public returns 1
-    $this->assertEquals( 1, $job->project_get_visible());
+    $this->assertEquals(1, count($query));
+    $this->assertEquals(4, count($job->get()));
+    $this->assertEquals(4, count($job->get(null,null,0,null)));
+
+    $query = $job->get( null, null , 10, 1);
+    $this->assertEquals(4, count($query));
+
+  }
+
+  public function testCount()
+  {
+    global $job;
+    $condition = array();
+    $condition['owner_id'] = 48;
+    $this->assertEquals(1, count($condition));
   }
 }
