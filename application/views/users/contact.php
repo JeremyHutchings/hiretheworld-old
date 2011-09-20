@@ -65,6 +65,16 @@
               <td><?= form_dropdown('country_id', $countries, $this->auth_user->address()->country_id, 'class="required span-7"') ?></td>
             </tr>
             <tr>
+              <th>State / Province:</th>
+              <td id="state-div">
+                <? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
+                  <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-7"') ?>
+                <? else: ?>
+                  <?= form_input('state', $this->auth_user->address()->state, 'class="span-7"') ?>
+                <? endif ?>
+              </td>
+            </tr>               
+            <tr>
               <th>Phone Number:</th>
               <td id="phone-tooltip">
                 <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code required digits"') ?>
@@ -72,7 +82,7 @@
                 <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
                 <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
               </td>
-            </tr>
+            </tr>         
             <tr id="phone-desc">
               <th></th>
               <td class="country-code">(Country Code)</td> 
