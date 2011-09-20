@@ -1144,6 +1144,10 @@ class Job extends BaseProject
     {
       return $this->close_date;
     }
+    elseif ($this->expiry_date)
+    {
+      return $this->expiry_date;
+    }
     elseif ($this->publish_date)
     {
       return $this->publish_date;
