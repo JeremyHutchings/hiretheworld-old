@@ -998,6 +998,31 @@ div#sub-tabs {
   color: #000;
 }
 
+/* system messages */
+#system-messages {
+  background: #0E0E0E;
+  color: #FFF;
+  width: 100%;
+  border-bottom: 1px solid #434343;
+}
+
+#system-messages .system-message-container {
+  margin: 0 auto;
+  float: inherit;
+  border-bottom: 1px solid #434343;
+}
+
+#system-messages .system-message-container:last-child {
+  border-bottom: none;
+}
+
+
+.system-message-content {
+  font-size: 18px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
 /* notification messages */
 .notification-message-container {
   background-repeat: no-repeat;

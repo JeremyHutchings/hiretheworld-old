@@ -3,20 +3,18 @@
   if ($this->auth_user->loggedIn())
   {
     // if logged in...
+    // show stack of "sticky" system messages
+    if (isset($system_messages) and count($system_messages))
+    {
+      echo "<div id=\"system-messages\">";
+      foreach ($system_messages as $msg)
+      {
+        echo "<div class=\"hidden system-message-container span-24 sticky-" . ($msg['sticky']?"yes":"no") . "\"><div class=\"system-message-content\">" . $msg['message'] . "</div></div>";
+      }
+      echo "</div>";
+    }
 ?>
 <div id="header">
-    <?
-      // stack of "sticky" system messages
-      if (isset($system_messages) and count($system_messages))
-      {
-        echo "<div id=\"system-message\" class=\"span-24\">";
-        foreach ($system_messages as $msg)
-        {
-          echo "<div class=\"span-24\" type=\"sticky-" . ($msg['sticky']?"yes":"no") . "\">" . $msg['message'] . "</div>";
-        }
-        echo "</div>";
-      }
-    ?>
   <? // TOP half of header: logo, view, and help ?>
   <div class="container" id="header-top">
     <input type="hidden" id="base_url" value="<?= base_url() ?>" />

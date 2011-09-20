@@ -58,6 +58,10 @@ function repositioning(ev) {
   }
 }
 
+function displaySystemMessage() {
+  $('.system-message-container').slideDown();
+}
+
 function displayNotificationMessage() {
   var global_message_container = $('#global-message');
   if (global_message_container.length === 1) {
@@ -89,8 +93,8 @@ function displayNotificationMessage() {
         }
       }
 
-      $(content_container).prepend('<div id="notification-message-container" class="span-24"></div>');
-      notification_message_container = $('#notification-message-container');
+      $(content_container).prepend('<div id="notification-messages" class="span-24"></div>');
+      notification_message_container = $('#notification-messages');
     }
 
     $('div', global_message_container).each(function() {
@@ -157,6 +161,7 @@ function confirmDelete() {
  */
 $(function() {
   displayNotificationMessage();
+  displaySystemMessage();
 
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
