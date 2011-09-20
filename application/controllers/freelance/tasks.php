@@ -69,7 +69,7 @@ class Tasks extends CI_Controller {
         }
       }
     }
-    $data['user']->email_address = 'dominic.renaud@hiretheworld.com';
+    $data['user']->email_address = 'payments@hiretheworld.com';
     $data['subject'] = 'ChiChing';
     $data['view'] = 'emails/admin/payment-received-admin';
     $data['paying_users'] = $users;
@@ -78,7 +78,7 @@ class Tasks extends CI_Controller {
               
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
-    $this->user->email_address = 'dominic.renaud@hiretheworld.com';
+    $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Process Transaction Cron Complete';
