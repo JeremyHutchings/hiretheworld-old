@@ -234,7 +234,7 @@
               </div>
             </div>';
             
-          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-2" id="' . $user_filter->_html->id . '" current_action="'.$current_action.'" next_action="'.$next_action.'">' . $user_filter->_html->name .$sub_icon.'</a>';
+          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-4 last" id="' . $user_filter->_html->id . '" current_action="'.$current_action.'" next_action="'.$next_action.'">' . $user_filter->_html->name .$sub_icon.'</a>';
         }
       ?>
     </div>
