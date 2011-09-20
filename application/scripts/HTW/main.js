@@ -60,6 +60,10 @@ function repositioning(ev) {
 
 function displaySystemMessage() {
   $('.system-message-container').slideDown();
+
+  // hide the grey border on the last-child
+  // this is done in JS because stuff doesn't work properly in IE8, as always
+  $('#system-messages .system-message-container:last-child').css({'border-bottom': 'none'});
 }
 
 function displayNotificationMessage() {

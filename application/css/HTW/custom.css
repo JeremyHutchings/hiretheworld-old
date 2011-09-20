@@ -1012,11 +1012,6 @@ div#sub-tabs {
   border-bottom: 1px solid #434343;
 }
 
-#system-messages .system-message-container:last-child {
-  border-bottom: none;
-}
-
-
 .system-message-content {
   font-size: 18px;
   padding-top: 6px;
