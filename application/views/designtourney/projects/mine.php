@@ -1,132 +1,105 @@
-<div id="header-yellow">
-  <div class="container">
-    <h1>My Contests</h1>
+<? $cnt = $this->auth_user->numberOfContests(); ?>
+<? if( $cnt > 0 ): ?>
+<? // PAGE HEADER ?>
+<div id="page-header" class="container prepend-top">
+  <? // SUBNAVIGATION ?>
+  <div id="subnavigation" class="container">
+    <ul class="button-tabs">
+      <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
+        <a href="<?= site_url('designtourney/projects/mine/all') ?>" title="All Contests">
+          All Contests<? if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+        </a>
+      </li>
+      <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
+        <a href="<?= site_url('designtourney/projects/mine/active') ?>" title="Open Contests">
+          Open<? $cnt = $this->auth_user->numberOfContests('active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+        </a>
+      </li>
+      <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+        <a href="<?= site_url('designtourney/projects/mine/archive') ?>" title="Closed Contests">
+          Closed<? $cnt = $this->auth_user->numberOfContests('archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+        </a>
+      </li>
+      <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
+        <a href="<?= site_url('designtourney/projects/mine/draft') ?>" title="Draft Contests">
+          Drafts<? $cnt = $this->auth_user->numberOfContests('draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+        </a>
+      </li>
+    </ul>
+    <a href="/designtourney/projects/new" class="action right">Start a Contest</a>
   </div>
 </div>
-<div id="content" class="prepend-top">
-  <div class="container">
-    <? if ($user->isClient()):?>
-    <div class="span-24 append-bottom">
-      <a href="/designtourney/projects/new" class="action right">Create a Contest</a>
-    <? elseif ($user->isProvider()):?>
-    <div class="span-24 append-bottom right">
-      <a href="browse/Design-Contests:(DESIGN)" class="action right">Participate in a Contest</a>
-    <? endif ?>
-    </div>
-    <div class="portalBlock span-24">
-      <div class="portalHeader span-24">
-        <h3>My Contests</h3>
-      </div>
-      <div class="portalContent span-24">
-        <? if( count($projects) > 0 ): ?>
-          <table class="span-23 last">
-            <thead>
-              <tr>
-                <th class="span-1"></th>
-                <th class="span-9">Title</th>
-                <th class="span-3">Start Date</a></th>
-                <th class="span-3">Ends</a></th>
-                <th class="span-2">Prize</a></th>
-                <th class="span-2">Entries</a></th>
-                <th class="span-4 last">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <? foreach($projects as $project): ?>
-              <? if ($user->isProvider() and $user->id == $project->owner_id): // $project is an stdClass, so owns() function does not work ?>
-                <? $projectObject->clear($project) ?>
-              <? else: ?>
-              <? $project = $projectObject->load($project); $budgetType = $project->budgetType(); ?>
-                <tr>
-                  <td class="span-1">
-                  <img src="/application/images/<?=$project->getContestTypeImg()?>.png" width="25" height="25" alt="<?=$project->getContestTypeString()?>"/>
-                  </td>
-                  <td class="span-9">
-                    <? if( $project->status('Open') ): ?>
-                      <? if( $project->published() ): ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
-                      <? elseif( $user->owns($project) ): ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'projects/preview/'.$project->id ) ?>"><?= $project->_html->name ?></a>
-                      <? endif ?>
-                    <? elseif( $project->status('Draft') and $user->owns($project) ): ?>
-                      <? if( $project->isType('dt_project') ): ?>
-                        <a href="<?= site_url('designtourney/projects/new/'.$this->project->id)  ?>" title="Edit Brief"><?= $project->_html->name ?></a>
-                      <? else: ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="Edit Brief"><?= $project->_html->name ?></a>
-                      <? endif ?>
-                    <? elseif( $project->status('Wrap Up') and $project->winnersSelected() or $project->status('Complete') ): ?>
-                      <? if( $user->owns($project) or $user->wins($project) ): ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id ) ?>"><?= $project->_html->name ?></a>
-                      <? else : ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
-                      <? endif ?>
-                    <? elseif( $project->status('Wrap Up') ): ?>
-                      <? if( $user->owns($project) ): ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'entries/rate/'.$project->id ) ?>"><?= $project->_html->name ?></a>
-                      <? else : ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
-                      <? endif ?>
-                    <? else: ?>
-                      <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
-                    <? endif ?>
-                  </td>
-                  <?
-                  if( $date = diff($project->end_date()) )
-                  {
-                    if($date->days > 0 and $date->hours > 0)
-                      if($date->days == 1 and $date->hours == 1)
-                        $remaining_time = $date->days.' day '.$date->hours.' hour';
-                      elseif($date->days == 1 and $date->hours != 1)
-                        $remaining_time = $date->days.' day '.$date->hours.' hours';
-                      elseif($date->days != 1 and $date->hours == 1)
-                        $remaining_time = $date->days.' days '.$date->hours.' hour';
-                      else
-                        $remaining_time = $date->days.' days '.$date->hours.' hours';
-                    elseif($date->days > 0)
-                      if($date->days == 1)
-                        $remaining_time = $date->days.' day';
-                      else
-                        $remaining_time = $date->days.' days';
-                    elseif($date->hours > 0)
-                      if($date->hours == 1 )
-                        $remaining_time = $date->hours.' hour';
-                      else
-                        $remaining_time = $date->hours.' hours';
-                    elseif($date->minutes > 0)
-                      if($date->minutes == 1 )
-                        $remaining_time = $date->minutes.' minutes';
-                      else
-                        $remaining_time = $date->minutes.' minutes';
-                    else
-                      $remaining_time = $project->status();
-                  }
 
-                  ?>
-                  <td class="span-3"><? if(!$project->published()): echo('-'); else: echo(format($project->start_date,'M j, Y')); endif ?></td>
-                  <td class="span-3"><? if(!$project->published()): echo('-'); else: echo($remaining_time); endif ?></td>
-                  <td class="span-2">$<?= number_format($project->combinedPrizeAmounts(),2) ?></td>
-                  <td class="span-2"><?= $project->numberOfEntries() ?></td>
-                  <td class="span-4 last"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
-                </tr>
-                <? $projectObject->clear($project) ?>
-                <? endif ?>
-              <? endforeach ?>
-            </tbody>
-          </table>
-        <? else: ?>
-          <div class="span-22 note">
-            <h4>No Contests!</h4>
-            <? if($user->isClient()): ?>
-              <p>You don't currently have any contests in the system! To fix that, <a href="/designtourney/projects/new">click here to create a new contest</a>.</p>
-            <? elseif ($user->isProvider()): ?>
-              <p>You're not currently involved in any contests in the system! To fix that, <a href="browse/Design-Contests:(DESIGN)">click here to get involved</a>.</p>
-            <? else: ?>
-              <p>No contests found, sorry.</p>
-            <? endif ?>
+<? // LIST CONTENT ?>
+<div id="content" class="container">
+  <table class="records-list span-24">
+    <tbody>
+      <? foreach($projects as $project): ?>
+      <?
+        $project = $projectObject->load($project);
+        $remaining = $project->remainingTime();
+        
+        if( $project->status('Draft') )
+          if( $project->isType('dt_project') )
+            $link = site_url('designtourney/projects/new/'.$this->project->id);
+          else
+            $link = site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id );
+      
+        elseif( ($project->status('Wrap Up') and $project->winnersSelected()) or $project->status('Complete') )
+          $link = site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id );
+      
+        elseif( $project->status('Wrap Up') )
+          $link = site_url( contest_uri( $project ) . 'entries/rate/'.$project->id );
+      
+        else
+          $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
+      ?>
+      <tr>
+        <td class="span-10">
+          <? // CURRENT CONTEST TITLE: use a 'div' tag to keep the table CSS background colour ?>
+          <div class="title <?= $project->getTypeIcon() ?>">
+            <a class="name" href="<?= $link ?>"><?= $project->_html->name ?></a>
+            <span class="category">
+              <?= $project->_html->getContestTypeString() ?>s&nbsp;&raquo;&nbsp;<?= $project->projectType()->_html->name ?>
+            </span>
           </div>
-        <? endif; ?>
-      </div>
-
-    </div>
+        </td>
+        <td class="span-14">
+          <? // CURRENT CONTEST STATUS BAR ?>
+          <span class="<?= $project->getStatusIcon() ?> icon-right status"><?= $project->status() ?></span>
+          <table class="statusbar small">
+          <thead>
+            <tr>
+              <th class="span-2"><span class="icon-prize-small">prize</span></th>
+              <th class="span-1"><span class="icon-entries-small">entries</span></th>
+              <th class="span-4"><span class="icon-time-small">start date</span></th>
+              <th class="span-7"><span class="icon-time-small">time remaining</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><?= money($project->combinedPrizeAmounts()) ?></td>
+              <td>
+                <?= $project->numberOfEntries() ?>
+              </td>
+              <td><?= ( !$project->published() ) ? '-' : format($project->start_date,'M j, Y') ?></td>
+              <td>
+                <?= ( !$project->published() ) ? '-' : $remaining ?>
+              </td>
+            </tr>
+          </tbody>
+          </table>
+        </td>
+      </tr>
+    <? endforeach ?>
+    </tbody>
+  </table>
+</div>
+<? else: ?>
+<div id="content" class="container">
+  <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
+  <div class="span-12">
+    <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
   </div>
 </div>
+<? endif ?>

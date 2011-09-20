@@ -85,7 +85,7 @@ function get_assets($path)
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;*/
       case 'projects/mine':
-        $assets['style_sheets'] = array('HTW/portal.css');
+	      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css');
         $assets['category'] = 'mine';
       break;
       case 'projects/watched':
@@ -768,7 +768,7 @@ function get_assets($path)
    ************************************************************************/
     /* assets for freelance lists */
     case 'freelance/list':
-      $assets['style_sheets'] = array('HTW/portal.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css');
       $assets['scripts'] = array();
       $assets['category'] = 'my jobs';
     break;

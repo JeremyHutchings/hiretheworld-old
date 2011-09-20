@@ -230,16 +230,29 @@ class Candidate extends BaseModel
   }
 
   /**
-   * returns the bid description
+   * renders the bid description
+   * 
+   * @param {string} $type : a type of rentering, 'full' by default
    *
-   * @return string
+   * @return {string}
    */
-  public function bidDescription()
+  public function bidDescription($type = 'full')
   {
-    if( $this->job()->isFixed() )
-      return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
-    else
-      return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
+    switch($type)
+    {
+      case 'short':
+        if( $this->job()->isFixed() )
+          return 'Fixed - '.money($this->bid);
+        else
+          return 'Hourly - '.money($this->bid).'/hour';
+      case 'full':
+        if( $this->job()->isFixed() )
+          return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
+        else
+          return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
+      default:
+        return number_format($this->bid, 2, '.', '');
+    }
   }
 
   /**
@@ -254,9 +267,9 @@ class Candidate extends BaseModel
     {
       case 'short':
         if( $this->job()->isFixed() )
-          return money($this->bid).' USD';
+          return 'Fixed - '.money($this->bid);
         else
-          return money($this->bid).' USD / hour';
+          return 'Hourly - '.money($this->bid).'/hour';
       default:
         return number_format($this->bid, 2, '.', '');
     }

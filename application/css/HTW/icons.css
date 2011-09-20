@@ -1,0 +1,165 @@
+/*----------------------------------------
+ *
+ * Medium size project type icons
+ *
+ ----------------------------------------*/
+.icon-design-contest {
+	background: url("/application/images/project-types/design-contest.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
+}
+
+.icon-idea-contest {
+	background: url("/application/images/project-types/idea-contest.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
+}
+
+.icon-video-contest {
+	background: url("/application/images/project-types/video-contest.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
+}
+
+.icon-job-fixed {
+	background: url("/application/images/project-types/job-fixed.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
+}
+
+.icon-job-hourly {
+	background: url("/application/images/project-types/job-hourly.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
+}
+
+.icon-job-per-unit {
+	background: url("/application/images/project-types/job-per-unit.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
+}
+
+/*----------------------------------------
+ *
+ * Medium size icons for action links and header fields
+ *
+ ----------------------------------------*/
+.icon-facebook {
+	background: url("/application/images/icon/toolbars-icons-facebook.png") no-repeat left;
+	padding-left: 24px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-twitter {
+	background: url("/application/images/icon/toolbars-icons-twitter.png") no-repeat left;
+	padding-left: 24px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-delete {
+	background: url("/application/images/icon/toolbars-icons-close.png") no-repeat left;
+	padding-left: 24px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-statistics {
+	background: url("/application/images/icon/toolbars-icons-statistics.png") no-repeat left;
+	padding-left: 24px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-colleagues {
+	background: url("/application/images/icon/toolbars-icons-colleagues.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+.icon-prize {
+	background: url("/application/images/icon/toolbars-icons-prize.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+.icon-entries {
+	background: url("/application/images/icon/toolbars-icons-entries.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+.icon-time {
+	background: url("/application/images/icon/toolbars-icons-time.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+.icon-rated {
+	background: url("/application/images/icon/toolbars-icons-rated.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+
+/*----------------------------------------
+ *
+ * Small icons for browse and list pages
+ *
+ ----------------------------------------*/
+.icon-prize-small {
+	background: url("/application/images/icon/browse-icons-prize.png") no-repeat left;
+	padding-left: 14px;
+	display: inline-block;
+}
+.icon-entries-small {
+	background: url("/application/images/icon/browse-icons-entries.png") no-repeat left;
+	padding-left: 14px;
+	display: inline-block;
+}
+.icon-time-small {
+	background: url("/application/images/icon/browse-icons-time.png") no-repeat left;
+	padding-left: 14px;
+	display: inline-block;
+}
+.icon-bid-small {
+	background: url("/application/images/icon/browse-icons-bid.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+}
+
+/*----------------------------------------
+ *
+ * Small status icons
+ *
+ ----------------------------------------*/
+.icon-status-green {
+	background: url("/application/images/icon/status-green.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+.icon-status-red {
+	background: url("/application/images/icon/status-red.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+.icon-status-white {
+	background: url("/application/images/icon/status-white.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+.icon-status-yellow {
+	background: url("/application/images/icon/status-yellow.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+
+.icon-right {
+	padding-right: 16px;
+	padding-left: 0px;
+	background-position: right;
+	text-align: right;
+}

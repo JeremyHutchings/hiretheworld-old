@@ -30,8 +30,7 @@ class Applications extends CI_Controller {
       $data['applications'] = $this->application->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
 
       $data['page'] = 'applications';
-      $data['view'] = 'list-view';
-      $data['view_tab'] = 'applications/list';
+      $data['view'] = 'applications/list';
       $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Applications';
@@ -58,14 +57,9 @@ class Applications extends CI_Controller {
     $this->myList();
   }
 
-  public function applied()
+  public function active()
   {
-    $this->myList('applied', 'Sent Applications');
-  }
-
-  public function interviewing()
-  {
-    $this->myList('interviewing', 'Interview in process');
+    $this->myList('active', 'Active Applications');
   }
 
   public function invited()
@@ -75,7 +69,7 @@ class Applications extends CI_Controller {
 
   public function archive()
   {
-    $this->myList('archive', 'Archive');
+    $this->myList('archive', 'Closed Applications');
   }
 
   public function view($object_id, $provider_id = null)
