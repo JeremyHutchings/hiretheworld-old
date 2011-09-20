@@ -31,9 +31,9 @@ class Tasks extends CI_Controller {
     $this->email->initialize($config);
     $time = time();
     $this->db->update('email_queue', array('in_process'=>$time), array('in_process'=>0));
-    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result(); 
+    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
     $processed_email_ids = array();
-    
+
     foreach( $emails as $email )
     {
       $this->email->clear();
@@ -46,7 +46,7 @@ class Tasks extends CI_Controller {
         $this->email->attach($email->attachment);
       if( $this->email->send() )
         $processed_email_ids[] = $email->id;
-    }  
+    }
     if( count( $processed_email_ids ) )
     {
       $this->db->where_in('id', $processed_email_ids);
@@ -54,5 +54,41 @@ class Tasks extends CI_Controller {
     }
     $this->db->update('email_queue', array('in_process'=>0), array('in_process'=>$time));
   }
+
+  function processSubscriptions($verification = null)
+  {
+    echo "<pre>";
+    // UPC code of crystal light.
+    //if( $verification != '6810006839' )
+    //  return;
+
+    $this->load->model(array('Subscription', 'SystemLog'));
+
+    $pendingEntries = $this->Subscription->runPendingSubscriptions();
+    if (count($pendingEntries))
+    {
+      $buf = '';
+
+      // emit email header
+
+      // sort pending entries by log (because we don't have a better way
+      // to sort for now TODO:)
+      ksort($pendingEntries);
+      foreach ($pendingEntries as $entry)
+      {
+        $this->SystemLog->populate((array)$entry, true, true);
+        $data['loggedObject'] = $this->SystemLog->_logged_object;
+
+        // load view
+        $buf .= 'a';
+      }
+
+      // emit email footer
+
+      echo $buf;
+    }
+
+
+  }
+
 }
-?>

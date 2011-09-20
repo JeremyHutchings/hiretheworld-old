@@ -324,7 +324,7 @@ class SystemLog extends BaseModel
       $this->setProcessed($updateProcessed);
     }
 
-    return $status;
+    return ($status !== false);
   }
 
   /**

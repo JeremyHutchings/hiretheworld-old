@@ -399,7 +399,8 @@ class Subscription extends BaseModel
     {
       $obj->populate((array)$subscription);
       $logEntries = $obj->getLogEntries();
-      $obj->setProcessed(true);  // there's a race condition here when setting the processed time
+      //TODO: run setProcessed normally; commented out for testing
+      //$obj->setProcessed(true);  // there's a race condition here when setting the processed time
 
       // remove duplicates in return array
       foreach ($logEntries as $logEntry)
