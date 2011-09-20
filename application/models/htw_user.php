@@ -684,6 +684,26 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Returns an array of days a user wants to get notified about for a specific
+   * notification type.
+   *
+   * @param {integer} $preference : a notification code to check for
+   *
+   * @return {array}
+   */
+  public function preferredNotificationDays($preference)
+  {
+    $notifications = explode('|', $this->notifications);
+    $pref_days = array();
+    foreach( self::$_DAYS_OF_WEEK as $day )
+    {
+      if( in_array($preference.'_'.$day, $notifications) )
+        $pref_days[] = $day;
+    }
+    return $pref_days;
+  }
+
+  /**
    * Saves the notifications subscription for the user
    */
   function saveNotifications()

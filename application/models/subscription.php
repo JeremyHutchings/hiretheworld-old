@@ -61,21 +61,22 @@ class Subscription extends BaseModel
   public $_table;
 
   // digests currently run at midnight
-  public static $_DELIVERY_OPTIONS = array(
+  /*public static $_DELIVERY_OPTIONS = array(
     1   => 'immediate',         // immediate delivery (regularly over the day at system-determined intervals)
     2   => 'two times daily',   // run at system-determined times twice daily (once is at the daily digest time)
     4   => 'three times daily', // run at system-determined times three times daily (once is at the daily digest time)
-    8   => 'digest sunday',     // digest on a certain day (at a system-determined time)
-    16  => 'digest monday',
-    32  => 'digest tuesday',
-    64  => 'digest wednesday',
-    128 => 'digest thursday',
-    256 => 'digest friday',
-    512 => 'digest saturday',
-  );
+    8   => 'digest monday', // digest on a certain day (at a system-determined time)
+    16  => 'digest tuesday',
+    32  => 'digest wednesday',
+    64  => 'digest thursday',
+    128 => 'digest friday',
+    256 => 'digest saturday',
+    512 => 'digest sunday'     
+  );*/
 
   /**
    * standard constructor
+   exit( date('N') );
    */
   public function __construct()
   {
@@ -95,7 +96,28 @@ class Subscription extends BaseModel
    */
   public function getGlobalDeliveryOptions()
   {
-    return ~0; // testing for immediate delivery
+    $ci = & get_instance();
+    $user = $ci->load->model_temp('htw_user');
+    $user->read( $this->user_id );
+
+    // start off by assuming the user doesn't want any notifications
+    $preference = 0;
+
+    // If user wants email notification for new jobs and contests
+    if( $user->prefers(37) )
+    {
+      // get the preferred notification days for new projects for
+      // this specific user
+      $preferred_days = $user->preferredNotificationDays(37); 
+
+      // preference will be the sum of 2^x
+      // where x is the day the user wants notifications
+      // plus 2. ( 2^3 is the start which means user wants a
+      // notification on monday).
+      foreach( $preferred_days as $day )
+        $preference += pow( 2, $day + 2 ); 
+    }
+    return $preference; // testing for immediate delivery
   }
 
   /**
@@ -171,11 +193,11 @@ class Subscription extends BaseModel
     // see if each day's digest should run (if the day's digest flag is
     // set)
 
-    // current day of the week (sunday is 0)
-    $dow = (int)date('w');
+    // current day of the week (sunday is 7)
+    $dow = (int)date('N');
 
-    // 'digest sunday' starts at 2^3
-    $dayMask = pow(2, $dow + 3);
+    // 'digest monday' starts at 2^3
+    $dayMask = pow(2, $dow + 2);
     if (($options & $dayMask) && ($processed < $midnight))
     {
       return true;
