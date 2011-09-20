@@ -55,6 +55,8 @@ class Job extends BaseProject
   var $notification_sent;
   /** @var datetime */
   var $publish_date;
+  /** @var datetime */
+  var $expiry_date;
   /** @var date */
   var $start_date;
   /** @var date */
@@ -70,13 +72,19 @@ class Job extends BaseProject
     'h' => 'Hourly'
   );
   /** @var static string */
+  static $_EXPIRY_PERIOD = 7;
+  /** @var static string */
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
   static $_FIXED_BUDGET_TYPE = 'f';
   /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
   /** @var static array */
-  static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
+  static $_WORK_LOADS = array(
+    1 => 'Less than 10 hours a week',
+    2 => '10 to 30 hours a week',
+    3 => 'More than 30 hours a week'
+  );
   /** @var static array */
   static $_STATUS = array(
     'draft'        => 1,   // Visible for the owner only. Owner can edit/delete/publish
@@ -84,8 +92,7 @@ class Job extends BaseProject
     'pending'      => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
     'open'         => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
     'hired'        => 5,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
-    'ended'        => 6    // Has an assignment finished. Visible for the owner only. Owner can repost (create another job posting with the same content)
-                           // @todo: we should probably make it visible on the browse page for the HTW marketing purposes.
+    'ended'        => 6    // Has an assignment finished. Visible on the browse page. Owner can repost (create another job posting with the same content)
   );
 
   // All the select filters applicable to this model
@@ -284,7 +291,7 @@ class Job extends BaseProject
    */
   public function type()
   {
-    if( !$this->exists() ) return 'Wrong Job Id';
+    if( !$this->exists() ) return 'Undefined';
     
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'Fixed Budget';
@@ -299,10 +306,12 @@ class Job extends BaseProject
    */
   public function visibility()
   {
-    if( !$this->exists() ) return 'Wrong Job Id';
+    if( !$this->exists() ) return 'Undefined';
     
-    if( $this->is('draft') or $this->is('canceled'))
-      return 'Not Active';
+    if( $this->is('draft') or $this->is('canceled') )
+      return 'Not Actve';
+    elseif( !$this->accept_applications )
+      return 'Closed';
     elseif( $this->isPrivate() or $this->is('pending') )
       return 'Invite Only';
     else
@@ -385,7 +394,7 @@ class Job extends BaseProject
 
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
-      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0) )
+      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.accept_applications' => 1) )
       ->where_in( 'fr_jobs.status', array(3, 4, 5) )
       ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
       ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
@@ -468,7 +477,8 @@ class Job extends BaseProject
     elseif( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->start_date));
-      $short = 'Started';
+      $short = 'In Progress';
+      if( $format == 'full' ) return $short.'. Started '.$diff;
     }
     elseif( $this->status == self::$_STATUS['ended'] )
     {
@@ -487,8 +497,20 @@ class Job extends BaseProject
   }
 
   /**
+   * Returns true if the job is accepting applicatoins (job posting is open).
+   *
+   * @return string
+   */
+  public function posted()
+  {
+    return( $this->exists() and !$this->deleted and $this->accept_applications
+        and !$this->is('draft') and !$this->is('canceled') );
+  }
+
+  /**
    * checks if the given user can apply for this job.
-   * Currently any contractor can apply to any 'open' unless his application was already rejectet
+   * Currently any contractor can apply to any active jobs that accept applications
+   * (not draft, not canceled) unless his application was already rejectet
    *
    * @param {mixed} $user 
    *
@@ -496,8 +518,8 @@ class Job extends BaseProject
    */
   public function allowApplication($user)
   {
-    if( !$this->is('open') ) return false;
-    
+    if( !$this->posted() ) return false;
+
     // The user should exist
     $user_id = self::checkUser($user);
     if( !$user_id ) return false;
@@ -517,6 +539,9 @@ class Job extends BaseProject
    */
   public function allowInvitation($user)
   {    
+    // The job should exist
+    if( !$this->exists() or $this->deleted ) return false;
+    
     // The user should exist
     $user_id = self::checkUser($user);
     if( !$user_id ) return false;
@@ -846,6 +871,8 @@ class Job extends BaseProject
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
+      $this->accept_applications = 1;
+      $this->expiry_date = date( 'Y-m-d', strtotime($this->publish_date).' +'.self::$_EXPIRY_PERIOD.' days' );
       return $this->save();
     }
     else return false;
@@ -859,6 +886,7 @@ class Job extends BaseProject
   public function close()
   {
     $this->status = self::$_STATUS['canceled'];
+    $this->accept_applications = 0;
     $this->close_date = date('Y-m-d H:i:s');
     return $this->save();
   }
@@ -868,9 +896,11 @@ class Job extends BaseProject
    *
    * @return {boolean}
    */
-  public function start()
+  public function start( $keepPosted = false )
   {
     $this->status = self::$_STATUS['hired'];
+    if( $keepPosted ) $this->accept_applications = 1;
+    else $this->accept_applications = 0;
     $this->start_date = date('Y-m-d H:i:s');
     return $this->save();
   }
@@ -883,6 +913,7 @@ class Job extends BaseProject
   public function end()
   {
     $this->status = self::$_STATUS['ended'];
+    $this->accept_applications = 0;
     $this->close_date = date('Y-m-d H:i:s');
     return $this->save();
   }
@@ -1055,10 +1086,12 @@ class Job extends BaseProject
     switch ((int)$this->status)
     {
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['stage'];
+      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
-      case self::$_STATUS['hired'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['hired'] :
+        if( $this->accept_applications ) return SystemProject::$_GLOBAL_STATUS['open'];
+        else return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['close'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
