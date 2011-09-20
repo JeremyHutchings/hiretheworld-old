@@ -426,8 +426,11 @@ class Subscription extends BaseModel
    * check to see if $object_key exists inside $object_type (as long as
    * $object_key is not empty).
    *
-   * this method will update an existing subscription matching the same
-   * $objectClass, $messageType, $objectKey
+   * 'modified' will be set to 'now', and 'processed' to two weeks
+   * before 'now'.  The two week time span is arbitrary.
+   *
+   * This method will update an existing subscription matching the same
+   * $objectClass, $messageType, $objectKey.
    *
    * @param int
    * @param mixed string | int
@@ -467,8 +470,8 @@ class Subscription extends BaseModel
 
     }
 
+    $this->processed = date('Y-m-d H:i:s', strtotime('-14 day'));
     $this->setModified();
-    $this->setProcessed();
     return $this->save();
   }
 
