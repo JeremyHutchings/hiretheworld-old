@@ -89,7 +89,8 @@
               <td class="inc feature-col">90+ designs</td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="todo: Tip text here">Promotion to Top Designers</span></td>
+              <? //todo: Tip text here ?>
+              <td class="feature"><span class="tip">Promotion to Top Designers</span></td>
               <td class="opt feature-col first">Optional</td>
               <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
