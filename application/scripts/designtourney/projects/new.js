@@ -181,7 +181,8 @@ function setup()
     });
 
     $('input[name="name"]').rules('add', {
-      required : true 
+      required : true, 
+      maxlength : 100
     });
   }
   else {
@@ -193,7 +194,7 @@ function setup()
         $('input[type="text"][name="email"]').rules('remove', 'required email remote');
       }
       $('textarea[name="public_description"]').rules('remove', 'required');
-      $('input[name="name"]').rules('remove', 'required'); 
+      $('input[name="name"]').rules('remove', 'required maxlength'); 
     }
   }
   if( $('input[name="step"]').val() == 3 ) {
