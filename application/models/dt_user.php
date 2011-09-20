@@ -237,6 +237,7 @@ class DT_User extends HTW_User {
   public function contests($status = 'all')
   {
     if( !$this->exists() ) return array();    
+    $CI = &get_instance();
     $filter = $this->contestFilter($status);
     return $CI->project->get($filter);
   }
@@ -251,6 +252,7 @@ class DT_User extends HTW_User {
   public function numberOfContests($status = 'all')
   {
     if( !$this->exists() ) return array();    
+    $CI = &get_instance();
     $filter = $this->contestFilter($status);
     return $CI->project->count($filter);
   }
