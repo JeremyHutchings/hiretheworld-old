@@ -598,6 +598,13 @@ class CandidateTest extends CIUnit_TestCase
     }
     else
       $this->assertFalse($candidate->allowBidChange());
+    $candidate->status = 8;
+    $this->assertFalse($candidate->allowBidChange());
+    $candidate->status = 9;
+    $this->assertFalse($candidate->allowBidChange());
+    $candidate->status = 3;
+    $this->assertFalse($candidate->allowBidChange());
+
   }
 
   /**
