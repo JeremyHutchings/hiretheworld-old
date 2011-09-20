@@ -200,9 +200,39 @@
         {
           $user_filter->load( $f );
           if( $this->auth_user->hasSubscribed( $user_filter ) )
-            echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-2" id="' . $user_filter->_html->id . '">' . $user_filter->_html->name . '</a><a href="'.site_url('subscriptions/remove/UserFilter/50004/'.$user_filter->id).'" class="subscribe-link span-1 last" next_url="'.site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id).'">u</a>';
+          {
+            $current_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
+            $next_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
+            $current_email_text = 'Turn Email Off';
+            $next_email_text = 'Turn Email On';
+          }
           else
-            echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-2" id="' . $user_filter->_html->id . '">' . $user_filter->_html->name . '</a><a href="'.site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id).'" class="subscribe-link span-1 last" next_url="'.site_url('subscriptions/remove/UserFilter/50004/'.$user_filter->id).'">s</a>';
+          {
+            $current_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
+            $next_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
+            $current_email_text = 'Turn Email On';
+            $next_email_text = 'Turn Email Off';
+          }
+         
+          // This is the content of the qTip 
+          echo '
+            <div id="qtip-content" class="hidden">
+              <div class="user-filter-tooltip">
+                <a class="subscribe-link" href="'.$current_action.'" next_url="'.$next_action.'" next_text="'.$next_email_text.'">
+                  <span class="user-filter-email-icon-placeholder" /><span class="email-text">'.$current_email_text.'</span>
+                </a>
+                <span class="user-filter-icon-divider">|</span>
+                <a class="delete-filter" href="'.$user_filter->id.'">
+                  <span class="user-filter-delete-icon-placeholder" />
+                </a>
+                <span class="user-filter-icon-divider">|</span>
+                <a class="rename-filter" href="'.$user_filter->id.'">
+                  <span class="user-filter-pencil-icon-placeholder" />
+                </a>
+              </div>
+            </div>';
+            
+          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-2" id="' . $user_filter->_html->id . '" current_action="'.$current_action.'" next_action="'.$next_action.'">' . $user_filter->_html->name . '</a>';
         }
       ?>
     </div>

@@ -159,3 +159,12 @@ label[for="filter_name"]
   width: 12px;
   height: 16px;
 }
+.user-filter-email-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/list-item-email.png') no-repeat;
+  background-position:right;
+  width: 88px;
+  height: 16px;
+}
