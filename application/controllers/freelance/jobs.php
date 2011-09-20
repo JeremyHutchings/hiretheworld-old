@@ -403,7 +403,8 @@ class Jobs extends CI_Controller {
 
     foreach( $candidates as $candidate )
     {
-      $this->notification->jobCriteriaChange($this->job, $candidate);
+      $this->candidate->load($candidate);
+      $this->notification->jobCriteriaChange($this->job, $this->candidate);
     }
   }
 
