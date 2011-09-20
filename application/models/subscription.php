@@ -435,21 +435,19 @@ class Subscription extends BaseModel
    * @param int
    * @return bool (true if record created or modified)
    */
-  public static function add($user_id, $objectClass, $messageType = 0, $objectKey = null)
+  public function add($user_id, $objectClass, $messageType = 0, $objectKey = null)
   {
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
 
-    $thisObj = new self();
-
     $className = (is_numeric($objectClass)) ? SystemLog::getObjectClass($objectClass) : $objectClass;
-    if (!$thisObj->readByObjectClass($user_id, $objectClass, $messageType, $objectKey))
+    if (!$this->readByObjectClass($user_id, $objectClass, $messageType, $objectKey))
     {
       // verify className exists
       $objectType = SystemLog::getObjectType($className);
       if ($objectType !== false)
       {
-        // need an object of className to pass into $thisObj->setFromObj
+        // need an object of className to pass into $this->setFromObj
         $obj = $ci->load->model_temp($className);
         if (!is_null($objectKey))
         {
@@ -462,27 +460,26 @@ class Subscription extends BaseModel
 
         }
 
-        $thisObj->setFromObj($obj, true);
-        $thisObj->user_id = $user_id;
-        $thisObj->message_type = $messageType;
+        $this->setFromObj($obj, true);
+        $this->user_id = $user_id;
+        $this->message_type = $messageType;
       }
 
     }
 
-    $thisObj->setModified();
-    $thisObj->setProcessed();
-    $thisObj->save();
+    $this->setModified();
+    $this->setProcessed();
+    return $this->save();
 
-    return true;
   }
 
   /**
    * calls 'add' because 'add' does a modify-if-exists, and we want
    * 'modify' to add-if-not-exist
    */
-  public static function modify($user_id, $objectClass, $messageType = 0, $objectKey = null)
+  public function modify($user_id, $objectClass, $messageType = 0, $objectKey = null)
   {
-    return self::add($user_id, $objectClass, $messageType, $objectKey);
+    return $this->add($user_id, $objectClass, $messageType, $objectKey);
   }
 
   /**
@@ -493,18 +490,16 @@ class Subscription extends BaseModel
    * @param int
    * @return bool (result of delete)
    */
-  public static function remove($id, $user_id = null)
+  public function remove($id, $user_id = null)
   {
-    $obj = new self();
-
-    $conditions[$obj->_pk] = $id;
+    $conditions[$this->_pk] = $id;
     if (!is_null($user_id))
     {
       $conditions['user_id'] = $user_id;
     }
 
-    $obj->read($conditions);
-    return $obj->delete();
+    $this->read($conditions);
+    return $this->delete();
   }
 
 }
