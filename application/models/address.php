@@ -20,6 +20,8 @@ class Address extends BaseModel
   /** @var string */
   var $phone_number;
   /** @var string */
+  var $state;
+  /** @var string */
   var $date;
 
   // Any NON-DB Attribute MUST start with _
