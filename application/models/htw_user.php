@@ -2659,6 +2659,32 @@ class HTW_User extends BaseModel
     return $this->db->get_where('users_filters', array('user_id'=>$this->id))->result();
   }
 
+  /**
+  * Returns 'true' if the user has subscribed to the User Filter.
+  * 
+  * 
+  * @param string $section
+  *
+  * @return boolean
+  */
+
+  public function hasSubscribed( $userFilter )
+  {
+    $index = '_user_has_subscribed_'.$userFilter->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance(); 
+      $subscription = $ci->load->model_temp('subscription');
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $userFilter->id;
+      
+      $ci->load->model('subscription');
+      $ci->subscription->read( $conditions );
+      $this->_custom_vars[$index] = $ci->subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

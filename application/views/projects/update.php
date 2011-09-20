@@ -198,8 +198,11 @@
 
         foreach ($filters as $f)
         {
-          $user_filter->populate((array)$f);
-          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-3" id="' . $user_filter->_html->id . '">' . $user_filter->_html->name . '</a><a href="'.site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id).'" class="subscribe-link span-1 last" next_url="'.site_url('subscriptions/remove/UserFilter/50004/'.$user_filter->id).'">s</a>';
+          $user_filter->load( $f );
+          if( $this->auth_user->hasSubscribed( $user_filter ) )
+            echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-2" id="' . $user_filter->_html->id . '">' . $user_filter->_html->name . '</a><a href="'.site_url('subscriptions/remove/UserFilter/50004/'.$user_filter->id).'" class="subscribe-link span-1 last" next_url="'.site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id).'">u</a>';
+          else
+            echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-2" id="' . $user_filter->_html->id . '">' . $user_filter->_html->name . '</a><a href="'.site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id).'" class="subscribe-link span-1 last" next_url="'.site_url('subscriptions/remove/UserFilter/50004/'.$user_filter->id).'">s</a>';
         }
       ?>
     </div>
