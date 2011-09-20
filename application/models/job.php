@@ -879,11 +879,11 @@ class Job extends BaseProject
   }
 
   /**
-   * Closes the job, updates the job status to 'canceled' and sets the close date.
+   * Changes the job status to 'canceled' and sets the close date.
    *
    * @return {boolean}
    */
-  public function close()
+  public function cancel()
   {
     $this->status = self::$_STATUS['canceled'];
     $this->accept_applications = 0;
@@ -894,16 +894,11 @@ class Job extends BaseProject
   /**
    * Changes the job status to 'hired' and sets the start date.
    *
-   * @param {boolean} $keepPosted: if set to true, the job posting will be kept open.
-   * By default we close job posting at this point
-   *
    * @return {boolean}
    */
   public function start( $keepPosted = false )
   {
     $this->status = self::$_STATUS['hired'];
-    if( $keepPosted ) $this->accept_applications = 1;
-    else $this->accept_applications = 0;
     $this->start_date = date('Y-m-d H:i:s');
     return $this->save();
   }
@@ -918,6 +913,34 @@ class Job extends BaseProject
     $this->status = self::$_STATUS['ended'];
     $this->accept_applications = 0;
     $this->close_date = date('Y-m-d H:i:s');
+    return $this->save();
+  }
+
+  /**
+   * Opens the job posting so that the job appears
+   * on the browse section and starts accepting applications
+   *
+   * @return {boolean}
+   */
+  public function openPosting()
+  {
+    if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('canceled') ) return false;
+    
+    $this->accept_applications = 1;
+    $this->expiry_date = date( 'Y-m-d', strtotime('now +'.self::$_EXPIRY_PERIOD.' days') );
+    return $this->save();
+  }
+
+  /**
+   * Closes the job posting
+   *
+   * @return {boolean}
+   */
+  public function closePosting()
+  {
+    if( !$this->exists() or $this->deleted ) return false;
+    
+    $this->accept_applications = 0;
     return $this->save();
   }
 

@@ -452,13 +452,13 @@ class Jobs extends CI_Controller {
 
     if( $this->auth_user->owns($this->job) )
     {
-      $this->job->close();
-      $this->session->set_usermsg(2, 'Your job has now been closed.');
+      $this->job->cancel();
+      $this->session->set_usermsg(2, 'Your job has now been canceled.');
       redirect('freelance/jobs');
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before closing it.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before canceling it.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
