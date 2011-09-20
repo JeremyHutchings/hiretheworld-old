@@ -470,7 +470,6 @@ class Subscription extends BaseModel
     $this->setModified();
     $this->setProcessed();
     return $this->save();
-
   }
 
   /**

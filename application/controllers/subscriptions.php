@@ -24,6 +24,7 @@ class Subscriptions extends CI_Controller
 
   public function index()
   {
+    // TODO: testing only - remove for production
     echo "<pre>";
 
     $r = $this->Subscription->runPendingSubscriptions();
@@ -50,9 +51,9 @@ class Subscriptions extends CI_Controller
     {
       $data['response'] = $this->Subscription->add($this->auth_user->id, $objectClass, $messageType, $objectKey);
     }
+
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
-
   }
 
   /**
