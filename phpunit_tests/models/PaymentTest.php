@@ -196,10 +196,20 @@ class PaymentTest extends CIUnit_TestCase
 
   }
 
+  /**
+   * test function: create
+   *
+   * should create a payment and check the database for correct amounts and values
+   * 
+   */
   public function test_create()
   {
   }
 
+  /**
+   * test function: validateChild 
+   * 
+   */
   public function test_validateChild()
   {
   }
