@@ -16,14 +16,6 @@ class Address extends BaseModel
   /** @var integer */
   var $user_id;
   /** @var string */
-  var $street;
-  /** @var string */
-  var $city;
-  /** @var string */
-  var $state;
-  /** @var string */
-  var $zip_code;
-  /** @var integer */
   var $country_id;
   /** @var string */
   var $phone_number;
@@ -192,26 +184,6 @@ class Address extends BaseModel
     elseif( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
       $this->session->set_validationmsg('Invalid user');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->street, 500 ) )
-    {
-      $this->session->set_validationmsg('Street cannot exceed max length of 500');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->city, 200 ) )
-    {
-      $this->session->set_validationmsg('City cannot exceed max length of 200');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->state, 50 ) )
-    {
-      $this->session->set_validationmsg('State cannot exceed max length of 50');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->zip_code, 10 ) )
-    {
-      $this->session->set_validationmsg('Zip code cannot exceed max length of 10');
       $valid = false;
     }
     if( !$this->_ov->required( $this->country_id) )
