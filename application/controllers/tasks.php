@@ -64,30 +64,16 @@ class Tasks extends CI_Controller {
 
     $this->load->model(array('Subscription', 'SystemLog'));
 
-    $pendingEntries = $this->Subscription->runPendingSubscriptions();
-    if (count($pendingEntries))
+    $logEntries = $this->Subscription->runPendingSubscriptions();
+    if (count($logEntries))
     {
-      $buf = '';
-
-      // emit email header
-
-      // sort pending entries by log (because we don't have a better way
-      // to sort for now TODO:)
-      ksort($pendingEntries);
-      foreach ($pendingEntries as $entry)
-      {
-        $this->SystemLog->populate((array)$entry, true, true);
-        $data['loggedObject'] = $this->SystemLog->_logged_object;
-
-        // load view
-        $buf .= 'a';
-      }
-
-      // emit email footer
+      // emit email through standard email view
+      $data['logEntries'] = $logEntries;
+      $data['view'] = 'emails/batch-projects';
+      $buf = $this->load->view('emails/email', $data);
 
       echo $buf;
     }
-
 
   }
 
