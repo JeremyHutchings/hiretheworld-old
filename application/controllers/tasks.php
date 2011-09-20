@@ -61,7 +61,8 @@ class Tasks extends CI_Controller {
     //if( $verification != '6810006839' )
     //  return;
 
-    $this->load->model(array('Subscription', 'SystemLog'));
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
 
     $users = $this->Subscription->getSubscribedUsers();
     foreach ($users as $user)
@@ -69,12 +70,18 @@ class Tasks extends CI_Controller {
       $logEntries = $this->Subscription->runPendingSubscriptions($user);
       if (count($logEntries))
       {
+        // load each user individually
+        $this->HTW_User->read($user);
+
         // emit email through standard email view
         $data['logEntries'] = $logEntries;
-        $data['view'] = 'emails/batch-projects';
-        $buf = $this->load->view('emails/email', $data);
+        $data['subject'] = 'New Jobs at Hiretheworld.com';
+        $data['recipients'] = $this->HTW_User->email_address;
 
-        echo $buf;
+        sendMassEmail('emails/batch-projects', $data);
+
+        $data['view'] = 'emails/batch-projects';
+        echo $this->load->view('emails/email', $data);
       }
 
     }
