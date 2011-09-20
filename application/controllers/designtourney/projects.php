@@ -1192,12 +1192,7 @@ class Projects extends CI_Controller {
       redirect('users/login');
     }
 
-    $conditions = array('owner_id' => $this->auth_user->id);
-    if( $tab == 'open' ) $conditions['status'] = array( project::$_STATUS['Open'], project::$_STATUS['Wrap Up'] );
-    elseif( $tab == 'closed' ) $conditions['status'] = array( project::$_STATUS['Complete'], project::$_STATUS['Refund'] );
-    elseif( $tab == 'draft' ) $conditions['status'] = project::$_STATUS['Draft'];
-
-    $data['projects'] = $this->project->get( $conditions, array('end_date' => 'desc') );
+    $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
     if( $this->auth_user->isAdministrator() )
       $data['projects'] += $this->project->recent();
 

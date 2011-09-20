@@ -209,7 +209,26 @@ class DT_User extends HTW_User {
   }
 
   /**
-   * Returns all contests owned by this user with optional job status in parameter
+   * loads project model and prepares a filter to work with this user's contests
+   *
+   * @param string $status job status
+   * @access protected
+   * @return array
+   */
+  protected function contestFilter($status)
+  {
+    $CI = &get_instance();
+    $CI->load->model('project', 'project', true);
+    $filter = array(
+      'owner_id'  => $this->id,
+      'status'    => $status
+    );
+    
+    return $filter;
+  }
+
+  /**
+   * Returns all contests owned by this user with optional contest status in parameter
    *
    * @param string $status job status
    * @access public
@@ -217,31 +236,23 @@ class DT_User extends HTW_User {
    */
   public function contests($status = 'all')
   {
-    if( !$this->exists() ) return array();
-    
-    $name = 'user_projects_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('project', $name, true);
-    $filter = array(
-      'owner_id'  => $this->id,
-      'status'    => $status
-    );
-
-    return $CI->$name->get($filter);
+    if( !$this->exists() ) return array();    
+    $filter = $this->contestFilter($status);
+    return $CI->project->get($filter);
   }
 
   /**
-   * Counts the number of jobs owned by this user with optional job status in parameter
+   * Counts the number of contests owned by this user with optional contest status in parameter
    *
    * @param mixed $status
    * @access public
    * @return integer
    */
-  public function numberOfJobs($status = 'all', $includePrivate = false)
+  public function numberOfContests($status = 'all')
   {
-    $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->count($filter);
+    if( !$this->exists() ) return array();    
+    $filter = $this->contestFilter($status);
+    return $CI->project->count($filter);
   }
 
   /**
