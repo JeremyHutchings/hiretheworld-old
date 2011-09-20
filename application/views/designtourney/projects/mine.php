@@ -79,9 +79,13 @@
           <tbody>
             <tr>
               <td><?= money($project->combinedPrizeAmounts()) ?></td>
-              <td><?= $project->numberOfEntries() ?></td>
+              <td>
+                <?= $project->numberOfEntries() ?>
+              </td>
               <td><?= ( !$project->published() ) ? '-' : format($project->start_date,'M j, Y') ?></td>
-              <td><?= ( !$project->published() ) ? '-' : $remaining ?></td>
+              <td>
+                <?= ( !$project->published() ) ? '-' : $remaining ?>
+              </td>
             </tr>
           </tbody>
           </table>
