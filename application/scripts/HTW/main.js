@@ -67,11 +67,12 @@ function displaySystemMessage() {
   $('.system-message-container').slideDown();
 
   // hack to move the message counts down by calculating how many pixels to add to the original "top" css
+
   msg_count_top = parseInt($('.messageCount').css('top'));
   offset_needed = $('.system-message-container').length * 52; // each system message is 52px in height (28px line-height + 12 padding-top and -bottom)
-  msg_count_top += offset_needed;
+  msg_count_top = msg_count_top + offset_needed;
   msg_count_top += 'px';
-  $('.messageCount').css({'top':msg_count_top});
+  $('.messageCount').animate({top: msg_count_top});
 
   // add a close button for notstickies
   $('.notsticky').prepend('<a href="#" class="notsticky-x" title="hide me forever"><span>close this sticky</span></a>');
@@ -87,7 +88,7 @@ function displaySystemMessage() {
     offset_needed = -52; // each system message is 52px in height (28px line-height + 12 padding-top and -bottom)
     msg_count_top += offset_needed;
     msg_count_top += 'px';
-    $('.messageCount').css({'top':msg_count_top});
+    $('.messageCount').animate({'top':msg_count_top});
   });
 }
 
@@ -325,7 +326,7 @@ $(window).load(function() {
  * 1) If you have full-fledged function, define it above the $(function() {,
  *    because the on-document-ready and on-window-load functions should come
  *    last in this file; or
- * 2) if you're manipulating DOM objects, put your code INSIDE the 
+ * 2) if you're manipulating DOM objects, put your code INSIDE the
  *    on-document-ready function: $(function() {.
  *
  * Happy coding!  Also remember, every time you comment a piece of code, an
