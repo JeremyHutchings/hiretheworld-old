@@ -1012,10 +1012,24 @@ div#sub-tabs {
   border-bottom: 1px solid #434343;
 }
 
+#system-messages .system-message-container:last-child {
+  border-bottom: none;
+}
+
 .system-message-content {
   font-size: 18px;
+  line-height: 27px;
   padding-top: 6px;
   padding-bottom: 6px;
+}
+
+.system-message-content a {
+  color: #0892C6;
+}
+
+.system-message-content a:hover, .system-message-content a:visited {
+  color: #3BAEE3;
+  text-decoration: underline;
 }
 
 /* notification messages */
