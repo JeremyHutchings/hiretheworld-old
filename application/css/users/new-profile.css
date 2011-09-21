@@ -31,3 +31,7 @@
 .local-number{
   width: 130px;
 }
+
+#contactInformation .optional {
+  font-weight: normal;
+}

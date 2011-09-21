@@ -11,7 +11,7 @@ $(function() {
         remote: $('#base_url').val()+'validate/password' 
       }
     },
-    messages: {
+    messages: {    
       email_address: {
         remote: 'This email address is already in use' 
       },
