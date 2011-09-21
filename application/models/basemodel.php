@@ -194,7 +194,8 @@ class BaseModel extends CI_Model
    */
   protected function prepareFilters( $conditions )
   {
-    if ( !isset($conditions) or !is_array($conditions) ) return array('filter' => array(), 'key' => '');
+    if ( !isset($conditions) or !is_array($conditions) ) 
+      return array( 'filter' => array(), 'key' => '' );
 
     $key = '';
     $where = array();

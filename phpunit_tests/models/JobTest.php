@@ -854,8 +854,8 @@ class JobTest extends CIUnit_TestCase
     $this->assertEquals('Fixed budget - $2,412.21 USD.', $job->terms());
     $job->type = 'h';
     $this->assertEquals('Hourly - $2,412.21 USD per hour. Estimated duration: Less than 1 week, Less than 10 hours a week',$job->terms());
-
   }
+
   public function testSkills()
   {
     global $job;
@@ -1045,6 +1045,41 @@ class JobTest extends CIUnit_TestCase
     $this->assertEquals( 0, $job->deleted );
     $this->assertTrue($test);
   }
+
+  function testOpenPosting()
+  {
+    global $job;
+    
+    $job->id = null;
+    $job->deleted = 0;
+    $this->assertFalse( $job->openPosting() );
+    $job->deleted = 1;
+    $this->assertFalse( $job->openPosting() );
+    $job->id = 1234;
+    $this->assertFalse( $job->openPosting() );
+
+    $job->deleted = 0;
+    $this->assertTrue( $job->openPosting() );
+    $this->assertEquals( 1, $job->accept_applications );
+  }
+
+  function testClosePosting()
+  {
+    global $job;
+    
+    $job->id = null;
+    $job->deleted = 0;
+    $this->assertFalse( $job->closePosting() );
+    $job->deleted = 1;
+    $this->assertFalse( $job->closePosting() );
+    $job->id = 1234;
+    $this->assertFalse( $job->closePosting() );
+
+    $job->deleted = 0;
+    $this->assertTrue( $job->closePosting() );
+    $this->assertEquals( 0, $job->accept_applications );
+  }
+
 
   public function testFooter_Jobs()
   {
