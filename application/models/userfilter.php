@@ -1385,6 +1385,28 @@ class UserFilter extends BaseModel
 
   /**
    * see superclass documentation
+   */
+  public function logIdentifyClass($messageType)
+  {
+    $reason = '';
+    switch ($messageType)
+    {
+      case 50004: $reason = 'new jobs/projects'; break;
+      default: $reason = 'jobs/projects';
+    }
+
+    $ci = &get_instance();
+    $user = $ci->load->model_temp('HTW_User');
+    $user->read($this->user_id);
+
+    $username = rawurlencode($user->user_name);
+    $filtername = rawurlencode($this->name);
+
+    return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+  }
+
+  /**
+   * see superclass documentation
    *
    * Read filter with id $objectKey and apply it to all log entries with
    * $messageType and modified date >= $lastProcessed.
