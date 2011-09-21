@@ -176,50 +176,40 @@
         <? endif ?>
       </div>
       
-      
+      <? if ( count($cl_contests) > 0 or count($jobs) > 0): ?>
       <div class="widget">
 
-        <!-- Contest -->
-        <div class="widget grey">
+        <? // Contest ?>
+        <div class="widget-header">
           <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
           <h4>
             Contests I Am Managing 
           </h4>
-          <span class = "status">(<?= count($dt_user->contests('Open')) ?> Open
+          <span class = "status">(<?= $dt_user->numberOfContests('client', 'Open') ?> Open
           <div class="divide">&nbsp;</div>
-          <?= count($dt_user->contests('Wrap Up')) ?> Wrap Up
+          <?= $dt_user->numberOfContests('client', 'Wrap Up')  ?> Wrap Up
           <div class="divide">&nbsp;</div>
-          <?= count($dt_user->contests('Complete')) ?> Closed)</span>
+          <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed)</span>
           
           <div class ="down-arrow">
            
           </div>
         </div>
 
-        
           <ul>
-          <? if ( count($contests) > 0 ): ?>
             <div class = "dropdown">
             <table width = '100%'>
               <tr>
-                <td class = "grey" width = '35%'>Title
-                </td>
-                <td><span class = "icon-entries-small grey">entries</span>
-                </td>
-                <td><span class = "icon-comments-small grey">comments</span>
-                </td>
-                <td colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span>
-                </td>
+                <td class = "grey" width = '35%'>Title</td>
+                <td><span class = "icon-entries-small grey">entries</span></td>
+                <td><span class = "icon-comments-small grey">comments</span></td>
+                <td colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span></td>
               </tr>
-              
               <tr>
-                <td colspan = '5'>
-                  <hr>
-                </td>
+                <td colspan = '5'><hr></td>
               </tr>
-              
-              <? foreach($contests as $contest): $contest = $contestObject->load($contest) ?>
-                <? if($dt_user->owns($contest)): // contests I am managing ?>
+
+              <? foreach($cl_contests as $contest): $contest = $contestObject->load($contest) ?>
                   <tr>
                     <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
                     <td>
@@ -267,7 +257,6 @@
                       </td>
                     <? endif ?>
                   </tr>
-                <? endif ?>
               <? endforeach ?>
               
               <tr>
@@ -277,57 +266,40 @@
               </tr>
             </table>
           </div>
-        
-  
-        <? endif ?>
         </ul>
         <div class = "foot">
-          <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
+          <div class = "bluetext"><a href = "<?= site_url('designtourney/projects/mine') ?>" class = "bluelink">View All </a></div>
           <div class="divide">&nbsp;</div>
           <div class = "bluetext"><a class = "bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></div>
         </div>
       </div>
-
+      
       <p />
       
       <div class="widget">
-        <!-- Job -->
-        <div class="widget grey">
+        <? //Jobs ?>
+        <div class="widget-header">
           <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-          <h4>
-            Jobs I Am Managing 
-          </h4>
+          <h4>Jobs I Am Managing </h4>
           <span class = "status">(<?= $fr_user->numberOfJobs('open', true); ?> Open
           <div class="divide">&nbsp;</div>
           <?= $fr_user->numberOfJobs('closed', true); ?> Closed)</span>
-          
           <div class ="down-arrow">
-           
           </div>
         </div>
 
-         
           <ul>
-            <? if ( count($jobs) > 0 ): ?>
             <div class = "dropdown">
                 <table width = '100%'>
                   <tr>
-                    <td class = "grey" width = '35%'>
-                      Title
-                    </td>
-                    <td><span class = "icon-entries-small grey">applicants</span>
-                    </td>
-                    <td colspan = '2' ><span class = "icon-time-small grey">status</span>
-                    </td>
+                    <td class = "grey" width = '35%'>Title</td>
+                    <td><span class = "icon-entries-small grey">applicants</span></td>
+                    <td colspan = '2' ><span class = "icon-time-small grey">status</span></td>
                   </tr>
                   
                  <tr>
-                    <td colspan = '4'>
-                      <hr>
-                    </td>
+                    <td colspan = '4'><hr></td>
                   </tr>
-                  
-                 
                     <? foreach ( $jobs as $job ): ?>
                       <? $job = $jobObject->load($job) ?>
                         <tr>
@@ -369,7 +341,6 @@
                   </tr>
                 </table>
               </div>
-        <? endif ?>
         </ul>
         <div class = "foot">
           <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
@@ -377,33 +348,30 @@
           <div class = "bluetext"><a href = "<?= site_url('freelance/jobs/create/') ?>" class = "bluelink"> Post a New Job</a></div>
         </div>
       </div>
-       
+      <? endif ?>
       <p />
       
       
+      <? if (count($pr_contests) > 0): ?>
       <div class="widget">
 
         <!-- Contest -->
-        <div class="widget grey">
+        <div class="widget-header">
           <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
           <h4>
             Contests Entries
           </h4>
-          <span class = "status">(1 Open 
+          <span class = "status">(<?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
           <div class="divide">&nbsp;</div>
-          1 Wrap Up
+          <?= $dt_user->numberOfContests('provider', 'Wrap Up') ?>  Wrap Up
           <div class="divide">&nbsp;</div>
-          3 Closed)</span>
+          <?= $dt_user->numberOfContests('provider', 'Complete') ?>  Closed)</span>
           
           <div class ="down-arrow">
             
           </div>
         </div>
-
-        
           <ul>
-          <? if ( count($contests) > 0 ): ?>
-            
             <div class = "dropdown">
             <table width = '100%'>
               <tr>
@@ -423,8 +391,7 @@
                 </td>
               </tr>
               
-              <? foreach($contests as $contest): $contest = $contestObject->load($contest) ?>
-                <? if(!$dt_user->owns($contest)): // contests entries ?>
+              <? foreach($pr_contests as $contest): $contest = $contestObject->load($contest) ?>
                   <tr>
                     <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
                     <td>
@@ -495,7 +462,6 @@
                       </td>
                     <? endif ?>
                   </tr>
-                <? endif ?>
               <? endforeach ?>
               
               <tr>
@@ -505,7 +471,6 @@
               </tr>
             </table>
           </div>
-        <? endif ?>
         </ul>
         
         <div class = "foot">
@@ -519,7 +484,7 @@
       
       <div class="widget">
         <!-- Job -->
-        <div class="widget grey">
+        <div class="widget-header">
           <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
           <h4>
             My Job Applications
@@ -535,7 +500,6 @@
 
          
           <ul>
-            <? if ( count($jobs) > 0 ): ?>
             <div class = "dropdown">
                 <table width = '100%'>
                   <tr>
@@ -601,7 +565,6 @@
                   </tr>
                 </table>
               </div>
-        <? endif ?>
         </ul>
         <div class = "foot">
           <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
@@ -609,6 +572,7 @@
           <div class = "bluetext"><a href = "<?= site_url('browse/OPEN/') ?>" class = "bluelink">Browse Jobs &#38; Contests</a></div>
         </div>
       </div>
+      <? endif ?>
       
       <div class="portalBlock span-15">
         <div class="portalHeader">

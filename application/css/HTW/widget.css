@@ -23,7 +23,7 @@
 }
 
 /* Grey Text */
-.widget.grey {
+.widget .widget-header {
   background-color: #f2f5f4;
   border: 0px;
   -webkit-border-radius: 0px;
@@ -101,20 +101,23 @@
 
 /* properties of unorder list */
 .widget ul {
+  padding-top: 0px;
   padding-left: 8px;
+  padding-bottom: 0px;
   display: block;
   margin: 0 0 0 0;
  
 }
 
 /* Footer of the widget */
-.widget div.foot{
+.widget .foot{
   padding-left: 15px;
-  padding-top: 15px;
+  padding-top: 0px;
   display: inline-block;
   padding-bottom: 15px;
   font-size: 100%;
 }
+
 
 /*----------------------------------------
  *
@@ -140,12 +143,13 @@
   font-weight: bold;
 }
 
-
-
 /* overwrite the td of stripped colors */
 .widget .dropdown tbody  td {
   background-color: transparent;
+}
 
+.widget .drop table{
+  margin-bottom: 0px;
 }
 
 /* properties of horizontal bar */

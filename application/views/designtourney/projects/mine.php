@@ -12,17 +12,17 @@
       </li>
       <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/projects/mine/active') ?>" title="Open Contests">
-          Open<? $cnt = $this->auth_user->numberOfContests('active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+          Open<? $cnt = $this->auth_user->numberOfContests('client', 'active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/projects/mine/archive') ?>" title="Closed Contests">
-          Closed<? $cnt = $this->auth_user->numberOfContests('archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+          Closed<? $cnt = $this->auth_user->numberOfContests('client', 'archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/projects/mine/draft') ?>" title="Draft Contests">
-          Drafts<? $cnt = $this->auth_user->numberOfContests('draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+          Drafts<? $cnt = $this->auth_user->numberOfContests('client', 'draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
     </ul>
