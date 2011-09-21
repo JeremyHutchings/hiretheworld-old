@@ -10,7 +10,7 @@
   ksort($logEntries);
   foreach ($logEntries as $entry)
   {
-    $this->SystemLog->populate((array)$entry, true, true);
+    $this->SystemLog->load($entry->data, true, true);
     $proj = $this->SystemLog->_logged_object;
     $proj->obj = $proj->project_factory();
 

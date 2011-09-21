@@ -1389,7 +1389,7 @@ class UserFilter extends BaseModel
    * Read filter with id $objectKey and apply it to all log entries with
    * $messageType and modified date >= $lastProcessed.
    */
-  public function getMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null)
   {
     $ci = &get_instance();
     $systemProject = $ci->load->model_temp('SystemProject');
@@ -1406,7 +1406,7 @@ class UserFilter extends BaseModel
       $ci->db->where('modified >=', $lastProcessed);
     }
 
-    return $ci->db->get($this->_table)->result();
+    return $ci->db->get()->result();
   }
 
   /**

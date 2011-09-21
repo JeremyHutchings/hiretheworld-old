@@ -330,14 +330,14 @@ class SystemLog extends BaseModel
   /**
    * overload populate with additional parameters
    *
-   * see documentation on functions populate and load_logged_object
+   * see documentation on functions load and load_logged_object
    *
    * @param bool $load_logged_object (calls load_logged_object if true)
    * @return bool
    */
-  public function populate($input, $load_logged_object = false, $updateProcessed = false, $detached = false)
+  public function load($object, $load_logged_object = false, $updateProcessed = false, $detached = false)
   {
-    parent::populate($input);
+    parent::load($object);
     if ($load_logged_object === false)
     {
       return true;

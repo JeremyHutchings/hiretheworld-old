@@ -24,18 +24,6 @@ class Subscriptions extends CI_Controller
 
   public function index()
   {
-    // TODO: testing only - remove for production
-    echo "<pre>";
-
-    $r = $this->Subscription->runPendingSubscriptions();
-    print_r($r);
-
-    foreach ($r as $entry)
-    {
-      $logObj = $this->SystemLog->populate((array)$entry, true, true);
-      print_r($logObj);
-    }
-
   }
 
   /**

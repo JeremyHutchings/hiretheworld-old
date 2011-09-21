@@ -573,6 +573,23 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * identify class to log
+   *
+   * Each logging object (client) needs to be able to identify itself so
+   * that it can be given as the reason why  a subscription was run
+   *
+   * $messageType is passed in to allow the object to determine the
+   * class of message it should identify for.
+   *
+   * @param int
+   * @return string
+   */
+  public function logIdentifyClass($messageType)
+  {
+    return get_class($this);
+  }
+
+  /**
    * get list of log entries to process
    *
    * Given the following parameters:
@@ -593,7 +610,7 @@ class BaseModel extends CI_Model
    *
    * @return array (ci db results from SystemLog)
    */
-  public function getMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null)
   {
     $objType = SystemLog::getObjectType(get_class($this));
     return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
