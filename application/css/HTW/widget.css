@@ -40,7 +40,7 @@
 
 /* Link Color */
 .widget a.bluelink {
-  color: #0978BE;
+  color: #0987BE;
 
 }
 
@@ -105,7 +105,7 @@
   padding-left: 8px;
   padding-bottom: 0px;
   display: block;
-  margin: 0 0 0 0;
+  margin: 0;
  
 }
 
@@ -146,6 +146,7 @@
 /* overwrite the td of stripped colors */
 .widget .dropdown tbody  td {
   background-color: transparent;
+  height: 4em;
 }
 
 .widget .dropdown table{
@@ -154,9 +155,8 @@
 
 /* properties of horizontal bar */
 .widget .dropdown hr{
-  padding: 0 0 0 0;
-  height: 1px;
-  margin: 0 0 0 0;
+  padding: 0;
+  margin: 0;
 }
 
 /* Yellow-bordered sticky button notice */
@@ -173,16 +173,15 @@
   text-decoration: none;
 }
 
-
-.widget .dropdown span{
-  vertical-align: middle;
-}
-
 /* properties of status (Open - green, Wrap up - yellow, Closed - red) */
 .widget .icon-left {
   font-weight: normal;
   font-size: 100%;
   vertical-align: middle;
+}
+
+.widget .dropdown .status-icon {
+  min-width: 6em;
 }
 
 

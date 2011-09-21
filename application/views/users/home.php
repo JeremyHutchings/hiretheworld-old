@@ -161,13 +161,13 @@
             <div class = "dropdown">
             <table width = '100%'>
               <tr>
-                <td class = "grey" width = '35%'>Title</td>
-                <td><span class = "icon-entries-small grey">entries</span></td>
-                <td><span class = "icon-comments-small grey">comments</span></td>
-                <td colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span></td>
+                <th class = "grey" width = '35%'>Title</th>
+                <th><span class = "icon-entries-small grey">entries</span></th>
+                <th><span class = "icon-comments-small grey">comments</span></th>
+                <th colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span></th>
               </tr>
               <tr>
-                <td colspan = '5'><hr></td>
+                <th colspan = '5'><hr></th>
               </tr>
 
               <? foreach($cl_contests as $contest): $contest = $contestObject->load($contest) ?>
@@ -189,31 +189,31 @@
                     <? if ( $contest->status('Open') ): ?>
                       <td class = "time"> <?= $contest->remainingTime() ?>
                       <? if ($contest->numberOfEntries() > 0): ?>
-                        <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
+                        <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
                       <? endif ?>
                       </td>
                         
-                      <td>
+                      <td class = "status-icon">
                         <span class = "icon-status-green icon-left status">Open</span>
                       </td>
                     <? elseif ($contest->status('Wrap Up')): ?> 
-                      <td class = "time" align = "center"> 0 
+                      <td class = "time"> <?= $contest->remainingTime() ?>
                         <? if (!$contest->winnersSelected() and $contest->numberOfEntries() > 0): ?>
-                         <a class = "action yellow tiny" href = "<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>" >pick a winner!</a>
+                         <br /><a class = "action yellow tiny" href = "<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>" >pick a winner!</a>
                         <? elseif( $contest->winnersSelected()): ?>
                           <? if(!$this->auth_user->rated($contest) and $contest->requiresRating())  : ?>
-                          <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">provide feedback</a>
+                          <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">provide feedback</a>
                           <? endif ?>
                           
                         <? endif ?>
                       </td>
-                      <td>
+                      <td class = "status-icon">
                         <span class = "icon-status-yellow icon-left status">Wrap-up</span>
                       </td>
                     <? elseif ($contest->status('Complete')): ?>
                       <td class = "time"> <?= dateShort($contest->end_date()) ?>
                       </td>
-                      <td>
+                      <td class = "status-icon">
                         <span class = "icon-status-red icon-left status">Closed</span>
                       </td>
                     <? endif ?>
@@ -221,9 +221,9 @@
               <? endforeach ?>
               
               <tr>
-                <td colspan = '5'>
+                <th colspan = '5'>
                   <hr>
-                </td>
+                </th>
               </tr>
             </table>
           </div>
@@ -243,9 +243,9 @@
         <div class="widget-header">
           <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
           <h4>Jobs I Am Managing </h4>
-          <span class = "status">(<?= $fr_user->numberOfJobs('Open', true); ?> Open
+          <span class = "status">(<?= $fr_user->numberOfJobs('open', true); ?> Open
           <div class="divide">&nbsp;</div>
-          <?= $fr_user->numberOfJobs('Closed', true); ?> Closed)</span>
+          <?= $fr_user->numberOfJobs('draft', true); ?> Closed)</span>
           <div class ="down-arrow">
           </div>
         </div>
@@ -255,13 +255,13 @@
             <div class = "dropdown">
                 <table width = '100%'>
                   <tr>
-                    <td class = "grey" width = '35%'>Title</td>
-                    <td><span class = "icon-entries-small grey">applicants</span></td>
-                    <td colspan = '2' ><span class = "icon-time-small grey">status</span></td>
+                    <th class = "grey" width = '35%'>Title</th>
+                    <th><span class = "icon-entries-small grey">applicants</span></th>
+                    <th colspan = '2' ><span class = "icon-time-small grey">status</span></th>
                   </tr>
                   
                  <tr>
-                    <td colspan = '4'><hr></td>
+                    <th colspan = '4'><hr></td>
                   </tr>
                     <? foreach ( $jobs as $job ): ?>
                       <? $job = $jobObject->load($job) ?>
@@ -282,23 +282,23 @@
                           </td>
                           
                           <? if($job->is('pending') or $job->isPrivate()) :?>
-                            <td>
+                            <td class = "status-icon">
                             <span class = "icon-status-green icon-left status">Private</span>
                             </td>
                             
                           <? elseif ($job->is('open')) :?>
-                            <td >
+                            <td class = "status-icon">
                             <span class = "icon-status-green icon-left status">Public</span>
                             </td>
                           <? else :?>
-                            <td>
+                            <td class = "status-icon">
                               <span class = "icon-status-red icon-left status">Closed</span>
                             </td>
                           <? endif ?>
                     <? endforeach ?>
 
                   <tr>
-                    <td colspan = '4'>
+                    <th colspan = '4'>
                       <hr>
                     </td>
                   </tr>
@@ -338,18 +338,18 @@
             <div class = "dropdown">
             <table width = '100%'>
               <tr>
-                <td class = "grey" width = '35%'>Title
-                </td>
-                <td><span class = "icon-entries-small grey">entries</span>
-                </td>
-                <td><span class = "icon-comments-small grey">comments</span>
-                </td>
-                <td colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span>
-                </td>
+                <th class = "grey" width = '35%'>Title
+                </th>
+                <th><span class = "icon-entries-small grey">entries</span>
+                </th>
+                <th><span class = "icon-comments-small grey">comments</span>
+                </th>
+                <th colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span>
+                </th>
               </tr>
               
               <tr>
-                <td colspan = '5'><hr></td>
+                <th colspan = '5'><hr></th>
               </tr>
               
               <? foreach($pr_contests as $contest): $contest = $contestObject->load($contest) ?>
@@ -357,8 +357,8 @@
                     <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
                     <td>
                       <? $short_name = $contest->_html->name ?>
-                      <? if (strlen($short_name) > 30): ?>
-                        <? $short_name = substr($short_name, 0, 30) . '...' ?>
+                      <? if (strlen($short_name) > 25): ?>
+                        <? $short_name = substr($short_name, 0, 25) . '...' ?>
                       <? endif ?>
                       <a class = "bluelink" href="<?= $default_href ?>"><?= $short_name ?></a>
                       </td>
@@ -371,24 +371,24 @@
                     <? if ( $contest->status('Open') ): ?>
                       <td><span class = "time"> <?= $contest->remainingTime() ?></span>
                       </td>
-                      <td>
+                      <td class = "status-icon">
                         <span class = "icon-status-green icon-left status">Open</span>
                       </td>
                     <? elseif ($contest->status('Wrap Up')): ?> 
-                      <td class = "time"> 0 
+                      <td class = "time"><?= $contest->remainingTime() ?>
                         <? if ($dt_user->wins($contest) ):  ?>
                           <? if(!$contest->fileUploaded()) :?>
-                            <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                            <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                             <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
                             </a>
                           <? elseif(!$this->auth_user->rated($contest) and $contest->requiresRating()) : ?>
-                          <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                          <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                            <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
                           </a>
                           <? elseif(!$this->auth_user->rated($contest->owner())): ?>
                             <? if($contest->getContestType() == category::$_TYPES['dt_project']) :?>
                              Waiting for the contest holder to reply&nbsp;
-                                <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                                <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                               upload more files!
                             </a>
                             <? else: ?>
@@ -399,17 +399,17 @@
                          <? endif ?>
                         <? endif ?>
                       </td>
-                      <td><span class = "icon-status-yellow icon-left status">Wrap-up</span></td>
+                      <td class = "status-icon"><span class = "icon-status-yellow icon-left status">Wrap-up</span></td>
                     <? elseif ($contest->status('Complete')): ?>
                       <td class = "time"> <?= dateShort($contest->end_date()) ?>
                       </td>
-                      <td><span class = "icon-status-red icon-left status">Closed</span></td>
+                      <td class = "status-icon"><span class = "icon-status-red icon-left status">Closed</span></td>
                     <? endif ?>
                   </tr>
               <? endforeach ?>
               
               <tr>
-                <td colspan = '5'><hr></td>
+                <th colspan = '5'><hr></th>
               </tr>
             </table>
           </div>
@@ -446,19 +446,19 @@
             <div class = "dropdown">
                 <table width = '100%'>
                   <tr>
-                    <td class = "grey" width = '35%'>
+                    <th class = "grey" width = '35%'>
                       Title
-                    </td>
-                    <td><span class = "icon-entries-small grey" width = '25%'>applicants</span>
-                    </td>
-                    <td colspan = '2'><span class = "icon-time-small grey" width = '35%'>status</span>
-                    </td>
+                    </th>
+                    <th><span class = "icon-entries-small grey" width = '25%'>applicants</span>
+                    </th>
+                    <th colspan = '2'><span class = "icon-time-small grey" width = '35%'>status</span>
+                    </th>
                   </tr>
                   
                  <tr>
-                    <td colspan = '4'>
+                    <th colspan = '4'>
                       <hr>
-                    </td>
+                    </th>
                   </tr>
                   
                  
@@ -487,11 +487,11 @@
                             </td>
                             
                           <? elseif ($job->is('open')) :?>
-                            <td>
+                            <td class = "status-icon">
                             <span class = "icon-status-green icon-left status">Public</span>
                             </td>
                           <? else :?>
-                            <td>
+                            <td class = "status-icon">
                               <span class = "icon-status-red icon-left status">Closed</span>
                             </td>
                           </tr>
@@ -502,9 +502,9 @@
                  
                   
                   <tr>
-                    <td colspan = '4'>
+                    <th colspan = '4'>
                       <hr>
-                    </td>
+                    </th>
                   </tr>
                 </table>
               </div>
