@@ -118,7 +118,23 @@
       </div>
       <?= form_hidden('provider_id', $application->provider_id) ?>
       <?= form_hidden('job_id', $job->id) ?>
-      <div class="span-24 last append-bottom prepend-top">
+      <div class="span-24 prepend-top">
+        <div class="span-3 align-right last">
+          <?= form_radio(array('name' => 'accept_applications', 'id' => 'posting_open', 'value' => 1)) ?>
+        </div>
+        <div class="span-11 header-sm">
+          <?= form_label('I would like to keep this job posting open to hire more contractors', 'posting_open') ?>
+        </div>
+      </div>
+      <div class="span-24">
+        <div class="span-3 align-right last">
+          <?= form_radio(array('name' => 'accept_applications', 'id' => 'posting_close', 'value' => 0, 'checked' => true)) // Setting default to open ?>
+        </div>
+        <div class="span-11 header-sm">
+          <?= form_label('I would like to close this job posting, I have all the contractors I need', 'posting_close') ?>
+        </div>
+      </div>
+      <div class="span-24 last append-bottom">
         <div class="span-6 prepend-14"><a class="btn-submit action" href="#">Offer Job to Contractor</a></div>
         <div class="span-3"><a class="btn-back action" href="<?= HTW.'freelance/applications/view/'.$job->id.'/'.$application->provider_id ?>">Cancel</a></div>
       </div>
