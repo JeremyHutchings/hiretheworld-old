@@ -64,6 +64,15 @@ function displaySystemMessage() {
   // hide the grey border on the last-child
   // this is done in JS because stuff doesn't work properly in IE8, as always
   $('#system-messages .system-message-container:last-child').css({'border-bottom': 'none'});
+
+  $('.notsticky').prepend('<a href="#" class="notsticky-x" title="hide me forever"><span>close this sticky</span></a>');
+
+  // make the closable stickies closable
+  $('a.notsticky-x').click(function(ev) {
+    ev.preventDefault();
+    $(this).parent().slideUp();
+    // TODO make an ajax call here so that the notsticky will forever be hidden from this user's view
+  });
 }
 
 function displayNotificationMessage() {

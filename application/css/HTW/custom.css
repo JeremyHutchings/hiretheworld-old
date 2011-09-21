@@ -1016,10 +1016,12 @@ div#sub-tabs {
   border-bottom: none;
 }
 
-.system-message-container.sticky-yes {
-  background: url("/application/images/system-sticky.png") no-repeat right;
+.system-message-container.sticky {
+  background: url("/application/images/system-sticky.png") no-repeat;
+  background-position-x: 100%;
+  background-position-y: 55%; /* this offset is eyeballed based on michelle's drawings */
 }
-
+ 
 .system-message-content {
   font-size: 18px;
   line-height: 27px;
@@ -1034,6 +1036,19 @@ div#sub-tabs {
 .system-message-content a:hover, .system-message-content a:visited {
   color: #3BAEE3;
   text-decoration: underline;
+}
+
+a.notsticky-x {
+  background: url("/application/images/system-notsticky.png") no-repeat center;
+  margin-top: 12px;
+  margin-right: 6px; /* this offset is eyeballed based on michelle's drawings */
+  height: 20px;
+  width: 20px;
+  float: right;
+}
+
+a.notsticky-x span {
+  display: none;
 }
 
 /* notification messages */

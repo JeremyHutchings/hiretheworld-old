@@ -15,7 +15,7 @@ class SystemMessage extends BaseModel
   var $_table;
   static $_TYPES = array(
     'email' => array(
-      'sticky'  => true,
+      'sticky'  => false, // this should be true, currently set to false for demo purposes
       'message' => 'You haven\'t verified your email yet! <a href="/home">Remedy this in your dashboard.</a>'
     ),
     'payment_method' => array(

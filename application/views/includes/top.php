@@ -12,7 +12,7 @@
       echo "<div id=\"system-messages\">";
       foreach ($system_messages as $msg)
       {
-        echo "<div class=\"hidden system-message-container span-24 sticky-" . ($msg['sticky']?"yes":"no") . "\"><div class=\"system-message-content\">" . $msg['message'] . "</div></div>";
+        echo "<div class=\"hidden system-message-container span-24 " . ($msg['sticky']?"":"not") . "sticky\"><div class=\"system-message-content\">" . $msg['message'] . "</div></div>";
       }
       echo "</div>";
     }
