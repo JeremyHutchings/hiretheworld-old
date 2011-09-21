@@ -540,7 +540,7 @@ class Notification extends BaseModel
     $result = $this->db->order_by('read ASC, date DESC')->get($this->_table)->result();
 
     // If we're not accessing the user's account through
-    // the admin panel, mark the notification as read 
+    // the admin panel, mark the notification as read
     if ( !isset($limit) and !$ci->auth_user->isHacked())
       $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array ('read' => 1) );
 
@@ -590,7 +590,7 @@ class Notification extends BaseModel
     $preferenceCode = explode('_', $preference);
     $preferenceCode = $preferenceCode[0];
 
-    if (!array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode])) return false;
+    if (!isset(self::$_NOTIFICATIONS[$preferenceCode]) || !array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode])) return false;
     if (array_key_exists('email_forced', self::$_NOTIFICATIONS[$preferenceCode]) && self::$_NOTIFICATIONS[$preferenceCode]['email_forced']) return true;
 
     $return = false;
@@ -655,7 +655,7 @@ class Notification extends BaseModel
   /**
    * Loads the email helper library. Is needed so unit tests can intercept the
    * sendEmail function so that emails aren't sent during tests.
-   * 
+   *
    * @access public
    * @return void
    */
@@ -1126,7 +1126,7 @@ class Notification extends BaseModel
   function assignmentEnded($assignment, $commentText)
   {
     $provider_title = $assignment->application()->provider_title;
-    
+
     $data['user'] = $assignment->client();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;

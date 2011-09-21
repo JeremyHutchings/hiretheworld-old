@@ -194,7 +194,8 @@ class BaseModel extends CI_Model
    */
   protected function prepareFilters( $conditions )
   {
-    if ( !isset($conditions) or !is_array($conditions) ) return '';
+    if ( !isset($conditions) or !is_array($conditions) ) 
+      return array( 'filter' => array(), 'key' => '' );
 
     $key = '';
     $where = array();
@@ -573,6 +574,24 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * identify class to subscription model
+   *
+   * Each subscription object (client) needs to be able to identify
+   * itself so that it can be given as the reason why a subscription was
+   * run
+   *
+   * $messageType is passed in to allow the object to determine the
+   * class of message it should identify for.
+   *
+   * @param int
+   * @return string
+   */
+  public function subscriptionIdentifyClass($messageType)
+  {
+    return get_class($this);
+  }
+
+  /**
    * get list of log entries to process
    *
    * Given the following parameters:
@@ -593,7 +612,7 @@ class BaseModel extends CI_Model
    *
    * @return array (ci db results from SystemLog)
    */
-  public function getMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null)
   {
     $objType = SystemLog::getObjectType(get_class($this));
     return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);

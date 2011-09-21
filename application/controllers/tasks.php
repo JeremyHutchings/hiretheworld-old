@@ -57,6 +57,7 @@ class Tasks extends CI_Controller {
 
   function processSubscriptions($verification = null)
   {
+    //TODO check verification code in production
     // UPC code of crystal light.
     //if( $verification != '6810006839' )
     //  return;
@@ -80,6 +81,7 @@ class Tasks extends CI_Controller {
 
         sendMassEmail('emails/batch-projects', $data);
 
+        //TODO remove debug echo in production
         $data['view'] = 'emails/batch-projects';
         echo $this->load->view('emails/email', $data);
       }

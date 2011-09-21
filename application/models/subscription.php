@@ -61,18 +61,18 @@ class Subscription extends BaseModel
   public $_table;
 
   // digests currently run at midnight
-  /*public static $_DELIVERY_OPTIONS = array(
+  public static $_DELIVERY_OPTIONS = array(
     1   => 'immediate',         // immediate delivery (regularly over the day at system-determined intervals)
     2   => 'two times daily',   // run at system-determined times twice daily (once is at the daily digest time)
     4   => 'three times daily', // run at system-determined times three times daily (once is at the daily digest time)
-    8   => 'digest monday', // digest on a certain day (at a system-determined time)
+    8   => 'digest monday',     // digest on a certain day (at a system-determined time)
     16  => 'digest tuesday',
     32  => 'digest wednesday',
     64  => 'digest thursday',
     128 => 'digest friday',
     256 => 'digest saturday',
-    512 => 'digest sunday'     
-  );*/
+    512 => 'digest sunday'
+  );
 
   /**
    * standard constructor
@@ -108,14 +108,14 @@ class Subscription extends BaseModel
     {
       // get the preferred notification days for new projects for
       // this specific user
-      $preferred_days = $user->preferredNotificationDays(37); 
+      $preferred_days = $user->preferredNotificationDays(37);
 
       // preference will be the sum of 2^x
       // where x is the day the user wants notifications
       // plus 2. ( 2^3 is the start which means user wants a
       // notification on monday).
       foreach( $preferred_days as $day )
-        $preference += pow( 2, $day + 2 ); 
+        $preference += pow( 2, $day + 2 );
     }
     return $preference; // testing for immediate delivery
   }
@@ -332,14 +332,15 @@ class Subscription extends BaseModel
   /**
    * run this subscription
    *
-   * Returns an array, the result of a ci db query on the system_log
-   * table.
+   * Returns an object containing an identifying string for the model
+   * that created the log entry, and an array, the result of a ci db
+   * query on the system_log table.
    *
-   * We should not name this method getMessageList, even though that is
+   * We should not name this method logMessageList, even though that is
    * what it does, to allow the subscription model to create log
    * entries too.
    *
-   * @return array
+   * @return object (string 'identity', array 'data')
    */
   public function getLogEntries()
   {
@@ -357,8 +358,11 @@ class Subscription extends BaseModel
       $obj->read($this->object_key);
     }
 
-    // call the getMessageList function and return the results
-    return $obj->getMessageList($this->message_type, $this->processed);
+    // call the logMessageList function and return the results
+    $data->identity  = $obj->subscriptionIdentifyClass($this->message_type);
+    $data->data = $obj->logMessageList($this->message_type, $this->processed);
+
+    return $data;
   }
 
   /**
@@ -402,7 +406,7 @@ class Subscription extends BaseModel
     $results = $ci->db->get($table)->result();
     foreach ($results as $result)
     {
-      $obj->populate((array)$result);
+      $obj->load($result);
       if ($obj->shouldRun())
       {
         $list[] = $result;
@@ -420,12 +424,13 @@ class Subscription extends BaseModel
    * run them by repeatedly populating a Subscriptions object.  Each
    * Subscriptions object will have its getLogEntries method called.
    *
-   * Returns an array of ci db query results on the system_log table.
-   * These should be fed into SystemLog::populate before being passed
-   * into a view.  The result array has duplicates removed.
+   * Returns an array of objects containing an array of reasons why the
+   * associated object of ci db query results on the system_log table
+   * was generated.  These should be fed into SystemLog::populate before
+   * being passed into a view.  The result array has duplicates removed.
    *
    * @param int
-   * @return array
+   * @return object (array 'identities', object 'data')
    */
   public static function runPendingSubscriptions($user_id = null)
   {
@@ -435,15 +440,28 @@ class Subscription extends BaseModel
     $subscriptions = self::getPendingSubscriptions($user_id);
     foreach ($subscriptions as $subscription)
     {
-      $obj->populate((array)$subscription);
+      $obj->load($subscription);
       $logEntries = $obj->getLogEntries();
       //TODO: run setProcessed normally; commented out for testing
       //$obj->setProcessed(true);  // there's a race condition here when setting the processed time
 
       // remove duplicates in return array
-      foreach ($logEntries as $logEntry)
+      // - keep a list of identities that are associated with each log
+      //   entry
+      foreach ($logEntries->data as $logEntry)
       {
-        $list[$logEntry->id] = $logEntry;
+        if (isset($list[$logEntry->id]))
+        {
+          $list[$logEntry->id]->identities[] = $logEntries->identity;
+        }
+        else
+        {
+          $list[$logEntry->id] = (object)array(
+            'identities' => array($logEntries->identity),
+            'data' => $logEntry
+          );
+        }
+
       }
 
     }
