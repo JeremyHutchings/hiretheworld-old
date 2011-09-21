@@ -1017,9 +1017,7 @@ div#sub-tabs {
 }
 
 .system-message-container.sticky {
-  background: url("/application/images/system-sticky.png") no-repeat;
-  background-position-x: 100%;
-  background-position-y: 55%; /* this offset is eyeballed based on michelle's drawings */
+  background: url("/application/images/system-sticky.png") no-repeat right;
 }
  
 .system-message-content {
