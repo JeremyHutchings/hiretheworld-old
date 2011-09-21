@@ -13,7 +13,6 @@ function ordinal(n) {
   }
   return str;
 }
-
 function updateViews( data ) {
   if( data.step ) {
     var index = data.step - 1;

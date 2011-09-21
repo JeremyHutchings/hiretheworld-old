@@ -2688,15 +2688,17 @@ class HTW_User extends BaseModel
   * @return boolean
   */
 
-  public function hasSubscribed( $userFilter )
+  public function hasSubscribed( $userFilter, $messageType )
   {
     $index = '_user_has_subscribed_'.$userFilter->id.'_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance(); 
       $subscription = $ci->load->model_temp('subscription');
+      $systemLog = $ci->load->model_temp('systemlog');
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
+      $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
       
       $subscription->read( $conditions );
       $this->_custom_vars[$index] = $subscription->exists();

@@ -216,7 +216,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-create-brief']
     $wait.until { $driver[:id => 'standard'].displayed? }
 
-    $driver[:id => 'from-contest-details']
+    click $driver[:id => 'from-contest-details']
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
     form_fill_third_page

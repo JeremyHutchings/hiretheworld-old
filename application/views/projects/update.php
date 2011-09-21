@@ -199,7 +199,8 @@
         foreach ($filters as $f)
         {
           $user_filter->load( $f );
-          if( $this->auth_user->hasSubscribed( $user_filter ) )
+          // If the user has subscribed to get emails for this filter ( 50004 is the message type for the transition to open ):
+          if( $this->auth_user->hasSubscribed( $user_filter, 50004 ) )
           {
             $current_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
             $next_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
