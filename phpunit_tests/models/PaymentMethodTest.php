@@ -1,0 +1,280 @@
+<?php
+
+// Use an alias for the Mockery namespace
+use \Mockery as m;
+
+/**
+ * Notificationtest_
+ *
+ * @uses CIUnit_test_Case
+ * @package Modelstest_s
+ * @version $id$
+ * @copyright 2009-2011 HireTheWorld
+ * @author <samson@hiretheworld.com>
+ */
+class PaymentMethodTest extends CIUnit_TestCase
+{
+
+  /**
+   * __construct
+   *
+   * @access public
+   * @return void
+   */
+  public function __construct()
+   {
+
+    // Name this test bundle
+    parent::__construct('PaymentMethod model');
+
+    // Load the models that the tests below will need to use
+    $this->CI->load->model('PaymentMethod');
+  }
+
+
+  /**
+   * setUp is run before every test
+   *
+   * @access public
+   * @return void
+   */
+  public function setUp()
+  {
+    parent::setUp();
+
+    // Declare globals so all the test functions below can use them
+    global $paymentMethod;
+
+    // Do not mock the class under test
+    $paymentMethod = $this->CI->PaymentMethod;
+
+  }
+
+  /**
+   * tearDown is run after every test
+   *
+   * @access public
+   * @return void
+   */
+  public function tearDown()
+  {
+  }
+
+  public function testGet()
+  {
+    $this->dbfixt(array('users' => 'PaymentMethodTest/users'));
+    $condition = array();
+    global $paymentMethod;
+    $paymentMethod->id = 1;
+    // Work on it later
+    $this->CI->load->model('PaymentMethod','PM',true);
+    $PM = $this->CI->PM->read(1);
+  }
+
+  public function testReadPrimary()
+  {
+  }
+
+  public function testMakeExternal()
+  {
+  }
+
+  public function testOwner()
+  {
+    $mockedPaymentMethod = $this->getMock('PaymentMethod',array('getRelatedModel'));
+    $mockedPaymentMethod->expects($this->once())
+              ->method('getRelatedModel')
+              ->with('htw_user', 'user_id')
+              ->will($this->returnValue('Went into jobs and called getRelatedModel'));
+    $mockedPaymentMethod->owner();
+  }
+
+  public function testCardType()
+  {
+    /**
+     * 1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
+     * 2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
+     * 3  =>array('name'=>'American Express Card', 'code'=>'AM', 'external' => 0),
+     * 4  =>array('name'=>'Diners Club Card', 'code'=>'DI', 'external' => 0),
+     * 5  =>array('name'=>'Discover Card', 'code'=>'NN', 'external' => 0),
+     * 6  =>array('name'=>'JCB Card', 'code'=>'JB', 'external' => 0),
+     * 7  =>array('name'=>'Nextwave Card', 'code'=>'NW', 'external' => 0),
+     * 8  =>array('name'=>'Sears Card', 'code'=>'SE', 'external' => 0),
+     * 9  =>array('name'=>'Paypal', 'code'=>'PP', 'external' => 1),
+     * 10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1)
+     * */
+    $cardTypeArray =  array(
+    1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
+    2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
+    3  =>array('name'=>'American Express Card', 'code'=>'AM', 'external' => 0),
+    4  =>array('name'=>'Diners Club Card', 'code'=>'DI', 'external' => 0),
+    5  =>array('name'=>'Discover Card', 'code'=>'NN', 'external' => 0),
+    6  =>array('name'=>'JCB Card', 'code'=>'JB', 'external' => 0),
+    7  =>array('name'=>'Nextwave Card', 'code'=>'NW', 'external' => 0),
+    8  =>array('name'=>'Sears Card', 'code'=>'SE', 'external' => 0),
+    9  =>array('name'=>'Paypal', 'code'=>'PP', 'external' => 1),
+    10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1));
+
+    global $paymentMethod;
+    $paymentMethod->type = 1;
+
+    while ($paymentMethod->type < count($cardTypeArray)+1) //Count + 1 more to make sure we get through entire array.
+    {
+      $this->assertEquals( $cardTypeArray[$paymentMethod->type]['name'], $paymentMethod->cardType());
+      $paymentMethod->type++;
+    }
+    $paymentMethod->type = NULL;
+  }
+
+  public function testStatus()
+  {
+    global $paymentMethod;
+    $paymentMethod->deleted = 1;
+    $this->assertEquals( 'Disabled', $paymentMethod->status());
+    $paymentMethod->deleted = NULL;
+    $paymentMethod->primary = 1;
+    $paymentMethod->status = 2;
+    $this->assertEquals( 'Primary', $paymentMethod->status());
+    $paymentMethod->status = 4;
+    $this->assertEquals( 'Verification in progress', $paymentMethod->status() );
+    $paymentMethod->status = 1;
+    $this->assertEquals( 'Unverified', $paymentMethod->status());
+  }
+
+  public function testIs()
+  {
+    /**
+     * 'unverified'  => 1,
+     * 'inProgress'  => 4,
+     * 'active'      => 2
+    **/
+    global $paymentMethod;
+    $paymentMethod->status = 1;
+    $this->assertTrue($paymentMethod->is('unverified'));
+    $this->assertTrue($paymentMethod->is(1));
+    $paymentMethod->status = 4;
+    $this->assertTrue($paymentMethod->is('inProgress'));
+    $this->assertTrue($paymentMethod->is(4));
+    $paymentMethod->status = 2;
+    $this->assertTrue($paymentMethod->is('active'));
+    $this->assertTrue($paymentMethod->is(2));
+  }
+
+  public function testIsVerified()
+  {
+    global $paymentMethod;
+    // Can add own test cases to array if need be
+    $testArray = array(
+    1 =>array('reinitialize_id' => $paymentMethod->id = 1, 'reinitialize_delete' => $paymentMethod->delete = 0, 'reinitialize_status' => $paymentMethod->status = 4),
+    2 =>array('reinitialize_id' => $paymentMethod->id = NULL, 'reinitialize_delete' => $paymentMethod->delete = 0, 'reinitialize_status' => $paymentMethod->status = 1),
+    3 =>array('reinitialize_id' => $paymentMethod->id = 1, 'reinitialize_delete' => $paymentMethod->delete = 0, 'reinitialize_status' => $paymentMethod->status = 2),
+    4 =>array('reinitialize_id' => $paymentMethod->id = 1, 'reinitialize_delete' => $paymentMethod->delete = NULL, 'reinitialize_status' => $paymentMethod->status = 2),
+    5 =>array('reinitialize_id' => $paymentMethod->id = 1, 'reinitialize_delete' => $paymentMethod->delete = NULL, 'reinitialize_status' => $paymentMethod->status = NULL),
+    6 =>array('reinitialize_id' => $paymentMethod->id = NULL, 'reinitialize_delete' => $paymentMethod->delete = NULL, 'reinitialize_status' => $paymentMethod->status = NULL)
+    );
+    $count = 1;
+    while($count < count($testArray))
+    {
+      $testArray[$count]['reinitialize_id'];
+      $testArray[$count]['reinitialize_delete'];
+      $testArray[$count]['reinitialize_status'];
+      if( $paymentMethod->exists() and !$paymentMethod->deleted and !$paymentMethod->is('unverified'))
+        {
+          $this->assertTrue( $paymentMethod->isVerified());
+          $trues++;
+        }
+      else
+        $this->assertFalse($paymentMethod->isVerified());
+      $count++;
+    };
+  }
+
+  public function testIsPrimary()
+  { // Oddity, return a boolean, but it returns #'s...
+    global $paymentMethod;
+    $paymentMethod->primary = 2;
+    //var_dump($paymentMethod->isPrimary());
+  }
+
+  public function testMarkPrimary()
+  {
+    // db
+  }
+
+  public function testMarkVerified()
+  {
+    /**
+     * 'unverified'  => 1,
+     * 'inProgress'  => 4,
+     * 'active'      => 2
+    **/
+    global $paymentMethod;
+    $paymentMethod->id = 1;
+    $paymentMethod->status = 3;
+    $paymentMethod->markVerified();
+    $this->assertEquals(2, $paymentMethod->status);
+  }
+
+  public function testMarkPrimaryVerified()
+  {
+    global $paymentMethod;
+    $paymentMethod->id = 1;
+    $paymentMethod->status = 3;
+    $paymentMethod->primary = 1234;
+    $paymentMethod->markPrimaryVerified();
+    $this->assertEquals( 1, $paymentMethod->primary );
+    $this->assertEquals( 2, $paymentMethod->status );
+  }
+
+  public function testChargeProfile()
+  { // Not sure how to test beanstream
+    global $paymentMethod;
+    //$paymentMethod->chargeProfile(2514);
+  }
+
+  public function testDelete()
+  {
+  }
+
+  public function testAdd()
+  {
+  }
+
+  public function testClose()
+  {
+  }
+
+  public function testStartVerification()
+  {
+    /**
+     * 'unverified'  => 1,
+     * 'inProgress'  => 4,
+     * 'active'      => 2
+    **/
+    global $paymentMethod;
+    $paymentMethod->status = 1;
+    //$paymentMethod->startVerification();
+  }
+
+  public function testType()
+  {
+    global $paymentMethod;
+    $objectAttributes = $paymentMethod->type();
+    $this->assertObjectHasAttribute( 'name' , $objectAttributes );
+    $this->assertObjectHasAttribute( 'code' , $objectAttributes );
+    $this->assertObjectHasAttribute( 'external' , $objectAttributes );
+  }
+
+  public function testVerify()
+  {
+    global $paymentMethod;
+    $paymentMethod->verification_amount = 2123;
+    $returnsTrue = $paymentMethod->verify(2123);
+    $this->assertEquals( 2, $paymentMethod->status);
+    $this->assertTrue( $returnsTrue );
+    $paymentMethod->tried = 3;
+    $this->assertFalse( $paymentMethod->verify(21312));
+
+  }
+}
+
