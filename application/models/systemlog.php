@@ -328,7 +328,7 @@ class SystemLog extends BaseModel
   }
 
   /**
-   * overload populate with additional parameters
+   * overload load with additional parameters
    *
    * see documentation on functions load and load_logged_object
    *

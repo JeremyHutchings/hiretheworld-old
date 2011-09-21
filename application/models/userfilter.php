@@ -1386,7 +1386,7 @@ class UserFilter extends BaseModel
   /**
    * see superclass documentation
    */
-  public function logIdentifyClass($messageType)
+  public function subscriptionIdentifyClass($messageType)
   {
     $reason = '';
     switch ($messageType)

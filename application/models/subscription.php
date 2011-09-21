@@ -61,18 +61,18 @@ class Subscription extends BaseModel
   public $_table;
 
   // digests currently run at midnight
-  /*public static $_DELIVERY_OPTIONS = array(
+  public static $_DELIVERY_OPTIONS = array(
     1   => 'immediate',         // immediate delivery (regularly over the day at system-determined intervals)
     2   => 'two times daily',   // run at system-determined times twice daily (once is at the daily digest time)
     4   => 'three times daily', // run at system-determined times three times daily (once is at the daily digest time)
-    8   => 'digest monday', // digest on a certain day (at a system-determined time)
+    8   => 'digest monday',     // digest on a certain day (at a system-determined time)
     16  => 'digest tuesday',
     32  => 'digest wednesday',
     64  => 'digest thursday',
     128 => 'digest friday',
     256 => 'digest saturday',
-    512 => 'digest sunday'     
-  );*/
+    512 => 'digest sunday'
+  );
 
   /**
    * standard constructor
@@ -108,14 +108,14 @@ class Subscription extends BaseModel
     {
       // get the preferred notification days for new projects for
       // this specific user
-      $preferred_days = $user->preferredNotificationDays(37); 
+      $preferred_days = $user->preferredNotificationDays(37);
 
       // preference will be the sum of 2^x
       // where x is the day the user wants notifications
       // plus 2. ( 2^3 is the start which means user wants a
       // notification on monday).
       foreach( $preferred_days as $day )
-        $preference += pow( 2, $day + 2 ); 
+        $preference += pow( 2, $day + 2 );
     }
     return $preference; // testing for immediate delivery
   }
@@ -359,7 +359,7 @@ class Subscription extends BaseModel
     }
 
     // call the logMessageList function and return the results
-    $data->identity  = $obj->logIdentifyClass($this->message_type);
+    $data->identity  = $obj->subscriptionIdentifyClass($this->message_type);
     $data->data = $obj->logMessageList($this->message_type, $this->processed);
 
     return $data;

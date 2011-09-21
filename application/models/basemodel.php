@@ -573,10 +573,11 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * identify class to log
+   * identify class to subscription model
    *
-   * Each logging object (client) needs to be able to identify itself so
-   * that it can be given as the reason why  a subscription was run
+   * Each subscription object (client) needs to be able to identify
+   * itself so that it can be given as the reason why a subscription was
+   * run
    *
    * $messageType is passed in to allow the object to determine the
    * class of message it should identify for.
@@ -584,7 +585,7 @@ class BaseModel extends CI_Model
    * @param int
    * @return string
    */
-  public function logIdentifyClass($messageType)
+  public function subscriptionIdentifyClass($messageType)
   {
     return get_class($this);
   }
