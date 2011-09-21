@@ -208,7 +208,7 @@
         <hr class="space" />
         <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
 
-      <div class="span-11 prizes prepend-1">
+        <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>
             <?= form_label( '1st Place Prize $', 'prize_1'); ?>
             <?= form_input( array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number' ) ); ?><br />
@@ -220,14 +220,15 @@
               <? $count++; ?>
             <? endforeach ?>
           <? endif ?>
-          <a id="add-prizes" href="#">Add more prizes</a><br /><br />   
+          <a id="add-prizes" href="#">Add more prizes</a>
+        </div>
+        <div class="span-5">    
+          <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>    
+        </div> 
         <!-- <div class="span-10 last" id="guage">
           <img src="<?= site_url('application/images/gauge-low.png') ?>"/>
         </div> -->
       </div>
-      <div class="span-5">    
-      <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>    
-      </div>       
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" id="from-contest-details" class="action confirm last">Continue</a>
         <a href="#" class="action save silver cancel">Save for Later</a>
