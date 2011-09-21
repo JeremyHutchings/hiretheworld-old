@@ -104,7 +104,8 @@ RewriteRule bassano / [R=301,L]
 RewriteRule Bassano / [R=301,L]
 # 6. how-it-works and help page redirect
 RewriteRule designtourney/how-it-works /how-it-works/design-contests [R=301,L]
-RewriteRule designtourney/help /help [R=301,L]
+RewriteRule designtourney/help /how-it-works/design-contests [R=301,L]
+RewriteRule help /how-it-works [R=301,L]
 # 7. browsing for contractors in on contactors/browse, not freelance/contractors/browse
 RewriteRule freelance/contractors/browse-by-category/(.*) /contractors/browse-by-category/$1 [R=301,L]
 RewriteRule freelance/contractors/browse-by-skill/(.*) /contractors/browse-by-category [R=301,L]
@@ -119,6 +120,30 @@ RewriteRule designtourney/portfolio/([^/]+) /freelancer-profile/$1/portfolio [R=
 # 11. no more registration dashboard, go home for dashboard
 RewriteRule users/registration-dashboard / [R=301,L]
 # 12. Browse pages need to be always new browse pages
+# Dead page specific rules
+RewriteRule freelance/jobs/browse-by-skill/programming/visual-basic/22/? /browse/Software-Web-Development:(F1)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/programming/smarty/17/? /browse/Software-Web-Development:(F1)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/platforms/other-platforms/58/? /browse/Other-Web-Programming:(f7)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/programming/wordpress/23/? /browse/Other-Web-Programming:(f7)/[R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/programming/jsp/11/? /browse/Other-Web-Programming:(f7)/[R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/programming/postgresql/34/? /browse/Other-Web-Programming:(f7)/[R=301,L]
+RewriteRule designtourney/projects/list/identity/cddvd-cover/16/(\d+) /browse/Design-Contests:(DESIGN)/?per_page=$1  [R=301,L]
+RewriteRule designtourney/projects/open/identity/cddvd-cover/16/? /browse/Design-Contests:(DESIGN)/  [R=301,L]
+RewriteRule designtourney/projects/list/clothing/[^/]+/\d+/(\d+) /browse/Clothing-Design-Contests:(c34)/?per_page=$1  [R=301,L]
+RewriteRule designtourney/projects/open/clothing/? /browse/Clothing-Design-Contests:(c34)/  [R=301,L]
+RewriteRule designtourney/projects/list/web/header/\d+/(\d+) /browse/Web-Page-Design-Contests:(c33)/?per_page=$1 [R=301,L]
+RewriteRule designtourney/projects/list/web/[^/]+?website/\d+?/(\d+) /browse/Web-Page-Design-Contests:(c33)/?per_page=$1 [R=301,L]
+RewriteRule designtourney/projects/list/web/landing[^/]+/\d+?/(\d+) /browse/Web-Page-Design-Contests:(c33)/?per_page=$1 [R=301,L]
+RewriteRule designtourney/projects/list/web/[^/]+?theme/\d+?/(\d+) /browse/Web-Page-Design-Contests:(c33)/?per_page=$1 [R=301,L]
+RewriteRule designtourney/projects/open/web/header/? /browse/Web-Page-Design-Contests:(c33)/ [R=301,L]
+RewriteRule designtourney/projects/open/web/[^/]+?website/? /browse/Web-Page-Design-Contests:(c33)/ [R=301,L]
+RewriteRule designtourney/projects/open/web/landing[^/]+/? /browse/Web-Page-Design-Contests:(c33)/ [R=301,L]
+RewriteRule designtourney/projects/open/web/[^/]+?theme/? /browse/Web-Page-Design-Contests:(c33)/ [R=301,L]
+RewriteRule designtourney/projects/list/print/illustration/\d+?/(\d+) browse/Print-Design-Contests:(c17)/?per_page=$1 [R=301,L]
+RewriteRule designtourney/projects/open/print/illustration/? browse/Print-Design-Contests:(c17)/ [R=301,L]
+RewriteRule designtourney/projects/list/print/advertising-material/\d+?/(\d+) browse/Print-Design-Contests:(c17)/?per_page=$1 [R=301,L]
+RewriteRule designtourney/projects/open/print/advertising-material/? browse/Print-Design-Contests:(c17)/ [R=301,L]
+# General rules
 RewriteRule freelance/jobs/browse/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
 RewriteRule freelance/jobs/browse-by-skill/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
 RewriteRule freelance/jobs/browse-by-category/([^/]+)/(\d+)/(\d+) /browse/$1:(F$2)/?per_page=$3 [R=301,L]
@@ -145,11 +170,13 @@ RewriteRule ^index.php/project/([^/]*)/entries/(\d+) /designtourney/project/$1/e
 RewriteRule ^index.php/[^/]+/users/ / [R=301,L]
 # 15. Fix for Winnepeg Jets tweet
 RewriteRule ^index.php/designtou/?$ /designtourney/project/Winnipeg-Jets-Logo/entries/539/ [R=301,L]
+# 16. Viraltourney doesn't exist yet
+RewriteRule viraltourney/? / [R=301,L]
 
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
 # 1. index.html in profile urls is a baddie
 RewriteRule profile/(.*)/index.html /profile/$1 [R=301,L]
-# 2. profile shouldn't have numbers after it. This needs to be handled by the Users controller.
+# 2. profile shouldn't have numbers after it
 RewriteRule profile/([^/]+)/\d+/ /profile/$1 [R=301,L]
 
 # Redirect mkt static pages
