@@ -21,7 +21,7 @@
               <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
             <? else: // pending and open ?>
               <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit Job</a></li>
-              <li><a href="<?= HTW.'freelance/jobs/close/'.$job->id ?>" class="close">Close Job</a></li>
+              <li><a href="<?= HTW.'freelance/jobs/cancel/'.$job->id ?>" class="close">Cancel Job</a></li>
               <? if( $job->private ): ?>
               <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Public</a></li>
               <? else: ?>
