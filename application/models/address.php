@@ -188,7 +188,7 @@ class Address extends BaseModel
       $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
-    if( !$this->_ov->required( $this->country_id) )
+    if( !$this->_ov->max_length( $this->state, 50 ) )    {      $this->session->set_validationmsg('State cannot exceed max length of 50');      $valid = false;    }    if( !$this->_ov->required( $this->country_id) )
     {
       $this->session->set_validationmsg('Country is required');
       $valid = false;

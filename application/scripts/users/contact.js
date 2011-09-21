@@ -11,8 +11,7 @@ $(function() {
         remote: $('#base_url').val()+'validate/password' 
       }
     },
-    messages: {
-    
+    messages: {    
       email_address: {
         remote: 'This email address is already in use' 
       },
@@ -122,7 +121,7 @@ $(function() {
         options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
       }
       if ( data.length > 0 ) {
-        var select = $('<select name="state" class="span-7"></select>');
+        var select = $('<select name="state" class="required span-7"></select>');
         select.append(options);
         state_div.html('');
         $('#state-div').append(select);
