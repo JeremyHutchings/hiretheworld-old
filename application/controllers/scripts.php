@@ -227,10 +227,6 @@ class Scripts extends CI_Controller {
     {
       $this->address->clear();
       $this->address->user_id = $user->id;
-      $this->address->street = $user->address;
-      $this->address->city = $user->city;
-      $this->address->state = $user->state;
-      $this->address->zip_code = $user->zip_code;
       $this->address->country_id = $user->country_id;
       $this->address->phone_number = $user->phone_number;
       $this->address->date = $user->registration_date;
