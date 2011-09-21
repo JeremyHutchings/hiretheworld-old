@@ -1016,11 +1016,15 @@ div#sub-tabs {
   border-bottom: none;
 }
 
+.system-message-container.sticky-yes {
+  background: url("/application/images/system-sticky.png") no-repeat right;
+}
+
 .system-message-content {
   font-size: 18px;
   line-height: 27px;
-  padding-top: 6px;
-  padding-bottom: 6px;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .system-message-content a {
