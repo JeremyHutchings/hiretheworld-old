@@ -309,7 +309,7 @@ class Job extends BaseProject
     if( !$this->exists() ) return 'Undefined';
     
     if( $this->is('draft') or $this->is('canceled') )
-      return 'Not Actve';
+      return 'Not Active';
     elseif( !$this->accept_applications )
       return 'Closed';
     elseif( $this->isPrivate() or $this->is('pending') )

@@ -41,13 +41,16 @@ class JobTest extends CIUnit_TestCase
     $job = $this->CI->load->model_temp('Job', true, false);
   }
 
-
   public function tearDown()
   {
 
   }
 
-  public function testIsPrivate(){
+  /************************************
+    Test cases
+  *************************************/
+  public function testIsPrivate()
+  {
 
     // private jobs == 1
     global $job;
@@ -83,9 +86,22 @@ class JobTest extends CIUnit_TestCase
               ->will($this->returnValue('Went into jobs and called getRelatedModel'));
     $mockedJob->subcategory();
   }
+  
   public function testType()
   {
     global $job;
+    
+    $job->id = null;
+    $job->type = null;
+    $this->assertEquals('Undefined', $job->type());
+    $job->type = 'h';
+    $this->assertEquals('Undefined', $job->type());
+    $job->type = 'f';
+    $this->assertEquals('Undefined', $job->type());
+
+    $job->id = 1234;
+    $job->type = null;
+    $this->assertEquals('Hourly Rate', $job->type());
     $job->type = 'h';
     $this->assertEquals('Hourly Rate', $job->type());
     $job->type = 'f';
@@ -184,40 +200,88 @@ class JobTest extends CIUnit_TestCase
   {
     global $job;
 
+    // Job visibility depends on the job existance, job status, 
+    // the value of job's private' flag and the job posting status 
+
+    // Non-existing job's visibility should always be 'Undefined'
+    $job->id = null;
+    for( $status = 0; $status < 10; $status++ ) 
+    {
+      $job->status = $status;
+
+      // 1. Public, accepting applications
+      $job->private = 0;
+      $job->accept_applications = 1;
+      $this->assertEquals('Undefined', $job->visibility());
+
+      // 2. Private, accepting applications
+      $job->private = 1;
+      $job->accept_applications = 1;
+      $this->assertEquals('Undefined', $job->visibility());
+
+      // 3. Public, not accepting applications
+      $job->private = 0;
+      $job->accept_applications = 0;
+      $this->assertEquals('Undefined', $job->visibility());
+
+      // 4. Private, not accepting applications
+      $job->private = 1;
+      $job->accept_applications = 0;
+      $this->assertEquals('Undefined', $job->visibility());
+   }
+
+    // Existing job's visibility depends on other conditions
     $job->id = 1234;
 
-    // draft jobs
-    $job->status = Job::$_STATUS['draft'];
-    $this->assertEquals('Not Active', $job->visibility());
-
-    // canceled jobs
-    $job->status = Job::$_STATUS['canceled'];
-    $this->assertEquals('Not Active', $job->visibility());
-
-    // pending jobs
-    $job->status = Job::$_STATUS['pending'];
-    $this->assertEquals('Invite Only', $job->visibility());
-
-    //open jobs
-    $job->status = Job::$_STATUS['open'];
-    $this->assertEquals('Public', $job->visibility());
-
-    // private jobs
-    $job->private = 1;
-    $this->assertEquals('Invite Only', $job->visibility());
-
-    //hired jobs
+    // 1. Public, accepting applications
     $job->private = 0;
-    $this->status = Job::$_STATUS['hired'];
-    $this->assertEquals('Public', $job->visibility());
+    $job->accept_applications = 1;
+    for( $status = 0; $status < 10; $status++ ) 
+    {
+      $job->status = $status;
+      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['canceled'] )
+        $this->assertEquals('Not Active', $job->visibility());
+      elseif( $job->status == Job::$_STATUS['pending'] )
+        $this->assertEquals('Invite Only', $job->visibility());
+      else 
+        $this->assertEquals('Public', $job->visibility());
+    }
 
+    // 2. Private, accepting applications
+    $job->private = 1;
+    $job->accept_applications = 1;
+    for( $status = 0; $status < 10; $status++ ) 
+    {
+      $job->status = $status;
+      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['canceled'] )
+        $this->assertEquals('Not Active', $job->visibility());
+      else
+        $this->assertEquals('Invite Only', $job->visibility());
+    }
 
-    //ended jobs
-    $this->status = Job::$_STATUS['ended'];
-    $this->assertEquals('Public', $job->visibility());
+    // 3. Public, not accepting applications
+    $job->private = 0;
+    $job->accept_applications = 0;
+    for( $status = 0; $status < 10; $status++ ) 
+    {
+      $job->status = $status;
+      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['canceled'] )
+        $this->assertEquals('Not Active', $job->visibility());
+      else
+        $this->assertEquals('Closed', $job->visibility());
+    }
 
-
-
+    // 4. Private, not accepting applications
+    $job->private = 1;
+    $job->accept_applications = 0;
+    for( $status = 0; $status < 10; $status++ ) 
+    {
+      $job->status = $status;
+      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['canceled'] )
+        $this->assertEquals('Not Active', $job->visibility());
+      else
+        $this->assertEquals('Closed', $job->visibility());
+    }
   }
 
   public function testDuration()
@@ -440,7 +504,7 @@ class JobTest extends CIUnit_TestCase
     //hired
     $job->status = Job::$_STATUS['hired'];
     $job->start_date = date('Y-m-d H:i:s', $before);
-    $this->assertEquals('Started 5 days ago', $job->status());
+    $this->assertEquals('In Progress. Started 5 days ago', $job->status());
 
     //ended
     $job->status = Job::$_STATUS['ended'];
@@ -697,7 +761,6 @@ class JobTest extends CIUnit_TestCase
     $nonexist_user = $this->CI->load->model_temp('HTW_User', true, false);
     $this->dbfixt(array('fr_candidates' => 'JobTest/candidates'));
 
-
     // init
     $job->owner_id = 123; // owner id does not matter
     $user->id = 111;      // assign a random id to user
@@ -722,12 +785,13 @@ class JobTest extends CIUnit_TestCase
       7 = pending
       8 = hired
     *****************/
-    for( $i = 1; $i <= 8; $i++){
+    for( $i = 1; $i <= 8; $i++)
+    {
       $job->id = $i;
       if( $i == 3 )
       {
         // any contractor beside the rejected candidate can apply
-        //  owner
+        //  owner @todo Actually, the owner should not be able to apply
         $this->assertTrue($job->allowApplication($owner));
         $this->assertTrue($job->allowApplication($owner->id));
 
@@ -912,7 +976,7 @@ class JobTest extends CIUnit_TestCase
   {
     global $job;
     $str = "Flight , fright, fight , nothing";
-    $job->saveSkills($str);
+    //$job->saveSkills($str);
   }
 
   public function testApprove()
@@ -927,12 +991,12 @@ class JobTest extends CIUnit_TestCase
     $this->assertFalse($job->approve());
   }
 
-  public function testClose()
+  public function testCancel()
   {
     global $job;
     $job->id = 1;
     $job->status = 1;
-    $test = $job->close();
+    $test = $job->cancel();
     $this->assertTrue($test);
     $this->assertEquals(2, $job->status);
   }
