@@ -112,7 +112,7 @@
 /* Footer of the widget */
 .widget .foot{
   padding-left: 15px;
-  padding-top: 0px;
+  padding-top: 15px;
   display: inline-block;
   padding-bottom: 15px;
   font-size: 100%;
@@ -148,8 +148,8 @@
   background-color: transparent;
 }
 
-.widget .drop table{
-  margin-bottom: 0px;
+.widget .dropdown table{
+  margin-bottom: 0em;
 }
 
 /* properties of horizontal bar */
