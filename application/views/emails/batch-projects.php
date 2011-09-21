@@ -1,10 +1,11 @@
-<h3>HiretheWorld Has New Jobs</h3>
-<p>Hello,</p>
-<p>
-  New jobs have been posted at HiretheWorld!
-</p>
-<hr />
 <?
+  // buffer all list output because we want to show total dollar stats
+  // before showing the list
+  $buf = '';
+
+  // prize total
+  $prizeTotal = 0;
+
   // sort pending entries by log (because we don't have a better way
   // to sort for now TODO:)
   ksort($logEntries);
@@ -59,6 +60,9 @@
       {
         $proj_type_string = 'Hourly Freelance Job';
         $perHourLabel = ' / hr';
+
+        // don't count hourly jobs in prize total
+        $prizeTotal -= $proj->project_total;
       }
       elseif ($proj->obj->isFixed())
       {
@@ -69,13 +73,28 @@
       $proj_end_date = '';
       $budgetLabel = 'Budget';
     }
-?>
-<p><a href="<?= $proj_url ?>"><?= $proj_type_string ?>: <?= $proj->project_name ?></a> (posted in <?= $breadcrumbStr ?>)</p>
-<p><?= $budgetLabel ?>: <?= money($proj->project_total, true) . $perHourLabel ?></p>
-<? if (!empty($proj_end_date)): ?>
-  <p>End Date: <?= $proj_end_date ?></p>
-<? endif ?>
-<hr />
-<?
+
+    $prizeTotal += $proj->project_total;
+    $money = money($proj->project_total, true);
+
+    $buf .=
+"
+<p><a href=\"$proj_url\">$proj_type_string: $proj->project_name</a> (posted in $breadcrumbStr)</p>
+<p>$budgetLabel: $money$perHourLabel</p>
+";
+    if (!empty($proj_end_date))
+    {
+      $buf .= "<p>End Date: $proj_end_date</p>";
+    }
+
+    $buf .= "<hr />";
   } // foreach ($logEntries)
 ?>
+<h3>HiretheWorld Has New Jobs</h3>
+<p>Hello,</p>
+<p>
+  New jobs have been posted at HiretheWorld!
+</p>
+<p>Total Prize Amount: <?= money($prizeTotal, true) ?><p>
+<hr />
+<?= $buf ?>
