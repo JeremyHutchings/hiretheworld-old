@@ -36,7 +36,5 @@ function load_user()
       $ci->auth_user->last_active = date('Y-m-d H:i:s');
       $ci->auth_user->save();
     }
-
-    $ci->load->vars( array('system_messages' => $ci->auth_user->systemMessages()) );
   }
 }
