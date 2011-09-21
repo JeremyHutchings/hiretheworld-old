@@ -1,7 +1,7 @@
 """Outputs the HTML required for the content of the sample contest list
 
 Intended to be run locally, on an up to date database
-to generate the HTML content, which is then inculded
+to generate the HTML content, which is then included
 in the actual page; not to be run on the live server.
 This is for auto-generating static content, not dynamic.
 
