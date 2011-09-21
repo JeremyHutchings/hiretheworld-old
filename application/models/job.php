@@ -300,7 +300,7 @@ class Job extends BaseProject
   }
 
   /**
-   * returns if the job posting visibility description.
+   * Returns if the job is 'Public' or 'Invite Only'.
    *
    * @return string
    */
