@@ -748,34 +748,65 @@ class JobTest extends CIUnit_TestCase
     $this->assertFalse($job->allowMessage($candidate));
     $this->assertFalse($job->allowMessage($candidate->id));
     $this->assertFalse($job->allowMessage($nonexist_user));
-        $this->assertFalse($job->allowMessage($nonexist_user->id));
+    $this->assertFalse($job->allowMessage($nonexist_user->id));
   }
-
 
   public function testAllowApplication()
   {
     global $job;
-    $owner = $this->CI->load->model_temp('HTW_User', true, false);
-    $candidate = $this->CI->load->model_temp('HTW_User', true, false);
-    $user = $this->CI->load->model_temp('HTW_User', true, false);
-    $nonexist_user = $this->CI->load->model_temp('HTW_User', true, false);
-    $this->dbfixt(array('fr_candidates' => 'JobTest/candidates'));
 
-    // init
     $job->owner_id = 123; // owner id does not matter
-    $user->id = 111;      // assign a random id to user
-    $candidate->id = 60;  // match the provider_id
-    $owner->id = $job->owner_id;
 
-    // non existing job should not allow application
-    $job->status = Job::$_STATUS['open'];
-    $this->assertFalse($job->allowApplication($owner));
-    $this->assertFalse($job->allowApplication($owner->id));
-    $this->assertFalse($job->allowApplication($candidate));
-    $this->assertFalse($job->allowApplication($candidate->id));
+    $jobID = array( 'not existing' => null, 'existing' => 1234 );
+    $deleted = array( 'deleted' => 1, 'live' => 0 );
+    $acceptApplications = array( 'yes' => 1, 'no' => 0 );
+
+    $users = array(
+      'owner'     => $this->CI->load->model_temp('HTW_User', true, false),
+      'candidate' => $this->CI->load->model_temp('HTW_User', true, false),
+      'user'      => $this->CI->load->model_temp('HTW_User', true, false),
+      'nonexist_user' => $this->CI->load->model_temp('HTW_User', true, false)
+    );
+   
+    // init
+    $users['owner']->id = $job->owner_id;
+    $users['owner_id'] = $users['owner']->id;
+    $users['user']->id = 111;      // assign a random id to user
+    $users['user_id'] = $users['user']->id;
+    $users['candidate']->id = 60;  // match the provider_id
+    $users['candidate_id'] = $users['candidate']->id;
+    $users['nonexist_user']->id = null;
+    $users['nonexist_user_id'] = null;
+
+    $this->dbfixt( array('fr_candidates' => 'JobTest/candidates') );
+
+    // non existing job, deleted job, job with the accept_applications flag
+    // set to 0 should not allow application
+    for( $status = 0; $status < 10; $status++ )
+    {
+      foreach( $jobID as $id )
+        foreach( $deleted as $del )
+          foreach( $acceptApplications as $acc )
+          {
+            $job->id = $id;
+            $job->deleted = $del;
+            $job->accept_applications = $acc;
+            $job->status = $status;
+            
+            if( !is_null($id) and !$job->deleted and $job->accept_applications ) continue;
+             
+            foreach( $users as $user )
+              $this->assertFalse( $job->allowApplication($user) );
+          }
+    }
 
     /*****************
-      (job_id) = (candidate status):
+      Existing job: any contractor beside the rejected candidate can apply;
+                    no application should be allowed for draft and canceled jobs
+ 
+      note: we loop through 8 database candidate records each of which has
+            a job id equals to a specific candidate status from the following list
+
       1 = draft
       2 = withdrawn
       3 = rejected
@@ -784,77 +815,35 @@ class JobTest extends CIUnit_TestCase
       6 = interviewing
       7 = pending
       8 = hired
+
+      @todo Actually, the owner should not be able to apply
     *****************/
-    for( $i = 1; $i <= 8; $i++)
+    $job->accept_applications = 1;
+    $job->deleted = 0;
+    for( $jobStatus = 1; $jobStatus < 10; $jobStatus++ )
     {
-      $job->id = $i;
-      if( $i == 3 )
+      $job->status = $jobStatus;
+
+      for( $candidateStatus = 1; $candidateStatus <= 8; $candidateStatus++ )
       {
-        // any contractor beside the rejected candidate can apply
-        //  owner @todo Actually, the owner should not be able to apply
-        $this->assertTrue($job->allowApplication($owner));
-        $this->assertTrue($job->allowApplication($owner->id));
+        $job->id = $candidateStatus;
 
-        // other contractor
-        $this->assertTrue($job->allowApplication($user));
-        $this->assertTrue($job->allowApplication($user->id));
-
-        // rejected candidate
-        $this->assertFalse($job->allowApplication($candidate));
-        $this->assertFalse($job->allowApplication($candidate->id));
-
-        // user without id
-        $this->assertFalse($job->allowApplication($nonexist_user));
-        $this->assertFalse($job->allowApplication($nonexist_user->id));
-      }
-
-      // any contractor should be able to apply
-      else
-      {
-        $this->assertTrue($job->allowApplication($owner));
-        $this->assertTrue($job->allowApplication($owner->id));
-        $this->assertTrue($job->allowApplication($user));
-        $this->assertTrue($job->allowApplication($user->id));
-        $this->assertTrue($job->allowApplication($candidate));
-        $this->assertTrue($job->allowApplication($candidate->id));
-
-        // user without id
-        $this->assertFalse($job->allowApplication($nonexist_user));
-        $this->assertFalse($job->allowApplication($nonexist_user->id));
-      }
-    }
-
-
-    // no application should be allowed under these conditions
-    $jobStatus = array('draft', 'canceled', 'pending', 'hired', 'ended');
-    foreach($jobStatus as $status)
-    {
-      /*****************
-        (job_id) = (candidate status):
-        1 = draft
-        2 = withdrawn
-        3 = rejected
-        4 = invited
-        5 = applied
-        6 = interviewing
-        7 = pending
-        8 = hired
-      *****************/
-      for( $i = 1; $i <= 8; $i++ ){
-      $job->status = Job::$_STATUS[$status];
-      $job->id = $i;
-      $this->assertFalse($job->allowApplication($owner));
-      $this->assertFalse($job->allowApplication($owner->id));
-      $this->assertFalse($job->allowApplication($user));
-      $this->assertFalse($job->allowApplication($user->id));
-      $this->assertFalse($job->allowApplication($candidate));
-      $this->assertFalse($job->allowApplication($candidate->id));
-      $this->assertFalse($job->allowApplication($nonexist_user));
-      $this->assertFalse($job->allowApplication($nonexist_user->id));
-
+        foreach( $users as $name => $user )
+        {
+          if( $job->status == job::$_STATUS['draft']
+           or $job->status == job::$_STATUS['canceled'] )
+             $this->assertFalse( $job->allowApplication($user) );
+          elseif( $name == 'nonexist_user' or $name == 'nonexist_user_id' )
+            $this->assertFalse( $job->allowApplication($user) );
+          elseif( $candidateStatus == 3 and ($name == 'candidate' or $name == 'candidate_id') )
+            $this->assertFalse( $job->allowApplication($user) );
+          else
+            $this->assertTrue( $job->allowApplication($user) );
+        }
       }
     }
   }
+
   public function testTerms()
   {
     global $job;
@@ -982,13 +971,27 @@ class JobTest extends CIUnit_TestCase
   public function testApprove()
   {
     global $job;
-    $job->id = 1;
-    $job->status = 3;
-    $approval = $job->approve();
-    $this->assertTrue($approval);
-    $this->assertEquals(4, $job->status);
-    $job->status = 23;
-    $this->assertFalse($job->approve());
+    
+    $job->id = null;
+    for( $status = 1; $status<10; $status++ )
+    {
+      $job->status = $status;
+      $this->assertFalse( $job->approve() );
+    }
+
+    $job->id = 1234;
+    for( $status = 1; $status<10; $status++ )
+    {
+      $job->status = $status;
+      if( $job->status == job::$_STATUS['pending'] )
+      {
+        $this->assertTrue( $job->approve() );
+        $this->assertEquals( job::$_STATUS['open'], $job->status );
+        $this->assertTrue( $job->acceptsApplications() );
+      }
+      else
+        $this->assertFalse( $job->approve() );
+    }
   }
 
   public function testCancel()
@@ -1077,17 +1080,30 @@ class JobTest extends CIUnit_TestCase
   }
 
   public function testProjectGetVisible()
-  { // Getting a CIUnit error perhaps it has something to do with the parent?
+  { 
     global $job;
-    $job->status = 1; // Not visible return 0
-    $job->synchronize();
-    $this->assertEquals( 0, $job->project_get_visible() );
-    $job->status = 2;
-    while($job->status < 7)
+
+    $job->id = 1234;
+    $job->deleted = 0;
+    $job->private = 0;
+    for( $status = 0; $status < 10; $status++ )
     {
+      $job->status = $status;
       $job->synchronize();
-      $this->assertEquals( 1, $job->project_get_visible());
-      $job->status++;
+      if( $status == job::$_STATUS['open'] 
+       or $status == job::$_STATUS['hired']
+       or $status == job::$_STATUS['ended'] )
+        $this->assertEquals( 1, $job->project_get_visible() );
+      else
+        $this->assertEquals( 0, $job->project_get_visible() );
+    }
+
+    $job->private = 1;
+    for( $status = 0; $status < 10; $status++ )
+    {
+      $job->status = $status;
+      $job->synchronize();
+      $this->assertEquals( 0, $job->project_get_visible() );
     }
   }
 
