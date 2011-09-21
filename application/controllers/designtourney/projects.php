@@ -234,8 +234,14 @@ class Projects extends CI_Controller {
     if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
       $this->project->read( $contest_project->id );
       
+    if( !$this->project->exists() )
+    {
+      $this->session->set_usermsg(4, 'Your browser does not seem to allow cookies.');
+      redirect('designtourney/projects/new');
+      exit;
+    }
+    $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
     $this->project->populate( $this->input );
-    $this->project->status = project::$_STATUS['Draft'];
     $this->project->saved = date('Y-m-d H:i:s');
     $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name); 
     $project_name = str_replace('company_name', $this->project->organization_name, $project_name); 
@@ -867,10 +873,9 @@ class Projects extends CI_Controller {
   {
     $this->project->read($id);
     
-    // If an auth_user exists ( it's either created above, or they're already logged in )
-    // and there is a project_id in the session, then make sure to save the owner for that
+    // If an auth_user exists, then make sure to save the owner for that
     // project. Then clear the proejct_id in the session and also the cookie.
-    if( $this->auth_user->loggedIn() and $this->session->userdata('project_id') )
+    if( $this->auth_user->loggedIn() )
     {
       if( !$this->project->owner()->exists() )
       {  
@@ -1692,12 +1697,12 @@ class Projects extends CI_Controller {
     {
       $this->project->saved = date('Y-m-d H:i:s');
       $this->project->project_type_id = $this->input->get('project_type_id');
+      $this->project->initializeProject( $this->project->project_type_id );
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
       $this->project->status = project::$_STATUS['Draft'];
       $this->project->length = $this->project->budgetType('standard')->max_length;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
       $this->project->save();
-      $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
       $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
       $budgetType = $this->project->budgetType();
       $this->project->saveFeatures( NULL, $budgetType['features'] );
@@ -1710,24 +1715,23 @@ class Projects extends CI_Controller {
       $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) ); 
       $this->project->saveFeatures( NULL, $budgetType->features );
     }
+    elseif( $this->project->exists() )
+      $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
 
-    if( !$this->auth_user->loggedIn() and !$this->auth_user->isHacked() )
-    {
-      $contest_cookie_name = 'htw_design_contest';
-      if( $this->input->get('clear_old_contest') )
-        $contest_cookie_expire = 0;
-      else
-        $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-      $cookie_object->id = $this->project->id;
-      if( $this->input->get('step') )
-        $cookie_object->step = $this->input->get('step');
-      elseif( isset( $contest_cookie ) and $contest_cookie !== false )
-        $cookie_object->step = $contest_cookie->step;
-      else
-        $cookie_object->step = 2;
-      $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
-    }
+    $contest_cookie_name = 'htw_design_contest';
+    if( $this->input->get('clear_old_contest') )
+      $contest_cookie_expire = 0;
+    else
+      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+    $cookie_object->id = $this->project->id;
+    if( $this->input->get('step') )
+      $cookie_object->step = $this->input->get('step');
+    elseif( isset( $contest_cookie ) and $contest_cookie !== false )
+      $cookie_object->step = $contest_cookie->step;
+    else
+      $cookie_object->step = 2;
+    $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+    setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
 
     if( $this->input->get('clear_old_contest') )
     {
