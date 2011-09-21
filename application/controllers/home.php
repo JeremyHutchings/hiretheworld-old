@@ -41,7 +41,7 @@ class Home extends CI_Controller {
       if( $this->auth_user->isClient() )
       {
         $this->load->model('job', 'job', true);
-        $data['jobs'] = $this->fr_user->recentJobs('active', true);
+        $data['jobs'] = $this->fr_user->jobs('all', true, null, 5);
         $data['jobObject'] = $this->job;
       }
       else
@@ -53,7 +53,7 @@ class Home extends CI_Controller {
 
       $data['now'] = date('Y-m-d H:i:s', now());
       $data['assignments'] = $this->fr_user->recentActiveAssignments();
-      $data['contests'] = $this->dt_user->recentProjects();
+      $data['contests'] = $this->dt_user->contests('all', array('end_date' => 'DESC'), 5);
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;

@@ -223,7 +223,7 @@ class DT_User extends HTW_User {
       'owner_id'  => $this->id,
       'status'    => $status
     );
-    
+
     return $filter;
   }
 
@@ -234,12 +234,12 @@ class DT_User extends HTW_User {
    * @access public
    * @return array
    */
-  public function contests($status = 'all')
+  public function contests($status = 'all', $order_by = null, $limit = null)
   {
     if( !$this->exists() ) return array();    
     $CI = &get_instance();
     $filter = $this->contestFilter($status);
-    return $CI->project->get($filter);
+    return $CI->project->get($filter, $order_by, $limit);
   }
 
   /**

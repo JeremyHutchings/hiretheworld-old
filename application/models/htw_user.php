@@ -341,11 +341,11 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function jobs($status = 'all', $includePrivate = false)
+  public function jobs($status = 'all', $includePrivate = false, $order_by = null, $limit = null)
   {
     $CI = &get_instance();
     $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->get($filter);
+    return $CI->job->get($filter, $order_by, $limit);
   }
 
   /**

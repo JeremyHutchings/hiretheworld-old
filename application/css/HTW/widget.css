@@ -31,8 +31,8 @@
 }
 
 /* Blue Text */
-.widget div.bluetext{
-  display: inline-block;
+.widget .bluetext{
+  display: inline;
   font-size: 110%;
   color: #0978BE;
   font-weight: bold;
@@ -41,6 +41,7 @@
 /* Link Color */
 .widget a.bluelink {
   color: #0978BE;
+
 }
 
 .widget h4 {
@@ -83,15 +84,19 @@
   float: right;
   padding-top: 4px;
   padding-right: 5px;
+  background: url("/application/images/widget/dashboard-widgets-down.png") no-repeat left;
+  width: 25px;
+  height: 25px;
 }
 
 /* properties of arrow pointing up */
 .widget .up-arrow{
   float: right;
-  display: inline-block;
-  vertical-align: sub;
   padding-top: 4px;
   padding-right: 5px;
+  background: url("/application/images/widget/dashboard-widgets-up.png") no-repeat left;
+  width: 25px;
+  height: 25px;
 }
 
 /* properties of unorder list */
@@ -99,6 +104,7 @@
   padding-left: 8px;
   display: block;
   margin: 0 0 0 0;
+ 
 }
 
 /* Footer of the widget */
@@ -122,31 +128,24 @@
 }
 
 /* Grey Text */
-.widget .dropdown div.grey{
+.widget .dropdown .grey{
   color: #8C8F94;
-  display: inline-block;
   font-size: 90%;
   vertical-align: middle;
 }
 
 /* text related to time */
-.widget .dropdown div.time{
+.widget .dropdown .time{
   font-size: 105%;
   font-weight: bold;
 }
 
-/* table properties */
-.widget .dropdown table{
-  padding: 0 0 0 0;
-  white-space:nowrap;
-  margin: 0 0 0 0;
-  border: 0px;
-}
+
 
 /* overwrite the td of stripped colors */
 .widget .dropdown tbody  td {
   background-color: transparent;
-  padding-bottom: 4px;
+
 }
 
 /* properties of horizontal bar */
@@ -170,10 +169,15 @@
   text-decoration: none;
 }
 
-/* properties of status (Open - green, Wrap up - yellow, Closed - red) */
+
 .widget .dropdown span{
-  font-size: 100%;
+  vertical-align: middle;
+}
+
+/* properties of status (Open - green, Wrap up - yellow, Closed - red) */
+.widget .icon-left {
   font-weight: normal;
+  font-size: 100%;
   vertical-align: middle;
 }
 
