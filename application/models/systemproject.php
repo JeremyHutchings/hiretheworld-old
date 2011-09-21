@@ -170,7 +170,7 @@ class SystemProject extends BaseModel
    */
   public function save_project($project = null, $force_update = false)
   {
-    // detect global_status transition
+    // store pre-save state for logging
     $global_status = (int)$this->project_global_status;
 
     // normal save activities
@@ -181,26 +181,36 @@ class SystemProject extends BaseModel
     }
 
     $this->populate_project($project);
-
     if ($force_update && $current_project_id)
     {
       $this->{$this->_pk} = $current_project_id;
     }
 
-    // log global_status transition
-    if ($global_status !== (int)$this->project_global_status)
+    $exists = $this->exists();
+    $status = parent::save();
+    if ($status)
     {
-      switch ((int)$this->project_global_status)
+      // log record creation for all jobs that inherit from this class
+      if (!$exists)
       {
-        case self::$_GLOBAL_STATUS['open'] :
-          $this->logClassMessage($this->project_global_status);
-          break;
+        $this->logMessage(1);
+      }
+
+      // log global_status transition
+      if ($global_status !== (int)$this->project_global_status)
+      {
+        switch ((int)$this->project_global_status)
+        {
+          case self::$_GLOBAL_STATUS['open'] :
+            $this->logClassMessage($this->project_global_status);
+            break;
+        }
+
       }
 
     }
 
-    // actually save
-    return parent::save();
+    return $status;
   }
 
   /**

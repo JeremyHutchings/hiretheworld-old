@@ -465,13 +465,6 @@ class Jobs extends CI_Controller {
       $this->job->approve();
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
 
-      if( !$this->job->notification_sent and !$this->job->private and $this->job->status == job::$_STATUS['open'] )
-      {
-        $this->job->notification_sent = 1;
-        $this->job->save();
-        $this->session->set_usermsg(2, "Notifications have been sent out to interested contractors.");
-      }
-
       redirect('admin/jobs');
     }
     else
