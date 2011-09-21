@@ -522,19 +522,20 @@ $(function(){
 
     var subscribe_link = $(this);
     var url = subscribe_link.attr('href');
-    var new_url, new_text, current_text, id;
+    var new_url, new_text, current_text, next_src, id;
     id = $(this).attr('filter_id');
 
     $.getJSON( url, function( data ) {
       if( data.response === true ) {
         new_url = subscribe_link.attr('next_url');
         new_text = subscribe_link.attr('next_text');
+        next_src = $('img.sub-icon', '#'+id).attr('next_src');
         current_text = $('.email-text', subscribe_link).text();
         subscribe_link.attr('next_url', subscribe_link.attr('href'));
         subscribe_link.attr('href',new_url);
         subscribe_link.attr('next_text', current_text);
-        console.log(id);
-        $('img.sub-icon','#'+id).toggle(); 
+        $('img.sub-icon','#'+id).attr('next_src', $('img.sub-icon', '#'+id).attr('src')); 
+        $('img.sub-icon','#'+id).attr('src', next_src); 
         $('.email-text', subscribe_link).text( new_text );
       }
     });
