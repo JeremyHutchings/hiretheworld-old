@@ -527,7 +527,16 @@ class SystemProject extends BaseModel
     $sort_order = $filter->getSQLOrder();
     if ($sort_order)
     {
+      // The only reason we're ordering by project_type
+      // is because for now, we want design contests to show up 
+      // on top of the list ( they have a project_type of 2 and jobs have a 
+      // project type of 3)
+      $sort_order = 'project_global_status, project_type,' . $sort_order;
       $this->db->order_by($sort_order);
+    }
+    else
+    {
+      $this->db->order_by('project_global_status');
     }
 
     // pass limits directly into query

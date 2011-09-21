@@ -49,8 +49,9 @@ class Users extends CI_Controller {
     redirect();
   }
 
-  /*
-   * Register:
+  /**
+   * Register
+   * 
    * is passed a string user_type_id designer or client,
    * it is then turned into an integer and passed to the form page.
    */
@@ -91,11 +92,9 @@ class Users extends CI_Controller {
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
 
-    //$this->history->push('home');
-
     if ($this->input->get('register_action') == 'start-a-contest')
     {
-      $this->history->push('designtourney/projects/new');
+      $this->history->push('start-a-contest');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Client'];
       $data['hide_user_type'] = true;
     }
@@ -141,8 +140,9 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  /*
-   * Add:
+  /**
+   * Add
+   * 
    * runs the validation on the form inputs. If it passes, save the user in the
    * database, and send out confirmation email.
    * If validation fails, retrieve the user type from the submitted data and render
@@ -160,41 +160,12 @@ class Users extends CI_Controller {
 
     $this->load->library('facebook');
     $this->load->library('tweet');
-    //echo $this->user->defaultNotifications();exit;
-    // load mailchimp api -- we'll need it whether or not the user is subscribing
-    $this->load->library('MCAPI');
-    $listID = htw_user::$_MAILING_LIST_ID['htw'];
-    $emailAddr = $this->input->post('email_address');
-
-    if ( $this->input->post('newsletter') )
-    {
-
-      //adds the newsletter notification (55) if the user wants them
-      $this->user->notifications = '55|';
-      $mergevars = array ('SOURCELOC'=>'HTW', 'HTWUSER'=>'1');
-      $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
-      if ( empty( $subscribed ) )
-      {
-        //set up notification and subscribe the user to our $listID list (from mailchimp account)
-        $this->mcapi->listSubscribe($listID, $emailAddr, $mergevars, 'html', false);
-      }
-      else
-      {
-        //update the current email address to have the "HTWUSER" field filled
-        $this->mcapi->listUpdateMember( $listID, $emailAddr, array ('HTWUSER' => '1') );
-      }
-    }
-    else
-    {
-      $subscribed = $this->mcapi->listsForEmail( $this->input->post('email_address') );
-      if ( !empty( $subscribed ) )
-        $this->mcapi->listUnsubscribe( $listID, $emailAddr );
-    }
-
+    $this->load->helper('campaign_tracking_helper');
+    
     // disallow user_type_id = 3 during registration
     $this->form_validation->set_rules('user_type_id', 'User Type', 'in[1, 2]');
 
-    if (!$this->form_validation->run())
+    if( !$this->form_validation->run() )
     {
       // we should log this?
       $this->session->set_usermsg(4, 'You have supplied an invalid user type.');
@@ -211,11 +182,11 @@ class Users extends CI_Controller {
     $this->user->registration_date = date('Y-m-j');
     $this->user->password = md5( $this->input->post('password') );
     $this->user->last_active = date('Y-m-d H:i:s');
+    $this->user->notifications = $this->user->defaultNotifications();
 
     if( $this->user->save() )
     {
-      $this->user->notifications .= $this->user->defaultNotifications();
-      $this->user->saveNotifications();
+      if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
 
@@ -234,45 +205,16 @@ class Users extends CI_Controller {
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
 
-      // If a campaign cookie is found then make sure it's not expired. If the campaign is
-      // still valid then associate the user with the campaign, and send out any related
-      // emails if they exist.
-      if( $this->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $this->input->cookie('campaign') ) )
+      if( $this->session->userdata('project_id') )
       {
-        $this->load->model('campaign', 'campaign', true);
-        $this->campaign->readByCode($campaign->code);
-        if( $this->campaign->exists() and !$this->campaign->expired() )
-        {
-          $this->campaign->addUser($this->user);
-          if( $this->campaign->hasEmail() )
-          {
-            $data['user'] = $this->user;
-            $data['subject'] = $this->campaign->email_subject;
-            $data['view'] = campaign::$_EMAIL_FOLDER.$this->campaign->email_file;
-            if( isset( $this->campaign->email_attachment ) )
-            {
-              $this->load->library('s3');
-              $attachment = $this->s3->getObject($this->campaign->email_attachment, 'static');
-              $attachment_name = time().'-'.$this->campaign->email_attachment;
-              file_put_contents('./application/tmp/'.$attachment_name, $attachment);
-              $data['attachment'] = './application/tmp/'.$attachment_name;
-            }
-            sendEmail($data);
-            if( isset( $this->campaign->email_attachment ) )
-              unlink('./application/tmp/'.$attachment_name);
-          }
-
-          $promoCode = $this->campaign->promoCode(); // promo code
-          if( isset($promoCode) and $this->user->usePromoCode($promoCode) )
-          {
-            $this->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
-          }
-        }
-
-        //unset the cookie, because they've already been saved into the database now
-        $cookie = array('name'=>'campaign', 'value'=>$ci->campaign->id, 'expire'=>'');
-        $this->input->set_cookie($cookie);
+        $this->load->model('project');
+        $this->project->read( $this->session->userdata('project_id') );
+        $this->project->owner_id = $this->user->id;
+        $this->project->save();
+        $this->session->unset_userdata('project_id');
       }
+
+      register_user_to_campaign( $this->user );
       redirect();
     }
   }
@@ -299,8 +241,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->auth_user->password = md5($this->input->post('new_password'));
-      $this->auth_user->save();
+      $this->auth_user->changePassword( $this->input->post('new_password') );
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));
@@ -484,6 +425,14 @@ class Users extends CI_Controller {
     {
       $this->session->set_userdata('auth_user_id', $this->auth_user->id);
 
+      if( $this->session->userdata('project_id') )
+      {
+        $this->load->model('project');
+        $this->project->read( $this->session->userdata('project_id') );
+        $this->project->owner_id = $this->auth_user->id;
+        $this->project->save();
+        $this->session->unset_userdata('project_id');
+      }
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
         redirect('home');
@@ -914,6 +863,7 @@ class Users extends CI_Controller {
       $this->auth_user->saveSkill(
           $this->input->post('skill'),
           array(
+            "skill_id"    => $this->input->post('skill_id'),
             "experience"  => $this->input->post('experience'),
             "level"       => $this->input->post('level'),
             "last_used"   => $this->input->post('last_used'),
@@ -1247,7 +1197,11 @@ class Users extends CI_Controller {
     }
     if (!$username) $username = $this->auth_user->user_name;
     if ($username === $this->auth_user->user_name)
-    {
+    { 
+      if (($this->auth_user->isClient() or $this->auth_user->isProvider()) and !is_null($profile_type))
+      {
+        redirect('profile/'.$this->auth_user->user_name.'/'.$page);
+      }
       $this->history->clear();
       $this->history->push($this->uri->uri_string());
     }
@@ -1354,10 +1308,9 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
       }
-
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('open', true, true) > 0 )
+      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('active', true) > 0 )
       {
-        $openJobs = $this->auth_user->jobs('open', true, true);
+        $openJobs = $this->auth_user->jobs('active', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
@@ -1407,9 +1360,11 @@ class Users extends CI_Controller {
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
-    // if there are post content, that means we are using the filters on the page
-    if( isNull($id) )
-      $id = array();
+    
+    // if there is post content, that means we are using the filters on the page
+    if( !is_array($id) )
+      if( isNull($id) ) $id = array();
+      else $id = array($id);
 
     // categories_all should override subcategories
     if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
@@ -1431,9 +1386,7 @@ class Users extends CI_Controller {
     $conditions = array();
     $subcategories = '';
     $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
-
-    if( !is_array($id) )
-      $id = array($id);
+    
     switch( $type )
     {
       case 'categories':
@@ -1488,13 +1441,13 @@ class Users extends CI_Controller {
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
     $data['pagination'] = $this->pagination;
-
+    
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('open', true, true) > 0 )
+    if( $this->auth_user->numberOfJobs('active', true) > 0 )
     {
-      $openJobs = $this->auth_user->jobs('open', true, true);
+      $openJobs = $this->auth_user->jobs('active', true);
       $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
@@ -1562,6 +1515,7 @@ class Users extends CI_Controller {
       }
       elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )
         $html = $this->load->view('users/freelance-invoice', $data, true);
+        echo $html;
       pdf_create($html, 'invoice-'.$this->payment->id, true);
     }
     else

@@ -27,7 +27,7 @@ class TestRegister < Test::Unit::TestCase
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
 
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 5)
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 3) # if elem isn't ready in 3s, it's too slow and something's gone wrong
 
     $res = $dbh.query("SELECT * FROM users")
     assert_equal 0, $res.num_rows, 'records expected in users table but was'
@@ -35,7 +35,6 @@ class TestRegister < Test::Unit::TestCase
 
   # teardown is run after every test
   def teardown
-    # take a screenshot using imagemagick's import command
     time = Time.new
     $driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
@@ -128,13 +127,14 @@ class TestRegister < Test::Unit::TestCase
     click_register
 
     illegal_chars = Array[ '!', '@', '#', '$', '%', '^', '&', '*', '(', ')' ]
-    legal_chars   = Array[ '_', '-' ]
+    legal_chars   = Array[ '_', '-', '~', '.', ':' ]
 
     # test for illegal chars
 
     illegal_chars.each do |i|
       $driver[:name => 'user_name'].clear
       $driver[:name => 'user_name'].send_keys 'zoltan' + i + 'hermegemony'
+      sleep 0.5 # wait half a second for last call to validate to complete
       $driver[:name => 'password'].click
       error_elem = wait_for_error
       assert_true error_elem.displayed?

@@ -13,7 +13,7 @@
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= HTW.'designtourney/projects' ?>" class="font-white">Show All Open and Closed Design Contests</a>
+          <a href="<?= HTW.'browse/Design-Contests:(DESIGN)' ?>" class="font-white">Show All Open and Closed Design Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
@@ -22,12 +22,12 @@
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= HTW.'designtourney/projects/open' ?>" class="font-white">Show All Open Design Contests</a>
+          <a href="<?= HTW.'browse/Design-Contests:(DESIGN)' ?>" class="font-white">Show All Open Design Contests</a>
         </div>
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>
         <div class="span-10 last">
-          <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action right">Register and Start Your Contest Now!</a>
+          <a href="<?= site_url('designtourney/projects/new') ?>" class="action right">Start Your Contest Now!</a>
         </div>
       <? endif ?>
     </div>
@@ -59,7 +59,7 @@
     <div id="sub-tabs" class="span-24 last">
       <ul>
         <li class="current"><a href="#">Design Contests</a></li>
-        <li><a href="<?= HTW . "idea-contests/projects"?>">Idea Contests</a></li>
+        <li><a href="<?= site_url("browse/Idea-Contests:(IDEA)")?>">Idea Contests</a></li>
         <? if ( false ): ?>
           <li><a href="<?= site_url('viral-contests/contests') ?>">Viral Contests</a></li>
         <? endif ?>

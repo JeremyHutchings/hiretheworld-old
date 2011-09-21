@@ -27,14 +27,16 @@ class Assignments extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      $data['assignments'] = $this->assignment->all($this->auth_user, null);
+      $assignmentsWorking = $this->assignment->get(array('provider_id' => $this->auth_user), array('start_date' => 'DESC', 'end_date' => 'DESC'));
+      $assignmentsManaging = $this->assignment->get(array('owner_id' => $this->auth_user), array('start_date' => 'DESC', 'end_date' => 'DESC'));
+      $data['assignments'] = array_merge($assignmentsWorking, $assignmentsManaging);
 
       $data['page'] = 'assignments';
       $data['view'] = 'list-view';
       $data['view_tab'] = "assignments/list";
 
       $data['page_title'] = 'My Contracts';
-      $data['page_description'] = 'All Contracts';
+      $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);
@@ -58,9 +60,9 @@ class Assignments extends CI_Controller {
 
       $this->assignment->read($id);
       $this->job->read($this->assignment->job_id);
-      $this->candidate->read($this->assignment->provider_id, $this->assignment->job_id);
+      $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-      if ($this->candidate->isPending($this->job))
+      if ($this->candidate->is('pending'))
       {
         redirect('freelance/jobs/view/'.$this->job->id);
       }
@@ -139,7 +141,6 @@ class Assignments extends CI_Controller {
 
   public function endAssignment($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->load->model('comment', 'comment', true);
     $this->load->model('reason', 'reason', true);
     $this->assignment->read($id);
@@ -194,7 +195,7 @@ class Assignments extends CI_Controller {
         if ($this->input->post('amount') > 0)
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->provider_title.'".');
         else
-          $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->provider_title.'".');
+          $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
       }
       else
       {
@@ -282,9 +283,9 @@ class Assignments extends CI_Controller {
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
     $this->assignment->read($id);
-    $this->candidate->read($this->assignment->provider_id, $this->assignment->job()->id);
+    $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-    if( $this->candidate->isHired($this->assignment->job()) )
+    if( $this->candidate->is('hired') )
     {
       if( !$this->auth_user->rated($this->assignment) )
       {

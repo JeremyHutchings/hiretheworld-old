@@ -44,7 +44,7 @@
 
     <? if(!empty($entry->disclaimer)): ?>
       <h5>Disclaimer:</h5>
-      <p><?= $entry->_html->disclaimer ?></p>
+      <p><?= nl2br($entry->_html->disclaimer) ?></p>
     <? endif ?>
 
     <? if( !$entry->project()->winnersSelected() ): ?>
@@ -56,7 +56,7 @@
     <? if( $entry->project()->winnersSelected() ): ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">
-        <a class="action span-18 prepend-3 large" href="<?= ($this->auth_user->loggedIn()) ? (site_url('designtourney/projects/new')) : site_url('users/register/?register_action=start-a-contest') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
       </div>
     <? endif ?>
   </div>

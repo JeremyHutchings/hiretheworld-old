@@ -19,11 +19,11 @@ class Assignment extends BaseModel
   /** @var integer */
   var $job_id;
   /** @var integer */
+  var $application_id;
+  /** @var integer */
   var $provider_id;
   /** @var integer */
   var $reason_id;
-  /** @var string */
-  var $provider_title;
   /** @var string */
   var $start_date;
   /** @var string */
@@ -32,8 +32,6 @@ class Assignment extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-  /** @var array */
-  static $_STATUS = array('active'=>1, 'ended'=>2, 'pending'=>3, 'rejected'=>4);
   /** @var array */
   static $_FEES = array( array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15) );
   /** @var array */
@@ -50,7 +48,9 @@ class Assignment extends BaseModel
     array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
     array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
     array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05) );
+    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
+  );
+  
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -58,6 +58,86 @@ class Assignment extends BaseModel
   {
     parent::__construct();
     $this->_table = 'fr_assignments';
+  }
+  
+  /**
+   * checks if a given user object exists and return it's id.
+   * If the user doesn't exist - return 0
+   *
+   * @param {mixed} $user
+   */
+  protected static function checkUser( $user )
+  {
+    if( $user instanceof BaseModel )
+    {
+      if( $user->exists() )
+        return $user->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($user) )
+      return (int) $user;
+    else
+      return 0;
+  }
+  
+  /**
+   * prepares an array of filters for get/count functions
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {array}
+   */
+  protected function parseConditions($conditions = null)
+  {
+    if ( !is_array($conditions) ) $conditions = array();
+    
+    if( isset($conditions['owner_id']) )
+    {
+      $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'.job_id', 'LEFT');
+      $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
+      unset($conditions['owner_id']);
+    }
+    
+    return $conditions;
+  } 
+
+  /**
+   * returns a list of all assignments filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of activity dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
+   *
+   * @return {array} : a list of applications satisfying giving filters
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
+    $conditions = $this->parseConditions($conditions);
+    
+    $this->db->group_by($this->_table.'.id');
+    if( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC', 'start_date' => 'DESC' );
+    
+    if( !is_null($limit) )
+    {
+      if( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+    return parent::get( $conditions, $order_by );
+  }
+
+  /**
+   * returns the number of assignments filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {integer} 
+   */
+  public function count( $conditions = null )
+  {
+    $conditions = $this->parseConditions($conditions);
+    return parent::count( $conditions );
   }
 
   /**
@@ -81,43 +161,43 @@ class Assignment extends BaseModel
   }
 
   /**
-   * returns an application that was the base for this contract (assignment)
+   * checks if the assignment is active
+   *
+   * @return boolean true if the assignment is active
+   */
+  public function isActive()
+  {
+    return( isset($this->start_date) and is_null($this->end_date) );
+  }
+
+  /**
+   * checks if the assignment has ended
+   *
+   * @return boolean true if the assignment has ended
+   */
+  public function isEnded()
+  {
+    return ( isset( $this->end_date) );
+  }
+
+  /**
+   * returns an application that this contract (assignment) is based on
    *
    * @return object
    */
   public function application()
   {
-    $index = '_application_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('candidate', $name, true);
-      $CI->$name->read($this->provider_id, $this->job_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('candidate', 'application_id');
   }
 
   /**
-   * returns an instance of the candidate model object for the assignment's provider
+   * returns an instance of the fr_user model object for the assignment's provider
    *
    * @return object
    */
   public function provider()
   {
-    $index = '_provider_'.$this->provider_id.'_'.$this->job_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('candidate', $name, true);
-      $CI->$name->read($this->provider_id, $this->job_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('fr_user', 'provider_id');
   }
 
   /**
@@ -151,67 +231,103 @@ class Assignment extends BaseModel
   }
 
   /**
-   * returns true if the assignment was rejected
-   * @return boolean
-   */
-  public function isRejected()
-  {
-    return $this->reason_id == self:: $_STATUS['rejected'];
-  }
-  
-  /**
-   * returns a list of assignments related to a given user filtered by a given assignment status.
+   * returns the fee
    *
-   * @param object $user
-   * @param string $status
-   * @return array: stdObject
+   * @param object $payment
+   * @return float
    */
-  public function all($user, $status = 'all', $userType = 'both')
+  public function fee( $payment )
   {
-    if (!is_numeric($status) and isset(self::$_STATUS[$status])) $status = self::$_STATUS[$status];
-    if (is_object($user)) $user_id = $user->id; else $user_id = $user;
+    $index = '_fee_'.$payment->date.'_'.$payment->amount;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = true;
+      $this->$index = $payment->amount * $this->feeRate();
+    }
+    return $this->$index;
+  }
 
-    $this->load->model('candidate', 'candidate', true);
-    $this->db->order_by('end_date', 'desc')->order_by('start_date', 'desc');
-    if ($userType == 'client')
-      $this->db->where('fr_jobs.owner_id = '.$user_id);
-    elseif ($userType == 'provider')
-      $this->db->where('fr_assignments.provider_id = '.$user_id);
+  /**
+   * returns the tax
+   *
+   * @param object $payment
+   * @return float
+   */
+  public function tax( $payment )
+  {
+    $index = '_tax_'.$payment->date.'_'.$payment->amount;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      if( strtolower( $this->job()->owner()->address()->country()->code ) == 'ca' )
+      {
+        $this->$index = $this->fee($payment) * $this->taxRate();
+      }
+      else
+      {
+        $this->$index = 0;
+      }
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  /**
+   * returns the tax rate
+   *
+   * @return float
+   */
+  public function taxRate()
+  {
+    if( !is_null($this->start_date) )
+    {
+      $date = $this->start_date;
+    }
     else
-      $this->db->where('(fr_jobs.owner_id = '.$user_id.' OR fr_assignments.provider_id = '.$user_id.')');
+    {
+      $date = date('Y-m-d H:i:s');
+    }
 
-    if( $status == self::$_STATUS['active'] )
-      $this->db->where('fr_assignments.end_date IS null')
-               ->where('fr_candidates.status not in ('.candidate::$_APP_STATUS['rejected'].', '.candidate::$_APP_STATUS['withdrawn'].', '.candidate::$_APP_STATUS['pending'].', '.candidate::$_APP_STATUS['draft'].')');
-    elseif( $status == self:: $_STATUS['pending'] )
-      $this->db->where('fr_assignments.end_date IS null')
-               ->where('fr_candidates.status = '.candidate::$_APP_STATUS['pending']);
-    elseif( $status == self:: $_STATUS['ended'] )
-      $this->db->where('fr_assignments.end_date IS NOT null');
-
-     return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')
-           ->join('fr_candidates', 'fr_candidates.job_id = fr_assignments.job_id AND fr_candidates.provider_id = fr_assignments.provider_id', 'left')->where('(fr_assignments.reason_id is null or fr_assignments.reason_id <> 4)')
-           ->get('fr_assignments')->result();
+    if( $this->job()->owner()->address($date)->country()->code == 'CA' )
+    {
+      foreach( self::$_TAXES as $tax )
+      {
+        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->job()->owner()->address($date)->state )
+        {
+          return $tax['rate'];
+          break;
+        }
+      }
+    }
+    else
+    {
+      return 0;
+    }
   }
 
   /**
-   * checks if the assignment is active
+   * returns the fee rate
    *
-   * @return boolean true if the assignment is active
+   * @return float
    */
-  public function isActive()
+  public function feeRate()
   {
-    return( isset($this->start_date) and is_null($this->end_date) );
-  }
+    if( !is_null($this->start_date) )
+    {
+      $date = $this->start_date;
+    }
+    else
+    {
+      $date = date('Y-m-d');
+    }
 
-  /**
-   * checks if the assignment has ended
-   *
-   * @return boolean true if the assignment has ended
-   */
-  public function isEnded()
-  {
-    return ( isset( $this->end_date) );
+    foreach( self::$_FEES as $fee )
+    {
+      if( strtotime($fee['start_date']) <= strtotime($date) and ( is_null($fee['end_date']) or strtotime($fee['end_date']) >= strtotime($date) ) )
+      {
+        return $fee['rate'];
+        break;
+      }
+    }
   }
 
   /**
@@ -277,12 +393,10 @@ class Assignment extends BaseModel
    */
   public function finalPaymentIsWithheld()
   {
-    if ($this->withheldPayment() > 0)
-    {
+    if( $this->withheldPayment() > 0 )
       return true;
-    }
-
-    return false;
+    else
+      return false;
   }
 
   /**
@@ -348,7 +462,7 @@ class Assignment extends BaseModel
         $this->db->where('payments.funded = 0');
       }
 
-      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date','desc')->get()->result();
+      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date', 'desc')->get()->result();
 
     }
     return $this->$index;
@@ -598,114 +712,35 @@ class Assignment extends BaseModel
    */
   public function comments($user)
   {
-    if ( $user->id == $this->provider_id )
+    $ret = '';
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return $ret;
+    
+    if ( $user_id == $this->provider_id )
     {
-      return $this->feedbackComments('provider_comments');
+      $ret = $this->feedbackComments('provider_comments');
     }
     else
     {
-      return $this->feedbackComments('client_comments');
+      $ret = $this->feedbackComments('client_comments');
     }
+    return $ret;
+ 
   }
 
   /**
-   * returns the fee
-   *
-   * @param object $payment
-   * @return float
+   * Passes the save call up to parent::save().
+   * @todo: still needed to be tested. The conditional is still questionable
+   * @return boolean 
    */
-  public function fee( $payment )
+  public function save()
   {
-    $index = '_fee_'.$payment->date.'_'.$payment->amount;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      $this->_custom_vars[$index] = true;
-      $this->$index = $payment->amount * $this->feeRate();
-    }
-    return $this->$index;
-  }
+    // Save the record
+    $ret = parent::save();
 
-  /**
-   * returns the tax
-   *
-   * @param object $payment
-   * @return float
-   */
-  public function tax( $payment )
-  {
-    $index = '_tax_'.$payment->date.'_'.$payment->amount;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      if( strtolower( $this->job()->owner()->address()->country()->code ) == 'ca' )
-      {
-        $this->$index = $this->fee($payment) * $this->taxRate();
-      }
-      else
-      {
-        $this->$index = 0;
-      }
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * returns the tax rate
-   *
-   * @return float
-   */
-  public function taxRate()
-  {
-    if( !is_null($this->start_date) )
-    {
-      $date = $this->start_date;
-    }
-    else
-    {
-      $date = date('Y-m-d H:i:s');
-    }
-
-    if( $this->job()->owner()->address($date)->country()->code == 'CA' )
-    {
-      foreach( self::$_TAXES as $tax )
-      {
-        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->job()->owner()->address($date)->state )
-        {
-          return $tax['rate'];
-          break;
-        }
-      }
-    }
-    else
-    {
-      return 0;
-    }
-  }
-
-  /**
-   * returns the fee rate
-   *
-   * @return float
-   */
-  public function feeRate()
-  {
-    if( !is_null($this->start_date) )
-    {
-      $date = $this->start_date;
-    }
-    else
-    {
-      $date = date('Y-m-d');
-    }
-
-    foreach( self::$_FEES as $fee )
-    {
-      if( strtotime($fee['start_date']) <= strtotime($date) and ( is_null($fee['end_date']) or strtotime($fee['end_date']) >= strtotime($date) ) )
-      {
-        return $fee['rate'];
-        break;
-      }
-    }
+    if( !empty($this->end_date) ) $ret = $this->job()->end();
+    
+    return $ret;
   }
 
   public function validateChild()
@@ -734,16 +769,6 @@ class Assignment extends BaseModel
     elseif( !$this->_ov->is_natural_no_zero( $this->provider_id ) )
     {
       $this->session->set_validationmsg('Invalid Contractor');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->provider_title ) )
-    {
-      $this->session->set_validationmsg('Contractor title is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->provider_title, 100 ) )
-    {
-      $this->session->set_validationmsg('Contractor title cannot exceed max length of 100');
       $valid = false;
     }
     if( !$this->_ov->required( $this->start_date ) )

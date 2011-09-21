@@ -1,0 +1,71 @@
+/*----------------------------------------
+ *
+ * Basic Frame Styles
+ *
+ ----------------------------------------*/
+#start-contest .frame {
+  padding: 1.2em 1.2em 0 1.2em;
+  border: 1px solid #dee0e0;
+  background-color: #f2f5f4;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+#start-contest .frame hr {
+  background-color: #cecece;
+  border-bottom: 1px solid #fff;
+}
+
+
+/*----------------------------------------
+ *
+ * Frame typography
+ *
+ ----------------------------------------*/
+#start-contest .frame h3 {
+  color: #12181f;
+  font-weight: bold;
+  margin-bottom: 0.2em;
+}
+#start-contest .frame p {
+  color: #434343;
+}
+
+/*----------------------------------------
+ *
+ * Frame Color variants
+ *
+ ----------------------------------------*/
+#start-contest .frame.grey {
+  border: 1px solid #dee0e0;
+  background-color: #f2f5f4;
+}
+#start-contest .text-center {
+  text-align: center; 
+}
+#start-contest img {
+  margin-top: 20px;
+  margin-right: 45px;
+}
+#start-contest #design h2 {
+  font-size: 17px;
+  margin-top: 10px;
+  font-weight: bold;
+  float:left;
+  width: 220px;
+  margin-right: 40px;
+}
+#start-contest #design h2.last {
+  width: 50px;
+  margin-left: 50px;
+}
+#start-contest #idea h2 {
+  font-size: 17px;
+  margin-top: 40px;
+  font-weight: bold;
+  text-align: left;
+}
+#start-contest hr {
+  margin-top: 20px;
+}

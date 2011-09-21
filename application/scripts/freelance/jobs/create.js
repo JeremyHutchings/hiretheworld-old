@@ -25,16 +25,6 @@ $(function()
       },
       budget:
       {
-        /* commenting out until other job types are implemented
-        required: function(element)
-        {
-          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
-        },
-        number: function(element)
-        {
-          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
-        }
-        */
         required: true,
         parseFloatMin: function(element)
         {
@@ -42,7 +32,7 @@ $(function()
           {
             return 1; // minimum budget is 1 dollar
           }
-          else if ( $('#job_type_dropdown option:selected').val() == 'f' ) // if fixed job
+          else // if fixed job
           {
             return 5; // minimum budget is 5 dollars
           }

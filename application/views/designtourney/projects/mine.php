@@ -10,7 +10,7 @@
       <a href="/designtourney/projects/new" class="action right">Create a Contest</a>
     <? elseif ($user->isProvider()):?>
     <div class="span-24 append-bottom right">
-      <a href="/designtourney/projects/open" class="action right">Participate in a Contest</a>
+      <a href="browse/Design-Contests:(DESIGN)" class="action right">Participate in a Contest</a>
     <? endif ?>
     </div>
     <div class="portalBlock span-24">
@@ -49,7 +49,11 @@
                         <a href="<?= site_url( contest_uri( $project ) . 'projects/preview/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? endif ?>
                     <? elseif( $project->status('Draft') and $user->owns($project) ): ?>
-                      <a href="<?= site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="View Brief"><?= $project->_html->name ?></a>
+                      <? if( $project->isType('dt_project') ): ?>
+                        <a href="<?= site_url('designtourney/projects/new/'.$this->project->id)  ?>" title="Edit Brief"><?= $project->_html->name ?></a>
+                      <? else: ?>
+                        <a href="<?= site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="Edit Brief"><?= $project->_html->name ?></a>
+                      <? endif ?>
                     <? elseif( $project->status('Wrap Up') and $project->winnersSelected() or $project->status('Complete') ): ?>
                       <? if( $user->owns($project) or $user->wins($project) ): ?>
                         <a href="<?= site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id ) ?>"><?= $project->_html->name ?></a>
@@ -115,7 +119,7 @@
             <? if($user->isClient()): ?>
               <p>You don't currently have any contests in the system! To fix that, <a href="/designtourney/projects/new">click here to create a new contest</a>.</p>
             <? elseif ($user->isProvider()): ?>
-              <p>You're not currently involved in any contests in the system! To fix that, <a href="/designtourney/projects/open">click here to get involved</a>.</p>
+              <p>You're not currently involved in any contests in the system! To fix that, <a href="browse/Design-Contests:(DESIGN)">click here to get involved</a>.</p>
             <? else: ?>
               <p>No contests found, sorry.</p>
             <? endif ?>

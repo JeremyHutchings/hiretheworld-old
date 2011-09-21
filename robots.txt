@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /designtourney/projects/saveBrief
 Sitemap: https://www.hiretheworld.com/sitemap.xml

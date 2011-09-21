@@ -99,5 +99,104 @@ class Ajax extends CI_Controller {
 
      $this->load->view('ajax-response', $data);
   }
+
+  public function autoRegister( $source = 'credit-card' )
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->load->library('form_validation');
+      
+      if( $this->form_validation->email( $this->input->post('email') ) )
+      {
+        // If there is a project_id in the session and the auth_user is not logged in, 
+        // that means there is a user who hasn't logged in that's starting the contest.
+        if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
+        {
+          if( $source == 'credit-card' )
+          {
+            $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+            $this->auth_user->first_name = $name[0];
+            $this->auth_user->last_name = $name[1];
+          }
+          $this->auth_user->email_address = $this->input->post('email');
+          $this->auth_user->company_name = $this->input->post('organization_name');
+
+          $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
+        }
+      }
+    }
+
+    // If the user has not completed their contact information, 
+    // but they've submitted a credit card, let's get that info
+    // from their credit card and fill the database with it
+    if( $this->auth_user->loggedIn() )
+    {
+      if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
+      {
+        $this->load->model('address');
+        $this->load->model('country');
+        $this->country->readByCode( $this->input->post('countryCode') );
+        $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
+        $phone_number = substr_replace( $phone_number, '-', 7, 0 );
+        $this->address->phone_number = $phone_number;
+        $this->address->state = $this->input->post('provinceCode');        $this->address->country_id = $this->country->id;
+        $this->address->date = date('Y-m-d H:i:s');
+        $this->address->user_id = $this->auth_user->id;
+        $this->address->save();
+      } 
+      elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
+      {
+        $this->load->model('address');
+        $this->load->model('country');
+        $this->country->readByCode( $this->input->post('countryCode') );
+        $this->address->country_id = $this->country->id;
+        $this->address->state = $this->input->post('provinceCode');        $this->address->date = date('Y-m-d H:i:s');
+        $this->address->user_id = $this->auth_user->id;
+        $this->address->save();
+      }
+    }
+    
+    $data['response'] = $this->auth_user->exists();
+
+    $data['data'] = json_encode( $data );
+    $this->load->view('ajax-response', $data);
+  }
+
+  public function paypalForm( $type = 'design-contest' )
+  {
+    $this->load->library('paypal_lib');
+    $this->load->model('project');
+    $this->project->read( $this->input->get('id') );
+    if( $this->auth_user->loggedIn() )
+    {
+      $balance_credit = $this->auth_user->balance(null, null, true);
+      if ( $balance_credit <= 0 ) 
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+    }
+    else
+      $balance_credit = 0;
+    $amount = number_format( $this->project->amount() - $balance_credit, 2 );
+    if( ENVIRONMENT == 'production' )
+      $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
+    else
+      $this->paypal_lib->add_field('business', 'arash@designtourney.com');
+    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/new/'.$this->project->id);
+    $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
+
+    $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
+    $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
+    $this->paypal_lib->add_field('amount', $amount);
+    $amount = number_format( $this->project->amount(), 2 );
+    $this->paypal_lib->add_field('custom', json_encode( array('amount'=>$amount) ) ); // <-- Verify return
+    $this->paypal_lib->add_field('noshipping', '1');
+    $this->paypal_lib->add_field('nonote', '1');
+
+    $data['response'] = true;
+    $data['paypal_form'] = $this->paypal_lib->paypal_form(); 
+    $data['data'] = json_encode( $data );
+    $this->load->view('ajax-response', $data);
+
+  }
 }	
 ?>

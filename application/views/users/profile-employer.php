@@ -181,9 +181,9 @@
           <div class="span-4 last">Spent</div>
           <div class="span-3 last"><?= money($dt_user->totalSpent()) ?></div>
           <div class="span-4 last">Current Contracts</div>
-          <div class="span-3 last"><?= $user->numberOfJobs('open') ?></div>
+          <div class="span-3 last"><?= $user->numberOfJobs('hired') ?></div>
           <div class="span-4 last">Total Contracts</div>
-          <div class="span-3 last"><?= $user->numberOfJobs() ?></div>
+          <div class="span-3 last"><?= $user->numberOfJobs('hired') + $user->numberOfJobs('ended') ?></div>
           <div class="span-4 last">Total Contractors</div>
           <div class="span-3 last"><?= $fr_user->numberOfAssignments() ?></div>
           <div class="span-4 last">Total Hours</div>
@@ -239,7 +239,7 @@
             $contest_type = 'Freelance Job';
             if( isset($assignmentObject->reason_id) )
               $status = "Closed";
-            else if( !isset($activity->source_id) or $activityObject->status == candidate::$_APP_STATUS['hired'] or $activityObject->status == candidate::$_APP_STATUS['pending'] )
+            else if( !isset($activity->source_id) or $activityObject->status == candidate::$_STATUS['hired'] or $activityObject->status == candidate::$_STATUS['pending'] )
               $status = 'Open';
               
             if ($activityObject->type == 'f' )

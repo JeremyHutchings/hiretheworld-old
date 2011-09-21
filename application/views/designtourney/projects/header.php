@@ -44,7 +44,7 @@
           </li>
           <li>
             Contest Type:
-            <a href="<?= site_url('designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
+            <a href=<?= site_url("browse/".url_title("{$project->projectType()->name} Design Contests") . ":(c{$project->projectType()->id})") ; ?> title="view all projects in this category">
               <?= $project->projectType()->_html->name ?> Design
             </a>
             <meta itemprop="description" content="<?= $project->projectType()->_html->name ?> Design Contest">
@@ -53,7 +53,7 @@
       </div>
       <? if( !$this->auth_user->loggedIn() ): ?>
         <div class="span-24">
-          <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action-right right">Register and Start Your Contest Now!</a>
+          <a href="<?= site_url('designtourney/projects/new') ?>" class="action-right right">Start Your Contest Now!</a>
         </div>
       <? endif ?>
       <div class="links container">
@@ -79,7 +79,7 @@
             <?endif ?>
           <? endif ?>
           <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
-            <li><a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="update">Update brief</a>
+            <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update">Update brief</a>
           <? endif ?>
           <? if( $project->published() ): ?>
             <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
@@ -156,21 +156,23 @@
               Entries arrive within hours, and our <b>money-back guarantee</b> ensures there is no risk.
             </div>
             <div class="align-center">
-              <? if ( $this->auth_user->loggedIn() ): ?>
-                <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
-              <? else: ?>
-                <a href="<?= site_url('users/register/?register_action=start-a-contest') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
-              <? endif ?>
+              <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
               <br/>
               <? if( ($name == 'stationery') or (substr($name,-1,1) == 's') ): ?>
                 <? $name_plural = $name; ?>
               <? else: ?>
                 <? $name_plural = $name.'s'; ?>
               <? endif ?>
-              <? if( $name == 'logo' ): ?>
-                <a href="<?= site_url('logo-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+              <? if( $name == 'package graphics' ): ?>
+                <a href="<?= site_url('packaging-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+              <? elseif( $name == 'web page'): ?>
+                <a href="<?= site_url('website-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+              <? elseif( $name == 'button & icon'): ?>
+                <a href="<?= site_url('icons-buttons-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+              <? elseif(! $name == 'banner ad' || !$name == 'clothing' || !$name == 'twitter background'): ?>
+                <a href="<?= site_url(url_title($name . "design")) ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? else: ?>
-                <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.url_title($name).'/'.$project->projectType()->id.'/1') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+                <a href="<?= site_url('graphic-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? endif ?>
             </div>
           </div>

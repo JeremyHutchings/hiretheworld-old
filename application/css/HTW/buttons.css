@@ -12,7 +12,7 @@ a.action, a.action-right {
   display: inline-block;
   text-align: center;
   font-weight: bold;
-  /*font-size: 130%;*/
+  font-size: 130%;
   margin-right: 10px;
   white-space: nowrap;
   border: 1px solid #0e76bc;
@@ -45,6 +45,9 @@ a.action.tiny, a.action-right.tiny {
   font-size: 70%;
   font-weight: bold;
   line-height: 1em;
+}
+a.action.narrow, a.action-right.narrow {
+  padding: 0.2em 0.6em;
 }
 
 a.action.top-right, a.action-right.top-right {

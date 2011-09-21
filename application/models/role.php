@@ -1,11 +1,11 @@
-<?
+<?php
 /**
  * the role model
  *
  * This class manages the table for roles.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage users
  */
 class Role extends BaseModel
 {

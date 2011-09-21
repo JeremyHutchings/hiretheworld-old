@@ -35,15 +35,31 @@ class Projects extends CI_Controller
    *
    * @return array
    */
-  private function getUpdateData()
+  private function getUpdateData($page = null)
   {
     // apply filter to SystemProject list
-    $per_page = (int)$this->input->get('per_page');
-    $per_page += ($per_page <= 0) ? 0 : -1;
+
+    if ($page)
+    {
+      $per_page = $page;
+    }
+    else
+    {
+      // this part allows the 'browse' page to specify a 'per_page'
+      // parameter too (normally only used by the 'update' page)
+      $thispage = $this->input->post('thispage');
+      $per_page = (empty($thispage)) ? $this->input->get('per_page') : $thispage;
+    }
+
+    $per_page = (int)$per_page;
+    $begin_page = ($per_page <= 0) ? 0 : $per_page - 1;
+
+    // keep track of the page we're on to handle the 'back' button
+    $this->session->set_userdata('current_filter_page', $per_page);
 
     $data['filters'] = $this->auth_user->filters();
 
-    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, $per_page * 10);
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, $begin_page * 10);
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UsersFilters;
 
@@ -52,9 +68,14 @@ class Projects extends CI_Controller
     $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
     $config['num_links'] = 3;
     $config['per_page'] = 1;
+    $config['cur_page'] = $per_page;
     $config['page_query_string'] = true;
     $this->pagination->initialize($config);
     $data['links'] = $this->pagination->create_links();
+
+    // keep track of the actual page number so that we can jump back to
+    // the 'current' page after the 'back' button is clicked
+    $data['thispage'] = $per_page;
 
     return $data;
   }
@@ -67,6 +88,19 @@ class Projects extends CI_Controller
   public function browse($username = null, $filter = null)
   {
     $this->UsersFilters->readUserFilter($username, $filter);
+
+    // might have to use the last saved user filter
+    $postdata = '';
+    $lastpage = null;
+    if ($this->session->userdata('current_filter_reload'))
+    {
+      $this->session->unset_userdata('current_filter_reload');
+
+      $postdata = $this->session->userdata('current_filter');
+      $lastpage = $this->session->userdata('current_filter_page');
+
+      $this->UsersFilters->populateFromJSON($postdata);
+    }
 
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';
@@ -86,8 +120,9 @@ class Projects extends CI_Controller
     $data['current'] = 'browse';
 
     // data for function update
-    $data['update_data'] = $this->getUpdateData();
+    $data['update_data'] = $this->getUpdateData($lastpage);
     $data['update_view'] = 'projects/update';
+    $data['postdata'] = $postdata;
 
     $this->load->view('includes/main', $data);
   }
@@ -105,6 +140,10 @@ class Projects extends CI_Controller
    */
   public function update($username = null, $filter = null)
   {
+    // unset current_filter_reload userdata to make sure that we don't
+    // use it in 'browse'
+    $this->session->unset_userdata('current_filter_reload');
+
     // update loads from last postdata if new postdata isn't available
     $postdata = $this->input->post();
     if (count($postdata))
@@ -121,6 +160,7 @@ class Projects extends CI_Controller
     $this->UsersFilters->populateFromJSON($postdata);
 
     $data = $this->getUpdateData();
+    $data['postdata'] = $postdata;
 
     $this->load->view('projects/update', $data);
   }
@@ -168,6 +208,19 @@ class Projects extends CI_Controller
 
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * forward a url after flagging to use the saved filter state
+   *
+   * We need to know when to apply the last saved filter state when the
+   * user clicks the 'back' button to reload the page.  We will only
+   * apply the filter on the next call to to browse or update after a
+   * call to this function.
+   */
+  public function flagFilter()
+  {
+    $this->session->set_userdata('current_filter_reload', 1);
   }
 
 }

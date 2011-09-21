@@ -273,7 +273,7 @@ class DT_User extends HTW_User {
     // object is a project
     if( get_class($object) == 'Project' )
     {
-      if( !$object->is('see') )
+      if( !$object->is('see') and !$object->is('nda') )
         return true;
       elseif ( $this->auth_user->loggedIn() )
         return true;

@@ -268,6 +268,7 @@ class Admin extends CI_Controller {
       
       // Save filters to the view data variable before we make any changes
       $data['filter'] = $filter;
+      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
       
       // Parse 'deleted and/or live' filter
       $deleted = ''; 
@@ -398,7 +399,7 @@ class Admin extends CI_Controller {
    * @param {string} $listPage : a name of the parent list page
    *  (is used for breadcrumbs and redirection purposes)
    * @param {string} $objectType : a name of the model to be edited
-   * @param {}
+   * @param {integer} $objectId
    */
   function edit($listPage, $objectType, $objectId = null)
   {
@@ -495,6 +496,7 @@ class Admin extends CI_Controller {
       $data['page'] = 'unpaidProjects';
       $data['page_description'] = '';
       $data['page_title'] = 'Unpaid Projects';
+      $data['filter'] = $this->input->post('filter');
       $this->load->view('includes/main', $data);
     }
     else
@@ -616,7 +618,7 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
@@ -1300,8 +1302,8 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
-//      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments ON payments.source_id = fr_assignments.id WHERE payments.type in (1,7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+//      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
       foreach( $subcategories as $subcategory)
       {

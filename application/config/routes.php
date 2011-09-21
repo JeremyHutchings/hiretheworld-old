@@ -46,6 +46,8 @@ $route['contact-us'] = "home/contactUs";
 $route['users/login/process'] = "users/processLogin";
 $route['notification/(:num)'] = "notifications/read/$1";
 
+$route['start-a-contest'] = "home/startContest";
+
 $route['browse'] = "projects/browse";
 $route['browse/(:any)'] = "projects/browse/$1";
 
@@ -87,12 +89,6 @@ $route['idea-contests/entries/rate/(:num)/(:any)'] = "idea-contests/projects/vie
 $route['idea-contests/entries/save/rating'] = "idea-contests/entries/saveRating";
 $route['idea-contests/design/add/comment'] = "idea-contests/projects/addCommentToDesign";
 $route['idea-contests/projects/add-ons/(:num)'] = "idea-contests/projects/addOns/$1";
-$route['idea-contests/projects/list/(:any)/(:any)/(:num)/(:num)'] = "idea-contests/projects/all/$3/$4";
-$route['idea-contests/projects/list/(:any)/(:num)'] = "idea-contests/projects/all/NULL/$2";
-$route['idea-contests/projects/list'] = "idea-contests/projects";
-$route['idea-contests/projects/open/(:any)/(:any)/(:num)/(:num)'] = "idea-contests/projects/all/$3/$4/open";
-$route['idea-contests/projects/open/(:any)/(:num)'] = "idea-contests/projects/all/NULL/$2/open";
-$route['idea-contests/projects/open'] = "idea-contests/projects/all/NULL/NULL/open";
 $route['idea-contests/projects/new'] = "idea-contests/projects/newProject";
 $route['idea-contests/projects/wrap-up/(:num)'] = "idea-contests/projects/viewEntries/$1";
 $route['idea-contests/projects/new/(:any)'] = "idea-contests/projects/newProject/$1";
@@ -111,14 +107,9 @@ $route['designtourney/(:num)'] = "designtourney/projects/viewEntries/$1";
 $route['designtourney/entries/rate/(:num)'] = "designtourney/projects/viewEntries/$1/all/1/1";
 $route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/viewEntries/$1/$2/1/1";
 $route['designtourney/entries/save/rating'] = "designtourney/entries/saveRating";
+$route['designtourney/code-of-conduct'] = "designtourney/entries/showCodeOfConduct";
 $route['designtourney/design/add/comment'] = "designtourney/projects/addCommentToDesign";
 $route['designtourney/projects/add-ons/(:num)'] = "designtourney/projects/addOns/$1";
-$route['designtourney/projects/list/(:any)/(:any)/(:num)/(:num)'] = "designtourney/projects/all/$3/$4";
-$route['designtourney/projects/list/(:any)/(:num)'] = "designtourney/projects/all/NULL/$2";
-$route['designtourney/projects/list'] = "designtourney/projects";
-$route['designtourney/projects/open/(:any)/(:any)/(:num)/(:num)'] = "designtourney/projects/all/$3/$4/open";
-$route['designtourney/projects/open/(:any)/(:num)'] = "designtourney/projects/all/NULL/$2/open";
-$route['designtourney/projects/open'] = "designtourney/projects/all/NULL/NULL/open";
 $route['designtourney/projects/new'] = "designtourney/projects/newProject";
 $route['designtourney/projects/wrap-up/(:num)'] = "designtourney/projects/wrapUp/$1";
 $route['designtourney/projects/new/(:any)'] = "designtourney/projects/newProject/$1";

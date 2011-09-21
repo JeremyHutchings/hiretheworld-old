@@ -6,7 +6,24 @@
 	padding: 20px;
 	border: 1px solid #494949;
 }
+ 
+#content {
+  padding : 0;
+}
 
+#content.home {
+  margin-bottom: 0;
+}
+
+#content #header-yellow h1 {
+  margin-bottom: 2px;
+  margin-top: 10px;
+}
+
+#content #header-yellow h1, h3 {
+  color: #3A3130;
+}
+ 
 .main p a {
 	color:#0066CC;
 	text-decoration:underline;

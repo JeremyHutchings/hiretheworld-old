@@ -10,6 +10,11 @@ $(function(){
       ev.preventDefault();
   });
 
+  $('a.rejectApplication').click(function(ev){
+    if( !confirm('Are you sure you want to reject this application?') )
+      ev.preventDefault();
+  });
+
   $('a.close').click(function(ev){
     if( !confirm('Are you sure you want to close this job?') )
       ev.preventDefault();

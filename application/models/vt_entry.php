@@ -696,10 +696,10 @@ class VT_Entry extends BaseModel
       switch($source_name)
       {
         case 'total':
-          $faces = $this->socialPoints($start_date, $end_date, $source='facebook.com');
-          $tweets = $this->socialPoints($start_date, $end_date, $source='linkedin.com');
-          $links = $this->socialPoints($start_date, $end_date, $source='twitter.com');
-          $emails = $this->socialPoints($start_date, $end_date, $source='email');
+          $faces = $this->socialPoints($start_date, $end_date, $source = 'facebook.com');
+          $tweets = $this->socialPoints($start_date, $end_date, $source = 'linkedin.com');
+          $links = $this->socialPoints($start_date, $end_date, $source = 'twitter.com');
+          $emails = $this->socialPoints($start_date, $end_date, $source = 'email');
           $others = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('other')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $faces + $tweets + $links + $emails + $others * self::pointType('social')->multiplier;
           $weekly_bonus_points = $this->db->select('SUM(`points`) as points', false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['social']) )->get('vt_entries_bonuses')->row()->points;
@@ -806,7 +806,7 @@ class VT_Entry extends BaseModel
   {
     foreach( $data as $row )
     {
-      $percentage = (float)$row['Percentage'];
+      $percentage = (float) $row['Percentage'];
       if( $percentage > 0 )
       {
         $values = array('entry_id'=>$this->id, 'gender'=>$row['Gender'], 'age_group'=>$row['Age group'], 'percentage'=>$percentage, 'date'=>$date);

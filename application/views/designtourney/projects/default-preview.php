@@ -1,7 +1,3 @@
-<? if ( $this->auth_user->hasCompleted('email') )
-    $nextStep = HTW.'designtourney/projects/payment/'.$project->id;
-  else
-    $nextStep = HTW.'designtourney/projects/waitEmailConfirmation/'.$project->id; ?>
 <div id="contest-preview">
   <div id="header-yellow">
     <div class="container">
@@ -17,8 +13,8 @@
         <strong>Below is a preview of how your contest brief will look like to designers.</strong>
       </div>
       <div class="span-9 align-right last">
-        <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action" title="edit">Edit</a>
-        <a href="<?= $nextStep ?>" class="action" title="Continue to the next step">Continue to the next step</a>
+        <a href="<?= site_url('designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="action" title="edit">Edit</a>
+        <a href="<?= site_url('designtourney/projects/payment/'.$project->id) ?>" class="action" title="Continue to the next step">Continue to the next step</a>
       </div>
     </div>
     <div class="span-24 prepend-top">
@@ -97,7 +93,7 @@
             <?= $project->_html->name ?>
           </div>
         </div>
-        <? $leftquestions = $project->getBriefQuestions(0); ?>
+        <? $leftquestions = $project->briefQuestions(0); ?>
         <? foreach ($leftquestions as $question): ?>
           <? if ($project->getAnswer($question->id) != null): ?>
           <div class="span-6 box last">
@@ -131,7 +127,7 @@
         </div>
       </div>
       <div class="span-15 prepend-1 last">
-      <? $rightquestions = $project->getBriefQuestions(1); ?>
+      <? $rightquestions = $project->briefQuestions(1); ?>
       <? foreach ($rightquestions as $question): ?>
       <? if ($project->_html->getAnswer($question->id) != null): ?>
 

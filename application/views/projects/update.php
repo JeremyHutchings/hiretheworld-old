@@ -5,6 +5,8 @@
 <?= form_hidden('expand-img', site_url('application/images/expand.png')) ?>
 <?= form_hidden('collapse-img', site_url('application/images/collapse.png')) ?>
 <!-- BEGIN CONTENT -->
+<div id="post-data" class="hidden"><?= $postdata ?></div>
+<div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
   <div class="span-7">
     <a href="#" class="action small expand-all">Expand All</a>
@@ -38,7 +40,7 @@
           case 'Design Contest' :
             $icon_src = site_url('application/images/job-type-design.png');
             $icon_alt = $contest_type_string;
-            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
+            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/entries/' . $proj->obj->id);
             $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
             break;
           case 'Idea Contest' :
@@ -50,7 +52,7 @@
           case 'Video Contest' :
             $icon_src = site_url('application/images/job-type-video.png');
             $icon_alt = $contest_type_string;
-            $proj_url = site_url('viral-contests/brief/' . url_title($proj->project_name) . '/' . $proj->obj->id);
+            $proj_url = site_url('viral-contests/entries/' . url_title($proj->project_name) . '/' . $proj->obj->id);
             $submit_url = site_url('viral-contests/contests/upload-entry/' . $proj->obj->id);
             break;
         }
@@ -80,6 +82,9 @@
         <div class="span-13">
           <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
           <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
+          <? if ($proj->obj->is('nda')): ?>
+            <img src="<?= site_url('application/images/job-locked.png') ?>" alt="NDA required" title="NDA required" class="lock-icon" />
+          <? endif ?>
           <div class="small">
             <?= $breadcrumbStr ?>
           </div>
@@ -177,6 +182,9 @@
       <? endif ?>
     </div>
   <? endforeach ?>
+  <div class="span-14 prepend-top align-right last">
+    <div class="pagination right"><?= $links ?></div>
+  </div>
 </div>
 <? if ($this->auth_user->exists()): ?>
   <?= form_open('edit-filter-form') ?>
@@ -203,6 +211,12 @@
       </div>
     </div>
   <?= form_close() ?>
+<? else: ?>
+  <div class="span-4 last" id="user-filters">
+    <div class="logged-out-spacer"></div>
+    <a class="action span-3" href="<?= site_url("start-a-contest") ?>">Start Your<br>Contest Now</a>
+    <a class="action span-3" href="<?= site_url("/users/register/?register_action=post-a-job") ?>">Post Your<br>Job Now</a>
+  </div>
 <? endif ?>
 <!-- END CONTENT -->
 </body>

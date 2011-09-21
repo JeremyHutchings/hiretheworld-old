@@ -277,7 +277,7 @@ class UsersFilters extends BaseModel
     // load default setting
     $this->name               = "ALL";
     $this->display_order      = 0;
-    $this->sort_order         = "TIME|amount|total|entries|type";
+    $this->sort_order         = "time|amount|total|entries|type";
     $this->view_notification  = 0;
     $this->view_email         = 0;
     $this->view_rss           = 0;
@@ -610,8 +610,8 @@ class UsersFilters extends BaseModel
     $this->time_high = ($this->time_high < 30) ? $this->time_high * 60 * 60 * 24 : -1;
 
     // budgets
-    $budget_range = getObjProperty($data, 'budget_range', null, '-1,-1');
-    $budget_range = explode(',', $budget_range);
+    $budget_range = getObjProperty($data, 'budget_range', null, '-1, -1');
+    $budget_range = preg_split('/\s*,\s*/', $budget_range);
 
     $this->amount_low = getObjProperty($budget_range, 0, 'is_numeric', -1);
     $this->amount_high = getObjProperty($budget_range, 1, 'is_numeric', -1);
@@ -1367,30 +1367,30 @@ class UsersFilters extends BaseModel
     }
 
     // global status mask currently only goes up to 2^5
-    if ($this->global_status_mask >= 64)
+    if ($this->global_status_mask >= 32)
     {
-      // 2^[1..5] < 2^6
+      // 2^[1..4] < 2^5
       $valid = false;
     }
 
     if ($this->invalidPosVal(array('modified_low', 'modified_high')))
     {
-      $value = false;
+      $valid = false;
     }
 
     // time is always valid
 
     if ($this->invalidPosVal(array('amount_low', 'amount_high')))
     {
-      $value = false;
+      $valid = false;
     }
     if ($this->invalidPosVal(array('total_low', 'total_high')))
     {
-      $value = false;
+      $valid = false;
     }
     if ($this->invalidPosVal(array('entries_low', 'entries_high')))
     {
-      $value = false;
+      $valid = false;
     }
 
     return $valid;
@@ -1523,7 +1523,7 @@ class UsersFilters extends BaseModel
     $this->fixFlag(array('view_notification', 'view_email', 'view_rss'));
 
     // global status mask currently only goes up to 2^5
-    $this->global_status_mask &= 64 - 1;
+    $this->global_status_mask &= 32 - 1;
 
     // time is always valid
 

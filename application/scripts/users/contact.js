@@ -11,7 +11,7 @@ $(function() {
         remote: $('#base_url').val()+'validate/password' 
       }
     },
-    messages: {
+    messages: {    
       email_address: {
         remote: 'This email address is already in use' 
       },
@@ -61,6 +61,15 @@ $(function() {
       phone_number: {
         minlength: 'This is not a valid phone number',
         maxlength: 'This phone number is too long'
+      },
+      country_code: {
+        required: 'Please enter a country code'
+      },
+      area_code: {
+        required: 'Please enter an area code'
+      },
+      number: {
+        required: 'Please enter a local number'
       },
       first_name: {
         minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",

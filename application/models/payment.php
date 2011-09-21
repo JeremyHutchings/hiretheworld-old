@@ -12,23 +12,25 @@ class Payment extends BaseModel
   // db attributes;
   /** @var integer payments id */
   var $id;
-  /** @var integer */
+  /** @var integer the source of the payment: could be ( assignment | withdrawal | paymentmethod | projectwinner | project | promocode )*/
   var $source_id;
-  /** @var integer */
+  /** @var integer the site ID: could be ( hiretheworld | designtourney | freelance | idea_contests) */
   var $site;
   /** @var float */
   var $amount;
   /** @var datetime */
   var $date;
-  /** @var integer */
+  /** @var integer the type ID, from the _TYPES static variable*/
   var $type;
-  /** @var integer */
+  /** @var boolean whether the payment has actually been paid.  Some payments
+   * are logged to the account but not actually deducted from the user's
+   * payment method until a nightly job is run. */
   var $funded;
-  /** @var @todo */
+  /** @var tinyint the subtype, from the _SUBTYPES static variable*/
   var $subtype;
   /** @var string */
   var $note;
-  /* @var integer */
+  /* @var @todo this field is not in the db, why is this in the fields list */
   var $project_id;
 
   // Any NON-DB Attribute MUST start with _
@@ -179,50 +181,51 @@ class Payment extends BaseModel
     ->amount;
   }
 
-  /** Gets the caption to put on the invoice payment type
+  /**
+   * getSubtype : Gets the caption to put on the invoice payment type
    *
-   * @param $type : Defaults to 'freelance', indicating this is for the freelance invoices.
+   * @access public
+   * @return string
    */
-  public function getSubtype($type = 'freelance')
+  public function getSubtype()
   {
-    if ($this->subtype == self::$_SUBTYPES['milestone']['id'])
-    {
-      return self::$_SUBTYPES['milestone']['caption'];
-    }
-    elseif ($this->subtype == self::$_SUBTYPES['bonus']['id'])
-    {
-      return self::$_SUBTYPES['bonus']['caption'];
-    }
-    elseif ($this->subtype == self::$_SUBTYPES['expence']['id'])
-    {
-      return self::$_SUBTYPES['expence']['caption'];
-    }
-    else
+
+    $caption = '';
+
+    if (!isset($this->subtype) or empty($this->subtype))
     {
       // no subtype; assuming that these will be either upfront or final payments
-      if (isset($this->source()->end_date))
+      if (!empty($this->source()->end_date))
       {
         $close_id = $this->db->select_max('payments.id')->from('payments')->where('source_id = '.$this->source_id)->get()->row()->id;
         if ($close_id == $this->id)
         {
-          return 'Final Payment';
+          $caption = 'Final Payment';
         }
       }
-
-      return 'Upfront Payment';
+      else
+      {
+        $caption = 'Upfront Payment';
+      }
     }
-  }
+    else
+    {
+      switch ($this->subtype)
+      {
+      case self::$_SUBTYPES['milestone']['id'] :
+        $caption = self::$_SUBTYPES['milestone']['caption'];
+        break;
+      case self::$_SUBTYPES['bonus']['id'] :
+        $caption = self::$_SUBTYPES['bonus']['caption'];
+        break;
+      case self::$_SUBTYPES['expence']['id'] :
+        $caption = self::$_SUBTYPES['expence']['caption'];
+        break;
+      }
 
-  /** This loads the first row from payment_methods with the paypal identifier. @todo verify */
-  public function paypal()
-  {
-    $this->load( $this->db->where( array('identifier'=>'paypal') )->get('payment_methods')->row() );
-  }
+    }
 
-  /** This loads the first row from payment_methods with an unknown identifier. @todo verify */
-  public function unknown()
-  {
-    $this->load( $this->db->where( array('identifier'=>'unknown') )->get('payment_methods')->row() );
+    return $caption;
   }
 
   /** @todo creates a payment entry using the payment type and account credits; unsure + elaboration needed */

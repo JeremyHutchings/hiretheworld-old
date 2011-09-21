@@ -89,7 +89,7 @@ RedirectMatch 404 /build.xml$
 #   hide the fact that we're doing a RedirectMatch 404.
 ErrorDocument 404 /error_404
 
-# Fixes for Webmaster Tools - Crawl errors
+# Fixes for Webmaster Tools - Crawl errors - Not founds (404s)
 # 1. freelance and dt profiles no longer exist, 301 to profile
 RewriteRule freelance/profile/(.*) /profile/$1 [R=301,L]
 RewriteRule designtourney/profile/(.*) /profile/$1 [R=301,L]
@@ -113,14 +113,44 @@ RewriteRule designtourney/blog /blog [R=301,L]
 # 9. new entries view link
 RewriteRule ^project/(.*) /designtourney/project/$1 [R=301,L]
 RewriteRule designtourney/projects/entries/(.*) /designtourney/entries/view/$1 [R=301,L]
+RewriteRule ^index.php/entries/view/(\d+)/ /designtourney/entries/view/$1 [R=301,L]
 # 10. dt portfolio doesn't exist
-RewriteRule designtourney/portfolio/(.*) /profile/$1 [R=301,L]
+RewriteRule designtourney/portfolio/([^/]+) /freelancer-profile/$1/portfolio [R=301,L]
 # 11. no more registration dashboard, go home for dashboard
 RewriteRule users/registration-dashboard / [R=301,L]
+# 12. Browse pages need to be always new browse pages
+RewriteRule freelance/jobs/browse/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-category/([^/]+)/(\d+)/(\d+) /browse/$1:(F$2)/?per_page=$3 [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/[^/]+/([^/]+)/(\d+) /browse/$1:(f$2)/ [R=301,L]
+RewriteRule designtourney/projects/?$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/?$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/all-categories/?$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/all-categories/(\d+)/? /browse/Design-Contests:(DESIGN)/?per_page=$1 [R=301,L]
+RewriteRule designtourney/projects/open/?$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/open/all-categories /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Design-Contests:(c$2)/?per_page=$3 [R=301,L]
+RewriteRule designtourney/projects/open/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Design-Contests:(c$2)/ [R=301,L]
+RewriteRule idea-contests/projects/?$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/?$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/all-categories/?$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/all-categories/(\d+) /browse/Idea-Contests:(IDEA)/?per_page=$1 [R=301,L]
+RewriteRule idea-contests/projects/open/?$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/open/all-categories /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Idea-Contests:(c$2)/?per_page=$3 [R=301,L]
+RewriteRule idea-contests/projects/open/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Idea-Contests:(c$2)/ [R=301,L]
+# 13. Project pages need to be corrected
+RewriteRule ^index.php/project/([^/]*)/entries/(\d+) /designtourney/project/$1/entries/$2/ [R=301,L]
+# 14. */users/forgot and */users/logout don't exist
+RewriteRule ^index.php/[^/]+/users/ / [R=301,L]
+# 15. Fix for Winnepeg Jets tweet
+RewriteRule ^index.php/designtou/?$ /designtourney/project/Winnipeg-Jets-Logo/entries/539/ [R=301,L]
 
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
 # 1. index.html in profile urls is a baddie
 RewriteRule profile/(.*)/index.html /profile/$1 [R=301,L]
+# 2. profile shouldn't have numbers after it. This needs to be handled by the Users controller.
+RewriteRule profile/([^/]+)/\d+/ /profile/$1 [R=301,L]
 
 # Redirect mkt static pages
 RewriteRule how-it-works/design-contests /graphic-design [R=301,L]
