@@ -215,14 +215,19 @@ class DT_User extends HTW_User {
    * @access protected
    * @return array
    */
-  protected function contestFilter($status)
+  protected function contestFilter($user_type, $status)
   {
     $CI = &get_instance();
     $CI->load->model('project', 'project', true);
+   
     $filter = array(
-      'owner_id'  => $this->id,
       'status'    => $status
     );
+
+    if( strtolower($user_type) == 'client' ) 
+      $filter['owner_id'] = $this->id;
+    else
+      $filter['provider_id'] = $this->id;
     
     return $filter;
   }
@@ -234,12 +239,12 @@ class DT_User extends HTW_User {
    * @access public
    * @return array
    */
-  public function contests($status = 'all')
+  public function contests($user_type = 'client', $status = 'all', $order_by = null, $limit = null)
   {
     if( !$this->exists() ) return array();    
     $CI = &get_instance();
-    $filter = $this->contestFilter($status);
-    return $CI->project->get($filter);
+    $filter = $this->contestFilter($user_type, $status);
+    return $CI->project->get($filter, $order_by, $limit);
   }
 
   /**
@@ -249,11 +254,12 @@ class DT_User extends HTW_User {
    * @access public
    * @return integer
    */
-  public function numberOfContests($status = 'all')
+  public function numberOfContests($user_type = 'client', $status = 'all')
   {
+    
     if( !$this->exists() ) return array();    
     $CI = &get_instance();
-    $filter = $this->contestFilter($status);
+    $filter = $this->contestFilter($user_type, $status);
     return $CI->project->count($filter);
   }
 

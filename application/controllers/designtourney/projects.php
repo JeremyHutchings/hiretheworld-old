@@ -1198,8 +1198,8 @@ class Projects extends CI_Controller {
     }
 
     $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-    if( $this->auth_user->isAdministrator() )
-      $data['projects'] += $this->project->recent();
+//    if( $this->auth_user->isAdministrator() )
+//      $data['projects'] += $this->project->recent();
 
     //elseif( $this->auth_user->isProvider() )
     //{
