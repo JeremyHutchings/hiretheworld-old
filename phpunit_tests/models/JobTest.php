@@ -1080,7 +1080,6 @@ class JobTest extends CIUnit_TestCase
     $this->assertEquals( 0, $job->accept_applications );
   }
 
-
   public function testFooter_Jobs()
   {
     global $job;
