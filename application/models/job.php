@@ -205,6 +205,12 @@ class Job extends BaseProject
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
+    if ( isset($conditions['provider_id']) )
+    {
+      $this->db->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id');
+      $conditions['fr_candidates.provider_id'] = $conditions['provider_id'];
+      unset($conditions['provider_id']);
+    }
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
     if ( isset($conditions['date_from']) )
