@@ -315,7 +315,7 @@ class Jobs extends CI_Controller {
             if (!$this->auth_user->hasCompleted('email'))
               $this->auth_user->saveLastProject($this->job->id, 3);
 
-            elseif ( !$this->job->notification_sent and ENVIRONMENT == 'production')
+            elseif ( ENVIRONMENT == 'production')
             {
               $this->load->helper('email');
               $data['user']->email_address = 'moderation@hiretheworld.com';
@@ -354,36 +354,6 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in first.');
       redirect('users/login');  // checked message and aware of problems
     }
-  }
-
-  private function notifyContractors($id)
-  {
-    $this->load->model('subcategory', 'subcategory', true);
-    $this->load->model('htw_user', 'contractorObject', true);
-
-    // read the job
-    $this->job->read($id);
-
-    // find interested contractors
-    $this->subcategory->read($this->job->subcategory_id);
-    $this->contractors = $this->subcategory->category()->contractors();
-
-    $data['subcategory'] = $this->subcategory;
-    $data['job'] = $this->job;
-    $data['subject'] = 'New Jobs at Hiretheworld.com';
-    $data['recipients'] = '';
-    $br = '';
-    // loop through and grab all them emails
-    foreach( $this->contractors as $contractor )
-    {
-      $c = $this->contractorObject->load($contractor);
-      if( $c->prefers(34) ) // New Jobs notification
-      {
-        $data['recipients'] .= $br . $c->email_address;
-        $br = ', ';
-      }
-    }
-    sendMassEmail('emails/new-job-notification', $data);
   }
 
   /**
@@ -497,7 +467,6 @@ class Jobs extends CI_Controller {
 
       if( !$this->job->notification_sent and !$this->job->private and $this->job->status == job::$_STATUS['open'] )
       {
-        $this->notifyContractors($this->job->id);
         $this->job->notification_sent = 1;
         $this->job->save();
         $this->session->set_usermsg(2, "Notifications have been sent out to interested contractors.");
