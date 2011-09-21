@@ -60,23 +60,78 @@ class PaymentMethodTest extends CIUnit_TestCase
   {
   }
 
+  public function testGetTypeByCode()
+  {
+    global $paymentMethod;
+
+    $cardTypeArray =  array(
+    1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
+    2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
+    3  =>array('name'=>'American Express Card', 'code'=>'AM', 'external' => 0),
+    4  =>array('name'=>'Diners Club Card', 'code'=>'DI', 'external' => 0),
+    5  =>array('name'=>'Discover Card', 'code'=>'NN', 'external' => 0),
+    6  =>array('name'=>'JCB Card', 'code'=>'JB', 'external' => 0),
+    7  =>array('name'=>'Nextwave Card', 'code'=>'NW', 'external' => 0),
+    8  =>array('name'=>'Sears Card', 'code'=>'SE', 'external' => 0),
+    9  =>array('name'=>'Paypal', 'code'=>'PP', 'external' => 1),
+    10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1));
+
+    global $paymentMethod;
+    $paymentMethod->type = 1;
+
+    while ($paymentMethod->type < count($cardTypeArray)+1) //Count + 1 more to make sure we get through entire array.
+    {
+      $this->assertEquals( $paymentMethod->type, $paymentMethod->getTypeByCode($cardTypeArray[$paymentMethod->type]['code']));
+      $paymentMethod->type++;
+    }
+    $paymentMethod->type = NULL;
+    $this->assertFalse($paymentMethod->getTypeByCode('asdfaddf'));
+  }
+
+  public function testExtractIdentifier()
+  {
+    global $paymentMethod;
+    $ccNumber=$paymentMethod->extractIdentifier('4030000010001234');
+    $this->assertEquals( 1234, $ccNumber );
+  }
+
   public function testGet()
   {
-    $this->dbfixt(array('users' => 'PaymentMethodTest/users'));
+    $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
     $condition = array();
     global $paymentMethod;
     $paymentMethod->id = 1;
-    // Work on it later
     $this->CI->load->model('PaymentMethod','PM',true);
     $PM = $this->CI->PM->read(1);
+    $this->assertEquals(1, count($paymentMethod->get( 2, 1 , 'deleted')));
+    $this->assertEquals(0, count($paymentMethod->get( 2, 1 )));
   }
 
   public function testReadPrimary()
   {
+    $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
+    $condition = array();
+    global $paymentMethod;
+
+    $this->CI->load->model('PaymentMethod','PM',true);
+    $PM = $this->CI->PM->read(1);
+    $this->assertFalse($paymentMethod->readPrimary($PM)); // This read will return nothing
+    $this->assertEquals( 1, count($paymentMethod->readPrimary(2))); // There will be one read in this case that returns 1 row.
+
   }
 
   public function testMakeExternal()
-  {
+  { // Do not really know how to test this...
+    $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
+    $condition = array();
+    global $paymentMethod;
+
+    $this->CI->load->model('PaymentMethod','PM',true);
+    $PM = $this->CI->PM->read(1);
+    $answer = $paymentMethod->makeExternal($PM); // This enters if ( !$ret )
+    $answer2 = $paymentMethod->makeExternal(2);
+
+    //$this->assertFalse($paymentMethod->makeExternal($PM)); // This read will return nothing
   }
 
   public function testOwner()
@@ -190,15 +245,27 @@ class PaymentMethodTest extends CIUnit_TestCase
   }
 
   public function testIsPrimary()
-  { // Oddity, return a boolean, but it returns #'s...
+  { // Should expect $primary to be 1 or 0 only
     global $paymentMethod;
-    $paymentMethod->primary = 2;
-    //var_dump($paymentMethod->isPrimary());
+    $paymentMethod->primary = 1;
+    if ($paymentMethod->primary = 1) $this->assertEquals( 1 , $paymentMethod->isPrimary());
+    else if ($paymentMethod->primary = 0) $this->assertEquals( 0, $paymentMethod->isPrimary());
+    else
+    { // if any other # is given, i'm just going to turn primary to 0.
+      $paymentMethod->primary = 0;
+      $this->assertEquals( 0, $paymentMethod->isPrimary());
+    }
   }
 
   public function testMarkPrimary()
   {
-    // db
+    $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
+    global $paymentMethod;
+    $this->CI->load->model('PaymentMethod','PM',true);
+    $paymentMethod->id = 1;
+
+    $paymentMethod->markPrimary();
+    $this->assertEquals( 1, $paymentMethod->primary);
   }
 
   public function testMarkVerified()
