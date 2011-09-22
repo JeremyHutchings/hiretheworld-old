@@ -92,15 +92,15 @@
   } // foreach ($logEntries)
 ?>
 <? if( $prizeTotal >= 200 ): ?>
-  <h3>There's <?= money( round($prizeTotal, -2) ) ?> of jobs waiting for you!</h3>
+  <h3>There's <?= money( round($prizeTotal, -2),true ) ?> of jobs waiting for you!</h3>
 <? else: ?>
   <h3>There are some jobs waiting for you!</h3>
 <? endif ?>
 
-<? if( !empty( $HTW_User->first_name ) ): ?>
-  <p>Hello <?= $HTW_User->first_name ?>,</p>
+<? if( !empty( $user->first_name ) ): ?>
+  <p>Hello <?= $user->first_name ?>,</p>
 <? else: ?>
-  <p>Hello <?= $HTW_User->user_name ?></p>
+  <p>Hello <?= $user->user_name ?></p>
 <? endif ?>
 <p>
   Here's some new jobs posted recently that we thought you would be perfect for!

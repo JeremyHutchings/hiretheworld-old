@@ -105,11 +105,13 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_create_a_job
-    browse_to_register 
-    
-    register_form_fill_hansolo
-    wait_for_page_load
+  def test_create_a_job register = true
+    if register
+      browse_to_register 
+      
+      register_form_fill_hansolo
+      wait_for_page_load
+    end
 
     browse_to_new_job
     form_fill_job
@@ -118,15 +120,16 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $res = $dbh.query("SELECT * FROM system_log WHERE message_type = 1 AND object_key = 1 AND object_type = 50")
     assert_equal 1, $res.num_rows, 'records expected in system_logs table but was'
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "looking great" 
+    if register
+      $wait.until { $driver[:id => "notification-message-container"].displayed? }
+      assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "looking great" 
+    
+      form_fill_contact_info
+      click $driver[:class => 'btn-submit']
 
-    form_fill_contact_info
-    click $driver[:class => 'btn-submit']
-
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "personal information" 
-
+      $wait.until { $driver[:id => "notification-message-container"].displayed? }
+      assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "personal information" 
+    end
     # Set the user as admin, so that we can approve the job
     $dbh.query("UPDATE users SET user_type_id = 3 WHERE id = 1")
 
@@ -140,10 +143,12 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_create_a_filter
-    browse_to_register  
-    register_form_fill_hansolo
-    wait_for_page_load
+  def test_create_a_filter register = true
+    if register
+      browse_to_register  
+      register_form_fill_hansolo
+      wait_for_page_load
+    end
     
     browse_to_browse 
 
@@ -172,6 +177,12 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $res = $dbh.query("SELECT * FROM subscriptions where user_id = 1 and object_type = 100 and message_type = 50004 and object_key = 1")
     assert_equal 0, $res.num_rows, 'records expected in subscriptions table but was'
     
+  end
+
+  def test_email
+    test_create_a_contest
+    test_create_a_job false 
+    test_create_a_filter false
   end
 
   def wait_for_error

@@ -584,9 +584,10 @@ class BaseModel extends CI_Model
    * class of message it should identify for.
    *
    * @param int
+   * @param object $options
    * @return string
    */
-  public function subscriptionIdentifyClass($messageType)
+  public function subscriptionIdentifyClass($messageType, $options = null)
   {
     return get_class($this);
   }

@@ -1386,8 +1386,11 @@ class UserFilter extends BaseModel
   /**
    * see superclass documentation
    */
-  public function subscriptionIdentifyClass($messageType)
+  public function subscriptionIdentifyClass($messageType, $options = null)
   {
+    if( !is_object( $options ) )
+      $options = new stdClass;
+
     $reason = '';
     switch ($messageType)
     {
@@ -1402,7 +1405,10 @@ class UserFilter extends BaseModel
     $username = rawurlencode($user->user_name);
     $filtername = rawurlencode($this->name);
 
-    return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+    if( property_exists($options, 'show_reason' ) ) 
+      return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+    else
+      return "<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
   }
 
   /**

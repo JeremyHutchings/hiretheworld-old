@@ -342,7 +342,7 @@ class Subscription extends BaseModel
    *
    * @return object (string 'identity', array 'data')
    */
-  public function getLogEntries()
+  public function getLogEntries( $options = null )
   {
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
@@ -359,7 +359,7 @@ class Subscription extends BaseModel
     }
 
     // call the logMessageList function and return the results
-    $data->identity  = $obj->subscriptionIdentifyClass($this->message_type);
+    $data->identity  = $obj->subscriptionIdentifyClass($this->message_type, $options);
     $data->data = $obj->logMessageList($this->message_type, $this->processed);
 
     return $data;
@@ -432,7 +432,7 @@ class Subscription extends BaseModel
    * @param int
    * @return object (array 'identities', object 'data')
    */
-  public static function runPendingSubscriptions($user_id = null)
+  public static function runPendingSubscriptions($user_id = null, $options = null)
   {
     $obj = new self();
 
@@ -441,7 +441,7 @@ class Subscription extends BaseModel
     foreach ($subscriptions as $subscription)
     {
       $obj->load($subscription);
-      $logEntries = $obj->getLogEntries();
+      $logEntries = $obj->getLogEntries($options);
       //TODO: run setProcessed normally; commented out for testing
       //$obj->setProcessed(true);  // there's a race condition here when setting the processed time
 
