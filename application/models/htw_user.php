@@ -190,7 +190,7 @@ class HTW_User extends BaseModel
       $site_id = config_item("sites")->$site;
     }
 
-    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows != 0;
+    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows == 1;
   }
 
   /**

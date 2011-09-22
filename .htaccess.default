@@ -1,0 +1,186 @@
+RewriteEngine on
+
+# move the blog to mkt/blog
+# - this rule needs to be before the force-https rules or else we will
+#   have a redirection loop
+RewriteRule ^blog$ mkt/blog/ [L]
+RewriteRule ^blog/(.*)$ mkt/blog/$1 [L]
+
+#Force WWW in URL
+RewriteCond %{HTTP_HOST} ^hiretheworld\.com
+RewriteCond %{HTTPS} =on
+RewriteRule .* https://www.%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^hiretheworld\.com
+RewriteCond %{HTTPS} !=on
+RewriteRule .* https://www.%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^www.hiretheworld\.com
+RewriteCond %{HTTPS} !=on
+RewriteRule .* https://%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
+
+#Place an index.php in between the domain and the rest
+RewriteCond %{REQUEST_URI} !=/server-status
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*?)/?$ ./index.php/$1/ [L,QSA]
+
+
+RewriteCond %{REQUEST_URI} =./index.php/admin/users/
+RewriteRule (.*) /graphic-design/$1 [R=301,L]
+# Add Expires header to all images, css and js
+<IfModule mod_expires.c>
+  <FilesMatch "\.(gif|jpg|jpeg|png|swf|css|js|html?|xml|txt|ico)$">
+    ExpiresActive On
+    ExpiresDefault "access plus 10 years"
+  </FilesMatch>
+</IfModule>
+<ifModule mod_headers.c>
+  Header unset ETag
+  Header unset Last-Modified
+</ifModule>
+
+<IfModule mod_deflate.c>
+  <FilesMatch "\.(css|js|x?html?|php)$">
+    SetOutputFilter DEFLATE
+  </FilesMatch>
+</IfModule>
+<IfModule mod_gzip.c>
+    mod_gzip_on                                     Yes
+    mod_gzip_can_negotiate                          Yes
+    mod_gzip_static_suffix                          .gz
+    AddEncoding                     gzip            .gz
+    mod_gzip_update_static                          No
+    mod_gzip_command_version                        '/mod_gzip_status'
+    mod_gzip_keep_workfiles                         No
+    mod_gzip_minimum_file_size                      512
+    mod_gzip_maximum_file_size                      1048576
+    mod_gzip_maximum_inmem_size                     60000
+    mod_gzip_min_http                               1000
+    mod_gzip_handle_methods                         GET POST
+
+    mod_gzip_item_include           mime            ^text/.*
+    mod_gzip_item_include           mime            ^httpd/unix-directory$
+    mod_gzip_item_include           file            \.shtml$
+    mod_gzip_item_include           file            \.html$
+    mod_gzip_item_include           mime            ^application/x-javascript$
+    mod_gzip_item_include           mime            ^application/javascript$
+    mod_gzip_item_include           file            \.js$
+    mod_gzip_item_include           file            \.css$
+    mod_gzip_item_include           mime            ^application/x-httpd-php$
+    mod_gzip_item_include           file            \.php$
+    mod_gzip_item_include           handler         ^cgi-script$
+
+    mod_gzip_dechunk                                Yes
+
+    # DO NOT WASTE TIME COMPRESSING IMAGES
+    mod_gzip_item_exclude           mime            ^image/.$
+    mod_gzip_item_exclude           mime            ^image/
+    mod_gzip_item_exclude           rspheader       Content-Type:image/*
+</IfModule>
+
+# 404 on all hidden files (not just svn and git anymore)
+RedirectMatch 404 /\\.[^/]+?(/|$)
+RedirectMatch 404 \.sh$
+RedirectMatch 404 /dev_scripts(/|$)
+RedirectMatch 404 /selenium_tests(/|$)
+RedirectMatch 404 /phpunit_tests(/|$)
+RedirectMatch 404 /ant-build(/|$)
+RedirectMatch 404 /build.xml$
+
+# use custom 404
+# - This is a hack!  /error_404 doesn't exist, so it will get handled by
+#   index.php, which will go through the normal 404 path.  We do this to
+#   hide the fact that we're doing a RedirectMatch 404.
+ErrorDocument 404 /error_404
+
+# Fixes for Webmaster Tools - Crawl errors - Not founds (404s)
+# 1. freelance and dt profiles no longer exist, 301 to profile
+RewriteRule freelance/profile/(.*) /profile/$1 [R=301,L]
+RewriteRule designtourney/profile/(.*) /profile/$1 [R=301,L]
+# 2. resume part of user profile no longer exist, 301 to profile
+RewriteRule profile/(.*)/resume /profile/$1 [R=301,L]
+# 3. forum doesn't exist anymore
+RewriteRule forum/(.*) / [R=301,L]
+# 4. dt forum and dt forums doesn't exist
+RewriteRule designtourney/forum(.*) / [R=301,L]
+# 5. bassano doesn't exist
+RewriteRule bassano / [R=301,L]
+RewriteRule Bassano / [R=301,L]
+# 6. how-it-works and help page redirect
+RewriteRule designtourney/how-it-works /how-it-works/design-contests [R=301,L]
+RewriteRule designtourney/help /how-it-works/design-contests [R=301,L]
+RewriteRule ^/index.php/help/?$ /how-it-works [R=301,L]
+# 7. browsing for contractors in on contactors/browse, not freelance/contractors/browse
+RewriteRule freelance/contractors/browse-by-category/(.*) /contractors/browse-by-category/$1 [R=301,L]
+RewriteRule freelance/contractors/browse-by-skill/(.*) /contractors/browse-by-category [R=301,L]
+# 8. designtourney/blog is now just blog
+RewriteRule designtourney/blog /blog [R=301,L]
+# 9. new entries view link
+RewriteRule ^project/(.*) /designtourney/project/$1 [R=301,L]
+RewriteRule designtourney/projects/entries/(.*) /designtourney/entries/view/$1 [R=301,L]
+RewriteRule ^index.php/entries/view/(\d+)/ /designtourney/entries/view/$1 [R=301,L]
+# 10. dt portfolio doesn't exist
+RewriteRule designtourney/portfolio/([^/]+) /freelancer-profile/$1/portfolio [R=301,L]
+# 11. no more registration dashboard, go home for dashboard
+RewriteRule users/registration-dashboard / [R=301,L]
+# 12. Browse pages need to be always new browse pages
+# Dead page specific rules
+RewriteRule freelance/jobs/browse-by-skill/programming/visual-basic/? /browse/Software-Web-Development:(F1)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/programming/smarty/? /browse/Software-Web-Development:(F1)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/platforms/other-platforms/? /browse/Other-Web-Programming:(f7)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/programming/wordpress/? /browse/Blog-Programming:(f146)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/programming/jsp/? /browse/Scripts-Utilities:(f28)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/databases/? /browse/Database-Development:(f147)/ [R=301,L]
+RewriteRule designtourney/projects/[^/]+/identity/cddvd-cover/16/? /browse/Design-Contests:(DESIGN)/  [R=301,L]
+RewriteRule designtourney/projects/[^/]+/clothing/? /browse/Clothing-Design-Contests:(c34)/  [R=301,L]
+RewriteRule designtourney/projects/[^/]+/web/header/? /browse/Web-Page-Design-Contests:(c33)/ [R=301,L]
+RewriteRule designtourney/projects/[^/]+/web/[^/]+?website/? /browse/Web-Page-Design-Contests:(c33)/ [R=301,L]
+RewriteRule designtourney/projects/[^/]+/web/landing[^/]+/? /browse/Web-Page-Design-Contests:(c33)/ [R=301,L]
+RewriteRule designtourney/projects/[^/]+/web/[^/]+?theme/? /browse/Web-Page-Design-Contests:(c33)/ [R=301,L]
+RewriteRule designtourney/projects/[^/]+/print/illustration/? /browse/Print-Design-Contests:(c17)/ [R=301,L]
+RewriteRule designtourney/projects/[^/]+/print/advertising-material/? /browse/Print-Design-Contests:(c17)/ [R=301,L]
+# General rules
+RewriteRule freelance/jobs/browse/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-category/([^/]+)/(\d+)/(\d+) /browse/$1:(F$2)/?per_page=$3 [R=301,L]
+RewriteRule freelance/jobs/browse-by-skill/[^/]+/([^/]+)/(\d+) /browse/$1:(f$2)/ [R=301,L]
+RewriteRule designtourney/projects/?$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/?$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/all-categories/?$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/all-categories/(\d+)/? /browse/Design-Contests:(DESIGN)/?per_page=$1 [R=301,L]
+RewriteRule designtourney/projects/open/?$ /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/open/all-categories /browse/Design-Contests:(DESIGN)/ [R=301,L]
+RewriteRule designtourney/projects/list/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Design-Contests:(c$2)/?per_page=$3 [R=301,L]
+RewriteRule designtourney/projects/open/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Design-Contests:(c$2)/ [R=301,L]
+RewriteRule idea-contests/projects/?$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/?$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/all-categories/?$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/all-categories/(\d+) /browse/Idea-Contests:(IDEA)/?per_page=$1 [R=301,L]
+RewriteRule idea-contests/projects/open/?$ /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/open/all-categories /browse/Idea-Contests:(IDEA)/ [R=301,L]
+RewriteRule idea-contests/projects/list/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Idea-Contests:(c$2)/?per_page=$3 [R=301,L]
+RewriteRule idea-contests/projects/open/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Idea-Contests:(c$2)/ [R=301,L]
+# 13. Project pages need to be corrected
+RewriteRule ^index.php/project/([^/]*)/entries/(\d+) /designtourney/project/$1/entries/$2/ [R=301,L]
+# 14. */users/forgot and */users/logout don't exist, but don't stop admin/users
+RewriteCond %{REQUEST_URI} !=/index.php/admin/users/
+RewriteRule ^index.php/[^/]+/users/? / [R=301,L]
+# 15. Fix for Winnepeg Jets tweet
+RewriteRule ^index.php/designtou/?$ /designtourney/project/Winnipeg-Jets-Logo/entries/539/ [R=301,L]
+# 16. Viraltourney doesn't exist yet
+RewriteRule viraltourney/? / [R=301,L]
+
+# Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
+# 1. index.html in profile urls is a baddie
+RewriteRule profile/(.*)/index.html /profile/$1 [R=301,L]
+# 2. profile shouldn't have numbers after it. This needs to be handled by the Users controller.
+RewriteRule profile/([^/]+)/\d+/ /profile/$1 [R=301,L]
+
+# Redirect mkt static pages
+RewriteRule how-it-works/design-contests /graphic-design [R=301,L]
+RewriteRule how-it-works/design/book-cover-contests /book-cover-design [R=301,L]
+RewriteRule how-it-works/design/icons-and-buttons-contests /icons-buttons-design [R=301,L]
+RewriteRule how-it-works/design/logo-contests /logo-design [R=301,L]
+RewriteRule how-it-works/design/packaging-graphics-contests /packaging-design [R=301,L]
+RewriteRule how-it-works/design/print-contests /print-design [R=301,L]
+RewriteRule how-it-works/design/stationery-contests /stationery-design [R=301,L]
+RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L]
