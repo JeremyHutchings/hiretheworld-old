@@ -68,7 +68,6 @@ class Scripts extends CI_Controller {
   
   /*function sendMail()
   {
-    ini_set('memory_limit', '64M');
     $this->load->helper('email');
     $this->load->model('htw_user', 'user', true);
     $users = $this->user->db->query('
@@ -88,7 +87,7 @@ class Scripts extends CI_Controller {
     foreach( $users as $user )
     {
       $data['recipients'] .= $br . $user->email_address;
-      $br = ', ';
+      $br = ',';
     }
     sendMassEmail('emails/tips', $data);
   }*/
