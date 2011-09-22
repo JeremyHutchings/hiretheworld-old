@@ -61,6 +61,27 @@ class Assignment extends BaseModel
   }
   
   /**
+   * checks if a given user object exists and return it's id.
+   * If the user doesn't exist - return 0
+   *
+   * @param {mixed} $user
+   */
+  protected static function checkUser( $user )
+  {
+    if( $user instanceof BaseModel )
+    {
+      if( $user->exists() )
+        return $user->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($user) )
+      return (int) $user;
+    else
+      return 0;
+  }
+  
+  /**
    * prepares an array of filters for get/count functions
    *
    * @param {array} $conditions : filters
@@ -691,14 +712,20 @@ class Assignment extends BaseModel
    */
   public function comments($user)
   {
-    if ( $user->id == $this->provider_id )
+    $ret = '';
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return $ret;
+    
+    if ( $user_id == $this->provider_id )
     {
-      return $this->feedbackComments('provider_comments');
+      $ret = $this->feedbackComments('provider_comments');
     }
     else
     {
-      return $this->feedbackComments('client_comments');
+      $ret = $this->feedbackComments('client_comments');
     }
+    return $ret;
+ 
   }
 
   /**

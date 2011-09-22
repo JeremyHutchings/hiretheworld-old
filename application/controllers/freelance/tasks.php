@@ -27,6 +27,7 @@ class Tasks extends CI_Controller {
     $payments = $this->payment->get( array('funded'=>0) );
     $processed_users = array();
     $processed_objects = 0;
+    $users = array();
     foreach( $payments as $payment )
     {
       $this->payment->load( $payment );
@@ -50,24 +51,29 @@ class Tasks extends CI_Controller {
               $this->payment->note = 'Credit Card payment for freelance contracts';
               $this->payment->save();
               $this->notification->paymentReceived($this->payment);
-
-              $data['user']->email_address = 'payments@hiretheworld.com';
-              $data['subject'] = 'ChiChing';
-              $data['view'] = 'emails/admin/payment-received-admin';
-              $data['payment'] = $this->payment;
-              sendEmail($data);
+              
+              $users[$user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note);
               
               $processed_objects++;
-              break;
             }
             else
+            {
               $this->notification->paymentFailed($this->paymentMethod, $amount);
+            }
           }
           if( count( $user->paymentMethods(paymentMethod::$_STATUSES['active'])) == 0 )
+          {
             $this->notification->paymentMethodMissing($user);
+          }
         }
       }
     }
+    $data['user']->email_address = 'payments@hiretheworld.com';
+    $data['subject'] = 'ChiChing';
+    $data['view'] = 'emails/admin/payment-received-admin';
+    $data['paying_users'] = $users;
+    sendEmail($data);
+              
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';

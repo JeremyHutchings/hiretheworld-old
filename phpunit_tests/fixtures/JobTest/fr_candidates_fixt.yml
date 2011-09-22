@@ -1,0 +1,80 @@
+- job_id: 1
+  provider_id: 47
+  cover_letter: asdf
+  activity_date: |
+    2010-10-21 11:36:49
+  status: 3
+  invite_msg: 
+  bid: 5.04
+  upfront_payment: 0
+  delivery: 1
+  file: c651daa31fba6825c4d786783d6a9a30.JPG
+  id: 1
+  provider_title: somebody
+- job_id: 2
+  provider_id: 47
+  cover_letter: |
+    Hello sir,
+    I am totally qualified for this job.
+    Would you hire me?
+    
+    P.S Here's a picture of my dog
+  activity_date: |
+    2010-10-25 15:38:17
+  status: 2
+  invite_msg: 
+  bid: 15.11
+  upfront_payment: 0
+  delivery: 5
+  file: fc5bb08fb2507c5931bed2e343a3f8c1.JPG
+  id: 2
+  provider_title: good man
+- job_id: 2
+  provider_id: 50
+  cover_letter: |
+    Hello Doug,
+    
+    I am interested in applying for the data entry job. I have enough time and reliable internet connection to support the job. I am knowledgeable in excel and sending emails.
+    
+    Thank you.
+    
+    Best regards,
+    Mary Jane
+  activity_date: |
+    2011-04-25 11:56:19
+  status: 3
+  invite_msg: 
+  bid: 17.65
+  upfront_payment: 0
+  delivery: 5
+  file: 
+  id: 3
+  provider_title: boss
+- job_id: 8
+  provider_id: 68
+  cover_letter: |
+    hello Fraser,
+    this is George
+  activity_date: |
+    2010-11-23 14:05:05
+  status: 9
+  invite_msg: 
+  bid: 1.18
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 7
+  provider_title: SEO expert
+- job_id: 19
+  provider_id: 71
+  cover_letter: hi
+  activity_date: |
+    2010-12-07 13:46:05
+  status: 9
+  invite_msg: 
+  bid: 49.86
+  upfront_payment: 0
+  delivery: 1
+  file: 
+  id: 9
+  provider_title: Graphic Designer

@@ -91,7 +91,7 @@
           <? if($user->isClient()): ?>
             <p>You don't currently have any contests in the system! To fix that, <a href="/designtourney/projects/new">click here to create a new contest</a>.</p>
           <? elseif ($user->isProvider()): ?>
-            <p>You're not currently involved in any contests in the system! To fix that, <a href="/designtourney/projects/open">click here to get involved</a>.</p>
+            <p>You're not currently involved in any contests in the system! To fix that, <a href="/browse/Design-Contests:(DESIGN)">click here to get involved</a>.</p>
           <? else: ?>
             <p>No contests found, sorry.</p>
           <? endif ?>

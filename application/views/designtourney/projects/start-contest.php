@@ -26,14 +26,14 @@
       <div class="button-container silver span-19 append-bottom">
       	<label for="name" class="span-10 last append-10">Contest Title:</label>
         <span class="contest-name append-1"><?= $project->name ?></span>
-      	<a href="#" id="edit-contest-name">Edit?</a>
+      	<a href="#" id="edit-contest-name" class="edit-contest-name">Edit?</a>
         <br />
         <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15" '.$has) ?>
       </div>
       <div class="button-container silver span-19 append-bottom">
       	<label for="public_description" class="span-16 last append-8">Contest Summary ( This will be publicly available. Summarize your contest in one or two sentences )</label>
         <span class="contest-summary append-1"><?=  $project->_html->public_description ?></span>
-      	<a href="#" id="edit-contest-summary">Edit?</a>
+      	<a href="#" id="edit-contest-summary" class="edit-contest-name">Edit?</a>
         <br />
         <?= form_textarea('public_description', $project->_html->public_description, 'class="hidden span-15 required" maxlength="300"') ?>
       </div>

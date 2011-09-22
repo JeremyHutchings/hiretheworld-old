@@ -32,6 +32,7 @@ class PaymentTest extends CIUnit_TestCase
     $this->CI->load->model('Payment','payment', true);
     $this->dbfixt(array('payments' => 'PaymentTest/payments'));
 
+    $this->CI->load->model('Assignment');
     $this->CI->load->model('HTW_User');
   }
 
@@ -45,7 +46,10 @@ class PaymentTest extends CIUnit_TestCase
    * Test loading a record by source_id with fixture file containing multiple 
    * records
    *
-   * TODO: how do we test an invalid read?
+   * @todo: how do we test an invalid read?
+   * @todo: can't actually read a unique record with this -- multiple payments
+   *        may exist with the same source_id, such as for contest, contest fee
+   *        & refund
    *
    */
   public function test_readBySource()
@@ -63,48 +67,53 @@ class PaymentTest extends CIUnit_TestCase
 
   /**
    * test function: source 
+   *
+   * The fixture file is set up so that there are 12 records, one of each type.
+   * This test loops through each record and makes sure that all the cases are
+   * handled.
    * 
    */
   public function test_source()
   {
-    for( $i=1; $i++; $i<11 )
+    for( $i=1; $i<12; $i++ )
     {
       $this->CI->payment->read($i);
       switch($i)
       {
-      case 1:
-      case 2:
-      case 7:
+      case 1: // 'assignment'
+      case 2: // 'refund'
+      case 7: // 'freelance final payment'
         $this->assertEquals('Assignment', get_class($this->CI->payment->source()));
         break;
-      case 3:
+      case 3: // 'payment method'
         $this->assertEquals('PaymentMethod', get_class($this->CI->payment->source()));
         break;
-      case 4:
+      case 4: // 'withdrawal'
         $this->assertEquals('Withdrawal', get_class($this->CI->payment->source()));
         break;
-      case 5:
-      case 8:
+      case 5: // 'design contest'
+      case 8: // 'idea contest'
         $this->assertEquals('ProjectWinner', get_class($this->CI->payment->source()));
         break;
-      case 6:
-      case 9:
+      case 6: // 'design contest fee'
+      case 9: // 'idea contest fee'
         $this->assertEquals('Project', get_class($this->CI->payment->source()));
         break;
       /*
-        case 10:
+        case 10: // 'viral contest'
         $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
         break;
         commenting out because this will break and halt everything
        */
-      case 11:
+      case 11: // 'viral contest fee'
         $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
         break;
-      case 12:
-        $this->assertEquals('Promocode', get_class($this->CI->payment->source()));
+      case 12: // 'promo code credit'
+        $this->assertEquals('PromoCode', get_class($this->CI->payment->source()));
         break;
       default:
         $this->assertTrue(false, "One or more cases in source() is not being handled correctly.");
+        break;
       }
     }
   }
@@ -125,39 +134,82 @@ class PaymentTest extends CIUnit_TestCase
   /**
    * test function: amount 
    * 
-   * 
+   * @todo: function will undergo refactoring soon so that it's easier to read, leave this out for now
    */
-  public function test_amount_debited_assignment()
+  public function test_amount()
   {
+    /*
     $user = m::mock('User');
     $user->shouldReceive('getsDebitedFor')->andReturn(true);
+    $this->CI->payment->read(1); // type: assignment, $1000
+    $this->assertEquals(-1000, $this->CI->payment->amount($user), 'deducting an assignment amount of 1000');
 
-    $this->CI->payment->amount($user);
-    $this->assertTrue(true);
+    $this->CI->payment->read(2); // type: refund, $1000
+    $this->assertEquals(-1000, $this->CI->payment->amount($user), 'deducting refund amount of 1000');
+
+    $this->CI->payment->read(3); // type: payment method, $500
+    $this->assertEquals(-1000, $this->CI->payment->amount($user), 'deducting payment method amount of 500');
+     */
   }
 
-  public function test_amount_notdebited_assignment() {}
-
+  /**
+   * test function: totalPaidFor 
+   *
+   * Fetches a number of records and sums them.
+   */
   public function test_totalPaidFor()
   {
+    $assignment = m::mock('Assignment');
+
+    // fetches what should be a single record of $1000
+    $assignment->id = 1;
+    $this->assertEquals(1000, $this->CI->payment->totalPaidFor($assignment, 'assignment'));
   }
 
+  /**
+   * test function: getSubtype 
+   *
+   * Test the string that is returned
+   */
   public function test_getSubtype()
   {
+    $this->CI->payment->subtype = 1; // 1 is milestone
+    $this->assertEquals('Milestone Payment', $this->CI->payment->getSubtype());
+
+    $this->CI->payment->subtype = 2; // 1 is bonus
+    $this->assertEquals('Bonus', $this->CI->payment->getSubtype());
+
+    $this->CI->payment->subtype = 3; // 1 is 'expence'
+    $this->assertEquals('Expense Reimbursement', $this->CI->payment->getSubtype());
+
+    // load assignment fixture so that a source can be read
+    $this->dbfixt(array('fr_assignments' => 'PaymentTest/fr_assignments'));
+
+    // read a payment record with subtype = ''
+    $this->CI->payment->read(32);
+    // if end_date is not set then assignment/contest is new and this is an upfront payment
+    $this->assertEquals('Upfront Payment', $this->CI->payment->getSubtype());
+
+    // read a payment record with subtype = null with an ended source and check for 'final payment'
+    $this->CI->payment->read(33);
+    $this->assertEquals('Final Payment', $this->CI->payment->getSubtype());
+
   }
 
-  public function test_paypal()
-  {
-  }
-
-  public function test_unknown()
-  {
-  }
-
+  /**
+   * test function: create
+   *
+   * should create a payment and check the database for correct amounts and values
+   * 
+   */
   public function test_create()
   {
   }
 
+  /**
+   * test function: validateChild 
+   * 
+   */
   public function test_validateChild()
   {
   }

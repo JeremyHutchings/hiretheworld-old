@@ -4,12 +4,18 @@
   </div>
   <div class="span-24 last" id="form">
     <form id="hire" action="<?= HTW.'freelance/applications/hireSubmit' ?>" method="post" enctype="multipart/form-data">
-      <div class="span-15 last append-bottom prepend-top">
+      <div class="span-20 last prepend-top">
         <div class="span-4 align-right header-sm">
           <?= form_label('Contractor\'s Title') ?>:
         </div>
-        <div class="span-11 last">
-          <?= form_input('provider_title','','class="required span-10"') ?>
+        <div class="span-16 last">
+          <?= form_input('provider_title','','class="required span-13"') ?>
+        </div>
+      </div>
+      <div class="span-20 last">
+        <div class="span-4 append-bottom"> </div>
+        <div class="span-16 last">
+          <p class="small">Give your new hire a fitting position title. This title will help to differentiate between multiple contracts.</p>
         </div>
       </div>
       <div class="span-24 last append-bottom">
@@ -112,7 +118,23 @@
       </div>
       <?= form_hidden('provider_id', $application->provider_id) ?>
       <?= form_hidden('job_id', $job->id) ?>
-      <div class="span-24 last append-bottom prepend-top">
+      <div class="span-24 prepend-top">
+        <div class="span-3 align-right last">
+          <?= form_radio(array('name' => 'accept_applications', 'id' => 'posting_open', 'value' => 1)) ?>
+        </div>
+        <div class="span-11 header-sm">
+          <?= form_label('I would like to keep this job posting open to hire more contractors', 'posting_open') ?>
+        </div>
+      </div>
+      <div class="span-24">
+        <div class="span-3 align-right last">
+          <?= form_radio(array('name' => 'accept_applications', 'id' => 'posting_close', 'value' => 0, 'checked' => true)) // Setting default to open ?>
+        </div>
+        <div class="span-11 header-sm">
+          <?= form_label('I would like to close this job posting, I have all the contractors I need', 'posting_close') ?>
+        </div>
+      </div>
+      <div class="span-24 last append-bottom">
         <div class="span-6 prepend-14"><a class="btn-submit action" href="#">Offer Job to Contractor</a></div>
         <div class="span-3"><a class="btn-back action" href="<?= HTW.'freelance/applications/view/'.$job->id.'/'.$application->provider_id ?>">Cancel</a></div>
       </div>

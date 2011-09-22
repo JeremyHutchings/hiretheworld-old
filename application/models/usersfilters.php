@@ -277,7 +277,7 @@ class UsersFilters extends BaseModel
     // load default setting
     $this->name               = "ALL";
     $this->display_order      = 0;
-    $this->sort_order         = "TIME|amount|total|entries|type";
+    $this->sort_order         = "time|amount|total|entries|type";
     $this->view_notification  = 0;
     $this->view_email         = 0;
     $this->view_rss           = 0;

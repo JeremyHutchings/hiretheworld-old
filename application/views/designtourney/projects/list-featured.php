@@ -8,7 +8,7 @@
 <div class="content">
 	<div class="container append-bottom">
 		<p class="span-24 prepend-top login-msg">
-			<a href="<?= HTW.'designtourney/projects/list/all-categories/1' ?>">View all contests</a>
+		<a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>">View all contests</a>
 			or
 			<a href="<?= site_url('designtourney/projects/new') ?>">start your own contest now!</a>
 		</p>
