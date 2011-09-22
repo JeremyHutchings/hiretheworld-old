@@ -39,6 +39,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_page_load
   end
 
+  def browse_to_browse
+    $driver.navigate.to $site + "/browse"
+    wait_for_page_load
+  end
+
   def browse_to_new_job
     $driver.navigate.to $site + "/freelance/jobs/create"
     wait_for_page_load
@@ -103,7 +108,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
   def test_create_a_job
     browse_to_register 
     
-    browse_to_register
     register_form_fill_hansolo
     wait_for_page_load
 
@@ -134,6 +138,40 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $res = $dbh.query("SELECT * FROM system_log WHERE message_type = 50004 AND object_key = 1 AND object_type = 50")
     assert_equal 1, $res.num_rows, 'records expected in system_logs table but was'
 
+  end
+
+  def test_create_a_filter
+    browse_to_register  
+    register_form_fill_hansolo
+    wait_for_page_load
+    
+    browse_to_browse 
+
+    click $driver[:id => 'contest-category-3']
+    click $driver[:id => 'job-category-1']
+    sleep(1)
+    
+    click $driver[:link_text => 'Save Search Filter']
+    sendKeys $driver[:name => 'filter_name'], 'Awesome Things'
+    click $driver[:class => 'save-filter']
+    sleep(2)
+    assert_true $driver[:link_text => 'Awesome Things'].displayed? 
+
+    $driver.mouse.move_to $driver[:link_text => 'Awesome Things'] 
+    sleep(1)
+
+    click $driver[:xpath => "//div[@id='ui-tooltip-0-content']/div/a"]
+    sleep(1)
+
+    $res = $dbh.query("SELECT * FROM subscriptions where user_id = 1 and object_type = 100 and message_type = 50004 and object_key = 1")
+    assert_equal 1, $res.num_rows, 'records expected in subscriptions table but was'
+
+    click $driver[:xpath => "//div[@id='ui-tooltip-0-content']/div/a"]
+    sleep(1)
+
+    $res = $dbh.query("SELECT * FROM subscriptions where user_id = 1 and object_type = 100 and message_type = 50004 and object_key = 1")
+    assert_equal 0, $res.num_rows, 'records expected in subscriptions table but was'
+    
   end
 
   def wait_for_error
