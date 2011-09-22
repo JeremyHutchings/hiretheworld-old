@@ -67,12 +67,9 @@ function displaySystemMessage() {
   $('.system-message-container').slideDown();
 
   // hack to move the message counts down by calculating how many pixels to add to the original "top" css
-
-  msg_count_top = parseInt($('.messageCount').css('top'));
   offset_needed = $('.system-message-container').length * 52; // each system message is 52px in height (28px line-height + 12 padding-top and -bottom)
-  msg_count_top = msg_count_top + offset_needed;
-  msg_count_top += 'px';
-  $('.messageCount').animate({top: msg_count_top});
+  moveMessageCount(offset_needed);
+
 
   // add a close button for notstickies
   $('.notsticky').prepend('<a href="#" class="notsticky-x" title="hide me forever"><span>close this sticky</span></a>');
@@ -84,12 +81,16 @@ function displaySystemMessage() {
     // TODO make an ajax call here so that the notsticky will forever be hidden from this user's view
 
     // also reverse the hack to make the message count slide back up
-    msg_count_top = parseInt($('.messageCount').css('top'));
-    offset_needed = -52; // each system message is 52px in height (28px line-height + 12 padding-top and -bottom)
-    msg_count_top += offset_needed;
-    msg_count_top += 'px';
-    $('.messageCount').animate({'top':msg_count_top});
+  offset_needed = -52; // each system message is 52px in height (28px line-height + 12 padding-top and -bottom)
+  moveMessageCount(offset_needed);
   });
+}
+
+function moveMessageCount(offset_needed) {
+  msg_count_top = parseInt($('.messageCount').css('top'));
+  msg_count_top = msg_count_top + offset_needed;
+  msg_count_top += 'px';
+  $('.messageCount').animate({top: msg_count_top});
 }
 
 function displayNotificationMessage() {

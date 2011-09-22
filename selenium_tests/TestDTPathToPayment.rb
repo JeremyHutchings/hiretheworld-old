@@ -13,6 +13,7 @@ include SetupTeardownHelper
 include MainButtonHelper
 include PathToPaymentFormHelper 
 include FormFillHelper 
+include DTP2PButtonHelper
 
 class TestDTPathToPayment < Test::Unit::TestCase
 

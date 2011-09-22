@@ -1870,7 +1870,8 @@ class HTW_User extends BaseModel
           $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
         }
       }
-      elseif( $this->isInterestedIn('design') ) {
+      elseif( $this->isInterestedIn('design') )
+	  {
         $ci->load->model('DT_User', 'dt_user', true);
         $ci->dt_user->read($this->id);
         if( $ci->dt_user->tourneysStarted() > 0 )
