@@ -91,11 +91,19 @@
     $buf .= "<hr />";
   } // foreach ($logEntries)
 ?>
-<h3>HiretheWorld Has New Jobs</h3>
-<p>Hello,</p>
+<? if( $prizeTotal >= 200 ): ?>
+  <h3>There's <?= money( round($prizeTotal, -2) ) ?> of jobs waiting for you!</h3>
+<? else: ?>
+  <h3>There are some jobs waiting for you!</h3>
+<? endif ?>
+
+<? if( !empty( $HTW_User->first_name ) ): ?>
+  <p>Hello <?= $HTW_User->first_name ?>,</p>
+<? else: ?>
+  <p>Hello <?= $HTW_User->user_name ?></p>
+<? endif ?>
 <p>
-  New jobs have been posted at HiretheWorld!
+  Here's some new jobs posted recently that we thought you would be perfect for!
 </p>
-<p>Total Prize Amount: <?= money($prizeTotal, true) ?><p>
 <hr />
 <?= $buf ?>

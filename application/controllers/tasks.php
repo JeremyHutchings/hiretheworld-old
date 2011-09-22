@@ -83,6 +83,7 @@ class Tasks extends CI_Controller {
 
         //TODO remove debug echo in production
         $data['view'] = 'emails/batch-projects';
+        $data['user'] = $this->HTW_User;
         echo $this->load->view('emails/email', $data);
       }
 
