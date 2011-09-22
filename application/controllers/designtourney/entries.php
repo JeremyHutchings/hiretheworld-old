@@ -20,16 +20,23 @@ class Entries extends CI_Controller {
   }
   
   /**
-   * Displays the code of conduct page. Does not do any checking for whether it should.
+   * Displays the code of conduct page if the user has not yet agreed to it.
    */
   function showCodeOfConduct()
   {
-    $data['view'] = 'designtourney/entries/codeofconduct';
-    $data['assets'] = get_assets('entries/codeofconduct');
-    $data['page_title'] = 'Code of Conduct';
-    $data['page_description'] = '';
-    
-    $this->load->view('includes/main',$data);
+    if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
+    {
+      $data['view'] = 'designtourney/entries/codeofconduct';
+      $data['assets'] = get_assets('entries/codeofconduct');
+      $data['page_title'] = 'Code of Conduct';
+      $data['page_description'] = '';
+      
+      $this->load->view('includes/main',$data);
+    }
+    else //They have agreed, don't show it again
+    {
+      redirect();
+    }
   }
   
   /**
