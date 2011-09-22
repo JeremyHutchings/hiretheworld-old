@@ -105,34 +105,7 @@
           </div>
         </div>
       <? else: // NOTIFICATIONS ?>
-        <div class="portalBlock span-15">
-          <div class="portalHeader">
-            <h3>Latest Notifications</h3>
-          </div>
-          <div class="portalContent">
-            <? if ( count( $notifications ) > 0 ): ?>
-              <? foreach ( $notifications as $notification ): ?>
-                <div class="<?= $notification->read ? '' : 'bold' ?>">
-                  <a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>" title="Delete Notification" class="span-1">
-                    <img src="<?= site_url('application/images/icon/list-item-delete.png') ?>" />
-                  </a>
-                  <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification span-10"><?= _htmltransform($notification->body) ?></a>
-                  <div class="span-3 align-right">
-                    <?= dateShort( $notification->date ) ?>
-                  </div>
-                </div>
-                <hr class="span-14 prepend-top" />
-              <? endforeach ?>
-            <? else: ?>
-              <p class="span-14">You have no new notifications.<p>
-            <? endif ?>
-            <div class="span-14 align-right append-bottom">
-              <a href="<?= site_url('notifications') ?>">All Notifications</a>
-              <span class="divider">|</span>
-              <a href="<?= site_url('messages') ?>">Inbox</a>
-            </div>
-          </div>
-        </div>
+        
       <? endif ?>
       
       
@@ -164,7 +137,7 @@
                 <th class = "grey" width = '35%'>Title</th>
                 <th><span class = "icon-entries-small grey">entries</span></th>
                 <th><span class = "icon-comments-small grey">comments</span></th>
-                <th colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span></th>
+                <th class = "time-icon" colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span></th>
               </tr>
               <tr>
                 <th colspan = '5'><hr></th>
@@ -187,7 +160,7 @@
                     <td><span class = "bluetext"><?= $contest->commentsCount() ?></span>
                     </td>
                     <? if ( $contest->status('Open') ): ?>
-                      <td class = "time"> <?= $contest->remainingTime() ?>
+                      <td><span class = "time"> <?= $contest->remainingTime() ?></span>
                       <? if ($contest->numberOfEntries() > 0): ?>
                         <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
                       <? endif ?>
@@ -277,7 +250,7 @@
                             <?= $job->numberOfCandidates() ?></span>
                           </td>
                           
-                          <td><span class = "time" width = '30%'>
+                          <td><span class = "time">
                             <?= $job->status() ?></span>
                           </td>
                           
@@ -319,7 +292,7 @@
       <? if (count($pr_contests) > 0): ?>
       <div class="widget">
 
-        <!-- Contest -->
+        <? //Contest entries ?>
         <div class="widget-header">
           <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
           <h4>
@@ -344,7 +317,7 @@
                 </th>
                 <th><span class = "icon-comments-small grey">comments</span>
                 </th>
-                <th colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span>
+                <th class = "time-icon" colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span>
                 </th>
               </tr>
               
@@ -449,9 +422,9 @@
                     <th class = "grey" width = '35%'>
                       Title
                     </th>
-                    <th><span class = "icon-entries-small grey" width = '25%'>applicants</span>
+                    <th><span class = "icon-entries-small grey">applicants</span>
                     </th>
-                    <th colspan = '2'><span class = "icon-time-small grey" width = '35%'>status</span>
+                    <th colspan = '2'><span class = "icon-time-small grey">status</span>
                     </th>
                   </tr>
                   

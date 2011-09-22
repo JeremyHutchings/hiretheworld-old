@@ -146,7 +146,7 @@
 /* overwrite the td of stripped colors */
 .widget .dropdown tbody  td {
   background-color: transparent;
-  height: 4em;
+  height: 40px;
 }
 
 .widget .dropdown table{
@@ -181,7 +181,11 @@
 }
 
 .widget .dropdown .status-icon {
-  min-width: 6em;
+  width: 6em;
+}
+
+.widget .dropdown th.time-icon {
+  min-width: 206px;
 }
 
 
