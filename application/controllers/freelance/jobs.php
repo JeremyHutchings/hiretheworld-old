@@ -37,6 +37,7 @@ class Jobs extends CI_Controller {
 
       $data['page_title'] = 'My Job Postings';
       $data['page_description'] = '';
+      $data['sidebar'] = '';
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);

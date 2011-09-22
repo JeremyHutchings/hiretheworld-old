@@ -22,7 +22,8 @@
 	display: block;
 }
 
-#subnavigation {
-	margin-bottom: 30px;
-	margin-top: 30px;
+#page-header {
+	display: block;
+	float: left;
+	margin-bottom: 24px;
 }
