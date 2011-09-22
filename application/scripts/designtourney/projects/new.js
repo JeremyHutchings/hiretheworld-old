@@ -391,7 +391,7 @@ $(function()
       registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>')
       payment_form = $('<form id="payment-form" method="post" action="'+pay_url+'"></form>');
       
-      if( $('input[name="payment_method_id"]').val() == '' ) {
+      if( $('input[name="payment_method_id"]:checked').val() == '' ) {
         collection = $('input, select','div.payment-details');
         for( i = 0; i < collection.length; i++ ) {
           new_element = $(collection[i]).clone(true, true);
