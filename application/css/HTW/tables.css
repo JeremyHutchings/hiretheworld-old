@@ -5,7 +5,7 @@
  ----------------------------------------*/
 table.records-list tbody td {
   padding-top: 6px;
-  padding-bottom: 5px;
+  padding-bottom: 14px;
   padding-right: 5px;
 	vertical-align: top;
 }
@@ -80,20 +80,21 @@ div.frame.toolbar {
 }
 
 .statusbar td {
+  color: #222;
+  font-size: 3em;
+  font-weight: bold;
+  padding-right: 10px;
+  padding-left: 10px;
   line-height: 1;
 }
 
 .statusbar.small th {
   color: #666;
-  padding-bottom: 0px;
+  padding-bottom: 4px;
   padding-top: 0px;
   padding-right: 10px;
-}
-
-.statusbar td {
-  color: #222;
-  font-size: 3em;
-  font-weight: bold;
+  padding-left: 10px;
+  font-size: 1.1em;
 }
 
 .statusbar.small td {
