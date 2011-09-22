@@ -30,7 +30,7 @@ class Tasks extends CI_Controller {
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process'=>$time), array('in_process'=>0));
+    $this->db->update('email_queue', array('in_process'=>$time), array('in_process <'=>$time - 60 * 60));
     $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result(); 
     $processed_email_ids = array();
     
