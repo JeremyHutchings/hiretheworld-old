@@ -25,9 +25,6 @@ class UserFilterTest extends CIUnit_TestCase
     // Name this test bundle
     parent::__construct('SystemLog model, all');
 
-    // load fixtures
-    //$this->dbfixt(array('categories' => 'categories'));
-
     // Load the models that the tests below will need to use
     $this->CI->load->model('SystemLog');
     $this->CI->load->model('SystemProject');
@@ -42,6 +39,9 @@ class UserFilterTest extends CIUnit_TestCase
   public function setUp()
   {
     parent::setUp();
+
+    // load fixtures
+    $this->dbfixt(array('system_log' => 'SystemLogTest/system_log'));
 
     // Declare globals so all the test functions below can use them
     global $systemLog;
@@ -216,6 +216,63 @@ class UserFilterTest extends CIUnit_TestCase
 
     }
 
- }
+  }
+
+  /**
+   * log a few test messages
+   *
+   * check that logging is working by directly examining the database.
+   */
+  public function testLog()
+  {
+    global $systemLog;
+
+    // the null-log entry should initialize with the date
+    $systemLog->log(0, 0, 0, 0, 0);
+
+    // log entries to put into the database
+    $entries = array(
+      array("BaseModel", 1, "BaseModel", 2, 3, null, false, false),
+      array("BaseModel", 11, "BaseModel", 22, 33, "44", false, false),
+      array("BaseModel", 111, "BaseModel", 222, 333, "444", true, false),
+      array("BaseProject", 1111, "Job", 2222, 3333, "4444", true, true),
+      array("BaseProject", 11111, "SystemProject", 22222, 33333, "44444", false, true),
+      array("BaseProject", 111111, "UserFilter", 222222, 123, "444444", true, true),
+    );
+    $expect = array(
+      array(0, 1, 0, 2, 3, null, 0),
+      array(0, 11, 0, 22, 33, "44", 0),
+      array(0, 111, 0, 222, 333, "444", 1),
+      array(1, 1111, 3, 2222, 0, "4444", 1),
+      array(1, 11111, 50, 22222, 0, "44444", 0),
+      array(1, 111111, 100, 222222, 100123, "444444", 1),
+    );
+
+    // fieldname -> index number mappings for $entries --> $expect
+    $mapping = array(
+      'global_type' => 0,
+      'global_key' => 1,
+      'object_type' => 2,
+      'object_key' => 3,
+      'message_type' => 4,
+      'message_text' => 5,
+      'message_text_only' => 6
+    );
+
+    foreach ($entries as $key => $entry)
+    {
+      // log to db
+      $systemLog->log($entry[0], $entry[1], $entry[2], $entry[3], $entry[4], $entry[5], $entry[6], $entry[7]);
+
+      // verify log entries
+      $row = $this->CI->db->get('system_log')->last_row();
+      foreach ($mapping as $k => $v)
+      {
+        $this->assertEquals($expect[$key][$v], $row->$k, "system_log data doesn't match expected on key $key, index $k");
+      }
+
+    }
+
+  }
 
 }
