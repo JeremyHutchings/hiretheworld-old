@@ -40,9 +40,6 @@ class UserFilterTest extends CIUnit_TestCase
   {
     parent::setUp();
 
-    // load fixtures
-    $this->dbfixt(array('system_log' => 'SystemLogTest/system_log'));
-
     // Declare globals so all the test functions below can use them
     global $systemLog;
 
@@ -221,17 +218,20 @@ class UserFilterTest extends CIUnit_TestCase
   /**
    * log a few test messages
    *
-   * check that logging is working by directly examining the database.
+   * Check that logging is working by directly examining the database.
+   * Write a few pre-determined log entries and see if the database
+   * entries match our expected values.
    */
   public function testLog()
   {
-    global $systemLog;
+    // load fixtures
+    $this->dbfixt(array('system_log' => 'SystemLogTest/system_log_testLog'));
 
-    // the null-log entry should initialize with the date
-    $systemLog->log(0, 0, 0, 0, 0);
+    global $systemLog;
 
     // log entries to put into the database
     $entries = array(
+      array(0, 0, 0, 0, 0, null, false, false),
       array("BaseModel", 1, "BaseModel", 2, 3, null, false, false),
       array("BaseModel", 11, "BaseModel", 22, 33, "44", false, false),
       array("BaseModel", 111, "BaseModel", 222, 333, "444", true, false),
@@ -240,6 +240,7 @@ class UserFilterTest extends CIUnit_TestCase
       array("BaseProject", 111111, "UserFilter", 222222, 123, "444444", true, true),
     );
     $expect = array(
+      array(0, 0, 0, 0, 0, null, 0),
       array(0, 1, 0, 2, 3, null, 0),
       array(0, 11, 0, 22, 33, "44", 0),
       array(0, 111, 0, 222, 333, "444", 1),
@@ -265,7 +266,9 @@ class UserFilterTest extends CIUnit_TestCase
       $systemLog->log($entry[0], $entry[1], $entry[2], $entry[3], $entry[4], $entry[5], $entry[6], $entry[7]);
 
       // verify log entries
+      // - when testing modified date, allow an extra second of delay
       $row = $this->CI->db->get('system_log')->last_row();
+      $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $row->modified, "modified time out of range on key $key");
       foreach ($mapping as $k => $v)
       {
         $this->assertEquals($expect[$key][$v], $row->$k, "system_log data doesn't match expected on key $key, index $k");
@@ -274,5 +277,19 @@ class UserFilterTest extends CIUnit_TestCase
     }
 
   }
+
+  /**
+   * test getMatchingObjectMessages
+   *
+   * Load test-specific fixture and run getMatchingObjectMessages on it.
+   */
+  public function testGetMatchingObjectMessages()
+  {
+    // load fixtures
+    //$this->dbfixt(array('system_log' => 'SystemLogTest/system_log_testLog'));
+
+    global $systemLog;
+ }
+
 
 }
