@@ -70,19 +70,18 @@ function displaySystemMessage() {
   offset_needed = $('.system-message-container').length * 52; // each system message is 52px in height (28px line-height + 12 padding-top and -bottom)
   moveMessageCount(offset_needed);
 
-
   // add a close button for notstickies
-  $('.notsticky').prepend('<a href="#" class="notsticky-x" title="hide me forever"><span>close this sticky</span></a>');
+  $('.system-notsticky').prepend('<a href="#" class="system-notsticky-x" title="hide me forever"><span>close this sticky</span></a>');
 
   // make the notstickies closable
-  $('a.notsticky-x').click(function(ev) {
+  $('a.system-notsticky-x').click(function(ev) {
     ev.preventDefault();
     $(this).parent().slideUp();
     // TODO make an ajax call here so that the notsticky will forever be hidden from this user's view
 
     // also reverse the hack to make the message count slide back up
-  offset_needed = -52; // each system message is 52px in height (28px line-height + 12 padding-top and -bottom)
-  moveMessageCount(offset_needed);
+    offset_needed = -52; // each system message is 52px in height (28px line-height + 12 padding-top and -bottom)
+    moveMessageCount(offset_needed);
   });
 }
 

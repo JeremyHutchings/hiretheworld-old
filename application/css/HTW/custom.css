@@ -1016,7 +1016,7 @@ div#sub-tabs {
   border-bottom: none;
 }
 
-.system-message-container.sticky {
+.system-message-container.system-sticky {
   background: url("/application/images/system-sticky.png") no-repeat right;
 }
  
@@ -1036,7 +1036,7 @@ div#sub-tabs {
   text-decoration: underline;
 }
 
-a.notsticky-x {
+a.system-notsticky-x {
   background: url("/application/images/system-notsticky.png") no-repeat center;
   margin-top: 12px;
   margin-right: 6px; /* this offset is eyeballed based on michelle's drawings */
@@ -1045,7 +1045,7 @@ a.notsticky-x {
   float: right;
 }
 
-a.notsticky-x span {
+a.system-notsticky-x span {
   display: none;
 }
 
