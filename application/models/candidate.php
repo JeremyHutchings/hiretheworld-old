@@ -544,6 +544,11 @@ class Candidate extends BaseModel
     {
       $this->status = self::$_STATUS['interviewing'];
     }
+    // If the freelancer had withdraw this application before - reapply
+    elseif( $previousStatus == self::$_STATUS['withdrawn'] )
+    {
+      $this->status = self::$_STATUS['applied'];
+    }
     elseif( $previousStatus > 0 )
     {
       $this->status = $previousStatus;
