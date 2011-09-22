@@ -28,7 +28,6 @@ module MainButtonHelper
 
   def sendKeys element, value
     click element
-    sleep 0.2
     element.send_keys value
     sleep 0.2
   end

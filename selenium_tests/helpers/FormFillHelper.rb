@@ -45,10 +45,7 @@ module FormFillHelper
     country.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'Algeria'
     end.click
-    sendKeys $driver[:name => 'street'], '123 Magic Land'
-    sendKeys $driver[:name => 'city'], 'Sin City'
-    sendKeys $driver[:name => 'zip_code'], 'S7H9Y6'
-    sendKeys $driver[:name => 'state'], 'Dont wanna tell you'
+    #sendKeys $driver[:name => 'state'], 'Dont wanna tell you'
     sendKeys $driver[:name => 'country_code'], '123'
     sendKeys $driver[:name => 'area_code'], '456'
     sendKeys $driver[:name => 'number'], '7865'

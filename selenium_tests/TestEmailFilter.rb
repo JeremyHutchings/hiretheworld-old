@@ -44,6 +44,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_page_load
   end
 
+  def browse_to_admin_jobs
+    $driver.navigate.to $site + "/admin/jobs"
+    wait_for_page_load
+  end
+
   def browse_to_register
     $driver.navigate.to $site + "/users/register"
     wait_for_page_load
@@ -78,7 +83,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-create-brief']
     $wait.until { $driver[:id => 'standard'].displayed? }
 
-    $res = $dbh.query("SELECT * FROM system_log WHERE message_type = 1 AND object_key = 1 AND object_type = 2")
+    $res = $dbh.query("SELECT * FROM system_log WHERE message_type = 1 AND object_key = 1 AND object_type = 50")
     assert_equal 1, $res.num_rows, 'records expected in system_logs table but was'
 
     click $driver[:id => 'from-contest-details']
@@ -106,7 +111,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_job
     click $driver[:class => 'btn-submit']
 
-    $res = $dbh.query("SELECT * FROM system_log WHERE message_type = 1 AND object_key = 1 AND object_type = 3")
+    $res = $dbh.query("SELECT * FROM system_log WHERE message_type = 1 AND object_key = 1 AND object_type = 50")
     assert_equal 1, $res.num_rows, 'records expected in system_logs table but was'
 
     $wait.until { $driver[:id => "notification-message-container"].displayed? }
@@ -118,6 +123,17 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-message-container"].displayed? }
     assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "personal information" 
 
+    # Set the user as admin, so that we can approve the job
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE id = 1")
+
+    browse_to_admin_jobs
+
+    click $driver[:link_text => '[Approve]']
+    $wait.until { $driver[:id => "notification-message-container"].displayed? }
+    
+    $res = $dbh.query("SELECT * FROM system_log WHERE message_type = 50004 AND object_key = 1 AND object_type = 50")
+    assert_equal 1, $res.num_rows, 'records expected in system_logs table but was'
+
   end
 
   def wait_for_error
@@ -128,29 +144,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_raise(Selenium::WebDriver::Error::NoSuchElementError) {
       $driver[:class => 'error'].displayed?
     }
-  end
-
-  def first_page_asserts
-    assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
-    assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
-    assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
-    assert_equal 'Im putting shit into question 41', $driver[:name => 'question_41'].attribute('value')
-    assert_true $driver[:id => 'style_id_4'].displayed?
-  end
-
-  def second_page_asserts
-    $wait.until { $driver[:id => 'standard'].displayed? }
-    assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
-    assert_equal '350', $driver[:id => 'prize_2'].attribute('value') 
-    assert_equal 'true', $driver[:id => 'standard'][:checked]
-    assert_equal 'true', $driver[:id => 'nda'][:checked]
-    assert_equal 'true', $driver[:id => 'see'][:checked]
-    assert_equal 'true', $driver[:id => 'ps'][:checked]
-    assert_equal 'true', $driver[:id => 'ptd'][:checked]
-  end
-
-  def third_page_asserts
-    
   end
 
 end
