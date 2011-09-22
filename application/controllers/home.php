@@ -72,6 +72,7 @@ class Home extends CI_Controller {
       $data['page_description'] = '';
       $data['sidebar'] = '';
       $this->load->view('includes/main', $data);
+      $thid->
     }
     else
     {
