@@ -1,7 +1,9 @@
 <div id="content" class="container">
+  <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
+
   <div class="span-19 last">  
     <? $cnt = $this->auth_user->numberOfJobs('all', true); ?>
     <? if( $cnt > 0 ): ?>
@@ -23,6 +25,11 @@
         <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
           <a href="<?= HTW.'freelance/jobs/archive' ?>" title="Archive">
             Archive<? $cnt = $this->auth_user->numberOfJobs('archive', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
+        <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
+          <a href="<?= HTW.'freelance/jobs/draft' ?>" title="Draft Job Postings">
+            Drafts<? $cnt = $this->auth_user->numberOfJobs('draft', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
      </ul>      
@@ -105,11 +112,9 @@
     </table>
 
     <? else: ?>
-    <div id="content" class="container">
-      <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
-      <div class="span-12">
-        <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
-      </div>
+    <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
+    <div class="span-12">
+      <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
     </div>
     <? endif ?>
   </div>
