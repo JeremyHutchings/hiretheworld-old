@@ -315,18 +315,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * returns an array of project objects owned by this user
-   *
-   * @return array: stdObject
-   */
-  public function projects($status = 'all')
-  {
-    $CI = &get_instance();
-    $CI->load->model('project', 'project', true);
-    return $CI->project->all($this->id, $status);
-  }
-
-  /**
    * loads job model and prepares a filter to work with this user's jobs
    *
    * @param string $status job status
@@ -353,11 +341,11 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function jobs($status = 'all', $includePrivate = false)
+  public function jobs($status = 'all', $includePrivate = false, $order_by = null, $limit = null)
   {
     $CI = &get_instance();
     $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->get($filter);
+    return $CI->job->get($filter, $order_by, $limit);
   }
 
   /**

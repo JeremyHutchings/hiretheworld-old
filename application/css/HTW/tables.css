@@ -4,23 +4,44 @@
  *
  ----------------------------------------*/
 table.records-list tbody td {
-  padding-top: 10px;
-  padding-bottom: 10px;
-}
-
-table.records-list tbody a.title, table.records-list tbody a.title:visited {
-  color:#0987be;
-  font-weight: bold;
-  vertical-align: middle;
-  padding-left: 10px;
+  padding-top: 6px;
+  padding-bottom: 5px;
+	vertical-align: top;
 }
 
 table.records-list tbody tr:nth-child(odd) td {
-  background: #eff9ff;
+  background-color: #eff9ff;
 }
 
 table.records-list tbody tr:nth-child(even) td {
-  background: #ffffff;
+  background-color: #ffffff;
+}
+
+table.records-list tbody .title, table.records-list tbody .title {
+  padding-left: 10px;
+  padding-top: 10px;
+  margin-top: 2px;
+  vertical-align: top;
+}
+
+table.records-list tbody .title a, table.records-list tbody .title a:visited {
+  color: #0987be;
+}
+
+table.records-list tbody .title .name {
+  font-weight: bold;
+  display: block;
+}
+
+table.records-list tbody .title .category {
+  font-size: 0.9em;
+}
+
+table.records-list tbody .status {
+	display: block;
+	line-height: 10px;
+	font-size: 10px;
+	color: #666;
 }
 
 /*----------------------------------------
@@ -38,7 +59,6 @@ div.frame.toolbar {
 
 .statusbar {
   display: block;
-  line-height: 1em;
   margin-bottom: 0;
 }
 
@@ -56,13 +76,16 @@ div.frame.toolbar {
   color: #666;
   font-size: 1.5em;
   font-weight: normal;
-  padding-bottom: 5px;
+}
+
+.statusbar td {
+  line-height: 1;
 }
 
 .statusbar.small th {
   color: #666;
   padding-bottom: 0px;
-  padding-top: 5px;
+  padding-top: 0px;
 }
 
 .statusbar td {
@@ -75,6 +98,8 @@ div.frame.toolbar {
   color: #222;
   font-size: 1.6em;
   font-weight: bold;
+  padding-bottom: 0px;
+  padding-top: 0px;
 }
 
 .statusbar td:last-child,
@@ -88,18 +113,17 @@ div.frame.toolbar {
   padding-left: 10px;
 }
 
-.statusbar ul {
+.toolbar ul {
   list-style-type: none;
   float: right;
   margin: 0;
+}
+
+.toolbar li {
   margin-bottom: 5px;
 }
 
-.statusbar li {
-  margin-bottom: 5px;
-}
-
-.statusbar li a {
+.toolbar li a {
   color: #0978BE;
   font-size: 12px;
 }

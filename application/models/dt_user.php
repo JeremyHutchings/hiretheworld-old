@@ -209,6 +209,61 @@ class DT_User extends HTW_User {
   }
 
   /**
+   * loads project model and prepares a filter to work with this user's contests
+   *
+   * @param string $status job status
+   * @access protected
+   * @return array
+   */
+  protected function contestFilter($user_type, $status)
+  {
+    $CI = &get_instance();
+    $CI->load->model('project', 'project', true);
+   
+    $filter = array(
+      'status'    => $status
+    );
+
+    if( strtolower($user_type) == 'client' ) 
+      $filter['owner_id'] = $this->id;
+    else
+      $filter['provider_id'] = $this->id;
+    
+    return $filter;
+  }
+
+  /**
+   * Returns all contests owned by this user with optional contest status in parameter
+   *
+   * @param string $status job status
+   * @access public
+   * @return array
+   */
+  public function contests($user_type = 'client', $status = 'all', $order_by = null, $limit = null)
+  {
+    if( !$this->exists() ) return array();    
+    $CI = &get_instance();
+    $filter = $this->contestFilter($user_type, $status);
+    return $CI->project->get($filter, $order_by, $limit);
+  }
+
+  /**
+   * Counts the number of contests owned by this user with optional contest status in parameter
+   *
+   * @param mixed $status
+   * @access public
+   * @return integer
+   */
+  public function numberOfContests($user_type = 'client', $status = 'all')
+  {
+    
+    if( !$this->exists() ) return array();    
+    $CI = &get_instance();
+    $filter = $this->contestFilter($user_type, $status);
+    return $CI->project->count($filter);
+  }
+
+  /**
    * returns an array of design contest objects owned by this user
    *
    * @return array: stdObject
