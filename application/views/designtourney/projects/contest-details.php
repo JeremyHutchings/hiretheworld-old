@@ -136,15 +136,15 @@
         </div>
         <hr />
       </div>
-      
+
       <div class="span-23">
         <h2>Contest Preferences. You have selected a <strong><?=_htmltransform($project_type->name)?> Contest</strong></h2>
         <p>Customize your settings below or choose a different feature set.</p>
 
         <h3>Privacy Options</h3>
-        <p>Is your company cyrrently in stealth mode? Customize your contest to meet 
+        <p>Is your company cyrrently in stealth mode? Customize your contest to meet
         the unique needs of your business.</p>
-        
+
         <div class="span-1">
           <? $nda = $project->feature('nda', true) ?>
           <?= form_checkbox( array( 'name' => 'feature['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->is('nda') ) ); ?>
@@ -167,7 +167,7 @@
 
         <hr class="space" />
         <p>Want to keep all of your entries between you and the designer?</p>
-        
+
         <div class="span-1">
           <? $ps = $project->feature('ps', true) ?>
           <?= form_checkbox( array( 'name' => 'feature['.$ps->id.']', 'id' => $ps->code, 'value' => $ps->id, 'checked' => $project->is('ps') ) ); ?>
@@ -180,7 +180,7 @@
 
         <h3>Promotion Options</h3>
         <hr class="space" />
-        
+
         <div class="span-1">
           <? $ptd = $project->feature('ptd', true) ?>
           <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->is('ptd') ) ); ?>
@@ -189,7 +189,7 @@
             <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'FREE' : money($ptd->price, true) ).')', $ptd->code); ?>
             <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', $ptd->code); ?>
         </div>
-          
+
 
         <h3>Contest Timeline</h3>
         <? $tl = $project->feature('tl', true); ?>
@@ -206,7 +206,7 @@
         <h3>Bonus Prize Options</h3>
         <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
         <hr class="space" />
-        <p>Note: if any single bonus is greather than $200 then you can own an additional logo.</p>
+        <p>Note: if any single bonus is greater than $200 then you can own an additional logo.</p>
 
         <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>
