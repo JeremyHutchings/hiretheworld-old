@@ -222,6 +222,9 @@
           <? endif ?>
           <a id="add-prizes" href="#">Add more prizes</a>
         </div>
+        <div class="span-5">    
+          <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>    
+        </div> 
         <!-- <div class="span-10 last" id="guage">
           <img src="<?= site_url('application/images/gauge-low.png') ?>"/>
         </div> -->
