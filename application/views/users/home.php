@@ -17,16 +17,19 @@
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 
-<? if ( $this->auth_user->isProvider() and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
-  <div id="dashboard" class="container prepend-top">
-    <div class="span-15">
-      <div class="portalBlock span-15">
+<div id="dashboard" class="container prepend-top">
+  <div class="span-5">
+    <? $this->load->view('includes/sidebar', $sidebar); ?>
+  </div>
+  <? if ( $this->auth_user->isProvider() and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
+    <div class="span-14">
+      <div class="portalBlock span-14">
         <div class="portalHeader">
           <h3>Create your account!</h3>
         </div>
         <div class="portalContent">
-          <p class="span-14">Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
-          <div class="span-14 part">
+          <p class="span-13">Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
+          <div class="span-13 part">
             <ul class="checklist">
               <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
                 <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
@@ -37,8 +40,8 @@
             </ul>
             <a href="<?= site_url('designtourney/projects/open') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
           </div>
-          <hr class="span-14" />
-          <div class="span-14 part">
+          <hr class="span-13" />
+          <div class="span-13 part">
             <ul class="checklist">
               <li class="<?= $this->auth_user->minProfileCompleteness() ? 'done' : 'new' ?>">
                 <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
@@ -55,21 +58,19 @@
             </div>
             <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
           </div>
-          <hr class="span-14" />
+          <hr class="span-13" />
         </div>
       </div>
     </div>
-  </div>
-<? else: ?>
-  <div id="dashboard" class="container prepend-top">
-    <div class="span-15">
+  <? else: ?>
+    <div class="span-14">
       <? if ( !$this->auth_user->hasCompleted('registration') ): // EMPLOYER AFTER-REGISTRATION DASHBOARD ?>
-        <div class="portalBlock span-15">
+        <div class="portalBlock span-14">
           <div class="portalHeader">
             <h3><?= $this->auth_user->hasCompleted('contact') ? 'You\'re Almost Done!' : 'Thanks for Registering!' ?></h3>
           </div>
           <div class="portalContent">
-            <p class="span-14">
+            <p class="span-13">
               <? if ( $this->auth_user->hasCompleted('contact') and $this->dt_user->numberOfTourneysStarted() > 0 ): ?>
                 Don't worry! Your contest has been successfully saved. We just need you to confirm your email before moving on to payment.
                 This is done to ensure that you get your receipt. Please check your email inbox for our confirmation email!
@@ -81,7 +82,7 @@
                 (This will only take a minute of your time &mdash; we promise.) Once your profile is complete, you will be able to proceed with posting jobs and running contests.
               <? endif ?>
             </p>
-            <div class="span-14">
+            <div class="span-13">
               <ul class="checklist">
                 <li class="<?= $this->auth_user->hasCompleted('company') ? 'done' : 'new' ?>">
                   <a href="<?= site_url('users/contact-information/home') ?>">Fill out your personal information.</a>
@@ -92,7 +93,7 @@
               </ul>
             </div>
           </div>
-          <div class="portalFoot span-14">
+          <div class="portalFoot span-13">
             <? if ( $this->auth_user->isClient() ): ?>
               <a class="action" href="<?= site_url('designtourney/projects/new/')?>">Start a New Contest</a>
               <span class="divider"> or </span>
@@ -105,7 +106,7 @@
           </div>
         </div>
       <? else: // NOTIFICATIONS ?>
-        <div class="portalBlock span-15">
+        <div class="portalBlock span-14">
           <div class="portalHeader">
             <h3>Latest Notifications</h3>
           </div>
@@ -121,12 +122,12 @@
                     <?= dateShort( $notification->date ) ?>
                   </div>
                 </div>
-                <hr class="span-14 prepend-top" />
+                <hr class="span-13 prepend-top" />
               <? endforeach ?>
             <? else: ?>
-              <p class="span-14">You have no new notifications.<p>
+              <p class="span-13">You have no new notifications.<p>
             <? endif ?>
-            <div class="span-14 align-right append-bottom">
+            <div class="span-13 align-right append-bottom">
               <a href="<?= site_url('notifications') ?>">All Notifications</a>
               <span class="divider">|</span>
               <a href="<?= site_url('messages') ?>">Inbox</a>
@@ -134,7 +135,7 @@
           </div>
         </div>
       <? endif ?>
-      <div class="portalBlock span-15">
+      <div class="portalBlock span-14">
         <? if ( $this->auth_user->isProvider() ): // FREELANCER JOB APPLICATIONS ?>
           <div class="portalHeader">
             <h3>My Recent Job Applications</h3>
@@ -146,7 +147,7 @@
               <a href="<?= site_url('freelance/applications/applied') ?>"><?= $fr_user->numberOfApplications('applied') ?></a>
             </p>
           </div>
-          <div class="portalFoot span-14 align-right">
+          <div class="portalFoot span-13 align-right">
             <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action last">Search for Jobs</a>
           </div>
         <? else: // EMPLOYER JOB POSTINGS ?>
@@ -157,7 +158,7 @@
             <? if ( count($jobs) > 0 ): ?>
               <? foreach ( $jobs as $job ): ?>
                 <? $job = $jobObject->load($job) ?>
-                <p class="span-9">
+                <p class="span-5">
                   <a href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $job->_html->title ?></a><br />
                   Number of applicants:
                   <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
@@ -165,24 +166,24 @@
                 <p class="span-5"><strong><?= $job->visibility() ?></strong><br /><?= $job->status() ?></p>
               <? endforeach ?>
             <? else: ?>
-              <p class="span-14">You haven't posted any new jobs recently.</p>
+              <p class="span-13">You haven't posted any new jobs recently.</p>
             <? endif ?>
           </div>
-          <div class="portalFoot span-14 align-right">
+          <div class="portalFoot span-13 align-right">
             <a href="<?= site_url('contractors/browse-by-category') ?>" class="action silver">Search Contractors</a>
             <span class="divider">or</span>
             <a href="<?= site_url('freelance/jobs/create') ?>" class="action last">Post a New Job</a>
           </div>
         <? endif ?>
       </div>
-      <div class="portalBlock span-15">
+      <div class="portalBlock span-14">
         <div class="portalHeader">
           <h3>My Recent Contests</h3>
         </div>
         <div class="portalContent">
           <? if ( count($contests) > 0 ): // RECENT CONTESTS ?>
             <? foreach($contests as $contest): $contest = $contestObject->load($contest) ?>
-              <p class="span-9">
+              <p class="span-5">
                 <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
                 <? if ( $contest->status('Open') ): ?>
                   <? if ( $contest->published() ): ?>
@@ -278,12 +279,12 @@
               </p>
             <? endforeach ?>
           <? else: ?>
-            <p class="span-14">
+            <p class="span-13">
               <?= $this->auth_user->isClient() ? 'You haven\'t started any contests recently.' : 'You\'re not participating in any contests right now.' ?>
             </p>
           <? endif ?>
         </div>
-        <div class="portalFoot span-14 align-right">
+        <div class="portalFoot span-13 align-right">
           <? if ( $this->auth_user->isClient() ): ?>
             <a href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a>
           <? elseif( $this->auth_user->isProvider() ): ?>
@@ -292,7 +293,7 @@
         </div>
       </div>
     </div>
-    <div class="span-9 last">
+    <div class="span-5 last">
       <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
         <div class="append-bottom">
           Profile Completeness:
@@ -305,7 +306,7 @@
         </div>
       <? endif ?>
       <? if ( $this->auth_user->hasCompleted('registration') ): // FREELANCER CONTRACTS ?>
-        <div class="portalBlock span-9">
+        <div class="portalBlock span-5">
           <div class="portalHeader">
             <h3>Current Contracts</h3>
           </div>
@@ -351,7 +352,7 @@
         </div>
       <? endif ?>
       <? if ( $this->auth_user->hasCompleted('registration') ): // PAYMENTS ?>
-        <div class="portalBlock span-9">
+        <div class="portalBlock span-5">
           <div class="portalHeader">
             <h3>Payments</h3>
           </div>
@@ -376,7 +377,7 @@
           </div>
         </div>
       <? endif ?>
-      <div class="portalBlock span-9">
+      <div class="portalBlock span-5">
         <div class="portalHeader">
           <h3>Help Center</h3>
         </div>
@@ -436,11 +437,11 @@
               </li>
             <? endif ?>
           </ul>
-          <div class="span-8 align-right append-bottom">
+          <div class="right append-bottom">
             <a href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">View All</a>
           </div>
         </div>
       </div>
     </div>
-  </div>
-<? endif ?>
+  <? endif ?>
+</div>

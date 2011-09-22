@@ -65,6 +65,7 @@ class Home extends CI_Controller {
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
+      $data['sidebar'] = '';
       $this->load->view('includes/main', $data);
     }
     else

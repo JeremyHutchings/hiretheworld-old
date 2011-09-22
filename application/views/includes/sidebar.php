@@ -1,4 +1,5 @@
   <? // TOP half of header: logo, view, and help ?>
+  <?/*
   <div class="container" id="header-top">
     <? // User Type View section ?>
     <? if( $this->auth_user->isClient() and $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
@@ -19,8 +20,10 @@
       <div id="viewSwitch"><a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>">Activate your Employer account</a></div>
     <? endif ?>
   </div>
+*/?>
 
 <? // My Jobs section (for logged in users) ?>
+<? /*
       <li class="<?= ($assets['category'] == 'my jobs')? 'nav-active' : 'nav-inactive' ?>">
         <? if( $this->auth_user->isProvider() ): ?>
           <a class="aTop" href="<?= site_url('freelance/applications/') ?>">Hire</a>
@@ -38,3 +41,67 @@
           <!--<li><a href="<?= site_url('freelance/manage/') ?>">Work &amp; Manage</a></li>-->
         </ul>
       </li>
+*/ ?>
+<div class="sidebar">
+  <div class="profile" itemscope="itemscope" itemtype="http://schema.org/Person">
+    <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>"><img itemprop="image" src="<?= $this->auth_user->avatar() ?>" alt="<?= $this->auth_user->_html->displayName() ?>" /></a>
+    <div>
+      <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>"><span class="profileName" itemprop="name"><?= $this->auth_user->_html->displayName() ?></span></a><br />
+      <a href="<?= site_url('users/contactInformation') ?>">Edit Your Profile</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="header">
+      <h4>Contractor Account</h4>
+      <span>I am working on:</span>
+    </div>
+    <div class="list">
+      <h5><a href="<?= site_url('freelance/applications/') ?>">Job Applications</a></h5>
+      <h5><a href="#">Contest Entries</a></h5>
+      <h5><a href="<?= site_url('freelance/assignments') ?>">My Work</a></h5>
+      <? if( !$this->auth_user->isProvider() ): ?>
+      <div class="list-overlay">
+        <div class="screen">
+          <h4>Want to start working?</h4>
+          <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="action-right small">Activate this now</a>
+        </div>
+      </div>
+      <? endif ?>
+    </div>
+  </div>
+    
+  <div class="section">
+    <div class="header">
+      <h4>Employer Account</h4>
+      <span>I am managing:</span>
+    </div>
+    <div class="list">
+      <h5><a href="<?= site_url('freelance/jobs/') ?>">Jobs</a></h5>
+      <h5><a href="#">Contests</a></h5>
+      <h5><a href="#">My Contractors</a></h5>
+      <? if( !$this->auth_user->isClient() ): ?>
+      <div class="list-overlay">
+        <div class="screen">
+          <h4>Want to hire somebody?</h4>
+          <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="action-right small">Activate this now</a>
+        </div>
+      </div>
+      <? endif ?>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="header"><h4>Quick Links</h4></div>
+    <div class="list">
+      <h5>
+        <a href="<?= site_url('freelance/jobs/') ?>" class="quick-link">Forum</a>
+      </h5>
+      <h5>
+        <a href="#" class="quick-link">Blog</a>
+      </h5>
+      <h5><a href="#" class="quick-link">Help</a></h5>
+    </div>
+  </div>
+  
+</div>
