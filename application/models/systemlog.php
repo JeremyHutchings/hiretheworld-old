@@ -265,7 +265,7 @@ class SystemLog extends BaseModel
     }
 
     $ci = &get_instance();
-    return $ci->db->get($table)->where($conditions)->result();
+    return $ci->db->where($conditions)->get($table)->result();
   }
 
   /**
@@ -278,7 +278,7 @@ class SystemLog extends BaseModel
    */
   public function setProcessed($updateDB = false)
   {
-    if ($this->exists() && (!empty($this->processed)))
+    if ($this->exists() && empty($this->processed))
     {
       $this->processed = date('Y-m-d H:i:s');
 

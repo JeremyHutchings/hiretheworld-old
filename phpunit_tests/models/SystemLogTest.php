@@ -12,7 +12,7 @@ use \Mockery as m;
  * @copyright 2009-2011 HireTheWorld
  * @author <samson@hiretheworld.com>
  */
-class UserFilterTest extends CIUnit_TestCase
+class SystemLogTest extends CIUnit_TestCase
 {
   /**
    * __construct
@@ -225,7 +225,7 @@ class UserFilterTest extends CIUnit_TestCase
   public function testLog()
   {
     // load fixtures
-    $this->dbfixt(array('system_log' => 'SystemLogTest/system_log_testLog'));
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
 
     global $systemLog;
 
@@ -286,10 +286,127 @@ class UserFilterTest extends CIUnit_TestCase
   public function testGetMatchingObjectMessages()
   {
     // load fixtures
-    //$this->dbfixt(array('system_log' => 'SystemLogTest/system_log_testLog'));
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
 
     global $systemLog;
- }
 
+    // parameters to feed into the test
+    $params = array(
+      array(0, 0, null),
+      array(0, 1, null),
+      array(0, 2, null),
+      array(2, 0, null),
+      array(2, 3, null),
+      array(3, 2, null),
+      array(3, 3, null),
+
+      array(0, 0, '2010-10-10'),
+      array(0, 1, '2010-10-10'),
+      array(0, 2, '2010-10-10'),
+      array(2, 0, '2010-10-10'),
+      array(2, 3, '2010-10-10'),
+      array(3, 2, '2010-10-10'),
+      array(3, 3, '2010-10-10'),
+
+      array(0, 0, '2011-10-10'),
+      array(0, 1, '2011-10-10'),
+      array(0, 2, '2011-10-10'),
+      array(2, 0, '2011-10-10'),
+      array(2, 3, '2011-10-10'),
+      array(3, 2, '2011-10-10'),
+      array(3, 3, '2011-10-10'),
+
+      array(0, 0, '2011-12-13'),
+      array(0, 1, '2011-12-13'),
+      array(0, 2, '2011-12-13'),
+      array(2, 0, '2011-12-13'),
+      array(2, 3, '2011-12-13'),
+      array(3, 2, '2011-12-13'),
+      array(3, 3, '2011-12-13'),
+    );
+    $expect = array(
+      array(),
+      array(1),
+      array(4),
+      array(2),
+      array(5),
+      array(7,12),
+      array(8,11),
+
+      array(),
+      array(1),
+      array(4),
+      array(2),
+      array(5),
+      array(7,12),
+      array(8,11),
+
+      array(),
+      array(),
+      array(),
+      array(),
+      array(),
+      array(7,12),
+      array(8,11),
+
+      array(),
+      array(),
+      array(),
+      array(),
+      array(),
+      array(12),
+      array(11),
+    );
+
+    foreach ($params as $key => $param)
+    {
+      $rows = $systemLog->getMatchingObjectMessages($param[0], $param[1], $param[2]);
+
+      $records = array();
+      foreach ($rows as $row)
+      {
+        $records[] = $row->id;
+      }
+      sort($records);
+
+      $this->assertEquals(implode(',', $expect[$key]), implode(',', $records), "key mismatch on key $key");
+    }
+
+  }
+
+  /**
+   * test setProcessed
+   *
+   * Load test-specific fixture and run getMatchingObjectMessages on it.
+   * When testing processed date, allow an extra second of delay.
+   */
+  public function testSetProcessed()
+  {
+    // load fixtures
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
+
+    global $systemLog;
+
+    $systemLog->id = null;
+    $systemLog->processed = null;
+    $systemLog->setProcessed();
+    $this->assertNull($systemLog->processed, "processed time should be null");
+
+    $systemLog->id = null;
+    $systemLog->processed = null;
+    $systemLog->read(1);
+    $systemLog->setProcessed();
+    $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $systemLog->processed, "processed time out of range");
+    $systemLog->read(1);
+    $this->assertNull($systemLog->processed, "processed time should be null (re-read)");
+
+    $systemLog->id = null;
+    $systemLog->processed = null;
+    $systemLog->read(1);
+    $systemLog->setProcessed(true);
+    $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $systemLog->processed, "processed time out of range");
+    $systemLog->read(1);
+    $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $systemLog->processed, "processed time out of range (re-read)");
+ }
 
 }
