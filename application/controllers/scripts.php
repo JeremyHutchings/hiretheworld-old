@@ -18,11 +18,12 @@ class Scripts extends CI_Controller {
 
   function createFilters()
   {
+    set_time_limit( 300 );
     $this->load->model('htw_user', 'user');
     $this->load->model('userfilter', 'filter');
 
     // Get a list of all contractors
-    /*$dt_users = $this->db->select('users.*')
+    $dt_users = $this->db->select('users.*')
       ->from('users')
       ->join('dt_entries', 'dt_entries.designer_id = users.id')
       ->where('dt_entries.extension IS NOT NULL', NULL)
@@ -35,15 +36,14 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user ); 
       $this->user->addDefaultSubscription('DESIGN', 'Open Design Contests'); 
-    } */
+    }
 
     $fr_users = $this->db->select('users.*')
       ->from('users')
       ->join('fr_candidates', 'fr_candidates.provider_id = users.id')
-      ->where('users.user_name', 'aafrooze')
       ->group_by('users.id')
       ->get()
-      ->result(); 
+      ->result();
 
     foreach( $fr_users as $user )
     {
@@ -51,7 +51,6 @@ class Scripts extends CI_Controller {
       $this->user->addDefaultSubscription('FREELANCE', 'Open Freelance Jobs'); 
     }
     
-    /*
     $it_users = $this->db->select('users.*')
       ->from('users')
       ->join('dt_entries', 'dt_entries.designer_id = users.id')
@@ -63,10 +62,8 @@ class Scripts extends CI_Controller {
     foreach( $it_users as $user )
     {
       $this->user->load( $user );
-      $this->user->addDefaultSubscription('ersu
-      
-      , 'Open Freelance Jobs'); 
-    } */
+      $this->user->addDefaultSubscription('IDEA', 'Open Idea Contests'); 
+    }
   }
   
   /*function sendMail()
