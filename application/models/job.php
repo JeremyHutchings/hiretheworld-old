@@ -329,7 +329,7 @@ class Job extends BaseProject
       return 'icon-status-white';
     elseif( $this->status('posting') == 'Awaiting Approval' )
       return 'icon-status-yellow';
-    elseif( $this->status('posting') == 'Posting is Open' )
+    elseif( $this->status('posting') == 'Open' )
       return 'icon-status-green';
     else
       return 'icon-status-red';
@@ -526,7 +526,7 @@ class Job extends BaseProject
     {
       $diff = diffToString(diff($now, $this->close_date));
       $short = 'Completed';
-      if( $this->accept_applications ) $posting = 'Posting is Open';
+      if( $this->accept_applications ) $posting = 'Open';
       else $posting = 'Closed';
     }
     elseif( $this->status == self::$_STATUS['canceled'] )
