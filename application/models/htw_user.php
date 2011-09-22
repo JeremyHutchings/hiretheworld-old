@@ -190,23 +190,26 @@ class HTW_User extends BaseModel
       $site_id = config_item("sites")->$site;
     }
 
-    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows == 1;
+    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows != 0;
   }
 
   /**
-   * Sets the code of conduct entry, as it has been accepted
+   * Sets the code of conduct entry, as it has been accepted, provided it hasn't already been accepted
    *
    * @params (mixed) $site : Site for which the code of conduct is being accepted
    */
   public function isAgreeingCodeOfConduct($site)
   {
-    $site_id = $site;
-    if(!is_numeric($site))
+    if(!$this->hasAgreedCodeOfConduct($site))
     {
-      $site_id = config_item("sites")->$site;
+      $site_id = $site;
+      if(!is_numeric($site))
+      {
+        $site_id = config_item("sites")->$site;
+      }
+    
+      $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
     }
-
-    $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
   }
 
   /**
