@@ -132,9 +132,9 @@ ul.dropdown li.hover a.aTop {
   position: absolute;
   top: 5px;
   text-align: center;
-  padding: 0 1px 3px 1px;
+  padding: 0 1px 4px 1px;
   min-width: 12px;
-  height: 14px;
+  height: 13px;
   font-size: 12px;
   font-weight: bold;
   background-color: #ec0000;
@@ -145,6 +145,10 @@ ul.dropdown li.hover a.aTop {
   -webkit-border-radius: 2px;
   -moz-border-radius: 2px;
   border-radius: 2px;
+
+  -webkit-box-shadow: 1px 1px 1px 0px #333;
+  -moz-box-shadow: 1px 1px 1px 0px #333;
+  box-shadow: 1px 1px 1px 0px #333;
 }
 /* Dim icons which have no new notifications */
 .nothingNew img.normal {
