@@ -19,6 +19,7 @@ class Scripts extends CI_Controller {
   function createFilters()
   {
     set_time_limit( 300 );
+    ini_set('memory_limit', '128M');
     $this->load->model('htw_user', 'user');
     $this->load->model('userfilter', 'filter');
 
