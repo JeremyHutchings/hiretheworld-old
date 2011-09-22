@@ -6,17 +6,17 @@
   <div id="subnavigation" class="container">
     <ul class="button-tabs">
       <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
-        <a href="<?= HTW.'freelance/applications/all' ?>" title="<?= $page_subtitle ?>">
+        <a href="<?= HTW.'freelance/applications/all' ?>" title="All Applications">
           Job Applications<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
-        <a href="<?= HTW.'freelance/applications/active' ?>" title="<?= $page_subtitle ?>">
+        <a href="<?= HTW.'freelance/applications/active' ?>" title="Open Job Applications">
           Open<? $cnt = $this->auth_user->numberOfApplications('active'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
-        <a href="<?= HTW.'freelance/applications/archive' ?>" title="<?= $page_subtitle ?>">
+        <a href="<?= HTW.'freelance/applications/archive' ?>" title="Closed Job Applications">
           Closed<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
