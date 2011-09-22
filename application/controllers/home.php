@@ -35,7 +35,7 @@ class Home extends CI_Controller {
       $this->fr_user->read($this->auth_user->id);
       $this->dt_user->read($this->auth_user->id);
       $this->load->model('notification', 'notification', true);
-      $this->load->model('assignment', 'assignment', true);
+      $this->load->model('job', 'job', true);
       $this->load->model('project', 'project', true);
 
       $data['jobs'] = array();
@@ -59,13 +59,15 @@ class Home extends CI_Controller {
       $data['assignments'] = $this->fr_user->recentActiveAssignments();
       $data['cl_contests'] = $this->project->get(array('status' => 'all', 'owner_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
       $data['pr_contests'] = $this->project->get(array('status' => 'all', 'provider_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
+      $data['cl_jobs'] = $this->job->get(array('status' => 'all', 'owner_id' => $this->auth_user->id, 'deleted' => 0), null, 5);
+      $data['pr_jobs'] = $this->job->get(array('status' => 'all', 'provider_id' => $this->auth_user->id, 'deleted' => 0), null, 5);
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
       $data['contestObject'] = $this->project;
+      $data['jobObject'] = $this->job;
       $data['notifications'] = $this->notification->forUser( $this->auth_user, 5 );
       $data['notificationObject'] = $this->notification;
-      $data['assignmentObject'] = $this->assignment;
       $data['view'] = 'users/home';
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';

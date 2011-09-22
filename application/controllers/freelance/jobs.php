@@ -1,8 +1,8 @@
-<?php
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the job controller
  *
- * Manages freelance job postings
+ * Manages freelance job postings. List functions in this controller are used for employer views
  *
  * @package Freelance
  * @subpackage jobs
@@ -27,13 +27,17 @@ class Jobs extends CI_Controller {
 
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
-      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0), array('start_date' => 'DESC', 'publish_date' => 'DESC'));
+      $data['jobs'] = $this->job->get(
+        array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0), 
+        array('start_date' => 'DESC', 'publish_date' => 'DESC')
+      );
 
       $data['view'] = 'jobs/list';
       $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Postings';
       $data['page_description'] = '';
+      $data['sidebar'] = '';
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);
@@ -55,14 +59,14 @@ class Jobs extends CI_Controller {
     $this->myList('draft');
   }
 
-  public function archive()
-  {
-    $this->myList('archive');
-  }
-
   public function all()
   {
     $this->myList('all');
+  }
+
+  public function archive()
+  {
+    $this->myList('archive');
   }
 
   public function active()
@@ -126,10 +130,10 @@ class Jobs extends CI_Controller {
   }
 
   /**
-    Create:
-    get all the available styles, a blank project
-    and load the form.
-  */
+   * create
+   * 
+   * opens a new job posting form
+   */
   function create($error = null)
   {
     if( $this->auth_user->loggedIn() )

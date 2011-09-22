@@ -40,7 +40,7 @@
 
 /* Link Color */
 .widget a.bluelink {
-  color: #0978BE;
+  color: #0987BE;
 
 }
 
@@ -99,25 +99,14 @@
   height: 25px;
 }
 
-/* properties of unorder list */
-.widget ul {
-  padding-top: 0px;
-  padding-left: 8px;
-  padding-bottom: 0px;
-  display: block;
-  margin: 0 0 0 0;
- 
-}
-
 /* Footer of the widget */
 .widget .foot{
   padding-left: 15px;
-  padding-top: 0px;
+  padding-top: 15px;
   display: inline-block;
   padding-bottom: 15px;
   font-size: 100%;
 }
-
 
 /*----------------------------------------
  *
@@ -126,55 +115,58 @@
  ----------------------------------------*/
 
 /* Container */
-.widget .dropdown {
+.widget .widget-dropdown {
   background: transparent;
+  padding-left: 8px;
 }
 
 /* Grey Text */
-.widget .dropdown .grey{
+.widget .widget-dropdown .grey{
   color: #8C8F94;
   font-size: 90%;
   vertical-align: middle;
 }
 
 /* text related to time */
-.widget .dropdown .time{
-  font-size: 105%;
-  font-weight: bold;
+.widget .widget-dropdown .time{
+  font-size: 100%;
+  min-width: 8em;
+}
+
+.widget .widget-dropdown .status{
+  font-size: 100%;
+  min-width: 11em;
 }
 
 /* overwrite the td of stripped colors */
-.widget .dropdown tbody  td {
+.widget .widget-dropdown tbody  td {
   background-color: transparent;
+  height: 40px;
 }
 
-.widget .drop table{
+.widget .widget-dropdown table{
   margin-bottom: 0px;
 }
 
 /* properties of horizontal bar */
-.widget .dropdown hr{
-  padding: 0 0 0 0;
-  height: 1px;
-  margin: 0 0 0 0;
+.widget .widget-dropdown hr{
+  padding: 0;
+  margin: 0;
 }
 
 /* Yellow-bordered sticky button notice */
-.widget .dropdown a.sticky {
+.widget .widget-dropdown a.sticky {
   padding: 0px 2px 0px 2px;
   min-width: 30px;
   font-size: 90%;
 }
 
-
-
-.widget .dropdown a.sticky:hover {
+.widget .widget-dropdown a.sticky:hover {
   cursor: default;
   text-decoration: none;
 }
 
-
-.widget .dropdown span{
+.widget .widget-dropdown span {
   vertical-align: middle;
 }
 
@@ -183,6 +175,17 @@
   font-weight: normal;
   font-size: 100%;
   vertical-align: middle;
+}
+
+
+
+
+.widget .widget-dropdown th {
+  margin: 0;
+}
+
+.widget .widget-dropdown .job-status-icon {
+  width: 25em;
 }
 
 

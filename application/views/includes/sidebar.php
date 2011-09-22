@@ -58,9 +58,9 @@
     </div>
     <div class="list">
       <h5><a href="<?= site_url('freelance/applications/') ?>">Job Applications</a></h5>
-      <h5><a href="#">Contest Entries</a></h5>
+      <h5><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries</a></h5>
       <h5><a href="<?= site_url('freelance/assignments') ?>">My Work</a></h5>
-      <? if( !$this->auth_user->isProvider() ): ?>
+      <? if( !$this->auth_user->hasRole('provider') ): ?>
       <div class="list-overlay">
         <div class="screen">
           <h4>Want to start working?</h4>
@@ -78,9 +78,9 @@
     </div>
     <div class="list">
       <h5><a href="<?= site_url('freelance/jobs/') ?>">Jobs</a></h5>
-      <h5><a href="#">Contests</a></h5>
+      <h5><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests</a></h5>
       <h5><a href="#">My Contractors</a></h5>
-      <? if( !$this->auth_user->isClient() ): ?>
+      <? if( !$this->auth_user->hasRole('client') ): ?>
       <div class="list-overlay">
         <div class="screen">
           <h4>Want to hire somebody?</h4>

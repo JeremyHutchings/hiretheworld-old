@@ -2,7 +2,7 @@
 /**
  * the job application controller
  *
- * Manages job applications
+ * Manages job applications. Use this controller's list function for contractor list pages
  *
  * @package Freelance
  * @subpackage applications
