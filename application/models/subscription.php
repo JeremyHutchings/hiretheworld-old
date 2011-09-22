@@ -442,8 +442,7 @@ class Subscription extends BaseModel
     {
       $obj->load($subscription);
       $logEntries = $obj->getLogEntries($options);
-      //TODO: run setProcessed normally; commented out for testing
-      //$obj->setProcessed(true);  // there's a race condition here when setting the processed time
+      $obj->setProcessed(true);  // there's a race condition here when setting the processed time
 
       // remove duplicates in return array
       // - keep a list of identities that are associated with each log

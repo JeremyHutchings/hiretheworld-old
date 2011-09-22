@@ -57,10 +57,9 @@ class Tasks extends CI_Controller {
 
   function processSubscriptions($verification = null)
   {
-    //TODO check verification code in production
     // UPC code of crystal light.
-    //if( $verification != '6810006839' )
-    //  return;
+    if( $verification != '6810006839' )
+      return;
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
@@ -76,15 +75,10 @@ class Tasks extends CI_Controller {
 
         // emit email through standard email view
         $data['logEntries'] = $logEntries;
-        $data['subject'] = 'New Jobs at Hiretheworld.com';
+        $data['subject'] = 'There are some jobs waiting for you!';
         $data['recipients'] = $this->HTW_User->email_address;
 
         sendMassEmail('emails/batch-projects', $data);
-
-        //TODO remove debug echo in production
-        $data['view'] = 'emails/batch-projects';
-        $data['user'] = $this->HTW_User;
-        echo $this->load->view('emails/email', $data);
       }
 
     }
