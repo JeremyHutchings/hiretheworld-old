@@ -5,7 +5,7 @@
   <div class="container">
     <div class="span-24 append-bottom">
       <h2>
-        Welcome to HiretheWorld! Before entering this contest, we just have a few guidelines about our culture here. They are very important so please review them carefully before submitting your entry
+        Welcome to HiretheWorld! Before entering this contest, we just have a few guidelines about our culture here. They are very important so please review them carefully before submitting your entry.
       </h2>
       <ol>
         <li>
@@ -17,7 +17,7 @@
         </li>
         <li>
           <h3>Be Fair</h3>
-          <p>Logo contests are not allowed to have stock images, even if they are sourced. We take copyright instances very seriously and voiding copyright policies will result in immediate ramifications . Submit only original work. Do not copy work on the internet, especially that of other contractors.</p>
+          <p>Logo contests are not allowed to have stock images, even if they are sourced. We take copyright very seriously and violating copyright policies will result in immediate ramifications. Submit only original work. Do not copy work on the internet, especially that of other contractors.</p>
         </li>
         <li>
           <h3>Have Fun and Stay Professional</h3>
