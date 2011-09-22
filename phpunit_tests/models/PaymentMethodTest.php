@@ -1,4 +1,5 @@
 <?php
+// TODO: Still need to work on test cases for exceptional situations.
 
 // Use an alias for the Mockery namespace
 use \Mockery as m;
@@ -77,13 +78,13 @@ class PaymentMethodTest extends CIUnit_TestCase
     10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1));
 
     global $paymentMethod;
-    $paymentMethod->type = 1;
 
-    while ($paymentMethod->type < count($cardTypeArray)+1) //Count + 1 more to make sure we get through entire array.
+    foreach ($cardTypeArray as $type => $row)
     {
-      $this->assertEquals( $paymentMethod->type, $paymentMethod->getTypeByCode($cardTypeArray[$paymentMethod->type]['code']));
-      $paymentMethod->type++;
+      $paymentMethod->type = $type;
+      $this->assertEquals( $paymentMethod->type, $paymentMethod->getTypeByCode($row['code']));
     }
+
     $paymentMethod->type = NULL;
     $this->assertFalse($paymentMethod->getTypeByCode('asdfaddf'));
   }
@@ -91,37 +92,35 @@ class PaymentMethodTest extends CIUnit_TestCase
   public function testExtractIdentifier()
   {
     global $paymentMethod;
-    $ccNumber=$paymentMethod->extractIdentifier('4030000010001234');
+    $ccNumber = $paymentMethod->extractIdentifier('4030000010001234');
     $this->assertEquals( 1234, $ccNumber );
   }
 
   public function testGet()
   {
     $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
-    $condition = array();
     global $paymentMethod;
     $paymentMethod->id = 1;
-    $this->CI->load->model('PaymentMethod','PM',true);
-    $PM = $this->CI->PM->read(1);
-    $this->assertEquals(1, count($paymentMethod->get( 2, 1 , 'deleted')));
+    $this->assertEquals(1, count($paymentMethod->get( 2, 1, 'deleted')));
     $this->assertEquals(0, count($paymentMethod->get( 2, 1 )));
+    //TODO: Need to test get function with more parameters (including parameters that don't exist in the db and will return 0 rows).
   }
 
   public function testReadPrimary()
   {
     $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
-    $condition = array();
+
     global $paymentMethod;
 
     $this->CI->load->model('PaymentMethod','PM',true);
     $PM = $this->CI->PM->read(1);
     $this->assertFalse($paymentMethod->readPrimary($PM)); // This read will return nothing
     $this->assertEquals( 1, count($paymentMethod->readPrimary(2))); // There will be one read in this case that returns 1 row.
-
+    //TODO: Test the case where there are more than 1 method of payment, use 2 fixtures if necessary.
   }
 
   public function testMakeExternal()
-  { // Do not really know how to test this...
+  { // TODO: Do not really know how to test this...
     $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
     $condition = array();
     global $paymentMethod;
@@ -146,18 +145,6 @@ class PaymentMethodTest extends CIUnit_TestCase
 
   public function testCardType()
   {
-    /**
-     * 1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
-     * 2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
-     * 3  =>array('name'=>'American Express Card', 'code'=>'AM', 'external' => 0),
-     * 4  =>array('name'=>'Diners Club Card', 'code'=>'DI', 'external' => 0),
-     * 5  =>array('name'=>'Discover Card', 'code'=>'NN', 'external' => 0),
-     * 6  =>array('name'=>'JCB Card', 'code'=>'JB', 'external' => 0),
-     * 7  =>array('name'=>'Nextwave Card', 'code'=>'NW', 'external' => 0),
-     * 8  =>array('name'=>'Sears Card', 'code'=>'SE', 'external' => 0),
-     * 9  =>array('name'=>'Paypal', 'code'=>'PP', 'external' => 1),
-     * 10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1)
-     * */
     $cardTypeArray =  array(
     1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
     2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
@@ -171,18 +158,19 @@ class PaymentMethodTest extends CIUnit_TestCase
     10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1));
 
     global $paymentMethod;
-    $paymentMethod->type = 1;
 
-    while ($paymentMethod->type < count($cardTypeArray)+1) //Count + 1 more to make sure we get through entire array.
+    foreach ($cardTypeArray as $type => $row)
     {
-      $this->assertEquals( $cardTypeArray[$paymentMethod->type]['name'], $paymentMethod->cardType());
-      $paymentMethod->type++;
+      $paymentMethod->type = $type;
+      $this->assertEquals( $row['name'], $paymentMethod->cardType());
     }
     $paymentMethod->type = NULL;
+    // TODO: Feed it an invalid name
   }
 
   public function testStatus()
   {
+    // TODO: Feed it an invalid status
     global $paymentMethod;
     $paymentMethod->deleted = 1;
     $this->assertEquals( 'Disabled', $paymentMethod->status());
@@ -213,6 +201,7 @@ class PaymentMethodTest extends CIUnit_TestCase
     $paymentMethod->status = 2;
     $this->assertTrue($paymentMethod->is('active'));
     $this->assertTrue($paymentMethod->is(2));
+    // TODO: Feed it an invalid status
   }
 
   public function testIsVerified()
