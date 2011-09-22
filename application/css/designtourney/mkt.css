@@ -8,10 +8,6 @@ h3 {
   margin: 0.5em 0 0.8em 0;
 }
 
-a.action.medium {
-  font-size: 150%;
-}
-
 .examples {
   text-align: center;
 }
@@ -67,11 +63,11 @@ table.design-contests {
   font-size: 200%;
 }
 
-a.action.silver, a.action-right.silver {
+/*a.action.silver, a.action-right.silver {
   background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
   color: #017fc4;
   border: 1px solid #ccc;
-}
+}*/
 #content .button-container {
   margin: 3em auto 4em auto;
 }

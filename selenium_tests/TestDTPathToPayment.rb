@@ -233,7 +233,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     click $driver[:id => 'from-create-brief']
     $wait.until { $driver[:id => 'standard'].displayed? }
-    assert_equal '525', $driver[:id => 'prize_1'].attribute('value')
+    assert_equal '450', $driver[:id => 'prize_1'].attribute('value')
 
     # Now make sure that when you go back to the same page
     # and click on the same project type, the prize doesn't 
