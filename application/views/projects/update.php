@@ -224,7 +224,7 @@
             <div class="hidden qtip-content-'.$user_filter->id.'">
               <div class="user-filter-tooltip">
                 <a class="subscribe-link" href="'.$current_action.'" next_url="'.$next_action.'" next_text="'.$next_email_text.'" filter_id = "'.$user_filter->id.'">
-                  <span class="user-filter-email-icon-placeholder" /><span class="email-text">'.$current_email_text.'</span>
+                  <span class="user-filter-email-icon-placeholder email-text">'.$current_email_text.'</span>
                 </a>
                 <span class="user-filter-icon-divider">|</span>
                 <a class="delete-filter" href="'.$user_filter->id.'">
