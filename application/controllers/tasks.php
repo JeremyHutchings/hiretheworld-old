@@ -34,8 +34,11 @@ class Tasks extends CI_Controller {
     $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result(); 
     $processed_email_ids = array();
 
-    foreach( $emails as $email )
+    foreach( $emails as $key => $email )
     {
+      // for every 500 emails, extend the execution time limit by 30 seconds
+      if( $key % 500 == 0 )
+        set_time_limit(30);
       $this->email->clear();
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
