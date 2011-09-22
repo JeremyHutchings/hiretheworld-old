@@ -38,8 +38,22 @@ class TestStickySystemMessages < Test::Unit::TestCase
   def test_new_user
     click_register
     register_form_fill_hansolo
-
     assert_true $driver[:class => 'system-message-container'].displayed?
     assert_true $driver[:class => 'system-message-content'].text.include? "email"
+  end
+
+  def test_forced_confirm_user
+    click_register
+    register_form_fill_lando
+    click_logout
+    $dbh.query("UPDATE users SET confirmed = 1 WHERE user_name = 'lando'")
+    click_login
+    login_form_fill_lando
+    # confirm email is confirm by looking at checkbox
+    assert_equal 'done', $driver[:xpath => '//ul[@class="checklist"]/li[2]'].attribute('class')
+    # check the lack of global sticky
+    assert_raise(Selenium::WebDriver::Error::NoSuchElementError) {
+      assert_true $driver[:class => 'system-message-container'].displayed?
+    }
   end
 end
