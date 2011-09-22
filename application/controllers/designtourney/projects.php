@@ -1209,6 +1209,7 @@ class Projects extends CI_Controller {
     $data['user_type'] = $user_type;
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
+    $data['sidebar'] = '';
     $data['assets'] = get_assets('projects/mine');
     $this->load->view('includes/main', $data);
   }
