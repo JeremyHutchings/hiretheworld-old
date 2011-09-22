@@ -65,14 +65,14 @@ class Tasks extends CI_Controller {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
 
-    $users = $this->Subscription->getSubscribedUsers();
-    foreach ($users as $user)
+    $user_ids = $this->Subscription->getSubscribedUsers();
+    foreach ($user_ids as $user_id)
     {
-      $logEntries = $this->Subscription->runPendingSubscriptions($user);
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id);
       if (count($logEntries))
       {
         // load each user individually
-        $this->HTW_User->read($user);
+        $this->HTW_User->read($user_id);
 
         // emit email through standard email view
         $data['logEntries'] = $logEntries;

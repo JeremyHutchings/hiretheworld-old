@@ -160,7 +160,8 @@ class SystemLog extends BaseModel
    * get message (type) offset
    *
    * Given a classname, determine its message type offset.  If the
-   * classname is not recognized, return false.
+   * classname is not recognized, return false.  Also return false if
+   * the type is out of range (i.e. < 0 or >= _global_offset).
    *
    * class - result of get_class
    * type  - message type
@@ -171,6 +172,12 @@ class SystemLog extends BaseModel
    */
   public static function getMessageOffset($class, $type = 0)
   {
+    // validate type range
+    if (($type < 0) || ($type >= self::$_object_group_size))
+    {
+      return false;
+    }
+
     // search global types first
     $type_id = self::getGlobalType($class);
     if ($type_id === 0)
