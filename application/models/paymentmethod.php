@@ -81,14 +81,13 @@ class PaymentMethod extends BaseModel
    */
   public static function getTypeByCode($code)
   {
-    while( $type = current(self::$_TYPES) )
+    foreach ( self::$_TYPES as $key => $type )
     {
       if( $type['code'] == $code )
       {
-        return key(self::$_TYPES);
+        return $key;
       }
 
-      next(self::$_TYPES);
     }
     return false;
   } // getTypeByCode
@@ -303,9 +302,9 @@ class PaymentMethod extends BaseModel
   }
 
   /**
-   * markPrimary 
+   * markPrimary
    *
-   * Marks this payment method as the primary payment method 
+   * Marks this payment method as the primary payment method
    */
   public function markPrimary()
   {
@@ -318,21 +317,21 @@ class PaymentMethod extends BaseModel
   }
 
   /**
-   * markVerified 
+   * markVerified
    *
-   * Marks this payment method as a verified payment method 
+   * Marks this payment method as a verified payment method
    */
   public function markVerified()
   {
     $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
-  } 
+  }
 
   /**
    * markPrimaryVerified
    *
-   * marks the payment method as primary and verified 
+   * marks the payment method as primary and verified
    */
   public function markPrimaryVerified()
   {
@@ -480,11 +479,11 @@ class PaymentMethod extends BaseModel
   } // startVerification
 
   /**
-   * type 
+   * type
    *
-   * returns a stdObject of the type of the current object 
+   * returns a stdObject of the type of the current object
    *
-   * @return stdObject $type 
+   * @return stdObject $type
    */
 
   public function type()
