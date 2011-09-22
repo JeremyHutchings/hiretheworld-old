@@ -306,6 +306,36 @@ class Job extends BaseProject
   }
 
   /**
+   * returns a CSS class with a background icon indicating this job's type
+   *
+   * @return {string}
+   */
+  public function getTypeIcon()
+  {
+    if( $this->type == self::$_FIXED_BUDGET_TYPE )
+      return 'icon-job-fixed';
+    else
+      return 'icon-job-hourly';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this job's status
+   *
+   * @return {string}
+   */
+  public function getStatusIcon()
+  {
+    if( $this->status('posting') == 'Draft' )
+      return 'icon-status-white';
+    elseif( $this->status('posting') == 'Awaiting Approval' )
+      return 'icon-status-yellow';
+    elseif( $this->status('posting') == 'Posting is Open' )
+      return 'icon-status-green';
+    else
+      return 'icon-status-red';
+  }
+
+  /**
    * Returns if the job is 'Public' or 'Invite Only'.
    *
    * @return string
@@ -314,9 +344,9 @@ class Job extends BaseProject
   {
     if( !$this->exists() ) return 'Undefined';
     
-    if( $this->is('draft') or $this->is('canceled') )
-      return 'Not Active';
-    elseif( !$this->accept_applications )
+    if( $this->is('draft') )
+      return 'Draft';
+    elseif( !$this->accept_applications or $this->is('canceled') )
       return 'Closed';
     elseif( $this->isPrivate() or $this->is('pending') )
       return 'Invite Only';
@@ -466,6 +496,7 @@ class Job extends BaseProject
     {
       $diff = diffToString(diff($now, $this->last_change_date));
       $short = 'Draft';
+      $posting = 'Draft';
       if( $format == 'full' ) return $short.' Created '.$diff;
     }
     elseif( $this->status == self::$_STATUS['pending'] )
@@ -473,33 +504,42 @@ class Job extends BaseProject
       $diff = diffToString(diff($now, $this->publish_date));
       $short = 'Awaiting Approval';
       if( $format == 'full' ) return $short.'. Posted '.$diff;
+      $posting = 'Awaiting Approval';
     }
     elseif( $this->status == self::$_STATUS['open'] )
     {
       $diff = diffToString(diff($now, $this->publish_date));
       $short = 'Open';
       if( $format == 'full' ) return $short.'. Published '.$diff;
+      if( $this->accept_applications ) $posting = 'Open';
+      else $posting = 'Closed';
     }
     elseif( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->start_date));
       $short = 'In Progress';
       if( $format == 'full' ) return $short.'. Started '.$diff;
+      if( $this->accept_applications ) $posting = 'Open';
+      else $posting = 'Closed';
     }
     elseif( $this->status == self::$_STATUS['ended'] )
     {
       $diff = diffToString(diff($now, $this->close_date));
       $short = 'Completed';
+      if( $this->accept_applications ) $posting = 'Posting is Open';
+      else $posting = 'Closed';
     }
     elseif( $this->status == self::$_STATUS['canceled'] )
     {
       $diff = diffToString(diff($now, $this->close_date));
       $short = 'Canceled';
+      $posting = 'Closed';
     }
 
     if( $format == 'short' ) return $short;
     elseif( $format == 'full' ) return $short.' '.$diff;
     elseif( $format == 'time' ) return $diff;
+    elseif( $format == 'posting' ) return $posting;
   }
 
   /**

@@ -1,4 +1,3 @@
-<? $cnt = $this->auth_user->numberOfContests(); ?>
 <? if( $cnt > 0 ): ?>
 <? // PAGE HEADER ?>
 <div id="page-header" class="container prepend-top">

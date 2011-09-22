@@ -1,10 +1,13 @@
+<? $cnt = $this->auth_user->numberOfApplications('all'); ?>
+<? if( $cnt > 0 ): ?>
+<? // PAGE HEADER ?>
 <div id="page-header" class="container prepend-top">
   <? // SUBNAVIGATION ?>
   <div id="subnavigation" class="container">
     <ul class="button-tabs">
       <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
         <a href="<?= HTW.'freelance/applications/all' ?>" title="<?= $page_subtitle ?>">
-          Job Applications<? $cnt = $this->auth_user->numberOfApplications('all'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          Job Applications<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
@@ -17,12 +20,7 @@
           Closed<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
-      <li class="<?= ($filter_tab == 'invited') ? 'current' : '' ?>">
-        <a href="<?= HTW.'freelance/applications/invited' ?>" title="<?= $page_subtitle ?>">
-          Invitations<? $cnt = $this->auth_user->numberOfApplications('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-        </a>
-      </li>
-    </ul>
+   </ul>
   </div>
 </div>
 
@@ -33,33 +31,29 @@
     <? foreach($jobs as $job): $job = $jobObject->load($job) ?>
       <tr>
         <td class="span-11">
-          <? // CURRENT APPLICATION TITLE ?>
-          <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>" class="title" title="View Application">
-            <?= _htmltransform($job->title) ?>
-          </a>
+          <? // CURRENT APPLICATION TITLE: use a 'div' tag to keep the table CSS background colour ?>
+          <div class="title <?= $job->getTypeIcon() ?>">
+            <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+            <span class="category">
+              <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
+            </span> 
+          </div>
         </td>
         <td class="span-13">
           <? // CURRENT APPLICATION STATUS BAR ?>
+          <? $application = $job->candidate($this->auth_user); ?>
+          <span class="<?= $job->getStatusIcon() ?> icon-right status"><?= $job->status('posting') ?></span>
           <table class="statusbar small">
           <thead>
             <tr>
               <th class="span-4"><span class="icon-bid-small">your bid</span></th>
-              <th class="span-9">
-                <span class="icon-time-small">status</span>
-                <?
-                  if( $job->visibility() == 'Public' or $job->visibility() == 'Invite Only' )
-                    $statusClass = 'icon-status-green';
-                  else
-                    $statusClass = 'icon-status-red icon-right';
-                ?>
-                <span class="<?= $statusClass ?> icon-right"><?= $job->visibility() ?></span>
-              </th>
+              <th class="span-9"><span class="icon-time-small">status</span></th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><?= '100'//$application->bidDescription('short') ?></td>
-              <td><?= 'test'//$application->status() ?></td>
+              <td><?= $application->bidDescription('short') ?></td>
+              <td><?= $application->status() ?></td>
             </tr>
           </tbody>
           </table>
@@ -69,3 +63,11 @@
     </tbody>
   </table>
 </div>
+<? else: ?>
+<div id="content" class="container">
+  <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
+  <div class="span-12">
+    <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
+  </div>
+</div>
+<? endif ?>
