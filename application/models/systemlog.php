@@ -325,7 +325,21 @@ class SystemLog extends BaseModel
     // load the model with primary key
     $ci = & get_instance();
     $this->_logged_object = $ci->load->model_temp($class, $detached);
-    $status = $this->_logged_object->read($this->object_key);
+
+    // clear new object if it shouldn't be loaded with object_key, else
+    // try to load via object_key
+    if (empty($this->object_key))
+    {
+      $this->_logged_object->clear();
+      $status = true;
+    }
+    else
+    {
+      $status = $this->_logged_object->read($this->object_key);
+    }
+
+    // always try to setProcessed, but only optionally write back to the
+    // database
     if ($status)
     {
       $this->setProcessed($updateProcessed);
@@ -337,7 +351,9 @@ class SystemLog extends BaseModel
   /**
    * overload load with additional parameters
    *
-   * see documentation on functions load and load_logged_object
+   * See documentation on functions load and load_logged_object.
+   * Assumes that load($object) will always be ok, but still checks
+   * exist() on the object before continuing.
    *
    * @param bool $load_logged_object (calls load_logged_object if true)
    * @return bool
@@ -345,6 +361,11 @@ class SystemLog extends BaseModel
   public function load($object, $load_logged_object = false, $updateProcessed = false, $detached = false)
   {
     parent::load($object);
+    if (!$this->exists())
+    {
+      return false;
+    }
+
     if ($load_logged_object === false)
     {
       return true;

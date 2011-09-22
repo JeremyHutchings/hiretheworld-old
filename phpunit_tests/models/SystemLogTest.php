@@ -407,6 +407,74 @@ class SystemLogTest extends CIUnit_TestCase
     $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $systemLog->processed, "processed time out of range");
     $systemLog->read(1);
     $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $systemLog->processed, "processed time out of range (re-read)");
- }
+  }
+
+  /**
+   * test load (and also load_logged_object via load)
+   */
+  public function testLoad()
+  {
+    // load fixtures
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
+    $this->dbfixt(array('dt_projects' => __CLASS__ . '/dt_projects_' . __FUNCTION__));
+
+    global $systemLog;
+
+    $row = $this->CI->db->where('id', 1)->get('system_log')->first_row();
+
+    // don't load log object
+    $systemLog->id = null;
+    $systemLog->processed = null;
+    $systemLog->_logged_object = null;
+    $systemLog->load($row);
+
+    $this->assertEquals($row->id, $systemLog->id, "log should be loaded at id {$row->id}");
+    $this->assertNull($systemLog->_logged_object, "log object should not be loaded");
+
+    // load log object, but don't set processed time
+    $systemLog->id = null;
+    $systemLog->processed = null;
+    $systemLog->_logged_object = null;
+    $systemLog->load($row, true);
+
+    $this->assertEquals($row->id, $systemLog->id, "log should be loaded at id {$row->id}");
+    $this->assertNotNull($systemLog->_logged_object, "log object should be loaded");
+    $this->assertEquals('Project', get_class($systemLog->_logged_object), "bad log object class");
+    $this->assertEquals(3, $systemLog->_logged_object->id, "loaded log object id mismatch");
+
+    $systemLog->read(1);
+    $this->assertNull($systemLog->processed, "processed time should not be set");
+
+    // load log object, and set processed time
+    $systemLog->id = null;
+    $systemLog->processed = null;
+    $systemLog->_logged_object = null;
+    $systemLog->load($row, true, true);
+
+    $this->assertEquals($row->id, $systemLog->id, "log should be loaded at id {$row->id}");
+    $this->assertNotNull($systemLog->_logged_object, "log object should be loaded");
+    $this->assertEquals('Project', get_class($systemLog->_logged_object), "bad log object class");
+    $this->assertEquals(3, $systemLog->_logged_object->id, "loaded log object id mismatch");
+
+    $systemLog->read(1);
+    $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $systemLog->processed, "processed time out of range (re-read)");
+
+    // load log object without object key (_logged_object should be
+    // created, but it should not be 'read')
+    $row = $this->CI->db->where('id', 2)->get('system_log')->first_row();
+
+    $systemLog->id = null;
+    $systemLog->processed = null;
+    $systemLog->_logged_object = null;
+    $systemLog->load($row, true, true);
+
+    $this->assertEquals($row->id, $systemLog->id, "log should be loaded at id {$row->id}");
+    $this->assertNotNull($systemLog->_logged_object, "log object should be loaded");
+    $this->assertEquals('Project', get_class($systemLog->_logged_object), "bad log object class");
+    $this->assertNull($systemLog->_logged_object->id, "loaded log object should be null");
+
+    $systemLog->read(1);
+    $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $systemLog->processed, "processed time out of range (re-read)");
+  }
 
 }
