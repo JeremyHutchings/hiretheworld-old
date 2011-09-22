@@ -27,11 +27,13 @@
             Closed<? $cnt = $this->auth_user->numberOfContests($user_type, 'archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
+        <? if( $user_type == 'client' ): ?>
         <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/draft') ?>" title="Draft Contests">
             Drafts<? $cnt = $this->auth_user->numberOfContests($user_type, 'draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
+        <? endif ?>
       </ul>
       <!--<a href="/designtourney/projects/new" class="action right">Start a Contest</a>-->
     </div>
