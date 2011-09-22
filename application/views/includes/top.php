@@ -170,7 +170,7 @@
         </ul>
       </li>
       <? // Profile section ?>
-      <li class="right <?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>">
+      <li class="right <?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>" id="profileMenu">
         <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="aTop">
           <?= $this->auth_user->_html->user_name ?>
           <img class="normal" src="<?= site_url('application/images/navigation/nav-profile.png') ?>" />
@@ -195,7 +195,7 @@
               <img src="<?= site_url('application/images/toggle-freelancer-employer.png') ?>" style="vertical-align: middle" /> Activate Employer Account
             </a></li>
           <? endif ?>
-          <li><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
+          <li><a href="<?= site_url('users/logout/') ?>" id="logout">Logout</a></li>
         </ul>
       </li>
     </ul>

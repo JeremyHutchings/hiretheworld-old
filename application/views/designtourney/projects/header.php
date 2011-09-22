@@ -167,7 +167,7 @@
                 <a href="<?= site_url('packaging-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? elseif( $name == 'web page'): ?>
                 <a href="<?= site_url('website-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
-              <? elseif( $name == 'button & icon'): ?>
+              <? elseif( $name == 'button &amp; icon'): ?>
                 <a href="<?= site_url('icons-buttons-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
               <? elseif( $name != 'banner ad' || $name != 'clothing' || $name != 'twitter background'): ?>
                 <a href="<?= site_url(url_title($name . "-design")) ?>">see more <?= $name_plural ?> designed for happy customers</a>
