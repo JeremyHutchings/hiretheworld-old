@@ -17,482 +17,320 @@
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 
-<? if ( $this->auth_user->isProvider() and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
-  <div id="dashboard" class="container prepend-top">
-    <div class="span-15">
-      <div class="portalBlock span-15">
-        <div class="portalHeader">
-          <h3>Create your account!</h3>
-        </div>
-        <div class="portalContent">
-          <p class="span-14">Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
-          <div class="span-14 part">
-            <ul class="checklist">
-              <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
-                <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
-              </li>
-              <li class="<?= $this->auth_user->confirmed ? 'done' : 'new' ?>">
-                <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
-              </li>
-            </ul>
-            <a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
-          </div>
-          <hr class="span-14" />
-          <div class="span-14 part">
-            <ul class="checklist">
-              <li class="<?= $this->auth_user->minProfileCompleteness() ? 'done' : 'new' ?>">
-                <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
-              </li>
-            </ul>
-            <div class="span-6 prepend-1">
-              <div class="completeness-bar thin">
-                <div class="completeness-progress thin" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
-              </div>
-              <div class="small">
-                Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
-                Minimum 75% is required.
-              </div>
-            </div>
-            <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
-          </div>
-          <hr class="span-14" />
-        </div>
-      </div>
-    </div>
+<div id="dashboard" class="container prepend-top">
+  <div class="span-5">
+    <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
-<? else: ?>
-  <div id="dashboard" class="container prepend-top">
-    <div class="span-15">
-      <? if ( !$this->auth_user->hasCompleted('registration') ): // EMPLOYER AFTER-REGISTRATION DASHBOARD ?>
-        <div class="portalBlock span-15">
+  <div class="span-14">  
+    <? if ( $this->auth_user->isProvider() and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
+      <div class="span-14">
+        <div class="portalBlock span-14">
           <div class="portalHeader">
-            <h3><?= $this->auth_user->hasCompleted('contact') ? 'You\'re Almost Done!' : 'Thanks for Registering!' ?></h3>
+            <h3>Create your account!</h3>
           </div>
           <div class="portalContent">
-            <p class="span-14">
-              <? if ( $this->auth_user->hasCompleted('contact') and $this->dt_user->numberOfTourneysStarted() > 0 ): ?>
-                Don't worry! Your contest has been successfully saved. We just need you to confirm your email before moving on to payment.
-                This is done to ensure that you get your receipt. Please check your email inbox for our confirmation email!
-              <? elseif ( $this->auth_user->hasCompleted('contact') and $this->auth_user->numberOfJobs() > 0 ): ?>
-                Don't worry! Your job posting has been successfully saved. We just need you to confirm your email before publishing your job post.
-                This is done to ensure that you will get the appropriate notifications when freelancers apply for your job. Please check your email inbox for our confirmation email!
-              <? else: ?>
-                Awesome! We have created an account for you but we'd love to know you a little better. Follow the links below to fill out your profile.
-                (This will only take a minute of your time &mdash; we promise.) Once your profile is complete, you will be able to proceed with posting jobs and running contests.
-              <? endif ?>
-            </p>
-            <div class="span-14">
+            <p class="span-13">Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
+            <div class="span-13 part">
               <ul class="checklist">
-                <li class="<?= $this->auth_user->hasCompleted('company') ? 'done' : 'new' ?>">
-                  <a href="<?= site_url('users/contact-information/home') ?>">Fill out your personal information.</a>
+                <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
+                  <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
                 </li>
                 <li class="<?= $this->auth_user->confirmed ? 'done' : 'new' ?>">
-                  <a href="#" id="confirm-email">Confirm your email address.</a>
+                  <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
                 </li>
               </ul>
+              <a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
             </div>
-          </div>
-          <div class="portalFoot span-14">
-            <? if ( $this->auth_user->isClient() ): ?>
-              <a class="action" href="<?= site_url('designtourney/projects/new/')?>">Start a New Contest</a>
-              <span class="divider"> or </span>
-              <a class="action" href="<?= site_url('freelance/jobs/create/')?>">Post a New Job</a>
-            <? elseif ( $this->auth_user->isProvider() ): ?>
-              <a class="action" href="<?= site_url('browse/Design-Contests:(DESIGN)/')?>">View Current Contests</a>
-              <span class="divider"> or </span>
-              <a class="action" href="<?= site_url('freelance/jobs/browse-by-category/')?>">Search for Job</a>
-            <? endif ?>
+            <hr class="span-13" />
+            <div class="span-13 part">
+              <ul class="checklist">
+                <li class="<?= $this->auth_user->minProfileCompleteness() ? 'done' : 'new' ?>">
+                  <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
+                </li>
+              </ul>
+              <div class="span-6 prepend-1">
+                <div class="completeness-bar thin">
+                  <div class="completeness-progress thin" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+                </div>
+                <div class="small">
+                  Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
+                  Minimum 75% is required.
+                </div>
+              </div>
+              <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
+            </div>
+            <hr class="span-13" />
           </div>
         </div>
-      <? else: // NOTIFICATIONS ?>
-        
-      <? endif ?>
-      
-      
-      <? if ( count($cl_contests) > 0 or count($jobs) > 0): ?>
-      <div class="widget">
-
-        <? // Contest ?>
-        <div class="widget-header">
-          <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
-          <h4>
-            Contests I Am Managing 
-          </h4>
-          <span class = "status">(<?= $dt_user->numberOfContests('client', 'Open') ?> Open
+      </div>
+    <? endif ?>
+  
+    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') ): ?>
+    
+    <? // CLIENT - CONTESTS ?>
+    <div class="widget">
+      <div class="widget-header">
+        <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
+        <h4>Contests I Am Managing</h4>
+        <span class = "status">
+          (<?= $dt_user->numberOfContests('client', 'Open') ?> Open
           <div class="divide">&nbsp;</div>
           <?= $dt_user->numberOfContests('client', 'Wrap Up')  ?> Wrap Up
           <div class="divide">&nbsp;</div>
-          <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed)</span>
-          
-          <div class ="down-arrow">
-           
-          </div>
-        </div>
-        
-        <? if (count($cl_contests) > 0 ): ?>
-          <ul>
-            <div class = "dropdown">
-            <table width = '100%'>
-              <tr>
-                <th class = "grey" width = '35%'>Title</th>
-                <th><span class = "icon-entries-small grey">entries</span></th>
-                <th><span class = "icon-comments-small grey">comments</span></th>
-                <th class = "time-icon" colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span></th>
-              </tr>
-              <tr>
-                <th colspan = '5'><hr></th>
-              </tr>
-
-              <? foreach($cl_contests as $contest): $contest = $contestObject->load($contest) ?>
-                  <tr>
-                    <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
-                    <td>
-                      <? $short_name = $contest->_html->name ?>
-                      <? if (strlen($short_name) > 25): ?>
-                        <? $short_name = substr($short_name, 0, 25) . '...' ?>
-                      <? endif ?>
-                      <a class = "bluelink" href="<?= $default_href ?>"><?= $short_name ?></a>
-                    </td>
-                    
-                    <td><span class = "bluetext">
-                      <?= $contest->numberOfEntries() ?></span>
-                    </td>
-                    <td><span class = "bluetext"><?= $contest->commentsCount() ?></span>
-                    </td>
-                    <? if ( $contest->status('Open') ): ?>
-                      <td><span class = "time"> <?= $contest->remainingTime() ?></span>
-                      <? if ($contest->numberOfEntries() > 0): ?>
-                        <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
-                      <? endif ?>
-                      </td>
-                        
-                      <td class = "status-icon">
-                        <span class = "icon-status-green icon-left status">Open</span>
-                      </td>
-                    <? elseif ($contest->status('Wrap Up')): ?> 
-                      <td class = "time"> <?= $contest->remainingTime() ?>
-                        <? if (!$contest->winnersSelected() and $contest->numberOfEntries() > 0): ?>
-                         <br /><a class = "action yellow tiny" href = "<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>" >pick a winner!</a>
-                        <? elseif( $contest->winnersSelected()): ?>
-                          <? if(!$this->auth_user->rated($contest) and $contest->requiresRating())  : ?>
-                          <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">provide feedback</a>
-                          <? endif ?>
-                          
-                        <? endif ?>
-                      </td>
-                      <td class = "status-icon">
-                        <span class = "icon-status-yellow icon-left status">Wrap-up</span>
-                      </td>
-                    <? elseif ($contest->status('Complete')): ?>
-                      <td class = "time"> <?= dateShort($contest->end_date()) ?>
-                      </td>
-                      <td class = "status-icon">
-                        <span class = "icon-status-red icon-left status">Closed</span>
-                      </td>
-                    <? endif ?>
-                  </tr>
-              <? endforeach ?>
-              
-              <tr>
-                <th colspan = '5'>
-                  <hr>
-                </th>
-              </tr>
-            </table>
-          </div>
-        </ul>
-        <? endif ?>
-        <div class = "foot">
-          <div class = "bluetext"><a href = "<?= site_url('designtourney/projects/mine') ?>" class = "bluelink">View All </a></div>
-          <div class="divide">&nbsp;</div>
-          <div class = "bluetext"><a class = "bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></div>
-        </div>
+          <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed)
+        </span>
+        <div class ="down-arrow"></div>
       </div>
-      
-      <p />
-      
-      <div class="widget">
-        <? //Jobs ?>
-        <div class="widget-header">
-          <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-          <h4>Jobs I Am Managing </h4>
-          <span class = "status">(<?= $fr_user->numberOfJobs('open', true); ?> Open
-          <div class="divide">&nbsp;</div>
-          <?= $fr_user->numberOfJobs('draft', true); ?> Closed)</span>
-          <div class ="down-arrow">
-          </div>
-        </div>
-        
-        <? if(count($jobs)>0): ?>
-          <ul>
-            <div class = "dropdown">
-                <table width = '100%'>
-                  <tr>
-                    <th class = "grey" width = '35%'>Title</th>
-                    <th><span class = "icon-entries-small grey">applicants</span></th>
-                    <th colspan = '2' ><span class = "icon-time-small grey">status</span></th>
-                  </tr>
-                  
-                 <tr>
-                    <th colspan = '4'><hr></td>
-                  </tr>
-                    <? foreach ( $jobs as $job ): ?>
-                      <? $job = $jobObject->load($job) ?>
-                        <tr>
-                          <td>
-                            <? $short_name = $job->_html->title ?>
-                              <? if (strlen($short_name) > 30): ?>
-                                <? $short_name = substr($short_name, 0, 30) . '...' ?>
-                              <? endif ?>
-                            <a class = 'bluelink' href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $short_name ?></a><br />
-                          </td>
-                          <td><span class = "bluetext">
-                            <?= $job->numberOfCandidates() ?></span>
-                          </td>
-                          
-                          <td><span class = "time">
-                            <?= $job->status() ?></span>
-                          </td>
-                          
-                          <? if($job->is('pending') or $job->isPrivate()) :?>
-                            <td class = "status-icon">
-                            <span class = "icon-status-green icon-left status">Private</span>
-                            </td>
-                            
-                          <? elseif ($job->is('open')) :?>
-                            <td class = "status-icon">
-                            <span class = "icon-status-green icon-left status">Public</span>
-                            </td>
-                          <? else :?>
-                            <td class = "status-icon">
-                              <span class = "icon-status-red icon-left status">Closed</span>
-                            </td>
-                          <? endif ?>
-                    <? endforeach ?>
-
-                  <tr>
-                    <th colspan = '4'>
-                      <hr>
-                    </td>
-                  </tr>
-                </table>
-              </div>
-        </ul>
-        <? endif ?>
-        <div class = "foot">
-          <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
-          <div class="divide">&nbsp;</div>
-          <div class = "bluetext"><a href = "<?= site_url('freelance/jobs/create/') ?>" class = "bluelink"> Post a New Job</a></div>
-        </div>
+  
+      <? if( count($cl_contests) > 0 ): ?>
+      <div class = "widget-dropdown">
+        <table width = '100%'>
+          <tr>
+            <th class = "grey" width = '35%'>Title</th>
+            <th><span class = "icon-entries-small grey">entries</span></th>
+            <th><span class = "icon-comments-small grey">comments</span></th>
+            <th colspan = '2'><span class = "icon-time-small grey time-icon">time remaining/date ended</span></th>
+          </tr>
+          <tr><th colspan = '5'><hr></th></tr>
+  
+          <? foreach($cl_contests as $contest): $contest = $contestObject->load($contest) ?>
+          <tr>
+            <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
+            <td>
+              <? $short_name = $contest->_html->name ?>
+              <? if (strlen($short_name) > 25): ?>
+                <? $short_name = substr($short_name, 0, 25) . '...' ?>
+              <? endif ?>
+              <a class = "bluelink" href="<?= $default_href ?>"><?= $short_name ?></a>
+            </td>          
+            <td><span class = "bluetext"><?= $contest->numberOfEntries() ?></span></td>
+            <td><span class = "bluetext"><?= $contest->commentsCount() ?></span></td>
+            <? if ( $contest->status('Open') ): ?>
+              <td class = "time"> <?= $contest->remainingTime() ?>
+              <? if ($contest->numberOfEntries() > 0): ?>
+                <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
+              <? endif ?>
+              </td>              
+              <td class = "status-icon"><span class = "icon-status-green icon-left status">Open</span></td>
+            <? elseif ($contest->status('Wrap Up')): ?> 
+              <td class = "time"> <?= $contest->remainingTime() ?> 
+                <? if (!$contest->winnersSelected() and $contest->numberOfEntries() > 0): ?>
+                  <br /><a class = "action yellow tiny" href = "<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>" >pick a winner!</a>
+                <? elseif( $contest->winnersSelected() and !$this->auth_user->rated($contest) and $contest->requiresRating() ): ?>
+                  <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">provide feedback</a>
+                <? endif ?>
+              </td>
+              <td class = "status-icon"><span class = "icon-status-yellow icon-left status">Wrap-up</span></td>
+            <? elseif ($contest->status('Complete')): ?>
+              <td class = "time"> <?= dateShort($contest->end_date()) ?></td>
+              <td class = "status-icon"><span class = "icon-status-red icon-left status">Closed</span></td>
+            <? endif ?>
+          </tr>
+          <? endforeach ?>
+          <tr><th colspan = '5'><hr></th></tr>
+        </table>
       </div>
       <? endif ?>
-      <p />
       
-      
-      <? if (count($pr_contests) > 0): ?>
-      <div class="widget">
-
-        <? //Contest entries ?>
-        <div class="widget-header">
-          <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
-          <h4>
-            Contests Entries
-          </h4>
-          <span class = "status">(<?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
+      <div class = "foot">
+        <div class = "bluetext"><a href = "<?= site_url('designtourney/projects/mine/client') ?>" class = "bluelink">View All </a></div>
+        <div class="divide">&nbsp;</div>
+        <div class = "bluetext"><a class = "bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></div>
+      </div>
+    </div>
+        
+    <p />
+  
+    <? // CLIENT - JOBS ?>
+    <div class="widget">
+      <div class="widget-header">
+        <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
+        <h4>Jobs I Am Managing </h4>
+        <span class = "status">
+          (<?= $fr_user->numberOfJobs('open', true); ?> Open
+          <div class="divide">&nbsp;</div>
+          <?= $fr_user->numberOfJobs('closed', true); ?> Closed)
+        </span>
+        <div class ="down-arrow"></div>
+      </div>
+  
+      <? if( count($cl_jobs) > 0 ): ?>
+      <div class = "widget-dropdown">
+        <table width = '100%'>
+          <tr>
+            <th class = "grey" width = '35%'>Title</th>
+            <th><span class = "icon-entries-small grey">applicants</span></th>
+            <th colspan = '2' ><span class = "icon-time-small grey job-status-icon">status</span></th>
+          </tr>
+          <tr><th colspan = '4'><hr></th></tr>
+          <? foreach ( $cl_jobs as $job ): $job = $jobObject->load($job) ?>
+          <tr>
+            <td>
+              <? $short_name = $job->_html->title ?>
+                <? if (strlen($short_name) > 25): ?>
+                  <? $short_name = substr($short_name, 0, 25) . '...' ?>
+                <? endif ?>
+              <a class = 'bluelink' href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $short_name ?></a><br />
+            </td>
+            <td><span class = "bluetext"><?= $job->numberOfCandidates() ?></span></td>
+            <td><span class = "time"><?= $job->status() ?></span></td>
+            <td><span class = "<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
+          </tr>
+          <? endforeach ?>
+          <tr><th colspan = '4'><hr></th></tr>
+        </table>
+      </div>
+      <? endif ?>
+  
+      <div class = "foot">
+        <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
+        <div class="divide">&nbsp;</div>
+        <div class = "bluetext"><a href = "<?= site_url('freelance/jobs/create/') ?>" class = "bluelink"> Post a New Job</a></div>
+      </div>
+    </div>
+    <? endif ?>
+    <p />      
+  
+    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or $this->auth_user->hasRole('provider') ): ?>
+    
+    <? // PROVIDER - CONTESTS ?>
+    <div class="widget">  
+      <div class="widget-header">
+        <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
+        <h4>Contests Entries</h4>
+        <span class = "status">
+          (<?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
           <div class="divide">&nbsp;</div>
           <?= $dt_user->numberOfContests('provider', 'Wrap Up') ?>  Wrap Up
           <div class="divide">&nbsp;</div>
-          <?= $dt_user->numberOfContests('provider', 'Complete') ?>  Closed)</span>
-          <div class ="down-arrow"></div>
-        </div>
-        
-        <? if (count($pr_contests) > 0): ?>
-          <ul>
-            <div class = "dropdown">
-            <table width = '100%'>
-              <tr>
-                <th class = "grey" width = '35%'>Title
-                </th>
-                <th><span class = "icon-entries-small grey">entries</span>
-                </th>
-                <th><span class = "icon-comments-small grey">comments</span>
-                </th>
-                <th class = "time-icon" colspan = '2'><span class = "icon-time-small grey">time remaining/date ended</span>
-                </th>
-              </tr>
-              
-              <tr>
-                <th colspan = '5'><hr></th>
-              </tr>
-              
-              <? foreach($pr_contests as $contest): $contest = $contestObject->load($contest) ?>
-                  <tr>
-                    <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
-                    <td>
-                      <? $short_name = $contest->_html->name ?>
-                      <? if (strlen($short_name) > 25): ?>
-                        <? $short_name = substr($short_name, 0, 25) . '...' ?>
-                      <? endif ?>
-                      <a class = "bluelink" href="<?= $default_href ?>"><?= $short_name ?></a>
-                      </td>
-                    
-                    <td><span class = "bluetext">
-                      <?= $contest->numberOfEntries() ?></span>
-                    </td>
-                    <td><span class = "bluetext"><?= $contest->commentsCount() ?></span>
-                    </td>
-                    <? if ( $contest->status('Open') ): ?>
-                      <td><span class = "time"> <?= $contest->remainingTime() ?></span>
-                      </td>
-                      <td class = "status-icon">
-                        <span class = "icon-status-green icon-left status">Open</span>
-                      </td>
-                    <? elseif ($contest->status('Wrap Up')): ?> 
-                      <td class = "time"><?= $contest->remainingTime() ?>
-                        <? if ($dt_user->wins($contest) ):  ?>
-                          <? if(!$contest->fileUploaded()) :?>
-                            <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
-                            <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
-                            </a>
-                          <? elseif(!$this->auth_user->rated($contest) and $contest->requiresRating()) : ?>
-                          <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
-                           <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
-                          </a>
-                          <? elseif(!$this->auth_user->rated($contest->owner())): ?>
-                            <? if($contest->getContestType() == category::$_TYPES['dt_project']) :?>
-                             Waiting for the contest holder to reply&nbsp;
-                                <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
-                              upload more files!
-                            </a>
-                            <? else: ?>
-                             <a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
-                             click here!
-                            </a>
-                            <? endif ?>
-                         <? endif ?>
-                        <? endif ?>
-                      </td>
-                      <td class = "status-icon"><span class = "icon-status-yellow icon-left status">Wrap-up</span></td>
-                    <? elseif ($contest->status('Complete')): ?>
-                      <td class = "time"> <?= dateShort($contest->end_date()) ?>
-                      </td>
-                      <td class = "status-icon"><span class = "icon-status-red icon-left status">Closed</span></td>
-                    <? endif ?>
-                  </tr>
-              <? endforeach ?>
-              
-              <tr>
-                <th colspan = '5'><hr></th>
-              </tr>
-            </table>
-          </div>
-        </ul>
-        <? endif ?>
-        
-        <div class = "foot">
-          <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
-          <div class="divide">&nbsp;</div>
-          <div class = "bluetext"><a class = "bluelink" href="<?= site_url('browse/OPEN/') ?>" class="action last">Browse Jobs &#38; Contests</a></div>
-        </div>
+          <?= $dt_user->numberOfContests('provider', 'Complete') ?>  Closed)
+        </span>
+        <div class ="down-arrow"></div>
       </div>
-      
-      <p />
-      
-      <div class="widget">
-        <!-- Job -->
-        <div class="widget-header">
-          <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-          <h4>
-            My Job Applications
-          </h4>
-          <span class = "status">(1 Open 
-          <div class="divide">&nbsp;</div>
-          3 Closed)</span>
-          
-          <div class ="down-arrow">
-            
-          </div>
-        </div>
 
-         
-          <ul>
-            <div class = "dropdown">
-                <table width = '100%'>
-                  <tr>
-                    <th class = "grey" width = '35%'>
-                      Title
-                    </th>
-                    <th><span class = "icon-entries-small grey">applicants</span>
-                    </th>
-                    <th colspan = '2'><span class = "icon-time-small grey">status</span>
-                    </th>
-                  </tr>
-                  
-                 <tr>
-                    <th colspan = '4'>
-                      <hr>
-                    </th>
-                  </tr>
-                  
-                 
-                    <? foreach ( $jobs as $job ): ?>
-                      <? $job = $jobObject->load($job) ?>
-                      <? if (!$fr_user->owns($job)) :?>
-                        <tr>
-                          <td>
-                            <? $short_name = $job->_html->title ?>
-                              <? if (strlen($short_name) > 30): ?>
-                                <? $short_name = substr($short_name, 0, 30) . '...' ?>
-                              <? endif ?>
-                            <a href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $job->_html->title ?></a><br />
-                          </td>
-                          <td><span class = "bluetext">
-                            <?= $job->numberOfCandidates() ?></span>
-                          </td>
-                          
-                          <td><span class = "time">
-                            <?= $job->status('short') ?></span>
-                          </td>
-                          
-                          <? if($job->is('pending') or $job->isPrivate()) :?>
-                            <td>
-                            <span class = "icon-status-green icon-left status">Private</span>
-                            </td>
-                            
-                          <? elseif ($job->is('open')) :?>
-                            <td class = "status-icon">
-                            <span class = "icon-status-green icon-left status">Public</span>
-                            </td>
-                          <? else :?>
-                            <td class = "status-icon">
-                              <span class = "icon-status-red icon-left status">Closed</span>
-                            </td>
-                          </tr>
-                        <? endif ?>
-                      <? endif ?>
-                    <? endforeach ?>
-                  
-                 
-                  
-                  <tr>
-                    <th colspan = '4'>
-                      <hr>
-                    </th>
-                  </tr>
-                </table>
-              </div>
-        </ul>
-        <div class = "foot">
-          <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
+      <? if( count($pr_contests) > 0 ): ?>
+      <div class = "widget-dropdown">
+        <table width = '100%'>
+          <tr>
+            <th class = "grey" width = '35%'>Title</th>
+            <th><span class = "icon-entries-small grey">entries</span></th>
+            <th><span class = "icon-comments-small grey">comments</span></th>
+            <th colspan = '2'><span class = "icon-time-small grey time-icon">time remaining/date ended</span></th>
+          </tr>
+          <tr><th colspan = '5'><hr></th></tr>
+          
+          <? foreach($pr_contests as $contest): $contest = $contestObject->load($contest) ?>
+          <tr>
+            <? $default_href = site_url(contest_uri($contest).'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>
+            <td>
+              <? $short_name = $contest->_html->name ?>
+              <? if (strlen($short_name) > 25): ?>
+                <? $short_name = substr($short_name, 0, 25) . '...' ?>
+              <? endif ?>
+              <a class = "bluelink" href="<?= $default_href ?>"><?= $short_name ?></a>
+            </td>
+            <td><span class = "bluetext"><?= $contest->numberOfEntries() ?></span></td>
+            <td><span class = "bluetext"><?= $contest->commentsCount() ?></span></td>
+            <? if ( $contest->status('Open') ): ?>
+              <td class = "time"><?= $contest->remainingTime() ?></td>
+              <td class = " status-icon"><span class = "icon-status-green icon-left status">Open</span></td>
+            <? elseif ($contest->status('Wrap Up')): ?> 
+              <td class = "time"> <?= $contest->remainingTime() ?> 
+              <? if ($dt_user->wins($contest) ):  ?>
+                <? if(!$contest->fileUploaded()) :?>
+                  <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                    <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
+                  </a>
+                <? elseif(!$this->auth_user->rated($contest) and $contest->requiresRating()) : ?>
+                  <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                    <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
+                  </a>
+                <? elseif(!$this->auth_user->rated($contest->owner())): ?>
+                  <? if($contest->getContestType() == category::$_TYPES['dt_project']) :?>
+                    Waiting for the contest holder to reply&nbsp;
+                    <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                      upload more files!
+                    </a>
+                  <? else: ?>
+                    <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                      click here!
+                    </a>
+                  <? endif ?>
+                <? endif ?>
+              <? endif ?>
+              </td>
+              <td><span class = "icon-status-yellow icon-left status">Wrap-up</span></td>
+            <? elseif ($contest->status('Complete')): ?>
+              <td class = "time"> <?= dateShort($contest->end_date()) ?></td>
+              <td><span class = "icon-status-red icon-left status">Closed</span></td>
+            <? endif ?>
+            </tr>
+          <? endforeach ?>
+        
+          <tr><th colspan = '5'><hr></th></tr>
+        </table>
+      </div>
+      <? endif ?>
+
+      <div class = "foot">
+        <div class = "bluetext"><a href = "<?= site_url('designtourney/projects/mine/provider') ?>" class = "bluelink">View All </a></div>
+        <div class="divide">&nbsp;</div>
+        <div class = "bluetext"><a class = "bluelink" href="<?= site_url('browse/OPEN/') ?>" class="action last">Browse Jobs &#38; Contests</a></div>
+      </div>
+    </div>
+    
+    <p />
+    
+    <? // PROVIDER - JOB APPLICATIONS ?>
+    <div class="widget">
+      <div class="widget-header">
+        <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
+        <h4>My Job Applications</h4>
+        <span class = "status">
+          (1 Open 
           <div class="divide">&nbsp;</div>
-          <div class = "bluetext"><a href = "<?= site_url('browse/OPEN/') ?>" class = "bluelink">Browse Jobs &#38; Contests</a></div>
-        </div>
+          3 Closed)
+        </span>
+        <div class ="down-arrow"></div>
+      </div>
+
+      <? if( count($pr_jobs) > 0 ): ?>
+      <div class = "widget-dropdown">
+        <table width = '100%'>
+          <tr>
+            <th class = "grey" width = '35%'>Title</th>
+            <th><span class = "icon-entries-small grey">applicants</span></th>
+            <th colspan = '2'><span class = "icon-time-small grey job-status-icon">status</span></th>
+          </tr>
+          <tr><th colspan = '4'><hr></th></tr>
+          <? foreach ( $pr_jobs as $job ): $job = $jobObject->load($job) ?>
+          <tr>
+            <td>
+              <? $short_name = $job->_html->title ?>
+                <? if (strlen($short_name) > 25): ?>
+                  <? $short_name = substr($short_name, 0, 25) . '...' ?>
+                <? endif ?>
+              <a class = "bluelink" href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $short_name ?></a><br />
+            </td>
+            <td><span class = "bluetext"><?= $job->numberOfCandidates() ?></span></td>
+            <td class = "time"><span><?= $job->status('short') ?></span></td>
+            <td class = "status-icon"><span class = "<?= $job->getStatusIcon() ?> icon-left status status-icon "><?= $job->status('posting') ?></span></td>
+          <? endforeach ?>
+          </tr>
+          <tr><th colspan = '4'><hr></th></tr>
+        </table>
       </div>
       <? endif ?>
       
-      
+      <div class = "foot">
+        <div class = "bluetext"><a href = "#" class = "bluelink">View All </a></div>
+        <div class="divide">&nbsp;</div>
+        <div class = "bluetext"><a href = "<?= site_url('browse/OPEN/') ?>" class = "bluelink">Browse Jobs &#38; Contests</a></div>
+      </div>
     </div>
-    <div class="span-9 last">
+    <? endif ?>
+        
+    <div class="span-5 last">
       <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
         <div class="append-bottom">
           Profile Completeness:
@@ -504,143 +342,6 @@
           to improve your chances of getting an interview.
         </div>
       <? endif ?>
-      <? if ( $this->auth_user->hasCompleted('registration') ): // FREELANCER CONTRACTS ?>
-        <div class="portalBlock span-9">
-          <div class="portalHeader">
-            <h3>Current Contracts</h3>
-          </div>
-          <div class="portalContent">
-            <? if ( count($assignments) > 0 ): ?>
-              <? foreach ( $assignments as $assignment ):?>
-                <? $assignment = $assignmentObject->load($assignment) ?>
-                <div class="span-6">
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>"><?= $assignment->job()->_html->title ?></a><br />
-                  <strong>Status: </strong><?= $assignment->status() ?><br />
-                  <strong>Paid to Date: </strong><?= money($assignment->paidToDate($this->auth_user)) ?><br />
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id).'/#message-form' ?>" title="Send Message">[Send Message]</a>
-                  <? if( $this->auth_user->id == $assignment->job()->owner_id ): ?>
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="Manage Contract">[Manage Contract]</a>
-                  <? endif ?>
-                </div>
-                <div class="span-2 align-center">
-                  <? $person = $this->auth_user->isClient() ? $assignment->provider() : $assignment->client() ?>
-                  <? $badge = $person->htwApproved() ?>
-                  <? $type = $this->auth_user->isClient() ? 'freelancer-profile' : 'employer-profile' ?>
-                  <a href="<?= site_url($type.'/'.$person->_html->user_name) ?>" class="profile">
-                    <img src="<?= $person->avatar() ?>" class="avatar" />
-                    <? if ( $badge ): ?>
-                      <img src="<?= $badge->small_url() ?>" class="badge" />
-                    <? endif ?>
-                  </a>
-                  <a href="<?= site_url($type.'/'.$person->_html->user_name) ?>"><?= $person->_html->displayName() ?></a>
-                </div>
-                <? if( $assignment->finalPaymentIsWithheld() ): ?>
-                  <div class="span-8">
-                    <a class="action yellow right" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
-                  </div>
-                <? endif ?>
-                <hr class="span-8 prepend-top" />
-              <? endforeach ?>
-            <? else: ?>
-              <p class="span-8">You have no active contracts.</p>
-            <? endif ?>
-            <div class="span-8 align-right append-bottom">
-              <a href="<?= site_url('freelance/assignments') ?>">View Contracts</a>
-            </div>
-          </div>
-        </div>
-      <? endif ?>
-      <? if ( $this->auth_user->hasCompleted('registration') ): // PAYMENTS ?>
-        <div class="portalBlock span-9">
-          <div class="portalHeader">
-            <h3>Payments</h3>
-          </div>
-          <div class="portalContent">
-            <? if ( $this->auth_user->isProvider() and count($this->auth_user->withdrawalMethods()) == 0 ): ?>
-              <a class="span-8 red" href="<?= site_url('financials/withdrawals') ?>">Add a withdrawal method now.</a>
-            <? elseif ( $this->auth_user->isClient() and count($this->auth_user->paymentMethods()) == 0 ): ?>
-              <p class="span-8">If you want to hire someone, you need a verified payment method.</p>
-              <a class="span-8" href="<?= site_url('financials/payments') ?>">Please enter your payment method now.</a>
-            <? endif ?>
-            <div class="span-8 append-bottom prepend-top">
-              <div class="span-4">Balance:</div>
-              <div class="span-4 last"><?= money($this->auth_user->balance($now)) ?></div>
-              <div class="span-4">
-                <?= $this->auth_user->isProvider() ? 'Available for Withdrawal:' : 'Pending Transactions:' ?>
-              </div>
-              <div class="span-4 last"><?= money($this->auth_user->balance($now, 1)) ?></div>
-            </div>
-            <div class="span-8 align-right append-bottom">
-              <a href="<?= site_url('financials') ?>">View Financial Activities</a>
-            </div>
-          </div>
-        </div>
-      <? endif ?>
-      <div class="portalBlock span-9">
-        <div class="portalHeader">
-          <h3>Help Center</h3>
-        </div>
-        <div class="portalContent">
-          <ul>
-            <li>
-              <a href="http://hiretheworld.zendesk.com/entries/471006-what-is-hiretheworld" target="_blank">
-                What is HiretheWorld?
-              </a>
-            </li>
-            <li>
-              <a href="http://hiretheworld.zendesk.com/entries/471302-what-should-i-sign-up-as" target="_blank">
-                What should I sign up as?
-              </a>
-            </li>
-            <li>
-              <a href="http://hiretheworld.zendesk.com/entries/471364-how-can-i-can-contact-hiretheworld" target="_blank">
-                How can I contact HiretheWorld?
-              </a>
-            </li>
-            <? if ( $this->auth_user->isProvider() ): ?>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/472357-what-does-it-cost-to-be-freelancer" target="_blank">
-                  What does it cost to be freelancer?
-                </a>
-              </li>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/472458-i-won-how-do-i-get-paid" target="_blank">
-                  I won! How do I get paid?
-                </a>
-              </li>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/472466-as-a-design-freelancer-what-format-am-i-required-to-submit-entries-in" target="_blank">
-                  As a Design Freelancer, what format am I required to submit entries in?
-                </a>
-              </li>
-            <? else: ?>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/471372-does-hiretheworld-provide-a-legal-contract-for-contests-and-freelance-jobs" target="_blank">
-                  Does HiretheWorld provide a legal contract for contests and freelance jobs?
-                </a>
-              </li>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/471379-how-does-a-contest-work" target="_blank">
-                  How does a contest work?
-                </a>
-              </li>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">
-                  How can I ensure that my contest will receive a lot of entries?
-                </a>
-              </li>
-              <li>
-                <a href="http://hiretheworld.zendesk.com/entries/472326-what-is-the-design-contest-guarantee" target="_blank">
-                  What is the Design Contest Guarantee?
-                </a>
-              </li>
-            <? endif ?>
-          </ul>
-          <div class="span-8 align-right append-bottom">
-            <a href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">View All</a>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
-<? endif ?>
+</div>

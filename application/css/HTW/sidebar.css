@@ -1,0 +1,306 @@
+/*----------------------------------------
+ *
+ * Sidebar, main components
+ *
+ ----------------------------------------*/
+
+/* Content container */
+.sidebar {
+  border-right: 1px solid #dedede;
+  display: inline-block;
+  min-height: 700px;
+  margin-top: -19px;
+}
+
+/* Sidebar section, holds one header and one list */
+.sidebar .section {
+  margin: 0px 0px 10px 0px;
+}
+
+/* General link properties*/
+.sidebar a {
+  color: #0978BE;
+  text-decoration: none;
+}
+
+.sidebar a:hover {
+  text-decoration: underline;
+}
+
+/* Keeps the cursor as the default when hovering over text */
+.sidebar:hover {
+  cursor: default;
+}
+
+/*----------------------------------------
+ *
+ * Sidebar Header, main components
+ *
+ ----------------------------------------*/
+
+/* Container, for the black header */
+ .sidebar .header {
+  background: #363535 url('/application/images/sidebar/sidebar-bg.png') repeat-x 50% 0;
+  padding: 5px;
+  border: 1px solid #2E2727;
+}
+
+/* Header */
+.sidebar .header h4 {
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 0px;
+  line-height: 10px;
+}
+
+/* Sub-caption */
+.sidebar .header span {
+  color: #FFFFFF;
+  font-size: 12px;
+}
+
+/*----------------------------------------
+ *
+ * Sidebar List, major components
+ *
+ ----------------------------------------*/
+
+/* Container */
+.sidebar .list {
+  position: relative;
+}
+.sidebar .list ul {
+  background: #FFFFFF;
+  border-left: 1px solid #CCCCCC;
+  border-bottom: 2px solid #dedede;
+  border-top: 1px solid #FFFFFF;
+  display: none;
+  margin: 0px;
+  padding: 5px 0px 5px 10px;
+}
+
+/* Sidebar list item */
+.sidebar .list li {
+  list-style-type: none;
+  padding: 0px 0px 5px 0px;
+  margin-right: 5px;
+}
+
+/* Sidebar list menu header */
+.sidebar .list h5 {
+  position: relative;
+  background: #F2F5F4;
+  color: #0978BE;
+  border-bottom: 1px solid #d7d7d7;
+  border-top: 1px solid #fff;
+  border-left: 1px solid #e5e6e6;
+  margin: 0px;
+  padding: 5px 10px 5px 5px;
+  font-size: 14px;
+  font-weight: bolder;
+}
+
+.sidebar .list a {
+  font-size: 12px;
+  display: inline-block;
+  width: 100%;
+}
+
+/* Quick-link lists have wider click range */
+.sidebar .list a.quick-link {
+  font-size: 12px;
+  display: -moz-inline-box;
+  display: inline-block;
+  width: 170px;
+}
+
+/*----------------------------------------
+ *
+ * Sidebar List, header wrappers (used to move sticky items to the right)
+ *
+ ----------------------------------------*/
+
+/* List header container, sets the width of the header */
+.sidebar .list h5 div {
+  padding: 0px;
+}
+
+/* List item container, sets the width of the item */
+.sidebar .list li div {
+  display: inline-block;
+  width: 125px;
+  padding: 0px;
+}
+
+
+/*----------------------------------------
+ *
+ * Sidebar List, sticky items (the icons on the right side of a list)
+ *
+ ----------------------------------------*/
+ 
+/* Up-pointing blue triangle */
+.sidebar .list div.up-blue-arrow,
+.sidebar .list div.down-blue-arrow {
+  border-color: transparent transparent #0065b3 transparent;
+  border-style: solid;
+  border-width: 6px;
+  display: inline-block;
+  height: 0px;
+  width: 0px;
+  vertical-align: middle;
+  position: absolute;
+  top: 5px;
+  right: 10px;
+}
+/* Down-pointing blue triangle */
+.sidebar .list div.down-blue-arrow {
+  border-color: #0065b3 transparent transparent transparent;
+}
+
+/* Yellow-bordered sticky button notice */
+.sidebar .list a.sticky {
+  position: absolute;
+  padding: 0px 2px 0px 2px;
+  min-width: 30px;
+  width: 30px;
+  right: 5px;
+  top: 5px;
+}
+
+.sidebar .list a.sticky:hover {
+  /*cursor: default;*/
+  /*text-decoration: none;*/
+}
+
+/*----------------------------------------
+ *
+ * Sidebar Counter, main components
+ *
+ ----------------------------------------*/
+
+/* Container, the .list is here to override the div css in the lists */
+.sidebar .list .counter-container {
+  position: absolute;
+  white-space: nowrap;
+  width: 33px;
+  right: 5px;
+  top: 5px;
+}
+/* This gets us absolute within relative for the arrow and counter. */
+.sidebar .list .counter {
+  position: relative;
+}
+
+
+/* Left-pointing black arrow */
+.sidebar .counter div.left-black-arrow {
+  position: absolute;
+  border-color: transparent #3a3130 transparent transparent;
+  border-style: solid;
+  border-width: 5px;
+  top: 2px;
+}
+
+/* Number counter */
+.sidebar .counter div.counter-box {
+  position: absolute;
+  background: #3a3130;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 2px 3px 2px 4px;
+  text-align: center;
+  cursor: default;
+  top: -3px;
+  left: 10px;
+  width: auto;
+  text-shadow: 1px 1px 1px #000;
+}
+
+/* Expanded content, shown beside the number counter */
+.sidebar .counter span {
+  display: none;
+}
+
+/*----------------------------------------
+ *
+ * Sidebar List Overlay, main components
+ *
+ ----------------------------------------*/
+
+/* Container, the height is set to zero so it does not occupy space */
+.sidebar .list-overlay {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+
+/* Overlay screen */
+.sidebar .list-overlay div.screen {
+  position: relative;
+  background: url('/application/images/sidebar/sidebar-overlay.png') repeat;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Overlay text */
+.sidebar .list-overlay h4 {
+  color: #fff;
+  font-weight: bold;
+  z-index: 5;
+  margin: 0 auto;
+  padding: 0.8em 0 0.5em 0;
+  width: 70%;
+}
+
+/* Overlay button link */
+.sidebar .list-overlay a {
+  color: #fff;
+  padding: 5px;
+  margin: 0px;
+  z-index: 5;
+  width: 70%;
+}
+
+/*----------------------------------------
+ *
+ * Sidebar Profile, main components
+ *
+ ----------------------------------------*/
+
+/* Container */
+.sidebar .profile {
+  padding: 10px 0px 15px 0px;
+}
+
+/* Profile image */
+.sidebar .profile img {
+  float: left;
+  min-width: 50px;
+  max-width: 50px;
+  min-height: 50px;
+  max-height: 50px;
+}
+
+/* Container for the username and edit link */
+.sidebar .profile div {
+  display: inline-block;
+  line-height: 10px;
+  margin: 5px 5px 20px 5px;
+}
+
+/* Username container */
+.sidebar .profile span {
+  color: #0978BE;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.sidebar .profile a {
+  font-size: 10px;
+}

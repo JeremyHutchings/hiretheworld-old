@@ -1,4 +1,4 @@
-<? $cnt = $this->auth_user->numberOfContests(); ?>
+<? $cnt = $this->auth_user->numberOfContests($user_type, 'all'); ?>
 <? if( $cnt > 0 ): ?>
 <? // PAGE HEADER ?>
 <div id="page-header" class="container prepend-top">
@@ -6,23 +6,23 @@
   <div id="subnavigation" class="container">
     <ul class="button-tabs">
       <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/projects/mine/all') ?>" title="All Contests">
+        <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/all') ?>" title="All Contests">
           All Contests<? if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/projects/mine/active') ?>" title="Open Contests">
-          Open<? $cnt = $this->auth_user->numberOfContests('client', 'active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+        <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/active') ?>" title="Open Contests">
+          Open<? $cnt = $this->auth_user->numberOfContests($user_type, 'active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/projects/mine/archive') ?>" title="Closed Contests">
-          Closed<? $cnt = $this->auth_user->numberOfContests('client', 'archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+        <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/archive') ?>" title="Closed Contests">
+          Closed<? $cnt = $this->auth_user->numberOfContests($user_type, 'archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
       <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/projects/mine/draft') ?>" title="Draft Contests">
-          Drafts<? $cnt = $this->auth_user->numberOfContests('client', 'draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
+        <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/draft') ?>" title="Draft Contests">
+          Drafts<? $cnt = $this->auth_user->numberOfContests($user_type, 'draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
         </a>
       </li>
     </ul>

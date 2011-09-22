@@ -19,7 +19,7 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  protected function myList($tab = 'active', $subTitle = 'Active Jobs')
+  protected function myList($tab = 'active')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -29,12 +29,10 @@ class Jobs extends CI_Controller {
       $data['assignmentObject'] = $this->assignment;
       $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0), array('start_date' => 'DESC', 'publish_date' => 'DESC'));
 
-      $data['view'] = 'list-view';
-      $data['view_tab'] = 'jobs/list';
-      $data['page'] = 'jobs/'.$tab;
+      $data['view'] = 'jobs/list';
+      $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Postings';
-      $data['page_subtitle'] = $subTitle;
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
 
@@ -54,22 +52,22 @@ class Jobs extends CI_Controller {
 
   public function draft()
   {
-    $this->myList('draft', 'Draft Job Postings');
+    $this->myList('draft');
   }
 
   public function archive()
   {
-    $this->myList('archive', 'Archive');
+    $this->myList('archive');
   }
 
   public function all()
   {
-    $this->myList('all', 'All Jobs');
+    $this->myList('all');
   }
 
   public function active()
   {
-    $this->myList('active', 'Active Jobs');
+    $this->myList('active');
   }
 
   public function view($id, $filter = 'active')

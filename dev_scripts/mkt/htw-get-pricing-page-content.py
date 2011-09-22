@@ -7,7 +7,7 @@ This is for auto-generating static content, not dynamic.
 
 """
 
-import sys, MySQLdb
+import sys, pymysql
 
 # get calling paramters
 if len(sys.argv) != 2: 
@@ -17,10 +17,10 @@ if len(sys.argv) != 2:
 # types: design = 3, idea = 8
 current_type = int(sys.argv[1])
 
-conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw")
+conn = pymysql.connect (host = "localhost", user = "root", passwd = "", db = "htw")
 cursor = conn.cursor ()
 
-# Get categries for current_type contests
+# Get categories for current_type contests
 types_sql = """select 
     c.id,
     c.name as category,
@@ -45,16 +45,20 @@ for r_type in r_types:
     print '  <div class="span-3 tab"><h3>%s</h3></div>' % pt_category
     print '  <div class="span-21 last">'
 
-    project_types_sql = """select 
-        dt_pt.name as project_type, 
+    project_types_sql = """SELECT DISTINCT
+        dt_pt.name AS project_type, 
         dt_pt.description, 
-        dt_pt.minimum_price,
-        (select count(*) from dt_projects where dt_projects.project_type_id = dt_pt.id) as total_contests
-        from dt_project_types as dt_pt 
-        inner join categories as c on dt_pt.category_id = c.id 
-        where c.type = %d
-        and c.id = %d
-        order by total_contests desc, minimum_price desc;""" % (current_type, pt_cat_id)
+        dt_pt.minimum_price + budget.fee AS minimum_price,
+        (SELECT COUNT(*) FROM dt_projects WHERE dt_projects.project_type_id = dt_pt.id) AS total_contests
+        FROM dt_project_types AS dt_pt 
+        INNER JOIN categories AS c ON dt_pt.category_id = c.id 
+        INNER JOIN contest_budget_types_features_project_types AS budget_feat ON dt_pt.id = budget_feat.project_type_id
+        INNER JOIN contest_budget_types AS budget ON budget.id = budget_feat.contest_budget_type_id
+        WHERE c.type = %d
+        AND c.id = %d
+        AND budget.end_date IS NULL 
+        AND budget.name = 'budget'
+        ORDER BY total_contests DESC, minimum_price DESC;""" % (current_type, pt_cat_id)
 
     cursor.execute (project_types_sql)
     r_project_types = cursor.fetchall ()
@@ -71,7 +75,7 @@ for r_type in r_types:
 
         print '  <div class="price-item">'
         print '    <h4>%s</h4>' % pt_name
-        print '    <p>%s, minimum prizes start at $%d.</p>' % (pt_description, pt_min_price)
+        print '    <p>%s, starting at $%d.</p>' % (pt_description, pt_min_price)
         print '    <a href="/users/register/?register_action=start-a-contest" class="action small go-right">start %s %s contest</a>' % (a_an, pt_name.lower())
         print '  </div>'
 
