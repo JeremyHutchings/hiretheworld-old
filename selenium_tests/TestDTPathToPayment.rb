@@ -19,15 +19,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    `ruby #{File.dirname(__FILE__)}/helpers/DBCleanLocal.rb`
-
-    db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/config/database.yml")).result)
-    db_host     = db['local']['host']
-    db_username = db['local']['username']
-    db_password = db['local']['password']
-    db_database = db['local']['database']
-    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
-
+    prime_database
     make_browser
     $wait = Selenium::WebDriver::Wait.new(:timeout => 10) # if elem isn't ready in 10s, it's too slow and something's gone wrong
   end
