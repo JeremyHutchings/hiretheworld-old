@@ -43,7 +43,7 @@ $(function(){
   {
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
-    var amount = $(this).val().replace(/,/g, '');
+    var amount = $(this).val().replace(/,$/g, '');
     var tax    = amount * fee_rate * tax_rate;
     var total_charge = amount * 1 + tax;
     $('div#tax').html('$' + tax.toFixed(2));
