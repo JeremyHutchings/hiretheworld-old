@@ -734,6 +734,10 @@ class Users extends CI_Controller {
     }
   }
 
+  /*
+   * Called by AJAX when you click the edit button under job categories in user profile.
+   *
+   */
   function editCategories()
   {
     if( $this->auth_user->loggedIn() )

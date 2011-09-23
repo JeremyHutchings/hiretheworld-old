@@ -59,8 +59,8 @@ div.portfolioPlaceholder
   margin-bottom: 2px;
 }
 .profileEdit, .profileAdd, .profileCancel, .profileSave {
-  float: right;
-  margin-top: 2px;
+ /* float: right;
+  margin-top: 2px; */
 }
 .profileEdit img {
   vertical-align: top;
