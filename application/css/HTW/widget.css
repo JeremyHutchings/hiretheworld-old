@@ -87,8 +87,6 @@
 /* properties of Arrow pointing down */
 .widget .down-arrow {
   float: right;
-  padding-top: 4px;
-  padding-right: 5px;
   background: url("/application/images/widget/dashboard-widgets-down.png") no-repeat left;
   width: 25px;
   height: 25px;
@@ -97,8 +95,6 @@
 /* properties of arrow pointing up */
 .widget .up-arrow{
   float: right;
-  padding-top: 4px;
-  padding-right: 5px;
   background: url("/application/images/widget/dashboard-widgets-up.png") no-repeat left;
   width: 25px;
   height: 25px;
@@ -138,9 +134,9 @@
   min-width: 8em;
 }
 
-.widget .widget-dropdown .status{
+.widget .widget-dropdown tbody td.job-status{
   font-size: 100%;
-  min-width: 11em;
+  width: 14.5em;
 }
 
 /* overwrite the td of stripped colors */
@@ -151,6 +147,16 @@
 
 .widget .widget-dropdown table{
   margin-bottom: 0px;
+}
+
+.widget .widget-dropdown a.number 
+{
+  text-decoration: none;
+}
+
+.widget .widget-dropdown a.number:hover 
+{
+  text-decoration: underline;
 }
 
 /* properties of horizontal bar */
@@ -164,6 +170,7 @@
   padding: 0px 2px 0px 2px;
   min-width: 30px;
   font-size: 90%;
+  margin: 0
 }
 
 .widget .widget-dropdown a.sticky:hover {
@@ -185,10 +192,10 @@
 
 
 
-.widget .widget-dropdown th {
-  margin: 0;
+.widget .widget-dropdown .applicants {
+  width: 70px;
 }
 
 .widget .widget-dropdown .job-status-icon {
-  width: 25em;
+
 }

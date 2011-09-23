@@ -73,12 +73,14 @@ class Candidate extends BaseModel
       return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
     elseif( $status == 'active' )
       return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['hired'], self::$_STATUS['pending']);
+    elseif( $status == 'open' )
+      return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending']);
     elseif( isset( $status ) and ($status != 'all') )
     {
-      if (is_array($status))
+      if( is_array($status) )
       {
         $filter = array();
-        foreach ($status as $cur)
+        foreach( $status as $cur )
         {
           $ret = self::statusFilter($cur);
           if( is_array($ret) ) $filter = array_merge($filter, $ret);

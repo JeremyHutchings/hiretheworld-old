@@ -19,7 +19,7 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  protected function myList($tab = 'active')
+  public function mine($tab = 'active')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -49,29 +49,9 @@ class Jobs extends CI_Controller {
     }
   }
 
-  function index($tab = 'active')
+  public function index()
   {
-    $this->$tab();
-  }
-
-  public function draft()
-  {
-    $this->myList('draft');
-  }
-
-  public function all()
-  {
-    $this->myList('all');
-  }
-
-  public function archive()
-  {
-    $this->myList('archive');
-  }
-
-  public function active()
-  {
-    $this->myList('active');
+    $this->mine('active');
   }
 
   public function view($id, $filter = 'active')

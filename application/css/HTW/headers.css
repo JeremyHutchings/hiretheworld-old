@@ -25,5 +25,6 @@
 #page-header {
 	display: block;
 	float: left;
+	width: 100%;
 	margin-bottom: 24px;
 }
