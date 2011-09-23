@@ -15,7 +15,7 @@ class Projects extends CI_Controller
     $this->config->setSite('hiretheworld');
     $this->load->model('htw_user', 'user', true);
     $this->load->model('SystemProject', 'SystemProject', true);
-    $this->load->model('UsersFilters', 'UsersFilters', true);
+    $this->load->model('UserFilter', 'UserFilter', true);
     $this->load->helper('form');
   }
 
@@ -31,7 +31,7 @@ class Projects extends CI_Controller
    * populate $data[] for function update
    *
    * Called by both functions browse and update.  Assumes that both the
-   * SystemProject and UsersFilters models are already loaded.
+   * SystemProject and UserFilter models are already loaded.
    *
    * @return array
    */
@@ -59,13 +59,13 @@ class Projects extends CI_Controller
 
     $data['filters'] = $this->auth_user->filters();
 
-    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, $begin_page * 10);
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10);
     $data['system_project'] = $this->SystemProject;
-    $data['user_filter'] = $this->UsersFilters;
+    $data['user_filter'] = $this->UserFilter;
 
     $this->load->library('pagination');
     $config['base_url'] = site_url('projects/update');
-    $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
+    $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UserFilter) / 10 );
     $config['num_links'] = 3;
     $config['per_page'] = 1;
     $config['cur_page'] = $per_page;
@@ -87,7 +87,7 @@ class Projects extends CI_Controller
    */
   public function browse($username = null, $filter = null)
   {
-    $this->UsersFilters->readUserFilter($username, $filter);
+    $this->UserFilter->readUserFilter($username, $filter);
 
     // might have to use the last saved user filter
     $postdata = '';
@@ -99,7 +99,7 @@ class Projects extends CI_Controller
       $postdata = $this->session->userdata('current_filter');
       $lastpage = $this->session->userdata('current_filter_page');
 
-      $this->UsersFilters->populateFromJSON($postdata);
+      $this->UserFilter->populateFromJSON($postdata);
     }
 
     $data['assets'] = get_assets('projects/browse');
@@ -109,9 +109,9 @@ class Projects extends CI_Controller
 
     $data['uri'] = $this->uri->uri_string;
 
-    $data['user_filter'] = $this->UsersFilters;
-    $data['contest_categories'] = $this->UsersFilters->getContestStates();
-    $data['job_categories'] = $this->UsersFilters->getFreelanceStates();
+    $data['user_filter'] = $this->UserFilter;
+    $data['contest_categories'] = $this->UserFilter->getContestStates();
+    $data['job_categories'] = $this->UserFilter->getFreelanceStates();
 
     // clear post data because we don't post to the browse page
     $this->session->set_userdata('current_filter', '');
@@ -156,8 +156,8 @@ class Projects extends CI_Controller
       $postdata = $this->session->userdata('current_filter');
     }
 
-    $this->UsersFilters->readUserFilter($username, $filter);
-    $this->UsersFilters->populateFromJSON($postdata);
+    $this->UserFilter->readUserFilter($username, $filter);
+    $this->UserFilter->populateFromJSON($postdata);
 
     $data = $this->getUpdateData();
     $data['postdata'] = $postdata;
@@ -173,12 +173,12 @@ class Projects extends CI_Controller
    */
   public function saveFilter()
   {
-    $this->UsersFilters->defaultFilter();
-    $this->UsersFilters->populateFromJSON($this->input->post());
-    $this->UsersFilters->name = $this->input->post('filter_name');
-    $this->UsersFilters->user_id = $this->auth_user->id;
-    $this->UsersFilters->save();
-    redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UsersFilters->name);
+    $this->UserFilter->defaultFilter();
+    $this->UserFilter->populateFromJSON($this->input->post());
+    $this->UserFilter->name = $this->input->post('filter_name');
+    $this->UserFilter->user_id = $this->auth_user->id;
+    $this->UserFilter->save();
+    redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UserFilter->name);
   }
 
   /**
@@ -188,7 +188,7 @@ class Projects extends CI_Controller
    */
   public function deleteFilter()
   {
-    $data['data'] = json_encode($this->UsersFilters->delete($this->auth_user->id, $this->input->get('id')));
+    $data['data'] = json_encode($this->UserFilter->delete($this->auth_user->id, $this->input->get('id')));
     $this->load->view('ajax-response', $data);
   }
 
@@ -200,7 +200,7 @@ class Projects extends CI_Controller
    */
   public function renameFilter()
   {
-    $data['response'] = $this->UsersFilters->rename($this->auth_user->id, $this->input->get('id'), $this->input->get('name'));
+    $data['response'] = $this->UserFilter->rename($this->auth_user->id, $this->input->get('id'), $this->input->get('name'));
     if ($data['response'])
     {
       $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));

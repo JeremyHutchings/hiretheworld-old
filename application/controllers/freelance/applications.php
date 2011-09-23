@@ -198,6 +198,7 @@ class Applications extends CI_Controller {
     {
       $this->load->model('candidate', 'candidate', true);
       $invited = $this->job->candidate($this->auth_user->id)->is('invited');
+      //TODO: Make the file upload section correspond to P2P logic
       if( $_FILES['attachment']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
@@ -216,8 +217,8 @@ class Applications extends CI_Controller {
       }
       if( !$errors )
       {
-        $this->application->populate( $this->input );
-        $this->application->provider_id = $this->auth_user->id;
+        // $this->application->populate( $this->input );
+        // $this->application->provider_id = $this->auth_user->id;
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);

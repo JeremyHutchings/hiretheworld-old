@@ -97,7 +97,9 @@ class Jobs extends CI_Controller {
       $this->load->model('candidate', 'application', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
+      $this->load->model('file');
       $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $id) );
+      $returnedFile = $this->file->read(array('project_id' => $this->job->id, 'type' => $this->file->type('fjpf')->id));
 
       $data['job'] = $this->job;
       $data['application'] = $this->application;
@@ -106,7 +108,7 @@ class Jobs extends CI_Controller {
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
       $data['invMsg'] = $this->application->_html->inviteMsg();
-
+      $data['file'] = $returnedFile;
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
       $data['page_title'] = $this->job->title;
@@ -245,17 +247,12 @@ class Jobs extends CI_Controller {
           $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);
+
           if( !$this->upload->do_upload('attachment') )
           {
             $errors = $this->upload->display_errors(); // this gets the standard display error
             if ($_FILES['attachment']['size'] >= $config['max_size']) // if it is a file size error, use this message instead
               $errors = 'There was a problem uploading your file. Please make sure your file is less than 4MB in size and try again.';
-          }
-          else
-          {
-            $data = $this->upload->data();
-            if( !$this->job->saveFile($data) )
-              $errors = 'Error uploading file. Please try again';
           }
         }
 
@@ -294,6 +291,14 @@ class Jobs extends CI_Controller {
 
           // Save the job
           $this->job->save();
+          if( $_FILES['attachment']['name'] != '' )
+          {
+            $this->load->model('file');
+            $this->file->clear();
+            $this->file->type = $this->file->type('fjpf')->id;
+            $this->file->project_id = $this->job->id;
+            $this->file->save( $this->upload->data());
+          }
           $this->job->saveSkills($this->input->post('skills'));
 
           // if it's a draft, contractors should not be notified
@@ -315,7 +320,7 @@ class Jobs extends CI_Controller {
             if (!$this->auth_user->hasCompleted('email'))
               $this->auth_user->saveLastProject($this->job->id, 3);
 
-            elseif ( !$this->job->notification_sent and ENVIRONMENT == 'production')
+            elseif ( ENVIRONMENT == 'production')
             {
               $this->load->helper('email');
               $data['user']->email_address = 'moderation@hiretheworld.com';
@@ -354,36 +359,6 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in first.');
       redirect('users/login');  // checked message and aware of problems
     }
-  }
-
-  private function notifyContractors($id)
-  {
-    $this->load->model('subcategory', 'subcategory', true);
-    $this->load->model('htw_user', 'contractorObject', true);
-
-    // read the job
-    $this->job->read($id);
-
-    // find interested contractors
-    $this->subcategory->read($this->job->subcategory_id);
-    $this->contractors = $this->subcategory->category()->contractors();
-
-    $data['subcategory'] = $this->subcategory;
-    $data['job'] = $this->job;
-    $data['subject'] = 'New Jobs at Hiretheworld.com';
-    $data['recipients'] = '';
-    $br = '';
-    // loop through and grab all them emails
-    foreach( $this->contractors as $contractor )
-    {
-      $c = $this->contractorObject->load($contractor);
-      if( $c->prefers(34) ) // New Jobs notification
-      {
-        $data['recipients'] .= $br . $c->email_address;
-        $br = ', ';
-      }
-    }
-    sendMassEmail('emails/new-job-notification', $data);
   }
 
   /**
@@ -494,14 +469,6 @@ class Jobs extends CI_Controller {
       $this->job->read($id);
       $this->job->approve();
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
-
-      if( !$this->job->notification_sent and !$this->job->private and $this->job->status == job::$_STATUS['open'] )
-      {
-        $this->notifyContractors($this->job->id);
-        $this->job->notification_sent = 1;
-        $this->job->save();
-        $this->session->set_usermsg(2, "Notifications have been sent out to interested contractors.");
-      }
 
       redirect('admin/jobs');
     }

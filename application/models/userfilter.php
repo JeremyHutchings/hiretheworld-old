@@ -7,7 +7,7 @@
  * @package Application
  * @subpackage Models
  */
-class UsersFilters extends BaseModel
+class UserFilter extends BaseModel
 {
   // db attributes;
   /** @var integer */
@@ -20,12 +20,6 @@ class UsersFilters extends BaseModel
   var $display_order;
   /** @var string: encoded as a string, but should be accessed as an array */
   var $sort_order;
-  /** @var integer */
-  var $view_notification;
-  /** @var integer */
-  var $view_email;
-  /** @var integer */
-  var $view_rss;
   /** @var integer */
   var $global_status_mask;
   /** @var integer */
@@ -278,9 +272,6 @@ class UsersFilters extends BaseModel
     $this->name               = "ALL";
     $this->display_order      = 0;
     $this->sort_order         = "time|amount|total|entries|type";
-    $this->view_notification  = 0;
-    $this->view_email         = 0;
-    $this->view_rss           = 0;
     $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
     $this->modified_low       = -1;
     $this->modified_high      = -1;
@@ -1336,6 +1327,142 @@ class UsersFilters extends BaseModel
   }
 
   /**
+   * delete filter
+   *
+   * Delete filter owned by $user_id by $id.  Return true if delete
+   * succeeded.
+   *
+   * When a user filter is deleted, also delete any subscriptions that
+   * rely on that filter.
+   *
+   * @return boolean
+   */
+  public function delete($user_id, $id)
+  {
+    $this->read($id);
+    if ($this->user_id == $user_id)
+    {
+      $status = parent::delete();
+      if ($status)
+      {
+        $ci = & get_instance();
+        $ci->load->model_only('Subscription');
+
+        Subscription::removeAll(get_class(), true, $id);
+      }
+
+      return $status;
+    }
+
+    return false;
+  }
+
+  /**
+   * rename filter
+   *
+   * Rename filter owned by $user_id.  If $new_name is blank, then
+   * delete the filter.  Return true if rename (or delete) succeeded.
+   *
+   * Succeed, but don't do anything if the new name is the same as the
+   * existing name.
+   *
+   * @return boolean
+   */
+  public function rename($user_id, $id, $new_name)
+  {
+    $new_name = trim($new_name);
+
+    $this->read($id);
+    if ($this->user_id == $user_id)
+    {
+      if ($new_name === '')
+      {
+        return $this->delete($user_id, $id);
+      }
+      elseif ($this->name != $new_name)
+      {
+        $this->name = $new_name;
+        return $this->save();
+      }
+      else
+      {
+        // new name is the same as the existing name
+        return true;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * see superclass documentation
+   */
+  public function subscriptionIdentifyClass($messageType, $options = null)
+  {
+    if (!$this->exists())
+    {
+      return parent::subscriptionIdentifyClass($messageType, $options);
+    }
+
+    $reason = '';
+    switch ($messageType)
+    {
+      case 50004: $reason = 'new jobs/projects'; break;
+      default: $reason = 'jobs/projects';
+    }
+
+    $ci = &get_instance();
+    $user = $ci->load->model_temp('HTW_User');
+    $user->read($this->user_id);
+
+    $username = rawurlencode($user->user_name);
+    $filtername = rawurlencode($this->name);
+
+    $options = (is_object($options)) ? $options : new stdClass;
+    if (property_exists($options, 'show_reason'))
+    {
+      return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+    }
+    else
+    {
+      return "<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+    }
+
+  }
+
+  /**
+   * see superclass documentation
+   *
+   * Read filter with id $objectKey and apply it to all log entries with
+   * $messageType and modified date >= $lastProcessed.
+   */
+  public function logMessageList($messageType, $lastProcessed = null)
+  {
+    if (!$this->exists())
+    {
+      return array();
+    }
+
+    $ci = &get_instance();
+    $systemProject = $ci->load->model_temp('SystemProject');
+
+    $systemProject->createJobFilterQuery($this);
+
+    // add additional db calls to join to system_log table
+    $ci->db->select('system_log.*');
+    $ci->db->join('system_log', "{$systemProject->_table}.{$systemProject->_pk} = system_log.object_key");
+    $ci->db->where('message_type', $messageType);
+
+    if (!is_null($lastProcessed))
+    {
+      $ci->db->where('modified >=', $lastProcessed);
+    }
+
+    return $ci->db->get()->result();
+  }
+
+  /**
    * validateChild
    *
    * @access public
@@ -1357,11 +1484,6 @@ class UsersFilters extends BaseModel
     }
 
     if ($this->validateSortOrder() === false)
-    {
-      $valid = false;
-    }
-
-    if ($this->invalidFlag(array('view_notification', 'view_email', 'view_rss')))
     {
       $valid = false;
     }
@@ -1520,8 +1642,6 @@ class UsersFilters extends BaseModel
     $fixed_sort_order = $this->validateSortOrder();
     $this->sort_order = ($fixed_sort_order !== false) ? implode('|', $fixed_sort_order) : '';
 
-    $this->fixFlag(array('view_notification', 'view_email', 'view_rss'));
-
     // global status mask currently only goes up to 2^5
     $this->global_status_mask &= 32 - 1;
 
@@ -1589,63 +1709,6 @@ class UsersFilters extends BaseModel
     }
 
     return ($value < 0) ? -1 : $value;
-  }
-
-  /**
-   * delete filter
-   *
-   * Delete filter owned by $user_id by $id.  Return true if delete
-   * succeeded.
-   *
-   * @return boolean
-   */
-  public function delete($user_id, $id)
-  {
-    $this->read($id);
-    if ($this->user_id == $user_id)
-    {
-      return parent::delete();
-    }
-
-    return false;
-  }
-
-  /**
-   * rename filter
-   *
-   * Rename filter owned by $user_id.  If $new_name is blank, then
-   * delete the filter.  Return true if rename (or delete) succeeded.
-   *
-   * Succeed, but don't do anything if the new name is the same as the
-   * existing name.
-   *
-   * @return boolean
-   */
-  public function rename($user_id, $id, $new_name)
-  {
-    $new_name = trim($new_name);
-
-    $this->read($id);
-    if ($this->user_id == $user_id)
-    {
-      if ($new_name === '')
-      {
-        return $this->delete($user_id, $id);
-      }
-      elseif ($this->name != $new_name)
-      {
-        $this->name = $new_name;
-        return $this->save();
-      }
-      else
-      {
-        // new name is the same as the existing name
-        return true;
-      }
-
-    }
-
-    return false;
   }
 
 }

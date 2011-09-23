@@ -100,6 +100,7 @@ class DT_User extends HTW_User {
       $this->db->insert('dt_users', array('user_id'=>$this->id));
       $this->notifications = $this->notifications.$this->defaultNotifications();
       $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
+      $this->addDefaultSubscription('DESIGN', 'Open Design Contests');
     }
   }
 

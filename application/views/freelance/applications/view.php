@@ -111,7 +111,7 @@
         <? if( !isNull($application->file) ): ?>
           <div class="span-16 last header-sm">
             <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$application->file) ?>" title="file">
-              <?= $candidate->file ?>
+              <?= $application->file ?>
             </a>
           </div>
         <? endif ?>
