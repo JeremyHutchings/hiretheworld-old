@@ -54,8 +54,6 @@
       </ul>
 
       <? // For registered users, show a special part of the navigation with icons ?>
-      <div id="countUnreadMessages" class="messageCount hidden"><?= $this->auth_user->newMessages() ?></div>
-      <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
       <ul id="navRight" class="dropdown">
         <? // Help section ?>
         <li class="navIcon <?= ($assets['category'] == 'help')? 'emptyNav-active' : 'nav-inactive' ?>">
@@ -77,6 +75,7 @@
         
         <? // Notifications section ?>
         <li class="navIcon <?= ($assets['category'] == 'notifications')? 'emptyNav-active' : 'nav-inactive' ?>">
+          <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
           <a id="navNotifications" href="<?= site_url('notifications') ?>" class="aTop <?= ($this->auth_user->newNotifications()>0)?'':'nothingNew' ?>">
             <img class="normal" src="<?= site_url('application/images/navigation/navigation-notifications.png') ?>" alt="Notifications" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -84,6 +83,7 @@
         </li>
         <? // Messages section ?>
         <li class="navIcon <?= ($assets['category'] == 'messages')? 'nav-active' : 'nav-inactive' ?>">
+          <div id="countUnreadMessages" class="messageCount hidden"><?= $this->auth_user->newMessages() ?></div>
           <a id="navMessages" href="<?= site_url('messages/') ?>" class="aTop <?= ($this->auth_user->newMessages()>0)?'':'nothingNew' ?>">
             <img class="normal" src="<?= site_url('application/images/navigation/navigation-messages.png') ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-messages-active.png') ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
