@@ -308,37 +308,33 @@ class Candidate extends BaseModel
    *
    * @return integer
    */
-  public function status($format = 'full')
+  public function status()
   {
-    $now = date('Y-m-d H:i:s');
-    if( $this->status == self::$_STATUS['hired'] )
-    {
-      $diff = diffToString(diff($now, $this->assignment()->start_date));
-      $ret = 'Hired';
-    }
-    else
-    {
-      $diff = diffToString(diff($now, $this->activity_date));
-      if( $this->status == self::$_STATUS['interviewing'] )
-      {
-        if($format == 'posting')
-          $ret = 'Interviewing';
-        else
-          $ret = 'Last message';
+    if( !$this->exists() ) return 'Undefined';
 
-      }
-      elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected';
-      elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited ';
-      elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn';
-      elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
-      else $ret = 'Applied';
-    }
-    if ($format == 'posting')
-    {
-      return $ret;
-    }
-    return $ret. ' ' .$diff;
+    if( $this->status == self::$_STATUS['hired'] )
+      return 'Hired';
+    elseif( $this->status == self::$_STATUS['rejected'] ) 
+      return 'Rejected';
+    elseif( $this->status == self::$_STATUS['withdrawn'] ) 
+      return 'Withdrawn';  
+    elseif($this->status == self::$_STATUS['pending'])
+      return 'Pending';
+
+    elseif($this->job()->acceptsApplications())
+      return 'Closed';
+
+
+    elseif( $this->status == self::$_STATUS['interviewing'] )
+      return 'Interviewing';
     
+    elseif( $this->status == self::$_STATUS['invited'] ) 
+      return 'Invited ';
+
+    elseif( $this->status == self::$_STATUS['draft'] ) 
+      return 'Draft';
+    else
+      return 'Applied';
   }
 
   /**
@@ -349,15 +345,61 @@ class Candidate extends BaseModel
   public function getStatusIcon()
   {
     if( !$this->exists()) return 'icon-status-red';
-    
-    if( $this->status == self::$_STATUS['draft'] )
-      return 'icon-status-white';
-    elseif( $this->status == self::$_STATUS['invited'] or $this->status == self::$_STATUS['interviewing'])
-      return 'icon-status-yellow';
-    elseif( $this->status == self::$_STATUS['applied'] or $this->status == self::$_STATUS['hired'] )
-      return 'icon-status-green';
-    else
+
+    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'])
       return 'icon-status-red';
+
+    elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] )
+      return 'icon-status-green';
+
+    elseif( $this->job()->acceptsApplications() )
+      return 'icon-status-red';
+      
+    elseif( $this->status == self::$_STATUS['applied'] or $this->status == self::$_STATUS['interviewing'] )
+      return 'icon-status-yellow';
+
+    else
+      return 'icon-status-white';
+  }
+
+ /**
+   * Returns the last activitiy of this application
+   *
+   * @return string
+   */
+   public function lastActivity()
+  {
+    if( !$this->exists() ) return 'No activity';    
+
+    $now = date('Y-m-d H:i:s');
+    if( $this->status == self::$_STATUS['hired'] )
+    {
+      $diff = diffToString(diff($now, $this->assignment()->start_date));
+      return 'Hired '.$diff;
+    }
+    else
+    {
+      $diff = diffToString(diff($now, $this->activity_date));
+      if( $this->status == self::$_STATUS['interviewing'] )
+        return 'Last message '.$diff;
+
+      elseif( $this->status == self::$_STATUS['rejected'] )
+        return 'Rejected '.$diff;
+
+      elseif( $this->status == self::$_STATUS['invited'] ) 
+        return 'Invited '.$diff;
+
+      elseif( $this->status == self::$_STATUS['withdrawn'] ) 
+        return 'Withdrawn '.$diff;
+
+      elseif( $this->status == self::$_STATUS['draft'] ) 
+        return 'Created '.$diff;
+
+      elseif( $this->status == self::$_STATUS['applied'] ) 
+        return 'Applied '.$diff;
+    }
+
+    return 'No activity';
   }
 
 
@@ -556,9 +598,6 @@ class Candidate extends BaseModel
       $user = $ci->user;
     }
 
-    //Preserve file name, as the next section will clear it. DELETE THIS WHEN controllers/applications.php uses file upload model
-    $file_name = $this->file;
-    
     // We don't keep a log of all the applications for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
     // we just use that one and rewrite it's content.
@@ -584,9 +623,6 @@ class Candidate extends BaseModel
     $this->job_id = $jobId;
     $this->provider_id = $user->id;
 
-    // Set file name explicitly from preserved name. DELETE THIS WHEN controllers/applications.php uses file upload model
-    $this->file = $file_name;
-        
     // If the initial status was specified - start with it
     if( !is_null($startStatus) )
     {

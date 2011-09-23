@@ -208,7 +208,7 @@
                 <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
-              <td class="job-status"><span><?= $job->status() ?></span></td>
+              <td class="job-status"><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
             </tr>
           <? endforeach ?>
@@ -218,7 +218,7 @@
       <? endif ?>
   
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/all') ?>" class="bluelink">View All </a></div>
+        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/all') ?>" class="bluelink">View All </a></div>
         <div class="divide">&nbsp;</div>
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Job</a></div>
       </div>
@@ -378,8 +378,8 @@
                 <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
-              <td class = "job-status"><span><?= $candidate->status(); ?></span></td>
-              <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status('posting') ?></span></td>
+              <td class = "job-status"><span><?= $candidate->lastActivity(); ?></span></td>
+              <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status() ?></span></td>
             </tr>
             <? endforeach ?>
           </tbody>

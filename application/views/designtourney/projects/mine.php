@@ -55,9 +55,8 @@
           elseif( ($project->status('Wrap Up') and $project->winnersSelected()) or $project->status('Complete') )
             $link = site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id );
 
-          elseif( $user_type == 'client')
+          elseif( $user_type == 'client' and  $project->status('Wrap Up'))
           {
-            if( $project->status('Wrap Up') )
               $link = site_url( contest_uri( $project ) . 'entries/rate/'.$project->id );
           }
           

@@ -50,8 +50,7 @@
           </td>
           <td class="span-13">
             <? // CURRENT APPLICATION STATUS BAR ?>
-            <? $application = $job->candidate($this->auth_user); ?>
-            <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
+            <span class="<?= $application->getStatusIcon() ?> icon-right status">Job Posting is <?= $application->status() ?></span>
             <table class="statusbar small">
             <thead>
               <tr>
@@ -62,7 +61,7 @@
             <tbody>
               <tr>
                 <td><?= $application->bidDescription('short') ?></td>
-                <td><?= $application->status() ?></td>
+                <td><?= $application->lastActivity() ?></td>
               </tr>
             </tbody>
             </table>
