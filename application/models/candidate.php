@@ -475,7 +475,7 @@ class Candidate extends BaseModel
 
     if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
     {
-      $this->file = $file_data['file_name']; //Useless if saving for new candidates. See candidate::createNew()
+      $this->file = $file_data['file_name'];
       unlink($file_data['full_path']);
       return true;
     }
@@ -500,6 +500,7 @@ class Candidate extends BaseModel
   public function createNew($jobId, $user, $input = null, $startStatus = null)
   {
     $ci = &get_instance();
+
     // Create a model for the application's provider if an ID is all we have so far
     if( !is_object($user) )
     {
@@ -508,8 +509,8 @@ class Candidate extends BaseModel
       $user = $ci->user;
     }
 
-    // We need to preserve any existing filename for now. When controllers/applications.php is updated to use P2P uploading DELETE THIS.
-    $temp_file = $this->file;
+    //Preserve file name, as the next section will clear it. DELETE THIS WHEN controllers/applications.php uses file upload model
+    $file_name = $this->file;
     
     // We don't keep a log of all the applications for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
@@ -526,7 +527,7 @@ class Candidate extends BaseModel
       // For completely new applications: clear the application content
       $this->clear();
     }
-    
+
     // Populate application with new data
     if( !is_null($input) )
     {
@@ -535,10 +536,10 @@ class Candidate extends BaseModel
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
     $this->provider_id = $user->id;
-    
-    // File name needs to be set explicitly for now. Once controllers/applications.php is updated to use P2P uploading DELETE THIS.
-    $this->file = $temp_file;
 
+    // Set file name explicitly from preserved name. DELETE THIS WHEN controllers/applications.php uses file upload model
+    $this->file = $file_name;
+        
     // If the initial status was specified - start with it
     if( !is_null($startStatus) )
     {
