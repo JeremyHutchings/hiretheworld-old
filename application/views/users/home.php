@@ -122,8 +122,8 @@
               <? endif ?>
               <a class = "bluelink" href="<?= $link ?>"><?= $short_name ?></a>
             </td>          
-            <td><span class = "bluetext"><?= $contest->numberOfEntries() ?></span></td>
-            <td><span class = "bluetext"><?= $contest->commentsCount() ?></span></td>
+            <td><a class = "bluetext number" href = "<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>"><?= $contest->numberOfEntries() ?></a></td>
+            <td><a class = "bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>
             <? if ( $contest->status('Open') ): ?>
               <td class = "time"> <?= $timeRemaining ?>
               <? if ($contest->numberOfEntries() > 0): ?>
@@ -179,6 +179,7 @@
       <div class = "widget-dropdown">
         <table width = '100%'>
           <tr>
+            
             <th class = "grey" width = '35%'>Title</th>
             <th class = "applicants"><span class = "icon-entries-small grey">applicants</span></th>
             <th colspan = '2' ><span class = "icon-time-small grey">status</span></th>
@@ -186,14 +187,15 @@
           <tr><th colspan = '4'><hr></th></tr>
           <? foreach ( $cl_jobs as $job ): $job = $jobObject->load($job) ?>
             <tr>
+              <? $link = site_url('freelance/jobs/'.$job->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class = "bluelink" href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $short_name ?></a><br />
+                <a class = "bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
-              <td><span class = "bluetext"><?= $job->numberOfCandidates() ?></span></td>
+              <td><a class = "bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
               <td class = "job-status"><span><?= $job->status() ?></span></td>
               <td><span class = "<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
             </tr>
@@ -263,8 +265,8 @@
               <? endif ?>
               <a class = "bluelink" href="<?= $link ?>"><?= $short_name ?></a>
             </td>
-            <td><span class = "bluetext"><?= $contest->numberOfEntries() ?></span></td>
-            <td><span class = "bluetext"><?= $contest->commentsCount() ?></span></td>
+            <td><a class = "bluetext number" href = " <?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?> "><?= $contest->numberOfEntries() ?></span></td>
+            <td><a class = "bluetext number" href = " <?= $link ?> "><?= $contest->commentsCount() ?></span></td>
             <? if ( $contest->status('Open') ): ?>
               <td class = "time"><?= $timeRemaining ?></td>
               <td class = " status-icon"><span class = "icon-status-green icon-left status">Open</span></td>
@@ -338,14 +340,15 @@
           <tr><th colspan = '4'><hr></th></tr>
           <? foreach ( $pr_jobs as $job ): $job = $jobObject->load($job) ?>
           <tr>
+            <? $link = site_url('freelance/jobs/'.$job->id); ?>
             <td>
               <? $short_name = $job->_html->title ?>
                 <? if (strlen($short_name) > 25): ?>
                   <? $short_name = substr($short_name, 0, 25) . '...' ?>
                 <? endif ?>
-              <a class = "bluelink" href="<?= site_url('freelance/jobs/'.$job->id) ?>" title="View Job Summary"><?= $short_name ?></a><br />
+              <a class = "bluelink" href=" $link " title="View Job Summary"><?= $short_name ?></a><br />
             </td>
-            <td><span class = "bluetext"><?= $job->numberOfCandidates() ?></span></td>
+            <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
             <td class = "job-status"><span><?= $job->status() ?></span></td>
             <td><span class = "<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
           </tr>

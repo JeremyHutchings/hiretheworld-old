@@ -144,6 +144,16 @@
   margin-bottom: 0px;
 }
 
+.widget .widget-dropdown a.number 
+{
+  text-decoration: none;
+}
+
+.widget .widget-dropdown a.number:hover 
+{
+  text-decoration: underline;
+}
+
 /* properties of horizontal bar */
 .widget .widget-dropdown hr{
   padding: 0;
