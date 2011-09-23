@@ -319,25 +319,6 @@ class Job extends BaseProject
   }
 
   /**
-   * returns a CSS class with a background icon indicating this job's status
-   *
-   * @return {string}
-   */
-  public function getStatusIcon()
-  {
-    if( !$this->exists() or $this->deleted ) return 'icon-status-red';
-    
-    if( $this->status('posting') == 'Draft' )
-      return 'icon-status-white';
-    elseif( $this->status('posting') == 'Awaiting Approval' )
-      return 'icon-status-yellow';
-    elseif( $this->status('posting') == 'Open' )
-      return 'icon-status-green';
-    else
-      return 'icon-status-red';
-  }
-
-  /**
    * Returns if the job is 'Public' or 'Invite Only'.
    *
    * @return string
@@ -495,7 +476,7 @@ class Job extends BaseProject
       return 'Draft';
 
     elseif( $this->status == self::$_STATUS['pending'] )
-      return 'Awaiting Approval';
+      return 'Pending';
 
     elseif( $this->status == self::$_STATUS['open'] )
       if( $this->accept_applications ) return 'Open';
@@ -517,6 +498,25 @@ class Job extends BaseProject
       else return 'Closed';
 
     return 'Undefined';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this job's status
+   *
+   * @return {string}
+   */
+  public function getStatusIcon()
+  {
+    if( !$this->exists() or $this->deleted ) return 'icon-status-red';
+    
+    if( $this->status == self::$_STATUS['draft'] )
+      return 'icon-status-white';
+    elseif( $this->status == self::$_STATUS['pending'] )
+      return 'icon-status-yellow';
+    elseif( $this->status('posting') == 'Open' )
+      return 'icon-status-green';
+    else
+      return 'icon-status-red';
   }
 
   /**

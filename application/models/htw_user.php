@@ -274,6 +274,19 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * returns a product-specific model for the current user
+   *
+   * @return {object}
+   */
+  public function childModel($className)
+  {
+    $ci = &get_instance();
+    $ret = $ci->load->model_temp($className, true);
+    if( $this->exists() ) $ret->read($this->getPk());
+    return $ret;
+  }
+
+  /**
    * checks if this user is (was) hired as a freelancer for the given job
    *
    * @return boolean

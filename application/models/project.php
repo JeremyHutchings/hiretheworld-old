@@ -224,8 +224,7 @@ class Project extends BaseProject
       $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id');
       $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
-    }
-    
+    }    
 
     return $conditions;
   }

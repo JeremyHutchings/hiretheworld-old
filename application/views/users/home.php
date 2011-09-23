@@ -13,7 +13,9 @@
   <?= form_close() ?>
 </div>
 
-<? $participated = $this->dt_user->numberOfTourneysStarted() > 0 || $this->fr_user->numberOfJobs() > 0 ?>
+<? $dt_user = $this->auth_user->childModel('dt_user'); ?>
+<? $fr_user = $this->auth_user->childModel('fr_user'); ?>
+<? $participated = $dt_user->numberOfContests('provider', 'all') > 0 || $fr_user->numberOfApplications() > 0 ?>
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 
