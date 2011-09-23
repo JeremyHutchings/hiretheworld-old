@@ -45,6 +45,23 @@ table.records-list tbody .status {
 	color: #666;
 }
 
+
+.action.yellow.tiny 
+{
+  white-space: normal;
+  font-weight: normal; 
+  font-size: 60%;
+
+}
+
+table.records-list tbody tr td.action {
+  background-color: transparent;
+  
+  padding: 0;
+  padding-left: 0.5em;
+}
+
+
 /*----------------------------------------
  *
  * Toolbar/Statusbar Styles

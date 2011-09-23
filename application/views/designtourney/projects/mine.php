@@ -94,6 +94,34 @@
                   <?= ( !$project->published() ) ? '-' : $remaining ?>
                 </td>
               </tr>
+
+              <tr>
+                <td class = "action" colspan = '3'> </td>
+                <td class = "action">
+                  <?
+                      $ret = '';
+                      if($project->status('Open') and $project->numberOfEntries() > 0)
+                      {
+                        $ret = 'rate your entries!';
+                      }
+                      elseif ($project->status('Wrap Up'))
+                      {
+                        if(!$project->winnersSelected() and $project->numberOfEntries() > 0)
+                        {
+                          $ret = 'pick a winner!';
+                        }
+                        elseif ($project->winnersSelected() and !$this->auth_user->rated($project) and $project->requiresRating())
+                          $ret = 'provide feeback!';
+                      }
+
+                    ?>
+
+                    <? if (!empty($ret)) : ?>
+                      <a class="action yellow tiny" href="<?= $link ?>"><?= $ret ?></a>
+                    <? endif ?>
+                  </td>
+              </tr>
+
             </tbody>
             </table>
           </td>
@@ -103,7 +131,7 @@
     </table>
 
     <? else: ?>
-     <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
+     <h3 class="span-12 last">Run a creative contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
     <div class="span-12">
       <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
     </div>
