@@ -12,28 +12,24 @@
     <div id="page-header">
       <? // SUBNAVIGATION ?>
       <ul id="subnavigation" class="button-tabs">
-        <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/jobs/mine/all' ?>" title="All Jobs">
-            All Jobs<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
-          </a>
-        </li>
         <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/jobs/mine/active' ?>" title="Jobs In Progress">
-            In Progress<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-          </a>
-        </li>
-        <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/jobs/mine/archive' ?>" title="Archive">
-            Archive<? $cnt = $this->auth_user->numberOfJobs('archive', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="My Jobs In Progress">
+            My Jobs<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/jobs/mine/draft' ?>" title="Draft Job Postings">
+          <a href="<?= site_url('freelance/jobs/mine/draft') ?>" title="Draft Job Postings">
             Drafts<? $cnt = $this->auth_user->numberOfJobs('draft', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
+        <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/jobs/mine/archive') ?>" title="Archive">
+            Archive<? $cnt = $this->auth_user->numberOfJobs('archive', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
      </ul>      
-          <!-- <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a> -->
+
+      <a class="action-tab" href="<?= site_url('freelance/jobs/create/') ?>" title="Post a Job">Post a Job</a>
     </div>
 
     <? // LIST CONTENT ?>
@@ -112,9 +108,9 @@
     </table>
 
     <? else: ?>
-    <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
-    <div class="span-12">
-      <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
+    <h4 class="span-10">Hire, manage and pay for the perfect online contractors to get your job done on demand.</h4>
+    <div class="span-8">
+      <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action medium">Post a Job</a>
     </div>
     <? endif ?>
   </div>

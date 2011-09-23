@@ -51,6 +51,7 @@
     </div>
   </div>
 
+  <? // CONTRACTOR SECTION ?>
   <div class="section">
     <div class="header">
       <h4>Contractor Account</h4>
@@ -70,15 +71,18 @@
       <? endif ?>
     </div>
   </div>
-    
+  
+  <? // EMPLOYER SECTION ?>
+  <? $myContests = $this->dt_user->numberOfContests('client', 'all'); ?>
+  <? $myJobs =$this->fr_user->numberOfJobs('all', true); ?>
   <div class="section">
     <div class="header">
       <h4>Employer Account</h4>
       <span>I am managing:</span>
     </div>
     <div class="list">
-      <h5><a href="<?= site_url('freelance/jobs') ?>">Jobs</a></h5>
-      <h5><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests</a></h5>
+      <h5><a href="<?= site_url('freelance/jobs/mine') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+      <h5><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
       <h5><a href="#">My Contractors</a></h5>
       <? if( !$this->auth_user->hasRole('client') ): ?>
       <div class="list-overlay">

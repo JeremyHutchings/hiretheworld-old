@@ -23,11 +23,13 @@
           </a>
         </li>
         <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/mine/archive' ?>" title="Closed Job Applications">
+          <a href="<?= HTW.'freelance/applications/mine/archive' ?>" title="Archived Jobs and Job Applications">
             Archive<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
       </ul>
+
+      <a class="action-tab" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Jobs">Browse Jobs</a>
     </div>
 
     <? // LIST CONTENT ?>

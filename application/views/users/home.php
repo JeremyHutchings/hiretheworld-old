@@ -13,7 +13,7 @@
   <?= form_close() ?>
 </div>
 
-<? $participated = $this->dt_user->numberOfTourneysStarted() > 0 || $this->auth_user->numberOfJobs() > 0 ?>
+<? $participated = $this->dt_user->numberOfTourneysStarted() > 0 || $this->fr_user->numberOfJobs() > 0 ?>
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 
