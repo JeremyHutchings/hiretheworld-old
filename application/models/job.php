@@ -51,8 +51,6 @@ class Job extends BaseProject
   var $english_req;
   /** @var boolean */
   var $deleted;
-  /** @var boolean */
-  var $notification_sent;
   /** @var datetime */
   var $publish_date;
   /** @var datetime */
@@ -146,7 +144,7 @@ class Job extends BaseProject
     else
       return 0;
   }
-  
+
   /**
    * handles aliases for complex statuses by generating a list of associated IDs
    *
@@ -256,7 +254,7 @@ class Job extends BaseProject
    *
    * @param {array} $conditions : filters
    *
-   * @return {integer} 
+   * @return {integer}
    */
   public function count( $conditions = null )
   {
@@ -418,14 +416,14 @@ class Job extends BaseProject
    * Returns 'true' if a the job has the given status.
    * If the job doesn't exist it has no status
    *
-   * @param {mixed} $status 
+   * @param {mixed} $status
    *
    * @return boolean
    */
   public function is($status)
   {
     if( !$this->exists() or $this->deleted ) return false;
-    
+
     // Special status alias for jobs that are in negotiation process
     if( $status == 'negotiation' )
       return ($this->status == self::$_STATUS['pending']
@@ -435,7 +433,7 @@ class Job extends BaseProject
       return ($this->status == self::$_STATUS['pending']
            or $this->status == self::$_STATUS['open']
            or $this->status == self::$_STATUS['hired']);
-    
+
     if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
     return ( $this->status == $status );
   }
@@ -453,9 +451,9 @@ class Job extends BaseProject
   public function status($format = 'full')
   {
     if( !$this->exists() ) return 'Undefined';
-    
+
     $now = date('Y-m-d H:i:s');
-    
+
     if( $this->status == self::$_STATUS['draft'] )
     {
       $diff = diffToString(diff($now, $this->last_change_date));
@@ -512,7 +510,7 @@ class Job extends BaseProject
    * Currently any contractor can apply to any active jobs that accept applications
    * (not draft, not canceled) unless his application was already rejectet
    *
-   * @param {mixed} $user 
+   * @param {mixed} $user
    *
    * @return boolean
    */
@@ -523,7 +521,7 @@ class Job extends BaseProject
     // The user should exist
     $user_id = self::checkUser($user);
     if( !$user_id ) return false;
-   
+
     $candidate = $this->candidate($user_id);
     return( !$candidate->exists() or !$candidate->is('rejected') );
   }
@@ -533,19 +531,19 @@ class Job extends BaseProject
    * Currently the job owner is the only person who can invite contractors to work
    * and the invitation can only happen for pending, open and hired jobs that are not deleted
    *
-   * @param {mixed} $user 
+   * @param {mixed} $user
    *
    * @return boolean
    */
   public function allowInvitation($user)
-  {    
+  {
     // The job should exist
     if( !$this->exists() or $this->deleted ) return false;
-    
+
     // The user should exist
     $user_id = self::checkUser($user);
     if( !$user_id ) return false;
-    
+
     return ($this->owner_id == $user_id
         and $this->is('active'));
   }
@@ -555,19 +553,19 @@ class Job extends BaseProject
    * Currently the job owner is the only person who can do this.
    * The applications can be submited for any live non-draft job
    *
-   * @param {mixed} $user 
+   * @param {mixed} $user
    *
    * @return boolean
    */
   public function allowInterview($user)
-  {    
+  {
     // The job should exist
     if( !$this->exists() or $this->deleted ) return false;
-    
+
     // The user should exist
     $user_id = self::checkUser($user);
     if( !$user_id ) return false;
-    
+
     return ($this->owner_id == $user_id
         and $this->status != self::$_STATUS['draft']);
   }
@@ -575,7 +573,7 @@ class Job extends BaseProject
   /**
    * checks if the given user can post messages on this job.
    *
-   * @param {mixed} $user 
+   * @param {mixed} $user
    *
    * @return boolean
    */
@@ -583,14 +581,14 @@ class Job extends BaseProject
   {
     // The job should exist and should not be in the 'draft' stage
     if( !$this->exists() or $this->deleted or $this->status == self::$_STATUS['draft'] ) return false;
-    
+
     // The user should exist
     $user_id = self::checkUser($user);
-    if( !$user_id ) return false;    
+    if( !$user_id ) return false;
 
     // Employers can message on their jobs
     if( $this->owner_id == $user_id ) return true;
-    
+
     // Contractors can not message on jobs unless:
     // - they are hired for the job, pending or being interviewed
     $candidate = $this->candidate($user_id);
@@ -632,7 +630,7 @@ class Job extends BaseProject
     }
     return $this->_skills;
   }
-  
+
   /*
    ATTACHMENTS
    */
@@ -755,11 +753,11 @@ class Job extends BaseProject
     $CI= & get_instance();
     $index = '_job_application';
     $CI->load->model('candidate', $index, true);
-    
+
     // The user should exist
     $user_id = self::checkUser($user);
     if( $user_id ) $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
-    
+
     return $CI->$index;
   }
 
@@ -802,10 +800,10 @@ class Job extends BaseProject
   }
 
   /**
-   * Passes the save call up to parent::save(). 
+   * Passes the save call up to parent::save().
    * Sets default values for attributes related to the job type
    *
-   * @return boolean 
+   * @return boolean
    */
   public function save()
   {
@@ -823,10 +821,10 @@ class Job extends BaseProject
       $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
     if( $this->estimated_end_date )
       $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
-  
+
     // Last change date is now
     $this->last_change_date = date('Y-m-d H:i:s');
-    
+
     return parent::save();
   }
 

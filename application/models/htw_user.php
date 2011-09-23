@@ -687,6 +687,26 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Returns an array of days a user wants to get notified about for a specific
+   * notification type.
+   *
+   * @param {integer} $preference : a notification code to check for
+   *
+   * @return {array}
+   */
+  public function preferredNotificationDays($preference)
+  {
+    $notifications = explode('|', $this->notifications);
+    $pref_days = array();
+    foreach( self::$_DAYS_OF_WEEK as $day )
+    {
+      if( in_array($preference.'_'.$day, $notifications) )
+        $pref_days[] = $day;
+    }
+    return $pref_days;
+  }
+
+  /**
    * Saves the notifications subscription for the user
    */
   function saveNotifications()
@@ -2711,6 +2731,116 @@ class HTW_User extends BaseModel
     return $this->db->get_where('users_filters', array('user_id'=>$this->id))->result();
   }
 
+  /**
+  * Returns 'true' if the user has subscribed to the User Filter.
+  * 
+  * 
+  * @param string $section
+  *
+  * @return boolean
+  */
+
+  public function hasSubscribed( $userFilter, $messageType )
+  {
+    $index = '_user_has_subscribed_'.$userFilter->id.'_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance(); 
+      $subscription = $ci->load->model_temp('subscription');
+      $systemLog = $ci->load->model_temp('systemlog');
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $userFilter->id;
+      $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
+      
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * Creates a default filter for a user based on their categories of 
+  * interest and subscribes to it to receive emails about it.
+  * 
+  * @param string $filter_type : The type of the filter as described in userfilter's defaultFilter function
+  * @param strgin $filter_name : The name that would show up for users
+  *
+  */
+
+  public function addDefaultSubscription( $filter_type, $filter_name )
+  {
+    $ci = &get_instance();
+    $filter = $ci->load->model_temp('userfilter');
+    $subscription = $ci->load->model_temp('subscription');
+    $category = $ci->load->model_temp('category');
+    $filter->clear();
+    // Put the default values for a filter into it
+    $filter->defaultFilter( $filter_type );
+
+    // Get a list of all categories this user is interested in
+    $categories = $this->categories();
+    $fr_categories = array();
+    $contest_categories = array();
+
+    // This flag tells us wether the filter should be saved or not
+    // We don't need to save a filter for freelance if there are
+    // no categories available for the user
+    $save_filter = false;
+
+    // Remind users of all contests
+    switch( $filter_type )
+    {
+      case 'DESIGN':
+        // creates a filter for all design contests
+        $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
+        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $save_filter = true;
+      break ;
+      case 'IDEA':
+        // creates a filter for all idea contests
+        $contest_categories[ $category :: $_TYPES['idea_contest'] ] = $category :: $_TYPES['idea_contest'];
+        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $save_filter = true;
+      break;
+      case 'VIDEO':
+        // creates a filter for all video contests
+        $contest_categories[ $category :: $_TYPES['video_contest'] ] = $category :: $_TYPES['video_contest'];
+        $contest_categories[ $category :: $_TYPES['viral_contest'] ] = $category :: $_TYPES['viral_contest'];
+        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $save_filter = true;
+      break;
+      case 'FREELANCE':
+        // creates a filter for freelance jobs that the user is an expert in
+        // That is defined by the categories where the user says they are 
+        // an expert in. 
+        foreach( $categories as $category )
+        {
+          if( $category->fr_ready ) 
+          {
+            $fr_categories[ $category->id ] = $category->id;
+          }
+        }
+        if( count( $fr_categories ) > 0 )
+        {
+          $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
+          $save_filter = true;
+        }
+      break;
+    }
+    if( $save_filter ) 
+    {
+      $filter->user_id = $this->user->id;
+      $filter->name = $filter_name;
+      $filter->save(); 
+    }
+
+    $objectClass = get_class( $filter );
+    $messageType = 50004; // This is for a new open system project
+
+    // Subscribe to the filter we just created
+    if( $filter->exists() )
+      $subscription->add($this->id, $objectClass, $messageType, $filter->id);
+  }
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
