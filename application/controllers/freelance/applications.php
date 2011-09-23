@@ -224,9 +224,9 @@ class Applications extends CI_Controller {
         // $this->application->populate( $this->input );
         // $this->application->provider_id = $this->auth_user->id;
         // var_dump($this->input); exit;
-        $this->input->file = $data['file_name'];
+        // $this->input->file = $data['file_name'];
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
-        var_dump($this->application); exit;
+        // var_dump($this->application); exit;
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
         if ($invited)

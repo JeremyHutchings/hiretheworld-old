@@ -515,25 +515,25 @@ class Candidate extends BaseModel
     $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
     {
-      echo "old candidate<br />";
+      // echo "old candidate<br />";
       $this->read($currentApplication->row()->id);
       $previousStatus = $this->status;
     }
     else
     {
-      echo "new candidate<br />";
+      // echo "new candidate<br />";
       // For completely new applications: clear the application content
       // $this->clear();
     }
 
-    var_dump($this);echo "<br /><br />";
-    var_dump($input);echo "<br /><br />";
+    // var_dump($this);echo "<br /><br />";
+    // var_dump($input);echo "<br /><br />";
     // Populate application with new data
     if( !is_null($input) )
     {
       $this->populate($input);
     }
-    var_dump($this);exit;
+    // var_dump($this);exit;
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
     $this->provider_id = $user->id;
