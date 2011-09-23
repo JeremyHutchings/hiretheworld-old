@@ -379,6 +379,8 @@ class BaseModel extends CI_Model
    */
   public function populate($input)
   {
+    echo "populate<br />";
+    var_dump($input);echo "<br /><br />";
     $fields = $this->fields();
     if( is_object($input) )
     {

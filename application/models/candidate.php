@@ -475,7 +475,7 @@ class Candidate extends BaseModel
 
     if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
     {
-      $this->file = $file_data['file_name'];
+      $this->file = $file_data['file_name']; //Useless if saving for new candidates. See candidate::createNew()
       unlink($file_data['full_path']);
       return true;
     }
@@ -500,7 +500,6 @@ class Candidate extends BaseModel
   public function createNew($jobId, $user, $input = null, $startStatus = null)
   {
     $ci = &get_instance();
-
     // Create a model for the application's provider if an ID is all we have so far
     if( !is_object($user) )
     {
@@ -516,20 +515,25 @@ class Candidate extends BaseModel
     $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
     {
+      echo "old candidate<br />";
       $this->read($currentApplication->row()->id);
       $previousStatus = $this->status;
     }
     else
     {
+      echo "new candidate<br />";
       // For completely new applications: clear the application content
-      $this->clear();
+      // $this->clear();
     }
 
+    var_dump($this);echo "<br /><br />";
+    var_dump($input);echo "<br /><br />";
     // Populate application with new data
     if( !is_null($input) )
     {
       $this->populate($input);
     }
+    var_dump($this);exit;
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
     $this->provider_id = $user->id;
