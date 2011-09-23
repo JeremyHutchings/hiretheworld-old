@@ -215,12 +215,10 @@ class Applications extends CI_Controller {
             $errors = 'Error uploading file. Please try again.';
         }
       }
-      // var_dump($errors); exit;
       if( !$errors )
       {
         // $this->application->populate( $this->input );
         // $this->application->provider_id = $this->auth_user->id;
-        // $this->input->file = $data['file_name'];
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
@@ -240,7 +238,7 @@ class Applications extends CI_Controller {
         redirect('freelance/applications/create/'.$this->job->id);
       }
 
-      $msg = 'Success! You have submitted your application.'.$msg_addendum.$data['file_name'];
+      $msg = 'Success! You have submitted your application.'.$msg_addendum;
       
       if ( $this->application->is('draft') )
         $this->session->set_usermsg(3, $msg);

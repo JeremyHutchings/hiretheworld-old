@@ -537,7 +537,7 @@ class Candidate extends BaseModel
     $this->provider_id = $user->id;
     
     // File name needs to be set explicitly for now. Once controllers/applications.php is updated to use P2P uploading DELETE THIS.
-    // $this->file = $temp_file;
+    $this->file = $temp_file;
 
     // If the initial status was specified - start with it
     if( !is_null($startStatus) )
