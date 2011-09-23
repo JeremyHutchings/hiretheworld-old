@@ -1,7 +1,8 @@
 function qtips() {
   $('#user-filters a[id]').each(function(){
+    var id = $(this).attr('id');
     $(this).qtip({
-      content: '<div class="user-filter-tooltip"><a class="delete-filter" href="'+$(this).attr('id')+'"><span class="user-filter-delete-icon-placeholder" /></a><span class="user-filter-icon-divider">|</span><a class="rename-filter" href="'+$(this).attr('id')+'"><span class="user-filter-pencil-icon-placeholder" /></a></div>',
+      content: $('.qtip-content-'+id).html(),
       position: {
         my: 'right center',
         at: 'left center'
@@ -513,4 +514,30 @@ $(function(){
 
   // handle browse save state
   browse_save_state_shim();
+
+  // event handler for subscribing to user filters
+
+  $('.subscribe-link').live('click', function(ev) {
+    ev.preventDefault();
+
+    var subscribe_link = $(this);
+    var url = subscribe_link.attr('href');
+    var new_url, new_text, current_text, next_src, id;
+    id = $(this).attr('filter_id');
+
+    $.getJSON( url, function( data ) {
+      if( data.response === true ) {
+        new_url = subscribe_link.attr('next_url');
+        new_text = subscribe_link.attr('next_text');
+        next_src = $('img.sub-icon', '#'+id).attr('next_src');
+        current_text = $('.email-text', subscribe_link).text();
+        subscribe_link.attr('next_url', subscribe_link.attr('href'));
+        subscribe_link.attr('href',new_url);
+        subscribe_link.attr('next_text', current_text);
+        $('img.sub-icon','#'+id).attr('next_src', $('img.sub-icon', '#'+id).attr('src')); 
+        $('img.sub-icon','#'+id).attr('src', next_src); 
+        $('.email-text', subscribe_link).text( new_text );
+      }
+    });
+  });
 });

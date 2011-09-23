@@ -35,6 +35,7 @@ class Notification extends BaseModel
     'd' => 'Design Contests',
     't' => 'Tips and Tricks',
     'v' => 'Video Contests',
+    'p' => 'New Jobs and Contests',
     'n' => 'Newsletters'
   );
   /** @var static array */
@@ -303,14 +304,6 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => true
     ),
-    '34' => array(
-      'label' => 'New Jobs',
-      'code'  => 'j',
-      'email' => 'emails/new-job-notification',
-      'days'  => true,
-      'user'  => 'p',
-      'default' => true
-    ),
     '35' => array(
       'label' => 'Comments on my entries',
       'code'  => 'd',
@@ -326,9 +319,9 @@ class Notification extends BaseModel
       'default' => true
     ),
     '37' => array(
-      'label' => 'New Projects',
-      'code'  => 'd',
-      'email' => 'emails/new-projects',
+      'label' => 'New Jobs and Contest',
+      'code'  => 'p',
+      'email' => 'emails/batch-projects',
       'days'  => true,
       'user'  => 'p',
       'default' => true
@@ -547,7 +540,7 @@ class Notification extends BaseModel
     $result = $this->db->order_by('read ASC, date DESC')->get($this->_table)->result();
 
     // If we're not accessing the user's account through
-    // the admin panel, mark the notification as read 
+    // the admin panel, mark the notification as read
     if ( !isset($limit) and !$ci->auth_user->isHacked())
       $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array ('read' => 1) );
 
@@ -597,7 +590,7 @@ class Notification extends BaseModel
     $preferenceCode = explode('_', $preference);
     $preferenceCode = $preferenceCode[0];
 
-    if (!array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode])) return false;
+    if (!isset(self::$_NOTIFICATIONS[$preferenceCode]) || !array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode])) return false;
     if (array_key_exists('email_forced', self::$_NOTIFICATIONS[$preferenceCode]) && self::$_NOTIFICATIONS[$preferenceCode]['email_forced']) return true;
 
     $return = false;
@@ -662,7 +655,7 @@ class Notification extends BaseModel
   /**
    * Loads the email helper library. Is needed so unit tests can intercept the
    * sendEmail function so that emails aren't sent during tests.
-   * 
+   *
    * @access public
    * @return void
    */
@@ -1133,7 +1126,7 @@ class Notification extends BaseModel
   function assignmentEnded($assignment, $commentText)
   {
     $provider_title = $assignment->application()->provider_title;
-    
+
     $data['user'] = $assignment->client();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;

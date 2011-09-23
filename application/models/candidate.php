@@ -308,26 +308,58 @@ class Candidate extends BaseModel
    *
    * @return integer
    */
-  public function status()
+  public function status($format = 'full')
   {
     $now = date('Y-m-d H:i:s');
     if( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->assignment()->start_date));
-      $ret = 'Hired '.$diff;
+      $ret = 'Hired';
     }
     else
     {
       $diff = diffToString(diff($now, $this->activity_date));
-      if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Last message '.$diff;
-      elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
-      elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
-      elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
+      if( $this->status == self::$_STATUS['interviewing'] )
+      {
+        if($format == 'posting')
+          $ret = 'Interviewing';
+        else
+          $ret = 'Last message';
+
+      }
+      elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected';
+      elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited ';
+      elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn';
       elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
-      else $ret = 'Applied '.$diff;
+      else $ret = 'Applied';
     }
-    return $ret;
+    if ($format == 'posting')
+    {
+      return $ret;
+    }
+    return $ret. ' ' .$diff;
+    
   }
+
+  /**
+   * returns a CSS class with a background icon indicating this job's status
+   *
+   * @return {string}
+   */
+  public function getStatusIcon()
+  {
+    if( !$this->exists()) return 'icon-status-red';
+    
+    if( $this->status == self::$_STATUS['draft'] )
+      return 'icon-status-white';
+    elseif( $this->status == self::$_STATUS['invited'] or $this->status == self::$_STATUS['interviewing'])
+      return 'icon-status-yellow';
+    elseif( $this->status == self::$_STATUS['applied'] or $this->status == self::$_STATUS['hired'] )
+      return 'icon-status-green';
+    else
+      return 'icon-status-red';
+  }
+
 
   /**
    * Returns 'true' if a the application has the given status.

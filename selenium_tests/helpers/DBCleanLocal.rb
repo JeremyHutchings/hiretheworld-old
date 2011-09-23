@@ -99,7 +99,10 @@ tables = Array[
   'vt_prizes',
   'vt_users',
   'withdrawal_methods',
-  'withdrawals'
+  'withdrawals',
+  'system_log',
+  'subscriptions',
+  'users_filters'
 ]
 
 #print "flushing tables..."

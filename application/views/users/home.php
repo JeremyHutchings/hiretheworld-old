@@ -13,7 +13,9 @@
   <?= form_close() ?>
 </div>
 
-<? $participated = $this->dt_user->numberOfTourneysStarted() > 0 || $this->fr_user->numberOfJobs() > 0 ?>
+<? $dt_user = $this->auth_user->childModel('dt_user'); ?>
+<? $fr_user = $this->auth_user->childModel('fr_user'); ?>
+<? $participated = $dt_user->numberOfContests('provider', 'all') > 0 || $fr_user->numberOfApplications() > 0 ?>
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 
@@ -322,14 +324,19 @@
         <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
         <h4>My Work</h4>
         <span class = "status">
-          (@TODO Open 
+          (
+
+          <?= $applicationObject->count(array('status' => 'hired', 'provider_id' => $this->auth_user->id)) ?> Hired
           <div class="divide">&nbsp;</div>
-          @TODO Closed)
+          <?= $applicationObject->count(array('status' => 'open', 'provider_id' => $this->auth_user->id)) ?> Open
+          <div class="divide">&nbsp;</div>
+          <?= $applicationObject->count(array('status' => 'archive', 'provider_id' => $this->auth_user->id)) ?> in Archive
+          )
         </span>
         <div class ="down-arrow"></div>
       </div>
 
-      <? if( count($applications) > 0 ): ?>
+      <? if( count($pr_jobs) > 0 ): ?>
       <div class = "widget-dropdown">
         <table width = '100%'>
           <tr>
@@ -337,38 +344,11 @@
             <th class = "applicants"><span class = "icon-entries-small grey">applicants</span></th>
             <th colspan = '2' ><span class = "icon-time-small grey">status</span></th>
           </tr>
-          <tr><th colspan = '4'><hr></th></tr>
-          <? 
-            $applicationsDisplay = array();
-            $applicationsDisplay = $applicationsHired = $this->fr_user->recentApplications('hired');
-            foreach ($applicationsDisplay as $i)
-            {
-              $applicationsDisplay[$i] = 'hired';
-            }
-            $numberOfHired = $this->fr_user->numberOfApplications('hired');
-          
-            if ($numberOfHired < 5)
-            {
-              $numberOfOpen = $this->fr_user->numberOfApplications('open');
-              $applicationsOpen = $this->fr_user->recentApplications('open');
-              foreach ($applicationsOpen as $i)
-              {
-                $applicationsOpen[$i] = 'open';
-              }
-              $applicationsDisplay = array_merge($applicationsDisplay, array_slice($applicationsOpen, 0, (5 - $numberOfHired)));
-              if ($temp = $numberOfHired + $numberOfOpen < 5)
-              { 
-                $applicationsArchive = $this->fr_user->recentApplications('archive');
-                foreach ($applicationsArchive as $i)
-                {
-                  $applicationsDisplay[$i] = 'Archive';
-                }
-                $applicationsDisplay = array_merge($applicationsDisplay, array_slice($applicationsArchive, 0, (5 - $temp)));
-              }
-            }
-          ?>
-            <? foreach ( $applicationsDisplay as $application ): $application = $applicationObject->load($application) ?>
-            <? $job = $application->job(); ?>
+          <tr><th colspan = '4'><hr></th></tr> 
+            <? foreach ($pr_jobs as $job) :
+            $job = $jobObject->load($job);
+            $candidate = $job->candidate($this->auth_user);
+            ?>
             <tr>
               <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
               <td>
@@ -379,8 +359,8 @@
                 <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
-              <td class = "job-status"><span><?= $job->status() ?></span></td>
-              <td><span class = "<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
+              <td class = "job-status"><span><?= $candidate->status(); ?></span></td>
+              <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status('posting') ?></span></td>
             </tr>
             <? endforeach ?>
           <tr><th colspan = '4'><hr></th></tr>
@@ -396,6 +376,7 @@
     </div>
     <? endif ?>
         
+    <p />
     <div class="span-5 last">
       <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
         <div class="append-bottom">
