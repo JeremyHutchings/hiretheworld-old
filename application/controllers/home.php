@@ -37,6 +37,7 @@ class Home extends CI_Controller {
       $this->load->model('notification', 'notification', true);
       $this->load->model('job', 'job', true);
       $this->load->model('project', 'project', true);
+      $this->load->model('candidate', 'candidate', true);
 
       if( $this->auth_user->isClient() )
       {
@@ -57,6 +58,9 @@ class Home extends CI_Controller {
       $data['pr_contests'] = $this->project->get(array('status' => 'all', 'provider_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
       $data['cl_jobs'] = $this->job->get(array('status' => 'all', 'owner_id' => $this->auth_user->id, 'deleted' => 0), null, 5);
       $data['pr_jobs'] = $this->job->get(array('status' => 'all', 'provider_id' => $this->auth_user->id, 'deleted' => 0), null, 5);
+      $data['applications'] = $this->fr_user->recentApplications();
+      $data['applicationObject'] = $this->candidate;
+      
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;

@@ -320,7 +320,7 @@
     <div class="widget">
       <div class="widget-header">
         <img class = "type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-        <h4>My Job Applications</h4>
+        <h4>My Work</h4>
         <span class = "status">
           (@TODO Open 
           <div class="divide">&nbsp;</div>
@@ -329,7 +329,7 @@
         <div class ="down-arrow"></div>
       </div>
 
-      <? if( count($pr_jobs) > 0 ): ?>
+      <? if( count($applications) > 0 ): ?>
       <div class = "widget-dropdown">
         <table width = '100%'>
           <tr>
@@ -338,21 +338,51 @@
             <th colspan = '2' ><span class = "icon-time-small grey">status</span></th>
           </tr>
           <tr><th colspan = '4'><hr></th></tr>
-          <? foreach ( $pr_jobs as $job ): $job = $jobObject->load($job) ?>
-          <tr>
-            <? $link = site_url('freelance/jobs/'.$job->id); ?>
-            <td>
-              <? $short_name = $job->_html->title ?>
-                <? if (strlen($short_name) > 25): ?>
-                  <? $short_name = substr($short_name, 0, 25) . '...' ?>
-                <? endif ?>
-              <a class = "bluelink" href=" $link " title="View Job Summary"><?= $short_name ?></a><br />
-            </td>
-            <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
-            <td class = "job-status"><span><?= $job->status() ?></span></td>
-            <td><span class = "<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
-          </tr>
-          <? endforeach ?>
+          <? 
+            $applicationsDisplay = array();
+            $applicationsDisplay = $applicationsHired = $this->fr_user->recentApplications('hired');
+            foreach ($applicationsDisplay as $i)
+            {
+              $applicationsDisplay[$i] = 'hired';
+            }
+            $numberOfHired = $this->fr_user->numberOfApplications('hired');
+          
+            if ($numberOfHired < 5)
+            {
+              $numberOfOpen = $this->fr_user->numberOfApplications('open');
+              $applicationsOpen = $this->fr_user->recentApplications('open');
+              foreach ($applicationsOpen as $i)
+              {
+                $applicationsOpen[$i] = 'open';
+              }
+              $applicationsDisplay = array_merge($applicationsDisplay, array_slice($applicationsOpen, 0, (5 - $numberOfHired)));
+              if ($temp = $numberOfHired + $numberOfOpen < 5)
+              { 
+                $applicationsArchive = $this->fr_user->recentApplications('archive');
+                foreach ($applicationsArchive as $i)
+                {
+                  $applicationsDisplay[$i] = 'Archive';
+                }
+                $applicationsDisplay = array_merge($applicationsDisplay, array_slice($applicationsArchive, 0, (5 - $temp)));
+              }
+            }
+          ?>
+            <? foreach ( $applicationsDisplay as $application ): $application = $applicationObject->load($application) ?>
+            <? $job = $application->job(); ?>
+            <tr>
+              <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+              <td>
+                <? $short_name = $job->_html->title ?>
+                  <? if (strlen($short_name) > 25): ?>
+                    <? $short_name = substr($short_name, 0, 25) . '...' ?>
+                  <? endif ?>
+                <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+              </td>
+              <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
+              <td class = "job-status"><span><?= $job->status() ?></span></td>
+              <td><span class = "<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
+            </tr>
+            <? endforeach ?>
           <tr><th colspan = '4'><hr></th></tr>
         </table>
       </div>
