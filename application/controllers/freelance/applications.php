@@ -240,7 +240,7 @@ class Applications extends CI_Controller {
         redirect('freelance/applications/create/'.$this->job->id);
       }
 
-      $msg = 'Success! You have submitted your application.'.$msg_addendum;
+      $msg = 'Success! You have submitted your application.'.$msg_addendum.$data['file_name'];
       
       if ( $this->application->is('draft') )
         $this->session->set_usermsg(3, $msg);
