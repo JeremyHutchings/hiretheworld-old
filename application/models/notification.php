@@ -603,7 +603,7 @@ class Notification extends BaseModel
       $ci->load->model('htw_user', $name);
       $ci->$name->clear();
       $ci->$name->read($user);
-      $notifications = $ci->$name->notifications;;
+      $notifications = $ci->$name->notifications;
     }
 
     $notifications = explode('|', $notifications);

@@ -1006,7 +1006,7 @@ class HTW_User extends BaseModel
   {
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
-    $index = '_debits_'.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
+    $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( isset($funded) )
@@ -2793,20 +2793,20 @@ class HTW_User extends BaseModel
       case 'DESIGN':
         // creates a filter for all design contests
         $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
-        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         $save_filter = true;
       break ;
       case 'IDEA':
         // creates a filter for all idea contests
         $contest_categories[ $category :: $_TYPES['idea_contest'] ] = $category :: $_TYPES['idea_contest'];
-        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         $save_filter = true;
       break;
       case 'VIDEO':
         // creates a filter for all video contests
         $contest_categories[ $category :: $_TYPES['video_contest'] ] = $category :: $_TYPES['video_contest'];
         $contest_categories[ $category :: $_TYPES['viral_contest'] ] = $category :: $_TYPES['viral_contest'];
-        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         $save_filter = true;
       break;
       case 'FREELANCE':
@@ -2822,7 +2822,7 @@ class HTW_User extends BaseModel
         }
         if( count( $fr_categories ) > 0 )
         {
-          $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
+          $filter->subcategory_list_freelance = json_encode( (object)$fr_categories );
           $save_filter = true;
         }
       break;

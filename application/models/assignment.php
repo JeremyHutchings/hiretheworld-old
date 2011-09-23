@@ -76,7 +76,7 @@ class Assignment extends BaseModel
         return 0;
     }
     elseif( !empty($user) )
-      return (int) $user;
+      return (int)$user;
     else
       return 0;
   }
@@ -519,7 +519,7 @@ class Assignment extends BaseModel
    * @param string $type 'short' by default
    * @return string
    */
-  public function terms($user, $type='short')
+  public function terms($user, $type = 'short')
   {
     switch( $type )
     {

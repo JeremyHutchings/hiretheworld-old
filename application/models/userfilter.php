@@ -1408,8 +1408,10 @@ class UserFilter extends BaseModel
     $reason = '';
     switch ($messageType)
     {
-      case 50004: $reason = 'new jobs/projects'; break;
-      default: $reason = 'jobs/projects';
+    case 50004:
+      $reason = 'new jobs/projects'; 
+      break;
+    default: $reason = 'jobs/projects';
     }
 
     $ci = &get_instance();

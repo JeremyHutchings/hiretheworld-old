@@ -27,7 +27,7 @@ class Scripts extends CI_Controller {
     $dt_users = $this->db->select('users.*')
       ->from('users')
       ->join('dt_entries', 'dt_entries.designer_id = users.id')
-      ->where('dt_entries.extension IS NOT NULL', NULL)
+      ->where('dt_entries.extension IS NOT NULL', null)
       ->group_by('users.id')
       ->get()
       ->result();
@@ -55,7 +55,7 @@ class Scripts extends CI_Controller {
     $it_users = $this->db->select('users.*')
       ->from('users')
       ->join('dt_entries', 'dt_entries.designer_id = users.id')
-      ->where('dt_entries.extension IS NULL', NULL)
+      ->where('dt_entries.extension IS NULL', null)
       ->group_by('users.id')
       ->get()
       ->result();
