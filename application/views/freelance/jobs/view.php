@@ -13,19 +13,22 @@
             <?= commaDelimit( $job->skills(),'name' ) ?> <br/>
           <? endif ?>
         </div>
-        <? if( isset($job->file) ): ?>
+
+        <? if( is_object($file) ): ?>
           <div class="span-17">
             <?= form_label('Attachment') ?><br/>
-            <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$job->file) ?>" title="file"><?= $job->file ?></a>
+
+            <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$file->hashed_name) ?>" title="file"><?= $file->name ?></a>
           </div>
+
         <? endif?>
       </div>
-  
+
       <div class="span-6 last">
         <div id="note" class="span-6 last note">
           <div class="span-6 last append-bottom header-lg">Job is <?= $job->status('short') ?></div>
           <div class="span-6 last header-lg">Total Applicants: <?= $job->numberOfCandidates() ?></div>
-          
+
           <? if( $job->allowInvitation($this->auth_user) ): ?>
             <div class="span-6 last prepend-top">
               <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action">Invite Contractors</a>
@@ -95,7 +98,7 @@
         <? endif ?>
       </div>
     </div>
-    
+
     <? $this->load->view('freelance/jobs/candidates') ?>
 
     <? // FREELANCER APPLICATION VIEW ?>
@@ -132,5 +135,6 @@
         <? $this->load->view('freelance/applications/form-bid') ?>
       <? endif ?>
     <? endif ?>
+
   </div>
 </div>

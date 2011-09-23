@@ -290,7 +290,7 @@ class Job extends BaseProject
   public function type()
   {
     if( !$this->exists() ) return 'Undefined';
-    
+
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'Fixed Budget';
     else
@@ -305,7 +305,7 @@ class Job extends BaseProject
   public function visibility()
   {
     if( !$this->exists() ) return 'Undefined';
-    
+
     if( $this->is('draft') or $this->is('canceled') )
       return 'Not Active';
     elseif( !$this->accept_applications )
@@ -923,7 +923,7 @@ class Job extends BaseProject
   public function openPosting()
   {
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('canceled') ) return false;
-    
+
     $this->accept_applications = 1;
     $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     return $this->save();
@@ -937,7 +937,7 @@ class Job extends BaseProject
   public function closePosting()
   {
     if( !$this->exists() or $this->deleted ) return false;
-    
+
     $this->accept_applications = 0;
     return $this->save();
   }
