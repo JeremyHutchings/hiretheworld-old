@@ -14,11 +14,9 @@
       <div id="addNewDiv" class="hide sectionEdit span-24">
         <div id="addNewHeader" class="portalHeaderEdit span-24">
           <div class="span-17 prepend-1 last">Add Payment Method</div>
-          <div class="last submit span-3">
-            <a id="saveButton" class="btn-submit action" href="#">Save</a>
-          </div>
-          <div id="cancelButton" class="last span-3">
+          <div class="last submit portalButtons">
             <a class="btn-cancel action" href="<?= HTW.'financials/payments/' ?>">Cancel</a>
+            <a id="saveButton" class="btn-submit action" href="#">Save</a>
           </div>
         </div>
         <div class="span-24">

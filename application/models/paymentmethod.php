@@ -489,7 +489,7 @@ class PaymentMethod extends BaseModel
   public function type()
   {
     if( is_numeric ( $this->id ) )
-      return (object) self::$_TYPES[ $this->id ];
+      return (object)self::$_TYPES[ $this->id ];
   }
 
   /**
