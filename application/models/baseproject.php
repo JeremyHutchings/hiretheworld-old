@@ -116,7 +116,14 @@ abstract class BaseProject extends BaseModel
 
       // Pull data from $this into the SystemProject object before
       // saving.
-      return $tempSystemProject->save_project($this, true);
+      $status = $tempSystemProject->save_project($this, true);
+      if ($status)
+      {
+        // back-synchronize project id (used for logging)
+        $this->_project_id = $tempSystemProject->project_id;
+        return $status;
+      }
+
     }
 
     return false;
@@ -354,6 +361,22 @@ abstract class BaseProject extends BaseModel
   public function project_get_fr_workload()
   {
     return null;
+  }
+
+  /**
+   * see superclass documentation
+   */
+  public function logMessage($type, $text = null)
+  {
+    return $this->logMessageEx($this->logGetGlobalClass(), $this->_project_id, $type, $text);
+  }
+
+  /**
+   * see superclass documentation
+   */
+  public function logGetGlobalClass()
+  {
+    return get_class();
   }
 
 }
