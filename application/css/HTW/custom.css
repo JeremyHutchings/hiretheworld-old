@@ -96,6 +96,11 @@ a:hover {
   float: right;
 }
 
+li.navIcon {
+  /* Gives us absolute within relative for the little red icons */
+  position: relative;
+}
+
 /* Top level header menu items */
 a.aTop {
   color: #eee;
@@ -114,9 +119,6 @@ a.aTop:hover {
 /* The arrow on the bottom of the -active menu item */
 .emptyNav-active a.aTop,
 .nav-active a.aTop {
-/*
-  background: url("/application/images/nav-active-point-new.png") no-repeat bottom;
-*/
   background: url("/application/images/nav-point.png") no-repeat bottom;
   padding-bottom: 15px;
 }
@@ -131,6 +133,7 @@ ul.dropdown li.hover a.aTop {
 .messageCount {
   position: absolute;
   top: 5px;
+  right: 10px;
   text-align: center;
   padding: 0 1px 4px 1px;
   min-width: 12px;

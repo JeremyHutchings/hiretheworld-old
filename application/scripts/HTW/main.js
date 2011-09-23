@@ -49,21 +49,6 @@ function getTopMessages(ev) {
   }
 }
 
-function repositioning(ev) {
-  if ($('#navNotifications').is('a')) {
-    var left = $('#navNotifications').offset().left+$('#navNotifications').width()+5;
-    var countNotifications = $('#countUnreadNotifications');
-    countNotifications.offset({left: left});
-
-    left = $('#navMessages').offset().left+$('#navMessages').width()+5;
-    $('#countUnreadMessages').offset({left: left});
-
-    $('.messageCount').css('visibility', 'visible');
-
-    $('#messagesDropdown').offset({left: $('#navMessages').parent().width()-$('#messagesDropdown').width()+1});
-  }
-}
-
 function setNotificationMessage(type, msg) {
   queueNotificationMessage(type, msg);
   displayNotificationMessage();
@@ -147,42 +132,6 @@ function displayNotificationMessage() {
   }
 }
 
-function hideDropdown() {
-  $('#help ul:first').css('visibility', 'hidden');
-  $('#comm ul:first').css('visibility', 'hidden');
-}
-
-function clickDropdown(ev) {
-  /* not sure why this is required, but ie7 js positioning does funny things without it */
-  var nowDate = new Date();
-  $('#ie7-compat-dummy').css('display', 'none').html(nowDate.getTime());
-
-  ev.stopPropagation();
-
-  $(this).addClass("click");
-  $(this).find("a:first").addClass("click");
-
-  var ulFirst = $('ul:first',this);
-
-  if (ulFirst.css('visibility') === 'visible') {
-    // hide if visible
-    hideDropdown();
-  } else {
-    hideDropdown();
-
-    var btnAnchor = $('img', this).first();
-    var btnOffset = btnAnchor.offset();
-    var btnWidth = btnAnchor.outerWidth();
-    var btnHeight = btnAnchor.outerHeight();
-
-    // ie7 zIndex fix
-    ulFirst.parent().parent().css('zIndex', 20);
-
-    ulFirst.css('visibility', 'visible');
-    ulFirst.offset( { top: btnOffset.top + btnHeight, left: btnOffset.left + btnWidth - ulFirst.outerWidth() } );
-  }
-}
-
 function confirmDelete() {
   return confirm('Are you sure you want to delete this?');
 }
@@ -252,8 +201,7 @@ $(function() {
   // Hide or show the top nav header messages dropdown
   $('#navMessages').hover(getTopMessages, hideTopMessages);
 
-  $(window).resize(repositioning);
-  setTimeout(repositioning, 200); // wait for chrome to render
+  $('.messageCount').css('visibility', 'visible');
   setTimeout(checkUserMsgs, checkTimeout/2);
 
   $('#goBack').click(function(ev) {
@@ -269,22 +217,14 @@ $(function() {
     $('#countUnreadNotifications').show();
   }
 
-  // global function to remove click dropdowns
-  $('body').click(function() {
-    hideDropdown();
-  });
-
   // search stuff
   $('#searchText').val("Search...").css("font-style", "italic");
-
   $('#searchText').focus(function(ev) {
     $(this).val("").css("font-style", "");
   });
-
   $('#searchText').click(function(ev) {
     ev.stopPropagation();
   });
-
   $('#searchText').keypress(function(ev) {
     if (ev.which === 13) {
       $('#searchBtn').click();

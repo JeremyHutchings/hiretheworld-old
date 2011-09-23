@@ -1,6 +1,6 @@
 ﻿ /*----------------------------------------
  *
- * Navigation Bar, main components
+ * Widget boxes, main components
  *
  ----------------------------------------*/
 
@@ -13,6 +13,11 @@
   -webkit-border-radius: 5px;
   -moz-border-radius: 5px;
   border-radius: 5px;
+}
+
+/* Table styles */
+.widget table thead th {
+  background: none;
 }
 
 /* Image properties */
@@ -187,5 +192,3 @@
 .widget .widget-dropdown .job-status-icon {
   width: 25em;
 }
-
-
