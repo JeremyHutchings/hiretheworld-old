@@ -9,19 +9,22 @@
 	height: 40px;
 }
 
-.contract .	 {
-	padding: 0px !important;
-	margin: 0px !important;
+.contract {
+	padding: 0px;
+	margin: 0px;
+	margin-top: 10px;
+	font-size: 0.9em;
 }
 
 .contract-title {
 	padding-left: 0px;
 	padding-top: 0px;
-	padding-right: 10px;
+	padding-right: 20px;
 }
 
 .contract a {
 	text-decoration: none;
+	font-size: 1em;
 }
 
 .contract .contract-title a:hover {

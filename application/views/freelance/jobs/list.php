@@ -1,7 +1,9 @@
 <div id="content" class="container">
+  <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
+
   <div class="span-19 last">  
     <? $cnt = $this->auth_user->numberOfJobs('all', true); ?>
     <? if( $cnt > 0 ): ?>
@@ -25,6 +27,11 @@
             Archive<? $cnt = $this->auth_user->numberOfJobs('archive', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
+        <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
+          <a href="<?= HTW.'freelance/jobs/draft' ?>" title="Draft Job Postings">
+            Drafts<? $cnt = $this->auth_user->numberOfJobs('draft', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
      </ul>      
           <!-- <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a> -->
     </div>
@@ -35,7 +42,7 @@
       <? foreach($jobs as $job): $job = $jobObject->load($job) ?>
         <tr>
           <td class="job-posting">
-            <div class="span-9 last">
+            <div class="span-8 last">
               <? // CURRENT JOB TITLE: use a 'div' tag to keep the table CSS background colour ?>
               <div class="title <?= $job->getTypeIcon() ?>">
                 <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
@@ -44,35 +51,34 @@
                 </span> 
               </div>
             </div>
-            <div class="span-10 last">
+            <div class="span-11 last">
               <? // CURRENT JOB STATUS BAR ?>
               <span class="<?= $job->getStatusIcon() ?> icon-right status"><?= $job->status('posting') ?></span>
               <table class="statusbar small">
                 <thead>
                   <tr>
-                    <th class="span-4"><span class="icon-bid-small">terms</span></th>
+                    <th class="span-3"><span class="icon-bid-small">terms</span></th>
                     <th class="span-2"><span class="icon-entries-small">applicants</span></th>
-                    <th class="span-8"><span class="icon-time-small">status</span></th>
+                    <th class="span-6"><span class="icon-time-small">status</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td><?= $job->terms('short') ?></td>
                     <td><?= $job->numberOfCandidates('active') ?></td>
-                    <td><?= $job->status() ?></td>
+                    <td><?= $job->lastActivity() ?></td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <? if( $job->is('hired') or $job->is('ended') ): ?>
-              <? $cnt = 0; ?>
               <? foreach( $job->assignments() as $assignment ): ?>
               <?
                 $assignment = $assignmentObject->load($assignment);
                 $person = $assignment->provider();
                 $badge = $person->htwApproved();
               ?>
-              <div class="contract span-18">
+              <div class="contract span-17 last">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                     <img src="<?= $person->avatar() ?>" class="avatar" />
@@ -81,24 +87,22 @@
                     <? endif ?>
                   </a>
                 </div>
-                <div class="contract-title span-6">
+                <div class="contract-title span-5 last">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract">
-                    <?= $person->_html->displayName() ?>
+                    <?= $person->_html->displayName(false) ?>
                     <? if( $assignment->application()->provider_title ): ?>
                       <?= ', '.$assignment->application()->_html->provider_title ?>
                     <? endif ?>
                   </a>
                   <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
                 </div>
-                <div class="span-10">
+                <div class="span-10 last">
                   <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?>
                 </div>
                 <? if( $assignment->finalPaymentIsWithheld() ): ?>
                   <a class="span-3 button yellow" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
                 <? endif ?>
               </div>
-              <? if( $cnt > 0 ): ?><hr class="prepend-top" /><? endif ?>
-              <? $cnt++; ?>
               <? endforeach ?>
             <? endif ?> 
           </td>
@@ -108,11 +112,9 @@
     </table>
 
     <? else: ?>
-    <div id="content" class="container">
-      <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
-      <div class="span-12">
-        <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
-      </div>
+    <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
+    <div class="span-12">
+      <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
     </div>
     <? endif ?>
   </div>

@@ -20,24 +20,23 @@ class Applications extends CI_Controller {
     $this->load->model('fr_user', 'fr_user', true);
   }
 
-  protected function myList($tab = 'all', $subTitle = 'All Applications')
+  protected function myList($tab = 'all')
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->history->push('freelance/applications/'.$tab.'/');
       
       $data['applicationObject'] = $this->application;
-      $data['jobObject'] = $this->job;
-      $data['jobs'] = $this->job->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
+      $data['applications'] = $this->application->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
 
       $data['page'] = 'applications';
       $data['view'] = 'applications/list';
       $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Applications';
-      $data['page_subtitle'] = $subTitle;
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
+      $data['sidebar'] = '';
 
       $this->load->view('includes/main', $data);
     }
@@ -58,19 +57,24 @@ class Applications extends CI_Controller {
     $this->myList();
   }
 
+  public function applied()
+  {
+    $this->myList('applied');
+  }
+
   public function active()
   {
-    $this->myList('active', 'Active Applications');
+    $this->myList('active');
   }
 
   public function invited()
   {
-    $this->myList('invited', 'Invitations to Interview');
+    $this->myList('invited');
   }
 
   public function archive()
   {
-    $this->myList('archive', 'Closed Applications');
+    $this->myList('archive');
   }
 
   public function view($object_id, $provider_id = null)
