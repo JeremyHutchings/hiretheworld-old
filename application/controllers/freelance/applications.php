@@ -20,7 +20,7 @@ class Applications extends CI_Controller {
     $this->load->model('fr_user', 'fr_user', true);
   }
 
-  public function mine($tab = 'all')
+  public function mine($tab = 'open')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -47,9 +47,9 @@ class Applications extends CI_Controller {
     }
   }
 
-  public function index($tab = 'all')
+  public function index()
   {
-    $this->mine($tab);
+    $this->mine('open');
   }
 
   public function view($object_id, $provider_id = null)
