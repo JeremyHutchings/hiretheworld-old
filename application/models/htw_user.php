@@ -1538,7 +1538,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('address', 'address', true);
-    $CI->address->readForUser($this->id);
+    $CI->address->readForUser($this->id, $date);
     return $CI->address;
   }
 
