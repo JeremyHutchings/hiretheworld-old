@@ -66,6 +66,8 @@ class Tasks extends CI_Controller {
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
+    
+    $number_of_users = 0;
 
     $user_ids = $this->Subscription->getSubscribedUsers();
     foreach ($user_ids as $user_id)
@@ -82,9 +84,17 @@ class Tasks extends CI_Controller {
         $data['recipients'] = $this->HTW_User->email_address;
 
         sendMassEmail('emails/batch-projects', $data);
+        $number_of_users++;
       }
 
     }
+
+    $data['processed_objects'] = $number_of_users;
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Batch Subscriptions Cron Complete';
+    sendEmail($data, false);
 
   }
 
