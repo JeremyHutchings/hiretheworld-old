@@ -33,6 +33,7 @@
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
 <!-- Header Ends -->

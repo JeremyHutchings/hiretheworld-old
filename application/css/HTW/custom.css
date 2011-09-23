@@ -724,6 +724,57 @@ div#sub-tabs {
   color: #000;
 }
 
+/* system messages */
+#system-messages {
+  background: #0E0E0E;
+  color: #FFF;
+  width: 100%;
+  border-bottom: 1px solid #434343;
+}
+
+#system-messages .system-message-container {
+  margin: 0 auto;
+  float: none;
+  border-bottom: 1px solid #434343;
+}
+
+#system-messages .system-message-container:last-child {
+  border-bottom: none;
+}
+
+.system-message-container.system-sticky {
+  background: url("/application/images/system-sticky.png") no-repeat right;
+}
+
+.system-message-content {
+  font-size: 18px;
+  line-height: 27px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.system-message-content a {
+  color: #0892C6;
+}
+
+.system-message-content a:hover, .system-message-content a:visited {
+  color: #3BAEE3;
+  text-decoration: underline;
+}
+
+a.system-notsticky-x {
+  background: url("/application/images/system-notsticky.png") no-repeat center;
+  margin-top: 12px;
+  margin-right: 6px; /* this offset is eyeballed based on michelle's drawings */
+  height: 20px;
+  width: 20px;
+  float: right;
+}
+
+a.system-notsticky-x span {
+  display: none;
+}
+
 /* notification messages */
 .notification-message-container {
   background-repeat: no-repeat;
