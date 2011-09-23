@@ -4,7 +4,7 @@
 use \Mockery as m;
 
 /**
- * UsersFiltersTest
+ * UserFilterTest
  *
  * @uses CIUnit_TestCase
  * @package ModelsTests
@@ -12,7 +12,7 @@ use \Mockery as m;
  * @copyright 2009-2011 HireTheWorld
  * @author <samson@hiretheworld.com>
  */
-class UsersFiltersTest extends CIUnit_TestCase
+class UserFilterTest extends CIUnit_TestCase
 {
   /**
    * __construct
@@ -23,14 +23,14 @@ class UsersFiltersTest extends CIUnit_TestCase
   public function __construct()
   {
     // Name this test bundle
-    parent::__construct('UsersFilters model, all');
+    parent::__construct('UserFilter model, all');
 
     // load fixtures
     $this->dbfixt(array('categories' => 'categories'));
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Category');
-    $this->CI->load->model('UsersFilters');
+    $this->CI->load->model('UserFilter');
     $this->CI->load->model('SystemProject');
   }
 
@@ -48,7 +48,7 @@ class UsersFiltersTest extends CIUnit_TestCase
     global $filter, $category, $systemProject;
 
     // Do not mock the class under test
-    $filter = $this->CI->UsersFilters;
+    $filter = $this->CI->UserFilter;
 
     // want live category data
     $category = $this->CI->Category;
@@ -170,7 +170,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_readUserFilter_defaults()
   {
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     $defaultFilters =
       array(
@@ -262,7 +262,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_readUserFilter_auto_dummy()
   {
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     // the compare filter is loaded with the default filter
 
@@ -315,7 +315,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_readUserFilter_auto_contests()
   {
     global $filter, $category, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     $ci = &get_instance();
     $tempCategory = $this->CI->load->model_temp('Category');
@@ -362,7 +362,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_readUserFilter_auto_jobs()
   {
     global $filter, $category, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     $ci = &get_instance();
     $tempCategory = $this->CI->load->model_temp('Category');
@@ -397,7 +397,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_readUserFilter_named()
   {
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
   }
 
   /**
@@ -406,7 +406,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_getJobTypes()
   {
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     // empty subcategory_lists should return an empty array
     $filter->subcategory_list_contest = '';
@@ -518,7 +518,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_getSortOrder()
   {
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
     // TIME|amount|total|entries|type
 
     // Checking spaces in getSortOrder
@@ -599,7 +599,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   {
     // TIME|amount|total|entries|type
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     // Uppercase(exlude time) = ASC; Lowercase(exclude time) = DESC; TIME = project_date DESC; time = project_date ASC;
     // Validates fields and should return an answer as shown on the "expected" parameter of assertEquals
@@ -645,7 +645,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_updateSortOrder()
   {
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     // Test without parameter, should return same sort order
     $filter->sort_order = "time|AMOUNT|TOTAL|ENTRIES|TYPE";
@@ -710,7 +710,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_validateChild()
   {
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     // ------------------------------------Testing for user_id---------------------------------------------------------------------------
 
@@ -1001,7 +1001,7 @@ class UsersFiltersTest extends CIUnit_TestCase
   function test_fixVars()
   {
     global $filter, $systemProject;
-    $compareFilter = $this->CI->load->model_temp('UsersFilters');
+    $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     // --------------------------------------------------------Testing the empty name------------------------------------------------
     $filter->name="";

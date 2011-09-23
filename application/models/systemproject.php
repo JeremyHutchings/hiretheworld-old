@@ -87,6 +87,16 @@ class SystemProject extends BaseModel
       'archive' => 16,  // lifecycle completed - should be frozen
     );
 
+  /** @var array - message types (belongs to superclass project model) */
+  static $_BASE_LOG_TYPES =
+    array(
+      1   => 'transition to draft',
+      2   => 'transition to stage',
+      4   => 'transition to open',
+      8   => 'transition to close',
+      16  => 'transition to archive',
+    );
+
   /** constructor */
   public function __construct()
   {
@@ -160,6 +170,10 @@ class SystemProject extends BaseModel
    */
   public function save_project($project = null, $force_update = false)
   {
+    // store pre-save state for logging
+    $global_status = (int)$this->project_global_status;
+
+    // normal save activities
     $current_project_id = false;
     if ($force_update && (!is_null($this->{$this->_pk})))
     {
@@ -167,13 +181,36 @@ class SystemProject extends BaseModel
     }
 
     $this->populate_project($project);
-
     if ($force_update && $current_project_id)
     {
       $this->{$this->_pk} = $current_project_id;
     }
 
-    return parent::save();
+    $exists = $this->exists();
+    $status = parent::save();
+    if ($status)
+    {
+      // log record creation for all jobs that inherit from this class
+      if (!$exists)
+      {
+        $this->logMessage(1);
+      }
+
+      // log global_status transition
+      if ($global_status !== (int)$this->project_global_status)
+      {
+        switch ((int)$this->project_global_status)
+        {
+          case self::$_GLOBAL_STATUS['open'] :
+            $this->logClassMessage($this->project_global_status);
+            break;
+        }
+
+      }
+
+    }
+
+    return $status;
   }
 
   /**
@@ -413,7 +450,7 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return void
    */
-  private function createJobFilterQuery($filter)
+  public function createJobFilterQuery($filter)
   {
     // Need to load subcategory lists first because they interfere with
     // $this->db.
@@ -528,8 +565,8 @@ class SystemProject extends BaseModel
     if ($sort_order)
     {
       // The only reason we're ordering by project_type
-      // is because for now, we want design contests to show up 
-      // on top of the list ( they have a project_type of 2 and jobs have a 
+      // is because for now, we want design contests to show up
+      // on top of the list ( they have a project_type of 2 and jobs have a
       // project type of 3)
       $sort_order = 'project_global_status, project_type,' . $sort_order;
       $this->db->order_by($sort_order);
