@@ -16,28 +16,34 @@ class File extends BaseModel
       'id'=>1,
       'purpose'=>'vt_contest_brief_files',
       'code'=>'vcbf',
-      'bucket'=>'vt-contests-files'  
+      'bucket'=>'vt-contests-files'
     ),
     array(
       'id'=>2,
       'purpose'=>'vt_contest_brief_logo',
       'code'=>'vcbl',
-      'bucket'=>'vt-contests-logos'  
+      'bucket'=>'vt-contests-logos'
     ),
     array(
       'id'=>3,
       'purpose'=>'htw_static_files',
       'code'=>'static',
-      'bucket'=>'static'  
+      'bucket'=>'static'
     ),
     array(
       'id'=>4,
       'purpose'=>'design_contest_brief_files',
       'code'=>'dcbf',
       'bucket'=>'dt-projects-files'
+    ),
+    array(
+      'id'=>5,
+      'purpose'=>'freelance_job_posting_files',
+      'code'=>'fjpf',
+      'bucket'=>'fr-jobs-files'
     )
   );
-  
+
   static $_HTW_FILES = array(
     array(
       'id'=>1,
@@ -55,10 +61,10 @@ class File extends BaseModel
   }
 
   /**
-	 * call parent::populate
-	 *
-	 * @param object|array $input
-	 */
+   * call parent::populate
+   *
+   * @param object|array $input
+   */
 
   public function link()
   {
@@ -68,12 +74,12 @@ class File extends BaseModel
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
     return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->name);
   }
-  
+
   /**
-	 * Returns a type object based on the given type parameter.
-	 *
-	 * @param string|int $type : string to search by code, int to search by id 
-	 */
+   * Returns a type object based on the given type parameter.
+   *
+   * @param string|int $type : string to search by code, int to search by id
+   */
   public function type($param = null)
   {
     if( is_null($param) )
@@ -81,10 +87,10 @@ class File extends BaseModel
     foreach( self::$_TYPES as $type)
     {
       $type = (object) $type;
-      if ( $param== $type->id or $param == $type->code or $param == $type->purpose ) 
+      if ( $param== $type->id or $param == $type->code or $param == $type->purpose )
         return $type;
     }
-    return false; 
+    return false;
   }
 
   public function save( $file_data = null, $authenticated = true )
@@ -109,14 +115,14 @@ class File extends BaseModel
   public function delete()
   {
     $this->deleted = 1;
-    $this->save(); 
+    $this->save();
   }
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     return $valid;
-	}
-  
+  }
+
   public function htw_files( $contest_type )
   {
     $files = array();
@@ -125,7 +131,7 @@ class File extends BaseModel
         array_push($files, $file);
     return $files;
   }
-  
+
   public function belongsTo( $contest )
   {
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;

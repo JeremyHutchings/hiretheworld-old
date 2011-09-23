@@ -19,7 +19,6 @@
   status: 1
   english_req: 
   deleted: 0
-  notification_sent: 1
   approved: 1
   last_change_date: 
   start_date: 2010-10-21
@@ -45,7 +44,6 @@
   status: 2
   english_req: 
   deleted: 0
-  notification_sent: 1
   approved: 1
   last_change_date: 
   start_date: 2010-10-26

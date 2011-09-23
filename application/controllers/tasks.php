@@ -31,7 +31,7 @@ class Tasks extends CI_Controller {
     $this->email->initialize($config);
     $time = time();
     $this->db->update('email_queue', array('in_process'=>$time), array('in_process <'=>$time - 60 * 60));
-    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result(); 
+    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
     $processed_email_ids = array();
 
     foreach( $emails as $key => $email )
@@ -58,7 +58,13 @@ class Tasks extends CI_Controller {
     $this->db->update('email_queue', array('in_process'=>0), array('in_process'=>$time));
   }
 
-  function processSubscriptions($verification = null)
+  /**
+   * process subscriptions (and email them out)
+   *
+   * Optionally pass in $user_id to process subscriptions just for that
+   * user.
+   */
+  function processSubscriptions($verification = null, $user_id = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -66,10 +72,10 @@ class Tasks extends CI_Controller {
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
-    
+
     $number_of_users = 0;
 
-    $user_ids = $this->Subscription->getSubscribedUsers();
+    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
     foreach ($user_ids as $user_id)
     {
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id);
@@ -79,9 +85,11 @@ class Tasks extends CI_Controller {
         $this->HTW_User->read($user_id);
 
         // emit email through standard email view
-        $data['logEntries'] = $logEntries;
         $data['subject'] = 'There are some jobs waiting for you!';
         $data['recipients'] = $this->HTW_User->email_address;
+
+        $data['logEntries'] = $logEntries;
+        $data['user'] = $this->HTW_User;
 
         sendMassEmail('emails/batch-projects', $data);
         $number_of_users++;
@@ -95,7 +103,6 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Batch Subscriptions Cron Complete';
     sendEmail($data, false);
-
   }
 
 }
