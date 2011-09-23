@@ -11,9 +11,9 @@ module MainButtonHelper
     wait_for_page_load
   end
 
-  # the logout button isn't visible unless you hover over over the profile menu. use browse_to_logout instead
   def click_logout
-    click $driver[:xpath => "//li[@class='logout']/a"]
+    $driver.mouse.move_to $driver[:id => "profileMenu"]
+    click $driver[:id => "logout"]
     wait_for_page_load
   end
 
@@ -28,7 +28,6 @@ module MainButtonHelper
 
   def sendKeys element, value
     click element
-    sleep 0.2
     element.send_keys value
     sleep 0.2
   end

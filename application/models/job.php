@@ -51,8 +51,6 @@ class Job extends BaseProject
   var $english_req;
   /** @var boolean */
   var $deleted;
-  /** @var boolean */
-  var $notification_sent;
   /** @var datetime */
   var $publish_date;
   /** @var datetime */

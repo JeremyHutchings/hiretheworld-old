@@ -149,6 +149,7 @@ label[for="filter_name"]
   background: url('/application/images/icon/pencil.png') no-repeat;
   width: 12px;
   height: 16px;
+  padding-top: 2px;
 }
 .user-filter-delete-icon-placeholder
 {
@@ -158,4 +159,24 @@ label[for="filter_name"]
   background-position:center;
   width: 12px;
   height: 16px;
+  padding-top: 2px;
+}
+.user-filter-email-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/list-item-email.png') no-repeat;
+  background-position:right;
+  width: 93px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-email-icon-placeholder .email-text
+{
+  display:block; 
+}
+img.sub-icon
+{
+  margin-right: 5px; 
+  vertical-align:middle;
 }

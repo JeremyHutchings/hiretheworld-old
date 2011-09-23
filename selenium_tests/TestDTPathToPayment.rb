@@ -19,15 +19,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    `ruby #{File.dirname(__FILE__)}/helpers/DBCleanLocal.rb`
-
-    db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/config/database.yml")).result)
-    db_host     = db['local']['host']
-    db_username = db['local']['username']
-    db_password = db['local']['password']
-    db_database = db['local']['database']
-    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
-
+    prime_database
     make_browser
     $wait = Selenium::WebDriver::Wait.new(:timeout => 10) # if elem isn't ready in 10s, it's too slow and something's gone wrong
   end
@@ -216,7 +208,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-create-brief']
     $wait.until { $driver[:id => 'standard'].displayed? }
 
-    $driver[:id => 'from-contest-details']
+    click $driver[:id => 'from-contest-details']
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
     form_fill_third_page
@@ -241,7 +233,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     click $driver[:id => 'from-create-brief']
     $wait.until { $driver[:id => 'standard'].displayed? }
-    assert_equal '525', $driver[:id => 'prize_1'].attribute('value')
+    assert_equal '450', $driver[:id => 'prize_1'].attribute('value')
 
     # Now make sure that when you go back to the same page
     # and click on the same project type, the prize doesn't 

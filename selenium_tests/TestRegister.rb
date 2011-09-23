@@ -17,15 +17,7 @@ class TestRegister < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    `ruby #{File.dirname(__FILE__)}/helpers/DBCleanLocal.rb`
-
-    db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/config/database.yml")).result)
-    db_host     = db['local']['host']
-    db_username = db['local']['username']
-    db_password = db['local']['password']
-    db_database = db['local']['database']
-    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
-
+    prime_database
     make_browser
     $wait = Selenium::WebDriver::Wait.new(:timeout => 3) # if elem isn't ready in 3s, it's too slow and something's gone wrong
 
@@ -134,7 +126,7 @@ class TestRegister < Test::Unit::TestCase
     illegal_chars.each do |i|
       $driver[:name => 'user_name'].clear
       $driver[:name => 'user_name'].send_keys 'zoltan' + i + 'hermegemony'
-      sleep 0.5 # wait half a second for last call to validate to complete
+      sleep 0.5 # wait half a second for last validation call to complete
       $driver[:name => 'password'].click
       error_elem = wait_for_error
       assert_true error_elem.displayed?

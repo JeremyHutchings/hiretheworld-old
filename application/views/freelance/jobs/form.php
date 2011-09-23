@@ -46,7 +46,7 @@
           <?= form_label('Job Description:','description') ?>
           </div>
           <div class="span-10 last">
-          <?= form_textarea('description',set_value('description',$job->description),'class="help"') ?>
+          <?= form_textarea('description',set_value('description',$job->description),'class="help" id="description"') ?>
           </div>
           <div class="tooltip">
             <ul>

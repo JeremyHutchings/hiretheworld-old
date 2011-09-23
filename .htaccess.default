@@ -23,9 +23,6 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*?)/?$ ./index.php/$1/ [L,QSA]
 
-
-RewriteCond %{REQUEST_URI} =./index.php/admin/users/
-RewriteRule (.*) /graphic-design/$1 [R=301,L]
 # Add Expires header to all images, css and js
 <IfModule mod_expires.c>
   <FilesMatch "\.(gif|jpg|jpeg|png|swf|css|js|html?|xml|txt|ico)$">
@@ -167,7 +164,7 @@ RewriteRule ^index.php/[^/]+/users/? / [R=301,L]
 # 15. Fix for Winnepeg Jets tweet
 RewriteRule ^index.php/designtou/?$ /designtourney/project/Winnipeg-Jets-Logo/entries/539/ [R=301,L]
 # 16. Viraltourney doesn't exist yet
-RewriteRule viraltourney/? / [R=301,L]
+RewriteRule ^index.php/viraltourney/? / [R=301,L]
 
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
 # 1. index.html in profile urls is a baddie

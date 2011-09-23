@@ -46,7 +46,7 @@ $(function(){
   {
     ev.preventDefault();
     var parent = $(this).parent().hide();
-    parent.next().removeClass('hide');
+    parent.siblings('.invitation-details').show();
   });
 
   $('a.cancel-invitation').live('click',function(ev)

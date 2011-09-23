@@ -1,8 +1,8 @@
 <?
-  $auto_design = UsersFilters::subcategoryBreadcrumbs(2, 0);
-  $auto_video = UsersFilters::subcategoryBreadcrumbs(5, 0);
-  $auto_idea = UsersFilters::subcategoryBreadcrumbs(4, 0);
-  $auto_freelance = UsersFilters::subcategoryBreadcrumbs(3, 0);
+  $auto_design = UserFilter::subcategoryBreadcrumbs(2, 0);
+  $auto_video = UserFilter::subcategoryBreadcrumbs(5, 0);
+  $auto_idea = UserFilter::subcategoryBreadcrumbs(4, 0);
+  $auto_freelance = UserFilter::subcategoryBreadcrumbs(3, 0);
 
   // default 'all jobs and contests' tab should be the 'ALL' default if
   // not logged in, and 'OPEN' if logged in
