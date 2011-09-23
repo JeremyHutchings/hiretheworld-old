@@ -68,11 +68,13 @@ class Tasks extends CI_Controller {
         }
       }
     }
-    $data['user']->email_address = 'payments@hiretheworld.com';
-    $data['subject'] = 'ChiChing';
-    $data['view'] = 'emails/admin/payment-received-admin';
-    $data['paying_users'] = $users;
-    sendEmail($data);
+    if(!($users === array())){
+      $data['user']->email_address = 'dominic.renaud@hiretheworld.com';
+      $data['subject'] = 'ChiChing';
+      $data['view'] = 'emails/admin/payment-received-admin';
+      $data['paying_users'] = $users;
+      sendEmail($data);
+    }
               
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
@@ -80,7 +82,7 @@ class Tasks extends CI_Controller {
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Process Transaction Cron Complete';
-    sendEmail($data, false);
+    // sendEmail($data, false);
   }
 }
 ?>
