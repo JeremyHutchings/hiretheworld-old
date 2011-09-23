@@ -52,7 +52,7 @@
         $email['from'] = $data['from']['email_address'];
         $email['from_label'] = $data['from']['name'];
       }
-      $email['to'] = $email_address;
+      $email['to'] = trim( $email_address );
       if( !isset($data['reply_to']) )
       {
         $email['reply_to'] = 'noreply@hiretheworld.com';
