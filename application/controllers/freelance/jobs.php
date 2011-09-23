@@ -97,13 +97,9 @@ class Jobs extends CI_Controller {
       $this->load->model('candidate', 'application', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
-      $this->load->model('file'); // Then use some function to get the image and plug it into $data?
+      $this->load->model('file');
       $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $id) );
-      $this->file->project_id = $this->job->id;
-
-      $this->file->type = $this->file->type('fjpf')->id;
-      $returnedFile = $this->file->read(array('project_id' => $this->file->project_id, 'type' => $this->file->type));
-
+      $returnedFile = $this->file->read(array('project_id' => $this->job->id, 'type' => $this->file->type('fjpf')->id));
 
       $data['job'] = $this->job;
       $data['application'] = $this->application;
@@ -112,9 +108,7 @@ class Jobs extends CI_Controller {
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
       $data['invMsg'] = $this->application->_html->inviteMsg();
-
-      $data['file'] = $returnedFile; // LOAD THE FILE TO PASS ONTO THE VIEW
-
+      $data['file'] = $returnedFile;
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
       $data['page_title'] = $this->job->title;
@@ -301,7 +295,6 @@ class Jobs extends CI_Controller {
           $this->load->model('file');
           $this->file->clear();
           $this->file->type = $this->file->type('fjpf')->id;
-
           $this->file->project_id = $this->job->id;
           $this->file->save( $this->upload->data());
           $this->job->saveSkills($this->input->post('skills'));

@@ -14,7 +14,7 @@
           <? endif ?>
         </div>
 
-        <? if( isset($file) ): ?>
+        <? if( is_object($file) ): ?>
           <div class="span-17">
             <?= form_label('Attachment') ?><br/>
 
