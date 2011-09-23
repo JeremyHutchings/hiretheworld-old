@@ -1008,7 +1008,7 @@ div#sub-tabs {
 
 #system-messages .system-message-container {
   margin: 0 auto;
-  float: inherit;
+  float: none;
   border-bottom: 1px solid #434343;
 }
 
@@ -1019,7 +1019,7 @@ div#sub-tabs {
 .system-message-container.system-sticky {
   background: url("/application/images/system-sticky.png") no-repeat right;
 }
- 
+
 .system-message-content {
   font-size: 18px;
   line-height: 27px;
