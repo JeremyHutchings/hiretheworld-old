@@ -318,67 +318,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * loads job model and prepares a filter to work with this user's jobs
-   *
-   * @param string $status job status
-   * @access protected
-   * @return array
-   */
-  protected function jobFilter($status, $includePrivate)
-  {
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    $filter = array(
-      'owner_id'  => $this->auth_user,
-      'status'    => $status,
-      'deleted'   => 0
-    );
-    if ( !$includePrivate ) $filter['private'] = 0;
-    return $filter;
-  }
-
-  /**
-   * Returns all jobs owned by this user with optional job status in parameter
-   *
-   * @param string $status job status
-   * @access public
-   * @return array
-   */
-  public function jobs($status = 'all', $includePrivate = false, $order_by = null, $limit = null)
-  {
-    $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->get($filter, $order_by, $limit);
-  }
-
-  /**
-   * Counts the number of jobs owned by this user with optional job status in parameter
-   *
-   * @param mixed $status
-   * @access public
-   * @return integer
-   */
-  public function numberOfJobs($status = 'all', $includePrivate = false)
-  {
-    $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->count($filter);
-  }
-
-  /**
-   * Returns up to the last five jobs by this user with option job status
-   *
-   * @param int $status job status
-   * @access public
-   * @return array
-   */
-  public function recentJobs($status = 'all', $includePrivate = false)
-  {
-    $this->db->limit(5);
-    return $this->jobs($status, $includePrivate);
-  }
-
-  /**
    * Returns the user's English level in human readable format
    *
    * @access public

@@ -15,7 +15,7 @@
   float: left;
 }
 
-.button-tabs li a {
+.button-tabs a {
   display: block;
   background: #0978BE url('/application/images/cta-blue-button-bg.png') repeat-x 50% 0;
   color: #fff;
@@ -27,6 +27,8 @@
   border: 1px solid #0978BE;
   border-bottom: 1px solid #4B4B4B;
   box-shadow: 0px 2px 4px #C3C3C3;
+  min-width: 100px;
+  text-align: center;
 }
 
 .button-tabs li:first-child a {
@@ -49,6 +51,35 @@
 
 .button-tabs li.current a{
   background: #0978BE url('/application/images/cta-blue-button-bg-flipped.png') repeat-x 50% 0;
+}
+
+a.action-tab {
+  display: block;
+  float: right;
+  background: #fff url('/application/images/cta-yellow-button-bg.png') repeat-x 50% 0;
+  color: #000;
+  font-weight: bold;
+  padding: 0.75em;
+  text-decoration: none;
+  font-size: 115%;
+  text-shadow: 0px 1px #FFFF00;
+  border: 1px solid #FFCC00;
+  border-bottom: 1px solid #BB9900;
+  box-shadow: 0px 2px 4px #C3C3C3;
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+  -moz-border-radius-topleft: 5px;
+  -moz-border-radius-bottomleft: 5px;
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 5px;
+  -moz-border-radius-topright: 5px;
+  -moz-border-radius-bottomright: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+  min-width: 100px;
+  text-align: center;
 }
 
 /* Tab pane content styles */
