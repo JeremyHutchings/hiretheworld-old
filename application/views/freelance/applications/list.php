@@ -73,10 +73,13 @@
     </table>
 
     <? else: ?>
-    <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
-    <div class="span-12">
-      <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
-    </div>
+      <? if( $user_type == 'client' ): ?>
+        <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
+        <div class="span-12">
+          <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
+        </div>
+      <? else: ?>
+      <? endif ?>
     <? endif ?>
   </div>
 </div>
