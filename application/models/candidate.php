@@ -508,6 +508,9 @@ class Candidate extends BaseModel
       $user = $ci->user;
     }
 
+    // We need to preserve any existing filename for now. When controllers/applications.php is updated to use P2P uploading DELETE THIS.
+    $temp_file = $this->file;
+    
     // We don't keep a log of all the applications for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
     // we just use that one and rewrite it's content.
@@ -515,28 +518,26 @@ class Candidate extends BaseModel
     $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
     {
-      // echo "old candidate<br />";
       $this->read($currentApplication->row()->id);
       $previousStatus = $this->status;
     }
     else
     {
-      // echo "new candidate<br />";
       // For completely new applications: clear the application content
-      // $this->clear();
+      $this->clear();
     }
-
-    // var_dump($this);echo "<br /><br />";
-    // var_dump($input);echo "<br /><br />";
+    
     // Populate application with new data
     if( !is_null($input) )
     {
       $this->populate($input);
     }
-    // var_dump($this);exit;
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
     $this->provider_id = $user->id;
+    
+    // File name needs to be set explicitly for now. Once controllers/applications.php is updated to use P2P uploading DELETE THIS.
+    // $this->file = $temp_file;
 
     // If the initial status was specified - start with it
     if( !is_null($startStatus) )

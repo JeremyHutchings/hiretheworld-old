@@ -198,7 +198,6 @@ class Applications extends CI_Controller {
     {
       $this->load->model('candidate', 'candidate', true);
       $invited = $this->job->candidate($this->auth_user->id)->is('invited');
-      // var_dump($_FILES['attachment']); exit;
       //TODO: Make the file upload section correspond to P2P logic
       if( $_FILES['attachment']['name'] != '' )
       {
@@ -212,8 +211,6 @@ class Applications extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          //Since the appication->createNew function clears all data, we need to store the filename separately in the $this->input variable
-          // var_dump($data); exit;
           if( !$this->application->saveFile($data) )
             $errors = 'Error uploading file. Please try again.';
         }
@@ -223,10 +220,8 @@ class Applications extends CI_Controller {
       {
         // $this->application->populate( $this->input );
         // $this->application->provider_id = $this->auth_user->id;
-        // var_dump($this->input); exit;
         // $this->input->file = $data['file_name'];
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
-        // var_dump($this->application); exit;
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
         if ($invited)
