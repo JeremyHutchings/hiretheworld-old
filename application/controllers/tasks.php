@@ -30,12 +30,15 @@ class Tasks extends CI_Controller {
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process'=>$time), array('in_process'=>0));
+    $this->db->update('email_queue', array('in_process'=>$time), array('in_process <'=>$time - 60 * 60));
     $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result(); 
     $processed_email_ids = array();
-    
-    foreach( $emails as $email )
+
+    foreach( $emails as $key => $email )
     {
+      // for every 500 emails, extend the execution time limit by 30 seconds
+      if( $key % 500 == 0 )
+        set_time_limit(30);
       $this->email->clear();
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
@@ -46,7 +49,7 @@ class Tasks extends CI_Controller {
         $this->email->attach($email->attachment);
       if( $this->email->send() )
         $processed_email_ids[] = $email->id;
-    }  
+    }
     if( count( $processed_email_ids ) )
     {
       $this->db->where_in('id', $processed_email_ids);
@@ -54,5 +57,45 @@ class Tasks extends CI_Controller {
     }
     $this->db->update('email_queue', array('in_process'=>0), array('in_process'=>$time));
   }
+
+  function processSubscriptions($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
+    
+    $number_of_users = 0;
+
+    $user_ids = $this->Subscription->getSubscribedUsers();
+    foreach ($user_ids as $user_id)
+    {
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id);
+      if (count($logEntries))
+      {
+        // load each user individually
+        $this->HTW_User->read($user_id);
+
+        // emit email through standard email view
+        $data['logEntries'] = $logEntries;
+        $data['subject'] = 'There are some jobs waiting for you!';
+        $data['recipients'] = $this->HTW_User->email_address;
+
+        sendMassEmail('emails/batch-projects', $data);
+        $number_of_users++;
+      }
+
+    }
+
+    $data['processed_objects'] = $number_of_users;
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Batch Subscriptions Cron Complete';
+    sendEmail($data, false);
+
+  }
+
 }
-?>

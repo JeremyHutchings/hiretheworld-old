@@ -573,6 +573,125 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
+  /**
+   * identify class to subscription model
+   *
+   * Each subscription object (client) needs to be able to identify
+   * itself so that it can be given as the reason why a subscription was
+   * run
+   *
+   * $messageType is passed in to allow the object to determine the
+   * class of message it should identify for.
+   *
+   * @param int
+   * @param object $options
+   * @return string
+   */
+  public function subscriptionIdentifyClass($messageType, $options = null)
+  {
+    return get_class($this);
+  }
+
+  /**
+   * get list of log entries to process
+   *
+   * Given the following parameters:
+   * - messageType
+   * - lastProcessed
+   *
+   * Determine which log entries need to be processed, and return the
+   * result as an array.  The returned array may be empty.
+   *
+   * The default implementation returns all matching object and message
+   * types.  The object type is queried from the SystemLog class.
+   *
+   * If lastProcessed is not null, the log should be filtered for
+   * entries >= lastProcessed.
+   *
+   * This method should be overriden for classes like the job filter
+   * which do additional processing according to the object_key.
+   *
+   * @return array (ci db results from SystemLog)
+   */
+  public function logMessageList($messageType, $lastProcessed = null)
+  {
+    $objType = SystemLog::getObjectType(get_class($this));
+    return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
+  }
+
+  /**
+   * log a custom message type to the activity log
+   *
+   * This is the same as logMessage except that it calls
+   * SystemLog::getMessageOffset on $type.
+   *
+   * See documentation for function logMessage
+   */
+  public function logClassMessage($type, $text = null, $textOnly = false)
+  {
+    return $this->logMessage($type, $text, $textOnly, true);
+  }
+
+  /**
+   * log a message to the activty log
+   *
+   * Calls SystemLog::log.  In order to get an optional global key, this
+   * function should be called after a call to 'save'.
+   *
+   * type       - client-defined message type
+   * text       - client-supplied message text
+   * textOnly   - use message text only?
+   * customType - translate type using SystemLog::getMessageOffset?
+   *
+   * @param int
+   * @param string
+   * @param bool
+   * @param bool
+   * @return bool - result of SystemLog::log
+   */
+  public function logMessage($type, $text = null, $textOnly = false, $customType = false)
+  {
+    return $this->logMessageEx($this->logGetGlobalClass(), 0, $type, $text, $textOnly, $customType);
+  }
+
+  /**
+   * helper for logMessage
+   *
+   * same parameters as logMessage, but also takes global class and key
+   */
+  protected function logMessageEx($globalClass, $globalKey, $type, $text = null, $textOnly = false, $customType = false)
+  {
+    // don't log empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $objClass = get_class($this);
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $textOnly, $customType);
+  }
+
+  /**
+   * get what the log expects as as the global class
+   *
+   * All base* models should implement their own version of this method
+   * because we want the get_class() call to be in the context of that
+   * model.  The method should exactly copy the method below.
+   *
+   * @return string
+   */
+  public function logGetGlobalClass()
+  {
+    return get_class();
+  }
+
   public function validate()
   {
     $ci = &get_instance();
@@ -583,7 +702,7 @@ class BaseModel extends CI_Model
     return $this->validateChild();
   }
 
-  function validateChild()
+  public function validateChild()
   {
     return false;
   }

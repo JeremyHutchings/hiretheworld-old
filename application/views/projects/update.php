@@ -21,7 +21,7 @@
       $proj = $system_project->load($proj);
       $proj->obj = $proj->project_factory();
 
-      $breadcrumbs = UsersFilters::subcategoryBreadcrumbs($proj->project_type, $proj->project_subcategory_id);
+      $breadcrumbs = UserFilter::subcategoryBreadcrumbs($proj->project_type, $proj->project_subcategory_id);
       $breadcrumbStr = '';
       foreach ($breadcrumbs as $breadcrumb)
       {
@@ -198,8 +198,46 @@
 
         foreach ($filters as $f)
         {
-          $user_filter->populate((array)$f);
-          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-4 last" id="' . $user_filter->_html->id . '">' . $user_filter->_html->name . '</a>';
+          $user_filter->load( $f );
+          // If the user has subscribed to get emails for this filter ( 50004 is the message type for the transition to open ):
+          if( $this->auth_user->hasSubscribed( $user_filter, 50004 ) )
+          {
+            $current_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
+            $next_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
+            $current_email_text = 'Turn Email Off';
+            $next_email_text = 'Turn Email On';
+            $next_email_src = site_url('application/images/icon/list-item-email-off.png');
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
+          }
+          else
+          {
+            $current_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
+            $next_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
+            $current_email_text = 'Turn Email On';
+            $next_email_text = 'Turn Email Off';
+            $next_email_src = site_url('application/images/icon/list-item-email.png');
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
+          }
+         
+          // This is the content of the qTip 
+          echo '
+            <div class="hidden qtip-content-'.$user_filter->id.'">
+              <div class="user-filter-tooltip">
+                <a class="subscribe-link" href="'.$current_action.'" next_url="'.$next_action.'" next_text="'.$next_email_text.'" filter_id = "'.$user_filter->id.'">
+                  <span class="user-filter-email-icon-placeholder email-text">'.$current_email_text.'</span>
+                </a>
+                <span class="user-filter-icon-divider">|</span>
+                <a class="delete-filter" href="'.$user_filter->id.'">
+                  <span class="user-filter-delete-icon-placeholder" />
+                </a>
+                <span class="user-filter-icon-divider">|</span>
+                <a class="rename-filter" href="'.$user_filter->id.'">
+                  <span class="user-filter-pencil-icon-placeholder" />
+                </a>
+              </div>
+            </div>';
+            
+          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-4 last" id="' . $user_filter->_html->id . '" current_action="'.$current_action.'" next_action="'.$next_action.'">'.$sub_icon. $user_filter->_html->name.'</a>';
         }
       ?>
     </div>

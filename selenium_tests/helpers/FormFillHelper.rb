@@ -35,5 +35,20 @@ module FormFillHelper
     click $driver[:name => 'user_agreement']
     click $driver[:xpath => "//form[@id='register-form']/div/div[2]/div[11]/a"]
   end
+
+  def form_fill_contact_info
+    sendKeys $driver[:name => 'company_name'], 'Halalulu'
+    sendKeys $driver[:name => 'first_name'], 'Han'
+    sendKeys $driver[:name => 'last_name'], 'Solo'
+    country = $driver[:name => 'country_id']
+    click country 
+    country.find_elements( :tag_name => 'option' ).find do |option|
+      option.text == 'Algeria'
+    end.click
+    #sendKeys $driver[:name => 'state'], 'Dont wanna tell you'
+    sendKeys $driver[:name => 'country_code'], '123'
+    sendKeys $driver[:name => 'area_code'], '456'
+    sendKeys $driver[:name => 'number'], '7865'
+  end
 end
 
