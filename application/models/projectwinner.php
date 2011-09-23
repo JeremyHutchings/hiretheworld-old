@@ -177,7 +177,16 @@ class ProjectWinner extends BaseModel
     {
       $this->$index = '';
       $res = $this->db->select('id')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get()->row();
-      if (is_object($res)) $winner_code = $res->id; else $winner_code = 0;
+
+      if (is_object($res))
+      {
+        $winner_code = $res->id;
+      }
+      else
+      {
+        $winner_code = 0;
+      }
+
       if ($winner_code)
       {
         $res = $this->db

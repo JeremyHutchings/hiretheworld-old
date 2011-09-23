@@ -59,7 +59,7 @@ class IT_User extends DT_User
     }
   }
 
-  public function rated($object, $type = 'user', $site = null)
+  public function rated($object, $type = 'user')
   {
     return parent::rated($object, $type, 'idea_contests'); 
   }
