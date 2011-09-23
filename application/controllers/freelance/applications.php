@@ -20,7 +20,7 @@ class Applications extends CI_Controller {
     $this->load->model('fr_user', 'fr_user', true);
   }
 
-  protected function myList($tab = 'all')
+  public function mine($tab = 'all')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -33,7 +33,7 @@ class Applications extends CI_Controller {
       $data['view'] = 'applications/list';
       $data['filter_tab'] = $tab;
 
-      $data['page_title'] = 'My Job Applications';
+      $data['page_title'] = 'My Work';
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
       $data['sidebar'] = '';
@@ -47,34 +47,9 @@ class Applications extends CI_Controller {
     }
   }
 
-  function index($tab = 'all')
+  public function index($tab = 'all')
   {
-    $this->$tab();
-  }
-
-  public function all()
-  {
-    $this->myList();
-  }
-
-  public function applied()
-  {
-    $this->myList('applied');
-  }
-
-  public function active()
-  {
-    $this->myList('active');
-  }
-
-  public function invited()
-  {
-    $this->myList('invited');
-  }
-
-  public function archive()
-  {
-    $this->myList('archive');
+    $this->mine($tab);
   }
 
   public function view($object_id, $provider_id = null)

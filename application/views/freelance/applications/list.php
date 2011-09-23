@@ -13,22 +13,22 @@
       <? // SUBNAVIGATION ?>
       <ul id="subnavigation" class="button-tabs">
         <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/all' ?>" title="All Jobs">
+          <a href="<?= HTW.'freelance/applications/mine/all' ?>" title="All Jobs">
             All Jobs<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
-        <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/active' ?>" title="Work In Progress">
-            In Progress<? $cnt = $this->auth_user->numberOfApplications('active'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+        <li class="<?= ($filter_tab == 'hired') ? 'current' : '' ?>">
+          <a href="<?= HTW.'freelance/applications/mine/hired' ?>" title="Work In Progress">
+            In Progress<? $cnt = $this->auth_user->numberOfApplications('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
-        <li class="<?= ($filter_tab == 'applied') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/applied' ?>" title="Job Applications">
-            Applications<? $cnt = $this->auth_user->numberOfApplications('applied'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+        <li class="<?= ($filter_tab == 'open') ? 'current' : '' ?>">
+          <a href="<?= HTW.'freelance/applications/mine/open' ?>" title="Job Applications">
+            Applications<? $cnt = $this->auth_user->numberOfApplications('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/archive' ?>" title="Closed Job Applications">
+          <a href="<?= HTW.'freelance/applications/mine/archive' ?>" title="Closed Job Applications">
             Archive<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>

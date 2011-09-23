@@ -325,6 +325,8 @@ class Job extends BaseProject
    */
   public function getStatusIcon()
   {
+    if( !$this->exists() or $this->deleted ) return 'icon-status-red';
+    
     if( $this->status('posting') == 'Draft' )
       return 'icon-status-white';
     elseif( $this->status('posting') == 'Awaiting Approval' )
