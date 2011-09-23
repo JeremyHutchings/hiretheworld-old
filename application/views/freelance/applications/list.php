@@ -12,19 +12,14 @@
     <div id="page-header">
       <? // SUBNAVIGATION ?>
       <ul id="subnavigation" class="button-tabs">
-        <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/mine/all' ?>" title="All Jobs">
-            All Jobs<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
-          </a>
-        </li>
         <li class="<?= ($filter_tab == 'hired') ? 'current' : '' ?>">
           <a href="<?= HTW.'freelance/applications/mine/hired' ?>" title="Work In Progress">
-            In Progress<? $cnt = $this->auth_user->numberOfApplications('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+            My Work<? $cnt = $this->auth_user->numberOfApplications('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'open') ? 'current' : '' ?>">
           <a href="<?= HTW.'freelance/applications/mine/open' ?>" title="Job Applications">
-            Applications<? $cnt = $this->auth_user->numberOfApplications('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+            Job Applications<? $cnt = $this->auth_user->numberOfApplications('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">

@@ -57,8 +57,9 @@
       <span>I am working on:</span>
     </div>
     <div class="list">
-      <h5><a href="<?= site_url('freelance/applications') ?>">My Work</a></h5>
+      <h5><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications</a></h5>
       <h5><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries</a></h5>
+      <h5><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work</a></h5>
       <? if( !$this->auth_user->hasRole('provider') ): ?>
       <div class="list-overlay">
         <div class="screen">
