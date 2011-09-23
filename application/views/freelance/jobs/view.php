@@ -17,7 +17,6 @@
         <? if( is_object($file) ): ?>
           <div class="span-17">
             <?= form_label('Attachment') ?><br/>
-
             <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$file->hashed_name) ?>" title="file"><?= $file->name ?></a>
           </div>
 
