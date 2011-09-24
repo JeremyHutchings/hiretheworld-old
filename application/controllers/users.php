@@ -1968,6 +1968,7 @@ class Users extends CI_Controller {
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
   }
+
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/
@@ -1979,7 +1980,7 @@ class Users extends CI_Controller {
    * - newMessages (int)
    * - newNotifications (int)
    */
-  function pollMsgs()
+  public function pollMsgs()
   {
     $data->loggedIn = (bool) $this->auth_user->loggedIn();
     if ($data->loggedIn)

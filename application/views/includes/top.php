@@ -2,7 +2,20 @@
 <?
   if ($this->auth_user->loggedIn())
   {
+
+    $system_messages = $this->auth_user->systemMessages();
+
     // if logged in...
+    // show stack of "sticky" system messages
+    if (isset($system_messages) and !empty($system_messages))
+    {
+      echo "<div id=\"system-messages\">";
+      foreach ($system_messages as $msg)
+      {
+        echo "<div class=\"hidden system-message-container span-24 system-" . ($msg['sticky']?"":"not") . "sticky\"><div class=\"system-message-content\">" . $msg['message'] . "</div></div>";
+      }
+      echo "</div>";
+    }
 ?>
 <div id="header">
   <input type="hidden" id="base_url" value="<?= base_url() ?>" />
@@ -103,7 +116,7 @@
           </ul>
         </li>
         <? // Profile section ?>
-        <li class="<?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>">
+        <li class="<?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>" id="profileMenu">
           <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="aTop">
             <?= $this->auth_user->_html->user_name ?>
             <img class="normal" src="<?= site_url('application/images/navigation/nav-profile.png') ?>" />
@@ -112,7 +125,7 @@
           <ul>
             <li><a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>">Profile</a></li>
             <li><a href="<?= site_url('notifications/settings/') ?>">Settings</a></li>
-            <li><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
+            <li><a href="<?= site_url('users/logout/') ?>" id="logout">Logout</a></li>
           </ul>
         </li>
       </ul>

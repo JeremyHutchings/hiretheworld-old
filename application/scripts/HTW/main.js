@@ -71,11 +71,26 @@ function queueNotificationMessage(type, msg) {
   } else {
     $('#global-message').append($('<div class="hidden"></div>'));
   }
+}
 
-  var global_message_div = $('div:last', global_message_container);
+function displaySystemMessage() {
+  // hide the grey border on the last-child
+  // this is done in JS because stuff doesn't work properly in IE8, as always
+  $('#system-messages .system-message-container:last-child').css({'border-bottom': 'none'});
 
-  global_message_div.html(msg);
-  global_message_div.attr('type', 'notification-class-' + global_message_class);
+  // slide 'em down
+  $('.system-message-container').slideDown();
+
+  // add a close button for notstickies
+  $('.system-notsticky').prepend('<a href="#" class="system-notsticky-x" title="hide me forever"><span>close this sticky</span></a>');
+
+  // make the notstickies closable
+  $('a.system-notsticky-x').click(function(ev) {
+    ev.preventDefault();
+    $(this).parent().slideUp();
+    // TODO make an ajax call here so that the notsticky will forever be hidden from this user's view
+
+  });
 }
 
 function displayNotificationMessage() {
@@ -109,8 +124,8 @@ function displayNotificationMessage() {
         }
       }
 
-      $(content_container).prepend('<div id="notification-message-container" class="span-24"></div>');
-      notification_message_container = $('#notification-message-container');
+      $(content_container).prepend('<div id="notification-messages" class="span-24"></div>');
+      notification_message_container = $('#notification-messages');
     }
 
     $('div', global_message_container).each(function() {
@@ -141,6 +156,7 @@ function confirmDelete() {
  */
 $(function() {
   displayNotificationMessage();
+  displaySystemMessage();
 
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
@@ -195,6 +211,7 @@ $(function() {
 
     $('ul:first',this).css('visibility', 'hidden');
   });
+
 
   $("ul.dropdown li ul li:has(ul)").find("a:first").append(" &raquo; ");
   $('input[type="password"],input.forget').attr('autocomplete','off');
@@ -281,7 +298,7 @@ $(window).load(function() {
  * 1) If you have full-fledged function, define it above the $(function() {,
  *    because the on-document-ready and on-window-load functions should come
  *    last in this file; or
- * 2) if you're manipulating DOM objects, put your code INSIDE the 
+ * 2) if you're manipulating DOM objects, put your code INSIDE the
  *    on-document-ready function: $(function() {.
  *
  * Happy coding!  Also remember, every time you comment a piece of code, an
