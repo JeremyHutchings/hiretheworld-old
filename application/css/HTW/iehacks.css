@@ -1,4 +1,8 @@
+/*
 
+    Served to IE < 8
+
+*/
 #sub-tabs ul li a
 {
 	display:block;
