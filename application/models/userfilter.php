@@ -1332,6 +1332,9 @@ class UserFilter extends BaseModel
    * Delete filter owned by $user_id by $id.  Return true if delete
    * succeeded.
    *
+   * When a user filter is deleted, also delete any subscriptions that
+   * rely on that filter.
+   *
    * @return boolean
    */
   public function delete($user_id, $id)
@@ -1339,7 +1342,16 @@ class UserFilter extends BaseModel
     $this->read($id);
     if ($this->user_id == $user_id)
     {
-      return parent::delete();
+      $status = parent::delete();
+      if ($status)
+      {
+        $ci = & get_instance();
+        $ci->load->model_only('Subscription');
+
+        Subscription::removeAll(get_class(), true, $id);
+      }
+
+      return $status;
     }
 
     return false;
@@ -1388,8 +1400,10 @@ class UserFilter extends BaseModel
    */
   public function subscriptionIdentifyClass($messageType, $options = null)
   {
-    if( !is_object( $options ) )
-      $options = new stdClass;
+    if (!$this->exists())
+    {
+      return parent::subscriptionIdentifyClass($messageType, $options);
+    }
 
     $reason = '';
     switch ($messageType)
@@ -1405,10 +1419,16 @@ class UserFilter extends BaseModel
     $username = rawurlencode($user->user_name);
     $filtername = rawurlencode($this->name);
 
-    if( property_exists($options, 'show_reason' ) ) 
+    $options = (is_object($options)) ? $options : new stdClass;
+    if (property_exists($options, 'show_reason'))
+    {
       return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+    }
     else
+    {
       return "<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+    }
+
   }
 
   /**
@@ -1419,6 +1439,11 @@ class UserFilter extends BaseModel
    */
   public function logMessageList($messageType, $lastProcessed = null)
   {
+    if (!$this->exists())
+    {
+      return array();
+    }
+
     $ci = &get_instance();
     $systemProject = $ci->load->model_temp('SystemProject');
 
