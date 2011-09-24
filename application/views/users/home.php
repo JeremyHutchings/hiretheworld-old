@@ -164,8 +164,6 @@
         <div class="bluetext"><a class="bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></div>
       </div>
     </div>
-        
-    <p />
   
     <? // CLIENT - JOBS ?>
     <div class="widget">
@@ -224,7 +222,6 @@
       </div>
     </div>
     <? endif ?>
-    <p />      
   
     <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or ($this->auth_user->hasRole('provider') and count($cl_contests) == 0 and count($cl_jobs) == 0) ): ?>
     
@@ -330,8 +327,6 @@
       </div>
     </div>
     
-    <p />
-    
     <? // PROVIDER - JOB APPLICATIONS ?>
     <div class="widget">
       <div class="widget-header">
@@ -394,8 +389,7 @@
       </div>
     </div>
     <? endif ?>
-        
-    <p />
+    
     <div class="span-5 last">
       <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
         <div class="append-bottom">
