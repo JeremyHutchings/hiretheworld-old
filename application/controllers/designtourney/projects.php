@@ -1067,8 +1067,7 @@ class Projects extends CI_Controller {
           $this->tweet->logout();
         }
 
-        //if( ENVIRONMENT == 'production' )
-        if( true )
+        if( ENVIRONMENT == 'production' )
         {
           $users[$user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
           $this->load->helper('email');
