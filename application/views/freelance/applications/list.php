@@ -72,7 +72,7 @@
     </table>
 
     <? else: ?>
-    <h3 class="span-12 last">Run a createve contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h3>
+    
       <h3 class="prepend-1 span-17 last append-bottom">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want. Here's how:</h3>
       <div class="prepend-2 span-6">
         <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />

@@ -75,15 +75,16 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
-        <h4>Contests I Am Managing</h4>
+        <h4>Contests I Am Managing
         <span class="status">
           (<?= $dt_user->numberOfContests('client', 'Open') ?> Open
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('client', 'Wrap Up')  ?> Wrap Up
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed)
         </span>
-        <div class ="down-arrow"></div>
+        </h4>
+        <span class ="down-arrow"></span>
       </div>
   
       <? if( count($cl_contests) > 0 ): ?>
@@ -159,9 +160,9 @@
       <? endif ?>
       
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All </a></div>
-        <div class="divide">&nbsp;</div>
-        <div class="bluetext"><a class="bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></div>
+        <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All </a></span>
+        <span class="divide">&nbsp;</span>
+        <span class="bluetext"><a class="bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></span>
       </div>
     </div>
   
@@ -169,15 +170,16 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-        <h4>Jobs I Am Managing </h4>
+        <h4>Jobs I Am Managing 
         <span class="status">
           (<?= $fr_user->numberOfJobs('all', true); ?> Posted
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $fr_user->numberOfJobs('active', true); ?> In Progress
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $fr_user->numberOfJobs('archive', true); ?> Archive)
         </span>
-        <div class ="down-arrow"></div>
+        </h4>
+        <span class ="down-arrow"></span>
       </div>
   
       <? if( count($cl_jobs) > 0 ): ?>
@@ -216,8 +218,8 @@
       <? endif ?>
   
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/all') ?>" class="bluelink">View All </a></div>
-        <div class="divide">&nbsp;</div>
+        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All </a></div>
+        <span class="divide">&nbsp;</span>
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Job</a></div>
       </div>
     </div>
@@ -229,15 +231,16 @@
     <div class="widget">  
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
-        <h4>Contests Entries</h4>
+        <h4>Contests Entries
         <span class="status">
           (<?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('provider', 'Wrap Up') ?>  Wrap Up
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('provider', 'Complete') ?>  Closed)
         </span>
-        <div class ="down-arrow"></div>
+        </h4>
+        <span class ="down-arrow"></span>
       </div>
 
       <? if( count($pr_contests) > 0 ): ?>
@@ -322,8 +325,8 @@
 
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All </a></div>
-        <div class="divide">&nbsp;</div>
-        <div class="bluetext"><a class="bluelink" href="<?= site_url('browse/OPEN/') ?>" class="action last">Browse Jobs &#38; Contests</a></div>
+        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a class="bluelink" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="action last">Browse Contests</a></div>
       </div>
     </div>
     
@@ -331,17 +334,19 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-        <h4>My Work</h4>
+        <h4>My Work
         <span class="status">
           (
-          <?= $this->fr_user->numberOfApplications('hired') ?> Hired
-          <div class="divide">&nbsp;</div>
-          <?= $this->fr_user->numberOfApplications('open') ?> Open
-          <div class="divide">&nbsp;</div>
+          <?= $hire = $this->fr_user->numberOfApplications('hired') ?> 
+          <?= ($hire != 1)? 'Jobs' : 'Job' ?>
+          <span class="divide">&nbsp;</span>
+          <?= $applied = $this->fr_user->numberOfApplications('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
+          <span class="divide">&nbsp;</span>
           <?= $this->fr_user->numberOfApplications('archive') ?> in Archive
           )
         </span>
-        <div class ="down-arrow"></div>
+        </h4>
+        <span class ="down-arrow"></span>
       </div>
 
       <? if( count($pr_jobs) > 0 ): ?>
@@ -384,8 +389,8 @@
       
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All </a></div>
-        <div class="divide">&nbsp;</div>
-        <div class="bluetext"><a href="<?= site_url('browse/OPEN/') ?>" class="bluelink">Browse Jobs &#38; Contests</a></div>
+        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
       </div>
     </div>
     <? endif ?>
