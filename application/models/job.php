@@ -140,7 +140,7 @@ class Job extends BaseProject
         return 0;
     }
     elseif( !empty($user) )
-      return (int) $user;
+      return (int)$user;
     else
       return 0;
   }

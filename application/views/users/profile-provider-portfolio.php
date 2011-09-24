@@ -4,16 +4,14 @@
 <? endif ?>
 <div id="portfolioView" class="span-24 append-bottom portalBlock">
 <? if( $edit ): ?>
-  <div class="portalHeader span-23 prepend-1">
-    Portfolio Items
-    <div class="profileAdd">
-      <a href="#" class="action small-action" id="add-portfolio-item">
-        <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
-      </a>
-    </div>
+  <div class="portalHeader">
+    <h3>Portfolio Items</h3>
+    <a href="#" class="action" id="add-portfolio-item">
+      <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+    </a>
   </div>
 <? else: ?>
-  <div class="portalHeader span-23 prepend-1">Portfolio Items</div>
+  <div class="portalHeader"><h3>Portfolio Items</h3></div>
 <? endif ?>
   <div class="span-24 portalContent" id="portfolioGrid">
   <? foreach ($portfolio as $cur): ?>

@@ -210,7 +210,7 @@ class Entry extends BaseModel
    *
    * @param string $original : The name of the original file
    */
-  public function createThumb($original, $width=0, $height=0)
+  public function createThumb($original)
   {
     $CI = &get_instance();
     $CI->load->library('image_lib');
@@ -385,7 +385,7 @@ class Entry extends BaseModel
     $name = $index.'_model';
     if( !isset($this->_custom_vars[$index]) )
     {
-      $CI= & get_instance();
+      $CI = &get_instance();
       $CI->load->model('project', $name, true);
       $CI->$name->read( $this->project_id );
       $this->_custom_vars[$index] = true;
@@ -437,7 +437,7 @@ class Entry extends BaseModel
    * @param string $name : The name of the person who votes for this entry
    * @param $vote @deprecated unused parameter
    */
-  public function registerVote($name, $vote)
+  public function registerVote($name)
   {
     $this->db->insert('dt_entries_votes', array('name'=>$name, 'entry_id'=>$this->id) );
   }

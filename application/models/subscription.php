@@ -76,7 +76,6 @@ class Subscription extends BaseModel
 
   /**
    * standard constructor
-   exit( date('N') );
    */
   public function __construct()
   {
@@ -98,13 +97,13 @@ class Subscription extends BaseModel
   {
     $ci = & get_instance();
     $user = $ci->load->model_temp('htw_user');
-    $user->read( $this->user_id );
+    $user->read($this->user_id);
 
     // start off by assuming the user doesn't want any notifications
     $preference = 0;
 
     // If user wants email notification for new jobs and contests
-    if( $user->prefers(37) )
+    if($user->prefers(37))
     {
       // get the preferred notification days for new projects for
       // this specific user
@@ -112,10 +111,10 @@ class Subscription extends BaseModel
 
       // preference will be the sum of 2^x
       // where x is the day the user wants notifications
-      // plus 2. ( 2^3 is the start which means user wants a
+      // plus 2. (2^3 is the start which means user wants a
       // notification on monday).
-      foreach( $preferred_days as $day )
-        $preference += pow( 2, $day + 2 );
+      foreach ($preferred_days as $day)
+        $preference += pow(2, $day + 2);
     }
     return $preference; // testing for immediate delivery
   }
@@ -342,7 +341,7 @@ class Subscription extends BaseModel
    *
    * @return object (string 'identity', array 'data')
    */
-  public function getLogEntries( $options = null )
+  public function getLogEntries($options = null)
   {
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
@@ -557,6 +556,52 @@ class Subscription extends BaseModel
 
     $this->read($conditions);
     return $this->delete();
+  }
+
+  /**
+   * remove all matching subscriptions
+   *
+   * Remove all matching subscriptions of objectClass.  To delete all
+   * message types or object keys, pass in (null or) true for those
+   * parameters.
+   *
+   * Return the result of ci delete.
+   *
+   * @param string
+   * @param mixed int|bool
+   * @param mixed int|bool
+   * @return bool
+   */
+  public static function removeAll($objectClass, $messageType = null, $objectKey = null)
+  {
+    $ci = & get_instance();
+    $ci->load->model_only('SystemLog');
+
+    $objectType = SystemLog::getObjectType($objectClass);
+    if (empty($objectType))
+    {
+      return false;
+    }
+
+    $messageType = (is_null($messageType)) ? true : $messageType;
+    $objectKey = (is_null($objectKey)) ? true : $objectKey;
+
+    $conditions['object_type'] = $objectType;
+
+    if ($messageType !== true)
+    {
+      $conditions['message_type'] = $messageType;
+    }
+    if ($objectKey !== true)
+    {
+      $conditions['object_key'] = $objectKey;
+    }
+
+    $obj = new self();
+    $table = $obj->_table;
+
+    $ci->db->where($conditions);
+    return $ci->db->delete($table);
   }
 
 }

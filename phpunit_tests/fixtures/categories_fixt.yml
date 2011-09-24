@@ -134,3 +134,7 @@
   name: Style
   type: 5
   fr_ready: 0
+- id: 40
+  name: Other
+  type: 3
+  fr_ready: 0

@@ -311,7 +311,7 @@ class Projects extends CI_Controller {
         if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
           $paid_features[] = $feature['id'];
       }
-      $budgetType = (object) $this->project->budgetType();
+      $budgetType = (object)$this->project->budgetType();
       if( $budgetType->min_length == $budgetType->max_length and ( $this->project->length > $budgetType->max_length or $this->project->length < $budgetType->min_length ) )
         $paid_features[] = $this->project->feature('tl', true)->id;
       $this->project->saveFeatures( $paid_features, $free_features );
@@ -1067,13 +1067,15 @@ class Projects extends CI_Controller {
           $this->tweet->logout();
         }
 
-        if( ENVIRONMENT == 'production' )
+        //if( ENVIRONMENT == 'production' )
+        if( true )
         {
+          $users[$user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
           $this->load->helper('email');
-          $data['user']->email_address = 'payments@hiretheworld.com';
+          $data['user']->email_address = 'arash@hiretheworld.com';
           $data['subject'] = 'WOOT';
           $data['view'] = 'emails/admin/payment-received-admin';
-          $data['payment'] = $this->payment;
+          $data['paying_users'] = $users;
           sendEmail($data);
         }
         redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
@@ -1146,7 +1148,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function extend($id, $type=null)
+  function extend($id, $type = null)
   {
     $this->project->read( $id );
     if( is_null($type) )
@@ -1253,7 +1255,7 @@ class Projects extends CI_Controller {
       $category = strtolower(url_title($this->projectType->category()->name));
       $projectType = strtolower(url_title($this->projectType->name));
 
-      $config['base_url'] = site_url('browse/'.url_title($projectType . "Design Contests").':'.'(c'.$this->projectType->id).')';
+      $config['base_url'] = site_url('browse/'.url_title($projectType . "Design Contests").':(c'.$this->projectType->id).')';
 
       $data['page_title'] .=' &raquo; '.$this->projectType->category()->name.' &raquo; '.$this->projectType->name;
     }
@@ -1707,7 +1709,7 @@ class Projects extends CI_Controller {
       $this->project->save();
       $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
       $budgetType = $this->project->budgetType();
-      $this->project->saveFeatures( NULL, $budgetType['features'] );
+      $this->project->saveFeatures( null, $budgetType['features'] );
     }
     elseif( $this->input->get('project_type_id') and $this->project->project_type_id != $this->input->get('project_type_id') )
     {
@@ -1715,7 +1717,7 @@ class Projects extends CI_Controller {
       $this->project->save();
       $budgetType = $this->project->budgetType( 'standard' );
       $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) ); 
-      $this->project->saveFeatures( NULL, $budgetType->features );
+      $this->project->saveFeatures( null, $budgetType->features );
     }
     elseif( $this->project->exists() )
       $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
@@ -1797,7 +1799,7 @@ class Projects extends CI_Controller {
       $this->load->view('includes/main', $data);
   }
 
-  function entries_ajax($project_id, $filter='all', $page_number=1, $designer_id=null)
+  function entries_ajax($project_id, $filter = 'all', $page_number = 1, $designer_id = null)
   {
     $order = $this->input->get('order');
     $data['canViewRatings'] = false;

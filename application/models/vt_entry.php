@@ -806,7 +806,7 @@ class VT_Entry extends BaseModel
   {
     foreach( $data as $row )
     {
-      $percentage = (float) $row['Percentage'];
+      $percentage = (float)$row['Percentage'];
       if( $percentage > 0 )
       {
         $values = array('entry_id'=>$this->id, 'gender'=>$row['Gender'], 'age_group'=>$row['Age group'], 'percentage'=>$percentage, 'date'=>$date);
@@ -824,7 +824,7 @@ class VT_Entry extends BaseModel
   {
     foreach( self::$_STATUS as $type )
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if( $type->name == $status )
         return ($this->status == $type->id);
     }
@@ -839,7 +839,7 @@ class VT_Entry extends BaseModel
       $this->_custom_vars[$index] = true;
       foreach( self::$_STATUS as $type )
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if( $type->id == $this->status )
           $this->$index = $type;
       }
@@ -855,7 +855,7 @@ class VT_Entry extends BaseModel
       $this->_custom_vars[$index] = true;
       foreach( self::$_RESPONSE as $type )
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if( $type->id == $this->response_id )
           $this->$index = $type;
       }
@@ -890,7 +890,7 @@ class VT_Entry extends BaseModel
     {
       foreach( self::$_SOURCE_TYPES as $type )
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if( $type->id == $source )
           return $type;
       }
@@ -900,7 +900,7 @@ class VT_Entry extends BaseModel
       $other_type = null;
       foreach( self::$_SOURCE_TYPES as $type )
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if( $type->source == $source )
           return $type;
         elseif( $type->source == 'other' )
@@ -930,7 +930,7 @@ class VT_Entry extends BaseModel
 
     foreach( $referral_types as $type )
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if( $type->code == $code )
         return $type;
     }
@@ -948,7 +948,7 @@ class VT_Entry extends BaseModel
 
     foreach( $view_types as $type )
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if( $type->code == $code )
         return $type;
     }
@@ -959,7 +959,7 @@ class VT_Entry extends BaseModel
   {
     foreach( self::$_POINT_TYPES as $type )
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if( $type->name == $type_name )
         return $type;
     }
@@ -973,7 +973,7 @@ class VT_Entry extends BaseModel
       foreach($source['parents'] as $parent)
       {
         if ( $type == $parent )
-          $return[] = (object) $source;
+          $return[] = (object)$source;
       }
     }
     return $return;
