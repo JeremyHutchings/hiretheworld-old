@@ -54,10 +54,12 @@
         
           elseif( ($project->status('Wrap Up') and $project->winnersSelected()) or $project->status('Complete') )
             $link = site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id );
-        
-          elseif( $project->status('Wrap Up') )
-            $link = site_url( contest_uri( $project ) . 'entries/rate/'.$project->id );
-        
+
+          elseif( $user_type == 'client' and  $project->status('Wrap Up'))
+          {
+              $link = site_url( contest_uri( $project ) . 'entries/rate/'.$project->id );
+          }
+          
           else
             $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
         ?>
@@ -99,7 +101,10 @@
                 <td class = "action" colspan = '3'> </td>
                 <td class = "action">
                   <?
-                      $ret = '';
+                    $ret = '';
+                    if($user_type == 'client')
+                    {
+                      
                       if($project->status('Open') and $project->numberOfEntries() > 0)
                       {
                         $ret = 'rate your entries!';
@@ -113,7 +118,19 @@
                         elseif ($project->winnersSelected() and !$this->auth_user->rated($project) and $project->requiresRating())
                           $ret = 'provide feeback!';
                       }
-
+                    }
+                    else
+                    {
+                      if($this->auth_user->wins($project))
+                        if(!$project->fileUploaded())
+                        {
+                          $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
+                        }
+                        elseif( !$this->auth_user->rated($project) and $project->requiresRating())
+                        {
+                          $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
+                        }
+                    }
                     ?>
 
                     <? if (!empty($ret)) : ?>

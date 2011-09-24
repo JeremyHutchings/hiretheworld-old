@@ -208,7 +208,7 @@
                 <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
-              <td class="job-status"><span><?= $job->status() ?></span></td>
+              <td class="job-status"><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
             </tr>
           <? endforeach ?>
@@ -218,7 +218,7 @@
       <? endif ?>
   
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/all') ?>" class="bluelink">View All </a></div>
+        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/all') ?>" class="bluelink">View All </a></div>
         <div class="divide">&nbsp;</div>
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Job</a></div>
       </div>
@@ -336,11 +336,15 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-        <h4>My Job Applications</h4>
+        <h4>My Work</h4>
         <span class="status">
-          (@TODO Open 
+          (
+          <?= $this->fr_user->numberOfApplications('hired') ?> Hired
           <div class="divide">&nbsp;</div>
-          @TODO Closed)
+          <?= $this->fr_user->numberOfApplications('open') ?> Open
+          <div class="divide">&nbsp;</div>
+          <?= $this->fr_user->numberOfApplications('archive') ?> in Archive
+          )
         </span>
         <div class ="down-arrow"></div>
       </div>
@@ -354,27 +358,30 @@
             <th class="applicants"><span class="icon-entries-small grey">applicants</span></th>
             <th colspan="2" ><span class="icon-time-small grey">status</span></th>
           </tr>
-            <tr><th colspan='4'><hr /></th></tr>
+          <tr><th colspan = '4'><hr></th></tr> 
           </thead>
           <tfoot>
-            <tr><th colspan='4'><hr /></th></tr>
+          <tr><td colspan = '4'><hr></td></tr>
           </tfoot>
           <tbody>
-          <? foreach ( $pr_jobs as $job ): $job = $jobObject->load($job) ?>
-          <tr>
-            <? $link = site_url('freelance/jobs/'.$job->id); ?>
-            <td>
-              <? $short_name = $job->_html->title ?>
-                <? if (strlen($short_name) > 25): ?>
-                  <? $short_name = substr($short_name, 0, 25) . '...' ?>
-                <? endif ?>
-              <a class="bluelink" href=" $link " title="View Job Summary"><?= $short_name ?></a><br />
-            </td>
-            <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
-            <td class="job-status"><span><?= $job->status() ?></span></td>
-            <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
-          </tr>
-          <? endforeach ?>
+            <? foreach ($pr_jobs as $job) :
+            $job = $jobObject->load($job);
+            $candidate = $job->candidate($this->auth_user);
+            ?>
+            <tr>
+              <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+              <td>
+                <? $short_name = $job->_html->title ?>
+                  <? if (strlen($short_name) > 25): ?>
+                    <? $short_name = substr($short_name, 0, 25) . '...' ?>
+                  <? endif ?>
+                <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+              </td>
+              <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
+              <td class = "job-status"><span><?= $candidate->lastActivity(); ?></span></td>
+              <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status() ?></span></td>
+            </tr>
+            <? endforeach ?>
           </tbody>
         </table>
       </div>
@@ -388,6 +395,7 @@
     </div>
     <? endif ?>
         
+    <p />
     <div class="span-5 last">
       <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
         <div class="append-bottom">

@@ -24,7 +24,7 @@ class Applications extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push('freelance/applications/'.$tab.'/');
+      $this->history->push('freelance/applications/mine/'.$tab.'/');
       
       $data['applicationObject'] = $this->application;
       $data['applications'] = $this->application->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
