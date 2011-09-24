@@ -70,6 +70,7 @@ function queueNotificationMessage(type, msg) {
     $('body').append(global_message_container);
   } else {
     $('#global-message').append($('<div class="hidden"></div>'));
+  }
 }
 
 function displaySystemMessage() {
@@ -210,6 +211,7 @@ $(function() {
 
     $('ul:first',this).css('visibility', 'hidden');
   });
+
 
   $("ul.dropdown li ul li:has(ul)").find("a:first").append(" &raquo; ");
   $('input[type="password"],input.forget').attr('autocomplete','off');
