@@ -1409,7 +1409,7 @@ class UserFilter extends BaseModel
     switch ($messageType)
     {
     case 50004:
-      $reason = 'new jobs/projects'; 
+      $reason = 'new jobs/projects';
       break;
     default: $reason = 'jobs/projects';
     }
