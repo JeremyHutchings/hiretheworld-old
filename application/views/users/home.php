@@ -218,7 +218,7 @@
       <? endif ?>
   
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/all') ?>" class="bluelink">View All </a></div>
+        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All </a></div>
         <div class="divide">&nbsp;</div>
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Job</a></div>
       </div>
@@ -326,7 +326,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All </a></div>
         <div class="divide">&nbsp;</div>
-        <div class="bluetext"><a class="bluelink" href="<?= site_url('browse/OPEN/') ?>" class="action last">Browse Jobs &#38; Contests</a></div>
+        <div class="bluetext"><a class="bluelink" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="action last">Browse Contests</a></div>
       </div>
     </div>
     
@@ -339,9 +339,10 @@
         <h4>My Work</h4>
         <span class="status">
           (
-          <?= $this->fr_user->numberOfApplications('hired') ?> Hired
+          <?= $hire = $this->fr_user->numberOfApplications('hired') ?> 
+          <?= ($hire != 1)? 'Jobs' : 'Job' ?>
           <div class="divide">&nbsp;</div>
-          <?= $this->fr_user->numberOfApplications('open') ?> Open
+          <?= $applied = $this->fr_user->numberOfApplications('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
           <div class="divide">&nbsp;</div>
           <?= $this->fr_user->numberOfApplications('archive') ?> in Archive
           )
@@ -390,7 +391,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All </a></div>
         <div class="divide">&nbsp;</div>
-        <div class="bluetext"><a href="<?= site_url('browse/OPEN/') ?>" class="bluelink">Browse Jobs &#38; Contests</a></div>
+        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
       </div>
     </div>
     <? endif ?>

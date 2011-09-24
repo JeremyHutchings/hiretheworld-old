@@ -35,7 +35,12 @@
         </li>
         <? endif ?>
       </ul>
-      <!--<a href="/designtourney/projects/new" class="action right">Start a Contest</a>-->
+      <? if($user_type == 'client'): ?>
+        <a href="/designtourney/projects/new" class="action-tab">Start a Contest</a>
+      <? else: ?>
+        <a class="action-tab" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
+      <? endif ?>
+
     </div>
 
     <? // LIST CONTENT ?>
