@@ -55,3 +55,21 @@ jQuery.validator.addMethod("has", function(value, element, param) {
 }, function(param) {
     return "Your input must contain "+param;
 });
+
+// jQuery.validator.addMethod("separatedNumber", function(value, element, param) {
+  // return !isNaN(Number(value.replace(/[,$]/g, '')));
+// }, function(param) {
+    // return "Please input a valid number.";
+// });
+
+// jQuery.validator.addMethod("min", function(value, element, param) {
+  // return Number(value.replace(/[,$]/g, '')) >= param;
+// }, function(param) {
+    // return "Number must be at least "+param;
+// });
+
+// jQuery.validator.addMethod("max", function(value, element, param) {
+  // return Number(value.replace(/[,$]/g, '')) <= param;
+// }, function(param) {
+    // return "Number must be at most "+param;
+// });
