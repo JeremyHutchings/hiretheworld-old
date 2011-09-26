@@ -256,7 +256,7 @@ class Applications extends CI_Controller {
   {
     $this->job->read($job_id);
     $application = $this->job->candidate( $this->auth_user->id );
-    if( $this->auth_user->owns($this->application) )
+    if( $this->auth_user->owns($application) )
     {
       if( $application->allowWithdraw() )
       {
