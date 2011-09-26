@@ -69,7 +69,7 @@ class Tasks extends CI_Controller {
       }
     }
     if(!empty($users)){
-      $data['user']->email_address = 'dominic.renaud@hiretheworld.com';
+      $data['user']->email_address = 'payments@hiretheworld.com';
       $data['subject'] = 'ChiChing';
       $data['view'] = 'emails/admin/payment-received-admin';
       $data['paying_users'] = $users;

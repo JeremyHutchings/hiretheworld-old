@@ -329,7 +329,7 @@ class Candidate extends BaseModel
       return 'Interviewing';
     
     elseif( $this->status == self::$_STATUS['invited'] ) 
-      return 'Invited ';
+      return 'Invited';
 
     elseif( $this->status == self::$_STATUS['draft'] ) 
       return 'Draft';

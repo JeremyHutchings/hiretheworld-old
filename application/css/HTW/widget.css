@@ -187,9 +187,9 @@
   margin: 0;
 }
 
-.widget .widget-dropdown tbody tr:last,
-.widget .widget-dropdown tbody tr:last td {
-  height: 20px;
+.widget .widget-dropdown tbody tr:last-child,
+.widget .widget-dropdown tbody tr:last-child td {
+  height: 19px;
 }
 
 /* Yellow-bordered sticky button notice */
@@ -214,10 +214,8 @@
 }
 
 .widget .widget-dropdown tbody .status-icon {
-  width: 70px;
-  font-weight: normal;
   font-size: 10px;
-  vertical-align: middle; 
+  
 }
 
 

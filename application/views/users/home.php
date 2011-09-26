@@ -184,7 +184,7 @@
           <span class="divide">&nbsp;</span>
           <?= $fr_user->numberOfJobs('hired', true); ?> In Progress
           <span class="divide">&nbsp;</span>
-          <?= $fr_user->numberOfJobs('archive', true); ?> Archive)
+          <?= $fr_user->numberOfJobs('archive', true); ?> in Archive)
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
@@ -216,12 +216,53 @@
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+                <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a>
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
             </tr>
+            <? if( $job->is('hired') or $job->is('ended') ): ?>
+            <tr>
+              <td colspan="4">
+              <? foreach( $job->assignments() as $assignment ): ?>
+              <?
+                $assignment = $assignmentObject->load($assignment);
+                $person = $assignment->provider();
+                $badge = $person->htwApproved();
+              ?>
+              <div class="contract">
+                <div class="avatar span-1">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
+                    <img src="<?= $person->avatar() ?>" class="avatar" />
+                    <? if( $badge ): ?>
+                      <img src="<?= $badge->small_url(); ?>" class="approval_badge" />
+                    <? endif ?>
+                  </a>
+                </div>
+                <div class="contract-title span-5 last">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract">
+                    <?= $person->_html->displayName(false) ?>
+                    <? if( $assignment->application()->provider_title ): ?>
+                      <?= ', '.$assignment->application()->_html->provider_title ?>
+                    <? endif ?>
+                  </a>
+                  <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
+                </div>
+                <div class="span-6 last">
+                  <?= $assignment->_html->status() ?><br />
+                  <a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id).'#message-form' ?>">
+                    send message
+                  </a>
+                  <a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
+                    manage contract
+                  </a>
+                </div>
+              </div>
+              <? endforeach ?>
+              </td>
+            </tr>
+            <? endif ?> 
           <? endforeach ?>
           </tbody>
         </table>
@@ -373,7 +414,7 @@
             <th class="title">Title</th>
             <th class="applicants"><span class="icon-entries-small">applicants</span></th>
             <th class="status"><span class="icon-time-small">status</span></th>
-            <th class="status-icon"></th>
+            <th class="status-icon">job&nbsp;posting</th>
           </tr>
           <tr><th colspan = '4'><hr></th></tr> 
           </thead>
@@ -400,7 +441,7 @@
                 <a class="action yellow tiny" href="<?= $link ?>">accept offer!</a>
               <? endif ?>
               </td>
-              <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status() ?></span></td>
+              <td><span class = "<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status('posting') ?></span></td>
             </tr>
             <? endforeach ?>
           </tbody>
