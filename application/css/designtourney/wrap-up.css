@@ -110,3 +110,8 @@
 #wrap-up-page .section-actions p {
 	font: 14px Arial, Helvetica, sans-serif;
 }
+
+
+#wrap-up-page .comment {
+  height: 140px;
+}
