@@ -85,7 +85,7 @@
             <thead>
               <tr>
                 <th class="span-2"><span class="icon-prize-small">prize</span></th>
-                <th class="span-1"><span class="icon-entries-small">entries</span></th>
+                <th class="entries"><span class="icon-entries-small">entries</span></th>
                 <th class="span-4"><span class="icon-time-small">start date</span></th>
                 <th class="span-7"><span class="icon-time-small">time remaining</span></th>
               </tr>

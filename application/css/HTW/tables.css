@@ -61,6 +61,10 @@ table.records-list tbody tr td.action {
   padding-left: 0.5em;
 }
 
+table.records-list thead tr th.entries {
+  width: 50px;
+}
+
 
 /*----------------------------------------
  *
