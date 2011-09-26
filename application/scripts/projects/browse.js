@@ -322,7 +322,7 @@ $(function(){
     }
     else if (ui.value < 30)
     {
-      maxlbl = '< ' + ui.value + ' Days Left';
+      maxlbl = '< ' + ui.value + ' Days' // days left;
     }
     else
     {
@@ -335,7 +335,7 @@ $(function(){
     range: 'min',
     value: $('#end-date').attr('maxval'),
     min: 1,
-    max: 30,
+    max: 31, // 31 for ui leeway
     slide: function(event, ui) {
       $(this).data('updateUi')();
     },
@@ -366,7 +366,7 @@ $(function(){
     range: 'min',
     value: $('#posted-since').attr('maxval'),
     min: 1,
-    max: 30,
+    max: 31, // 31 for ui leeway
     slide: function(event, ui) {
       $(this).data('updateUi')();
     },
@@ -534,8 +534,8 @@ $(function(){
         subscribe_link.attr('next_url', subscribe_link.attr('href'));
         subscribe_link.attr('href',new_url);
         subscribe_link.attr('next_text', current_text);
-        $('img.sub-icon','#'+id).attr('next_src', $('img.sub-icon', '#'+id).attr('src')); 
-        $('img.sub-icon','#'+id).attr('src', next_src); 
+        $('img.sub-icon','#'+id).attr('next_src', $('img.sub-icon', '#'+id).attr('src'));
+        $('img.sub-icon','#'+id).attr('src', next_src);
         $('.email-text', subscribe_link).text( new_text );
       }
     });
