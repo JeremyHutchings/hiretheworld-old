@@ -510,7 +510,7 @@ class Contests extends CI_Controller
     $this->load->view('ajax-response', $data);
   }
 
-  function entries($id, $page = 1, $bad_identifier=false)
+  function entries($id, $page = 1, $bad_identifier = false)
   {
     if ( $bad_identifier )
     {

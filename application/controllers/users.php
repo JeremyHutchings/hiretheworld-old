@@ -416,8 +416,8 @@ class Users extends CI_Controller {
     // need to set validation rules or else login.php view calling
     // setValue will fail because it doesn't expect the form validation
     // object to have been loaded
-    $this->form_validation->set_rules('user_name','User name','required');
-    $this->form_validation->set_rules('password','Password','required');
+    $this->form_validation->set_rules('user_name', 'User name', 'required');
+    $this->form_validation->set_rules('password', 'Password', 'required');
 
     // make sure we run validation so that setValue will work properly
     // later
@@ -734,6 +734,10 @@ class Users extends CI_Controller {
     }
   }
 
+  /*
+   * Called by AJAX when you click the edit button under job categories in user profile.
+   *
+   */
   function editCategories()
   {
     if( $this->auth_user->loggedIn() )
@@ -1496,7 +1500,7 @@ class Users extends CI_Controller {
           $data['listing_fee'] = $this->project->adminFee();
           $data['adjustment'] = $this->project->adjustment();
         }
-        foreach( $this->project->prizes( false , true ) as $prize )
+        foreach( $this->project->prizes( false, true ) as $prize )
         {
           if( $prize->date == $this->payment->date )
           {
@@ -1982,11 +1986,11 @@ class Users extends CI_Controller {
    */
   public function pollMsgs()
   {
-    $data->loggedIn = (bool) $this->auth_user->loggedIn();
+    $data->loggedIn = (bool)$this->auth_user->loggedIn();
     if ($data->loggedIn)
     {
-      $data->newMessages = (int) $this->auth_user->newMessages();
-      $data->newNotifications = (int) $this->auth_user->newNotifications();
+      $data->newMessages = (int)$this->auth_user->newMessages();
+      $data->newNotifications = (int)$this->auth_user->newNotifications();
     }
     else
     {

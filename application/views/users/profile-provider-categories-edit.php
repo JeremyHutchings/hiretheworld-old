@@ -1,10 +1,8 @@
 <form id="job-categories-form" action="<?= HTW.'users/processCategories' ?>" method="post">
   <div class="portalHeaderEdit span-17">
     <h3>Job Categories</h3>
-    <div class="span-3 profileCancel last">
+    <div class="portalButtons profileCancel last">
       <a href="#" class="btn-cancel-categories action">Cancel</a>
-    </div>
-    <div class="span-3 submit profileSave last">
       <a class="btn-submit-categories action" href="#">Save</a>
     </div>
   </div>

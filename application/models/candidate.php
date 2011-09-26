@@ -453,7 +453,8 @@ class Candidate extends BaseModel
    */
   public function allowWithdraw()
   {
-    return ($this->status != self::$_STATUS['draft']
+    return ($this->exists() 
+        and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']);
@@ -467,7 +468,8 @@ class Candidate extends BaseModel
    */
   public function allowReject()
   {
-    return ($this->status != self::$_STATUS['draft']
+    return ($this->exists() 
+        and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['rejected']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['pending']

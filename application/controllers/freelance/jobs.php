@@ -76,20 +76,20 @@ class Jobs extends CI_Controller {
         $data['filter'] = $filter;
       }
 
-      $this->load->model('candidate', 'application', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('file');
-      $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $id) );
+      $application = $this->job->candidate( $this->auth_user->id );
+
       $returnedFile = $this->file->read(array('project_id' => $this->job->id, 'type' => $this->file->type('fjpf')->id));
 
       $data['job'] = $this->job;
-      $data['application'] = $this->application;
-      $data['comments'] = $this->comment->application( $this->application );
+      $data['application'] = $application;
+      $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $this->application->_html->inviteMsg();
+      $data['invMsg'] = $application->_html->inviteMsg();
       $data['file'] = $returnedFile;
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
@@ -511,7 +511,6 @@ class Jobs extends CI_Controller {
       $this->load->model('candidate', 'application', true);
       $this->application->invite_msg = $msg;
       $this->application->invite($job_id, $candidate_id);
-      $this->application->read( array('provider_id' => $candidate_id, 'job_id' => $job_id) );
 
       $this->load->model('notification', 'notification', true);
       $this->notification->jobInvitation($this->job, $this->application);

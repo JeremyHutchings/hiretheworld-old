@@ -167,7 +167,7 @@
           <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
         </div>
         <div class="span-12 prepend-top">
-          <a class="action-tab" href="<?= site_url('/browse') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
+          <a class="action-tab" href="<?= site_url('/browse/OPEN') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
         </div>
       <? endif ?>
     <? endif ?>

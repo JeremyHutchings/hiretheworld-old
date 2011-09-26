@@ -380,7 +380,7 @@ class Project extends BaseProject
     {
       foreach( self::$_BUDGET_TYPES as $type )
         if( strtolower( $type['name'] ) == strtolower( $name ) )
-          return (object) $type;
+          return (object)$type;
     }
     return false;
   }
@@ -421,7 +421,7 @@ class Project extends BaseProject
         $return = $feature;
     }
     if( $return and $return_object )
-      return (object) $return;
+      return (object)$return;
     else
       return $return;
   }
@@ -585,7 +585,7 @@ class Project extends BaseProject
     if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
       $this->db->update('dt_projects_features', array('date'=>$date), array('project_id'=>$this->id));
     else
-      $this->db->delete('dt_projects_features', array('project_id'=>$this->id, 'date IS NULL'=>NULL));
+      $this->db->delete('dt_projects_features', array('project_id'=>$this->id, 'date IS NULL'=>null));
     if( is_array($paid_features) )
     {
       foreach( $paid_features as $feature_id )
@@ -2024,7 +2024,7 @@ class Project extends BaseProject
       $characters = '0123456789abcdefghijklmnopqrstuvwxyz';
       for ($p = 0; $p < $length; $p++)
       {
-        $string.= $characters[mt_rand(0, strlen($characters) - 1)];
+        $string .= $characters[mt_rand(0, strlen($characters) - 1)];
       }
       return $string;
     }

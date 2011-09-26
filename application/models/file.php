@@ -86,7 +86,7 @@ class File extends BaseModel
       $param = $this->type;
     foreach( self::$_TYPES as $type)
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if ( $param== $type->id or $param == $type->code or $param == $type->purpose )
         return $type;
     }
@@ -99,13 +99,13 @@ class File extends BaseModel
     {
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->library('s3');
       $ci->load->helper('file');
       $permission = $authenticated ? 'authenticated-read' : 'public-read';
       $contents = file_get_contents($file_data['full_path']);
       $file_type = get_mime_by_extension($file_data['full_path']);
-      if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket , $permission, $file_type, null, true))
+      if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true))
         unlink($file_data['full_path']);
     }
     $this->date = date('Y-m-d H:i:s');

@@ -1263,7 +1263,7 @@ class UserFilter extends BaseModel
       // remapping
       switch ($lc_order)
       {
-        case 'time' : $lc_order = 'date'; $direction = !$direction; break;
+        case 'time' : $lc_order = 'tsdiff'; $direction = !$direction; break;
       }
 
       $direction = ($direction) ? 'DESC' : 'ASC';
@@ -1408,8 +1408,10 @@ class UserFilter extends BaseModel
     $reason = '';
     switch ($messageType)
     {
-      case 50004: $reason = 'new jobs/projects'; break;
-      default: $reason = 'jobs/projects';
+    case 50004:
+      $reason = 'new jobs/projects';
+      break;
+    default: $reason = 'jobs/projects';
     }
 
     $ci = &get_instance();

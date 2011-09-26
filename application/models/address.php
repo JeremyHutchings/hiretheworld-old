@@ -36,7 +36,7 @@ class Address extends BaseModel
     parent::__construct();
     $this->_table = 'addresses';
   }
-  
+
   /**
    * reads an address for a given user and date
    *
@@ -48,13 +48,14 @@ class Address extends BaseModel
   {
     if (is_object($user)) $userId = $user->id;
     else $userId = $user;
-    
-    if ($this->user_id == $user and is_null($date)) return true;
-    
+
+    if ($this->user_id == $user and is_null($date))
+      return true;
+
     if ($userId)
     {
       if( is_null($date) ) $date = date('Y-m-d H:i:s');
-      
+
       $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('date', 'desc')->limit(1)->get('addresses');//
       if ($res->num_rows()>0)
       {
@@ -62,7 +63,7 @@ class Address extends BaseModel
         return true;
       }
     }
-    
+
     $this->clear();
     return false;
   }
@@ -169,7 +170,7 @@ class Address extends BaseModel
       }
     }
   }
-  
+
   function validateChild()
   {
     $valid = true;
@@ -188,7 +189,12 @@ class Address extends BaseModel
       $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
-    if( !$this->_ov->max_length( $this->state, 50 ) )    {      $this->session->set_validationmsg('State cannot exceed max length of 50');      $valid = false;    }    if( !$this->_ov->required( $this->country_id) )
+    if( !$this->_ov->max_length( $this->state, 50 ) )
+    {
+      $this->session->set_validationmsg('State cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->country_id) )
     {
       $this->session->set_validationmsg('Country is required');
       $valid = false;
