@@ -183,7 +183,7 @@
           <div class="span-4 last">Current Contracts</div>
           <div class="span-3 last"><?= $fr_user->numberOfJobs('hired') ?></div>
           <div class="span-4 last">Total Contracts</div>
-          <div class="span-3 last"><?= $fr_user->numberOfJobs('hired') + $user->numberOfJobs('ended') ?></div>
+          <div class="span-3 last"><?= $fr_user->numberOfJobs('hired') + $fr_user->numberOfJobs('ended') ?></div>
           <div class="span-4 last">Total Contractors</div>
           <div class="span-3 last"><?= $fr_user->numberOfAssignments() ?></div>
           <div class="span-4 last">Total Hours</div>

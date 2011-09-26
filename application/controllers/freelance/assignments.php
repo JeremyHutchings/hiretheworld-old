@@ -32,8 +32,7 @@ class Assignments extends CI_Controller {
       $data['assignments'] = array_merge($assignmentsWorking, $assignmentsManaging);
 
       $data['page'] = 'assignments';
-      $data['view'] = 'list-view';
-      $data['view_tab'] = "assignments/list";
+      $data['view'] = "assignments/list";
 
       $data['page_title'] = 'My Contracts';
       $data['page_description'] = '';
