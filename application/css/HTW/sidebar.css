@@ -90,7 +90,7 @@
 /* Sidebar list menu header */
 .sidebar .list h5 {
   position: relative;
-  background: #F2F5F4;
+  background-color: #F2F5F4;
   color: #0978BE;
   border-bottom: 1px solid #d7d7d7;
   border-top: 1px solid #fff;
@@ -100,11 +100,27 @@
   font-size: 14px;
   font-weight: bolder;
 }
+.sidebar .list h5.current {
+  /*background-color: #D6D9D8;*/
+}
+.sidebar .list h5.current:after {
+  content: " ";
+  position: absolute;
+  display: inline-block;
+  width: 11px;
+  height: 34px;
+  top: -2px;
+  right: -11px;
+  background: #F2F5F4 url('/application/images/sidebar/current-arrow.png') no-repeat 100% 50%;
+}
 
 .sidebar .list a {
   font-size: 12px;
   display: inline-block;
   width: 100%;
+}
+.sidebar .list h5.current a {
+  text-decoration: underline;
 }
 
 /* Quick-link lists have wider click range */
