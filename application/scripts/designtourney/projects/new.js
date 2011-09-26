@@ -303,9 +303,14 @@ $(function()
     var element = $(this);
     clearTimeout( timer );
     timer = setTimeout( function() {
+      console.log('changed');
       saveBrief( element ); 
     }, 750 );
   });
+
+  $('input[type="file"]').live('change', function(ev) {
+    saveBrief( $(this) ); 
+  })
       
  $('a.save').live('click', function(ev){
       ev.preventDefault();
