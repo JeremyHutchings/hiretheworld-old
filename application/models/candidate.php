@@ -432,7 +432,6 @@ class Candidate extends BaseModel
    */
   public function paidToContractor()
   {
-  // @todo don't load model objects here.
     $assignment = $this->assignment();
     return round($this->bid * (1 - $assignment->feeRate()), 2);
   }
@@ -444,7 +443,6 @@ class Candidate extends BaseModel
    */
   public function totalCharged()
   {
-  // @todo don't load model objects here.
     $assignment = $this->assignment();
     return round($this->bid * (1 + $assignment->feeRate() * $assignment->taxRate()), 2);
   }

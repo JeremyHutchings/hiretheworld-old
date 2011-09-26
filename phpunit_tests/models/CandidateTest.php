@@ -668,8 +668,8 @@ class CandidateTest extends CIUnit_TestCase
     //Candidate is not from CA, taxRate = 0, let's make his bid = 1256.789
     global $candidate;
 
-    //$candidate->bid = 1256.789;
-    //$this->assertEquals(1256.79, $candidate->totalCharged(), "Total amount to be charged for non-canadian owner");
+    $candidate->bid = 1256.789;
+    $this->assertEquals(1256.79, $candidate->totalCharged(), "Total amount to be charged for non-canadian owner");
     //Candidate is from CA
     $candidate->id = 1;
     $candidate->job_id = 1;
