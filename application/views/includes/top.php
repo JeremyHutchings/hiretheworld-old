@@ -2,15 +2,28 @@
 <?
   if ($this->auth_user->loggedIn())
   {
+
+    $system_messages = $this->auth_user->systemMessages();
+
     // if logged in...
+    // show stack of "sticky" system messages
+    if (isset($system_messages) and !empty($system_messages))
+    {
+      echo "<div id=\"system-messages\">";
+      foreach ($system_messages as $msg)
+      {
+        echo "<div class=\"hidden system-message-container span-24 system-" . ($msg['sticky']?"":"not") . "sticky\"><div class=\"system-message-content\">" . $msg['message'] . "</div></div>";
+      }
+      echo "</div>";
+    }
 ?>
 <div id="header">
-
   <? // TOP half of header: logo, view, and help ?>
   <div class="container" id="header-top">
     <input type="hidden" id="base_url" value="<?= base_url() ?>" />
     <input type="hidden" id="htw_url" value="<?= site_url() ?>" />
     <input type="hidden" id="current_url" value="<?= current_page() ?>" />
+
     <? // Logo and Bar section ?>
     <div id="logo">
       <a href="<?= site_url() ?>"><img src="<?= site_url('application/images/nav-logo.png') ?>" alt="Hire the World" /></a>

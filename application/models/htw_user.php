@@ -1006,7 +1006,7 @@ class HTW_User extends BaseModel
   {
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
-    $index = '_debits_'.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
+    $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( isset($funded) )
@@ -1538,7 +1538,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('address', 'address', true);
-    $CI->address->readForUser($this->id);
+    $CI->address->readForUser($this->id, $date);
     return $CI->address;
   }
 
@@ -1854,6 +1854,55 @@ class HTW_User extends BaseModel
       AND `deleted` = ?';
     $result = $this->db->query( $query, array($this->id, '0', '0') );
     return $result->row()->number;
+  }
+
+  /**
+   * systemMessages : checks for whether user needs to see sticky system messages
+   *
+   * @access public
+   * @return {array} : array of 
+   */
+  public function systemMessages()
+  {
+    $ci = &get_instance();
+    $ci->load->model('SystemMessage');
+    
+    $system_msgs = '';
+
+    // Hardcoded to return just email and payment method verfs for now
+    // Check the database for all system/admin messages in the future
+
+    if( !$this->hasCompleted('email') )
+    {
+      // add email verification sticky to queue
+      $system_msgs[] = SystemMessage::$_TYPES['email'];
+    }
+
+    if( !$this->hasVerifiedPaymentMethod() )
+    {
+      if( $this->isInterestedIn('freelance') )
+      {
+        $ci->load->model('FR_User', 'fr_user', true);
+        $ci->fr_user->read($this->id);
+        if( $ci->fr_user->numberOfJobs() > 0 )
+        {
+          // add payment method sticky
+          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
+        }
+      }
+      elseif( $this->isInterestedIn('design') )
+	  {
+        $ci->load->model('DT_User', 'dt_user', true);
+        $ci->dt_user->read($this->id);
+        if( $ci->dt_user->tourneysStarted() > 0 )
+        {
+          // add need payment method sticky
+          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
+        }
+      }
+    }
+
+    return $system_msgs;
   }
 
   /**
@@ -2744,20 +2793,20 @@ class HTW_User extends BaseModel
       case 'DESIGN':
         // creates a filter for all design contests
         $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
-        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         $save_filter = true;
       break ;
       case 'IDEA':
         // creates a filter for all idea contests
         $contest_categories[ $category :: $_TYPES['idea_contest'] ] = $category :: $_TYPES['idea_contest'];
-        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         $save_filter = true;
       break;
       case 'VIDEO':
         // creates a filter for all video contests
         $contest_categories[ $category :: $_TYPES['video_contest'] ] = $category :: $_TYPES['video_contest'];
         $contest_categories[ $category :: $_TYPES['viral_contest'] ] = $category :: $_TYPES['viral_contest'];
-        $filter->subcategory_list_contest = json_encode( (object) $contest_categories );
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         $save_filter = true;
       break;
       case 'FREELANCE':
@@ -2773,14 +2822,14 @@ class HTW_User extends BaseModel
         }
         if( count( $fr_categories ) > 0 )
         {
-          $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
+          $filter->subcategory_list_freelance = json_encode( (object)$fr_categories );
           $save_filter = true;
         }
       break;
     }
     if( $save_filter ) 
     {
-      $filter->user_id = $this->user->id;
+      $filter->user_id = $this->id;
       $filter->name = $filter_name;
       $filter->save(); 
     }

@@ -139,7 +139,8 @@ class Ajax extends CI_Controller {
         $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
         $phone_number = substr_replace( $phone_number, '-', 7, 0 );
         $this->address->phone_number = $phone_number;
-        $this->address->state = $this->input->post('provinceCode');        $this->address->country_id = $this->country->id;
+        $this->address->state = $this->input->post('provinceCode');
+        $this->address->country_id = $this->country->id;
         $this->address->date = date('Y-m-d H:i:s');
         $this->address->user_id = $this->auth_user->id;
         $this->address->save();
@@ -150,7 +151,8 @@ class Ajax extends CI_Controller {
         $this->load->model('country');
         $this->country->readByCode( $this->input->post('countryCode') );
         $this->address->country_id = $this->country->id;
-        $this->address->state = $this->input->post('provinceCode');        $this->address->date = date('Y-m-d H:i:s');
+        $this->address->state = $this->input->post('provinceCode');
+        $this->address->date = date('Y-m-d H:i:s');
         $this->address->user_id = $this->auth_user->id;
         $this->address->save();
       }
@@ -162,7 +164,7 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  public function paypalForm( $type = 'design-contest' )
+  public function paypalForm()
   {
     $this->load->library('paypal_lib');
     $this->load->model('project');

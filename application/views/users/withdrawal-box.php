@@ -7,10 +7,8 @@
 <div id="withdrawal-box" class="sectionEdit span-24 portalBlock hide">
   <div id="addNewDiv" class="portalHeaderEdit span-24">
     <div class="span-16 prepend-1 last">Withdraw Money</div>
-    <div class="span-4">
+    <div class="portalButtons">
       <a href="#" class="action confirm-withdrawal">Withdraw Money</a>
-    </div>
-    <div class="span-3 last">
       <a href="#" class="action cancel-withdrawal">Cancel</a>
     </div>
   </div>

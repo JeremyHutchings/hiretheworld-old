@@ -58,33 +58,24 @@ function repositioning(ev) {
   }
 }
 
-function setNotificationMessage(type, msg) {
-  queueNotificationMessage(type, msg);
-  displayNotificationMessage();
-}
+function displaySystemMessage() {
+  // hide the grey border on the last-child
+  // this is done in JS because stuff doesn't work properly in IE8, as always
+  $('#system-messages .system-message-container:last-child').css({'border-bottom': 'none'});
 
-function queueNotificationMessage(type, msg) {
-  var global_message_class;
-  switch (type) {
-    case 1 : global_message_class = "general"; break;
-    case 2 : global_message_class = "success"; break;
-    case 3 : global_message_class = "warn"; break;
-    case 4 : global_message_class = "error"; break;
-    default : global_message_class = "general";
-  }
+  // slide 'em down
+  $('.system-message-container').slideDown();
 
-  var global_message_container = $('#global-message');
-  if (global_message_container.length === 0) {
-    global_message_container = $('<div id="global-message" class="hidden"><div class="hidden"></div></div>');
-    $('body').append(global_message_container);
-  } else {
-    $('#global-message').append($('<div class="hidden"></div>'));
-  }
+  // add a close button for notstickies
+  $('.system-notsticky').prepend('<a href="#" class="system-notsticky-x" title="hide me forever"><span>close this sticky</span></a>');
 
-  var global_message_div = $('div:last', global_message_container);
+  // make the notstickies closable
+  $('a.system-notsticky-x').click(function(ev) {
+    ev.preventDefault();
+    $(this).parent().slideUp();
+    // TODO make an ajax call here so that the notsticky will forever be hidden from this user's view
 
-  global_message_div.html(msg);
-  global_message_div.attr('type', 'notification-class-' + global_message_class);
+  });
 }
 
 function displayNotificationMessage() {
@@ -118,8 +109,8 @@ function displayNotificationMessage() {
         }
       }
 
-      $(content_container).prepend('<div id="notification-message-container" class="span-24"></div>');
-      notification_message_container = $('#notification-message-container');
+      $(content_container).prepend('<div id="notification-messages" class="span-24"></div>');
+      notification_message_container = $('#notification-messages');
     }
 
     $('div', global_message_container).each(function() {
@@ -186,6 +177,7 @@ function confirmDelete() {
  */
 $(function() {
   displayNotificationMessage();
+  //displaySystemMessage();
 
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
@@ -320,7 +312,7 @@ $(window).load(function() {
  * 1) If you have full-fledged function, define it above the $(function() {,
  *    because the on-document-ready and on-window-load functions should come
  *    last in this file; or
- * 2) if you're manipulating DOM objects, put your code INSIDE the 
+ * 2) if you're manipulating DOM objects, put your code INSIDE the
  *    on-document-ready function: $(function() {.
  *
  * Happy coding!  Also remember, every time you comment a piece of code, an

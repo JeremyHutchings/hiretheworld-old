@@ -280,7 +280,7 @@ class Entries extends CI_Controller {
   public function voteUp()
   {
     $this->entry->read( $this->input->post('id') );
-    $this->entry->registerVote( $this->input->post('name'), 1 );
+    $this->entry->registerVote( $this->input->post('name') );
   }
 
   public function delete($id)
