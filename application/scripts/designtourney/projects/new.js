@@ -1,4 +1,5 @@
 var project_type_id;
+var timer;
 
 function ordinal(n) {
   var rem = n % 10, str = "";
@@ -12,6 +13,48 @@ function ordinal(n) {
     str = n + "th";
   }
   return str;
+}
+
+function registerUser() {
+  var reg_url = $('#base_url').val()+'ajax/autoRegister/';
+  var type = 'email';
+  var registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>');
+  var email_address = $('input[name="email_address"]').clone(true);
+  email_address.attr('name', 'email');
+
+  var validator = $('#brief-form').validate();
+  registration_form.append(email_address);
+  var company = $('input[name="organization_name"]','#brief-form').clone(true);
+  registration_form.append(company);
+  $('body').append($(registration_form).hide());
+  if( $('input[name="email_address"]').valid() ) {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    registration_form.ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        $.modal.close();
+        registration_form.remove();
+        if( data.response === true ) {
+          $('#brief-form').ajaxSubmit();
+        }
+        else {
+          validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
+        }
+      }
+    });
+  } 
+}
+
+function saveBrief( element ) {
+  $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+  $('#brief-form').ajaxSubmit({
+    dataType: 'json',
+    success: function(data) {
+      updateViews( data );
+      $.modal.close();
+      element.focus();
+    }
+  });
 }
 function updateViews( data ) {
   if( data.file ) {
@@ -40,40 +83,6 @@ function updateViews( data ) {
 
 function setup()
 { 
-  if( $('#no-pref:checked').length )
-    $('#no-pref').click();
-  $('textarea', '#optional-questions').each( function(index, element) {
-    if( $(element).val() !== '' ) {
-      $('#optional-questions').show(); 
-    }
-  });
-  if( $('#nda:checked').length === 1 ) {
-    $('#see').attr('checked', true).attr('disabled', true);
-  }
-
-  
-  $('.value-slider:not(#length)').each( function(){
-    var id = $(this).attr('id');
-    $(this).slider({
-      min: 0,
-      max: 100,
-      step: 1,
-      value: $('input[name="'+id+'"]').val(),
-      slide: function(event, ui) {
-        $('input[name="'+id+'"]').val(ui.value);
-      },
-      stop: function(event, ui) {
-        $('#brief-form').ajaxSubmit({
-          dataType: 'json',
-          success: function(data) {
-            updateViews( data ); 
-          }
-        });
-      }
-    });
-  });
-  
-  
   jQuery.fn.sliderLabels = function() {
     var min = $(this).slider('option', 'min');
     var max = $(this).slider('option', 'max');
@@ -95,35 +104,6 @@ function setup()
     label_container.html(html);
     label_container.append('<div class="right">'+max+'</div>');
   };
-  
-  
-  if( $('#length').length >= 1) {
-
-    // Need to do this to make sure we can get the width
-    // of the slider element
-    setTimeout( function() {
-      $('#length').slider({
-        min: 3,
-        max: 11,
-        step: 1,
-        label_step: 2,
-        label_container: $('#length-labels'),
-        value: $('input[name="length"]').val(),
-        slide: function(event, ui) {
-          $('input[name="length"]').val(ui.value);
-        },
-        stop: function(event, ui) {
-          $('#brief-form').ajaxSubmit({
-            dataType: 'json',
-            success: function(data) {
-              updateViews( data ); 
-            }
-          });
-        }
-      }).sliderLabels();
-    }, 0 );
-  }
-  
 
   if( $('a.help').length >=1 )
   {
@@ -133,6 +113,7 @@ function setup()
       ev.preventDefault(); 
     }); 
   }
+
   $('#brief-form').validate({
     invalidHandler: function(form)
     {
@@ -143,9 +124,52 @@ function setup()
       }, 0);
     }
   });
-  var i, collection = $('input, select, radio', '.payment-details');
 
-  if( $('input[name="step"]').val() == 4 ) {
+  if( $('input[name="step"]').val() == 2 ) {
+
+    $('.value-slider').each( function(){
+      var id = $(this).attr('id');
+      $(this).slider({
+        min: 0,
+        max: 100,
+        step: 1,
+        value: $('input[name="'+id+'"]').val(),
+        slide: function(event, ui) {
+          $('input[name="'+id+'"]').val(ui.value);
+        },
+        stop: function(event, ui) {
+          $('#brief-form').ajaxSubmit({
+            dataType: 'json',
+            success: function(data) {
+              updateViews( data ); 
+            }
+          });
+        }
+      });
+    });
+    if( $('#no-pref:checked').length )
+      $('#no-pref').click();
+    $('textarea', '#optional-questions').each( function(index, element) {
+      if( $(element).val() !== '' ) {
+        $('#optional-questions').show(); 
+      }
+    });
+    if( $('input[name="email_address"]').length ) { 
+      $('input[name="email_address"]').rules('add', {
+        email: true,
+        remote: $('#base_url').val()+'validate/unique/email_address',
+        messages : {
+          remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
+        }
+      }); 
+    }
+  }
+   
+  else if( $('input[name="step"]').val() == 4 ) {
+    if( $('select[name="countryCode"]').length ) {
+      $('select[name="countryCode"]').change(); 
+    }
+    var i, collection = $('input, select, radio', '.payment-details');
     if( collection.length > 0 ) {
       for( i = 0; i < collection.length; i++ ) {
         if( $(collection[i]).attr('name') != 'address2' ) {
@@ -172,7 +196,34 @@ function setup()
       }
     }
   }
-  if( $('input[name="step"]').val() == 3 ) {
+  else if( $('input[name="step"]').val() == 3 ) {
+
+    setTimeout( function() {
+      $('#length').slider({
+        min: 3,
+        max: 11,
+        step: 1,
+        label_step: 2,
+        label_container: $('#length-labels'),
+        value: $('input[name="length"]').val(),
+        slide: function(event, ui) {
+          $('input[name="length"]').val(ui.value);
+        },
+        stop: function(event, ui) {
+          $('#brief-form').ajaxSubmit({
+            dataType: 'json',
+            success: function(data) {
+              updateViews( data ); 
+            }
+          });
+        }
+      }).sliderLabels();
+    }, 0 );
+
+    if( $('#nda:checked').length === 1 ) {
+      $('#see').attr('checked', true).attr('disabled', true);
+    }
+
     $('#prize_1').rules('add', { 
       required: true,
       min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val()
@@ -180,10 +231,6 @@ function setup()
     if( $('input[name="budget_type_id"]:checked').length === 0 ) {
       $('#standard').attr('checked','checked').change();
     }
-  }
-
-  if( $('input[name="step"]').val() == 4 && $('select[name="countryCode"]').length ) {
-    $('select[name="countryCode"]').change(); 
   }
 }
 
@@ -252,13 +299,12 @@ $(function()
     showTab('project-type');
   });
 
-  $('input, textarea, select').live('change', function(ev){
-    $('#brief-form').ajaxSubmit({
-      dataType: 'json',
-      success: function(data) {
-        updateViews( data );
-      }
-    }); 
+  $('input, textarea, select').live('keyup', function(ev) {
+    var element = $(this);
+    clearTimeout( timer );
+    timer = setTimeout( function() {
+      saveBrief( element ); 
+    }, 750 );
   });
       
  $('a.save').live('click', function(ev){
@@ -279,7 +325,7 @@ $(function()
       }
     });
   });
-  
+
   $('#edit-contest-name').live('click', function(ev){
     ev.preventDefault();
     $(this).nextAll('input[type="text"]').show();
@@ -301,13 +347,16 @@ $(function()
 
   $('#contest-details a.confirm').live('click', function(ev) {
     ev.preventDefault();
+    $('input:first').change();
     if( $('#brief-form').valid() ) {
-    window.location.href = $('#tab4').attr('href');
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      window.location.href = $('#tab4').attr('href');
     }
   });
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
+    $('input:first').change();
     var validator = $('#brief-form').validate();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
@@ -398,40 +447,9 @@ $(function()
     }
   });
 
-  $('input[name="email_address"]').live('change', function(ev) {
-    var reg_url = $('#base_url').val()+'ajax/autoRegister/';
-    var type = 'email';
-    var registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>');
-    var email_address = $('input[name="email_address"]').clone(true);
-    email_address.attr('name', 'email');
-
-    $(this).rules('add', {
-      email: true,
-      remote: $('#base_url').val()+'validate/unique/email_address',
-      messages : {
-        remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
-      }
-    });
-
-    var validator = $('#brief-form').validate();
-    registration_form.append(email_address);
-    var company = $('input[name="organization_name"]','#brief-form').clone(true);
-    registration_form.append(company);
-    $('body').append($(registration_form).hide());
-    if( $('#brief-form').valid() ) {
-      registration_form.ajaxSubmit({
-        dataType: 'json',
-        success: function(data) {
-          registration_form.remove();
-          if( data.response === true ) {
-            $('#brief-form').ajaxSubmit();
-          }
-          else {
-            validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
-          }
-        }
-      });
-    }
+  $('input[name="email_address"]').live('keyup', function(ev) {
+    clearTimeout( timer );
+    timer = setTimeout( registerUser, 500 );
   });
 
   $('#add-prizes').live('click', function(ev){
@@ -458,7 +476,9 @@ $(function()
   
   $('#create-brief a.confirm').live('click', function(ev){
     ev.preventDefault();
+    $('input:first').change();
     if( $('form#brief-form').valid() ) {
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       window.location.href = $('#tab3').attr('href'); 
     }
   }); 

@@ -44,7 +44,7 @@
               $class[$i] = 'future';
           }
         ?>
-        <li class="<?= $class[1] ?>"><a href="<?= site_url('designtourney/projects/new') ?>" id="tab1"><span>1</span>Design Project Type</a></li>
+        <li class="<?= $class[1] ?>"><a href="<?= site_url('designtourney/projects/new?step=1', true) ?>" id="tab1"><span>1</span>Design Project Type</a></li>
         <? if( is_numeric( $project->project_type_id ) ): ?>
           <li class="<?= $class[2] ?>"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=2', true) ?>" id="tab2"><span>2</span>Design Brief</a></li>
           <li class="<?= $class[3] ?>"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=3', true) ?>" id="tab3"><span>3</span>Design Contest Details</a></li>
@@ -60,8 +60,8 @@
     <form id="brief-form" action="<?= HTW.'designtourney/projects/saveBrief' ?>" method="post" enctype="multipart/form-data">
       <div class="tabContent step-1" id="project-type">
       </div>
-      <div class="step-2" id="create-brief">
-        <? if( !$this->input->get('step') ): ?>
+      <div>
+        <? if( !$this->input->get('step') or $this->input->get('step') == 1 ): ?>
           <? $this->load->view('designtourney/projects/project-types'); ?>
         <? elseif( $this->input->get('step') == 2 ): ?>
           <? $this->load->view('designtourney/projects/create-brief'); ?>

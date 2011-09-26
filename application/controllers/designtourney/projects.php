@@ -1672,24 +1672,24 @@ class Projects extends CI_Controller {
     
     if( is_numeric( $id ) )
       $this->project->read( $id );
-    if( $this->project->exists() and !$this->input->get('continue') )
+    if( $this->project->exists() and !$this->input->get('step') )
     {
-      redirect( 'designtourney/projects/new/'.$this->project->id.'/?continue=2#tab-create-brief', true );
+      redirect( 'designtourney/projects/new/'.$this->project->id.'/?pti='.$this->project->project_type_id.'&step=2', true );
       exit;
     }
      
     if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
     {
       $this->project->read( $contest_cookie->id ); 
-      if( $this->project->exists() and !$this->input->get('continue') and !$this->input->get('step') )
+      if( $this->project->exists() and !$this->input->get('step') )
       {
         $link = '';
         if( $contest_cookie->step == 2 or !isset( $contest_cookie->step ) )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=2#tab-create-brief', true).'" title="Design Brief" class="action">Yes</a>';
+          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true).'" title="Design Brief" class="action">Yes</a>';
         elseif( $contest_cookie->step == 3 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=3#tab-contest-details', true).'" title="Design Contest Details" class="action">Yes</a>';
+          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true).'" title="Design Contest Details" class="action">Yes</a>';
         elseif( $contest_cookie->step == 4 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=4#tab-start-contest', true).'" title="Start Your Contest" class="action">Yes</a>';
+          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true).'" title="Start Your Contest" class="action">Yes</a>';
 
         $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over" class="action silver">No</a>';
         $this->session->set_usermsg(5, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
@@ -1752,7 +1752,15 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'Start a New Contest';
     $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
     
-    if( $this->input->get('step') >= 2 or $this->input->get('continue') >= 2 )
+    if( $this->input->get('step') == 2 )
+    {
+      $data['mandatoryQuestions'] = $this->project->questions('mandatory');
+      $data['optionalQuestions'] = $this->project->questions('optional');
+      $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+      $data['paymentMethodObject'] = $this->paymentmethod;
+    }
+
+    if( $this->input->get('step') == 4 )
     {
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -1761,15 +1769,7 @@ class Projects extends CI_Controller {
       {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
-      } 
-      $data['mandatoryQuestions'] = $this->project->questions('mandatory');
-      $data['optionalQuestions'] = $this->project->questions('optional');
-      $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-      $data['paymentMethodObject'] = $this->paymentmethod;
-    }
-
-    if( $this->input->get('step') == 4 or $this->input->get('continue') == 4 )
-    {
+      }
       if( $this->auth_user->loggedIn() )
       {
         $balance_credit = $this->auth_user->balance(null, null, true);

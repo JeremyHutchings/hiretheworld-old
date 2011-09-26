@@ -2609,6 +2609,7 @@ class HTW_User extends BaseModel
       $i = 1;
       $username = substr( $baseUsername, 0, 25 );
       $username = preg_replace('/([\w\.-_]+).*$/', '$1', $username);
+      $baseUsername = $username;
       while( $this->checkUsernameExists($username) )
       {
         $username = $baseUsername.$i;
