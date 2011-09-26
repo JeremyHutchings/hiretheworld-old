@@ -803,7 +803,7 @@ class Notification extends BaseModel
         return site_url('viral-contests/contests/my-pitches/'.$this->source_id);
       break;
       case '51':
-        $contest = $this->db->select('id, project_type_id, budget_type_id')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
+        $contest = $this->db->select('id, project_type_id, budget_type_id')->where( array('id'=>$this->source_id) )->where('dt_projects.deleted'=>0)->get('dt_projects')->row();
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
@@ -813,7 +813,7 @@ class Notification extends BaseModel
           return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;
       case '53':
-        $contest = $this->db->select('id, name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
+        $contest = $this->db->select('id, name')->where( array('id'=>$this->source_id) )->where('dt_projects.deleted'=>0)->get('dt_projects')->row();
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
