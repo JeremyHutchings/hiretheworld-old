@@ -207,6 +207,8 @@
             $current_email_text = 'Turn Email Off';
             $next_email_text = 'Turn Email On';
             $next_email_src = site_url('application/images/icon/list-item-email-off.png');
+            $current_email_class = 'email-on';
+            $next_email_class = 'email-off';
             $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
           }
           else
@@ -216,28 +218,30 @@
             $current_email_text = 'Turn Email On';
             $next_email_text = 'Turn Email Off';
             $next_email_src = site_url('application/images/icon/list-item-email.png');
+            $current_email_class = 'email-off';
+            $next_email_class = 'email-on';
             $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
           }
-         
-          // This is the content of the qTip 
+
+          // This is the content of the qTip
           echo '
-            <div class="hidden qtip-content-'.$user_filter->id.'">
+            <div class="hidden qtip-content-' . $user_filter->id . '">
               <div class="user-filter-tooltip">
-                <a class="subscribe-link" href="'.$current_action.'" next_url="'.$next_action.'" next_text="'.$next_email_text.'" filter_id = "'.$user_filter->id.'">
-                  <span class="user-filter-email-icon-placeholder email-text">'.$current_email_text.'</span>
+                <a class="subscribe-link" href="' . $current_action . '" next_url="' . $next_action . '" next_text="' . $next_email_text . '" filter_id = "' . $user_filter->id . '">
+                  <span class="user-filter-email-icon-placeholder email-text ' . $current_email_class . '" current_email_class="' . $current_email_class . '" next_email_class="' . $next_email_class . '">' . $current_email_text . '</span>
                 </a>
                 <span class="user-filter-icon-divider">|</span>
-                <a class="delete-filter" href="'.$user_filter->id.'">
+                <a class="delete-filter" href="' . $user_filter->id . '">
                   <span class="user-filter-delete-icon-placeholder" />
                 </a>
                 <span class="user-filter-icon-divider">|</span>
-                <a class="rename-filter" href="'.$user_filter->id.'">
+                <a class="rename-filter" href="' . $user_filter->id . '">
                   <span class="user-filter-pencil-icon-placeholder" />
                 </a>
               </div>
             </div>';
-            
-          echo '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" class="span-4 last" id="' . $user_filter->_html->id . '" current_action="'.$current_action.'" next_action="'.$next_action.'">'.$sub_icon. $user_filter->_html->name.'</a>';
+
+          echo '<span class="span-4 last">' . $sub_icon . '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" id="' . $user_filter->_html->id . '" current_action="' . $current_action . '" next_action="' . $next_action . '">' . $user_filter->_html->name . '</a></span>';
         }
       ?>
     </div>
