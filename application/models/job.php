@@ -842,6 +842,19 @@ class Job extends BaseProject
   }
 
   /**
+   * returns a number of assignments created for this job
+   *
+   * @return {integer}
+   */
+  public function numberOfAssignments()
+  {
+    if( !$this->exists() ) return false;
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+    return $CI->assignment->count( array('job_id' => $this->id) );
+  }
+
+  /**
    * returns the feedback score for the given user on the current job
    *
    * @param {string} $userType : 'client' or 'provider'
