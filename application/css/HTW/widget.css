@@ -53,6 +53,7 @@
   display: inline-block;
   font-weight: bold;
   margin-top: 0.2em;
+  margin-bottom: 0em;
 }
 
 /* Status ( Open | Wrap Up | Closed ) */
@@ -125,7 +126,7 @@
 /* text related to time */
 .widget .widget-dropdown .time{
   font-size: 100%;
-  min-width: 8em;
+  width: 85px;
 }
 
 .widget .widget-dropdown tbody td.job-status{
@@ -180,14 +181,15 @@
 .widget .icon-left {
   font-weight: normal;
   font-size: 100%;
-  vertical-align: middle;
+  vertical-align: middle; 
 }
 
+.widget .widget-dropdown .action.yellow.tiny {
+  font-size: 8px;
+}
 
-
-
-.widget .widget-dropdown .applicants {
-  width: 70px;
+.widget .widget-dropdown .status-icon {
+  width: 65px;
 }
 
 

@@ -92,7 +92,7 @@
         <table>
           <thead>
           <tr>
-            <th class="grey" width = '35%'>Title</th>
+            <th class="grey">Title</th>
             <th><span class="icon-entries-small grey">entries</span></th>
             <th><span class="icon-comments-small grey">comments</span></th>
             <th colspan="2"><span class="icon-time-small grey time-icon">time remaining/date ended</span></th>
@@ -190,7 +190,7 @@
           <thead>
           <tr>
             <th class="grey" width = '35%'>Title</th>
-            <th class="applicants"><span class="icon-entries-small grey">applicants</span></th>
+            <th class="span-2"><span class="icon-entries-small grey">applicants</span></th>
             <th colspan="2" ><span class="icon-time-small grey">status</span></th>
           </tr>
             <tr><th colspan='4'><hr /></th></tr>
@@ -210,7 +210,7 @@
                 <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
-              <td class="job-status"><span><?= $job->lastActivity() ?></span></td>
+              <td class="span-8"><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
             </tr>
           <? endforeach ?>
@@ -251,7 +251,7 @@
         <table>
           <thead>
           <tr>
-            <th class="grey" width = '35%'>Title</th>
+            <th class="grey">Title</th>
             <th><span class="icon-entries-small grey">entries</span></th>
             <th><span class="icon-comments-small grey">comments</span></th>
             <th colspan="2"><span class="icon-time-small grey time-icon">time remaining/date ended</span></th>
@@ -288,10 +288,10 @@
             <td><a class="bluetext number" href = " <?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?> "><?= $contest->numberOfEntries() ?></span></td>
             <td><a class="bluetext number" href = " <?= $link ?> "><?= $contest->commentsCount() ?></span></td>
             <? if ( $contest->status('Open') ): ?>
-              <td class="time"><?= $timeRemaining ?></td>
+              <td class = "time"><?= $timeRemaining ?></td>
               <td class=" status-icon"><span class="icon-status-green icon-left status">Open</span></td>
             <? elseif ($contest->status('Wrap Up')): ?> 
-              <td class="time"> <?= $timeRemaining ?> 
+              <td class = "time"> <?= $timeRemaining ?> 
               <? if ($dt_user->wins($contest) ):  ?>
               
                 <? if(!$contest->fileUploaded()) :?>
@@ -314,10 +314,10 @@
                   <? endif ?>
                 <? endif ?>
                 </td>
-                <td><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
+                <td class = "status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
               <? elseif ($contest->status('Complete')): ?>
-                <td class="time"> <?= dateShort($contest->end_date()) ?></td>
-                <td><span class="icon-status-red icon-left status">Closed</span></td>
+                <td> <?= dateShort($contest->end_date()) ?></td>
+                <td class = "status-icon"><span class="icon-status-red icon-left status">Closed</span></td>
               <? endif ?>
               </tr>
             <? endforeach ?>
@@ -360,7 +360,7 @@
           <thead>
           <tr>
             <th class="grey" width = '35%'>Title</th>
-            <th class="applicants"><span class="icon-entries-small grey">applicants</span></th>
+            <th class="span-2"><span class="icon-entries-small grey">applicants</span></th>
             <th colspan="2" ><span class="icon-time-small grey">status</span></th>
           </tr>
           <tr><th colspan = '4'><hr></th></tr> 
@@ -383,7 +383,7 @@
                 <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
-              <td class = "job-status"><span><?= $candidate->lastActivity(); ?></span></td>
+              <td class = "span-8"><span><?= $candidate->lastActivity(); ?></span></td>
               <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status() ?></span></td>
             </tr>
             <? endforeach ?>
