@@ -147,7 +147,7 @@
                   $maxlbl = 'all future dates';
                 }
               ?>
-              <h1>End Date</h1>
+              <h1>Contest End / Job Posted Days</h1>
               <div id="end-date" class="value-slider" maxval="<?= $default ?>"></div>
               <span id="end-date-values"><?= $maxlbl ?></span>
               <?= form_hidden('end_date', $default) ?>

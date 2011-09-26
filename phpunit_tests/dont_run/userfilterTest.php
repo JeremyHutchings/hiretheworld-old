@@ -27,6 +27,8 @@ class UserFilterTest extends CIUnit_TestCase
 
     // load fixtures
     $this->dbfixt(array('categories' => 'categories'));
+    $this->dbfixt(array('dt_project_types' => 'dt_project_types'));
+    $this->dbfixt(array('subcategories' => 'subcategories'));
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Category');
@@ -265,6 +267,7 @@ class UserFilterTest extends CIUnit_TestCase
     $compareFilter = $this->CI->load->model_temp('UserFilter');
 
     // the compare filter is loaded with the default filter
+    $compareFilter->defaultFilter();
 
     // check invalid autofilters
     foreach (array('C0', 'c0', 'F0', 'f0') as $filterName)
@@ -762,51 +765,6 @@ class UserFilterTest extends CIUnit_TestCase
     $this->assertFalse($test);
     $filter->defaultFilter(); // reset variables
 
-   // ------------------------------------Testing for invalidFlag(array('view_notification', 'view_email', 'view_rss'))-----------------------
-
-    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting false
-    $filter->view_email = 2;
-    $filter->view_notification = 1;
-    $filter->view_rss = 0;
-    $test = $filter->validateChild();
-    $this->assertFalse($test);
-
-    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting false
-    $filter->view_email = 1;
-    $filter->view_notification = 2;
-    $filter->view_rss = 0;
-    $test = $filter->validateChild();
-    $this->assertFalse($test);
-
-    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting false
-    $filter->view_email = 1;
-    $filter->view_notification = 0;
-    $filter->view_rss = 2;
-    $test = $filter->validateChild();
-    $this->assertFalse($test);
-
-    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting True
-    $filter->view_email = 1;
-    $filter->view_notification = 0;
-    $filter->view_rss = 1;
-    $test = $filter->validateChild();
-    $this->assertTrue($test);
-
-    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting True
-    $filter->view_email = 1;
-    $filter->view_notification = 1;
-    $filter->view_rss = 1;
-    $test = $filter->validateChild();
-    $this->assertTrue($test);
-
-    // Tests invalidFlag(array('view_notification', 'view_email', 'view_rss')), Expecting True
-    $filter->defaultFilter();
-    $filter->view_email = -1;
-    $filter->view_notification = -1;
-    $filter->view_rss = 1;
-    $test = $filter->validateChild();
-    $this->assertFalse($test);
-
     // ------------------------------------Testing for global_status_mask------------------------------------------------------------------
     $filter->defaultFilter();
     // Tests global_status_mask > 32, expecting false
@@ -1049,17 +1007,6 @@ class UserFilterTest extends CIUnit_TestCase
     $filter->sort_order = "time amount total entries type";
     $test = $filter->fixVars();
     $this->assertEquals("", $filter->sort_order, "Invalid sort order, should return nothing");
-
-    //-------------------------------------------------------fixFlag(array('view_notification', 'view_email', 'view_rss'))----------------
-    $filter->view_notification = 2;
-    $filter->view_email = -200;
-    $filter->view_rss = 0;
-    $test = $filter->fixVars();
-    $cleanArray = array($filter->view_notification, $filter->view_email, $filter->view_rss);
-    foreach ($cleanArray as $entry)
-    {
-      $this->assertContains($entry, array(0,1));
-    }
 
     //------------------------------------------------------fixPosVal--------------------------------------------------------------------
     // Makes invalid numbers 0 or 1

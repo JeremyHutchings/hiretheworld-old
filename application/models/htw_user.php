@@ -2829,7 +2829,7 @@ class HTW_User extends BaseModel
     }
     if( $save_filter ) 
     {
-      $filter->user_id = $this->user->id;
+      $filter->user_id = $this->id;
       $filter->name = $filter_name;
       $filter->save(); 
     }
