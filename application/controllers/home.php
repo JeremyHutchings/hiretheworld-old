@@ -45,8 +45,10 @@ class Home extends CI_Controller {
       if( $this->auth_user->isClient() )
       {
         $this->load->model('job', 'job', true);
+        $this->load->model('assignment', 'assignment', true);
         $data['jobs'] = $this->fr_user->jobs('all', true, null, 5);
         $data['jobObject'] = $this->job;
+        $data['assignmentObject'] = $this->assignment;
       }
       else
       {
@@ -65,7 +67,6 @@ class Home extends CI_Controller {
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
       $data['contestObject'] = $this->project;
-      $data['jobObject'] = $this->job;
       $data['notifications'] = $this->notification->forUser( $this->auth_user, 5 );
       $data['notificationObject'] = $this->notification;
       $data['view'] = 'users/home';

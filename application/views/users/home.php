@@ -181,7 +181,7 @@
           <span class="divide">&nbsp;</span>
           <?= $fr_user->numberOfJobs('hired', true); ?> In Progress
           <span class="divide">&nbsp;</span>
-          <?= $fr_user->numberOfJobs('archive', true); ?> Archive)
+          <?= $fr_user->numberOfJobs('archive', true); ?> in Archive)
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
@@ -219,6 +219,44 @@
               <td><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
             </tr>
+            <? if( $job->is('hired') or $job->is('ended') ): ?>
+            <tr>
+              <td colspan="4">
+              <? foreach( $job->assignments() as $assignment ): ?>
+              <?
+                $assignment = $assignmentObject->load($assignment);
+                $person = $assignment->provider();
+                $badge = $person->htwApproved();
+              ?>
+              <div class="contract span-13 last">
+                <div class="avatar span-1">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
+                    <img src="<?= $person->avatar() ?>" class="avatar" />
+                    <? if( $badge ): ?>
+                      <img src="<?= $badge->small_url(); ?>" class="approval_badge" />
+                    <? endif ?>
+                  </a>
+                </div>
+                <div class="contract-title span-5 last">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract">
+                    <?= $person->_html->displayName(false) ?>
+                    <? if( $assignment->application()->provider_title ): ?>
+                      <?= ', '.$assignment->application()->_html->provider_title ?>
+                    <? endif ?>
+                  </a>
+                  <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
+                </div>
+                <div class="span-5 last">
+                  <?= $assignment->_html->status() ?>
+                  <br /><a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
+                    
+                  </a>
+                </div>
+              </div>
+              <? endforeach ?>
+              </td>
+            </tr>
+            <? endif ?> 
           <? endforeach ?>
           </tbody>
         </table>

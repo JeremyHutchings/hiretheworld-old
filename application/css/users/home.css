@@ -38,3 +38,27 @@
 #dashboard ul {
   list-style-type: none;
 }
+
+
+.contract {
+  display: block;
+  padding-left: 40px;
+  clear: both;
+  margin: 0px;
+  font-size: 0.9em;
+}
+
+.contract-title {
+  padding-left: 0px;
+  padding-top: 0px;
+  padding-right: 5px;
+}
+
+.contract a {
+  text-decoration: none;
+  font-size: 1em;
+}
+
+.contract .contract-title a:hover {
+  text-decoration: underline;
+}

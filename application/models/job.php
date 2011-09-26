@@ -545,7 +545,7 @@ class Job extends BaseProject
     elseif( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->start_date));
-      return 'Work started '.$diff;
+      return 'In Progress';
     }
     elseif( $this->status == self::$_STATUS['ended'] )
     {
