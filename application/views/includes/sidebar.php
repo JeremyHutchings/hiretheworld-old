@@ -70,7 +70,7 @@
       <div class="list-overlay">
         <div class="screen">
           <h4>Want to hire somebody?</h4>
-          <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="action-right small">Activate this now</a>
+          <a href="<?= site_url('users/setType/Client/') ?>" class="action-right small">Activate this now</a>
         </div>
       </div>
       <? endif ?>
@@ -94,7 +94,7 @@
       <div class="list-overlay">
         <div class="screen">
           <h4>Want to start working?</h4>
-          <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="action-right small">Activate this now</a>
+          <a href="<?= site_url('users/setType/Provider/') ?>" class="action-right small">Activate this now</a>
         </div>
       </div>
       <? endif ?>
