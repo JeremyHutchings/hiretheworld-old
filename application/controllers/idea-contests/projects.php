@@ -855,7 +855,7 @@ class Projects extends CI_Controller
     )
     {
       $this->project->refundComplete();
-      $this->session->show_usermsg( 2 , 'The projects refund process has been completed.');
+      $this->session->show_usermsg( 2, 'The projects refund process has been completed.');
     }
 
     if( $this->auth_user->isAdministrator() ) {
@@ -961,7 +961,7 @@ class Projects extends CI_Controller
     $this->load->model('category', 'category', true);
     if( is_numeric($project_type_id) )
       $this->projectType->read($project_type_id);
-    $data['projects'] = $this->project->paidProjects( $page_number, $project_type_id , $status, category::$_TYPES['idea_contest'] );
+    $data['projects'] = $this->project->paidProjects( $page_number, $project_type_id, $status, category::$_TYPES['idea_contest'] );
     $data['category_type'] = category::$_TYPES['idea_contest'];
     $data['view'] = 'projects/list';
     $data['page'] = 'list';
@@ -1274,12 +1274,15 @@ class Projects extends CI_Controller
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toSite($this->projectWinner->id, $this->config->item('sites')->idea_contests);
       }
+      /*
       if( $provider_rating )
       {
         //$this->load->model('notification', 'notification', true);
         //$this->notification->filesConfirmOwner($this->projectWinner);
       }
-      elseif( $client_rating )
+      else
+       */
+      if( $client_rating )
       {
         $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
         $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
@@ -1290,7 +1293,7 @@ class Projects extends CI_Controller
           $this->projectWinner->load($winner);
           if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner, 'user', 'idea_contests') and $this->projectWinner->entry()->designer()->rated($this->projectWinner, 'user', 'idea_contests') or !$this->projectWinner->requiresRating() ) )
           {
-            $this->project->status  = project::$_STATUS['Wrap Up'];
+            $this->project->status = project::$_STATUS['Wrap Up'];
             break;
           }
           else

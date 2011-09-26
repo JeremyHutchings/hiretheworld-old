@@ -152,10 +152,8 @@
                   <div class="prepend-1 span-4">
                     Withdraw Entry
                   </div>
-                  <div class="prepend-12 span-3">
+                  <div class="prepend-12 portalButtons">
                     <a href="#" class="current yes">Yes</a>
-                  </div>
-                  <div class="span-3 last">
                     <a href="#" class="action no left">No</a>
                   </div>
                 </div>
@@ -243,12 +241,10 @@
                   <div class="prepend-1 span-4">
                     Withdraw Pitch
                   </div>
-                  <div class="prepend-12 span-3">
+                  <div class="prepend-12 portalButtons"> 
                     <a href="#" class="current yes">
                       Yes
                     </a>
-                  </div>
-                  <div class="span-3 last">
                     <a href="#" class="action no left">
                       No
                     </a>

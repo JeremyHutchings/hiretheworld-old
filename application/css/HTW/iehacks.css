@@ -120,12 +120,6 @@ div.profileAdd
   top: -20px;
 }
 
-a#add-portfolio-item
-{
-  position: relative;
-  top: -7px;
-}
-
 #viewSwitch {
   position: relative;
   top: -55px;

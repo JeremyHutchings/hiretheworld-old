@@ -510,13 +510,16 @@ class SystemProject extends BaseModel
       $this->db->where('project_modified <=', date('Y-m-d H:i:s', time() + $filter->modified_high));
     }
 
+    // sorting on calculated absolute time difference: original code below
+    //$this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
+    //$this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
     if ($filter->time_low != -1)
     {
-      $this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
+      $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) >=', $filter->time_low);
     }
     if ($filter->time_high != -1)
     {
-      $this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
+      $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) <=', $filter->time_high);
     }
 
     if ($filter->amount_low != -1)
@@ -568,8 +571,11 @@ class SystemProject extends BaseModel
       // is because for now, we want design contests to show up
       // on top of the list ( they have a project_type of 2 and jobs have a
       // project type of 3)
-      $sort_order = 'project_global_status, project_type,' . $sort_order;
+      $sort_order = 'project_global_status,' . $sort_order;
       $this->db->order_by($sort_order);
+
+      // if we order-by, we also want to calculate ts_diff
+      $this->db->select('*, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
     }
     else
     {
@@ -598,7 +604,7 @@ class SystemProject extends BaseModel
   {
     $this->createJobFilterQuery($filter);
 
-    $this->db->select('COUNT(*) AS num_rows');
+    $this->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
 
     return (int)$this->db->get()->row()->num_rows;
   }

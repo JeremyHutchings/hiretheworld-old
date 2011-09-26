@@ -31,7 +31,7 @@ class Entries extends CI_Controller {
       $data['page_title'] = 'Code of Conduct';
       $data['page_description'] = '';
       
-      $this->load->view('includes/main',$data);
+      $this->load->view('includes/main', $data);
     }
     else //They have agreed, don't show it again
     {
@@ -373,7 +373,7 @@ class Entries extends CI_Controller {
   public function voteUp()
   {
     $this->entry->read( $this->input->post('id') );
-    $this->entry->registerVote( $this->input->post('name'), 1 );
+    $this->entry->registerVote( $this->input->post('name') );
   }
 
   public function delete($id)

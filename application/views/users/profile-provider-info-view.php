@@ -36,7 +36,7 @@
       <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">[change avatar]</a>
     <? endif ?>
   </div>
-  <div class="span-21">
+  <div class="span-21 last">
     <div class="span-15 profileNameTitle">
       <span class="profileName" itemprop="name"><?= $user->_html->displayName() ?></span>
       <? if( $edit ): ?>
@@ -109,7 +109,7 @@
           <a href="#" class="profile-provider-button" id="cancel-objective">Cancel</a>
           <a href="#" class="profile-provider-button left" id="save-objective">Save</a>
       </div>
-      <dl id="fact-list" class="span-24">
+      <dl id="fact-list" class="span-21 last">
         <div id="view_primary_role" class="profile-provider-<?=$editable?>">
           <div id="primary_role_content" class="profile-provider-editable-content">
             <dt>Primary Role:</dt>
