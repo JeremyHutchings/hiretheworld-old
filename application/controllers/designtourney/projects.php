@@ -1699,7 +1699,7 @@ class Projects extends CI_Controller {
     if( !$this->project->exists() and $this->input->get('step') )
     {
       $this->project->saved = date('Y-m-d H:i:s');
-      $this->project->project_type_id = $this->input->get('project_type_id');
+      $this->project->project_type_id = $this->input->get('pti');
       $this->project->initializeProject( $this->project->project_type_id );
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
       $this->project->status = project::$_STATUS['Draft'];
@@ -1710,9 +1710,9 @@ class Projects extends CI_Controller {
       $budgetType = $this->project->budgetType();
       $this->project->saveFeatures( null, $budgetType['features'] );
     }
-    elseif( $this->input->get('project_type_id') and $this->project->project_type_id != $this->input->get('project_type_id') )
+    elseif( $this->input->get('pti') and $this->project->project_type_id != $this->input->get('pti') )
     {
-      $this->project->project_type_id = $this->input->get('project_type_id');
+      $this->project->project_type_id = $this->input->get('pti');
       $this->project->save();
       $budgetType = $this->project->budgetType( 'standard' );
       $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) ); 
@@ -1788,14 +1788,7 @@ class Projects extends CI_Controller {
       $data['custom'] = json_encode( $custom );
     }
 
-    if( $this->input->get('step') == 2 )
-      $this->load->view('designtourney/projects/create-brief', $data);
-    elseif( $this->input->get('step') == 3 )
-      $this->load->view('designtourney/projects/contest-details', $data);
-    elseif( $this->input->get('step') == 4 )
-      $this->load->view('designtourney/projects/start-contest', $data);
-    else
-      $this->load->view('includes/main', $data);
+    $this->load->view('includes/main', $data);
   }
 
   function entries_ajax($project_id, $filter = 'all', $page_number = 1, $designer_id = null)

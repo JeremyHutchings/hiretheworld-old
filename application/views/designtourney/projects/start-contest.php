@@ -28,7 +28,7 @@
         <span class="contest-name append-1"><?= $project->name ?></span>
       	<a href="#" id="edit-contest-name" class="edit-contest-name">Edit?</a>
         <br />
-        <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15" '.$has) ?>
+        <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15 required" '.$has.' maxlength="100"') ?>
       </div>
       <div class="button-container silver span-19 append-bottom">
       	<label for="public_description" class="span-16 last append-8">Contest Summary ( This will be publicly available. Summarize your contest in one or two sentences )</label>

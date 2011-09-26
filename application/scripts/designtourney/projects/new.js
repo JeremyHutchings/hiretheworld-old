@@ -14,10 +14,6 @@ function ordinal(n) {
   return str;
 }
 function updateViews( data ) {
-  if( data.step ) {
-    var index = data.step - 1;
-    $('#tabs li:gt('+index+')').removeClass('past').addClass('future');
-  }
   if( data.file ) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
   }
@@ -175,66 +171,24 @@ function setup()
         $('#new-card').hide();
       }
     }
-    $('textarea[name="public_description"]').rules('add', {
-      required : true 
-    });
-
-    $('input[name="name"]').rules('add', {
-      required : true, 
-      maxlength : 100
-    });
-  }
-  else {
-    if( collection.length > 0 ) {
-      for( i = 0; i < collection.length; i++ ) {
-        $(collection[i]).rules('remove', 'required');
-      } 
-      if( $('input[type="text"][name="email"]').length > 0) {
-        $('input[type="text"][name="email"]').rules('remove', 'required email remote');
-      }
-      $('textarea[name="public_description"]').rules('remove', 'required');
-      $('input[name="name"]').rules('remove', 'required maxlength'); 
-    }
   }
   if( $('input[name="step"]').val() == 3 ) {
     $('#prize_1').rules('add', { 
       required: true,
       min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val()
     });
+    if( $('input[name="budget_type_id"]:checked').length === 0 ) {
+      $('#standard').attr('checked','checked').change();
+    }
   }
-  else if( $('#prize_1').length > 0 )
-    $('#prize_1').rules('remove','required min');
 
   if( $('input[name="step"]').val() == 4 && $('select[name="countryCode"]').length ) {
     $('select[name="countryCode"]').change(); 
   }
 }
 
-function initBrief() {
-  $.ajax({
-    url: $('#base_url').val() + 'designtourney/projects/new/',
-    data: {project_type_id : project_type_id, step : 2},
-    success: function (data){
-      $('#create-brief').html(data);
-      $('input[name="project_type_id"]').val( project_type_id );
-      $('input[name="step"]').val(2);
-      setup();
-    }
-  });
-}
-
-function displayTab ( newTab ){
-  showTab( newTab );
-}
-
 $(function()
 {
-  $('.design-item').live('click', function(ev){
-    ev.preventDefault();
-    project_type_id = $(this).attr('id');
-    initBrief();
-    displayTab('create-brief');
-  });
 
   $('#tab1').click(function(ev) { 
     if( $(this).parent().hasClass('future') ) {
@@ -277,17 +231,6 @@ $(function()
       setup();
     }
   });
-
-
-  $('#tabs li').live('click', function(ev){
-    if( $(this).hasClass('past') ) {
-      $('#tabs li.current').removeClass('current').addClass('past');
-      $(this).removeClass('past').addClass('current');   
-    }
-    else if( $(this).hasClass('future') )
-      ev.preventDefault();
-  });
-
 
 
   $('input#pref').live('click', function(ev) {
@@ -359,17 +302,7 @@ $(function()
   $('#contest-details a.confirm').live('click', function(ev) {
     ev.preventDefault();
     if( $('#brief-form').valid() ) {
-      $.ajax({
-        url: $('#base_url').val() + 'designtourney/projects/new/',
-        data: {project_type_id : project_type_id, step : 4},
-        success: function (data){
-          $('#start-contest').html(data);
-          displayTab('start-contest');
-          $('input[name="step"]').val(4);
-          $('html,body').animate({scrollTop:0}, 500);
-          setup();
-        }
-      });
+    window.location.href = $('#tab4').attr('href');
     }
   });
 
@@ -525,24 +458,8 @@ $(function()
   
   $('#create-brief a.confirm').live('click', function(ev){
     ev.preventDefault();
-    $('form#brief-form').validate();
-    if($('form#brief-form').valid()) {
-      $.ajax({
-        url: $('#base_url').val() + 'designtourney/projects/new/',
-        data: {project_type_id : project_type_id, step : 3},
-        success: function (data){
-          setup();
-          $('#contest-details').html(data);
-          $('input[name="step"]').val(3);
-          if( $('input[name="budget_type_id"]:checked').length === 0 ) {
-            $('#standard').attr('checked','checked').change();
-          }
-          $('input[name="project_type_id"]').val( project_type_id );
-          displayTab('contest-details');
-          setup();
-          $('html,body').animate({scrollTop:0}, 1000);
-        }
-      });
+    if( $('form#brief-form').valid() ) {
+      window.location.href = $('#tab3').attr('href'); 
     }
   }); 
 
