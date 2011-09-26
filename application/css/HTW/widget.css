@@ -130,14 +130,22 @@
 
 .widget .widget-dropdown th.title {
   width: 180px;
+  vertical-align: middle;
 }
 
-.widget .widget-dropdown th.entries {
+.widget .widget-dropdown th.applicants {
   width: 80px;
 }
 
+.widget .widget-dropdown th.entries {
+  width: 55px;
+}
 .widget .widget-dropdown th.status {
   width: 180px;
+}
+
+.widget .widget-dropdown th.time {
+  width: 118px;
 }
 
 .widget .widget-dropdown th.status-icon {
@@ -151,11 +159,7 @@
   vertical-align: middle;
 }
 
-/* text related to time */
-.widget .widget-dropdown .time{
-  font-size: 100%;
-  width: 85px;
-}
+
 
 /* overwrite the td of stripped colors */
 .widget .widget-dropdown tbody  td {

@@ -4,12 +4,12 @@
       if ( $(this).next('.widget-dropdown').css('display') === 'block' )
       { 
         $(this).next('.widget-dropdown').hide('slow');
-        $(this).find('div.down-arrow').attr('class','up-arrow');
+        $(this).find('span.down-arrow').attr('class','up-arrow');
       }
       else if ( $(this).next('.widget-dropdown').css('display') === 'none' )
       {
         $(this).next('.widget-dropdown').show('slow');
-        $(this).find('div.up-arrow').attr('class','down-arrow');
+        $(this).find('span.up-arrow').attr('class','down-arrow');
       }
   });
 });

@@ -86,7 +86,9 @@
           )
         </span>
         </h4>
-        <span class ="down-arrow"></span>
+        <? if( count($cl_contests) > 0 ): ?>
+          <span class ="down-arrow"></span>
+        <? endif ?>
       </div>
   
       <? if( count($cl_contests) > 0 ): ?>
@@ -96,8 +98,8 @@
           <tr>
             <th class="title">Title</th>
             <th class="entries"><span class="icon-entries-small">entries</span></th>
-            <th class="entries"><span class="icon-comments-small">comments</span></th>
-            <th class="status"><span class="icon-time-small">time remaining</span></th>
+            <th class="applicants"><span class="icon-comments-small">comments</span></th>
+            <th class="time"><span class="icon-time-small">time remaining</span></th>
             <th class="status-icon"></th>
           </tr>
             <tr><th colspan='5'><hr /></th></tr>
@@ -136,14 +138,14 @@
             <td><a class="bluetext number" href = "<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>"><?= $contest->numberOfEntries() ?></a></td>
             <td><a class="bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>
             <? if ( $contest->status('Open') ): ?>
-              <td class="time"> <?= $timeRemaining ?>
+              <td> <?= $timeRemaining ?>
               <? if ($contest->numberOfEntries() > 0): ?>
                 <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
               <? endif ?>
               </td>              
               <td class="status-icon"><span class="icon-status-green icon-left status">Open</span></td>
             <? elseif ($contest->status('Wrap Up')): ?> 
-              <td class="time"> <?= $timeRemaining ?> 
+              <td> <?= $timeRemaining ?> 
                 <? if (!$contest->winnersSelected() and $contest->numberOfEntries() > 0): ?>
                   <br /><a class="action yellow tiny" href = "<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>" >pick a winner!</a>
                 <? elseif( $contest->winnersSelected() and !$this->auth_user->rated($contest) and $contest->requiresRating() ): ?>
@@ -152,7 +154,7 @@
                 </td>
                 <td class="status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
               <? elseif ($contest->status('Complete')): ?>
-                <td class="time"> <?= dateShort($contest->end_date()) ?></td>
+                <td> <?= dateShort($contest->end_date()) ?></td>
                 <td class="status-icon"><span class="icon-status-red icon-left status">Closed</span></td>
               <? endif ?>
             </tr>
@@ -182,7 +184,9 @@
           <?= $fr_user->numberOfJobs('archive', true); ?> Archive)
         </span>
         </h4>
-        <span class ="down-arrow"></span>
+        <? if( count($cl_jobs) > 0 ): ?>
+          <span class ="down-arrow"></span>
+        <? endif ?>
       </div>
   
       <? if( count($cl_jobs) > 0 ): ?>
@@ -191,7 +195,7 @@
           <thead>
           <tr>
             <th class="title">Title</th>
-            <th class="entries"><span class="icon-entries-small">applicants</span></th>
+            <th class="applicants"><span class="icon-entries-small">applicants</span></th>
             <th class="status"><span class="icon-time-small">status</span></th>
             <th class="status-icon">job&nbsp;posting</th>
           </tr>
@@ -244,7 +248,9 @@
           <?= $dt_user->numberOfContests('provider', 'Complete') ?>  Closed)
         </span>
         </h4>
-        <span class ="down-arrow"></span>
+        <? if( count($pr_contests) > 0 ): ?>
+          <span class ="down-arrow"></span>
+        <? endif ?>
       </div>
 
       <? if( count($pr_contests) > 0 ): ?>
@@ -252,10 +258,10 @@
         <table>
           <thead>
           <tr>
-            <th class="title">Title</th>
+             <th class="title">Title</th>
             <th class="entries"><span class="icon-entries-small">entries</span></th>
-            <th class="entries"><span class="icon-comments-small">comments</span></th>
-            <th class="status"><span class="icon-time-small">time remaining</span></th>
+            <th class="applicants"><span class="icon-comments-small">comments</span></th>
+            <th class="time"><span class="icon-time-small">time remaining</span></th>
             <th class="status-icon"></th>
           </tr>
             <tr><th colspan='5'><hr /></th></tr>
@@ -290,10 +296,10 @@
             <td><a class="bluetext number" href = " <?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?> "><?= $contest->numberOfEntries() ?></span></td>
             <td><a class="bluetext number" href = " <?= $link ?> "><?= $contest->commentsCount() ?></span></td>
             <? if ( $contest->status('Open') ): ?>
-              <td class = "time"><?= $timeRemaining ?></td>
+              <td><?= $timeRemaining ?></td>
               <td class=" status-icon"><span class="icon-status-green icon-left status">Open</span></td>
             <? elseif ($contest->status('Wrap Up')): ?> 
-              <td class = "time"> <?= $timeRemaining ?> 
+              <td> <?= $timeRemaining ?> 
               <? if ($dt_user->wins($contest) ):  ?>
               
                 <? if(!$contest->fileUploaded()) :?>
@@ -351,7 +357,9 @@
           )
         </span>
         </h4>
-        <span class ="down-arrow"></span>
+        <? if( count($pr_jobs) > 0 ): ?>
+          <span class ="down-arrow"></span>
+        <? endif ?>
       </div>
 
       <? if( count($pr_jobs) > 0 ): ?>
@@ -360,7 +368,7 @@
           <thead>
           <tr>
             <th class="title">Title</th>
-            <th class="entries"><span class="icon-entries-small">applicants</span></th>
+            <th class="applicants"><span class="icon-entries-small">applicants</span></th>
             <th class="status"><span class="icon-time-small">status</span></th>
             <th class="status-icon"></th>
           </tr>
