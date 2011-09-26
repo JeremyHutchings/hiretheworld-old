@@ -1263,7 +1263,7 @@ class UserFilter extends BaseModel
       // remapping
       switch ($lc_order)
       {
-        case 'time' : $lc_order = 'date'; $direction = !$direction; break;
+        case 'time' : $lc_order = 'tsdiff'; $direction = !$direction; break;
       }
 
       $direction = ($direction) ? 'DESC' : 'ASC';
