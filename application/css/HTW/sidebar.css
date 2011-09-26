@@ -10,6 +10,7 @@
   display: inline-block;
   min-height: 700px;
   margin-top: -19px;
+  width: 100%;
 }
 
 /* Sidebar section, holds one header and one list */
@@ -123,21 +124,13 @@
   text-decoration: underline;
 }
 
-/* Quick-link lists have wider click range */
-.sidebar .list a.quick-link {
-  font-size: 12px;
-  display: -moz-inline-box;
-  display: inline-block;
-  width: 170px;
-}
-
 /*----------------------------------------
  *
  * Sidebar List, header wrappers (used to move sticky items to the right)
  *
  ----------------------------------------*/
 
-/* List header container, sets the width of the header */
+/* List header container */
 .sidebar .list h5 div {
   padding: 0px;
 }
