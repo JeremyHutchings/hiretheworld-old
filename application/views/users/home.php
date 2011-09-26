@@ -246,10 +246,13 @@
                   </a>
                   <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
                 </div>
-                <div class="span-5 last">
-                  <?= $assignment->_html->status() ?>
-                  <br /><a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    
+                <div class="span-6 last">
+                  <?= $assignment->_html->status() ?><br />
+                  <a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id).'#message-form' ?>">
+                    send message
+                  </a>
+                  <a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
+                    manage contract
                   </a>
                 </div>
               </div>
