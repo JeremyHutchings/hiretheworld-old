@@ -114,7 +114,7 @@
             $timeRemaining = $contest->remainingTime();
             if( $contest->status('Draft') )
               if( $contest->isType('dt_project') )
-                $link = site_url('designtourney/projects/new/'.$this->$contest->id);
+                $link = site_url('designtourney/projects/new/'.$contest->id);
               else
                 $link = site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
           
@@ -137,13 +137,14 @@
             </td>          
             <td><a class="bluetext number" href = "<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>"><?= $contest->numberOfEntries() ?></a></td>
             <td><a class="bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>
+
             <? if ( $contest->status('Open') ): ?>
               <td> <?= $timeRemaining ?>
               <? if ($contest->numberOfEntries() > 0): ?>
                 <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
               <? endif ?>
               </td>              
-              <td class="status-icon"><span class="icon-status-green icon-left status">Open</span></td>
+              
             <? elseif ($contest->status('Wrap Up')): ?> 
               <td> <?= $timeRemaining ?> 
                 <? if (!$contest->winnersSelected() and $contest->numberOfEntries() > 0): ?>
@@ -152,11 +153,13 @@
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">provide feedback</a>
                   <? endif ?>
                 </td>
-                <td class="status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
-              <? elseif ($contest->status('Complete')): ?>
+                
+            <? elseif ($contest->status('Complete') or $contest->status('Refund')): ?>
                 <td> <?= dateShort($contest->end_date()) ?></td>
-                <td class="status-icon"><span class="icon-status-red icon-left status">Closed</span></td>
-              <? endif ?>
+            <? else :?>
+                <td> Not Started </td>    
+            <? endif ?>
+              <td class="status-icon status"><span class="<?=$contest->getStatusIcon() ?>"><?= $contest->status() ?></span></td>
             </tr>
             <? endforeach ?>
           </tbody>
@@ -433,7 +436,11 @@
                 <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
-              <td><span><?= $candidate->lastActivity(); ?></span></td>
+              <td><span><?= $candidate->lastActivity(); ?></span>
+              <? if($candidate->is('pending')): ?>
+                <a class="action yellow tiny" href="<?= $link ?>">accept offer!</a>
+              <? endif ?>
+              </td>
               <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status() ?></span></td>
             </tr>
             <? endforeach ?>
