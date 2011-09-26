@@ -397,6 +397,9 @@ class Candidate extends BaseModel
 
       elseif( $this->status == self::$_STATUS['applied'] ) 
         return 'Applied '.$diff;
+
+      elseif( $this->status == self::$_STATUS['pending'])
+        return '<b>'.'Job Offered ' . $diff.'</b>';
     }
 
     return 'No activity';
