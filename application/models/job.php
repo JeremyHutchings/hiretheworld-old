@@ -491,8 +491,7 @@ class Job extends BaseProject
       else return 'Closed';
 
     elseif( $this->status == self::$_STATUS['canceled'] )
-      if( $this->accept_applications ) return 'Open';
-      elseif( $format == 'short' ) return 'Canceled';
+      if( $format == 'short' ) return 'Canceled';
       else return 'Closed';
 
     return 'Undefined';
@@ -546,7 +545,7 @@ class Job extends BaseProject
     elseif( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->start_date));
-      return 'Started '.$diff;
+      return 'Work started '.$diff;
     }
     elseif( $this->status == self::$_STATUS['ended'] )
     {

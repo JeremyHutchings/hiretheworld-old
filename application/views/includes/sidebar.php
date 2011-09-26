@@ -53,6 +53,29 @@
 
   <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
   <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
+  
+  <? // EMPLOYER SECTION ?>
+  <? $myContests = $dt_user->numberOfContests('client', 'all'); ?>
+  <? $myJobs =$fr_user->numberOfJobs('active', true); ?>
+  <div class="section">
+    <div class="header">
+      <h4>Employer Account</h4>
+      <span>I am managing:</span>
+    </div>
+    <div class="list">
+      <h5><a href="<?= site_url('freelance/jobs/mine/active/') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+      <h5><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
+      <h5><a href="#">My Contractors</a></h5>
+      <? if( !$this->auth_user->hasRole('client') ): ?>
+      <div class="list-overlay">
+        <div class="screen">
+          <h4>Want to hire somebody?</h4>
+          <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="action-right small">Activate this now</a>
+        </div>
+      </div>
+      <? endif ?>
+    </div>
+  </div>
 
   <? // CONTRACTOR SECTION ?>
   <? $myContests = $dt_user->numberOfContests('provider', 'all'); ?>
@@ -71,29 +94,6 @@
       <div class="list-overlay">
         <div class="screen">
           <h4>Want to start working?</h4>
-          <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="action-right small">Activate this now</a>
-        </div>
-      </div>
-      <? endif ?>
-    </div>
-  </div>
-  
-  <? // EMPLOYER SECTION ?>
-  <? $myContests = $dt_user->numberOfContests('client', 'all'); ?>
-  <? $myJobs =$fr_user->numberOfJobs('active', true); ?>
-  <div class="section">
-    <div class="header">
-      <h4>Employer Account</h4>
-      <span>I am managing:</span>
-    </div>
-    <div class="list">
-      <h5><a href="<?= site_url('freelance/jobs/mine/active/') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
-      <h5><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
-      <h5><a href="#">My Contractors</a></h5>
-      <? if( !$this->auth_user->hasRole('client') ): ?>
-      <div class="list-overlay">
-        <div class="screen">
-          <h4>Want to hire somebody?</h4>
           <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="action-right small">Activate this now</a>
         </div>
       </div>
