@@ -432,11 +432,8 @@ class Candidate extends BaseModel
    */
   public function paidToContractor()
   {
-  // @todo don't load model objects here.
-    $name = '_candidate_'.$this->id.'_assignment';
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    return round($this->bid * (1 - $CI->$name->feeRate()), 2);
+    $assignment = $this->assignment();
+    return round($this->bid * (1 - $assignment->feeRate()), 2);
   }
 
   /**
@@ -446,11 +443,8 @@ class Candidate extends BaseModel
    */
   public function totalCharged()
   {
-  // @todo don't load model objects here.
-    $name = '_candidate_'.$this->id.'_assignment';
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    return round($this->bid * (1 + $CI->$name->feeRate() * $CI->$name->taxRate()), 2);
+    $assignment = $this->assignment();
+    return round($this->bid * (1 + $assignment->feeRate() * $assignment->taxRate()), 2);
   }
 
   /**
@@ -513,7 +507,7 @@ class Candidate extends BaseModel
 
     //Preserve file name, as the next section will clear it. DELETE THIS WHEN controllers/applications.php uses file upload model
     $file_name = $this->file;
-    
+
     // We don't keep a log of all the applications for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
     // we just use that one and rewrite it's content.
@@ -541,7 +535,7 @@ class Candidate extends BaseModel
 
     // Set file name explicitly from preserved name. DELETE THIS WHEN controllers/applications.php uses file upload model
     $this->file = $file_name;
-        
+
     // If the initial status was specified - start with it
     if( !is_null($startStatus) )
     {
