@@ -63,8 +63,8 @@
       <span>I am managing:</span>
     </div>
     <div class="list">
-      <h5><a href="<?= site_url('freelance/jobs/mine/active/') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
-      <h5><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
+      <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active/') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+      <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
       <h5><a href="#">My Contractors</a></h5>
       <? if( !$this->auth_user->hasRole('client') ): ?>
       <div class="list-overlay">
@@ -87,9 +87,9 @@
       <span>I am working on:</span>
     </div>
     <div class="list">
-      <h5><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
-      <h5><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $dt_user->numberOfContests('provider', 'all'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
-      <h5><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+      <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
+      <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $dt_user->numberOfContests('provider', 'all'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
+      <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
       <? if( !$this->auth_user->hasRole('provider') ): ?>
       <div class="list-overlay">
         <div class="screen">
@@ -105,12 +105,12 @@
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">
       <h5>
-        <a href="/forum/" class="quick-link">Forum</a>
+        <a href="/forum/">Forum</a>
       </h5>
       <h5>
-        <a href="/blog/" class="quick-link">Blog</a>
+        <a href="/blog/">Blog</a>
       </h5>
-      <h5><a href="http://hiretheworld.zendesk.com/" class="quick-link">Help</a></h5>
+      <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>
     </div>
   </div>
   
