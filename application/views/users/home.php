@@ -216,7 +216,7 @@
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+                <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a>
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $job->lastActivity() ?></span></td>
@@ -231,7 +231,7 @@
                 $person = $assignment->provider();
                 $badge = $person->htwApproved();
               ?>
-              <div class="contract span-13 last">
+              <div class="contract">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                     <img src="<?= $person->avatar() ?>" class="avatar" />
@@ -414,7 +414,7 @@
             <th class="title">Title</th>
             <th class="applicants"><span class="icon-entries-small">applicants</span></th>
             <th class="status"><span class="icon-time-small">status</span></th>
-            <th class="status-icon"></th>
+            <th class="status-icon">job&nbsp;posting</th>
           </tr>
           <tr><th colspan = '4'><hr></th></tr> 
           </thead>
@@ -441,7 +441,7 @@
                 <a class="action yellow tiny" href="<?= $link ?>">accept offer!</a>
               <? endif ?>
               </td>
-              <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status() ?></span></td>
+              <td><span class = "<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status('posting') ?></span></td>
             </tr>
             <? endforeach ?>
           </tbody>
