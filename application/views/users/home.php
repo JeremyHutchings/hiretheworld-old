@@ -52,7 +52,7 @@
               </ul>
               <div class="span-6 prepend-1">
                 <div class="completeness-bar thin">
-                  <div class="completeness-progress thin" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+                  <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
                 </div>
                 <div class="small">
                   Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
@@ -484,18 +484,6 @@
 
   <div class="span-5 last">
     <div class="widget">
-      <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
-        <div class="append-bottom">
-          Profile Completeness:
-          <strong><?= $this->auth_user->profileCompleteness() * 100 ?>%</strong>
-          <div class="completeness-bar">
-            <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
-          </div>
-          <a href="<?= site_url('freelancer-profile/'.$this->auth_user->_html->user_name) ?>">Complete your profile</a>
-          to improve your chances of getting an interview.
-        </div>
-      <? endif ?>
-
       <p>Help stuff to go here</p>
     </div>
   </div>

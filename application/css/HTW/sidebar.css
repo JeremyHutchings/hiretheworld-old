@@ -296,20 +296,31 @@
   max-height: 50px;
 }
 
+.sidebar .profile a {
+  font-size: 10px;
+}
+
 /* Container for the username and edit link */
-.sidebar .profile div {
+.sidebar .profile div.name {
   display: inline-block;
   line-height: 10px;
   margin: 5px 5px 20px 5px;
 }
 
 /* Username container */
-.sidebar .profile span {
+.sidebar .profile span.profileName {
   color: #0978BE;
   font-size: 12px;
   font-weight: bold;
 }
 
-.sidebar .profile a {
-  font-size: 10px;
+/* Completeness bar container */
+.sidebar .profile .mini-completeness {
+  width: 98%;
+  margin-top: 0.8em;
+}
+.sidebar .profile .mini-completeness p {
+  font-size: 80%;
+  line-height: 1.2;
+  margin: 0.5em 0 0 0;
 }
