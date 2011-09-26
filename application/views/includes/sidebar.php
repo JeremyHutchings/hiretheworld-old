@@ -105,12 +105,12 @@
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">
       <h5>
-        <a href="<?= site_url('freelance/jobs/') ?>" class="quick-link">Forum</a>
+        <a href="/forum/" class="quick-link">Forum</a>
       </h5>
       <h5>
-        <a href="#" class="quick-link">Blog</a>
+        <a href="/blog/" class="quick-link">Blog</a>
       </h5>
-      <h5><a href="#" class="quick-link">Help</a></h5>
+      <h5><a href="http://hiretheworld.zendesk.com/" class="quick-link">Help</a></h5>
     </div>
   </div>
   
