@@ -95,9 +95,6 @@
                 <div class="span-10 last">
                   <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?>
                 </div>
-                <? if( $assignment->finalPaymentIsWithheld() ): ?>
-                  <a class="span-3 button yellow" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
-                <? endif ?>
               </div>
               <? endforeach ?>
             <? endif ?> 

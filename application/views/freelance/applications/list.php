@@ -50,7 +50,7 @@
           </td>
           <td class="span-13">
             <? // CURRENT APPLICATION STATUS BAR ?>
-            <span class="<?= $application->getStatusIcon() ?> icon-right status"><?= $application->status() ?></span>
+            <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
             <table class="statusbar small">
             <thead>
               <tr>
