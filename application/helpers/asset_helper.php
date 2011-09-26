@@ -783,7 +783,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js','freelance/applications/hire.js');
     break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css');
+      $assets['style_sheets'] = array('HTW/header.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'users/profile.css');
       $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js');
     break;
 	
@@ -793,7 +793,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/datepicker.js','jquery/modal.js','jquery/autocomplete.js','jquery/tooltip.js','freelance/jobs/create.js');
     break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/candidates.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/modal.css', 'HTW/prompt.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'freelance/view.css','freelance/candidates.css');
       $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
     break;
     case 'freelance/jobs/browse':
