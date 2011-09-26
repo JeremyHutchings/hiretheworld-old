@@ -1824,7 +1824,7 @@ class HTW_User extends BaseModel
       {
         $ci->load->model('FR_User', 'fr_user', true);
         $ci->fr_user->read($this->id);
-        if( $ci->fr_user->numberOfJobs() > 0 )
+        if( $ci->fr_user->numberOfJobs('open') > 0 )
         {
           // add payment method sticky
           $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
@@ -1834,7 +1834,7 @@ class HTW_User extends BaseModel
 	  {
         $ci->load->model('DT_User', 'dt_user', true);
         $ci->dt_user->read($this->id);
-        if( $ci->dt_user->tourneysStarted() > 0 )
+        if( $ci->dt_user->numberOftourneysStarted() > 0 )
         {
           // add need payment method sticky
           $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
