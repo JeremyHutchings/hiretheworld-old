@@ -2,7 +2,7 @@
 
 /* this is the parent container, the tube that contains the progress fluid */
 .completeness-bar {
-  border: 1px solid black;
+  border: 1px solid #dedede;
   height: 32px;
   -moz-border-radius: 3px;
   border-radius: 3px;
