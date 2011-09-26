@@ -26,3 +26,9 @@
 .contract .contract-title a:hover {
 	text-decoration: underline;
 }
+
+.contract .approval_badge {
+  position: relative;
+  left: 27px;
+  top: -25px;
+}

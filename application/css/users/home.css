@@ -46,12 +46,14 @@
   clear: both;
   margin: 0px;
   font-size: 0.9em;
+  padding-bottom: 2px;
+  height: 41px;
 }
 
 .contract-title {
   padding-left: 0px;
   padding-top: 0px;
-  padding-right: 5px;
+  padding-right: 30px;
 }
 
 .contract a {
@@ -62,3 +64,10 @@
 .contract .contract-title a:hover {
   text-decoration: underline;
 }
+
+.contract .approval_badge {
+  position: relative;
+  left: 27px;
+  top: -25px;
+}
+
