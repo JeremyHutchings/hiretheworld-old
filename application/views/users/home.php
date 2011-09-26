@@ -217,7 +217,7 @@
           <? $counter = 0 ?>
           <? foreach ( $cl_jobs as $job ): $job = $jobObject->load($job) ?>
             <? $counter++ ?>
-            <? if($counter == count($cl_jobs) or $job->numberOfAssignments > 0): ?>
+            <? if($counter == count($cl_jobs) or $job->numberOfAssignments() > 0): ?>
             <tr class="last-child">
             <? else: ?>
             <tr>
