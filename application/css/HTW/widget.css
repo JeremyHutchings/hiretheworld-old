@@ -9,6 +9,7 @@
   display: inline-block;
   width: 100%;
   border: 1px solid #e5e6e6;
+  margin-bottom: 1.5em;
   
   -webkit-border-radius: 5px;
   -moz-border-radius: 5px;
@@ -22,9 +23,8 @@
 
 /* Image properties */
 .widget img.type {
-  padding-right: 0.5em;
-  padding-left: 0.5em;
-  padding-top: 0;
+  float: left;
+  padding: 0.2em 0.5em;
 }
 
 /* Grey Text */
@@ -50,29 +50,24 @@
 }
 
 .widget h4 {
+  float: left;
   display: inline-block;
   font-weight: bold;
-  vertical-align: super;
+  margin-top: 0.2em;
 }
 
 /* Status ( Open | Wrap Up | Closed ) */
 .widget .status{
-  font-size: 120%;
   color: #8C8F94;
   font-weight: bold;
-  display: inline-block;
-  vertical-align: super;
 }
 
 /* divider between texts */
-.widget div.divide {
-  background: #5c5c5c;
-  width: 1px;
+.widget span.divide {
+  border-right: 1px solid #5c5c5c;
   margin: 0px 5px 0px 5px;
-  padding: 0px 0px 0px 0px;
-  display: inline-block;
+  padding: 0;
   height: 17px;
-  vertical-align: sub;
 }
 
 /* Widget Description */
@@ -196,6 +191,4 @@
   width: 70px;
 }
 
-.widget .widget-dropdown .job-status-icon {
 
-}

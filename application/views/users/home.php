@@ -75,15 +75,16 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
-        <h4>Contests I Am Managing</h4>
+        <h4>Contests I Am Managing
         <span class="status">
           (<?= $dt_user->numberOfContests('client', 'Open') ?> Open
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('client', 'Wrap Up')  ?> Wrap Up
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed)
         </span>
-        <div class ="down-arrow"></div>
+        </h4>
+        <span class ="down-arrow"></span>
       </div>
   
       <? if( count($cl_contests) > 0 ): ?>
@@ -159,27 +160,26 @@
       <? endif ?>
       
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All </a></div>
-        <div class="divide">&nbsp;</div>
-        <div class="bluetext"><a class="bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></div>
+        <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All </a></span>
+        <span class="divide">&nbsp;</span>
+        <span class="bluetext"><a class="bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></span>
       </div>
     </div>
-        
-    <p />
   
     <? // CLIENT - JOBS ?>
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-        <h4>Jobs I Am Managing </h4>
+        <h4>Jobs I Am Managing 
         <span class="status">
           (<?= $fr_user->numberOfJobs('all', true); ?> Posted
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $fr_user->numberOfJobs('active', true); ?> In Progress
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $fr_user->numberOfJobs('archive', true); ?> Archive)
         </span>
-        <div class ="down-arrow"></div>
+        </h4>
+        <span class ="down-arrow"></span>
       </div>
   
       <? if( count($cl_jobs) > 0 ): ?>
@@ -208,7 +208,7 @@
                 <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
-              <td class="job-status"><span><?= $job->status() ?></span></td>
+              <td class="job-status"><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
             </tr>
           <? endforeach ?>
@@ -218,13 +218,12 @@
       <? endif ?>
   
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/all') ?>" class="bluelink">View All </a></div>
-        <div class="divide">&nbsp;</div>
+        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All </a></div>
+        <span class="divide">&nbsp;</span>
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Job</a></div>
       </div>
     </div>
     <? endif ?>
-    <p />      
   
     <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or ($this->auth_user->hasRole('provider') and count($cl_contests) == 0 and count($cl_jobs) == 0) ): ?>
     
@@ -232,15 +231,16 @@
     <div class="widget">  
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
-        <h4>Contests Entries</h4>
+        <h4>Contests Entries
         <span class="status">
           (<?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('provider', 'Wrap Up') ?>  Wrap Up
-          <div class="divide">&nbsp;</div>
+          <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('provider', 'Complete') ?>  Closed)
         </span>
-        <div class ="down-arrow"></div>
+        </h4>
+        <span class ="down-arrow"></span>
       </div>
 
       <? if( count($pr_contests) > 0 ): ?>
@@ -325,24 +325,28 @@
 
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All </a></div>
-        <div class="divide">&nbsp;</div>
-        <div class="bluetext"><a class="bluelink" href="<?= site_url('browse/OPEN/') ?>" class="action last">Browse Jobs &#38; Contests</a></div>
+        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a class="bluelink" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="action last">Browse Contests</a></div>
       </div>
     </div>
-    
-    <p />
     
     <? // PROVIDER - JOB APPLICATIONS ?>
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
-        <h4>My Job Applications</h4>
+        <h4>My Work
         <span class="status">
-          (@TODO Open 
-          <div class="divide">&nbsp;</div>
-          @TODO Closed)
+          (
+          <?= $hire = $this->fr_user->numberOfApplications('hired') ?> 
+          <?= ($hire != 1)? 'Jobs' : 'Job' ?>
+          <span class="divide">&nbsp;</span>
+          <?= $applied = $this->fr_user->numberOfApplications('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
+          <span class="divide">&nbsp;</span>
+          <?= $this->fr_user->numberOfApplications('archive') ?> in Archive
+          )
         </span>
-        <div class ="down-arrow"></div>
+        </h4>
+        <span class ="down-arrow"></span>
       </div>
 
       <? if( count($pr_jobs) > 0 ): ?>
@@ -354,27 +358,30 @@
             <th class="applicants"><span class="icon-entries-small grey">applicants</span></th>
             <th colspan="2" ><span class="icon-time-small grey">status</span></th>
           </tr>
-            <tr><th colspan='4'><hr /></th></tr>
+          <tr><th colspan = '4'><hr></th></tr> 
           </thead>
           <tfoot>
-            <tr><th colspan='4'><hr /></th></tr>
+          <tr><td colspan = '4'><hr></td></tr>
           </tfoot>
           <tbody>
-          <? foreach ( $pr_jobs as $job ): $job = $jobObject->load($job) ?>
-          <tr>
-            <? $link = site_url('freelance/jobs/'.$job->id); ?>
-            <td>
-              <? $short_name = $job->_html->title ?>
-                <? if (strlen($short_name) > 25): ?>
-                  <? $short_name = substr($short_name, 0, 25) . '...' ?>
-                <? endif ?>
-              <a class="bluelink" href=" $link " title="View Job Summary"><?= $short_name ?></a><br />
-            </td>
-            <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
-            <td class="job-status"><span><?= $job->status() ?></span></td>
-            <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
-          </tr>
-          <? endforeach ?>
+            <? foreach ($pr_jobs as $job) :
+            $job = $jobObject->load($job);
+            $candidate = $job->candidate($this->auth_user);
+            ?>
+            <tr>
+              <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+              <td>
+                <? $short_name = $job->_html->title ?>
+                  <? if (strlen($short_name) > 25): ?>
+                    <? $short_name = substr($short_name, 0, 25) . '...' ?>
+                  <? endif ?>
+                <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+              </td>
+              <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
+              <td class = "job-status"><span><?= $candidate->lastActivity(); ?></span></td>
+              <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status() ?></span></td>
+            </tr>
+            <? endforeach ?>
           </tbody>
         </table>
       </div>
@@ -382,12 +389,12 @@
       
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All </a></div>
-        <div class="divide">&nbsp;</div>
-        <div class="bluetext"><a href="<?= site_url('browse/OPEN/') ?>" class="bluelink">Browse Jobs &#38; Contests</a></div>
+        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
       </div>
     </div>
     <? endif ?>
-        
+    
     <div class="span-5 last">
       <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
         <div class="append-bottom">

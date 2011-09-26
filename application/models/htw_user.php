@@ -1797,6 +1797,55 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * systemMessages : checks for whether user needs to see sticky system messages
+   *
+   * @access public
+   * @return {array} : array of 
+   */
+  public function systemMessages()
+  {
+    $ci = &get_instance();
+    $ci->load->model('SystemMessage');
+    
+    $system_msgs = '';
+
+    // Hardcoded to return just email and payment method verfs for now
+    // Check the database for all system/admin messages in the future
+
+    if( !$this->hasCompleted('email') )
+    {
+      // add email verification sticky to queue
+      $system_msgs[] = SystemMessage::$_TYPES['email'];
+    }
+
+    if( !$this->hasVerifiedPaymentMethod() )
+    {
+      if( $this->isInterestedIn('freelance') )
+      {
+        $ci->load->model('FR_User', 'fr_user', true);
+        $ci->fr_user->read($this->id);
+        if( $ci->fr_user->numberOfJobs() > 0 )
+        {
+          // add payment method sticky
+          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
+        }
+      }
+      elseif( $this->isInterestedIn('design') )
+	  {
+        $ci->load->model('DT_User', 'dt_user', true);
+        $ci->dt_user->read($this->id);
+        if( $ci->dt_user->tourneysStarted() > 0 )
+        {
+          // add need payment method sticky
+          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
+        }
+      }
+    }
+
+    return $system_msgs;
+  }
+
+  /**
    * Return 'true' if the user sent $message (sender_id matches the user).
    *
    * @param message object $message

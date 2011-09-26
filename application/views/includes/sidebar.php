@@ -65,7 +65,7 @@
     </div>
     <div class="list">
       <h5><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
-      <h5><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $dt_user->numberOfContests('provider', 'all'); ?></a></h5>
+      <h5><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $dt_user->numberOfContests('provider', 'all'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
       <h5><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
       <? if( !$this->auth_user->hasRole('provider') ): ?>
       <div class="list-overlay">
@@ -87,7 +87,7 @@
       <span>I am managing:</span>
     </div>
     <div class="list">
-      <h5><a href="<?= site_url('freelance/jobs/mine') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+      <h5><a href="<?= site_url('freelance/jobs/mine/active/') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
       <h5><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
       <h5><a href="#">My Contractors</a></h5>
       <? if( !$this->auth_user->hasRole('client') ): ?>
