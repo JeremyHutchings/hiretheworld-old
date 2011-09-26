@@ -400,8 +400,10 @@
       </div>
     </div>
     <? endif ?>
-    
-    <div class="span-5 last">
+  </div>
+
+  <div class="span-5 last">
+    <div class="widget">
       <? if ( $this->auth_user->isProvider() and $this->auth_user->profileCompleteness() < 1 ): ?>
         <div class="append-bottom">
           Profile Completeness:
@@ -413,6 +415,8 @@
           to improve your chances of getting an interview.
         </div>
       <? endif ?>
+
+      <p>Help stuff to go here</p>
     </div>
   </div>
 </div>
