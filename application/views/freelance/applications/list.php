@@ -1,4 +1,4 @@
-<div id="content" class="container">
+<div id="content" class="container prepend-top">
   <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
@@ -55,13 +55,13 @@
             <thead>
               <tr>
                 <th class="span-4"><span class="icon-bid-small">your bid</span></th>
-                <th class="span-9"><span class="icon-time-small">status</span></th>
+                <th class="span-9 last-child"><span class="icon-time-small">status</span></th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><?= $application->bidDescription('short') ?></td>
-                <td><?= $application->lastActivity() ?></td>
+                <td class = "last-child"><?= $application->lastActivity() ?></td>
               </tr>
             </tbody>
             </table>

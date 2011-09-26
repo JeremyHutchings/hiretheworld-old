@@ -3,6 +3,10 @@
  * List Table Styles
  *
  ----------------------------------------*/
+table {
+  border-collapse: collapse;
+}
+
 table.records-list tbody td {
   padding-top: 6px;
   padding-bottom: 14px;
@@ -66,6 +70,7 @@ table.records-list thead tr th.entries {
 }
 
 
+
 /*----------------------------------------
  *
  * Toolbar/Statusbar Styles
@@ -126,8 +131,8 @@ div.frame.toolbar {
   padding-top: 0px;
 }
 
-.statusbar td:last-child,
-.statusbar th:last-child {
+.statusbar td.last-child,
+.statusbar th.last-child {
   border-right: none;
   padding-right: 10px;
 }

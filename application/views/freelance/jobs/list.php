@@ -1,4 +1,4 @@
-<div id="content" class="container">
+<div id="content" class="container prepend-top">
   <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
@@ -55,14 +55,14 @@
                   <tr>
                     <th class="span-3"><span class="icon-bid-small">terms</span></th>
                     <th class="span-2"><span class="icon-entries-small">applicants</span></th>
-                    <th class="span-6"><span class="icon-time-small">status</span></th>
+                    <th class="span-6 last-child"><span class="icon-time-small">status</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td><?= $job->terms('short') ?></td>
                     <td><?= $job->numberOfCandidates('active') ?></td>
-                    <td><?= $job->lastActivity() ?></td>
+                    <td class = "last-child"><?= $job->lastActivity() ?></td>
                   </tr>
                 </tbody>
               </table>

@@ -108,8 +108,14 @@
             <tr><th colspan='5'><hr /></th></tr>
           </tfoot>
           <tbody>
+          <? $counter = 0; ?>
           <? foreach($cl_contests as $contest): $contest = $contestObject->load($contest) ?>
+          <? $counter++ ?>
+          <? if($counter == count($cl_contests)): ?>
+          <tr class="last-child">
+          <? else: ?>
           <tr>
+          <? endif ?>
           <? 
             $timeRemaining = $contest->remainingTime();
             if( $contest->status('Draft') )
@@ -208,8 +214,14 @@
             <tr><th colspan='4'><hr /></th></tr>
           </tfoot>
           <tbody>
+          <? $counter = 0 ?>
           <? foreach ( $cl_jobs as $job ): $job = $jobObject->load($job) ?>
+            <? $counter++ ?>
+            <? if($counter == count($cl_jobs) or $job->numberOfAssignments > 0): ?>
+            <tr class="last-child">
+            <? else: ?>
             <tr>
+            <? endif ?>
               <? $link = site_url('freelance/jobs/'.$job->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
@@ -314,6 +326,7 @@
             <tr><th colspan='5'><hr /></th></tr>
           </tfoot>
           <tbody>
+          <? $counter = 0 ?>
           <? foreach($pr_contests as $contest): $contest = $contestObject->load($contest) ?>
             <? 
               $timeRemaining = $contest->remainingTime();
@@ -328,7 +341,12 @@
               else
                 $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
             ?>
-          <tr>
+            <? $counter++ ?>
+            <? if($counter == count($pr_contests)): ?>
+            <tr class="last-child">
+            <? else: ?>
+            <tr>
+            <? endif ?>
             
             <td>
               <? $short_name = $contest->_html->name ?>
@@ -422,11 +440,17 @@
           <tr><td colspan = '4'><hr></td></tr>
           </tfoot>
           <tbody>
+            <? $counter = 0 ?>
             <? foreach ($pr_jobs as $job) :
             $job = $jobObject->load($job);
             $candidate = $job->candidate($this->auth_user);
             ?>
-            <tr>
+            <? $counter++ ?>
+              <? if($counter == count($pr_jobs)): ?>
+              <tr class="last-child">
+              <? else: ?>
+              <tr>
+              <? endif ?>
               <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
