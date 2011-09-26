@@ -177,7 +177,7 @@ function confirmDelete() {
  */
 $(function() {
   displayNotificationMessage();
-  displaySystemMessage();
+  //displaySystemMessage();
 
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;

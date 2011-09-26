@@ -5,6 +5,9 @@ class Tasks extends CI_Controller {
   {
     parent::__construct();
     $this->load->library('email');
+
+    // bump memory limit for the entire controller
+    ini_set('memory_limit', '128M');
   }
 
   function sendEmails( $verification = null )
