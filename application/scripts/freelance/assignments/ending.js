@@ -8,7 +8,7 @@ $(function(){
         {
           remote: $('#base_url').val()+'validate/password/'
         },
-        'amount_number':
+        'amount':
         {
           required: true,
           number: true,
@@ -23,7 +23,7 @@ $(function(){
         {
           remote: 'Invalid password'
         },
-        'amount_number':
+        'amount':
         {
           // separatedNumber: 'Please enter a valid amount';
           min: 'Amount paid must be at least $0',
@@ -44,12 +44,12 @@ $(function(){
     $('form#form').submit();
   });
   
-  $('input[name="amount"]').keyup(function(ev)
+  $('input[name="amount_number"]').keyup(function(ev)
   {
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
     var amount = $(this).val().replace(/[,$]/g, '');
-    validator.element($('input[name="amount_number"]').val(amount)); 
+    validator.element($('input[name="amount"]').val(amount)); 
     var tax    = amount * fee_rate * tax_rate;
     var total_charge = amount * 1 + tax;
     $('div#tax').html('$' + tax.toFixed(2));
@@ -83,5 +83,5 @@ $(function(){
   // });
 
   $('input.rating').rating({required:true});
-  $('input[name="amount"]').keyup()
+  $('input[name="amount_number"]').keyup()
 });
