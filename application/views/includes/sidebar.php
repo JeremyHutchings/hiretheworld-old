@@ -104,12 +104,9 @@
   <div class="section">
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">
-      <h5>
-        <a href="/forum/">Forum</a>
-      </h5>
-      <h5>
-        <a href="/blog/">Blog</a>
-      </h5>
+      <h5><a href="<?= site_url('browse/OPEN') ?>" title="Find Jobs &amp; Contests">Browse</a></h5>
+      <h5><a href="/forum/">Forum</a></h5>
+      <h5><a href="/blog/">Blog</a></h5>
       <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>
     </div>
   </div>
