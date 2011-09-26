@@ -9,12 +9,10 @@
       <div id="addNewDiv" class="hide sectionEdit span-24">
         <div id="addNewHeader" class="portalHeaderEdit span-24">
           <div class="span-17 prepend-1 last">Add Withdrawal Method</div>
-          <div id="saveButton" class="last submit span-3 hide">
-            <a class="btn-submit action" href="#">Save</a>
-          </div>
-          <div id="savePlaceholder" class="last span-3">&nbsp;</div>
-          <div id="cancelButton" class="last span-3">
+          <div id="saveButton" class="last submit portalButtons">
             <a class="btn-cancel action" href="<?= site_url('users/withdrawalMethods/') ?>">Cancel</a>
+          <div id="savePlaceholder" class="last span-3">&nbsp;</div>
+            <a class="btn-submit action" href="#">Save</a>
           </div>
         </div>
         <div class="span-24">

@@ -364,7 +364,8 @@ class Candidate extends BaseModel
    */
   public function allowWithdraw()
   {
-    return ($this->status != self::$_STATUS['draft']
+    return ($this->exists() 
+        and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']);
@@ -378,7 +379,8 @@ class Candidate extends BaseModel
    */
   public function allowReject()
   {
-    return ($this->status != self::$_STATUS['draft']
+    return ($this->exists() 
+        and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['rejected']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['pending']
@@ -509,6 +511,9 @@ class Candidate extends BaseModel
       $user = $ci->user;
     }
 
+    //Preserve file name, as the next section will clear it. DELETE THIS WHEN controllers/applications.php uses file upload model
+    $file_name = $this->file;
+    
     // We don't keep a log of all the applications for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
     // we just use that one and rewrite it's content.
@@ -534,6 +539,9 @@ class Candidate extends BaseModel
     $this->job_id = $jobId;
     $this->provider_id = $user->id;
 
+    // Set file name explicitly from preserved name. DELETE THIS WHEN controllers/applications.php uses file upload model
+    $this->file = $file_name;
+        
     // If the initial status was specified - start with it
     if( !is_null($startStatus) )
     {

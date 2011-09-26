@@ -120,12 +120,11 @@ class Applications extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       // check if user has already applied or been rejected
-      $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $jobID) );
-
+      $this->job->read($jobID);
+      $this->application = $this->job->candidate( $this->auth_user->id );
       if( !$this->application->status or !$this->application->isApplied() ) // If withdrawn, can still re-apply
       {
         $this->load->model('assignment', 'assignment', true);
-        $this->job->read($jobID);
 
         if ($this->auth_user->id != $this->job->owner_id)
         {
@@ -198,6 +197,7 @@ class Applications extends CI_Controller {
     {
       $this->load->model('candidate', 'candidate', true);
       $invited = $this->job->candidate($this->auth_user->id)->is('invited');
+      //TODO: Make the file upload section correspond to P2P logic
       if( $_FILES['attachment']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
@@ -216,8 +216,8 @@ class Applications extends CI_Controller {
       }
       if( !$errors )
       {
-        $this->application->populate( $this->input );
-        $this->application->provider_id = $this->auth_user->id;
+        // $this->application->populate( $this->input );
+        // $this->application->provider_id = $this->auth_user->id;
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
@@ -255,13 +255,12 @@ class Applications extends CI_Controller {
   public function withdraw($job_id)
   {
     $this->job->read($job_id);
-    $this->load->model('candidate', 'application', true);
-    $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $this->job->id) );
-    if( $this->auth_user->owns($this->application) )
+    $application = $this->job->candidate( $this->auth_user->id );
+    if( $this->auth_user->owns($application) )
     {
-      if( $this->application->allowWithdraw() )
+      if( $application->allowWithdraw() )
       {
-        $this->application->withdraw();
+        $application->withdraw();
         $this->session->set_usermsg(2, 'You have successfully withdrawn your application.');
       }
       else
@@ -304,7 +303,7 @@ class Applications extends CI_Controller {
     $this->job->read($this->input->post('job_id'));
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
-      $this->application->read( array('provider_id' => $this->input->post('provider_id'), 'job_id' => $this->job->id) );
+      $this->application = $this->job->candidate( $this->input->post('provider_id') );
       $this->load->model('comment', 'comment', true);
       
       $errors = false;
@@ -378,7 +377,7 @@ class Applications extends CI_Controller {
   public function changeBidSubmit($job_id)
   {
     $this->job->read($job_id);
-    $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $job_id) );
+    $this->application = $this->job->candidate( $this->auth_user->id );
 
     if( $this->application->exists() )
     {
@@ -427,7 +426,7 @@ class Applications extends CI_Controller {
   public function hire($job_id, $provider_id)
   {
     $this->job->read($job_id);
-    $this->application->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+    $this->application = $this->job->candidate( $provider_id );
     if( $this->auth_user->owns($this->job) )
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
@@ -482,7 +481,7 @@ class Applications extends CI_Controller {
       $provider_id = $this->input->post('provider_id');
       $title = $this->input->post('provider_title');
 
-      $this->application->read( array('provider_id' => $provider_id, 'job_id' => $job_id) );
+      $this->application = $this->job->candidate( $provider_id );
       $this->load->model('comment', 'comment', true);
       
       $errors = false;
@@ -545,7 +544,7 @@ class Applications extends CI_Controller {
   public function declineJobOffer($job_id)
   {
     $this->job->read($job_id);
-    $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $this->job->id) );
+    $this->application = $this->job->candidate( $this->auth_user->id );
     if( $this->auth_user->owns($this->application) )
     {
       if( $this->application->is('pending') )
@@ -572,7 +571,7 @@ class Applications extends CI_Controller {
   public function hireConfirm($job_id)
   {
     $this->job->read($job_id);
-    $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $job_id) );
+    $this->application = $this->job->candidate( $this->auth_user->id );
 
     if( $this->auth_user->owns($this->application) )
     {

@@ -288,7 +288,7 @@ class Rating extends BaseModel
           $ratings[] = $rating;
           unset($rating);
         }
-        if ( sizeof($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
+        if ( count($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
         {
           $rating->score = 0;
           $ratings[] = $rating;

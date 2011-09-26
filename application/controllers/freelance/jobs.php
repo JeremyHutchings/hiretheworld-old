@@ -94,19 +94,21 @@ class Jobs extends CI_Controller {
         $data['filter'] = $filter;
       }
 
-      $this->load->model('candidate', 'application', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
-      $this->application->read( array('provider_id' => $this->auth_user->id, 'job_id' => $id) );
+      $this->load->model('file');
+      $application = $this->job->candidate( $this->auth_user->id );
+
+      $returnedFile = $this->file->read(array('project_id' => $this->job->id, 'type' => $this->file->type('fjpf')->id));
 
       $data['job'] = $this->job;
-      $data['application'] = $this->application;
-      $data['comments'] = $this->comment->application( $this->application );
+      $data['application'] = $application;
+      $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $this->application->_html->inviteMsg();
-
+      $data['invMsg'] = $application->_html->inviteMsg();
+      $data['file'] = $returnedFile;
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
       $data['page_title'] = $this->job->title;
@@ -245,17 +247,12 @@ class Jobs extends CI_Controller {
           $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);
+
           if( !$this->upload->do_upload('attachment') )
           {
             $errors = $this->upload->display_errors(); // this gets the standard display error
             if ($_FILES['attachment']['size'] >= $config['max_size']) // if it is a file size error, use this message instead
               $errors = 'There was a problem uploading your file. Please make sure your file is less than 4MB in size and try again.';
-          }
-          else
-          {
-            $data = $this->upload->data();
-            if( !$this->job->saveFile($data) )
-              $errors = 'Error uploading file. Please try again';
           }
         }
 
@@ -294,6 +291,14 @@ class Jobs extends CI_Controller {
 
           // Save the job
           $this->job->save();
+          if( $_FILES['attachment']['name'] != '' )
+          {
+            $this->load->model('file');
+            $this->file->clear();
+            $this->file->type = $this->file->type('fjpf')->id;
+            $this->file->project_id = $this->job->id;
+            $this->file->save( $this->upload->data());
+          }
           $this->job->saveSkills($this->input->post('skills'));
 
           // if it's a draft, contractors should not be notified
@@ -524,7 +529,6 @@ class Jobs extends CI_Controller {
       $this->load->model('candidate', 'application', true);
       $this->application->invite_msg = $msg;
       $this->application->invite($job_id, $candidate_id);
-      $this->application->read( array('provider_id' => $candidate_id, 'job_id' => $job_id) );
 
       $this->load->model('notification', 'notification', true);
       $this->notification->jobInvitation($this->job, $this->application);

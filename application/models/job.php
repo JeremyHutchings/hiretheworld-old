@@ -140,7 +140,7 @@ class Job extends BaseProject
         return 0;
     }
     elseif( !empty($user) )
-      return (int) $user;
+      return (int)$user;
     else
       return 0;
   }
@@ -290,7 +290,7 @@ class Job extends BaseProject
   public function type()
   {
     if( !$this->exists() ) return 'Undefined';
-    
+
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'Fixed Budget';
     else
@@ -305,7 +305,7 @@ class Job extends BaseProject
   public function visibility()
   {
     if( !$this->exists() ) return 'Undefined';
-    
+
     if( $this->is('draft') or $this->is('canceled') )
       return 'Not Active';
     elseif( !$this->accept_applications )
@@ -923,7 +923,7 @@ class Job extends BaseProject
   public function openPosting()
   {
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('canceled') ) return false;
-    
+
     $this->accept_applications = 1;
     $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     return $this->save();
@@ -937,7 +937,7 @@ class Job extends BaseProject
   public function closePosting()
   {
     if( !$this->exists() or $this->deleted ) return false;
-    
+
     $this->accept_applications = 0;
     return $this->save();
   }
@@ -1134,6 +1134,10 @@ class Job extends BaseProject
   /**
    * See superclass documentation.
    *
+   * TODO: until we decide on a sorting order, we will continue to use
+   * publish_date instead of expiry_date so that we can implement an
+   * absolute difference with 'today' ordering.
+   *
    * @return date
    */
   public function project_get_date()
@@ -1142,10 +1146,10 @@ class Job extends BaseProject
     {
       return $this->close_date;
     }
-    elseif ($this->expiry_date)
-    {
-      return $this->expiry_date;
-    }
+    //elseif ($this->expiry_date)
+    //{
+    //  return $this->expiry_date;
+    //}
     elseif ($this->publish_date)
     {
       return $this->publish_date;

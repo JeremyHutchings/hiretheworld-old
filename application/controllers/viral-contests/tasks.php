@@ -11,8 +11,8 @@ class Tasks extends CI_Controller {
   {
     parent::__construct();  
     $this->config->setSite('viral_contests');
-    $this->load->model( 'htw_user' , 'user' , true );
-    $this->load->helper( 'email' );
+    $this->load->model('htw_user', 'user', true);
+    $this->load->helper('email');
   }
 
   function youtubeStats( $verification = null )
@@ -321,7 +321,7 @@ class Tasks extends CI_Controller {
       $this->entry->load($entry);
       foreach(vt_entry::$_POINT_TYPES as $type)
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if ( $type->hasRank )
           $points[$type->name]['total'][$this->entry->id] = $this->entry->points($type->name, $this->entry->date, $today);
         foreach(vt_entry::children($type->name) as $source)
@@ -331,11 +331,11 @@ class Tasks extends CI_Controller {
       }
       $processed_objects++;
     }
-    foreach($points as $point_type=>&$point)
+    foreach($points as $point_type => &$point)
     {
-      foreach($point as $source_name=>&$val)
+      foreach($point as $source_name => &$val)
       {
-        $rank=1;
+        $rank = 1;
         arsort($val);
         foreach($val as $id=>$entry)
         {
@@ -395,7 +395,7 @@ class Tasks extends CI_Controller {
       }
       
       //add files to zip
-      $this->zip->read_dir('./application/tmp/vcdp-'.$this->contest->id.'/', FALSE);
+      $this->zip->read_dir('./application/tmp/vcdp-'.$this->contest->id.'/', false);
       $this->zip->archive('./application/tmp/vcdp-'.$this->contest->id.'.zip');
       
       if ( $this->s3->putObject( 'vcdp-'.$this->contest->id.'.zip', file_get_contents('./application/tmp/vcdp-'.$this->contest->id.'.zip'), $bucket, 'authenticated-read', get_mime_by_extension('./application/tmp/vcdp-'.$this->contest->id.'.zip') ) )

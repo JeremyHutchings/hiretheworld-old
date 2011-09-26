@@ -63,7 +63,7 @@
 						</div>
             <div class="hidden reply-form prepend-top">
               <div class="portalHeaderEdit">
-								<div class="prepend-1">
+								<div class="prepend-1 portalButtons">
 									<a href="#" class="action reply-submitter left">Submit</a>
 									<a href="#" class="action cancel-reply left">Cancel</a>
 								</div>

@@ -280,19 +280,13 @@
   <? if( $edit ): ?>
     <div id="skillsEditView" class="portalHeader span-17">
       <h3>Skills</h3>
-      <div class="profileAdd span-3 last">
-        <a href="#" class="action" id="add-skill">
-          <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
-        </a>
-      </div>
+      <a href="#" class="action" id="add-skill"><img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add</a>
     </div>
     <div id="skillsEditHeader" class="portalHeaderEdit span-17 hide">
       <h3>Add a New Skill</h3>
-      <div class="profileCancel span-3 last">
-        <a href="#" class="action" id="cancel-skills">Cancel</a>
-      </div>
-      <div class="submit profileSave span-3 last">
-        <a class="btn-submit-skills action" href="#">Save</a>
+      <div class="portalButtons last">
+        <a href="#" class="action-right" id="cancel-skills">Cancel</a>
+        <a class="btn-submit-skills action-right" href="#">Save</a>
       </div>
     </div>
     <div class="portalContent span-17">
@@ -366,18 +360,14 @@
   <? if( $edit ): ?>
     <div id="employmentEditView" class="portalHeader span-17">
       <h3>Employment History</h3>
-      <div class="profileAdd span-3 last">
-        <a href="#" class="action" id="add-employment">
-          <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
-        </a>
-      </div>
+      <a href="#" class="action" id="add-employment">
+        <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+      </a>
     </div>
     <div id="employmentEditHeader" class="portalHeaderEdit span-17 hide">
       <h3>Add a New Employment Record</h3>
-      <div class="profileCancel span-3 last">
+      <div class="profileCancel portalButtons last">
         <a href="#" class="action" id="cancel-employment">Cancel</a>
-      </div>
-      <div class="submit profileSave span-3 last">
         <a class="btn-submit-employment action" href="#">Save</a>
       </div>
     </div>
@@ -446,18 +436,14 @@
     <? if( $edit ): ?>
     <div id="educationEditView" class="portalHeader span-17">
       <h3>Education</h3>
-      <div class="profileAdd span-3 last">
-        <a href="#" class="action" id="add-education">
-          <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
-        </a>
-      </div>
+      <a href="#" class="action" id="add-education">
+        <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+      </a>
     </div>
     <div id="educationEditHeader" class="portalHeaderEdit span-17 hide">
       <h3>Add a New Education Record</h3>
-      <div class="profileCancel span-3 last">
+      <div class="profileCancel portalButtons last">
         <a href="#" class="action" id="cancel-education">Cancel</a>
-      </div>
-      <div class="submit profileSave span-3 last">
         <a class="btn-submit-education action" href="#">Save</a>
       </div>
     </div>
