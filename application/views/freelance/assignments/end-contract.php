@@ -56,10 +56,10 @@
           <div class="span-7 header-lg align-right">
             <?= form_label('Final Payment:') ?>
           </div>
-          <div class="left last">$</div>
-          <div class="span-4 last">
+          <div class="span-5 last">
+          	<span class="dollar-sign">$</span>
             <? if($assignment->job()->isHourly()) $paid = 0; ?>
-            <?= form_input('amount_number',($paid>0) ? str_replace('$','',money($paid)) : 0) ?>
+            <?= form_input('amount_number',($paid>0) ? str_replace('$','',money($paid)) : 0)?>
             <?= form_hidden('amount', ($paid>0) ? $paid : 0) ?>
           </div>
 <!--          <div class="span-4 last hint">

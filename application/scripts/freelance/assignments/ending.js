@@ -25,7 +25,6 @@ $(function(){
         },
         'amount':
         {
-          // separatedNumber: 'Please enter a valid amount';
           min: 'Amount paid must be at least $0',
           max: 'Amount paid must not exceed $1,000,000'
         }
@@ -55,32 +54,6 @@ $(function(){
     $('div#tax').html('$' + tax.toFixed(2));
     $('div#total-charge').html('$' + total_charge.toFixed(2));
   });
-
-  // $('input[name="amount"]').blur(function(ev)
-  // {
-    // $('input[name="amount_number"').validate({
-      // onkeyup: false,
-      // rules:
-      // {
-        // 'amount_number':
-        // {
-          // required: true,
-          // number: true,
-          // min: 0,
-          // max: 1000000
-        // }
-      // },
-      // messages:
-      // {
-        // 'amount_number':
-        // {
-          // // separatedNumber: 'Please enter a valid amount';
-          // min: 'Amount paid must be at least $0',
-          // max: 'Amount paid must not exceed $1,000,000'
-        // }
-      // }
-    // });
-  // });
 
   $('input.rating').rating({required:true});
   $('input[name="amount_number"]').keyup()
