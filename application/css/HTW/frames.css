@@ -1,0 +1,113 @@
+/*----------------------------------------
+ *
+ * Basic Frame Styles
+ *
+ ----------------------------------------*/
+.frame {
+  padding: 1.2em;
+  border: 1px solid #e5e6e6;
+  background-color: #f5f7f6;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+.frame hr {
+  background-color: #cecece;
+  border-bottom: 1px solid #fff;
+}
+
+.frame tbody tr:nth-child(even) td, .frame tbody tr.even td{
+  background-color: transparent;
+}
+
+/*----------------------------------------
+ *
+ * Frame typography
+ *
+ ----------------------------------------*/
+.frame h3 {
+  color: #12181f;
+  font-weight: bold;
+  margin-bottom: 0.2em;
+}
+.frame p {
+  color: #434343;
+}
+
+.frame table {
+  width: auto;
+  display: block;
+  line-height: 1;
+  margin-bottom: 0;
+}
+
+.frame td,
+.frame th {
+  margin: 0;
+  padding: 0;
+  padding-left: 20px;
+  padding-right: 20px;
+  background-color: transparent;
+  border-right: 1px solid #999;
+  width: 0px;
+}
+
+.frame th {
+  color: #666;
+  font-size: 1.5em;
+  font-weight: normal;
+  padding-bottom: 5px;
+}
+
+.frame td {
+  color: #222;
+  font-size: 2em;
+  font-weight: bold;
+}
+
+.frame td:last-child,
+.frame th:last-child {
+  border-right: none;
+  padding-right: 10px;
+}
+
+.frame td:first-child,
+.frame th:first-child {
+  padding-left: 10px;
+}
+
+.frame ul {
+  list-style-type: none;
+  float: right;
+  margin: 0;
+  margin-bottom: 5px;
+}
+
+.frame li {
+  margin-bottom: 5px;
+}
+
+.frame .small {
+  font-size: 1.2em;
+}
+
+.frame .large {
+  font-size: 3em;
+}
+
+.frame li a {
+  color: #0978BE;
+  font-size: 12px;
+}
+
+/*----------------------------------------
+ *
+ * Frame Variants
+ *
+ ----------------------------------------*/
+.frame.grey {
+  border: 1px solid #e5e6e6;
+  background-color: #f2f5f4;
+  max-width: 925px;
+}

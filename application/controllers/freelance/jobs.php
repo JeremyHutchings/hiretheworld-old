@@ -54,7 +54,7 @@ class Jobs extends CI_Controller {
     $this->mine('active');
   }
 
-  public function view($id, $filter = 'active')
+  public function view($id, $tab = 'description', $filter = 'active')
   {
     $this->job->read($id);
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -93,8 +93,9 @@ class Jobs extends CI_Controller {
       $data['file'] = $returnedFile;
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
+      $data['page'] = $tab;
+      $data['content_file'] = 'jobs/'.$tab;
       $data['page_title'] = $this->job->title;
-      $data['job'] = $this->job;
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
