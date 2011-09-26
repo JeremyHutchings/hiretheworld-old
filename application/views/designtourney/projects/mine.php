@@ -1,4 +1,4 @@
-<div id="content" class="container">
+<div id="content" class="container prepend-top">
   <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
@@ -85,9 +85,9 @@
             <thead>
               <tr>
                 <th class="span-2"><span class="icon-prize-small">prize</span></th>
-                <th class="span-1"><span class="icon-entries-small">entries</span></th>
+                <th class="entries"><span class="icon-entries-small">entries</span></th>
                 <th class="span-4"><span class="icon-time-small">start date</span></th>
-                <th class="span-7"><span class="icon-time-small">time remaining</span></th>
+                <th class="span-7 last-child"><span class="icon-time-small">time remaining</span></th>
               </tr>
             </thead>
             <tbody>
@@ -97,14 +97,14 @@
                   <?= $project->numberOfEntries() ?>
                 </td>
                 <td><?= ( !$project->published() ) ? '-' : format($project->start_date,'M j, Y') ?></td>
-                <td>
+                <td class = "last-child">
                   <?= ( !$project->published() ) ? '-' : $remaining ?>
                 </td>
               </tr>
 
               <tr>
                 <td class = "action" colspan = '3'> </td>
-                <td class = "action">
+                <td class = "action last-child">
                   <?
                     $ret = '';
                     if($user_type == 'client')

@@ -1,0 +1,32 @@
+- id: 3048
+  user_id: 4
+  street: 
+  city: 
+  state: 
+  zip_code: 
+  country_id: 232
+  phone_number: 
+  date: |
+    2010-04-28 00:00:00
+
+- id: 3045
+  user_id: 1
+  street: 
+  city: 
+  state: 
+  zip_code: 
+  country_id: 233
+  phone_number: 
+  date: |
+    2010-04-27 00:00:00
+
+- id: 3091
+  user_id: 48
+  street: 263 Fell Ave.
+  city: Burnaby
+  state: BC
+  zip_code: V5B3Y3
+  country_id: 39
+  phone_number: 1-604-7207779
+  date: |
+    2010-10-20 00:00:00

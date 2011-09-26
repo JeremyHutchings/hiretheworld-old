@@ -60,4 +60,34 @@
   forum_flag: 1
   profile_completeness: 35
   reset_password: 0
-
+- id: 48
+  first_name: Terry
+  last_name: Beech
+  user_name: Terry
+  password: 81dc9bdb52d04dc20036dbd8313ed055
+  email_address: 1116@mailinator.com
+  user_type_id: 3
+  confirmed: 1
+  avatar_type: 1
+  registration_date: 2010-10-20
+  show_name: 0
+  notifications: 1|3|5|22|6|32|10|11|12|7|8|4|9|21|30|31|38|2|17|
+  last_active: |
+    0000-00-00 00:00:00
+  english_lvl: 
+  last_project: 
+  last_project_site: 
+  company_name: Hiretheworld.com
+  rating_weight_client: 0
+  rating_weight_provider: 0
+  rating_client: 0
+  rating_provider: 0
+  search_accept: 0
+  role_id: 
+  hourly_rate: 
+  availability: 
+  title: 
+  description: 
+  forum_flag: 1
+  profile_completeness: 20
+  reset_password: 0
