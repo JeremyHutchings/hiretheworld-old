@@ -1,139 +1,131 @@
-<? $this->load->view('freelance/jobs/summary-header') ?>
-<div id="content" class="container">
-  <div class="span-24 prepend-top append-bottom last"><hr /></div>
-    <div class="span-24">
-      <div class="span-17">
-        <div class="span-17 append-bottom">
-          <strong class="header-lg">Job Description</strong><br/>
-          <?= nl2br($job->_html->description) ?>
-        </div>
-        <div class="span-17 append-bottom">
-          <strong class="header-lg">Skills Required</strong><br/>
-          <? if( count($job->skills()) > 0 ): ?>
-            <?= commaDelimit( $job->skills(),'name' ) ?> <br/>
-          <? endif ?>
-        </div>
+<div id="content" class="container prepend-top" itemscope="itemscope" itemtype="http://schema.org/Event">
 
-        <? if( is_object($file) ): ?>
-          <div class="span-17">
-            <?= form_label('Attachment') ?><br/>
-            <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$file->hashed_name) ?>" title="file"><?= $file->name ?></a>
-          </div>
-
-        <? endif?>
+  <? // PAGE HEADER ?>
+  <div id="page-header">
+    <? // TITLE ?>
+    <div id="page-title">
+      <!--  <a href="">< Back to wherever we came from</a> -->
+      <h1 itemprop="name"><?= $job->_html->name ?></h1>  
+      Posted by 
+      <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
+        <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>">
+          <span itemprop="name"><?= $job->owner()->_html->displayName(false) ?></span>
+        </a>
+      </span>
+       in 
+        <?= $job->subcategory()->category()->_html->name ?>&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
+      <? if( !$this->auth_user->loggedIn() ): ?>
+      <div class="span-24">
+        <a href="<?= site_url('designtourney/projects/new') ?>" class="action-right right">Start Your Contest Now!</a>
       </div>
-
-      <div class="span-6 last">
-        <div id="note" class="span-6 last note">
-          <div class="span-6 last append-bottom header-lg">Job is <?= $job->status('short') ?></div>
-          <div class="span-6 last header-lg">Total Applicants: <?= $job->numberOfCandidates() ?></div>
-
-          <? if( $job->allowInvitation($this->auth_user) ): ?>
-            <div class="span-6 last prepend-top">
-              <a href="<?= HTW.'contractors/browse-by-category/categories/'.$job->subcategory()->category()->id ?>" class="action">Invite Contractors</a>
-            </div>
-          <? elseif( !$this->auth_user->owns($this->job) ): ?>
-            <? // USER WAS INVITED FOR THIS JOB ?>
-            <? if ($application->is('invited')): ?>
-              <div class="span-6 last prepend-top header-lg">You are invited to apply</div>
-              <div class="span-6 last prepend-top">
-                <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action">Accept Invitation</a>
-              </div>
-              <div class="span-6 prepend-top">
-                <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action reject">Reject Invitation</a>
-              </div>
-            <? elseif( $application->is('hired') ): ?>
-              <div class="span-6 last prepend-top header-lg">
-                Your are hired for this job<br/>
-                <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>">Click here to view the contract</a>
-              </div>
-            <? elseif( $application->is('rejected') ): ?>
-              <div class="span-6 last prepend-top header-lg">Your application was rejected</div>
-            <? // USER APPLIED FOR THIS JOB ?>
-            <? elseif( $application->isApplied() ): ?>
-              <div class="span-6 last prepend-top header-lg">You applied for this job</div>
-              <? if( $application->allowWithdraw() ): ?>
-                <div class="span-6 last prepend-top">
-                  <a href="<?= HTW.'freelance/applications/withdraw/'.$job->id ?>" class="action withdraw">Withdraw Your Application</a>
-                </div>
-              <? endif ?>
-            <? // USER DID NOT APPLY FOR THIS JOB ?>
-            <? elseif( $job->allowApplication($this->auth_user) ): ?>
-              <div class="span-6 last prepend-top">
-                <a href="<?= HTW.'freelance/applications/create/'.$job->id ?>" class="action">Apply to this Job</a>
-              </div>
-            <? endif ?>
-          <? endif ?>
-        </div>
-        <? if (!$this->auth_user->owns($job)): ?>
-        <div id="facts" class="span-6 last facts prepend-top">
-          <div class="span-6 last header-lg append-bottom">Employer Facts</div>
-          <div class="span-3">Location:</div>
-          <div class="span-2 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
-          <div class="span-1 last"><img src="<?= HTW.'application/images/flags/'.$job->owner()->address()->country()->_html->flag() ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
-          <div class="span-3">Feedback:</div>
-          <div class="span-3 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
-          <div class="span-3">Spent:</div>
-          <div class="span-3 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
-          <div class="span-3">Jobs Posted:</div>
-          <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
-          <div class="span-3">Jobs Filled:</div>
-          <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
-          <div class="span-6 last">
-            <strong>
-            <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
-              <span class="green">Verified payment method</span>
-            <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
-              <span class="blue">Payment method verification in progress</span>
-            <? else: ?>
-              <span class="red">No payment method</span>
-            <? endif ?>
-            </strong>
-          </div>
-          <div class="span-6 prepend-top last">
-            <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" class="action" title="View Entire Profile">View Entire Profile</a>
-          </div>
-        </div>
-        <? endif ?>
-      </div>
+      <? endif ?>
     </div>
 
-    <? $this->load->view('freelance/jobs/candidates') ?>
+    <? // STATUS BAR AND ACTIONS ?>
+    <div id="status-bar" class="container">
+      <div class="frame grey span-24">
+        <? // ACTION LINKS ?>
+        <ul>
+        <? if( $project->published() ): ?>
+          <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
+        <? endif ?>
+        <? if( $this->auth_user->owns($project) ): ?>
+          <? if( $project->published() ): ?> <!--  and $project->is('gt') -->
+            <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
+            <div id="ask_div" class="tooltip">
+              Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
+              <br /><br />
+              <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>">
+                <?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>
+              </a>
+            </div>
+            <? if( !$project->ended() ): ?>
+            <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
+            <div id="close_div" class="tooltip">
+              Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
+              <br /><br />
+              <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" class="action right">End Contest</a>
+            </div>
+            <? endif ?>
+          <? else: ?>
+            <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a>
+            <li><a href="<?= HTW.'designtourney/projects/delete/'.$project->id ?>" title="delete project" class="delete-project icon-delete">Delete Draft</a>
+          <? endif ?>
+        <? endif ?>
+        </ul>
+        
+        <? // PROJECT SUMMARY 
+        $date = diff($project->end_date());
+        if( $date )
+          $time_remaining = $date->days.' d '.$date->hours.' h '.$date->minutes.' m';
+        else
+          $time_remaining = 'Ended';
 
-    <? // FREELANCER APPLICATION VIEW ?>
-    <? if( $this->auth_user->hasApplied($job) ): ?>
-      <div class="span-24 last header-xlg"><strong>Your Application</strong></div>
-      <div class="span-23 box last prepend-top">
-        <div id="applicationCover" class="span-16">
-          <div class="span-16 header-lg">Cover Letter:</div>
-          <div class="span-16 header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
-          <? if( !isNull($application->file) ): ?>
-          <div class="span-16 last header-sm">
-            <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$application->file) ?>" title="file">
-              <?= $application->file ?>
-            </a>
-          </div>
-          <? endif ?>
-        </div>
-        <div class="span-6 right last note">
-          <div class="span-6 header-lg"><strong>Estimated Delivery:</strong></div>
-          <div class="span-6 header-xlg append-bottom"><?= $application->delivery() ?></div>
-          <div class="span-6 header-lg">Your Bid:&nbsp;&nbsp;<strong class="header-xlg"><?= $application->bid('short') ?></strong></div>
-          <div class="span-6 header-sm append-bottom"><strong>Paid to you:&nbsp;&nbsp;<?= money($application->paidToContractor()) ?> USD</strong></div>
-          <? if ($job->isFixed()): ?>
-            <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
-            <div class="span-4 big-text header-xlg"><?= $application->upfrontPayment() ?></div>
-          <? endif ?>
-        </div>
+        if( is_null($project->last_rated) )
+          $last_rated = 'Not rated yet';
+        else
+          $last_rated = 'Rated <abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
+        ?>
+        <table>
+        <thead>
+          <tr>
+            <th><span class="icon-prize">prize</span></th>
+            <th><span class="icon-entries">entries</span></th>
+            <th><span class="icon-time">time remaining</span></th>
+            <th><span class="icon-rated">last rated</span></th>
+          </tr>
+        </thead>    
+        <tbody>
+          <tr>
+            <td class="large"><?= money( $project->combinedPrizeAmounts(),true) ?></td>
+            <td class="large"><?= $project->numberOfEntries() ?></td>
+            <td class="large"><?= $time_remaining ?></td>
+            <td class="large"><?= $last_rated ?></div>
+          </tr>
+        </tbody>
+        </table>
       </div>
-      <? if( $application->allowMessage($this->auth_user) ): ?>
-        <? $this->load->view('freelance/jobs/interview-thread') ?>
-      <? endif ?>
-      <? if( $application->allowBidChange() ): ?>
-        <div class="span-24 header-lg">If the employer and you have proposed new terms, please change it here:</div>
-        <? $this->load->view('freelance/applications/form-bid') ?>
-      <? endif ?>
+    </div>
+    
+    <? // SUB-NAVIGATION ?>
+    <div id="subnavigation" class="container">
+      <ul class="button-tabs">
+        <? // TABS AVAILABLE FOR EVERYBODY ?>
+        <li <?= ($page == "brief") ? 'class="current"' : '' ?>>
+          <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Read Brief</a>
+        </li>
+        <? if( $this->project->published() ): ?>
+        <li <?= ($page == "entries") ? 'class="current"' : '' ?>>
+          <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">View Entries</a>
+        </li>
+        <? endif ?>
+        
+        <? // CONTEST HOLDER ONLY ?>
+        <? if( $this->auth_user->owns($project) ): ?>
+          <? if( $this->project->published() and !$project->ended() ): ?>
+          <li <?= ($page == "rating")? 'class="current"' : '' ?>>
+            <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
+          </li>
+          <? endif ?>
+        <? endif ?>
+      </ul>
+    </div>
+  </div>
+
+  <? // PAGE CONTENT ?>
+  <div id="page-content" class="container">  
+    <? if( $mktBanner and !$this->auth_user->owns($project) and $project->winnersSelected() ): ?>
+      <?= $this->load->view('projects/mkt-top') ?>
     <? endif ?>
 
+    <? $this->load->view($content_file) ?>
+
+    <? if( $page != 'download' ): ?>
+      <?= $this->load->view('projects/discussion') ?>
+    <? endif ?>   
+    
+    <? if( $project->winnersSelected() ): ?>
+      <?= $this->load->view('projects/mkt-bottom') ?>
+    <? endif ?>
   </div>
 </div>
