@@ -77,11 +77,13 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
         <h4>Contests I Am Managing
         <span class="status">
-          (<?= $dt_user->numberOfContests('client', 'Open') ?> Open
+          (
+          <?= $dt_user->numberOfContests('client', 'Open') ?> Open
           <span class="divide">&nbsp;</span>
           <?= $dt_user->numberOfContests('client', 'Wrap Up')  ?> Wrap Up
           <span class="divide">&nbsp;</span>
-          <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed)
+          <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed
+          )
         </span>
         </h4>
         <span class ="down-arrow"></span>
@@ -92,10 +94,11 @@
         <table>
           <thead>
           <tr>
-            <th class="grey">Title</th>
-            <th><span class="icon-entries-small grey">entries</span></th>
-            <th><span class="icon-comments-small grey">comments</span></th>
-            <th colspan="2"><span class="icon-time-small grey time-icon">time remaining/date ended</span></th>
+            <th class="title">Title</th>
+            <th class="entries"><span class="icon-entries-small">entries</span></th>
+            <th class="entries"><span class="icon-comments-small">comments</span></th>
+            <th class="status"><span class="icon-time-small">time remaining</span></th>
+            <th class="status-icon"></th>
           </tr>
             <tr><th colspan='5'><hr /></th></tr>
           </thead>
@@ -172,9 +175,9 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
         <h4>Jobs I Am Managing 
         <span class="status">
-          (<?= $fr_user->numberOfJobs('all', true); ?> Posted
+          (<?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
           <span class="divide">&nbsp;</span>
-          <?= $fr_user->numberOfJobs('active', true); ?> In Progress
+          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress
           <span class="divide">&nbsp;</span>
           <?= $fr_user->numberOfJobs('archive', true); ?> Archive)
         </span>
@@ -187,9 +190,10 @@
         <table>
           <thead>
           <tr>
-            <th class="grey" width = '35%'>Title</th>
-            <th class="span-2"><span class="icon-entries-small grey">applicants</span></th>
-            <th colspan="2" ><span class="icon-time-small grey">status</span></th>
+            <th class="title">Title</th>
+            <th class="entries"><span class="icon-entries-small">applicants</span></th>
+            <th class="status"><span class="icon-time-small">status</span></th>
+            <th class="status-icon">job&nbsp;posting</th>
           </tr>
             <tr><th colspan='4'><hr /></th></tr>
           </thead>
@@ -208,7 +212,7 @@
                 <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
-              <td class="span-8"><span><?= $job->lastActivity() ?></span></td>
+              <td><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
             </tr>
           <? endforeach ?>
@@ -248,10 +252,11 @@
         <table>
           <thead>
           <tr>
-            <th class="grey">Title</th>
-            <th><span class="icon-entries-small grey">entries</span></th>
-            <th><span class="icon-comments-small grey">comments</span></th>
-            <th colspan="2"><span class="icon-time-small grey time-icon">time remaining/date ended</span></th>
+            <th class="title">Title</th>
+            <th class="entries"><span class="icon-entries-small">entries</span></th>
+            <th class="entries"><span class="icon-comments-small">comments</span></th>
+            <th class="status"><span class="icon-time-small">time remaining</span></th>
+            <th class="status-icon"></th>
           </tr>
             <tr><th colspan='5'><hr /></th></tr>
           </thead>
@@ -354,9 +359,10 @@
         <table>
           <thead>
           <tr>
-            <th class="grey" width = '35%'>Title</th>
-            <th class="span-2"><span class="icon-entries-small grey">applicants</span></th>
-            <th colspan="2" ><span class="icon-time-small grey">status</span></th>
+            <th class="title">Title</th>
+            <th class="entries"><span class="icon-entries-small">applicants</span></th>
+            <th class="status"><span class="icon-time-small">status</span></th>
+            <th class="status-icon"></th>
           </tr>
           <tr><th colspan = '4'><hr></th></tr> 
           </thead>
@@ -378,7 +384,7 @@
                 <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
               <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
-              <td class = "span-8"><span><?= $candidate->lastActivity(); ?></span></td>
+              <td><span><?= $candidate->lastActivity(); ?></span></td>
               <td><span class = "<?= $candidate->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->status() ?></span></td>
             </tr>
             <? endforeach ?>
