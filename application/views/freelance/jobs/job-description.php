@@ -7,8 +7,7 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Job Title:', 'title') ?>
-          <?= form_input( array('id' => 'title', 'name' => 'title', 'class' => 'required job_field', 'maxlength' => 60), $job->title ) ?>
-          <span class="tip-bottom" title="The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.">
+          <?= form_input( array('id' => 'title', 'name' => 'title', 'class' => 'required job_field tip', 'maxlength' => 60, 'title' => 'The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.'), $job->title ) ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
@@ -16,20 +15,15 @@
           <?= form_dropdown('category_id',$categories,set_value('category_id',$job->subcategory()->category()->id),'class="required"') ?>
         </div>
 
-      </div>
-
-
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-sm">
-          <?= form_label('Sub Category:','subcategory_id') ?>
-          </div>
-          <div class="span-10 last">
+        <div class="append-bottom span-13 append-10">
+          <?= form_label('Subcategory:','subcategory_id') ?>
           <?= form_hidden('selected_subcategory_id',set_value('subcategory_id',$job->subcategory_id)) ?>
           <select name="subcategory_id" class="required">
             <option>Select One</option>
           </select>
-          </div>
         </div>
+
+      </div>
 
         <div class="span-22 prepend-1 append-1 last append-bottom">
           <div class="span-4 align-right header-lg">

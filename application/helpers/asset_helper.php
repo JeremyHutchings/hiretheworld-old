@@ -822,10 +822,10 @@ function get_assets($path)
       $assets['style_sheets'] = 
         array(
           'HTW/tooltip.css', 
-          'HTW/tooltip.css',
           'HTW/modal.css', 
           'HTW/autocomplete.css',
-          'path-to-x.css'
+          'path-to-x.css',
+          'tipTip.css'
         );
       $assets['scripts'] = 
         array(
