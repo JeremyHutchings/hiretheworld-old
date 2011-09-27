@@ -24,7 +24,7 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
   <div class="span-14">  
-  <? if ( $this->auth_user->isProvider() and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
+  <? if ( $this->auth_user->hasRole('provider') and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
     <div class="portalBlock">
       <div class="portalHeader">
         <h3>Create your account!</h3>

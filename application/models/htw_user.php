@@ -574,7 +574,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( $this->isProvider() )
+    if( $this->hasRole('provider') )
       return $CI->notification->defaultFor('m', 'p').$CI->notification->defaultFor('f', 'p').$CI->notification->defaultFor('s', 'p').$CI->notification->defaultFor('t', 'p');
     else
       return $CI->notification->defaultFor(null, 'c');
@@ -2105,9 +2105,9 @@ class HTW_User extends BaseModel
     case 'registration':
       if( $this->isAdministrator() )
         return true;
-      elseif( $this->isClient() )
+      elseif( $this->hasRole('client') )
         return $this->confirmed and $this->hasCompleted('company');
-      elseif( $this->isProvider() )
+      elseif( $this->hasRole('provider') )
       {
         /*if( $this->isInterestedIn('freelance') )
           return $this->confirmed and $this->hasCompleted('contact') and $this->hasCompleted('interests');

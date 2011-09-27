@@ -8,7 +8,7 @@
     </div>
     
     <? // Toggle button if Employer is on his/her own profile ?>
-    <? if( $edit and $this->auth_user->isClient() ): ?>
+    <? if( $edit ): ?>
       <div class="toggleBtn">
         <? if( $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
           <a href="<?= HTW.'users/setType/Provider/' ?>">

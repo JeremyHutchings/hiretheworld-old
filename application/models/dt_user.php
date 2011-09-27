@@ -264,6 +264,23 @@ class DT_User extends HTW_User {
   }
 
   /**
+   * returns an array of a user's five most recent project objects
+   *
+   * @return array: stdObject
+   */
+  public function recentProjects()
+  {
+    if( $this->hasRole('provider') )
+    {
+      return $this->db->select('dt_projects.*')->join('dt_entries', 'dt_entries.project_id=dt_projects.id')->where('dt_entries.designer_id = '.$this->id)->group_by('dt_projects.id')->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
+    }
+    else
+    {
+      return $this->db->select('dt_projects.*')->where('dt_projects.owner_id = '.$this->id)->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
+    }
+  }
+
+  /**
    * returns an array of design contest objects owned by this user
    *
    * @return array: stdObject

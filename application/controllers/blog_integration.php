@@ -22,7 +22,7 @@ class Blog_Integration extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('project', 'project', true);
 
-      if( $this->auth_user->isClient() )
+      if( $this->auth_user->hasRole('client') )
       {
         $this->load->model('job', 'job', true);
         $data['jobs'] = $this->fr_user->recentJobs('active', true);
