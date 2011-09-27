@@ -389,14 +389,13 @@ class Candidate extends BaseModel
 
   /**
    * Checks if the bid for this application can be changed.
-   * Applied, pending, withdrawn, rejected and hired applications cannot be changed
+   * Pending, withdrawn, rejected and hired applications cannot be changed
    *
    * @return boolean
    */
   public function allowBidChange()
   {
     return ($this->exists() and $this->job()->acceptsApplications()
-        and $this->status != self::$_STATUS['applied']
         and $this->status != self::$_STATUS['pending']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
