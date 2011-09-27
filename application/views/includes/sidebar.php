@@ -24,7 +24,7 @@
   <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
   <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
   
-  <? // EMPLOYER SECTION ?>
+  <? // Employer Section ?>
   <? $myContests = $dt_user->numberOfContests('client', 'all'); ?>
   <? $myJobs =$fr_user->numberOfJobs('active', true); ?>
   <div class="section">
@@ -47,7 +47,7 @@
     </div>
   </div>
 
-  <? // CONTRACTOR SECTION ?>
+  <? // Contractor Section ?>
   <? $myContests = $dt_user->numberOfContests('provider', 'all'); ?>
   <? $myApplications = $fr_user->numberOfApplications('active'); ?>
   <? $myJobs = $fr_user->numberOfApplications('hired'); ?>
@@ -71,15 +71,37 @@
     </div>
   </div>
 
+  <? // Communications Section ?>
+  <?/*
+  <? $myNotifications =$this->auth_user->newNotifications(); ?>
+  <? $myMessages =$this->auth_user->newMessages(); ?>
   <div class="section">
     <div class="header"><h4>Communications</h4></div>
     <div class="list">
       <h5><a href="<?= site_url('financials/') ?>">Financials</a></h5>
-      <h5><a href="<?= site_url('notifications/') ?>">Notifications</a></h5>
-      <h5><a href="<?= site_url('messages/') ?>">Messages</a></h5>
+      <h5><a href="<?= site_url('notifications/') ?>">Notifications</a>
+      <? if ($myNotifications > 0): ?>
+        <div class="counter-container">
+          <div class="counter">
+            <div class="left-black-arrow"></div>
+            <div class="counter-box"><?= $myNotifications ?> <span>new notifications.</span></div>
+          </div>
+        </div>
+      <? endif; ?>
+      </h5>
+      <h5><a href="<?= site_url('messages/') ?>">Messages</a>
+      <? if ($myMessages > 0): ?>
+        <div class="counter-container">
+          <div class="counter">
+            <div class="left-black-arrow"></div>
+            <div class="counter-box"><?= $myMessages ?> <span>new messages.</span></div>
+          </div>
+        </div>
+      <? endif; ?>
+      </h5>
     </div>
   </div>
-
+  */?>
   <div class="section">
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">

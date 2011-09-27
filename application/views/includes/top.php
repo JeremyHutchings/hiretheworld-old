@@ -93,6 +93,7 @@
             <img class="normal" src="<?= site_url('application/images/navigation/navigation-notifications.png') ?>" alt="Notifications" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
           </a>
+          <div id="notificationsDropdown" class="hide"></div>
         </li>
         <? // Messages section ?>
         <li class="navIcon <?= ($assets['category'] == 'messages')? 'nav-active' : 'nav-inactive' ?>">

@@ -60,6 +60,13 @@ class Notifications extends CI_Controller {
     $this->showList('trash', 'Trash', 'Please log in to view your notifications.');
   }
 
+  public function showUnread($number = 3)
+  {
+    $data['notifications']   = $this->notification->inbox($this->auth_user, $number);
+    $data['page_title'] = 'Notifications (see all)';
+    $this->load->view('notifications/top-list', $data);
+  }
+ 
   public function delete($id, $view = "notifications")
   {
     if( ! $this->auth_user->loggedIn() )

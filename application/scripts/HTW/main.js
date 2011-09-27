@@ -1,10 +1,11 @@
 var unreadMessages = 0;
+var unreadNotifications = 0;
 var checkTimeout = 60000;
 
 function checkUserMsgs() {
   $.getJSON('/users/pollMsgs', function(data) {
     if (data.loggedIn !== false) {
-      unreadMessages = parseInt(data.newMessages);
+      unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
       if (unreadMessages !== 0) {
         $('#countUnreadMessages').html(unreadMessages).show();
@@ -14,7 +15,7 @@ function checkUserMsgs() {
         $('#navMessages').addClass('nothingNew');
       }
 
-      unreadNotifications = parseInt(data.newNotifications);
+      unreadNotifications = parseInt(data.newNotifications, 10);
       unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
       if (unreadNotifications !== 0) {
         $('#countUnreadNotifications').html(unreadNotifications).show();
@@ -49,29 +50,28 @@ function getTopMessages(ev) {
   }
 }
 
-function setNotificationMessage(type, msg) {
-  queueNotificationMessage(type, msg);
-  displayNotificationMessage();
+
+/*
+ * Hide the top nav header notifications dropdown
+ */
+function hideTopNotifications(ev) {
+  $('#notificationsDropdown').unbind('hover').hide();
 }
-
-function queueNotificationMessage(type, msg) {
-  var global_message_class;
-  switch (type) {
-    case 1 : global_message_class = "general"; break;
-    case 2 : global_message_class = "success"; break;
-    case 3 : global_message_class = "warn"; break;
-    case 4 : global_message_class = "error"; break;
-    default : global_message_class = "general";
-  }
-
-  var global_message_container = $('#global-message');
-  if (global_message_container.length === 0) {
-    global_message_container = $('<div id="global-message" class="hidden"><div class="hidden"></div></div>');
-    $('body').append(global_message_container);
-  } else {
-    $('#global-message').append($('<div class="hidden"></div>'));
+/*
+ * Show the top nav header notifications dropdown, if
+ * there are unread notifications.
+ */
+function getTopNotifications(ev) {
+  var dd = $('#notificationsDropdown');
+  if (unreadNotifications && dd.is(':hidden')) {
+    dd.load('/notifications/showUnread')
+      .hover(function() {
+        dd.show();
+      }, hideTopNotifications)
+    .show();
   }
 }
+
 
 function displaySystemMessage() {
   // hide the grey border on the last-child
@@ -116,7 +116,7 @@ function displayNotificationMessage() {
           }
         } else {
           $('.container').each(function() {
-            if ( $(this).attr('id') = 'header-nav' ) {
+            if ( $(this).attr('id') === 'header-nav' ) {
               content_container = $(this);
               return false;
             }
@@ -146,6 +146,31 @@ function displayNotificationMessage() {
     });
   }
 }
+function queueNotificationMessage(type, msg) {
+  var global_message_class;
+  switch (type) {
+    case 1 : global_message_class = "general"; break;
+    case 2 : global_message_class = "success"; break;
+    case 3 : global_message_class = "warn"; break;
+    case 4 : global_message_class = "error"; break;
+    default : global_message_class = "general";
+  }
+
+  var global_message_container = $('#global-message');
+  if (global_message_container.length === 0) {
+    global_message_container = $('<div id="global-message" class="hidden"><div class="hidden"></div></div>');
+    $('body').append(global_message_container);
+  } else {
+    $('#global-message').append($('<div class="hidden"></div>'));
+  }
+}
+
+function setNotificationMessage(type, msg) {
+  queueNotificationMessage(type, msg);
+  displayNotificationMessage();
+}
+
+
 
 function confirmDelete() {
   return confirm('Are you sure you want to delete this?');
@@ -179,7 +204,6 @@ $(function() {
       var ulFirst = $('ul:first', liContext);
       var tabObj = liContext;
       var tabOffset = tabObj.offset();
-      //~ console.log(tabObj);
 
       // Used to move the dropdown menu up by activeOffset pixels.
       var activeOffset = 11; 
@@ -215,8 +239,9 @@ $(function() {
 
   $("ul.dropdown li ul li:has(ul)").find("a:first").append(" &raquo; ");
   $('input[type="password"],input.forget').attr('autocomplete','off');
-  // Hide or show the top nav header messages dropdown
+  // Hide or show the top nav header messages & notifications dropdown
   $('#navMessages').hover(getTopMessages, hideTopMessages);
+  $('#navNotifications').hover(getTopNotifications, hideTopNotifications);
 
   $('.messageCount').css('visibility', 'visible');
   setTimeout(checkUserMsgs, checkTimeout/2);
