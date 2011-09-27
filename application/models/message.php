@@ -101,8 +101,8 @@ class Message extends BaseModel
   /**
    * Returns up to $number messages that are unread.
    *
-   * @param integer $user_id
-   * @param integer $number
+   * @param integer $user_id : User to retrieve messages for
+   * @param integer $number : Limits the number of results returned. Defaults to 3.
    *
    * @return array : stdClass (messages)
    */

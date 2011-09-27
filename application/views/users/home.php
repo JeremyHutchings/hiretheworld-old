@@ -80,7 +80,7 @@
         <thead>
           <tr>
             <th class="span-12">Message</th>
-            <th class = "span-3">Time</th>
+            <th class = "span-3"><span class = "icon-time-small">Time</span></th>
           </tr>
           <tr><th colspan='5'><hr /></th></tr>
         </thead>

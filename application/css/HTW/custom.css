@@ -163,15 +163,17 @@ ul.dropdown li.hover a.aTop {
  * Unread messages quick view dropdown
  *
  ----------------------------------------*/
-#messagesDropdown {
+#messagesDropdown,
+#notificationsDropdown {
   position: absolute;
   top: 47px;
   width: 250px;
   margin: 0;
   z-index: 5;
+  right: -1px;
 }
 .mdd {
-  background-color: #ffffff;
+  background-color: #fff;
   padding: 4px;
   border-left: 1px solid black;
   border-right: 1px solid black;
@@ -180,12 +182,12 @@ ul.dropdown li.hover a.aTop {
 }
 .mdd-top {
   border-bottom: 1px solid black;
-  color: #111111;
+  color: #111;
   display: block;
   font-weight: bold;
 }
 a.mdd-top:link, a.mdd-top:visited {
-  color: #111111;
+  color: #111;
   text-decoration: none;
 }
 a.mdd-top:hover {
@@ -193,7 +195,7 @@ a.mdd-top:hover {
   text-decoration: none;
 }
 .mdd-message {
-  border-top: 1px solid #888888;
+  border-top: 1px solid #888;
   padding-top: 2px;
   padding-bottom: 2px;
   height: 60px;
