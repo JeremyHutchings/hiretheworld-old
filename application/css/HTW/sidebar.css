@@ -285,6 +285,8 @@
 /* Container */
 .sidebar .profile {
   padding: 10px 0px 15px 0px;
+  position: relative;
+  display: block;
 }
 
 /* Profile image */
