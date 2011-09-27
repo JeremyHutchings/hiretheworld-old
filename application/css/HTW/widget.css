@@ -20,6 +20,8 @@
 .widget img.type {
   float: left;
   padding: 0.2em 0.5em;
+  width: 18px;
+  height: 18px;
 }
 
 /* properties of Arrow pointing down */
@@ -71,6 +73,11 @@
 .widget p,
 .widget h4 {
   padding: 0.4em;
+}
+
+.widget p.plain-text {
+  padding-left: 20px;
+  margin-bottom: 0;
 }
 
 /* Status ( Open | Wrap Up | Closed ) */
@@ -127,6 +134,10 @@
   padding-right: 4px;
   color: #8C8F94;
   font-size: 90%;
+}
+
+.widget .widget-dropdown table.notification td{
+  height: 20px;
 }
 
 .widget .widget-dropdown th.title {
