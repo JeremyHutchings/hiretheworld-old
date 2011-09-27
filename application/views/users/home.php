@@ -65,47 +65,50 @@
   <? endif ?>
   
     <? /****************** Notifictaions *****************/ ?>
-    <? if ( count( $notifications ) > 0 ): ?>
+    
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
       <h4>Latest Notifications</h4>
+      
       <? if( count($notifications) > 0 ): ?>
         <span class="down-arrow"></span>
       <? endif ?>
       </div>
-      <div class="widget-dropdown">
-        <table class = "notification">
-        <thead>
-          <tr>
-            <th class="span-12">Message</th>
-            <th class = "span-3"><span class = "icon-time-small">Time</span></th>
-          </tr>
-          <tr><th colspan='5'><hr /></th></tr>
-        </thead>
-        <tfoot>
-          <tr><th colspan='5'><hr /></th></tr>
-        </tfoot>
-          
-        <? foreach ( $notifications as $notification ): ?>
-          <tr>
-            <td class="<?= $notification->read ? '' : 'bold' ?>">
-              <a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>" title="Delete Notification" class="icon-delete delete"></a>
-              <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= _htmltransform($notification->body) ?></a>
-            </td> 
-            <td>
-                <?= dateShort( $notification->date ) ?>
-            </td>
-          </tr>
-        <? endforeach ?>
-        </table>
-       </div>
-       <div class="foot">
-        <span class="bluetext"><a href="<?= site_url('notifications') ?>" class="bluelink">All Notifications</a></span>
-     
+      <? if( count($notifications) > 0 ): ?>
+        <div class="widget-dropdown">
+          <table class = "notification">
+          <thead>
+            <tr>
+              <th class="span-12">Message</th>
+              <th class = "span-3"><span class = "icon-time-small">Time</span></th>
+            </tr>
+            <tr><th colspan='5'><hr /></th></tr>
+          </thead>
+          <tfoot>
+            <tr><th colspan='5'><hr /></th></tr>
+          </tfoot>
+            
+          <? foreach ( $notifications as $notification ): ?>
+            <tr>
+              <td class="<?= $notification->read ? '' : 'bold' ?>">
+                <a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>" title="Delete Notification" class="icon-delete delete"></a>
+                <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= _htmltransform($notification->body) ?></a>
+              </td> 
+              <td>
+                  <?= dateShort( $notification->date ) ?>
+              </td>
+            </tr>
+          <? endforeach ?>
+          </table>
+         </div>
+         <div class="foot">
+          <span class="bluetext"><a href="<?= site_url('notifications') ?>" class="bluelink">All Notifications</a></span>
         </div>
-      </div>
-    <? endif ?>
+      <? else: ?>
+        <p class = "plain-text">You have no notifications</p>
+      <? endif ?>
+    </div>
 
     <? /****************** Widget *****************/ ?>
     <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or ($this->auth_user->hasRole('client') and count($pr_contests) == 0 and count($pr_jobs) == 0 ) ): ?>
@@ -378,7 +381,7 @@
                 else
                   $link = site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
             
-              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected()) or $contest->status('Complete') )
+              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected()) )
                 $link = site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id );
               else
                 $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
