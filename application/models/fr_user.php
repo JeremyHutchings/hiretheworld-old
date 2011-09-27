@@ -157,7 +157,8 @@ class FR_User extends HTW_User
     if( !$this->exists() ) return 0;
     $CI = &get_instance();
     $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->count($filter);
+    $r = $CI->job->count($filter);
+    return $r;
   }
 
   /**
@@ -199,10 +200,11 @@ class FR_User extends HTW_User
   }
 
   /**
-   * returns the number of completed or in-progress assignments for a user
+   * returns the number of completed or in-progress assignments for a contractor
    *
    * @param string $filter null (by default), 'completed', or 'in progress'
-   * @return integer
+   *
+   * @return {integer}
    */
   public function numberOfAssignments($filter = null)
   {
@@ -214,16 +216,24 @@ class FR_User extends HTW_User
       elseif( $filter == 'in progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
-      if( $this->isProvider() )
-        $this->$index = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->count_all_results('fr_assignments');
-      elseif( $this->isClient() )
-        $this->$index = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->count_all_results('fr_assignments');
-      else
-        $this->$index = 0;
-
-      $this->_custom_vars[$index] = true;
+      $this->_custom_vars[$index] = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->count_all_results('fr_assignments');
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns the number of people doing/did contract work for this employer
+   *
+   * @return {integer}
+   */
+  public function numberOfContractors()
+  {
+    $index = '_number_of_contractors_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('count(distinct provider_id) cnt')->from('fr_assignments')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->get()->row()->cnt;
+    }
+    return $this->_custom_vars[$index];
   }
   
   /**

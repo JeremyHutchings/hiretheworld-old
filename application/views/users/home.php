@@ -65,7 +65,8 @@
   <? endif ?>
   
     <? /****************** Notifictaions *****************/ ?>
-    
+    <? // Hidden for now ?>
+    <? if( false ): ?>
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
