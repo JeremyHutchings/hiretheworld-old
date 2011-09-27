@@ -817,7 +817,7 @@ function get_assets($path)
         );
       break;
 
-    /* assets for jobs controller */
+      /* assets for jobs controller */
     case 'freelance/jobs/create':
       $assets['style_sheets'] = 
         array(
