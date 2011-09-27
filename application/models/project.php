@@ -2100,9 +2100,9 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns all entries for this project, since the last rated date.
+   * Returns number of all entries for this project, since the last rated date.
    *
-   * @return array : stdClass (dt_entries)
+   * @return {integer}
    */
   public function entriesSinceLastRated()
   {
@@ -2111,7 +2111,7 @@ class Project extends BaseProject
     {
       if( is_null( $this->last_rated ) )
         $this->last_rated = $this->start_date;
-      $this->$index = $this->db->select('dt_entries.*')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->result();
+      $this->$index = $this->db->select('COUNT(*) cnt')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->row()->cnt;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -2391,6 +2391,8 @@ class Project extends BaseProject
 
     return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
+
+
 
   public function site()
   {

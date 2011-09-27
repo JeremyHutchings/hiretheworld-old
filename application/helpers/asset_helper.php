@@ -100,7 +100,7 @@ function get_assets($path)
       case 'projects/newProject':
         $assets['style_sheets'] = array('HTW/tooltip.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css','HTW/tooltip.css', 'HTW/slider.css', 'HTW/modal.css');
         $assets['scripts'] = array('jquery/tooltip.js', 'jquery/jquery.tipTip.min.js', 'designtourney/projects/tip-tip-run.js', 'designtourney/projects/new.js', 'designtourney/projects/tabs.js', 'designtourney/projects/tab.loader.js', 'jquery/ui.js','jquery/slider.js', 'jquery/form.js', 'jquery/selectToSlider.js', 'jquery/modal.js');
-        $assets['category'] = 'projects';
+        $assets['category'] = 'start-a-contest';
         $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/designtourney/path-to-payment-ie7.css').'" /><![endif]-->');
       break;
     }
@@ -185,7 +185,7 @@ function get_assets($path)
     case 'projects/newProject':
       $assets['style_sheets'] = array('HTW/tooltip.css','idea-contests/new.css');
       $assets['scripts'] = array('jquery/tooltip.js','idea-contests/projects/new.js');
-      $assets['category'] = 'projects';
+      $assets['category'] = 'start-a-contest';
     break;
     }
   }
@@ -536,6 +536,7 @@ function get_assets($path)
             'HTW/pagination.css',
             'projects/browse.css'
           );
+        $assets['category'] = 'browse';
         break;
     /* assets for blog controller */
     case 'blog':
@@ -636,6 +637,7 @@ function get_assets($path)
       break;
     case 'home/startContest':
       $assets['style_sheets'] = array( 'home/start-contest.css' );
+      $assets['category'] = 'start-a-contest';
       break;
 
      /* assets for messages controller */
@@ -791,6 +793,7 @@ function get_assets($path)
     case 'freelance/jobs/create':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/autocomplete.css','HTW/tooltip.css','freelance/form.css');
       $assets['scripts'] = array('jquery/datepicker.js','jquery/modal.js','jquery/autocomplete.js','jquery/tooltip.js','freelance/jobs/create.js');
+      $assets['category'] = 'my jobs';
     break;
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/candidates.css');

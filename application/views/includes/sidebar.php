@@ -72,6 +72,15 @@
   </div>
 
   <div class="section">
+    <div class="header"><h4>Communications</h4></div>
+    <div class="list">
+      <h5><a href="<?= site_url('financials/') ?>">Financials</a></h5>
+      <h5><a href="<?= site_url('notifications/') ?>">Notifications</a></h5>
+      <h5><a href="<?= site_url('messages/') ?>">Messages</a></h5>
+    </div>
+  </div>
+
+  <div class="section">
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">
       <h5><a href="<?= site_url('browse/OPEN') ?>" title="Find Jobs &amp; Contests">Browse</a></h5>

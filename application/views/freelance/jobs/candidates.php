@@ -54,7 +54,7 @@
         <strong class="header-sm"><?= $candidate->_html->title ?></strong>
       </div>
       <div class="span-8 last align-right header-lg">
-        <?= $application->status() ?>
+        <?= $application->lastActivity() ?>
       </div>
       <div class="span-12 last prepend-top">
         <?= form_label('Bid') ?>: <?= $application->bidDescription() ?>
