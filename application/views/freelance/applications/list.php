@@ -13,17 +13,17 @@
       <? // SUBNAVIGATION ?>
       <ul id="subnavigation" class="button-tabs">
         <li class="<?= ($filter_tab == 'hired') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/mine/hired' ?>" title="Work In Progress">
+          <a href="<?= site_url('freelance/applications/mine/hired') ?>" title="Work In Progress">
             My Work<? $cnt = $this->auth_user->numberOfApplications('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'open') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/mine/open' ?>" title="Job Applications">
+          <a href="<?= site_url('freelance/applications/mine/open') ?>" title="Job Applications">
             Job Applications<? $cnt = $this->auth_user->numberOfApplications('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/mine/archive' ?>" title="Archived Jobs and Job Applications">
+          <a href="<?= site_url('freelance/applications/mine/archive') ?>" title="Archived Jobs and Job Applications">
             Archive<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>

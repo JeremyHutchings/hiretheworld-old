@@ -1,16 +1,21 @@
 <? if (count($notifications) > 0): ?>
-<table>
-<tbody>
-  <tr></tr>
+<? // LIST CONTENT ?>
+<table class="records-list">
+  <tbody>
   <? foreach($notifications as $notification): ?>
-  <tr class="<?= ( $notification->read == 0 )? "new" : "read"  ?>">
-    <td title="Delete Notification"><a href="<?= site_url('notifications/delete/'.$notification->id) ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>"></a></td>
-    <td class="span-19"><a href="<?= HTW.'notification/'.$notification->id ?>" title="view notification"><?= _htmltransform($notification->body) ?></a></td>
-    <td><?= date('M d, Y g:i A', strtotime($notification->date)) ?></td>
+  <tr>
+    <td class="<?= $notification->read ? '' : 'bold' ?>">
+      <a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>" title="Delete Notification" class="icon-delete delete"></a>
+      <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= _htmltransform($notification->body) ?></a>
+    </td> 
+    <td>
+        <?= dateShort( $notification->date ) ?>
+    </td>
   </tr>
   <? endforeach ?>
-</tbody>
+  </tbody>
 </table>
+
 <? else: ?>
-<p>There are no notifications</p>
+  <p>There are no notifications</p>
 <? endif ?>

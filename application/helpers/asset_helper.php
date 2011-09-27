@@ -654,12 +654,12 @@ function get_assets($path)
 
      /* assets for notifications controller */
     case 'notifications/index':
-      $assets['style_sheets'] = array('messages/notifications.css','HTW/portal.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'messages/notifications.css','HTW/portal.css');
       $assets['category'] = 'notifications';
       break;
     case 'notifications/settings':
       $assets['scripts'] = array('notifications/settings.js','jquery/tristatecheck.min.js');
-      $assets['style_sheets'] = array('HTW/tri-state-checkbox.css','users/connect.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/tri-state-checkbox.css','users/connect.css');
       $assets['category'] = 'notifications';
       break;
 
@@ -753,13 +753,13 @@ function get_assets($path)
       $assets['feedback_widget'] = true;
       break;
     case 'users/withdrawalMethods':
-      $assets['style_sheets'] = array('HTW/portal.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/portal.css');
       $assets['scripts'] = array('users/withdrawal-methods.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
      break;
     case 'users/paymentMethods':
-      $assets['style_sheets'] = array('HTW/portal.css','HTW/modal.css','HTW/tooltip.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/portal.css','HTW/modal.css','HTW/tooltip.css');
       $assets['scripts'] = array('jquery/tooltip.js','jquery/form.js','jquery/modal.js','users/payment-methods.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;

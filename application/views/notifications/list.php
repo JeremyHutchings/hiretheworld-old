@@ -1,18 +1,24 @@
-<div id="header-yellow">
-  <div class="container">
-    <h1><?= $page_title ?></h1>
-    <div id="sub-tabs">
-      <ul>
-        <li class="<?= ($page=='inbox')? 'current':'' ?>"><a href="<?= HTW.'notifications/inbox' ?>">Received</a></li>
-        <li class="<?= ($page=='settings')? 'current':'' ?>"><a href="<?= HTW.'notifications/settings' ?>">Settings</a></li>
+<div id="content" class="container prepend-top">
+  <? // SIDEBAR ?>
+  <div class="span-5">
+  <? $this->load->view('includes/sidebar', $sidebar); ?>
+  </div>
+
+  <div class="span-19 last">  
+
+    <? // PAGE HEADER ?>
+    <div id="page-header">
+      <? // SUBNAVIGATION ?>
+      <ul id="subnavigation" class="button-tabs">
+        <li class="<?= ($filter_tab == 'inbox') ? 'current' : '' ?>">
+          <a href="<?= site_url('notifications/inbox') ?>" title="Notifications">Notifications</a>
+        </li>
+        <li class="<?= ($filter_tab == 'settings') ? 'current' : '' ?>">
+          <a href="<?= site_url('notifications/settings') ?>" title="Notifications">Settings</a>
+        </li>
       </ul>
     </div>
-  </div>
-</div>
-<div id="content" class="container">
-  <div class="white-background span-24 prepend-top append-bottom last">
-    <div class="span-24 prepend-top append-bottom last">
-      <? $this->load->view($view_tab) ?>
-    </div>
+    
+    <? $this->load->view($view_tab) ?>
   </div>
 </div>
