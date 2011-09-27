@@ -116,7 +116,7 @@ class Projects extends CI_Controller
     // clear post data because we don't post to the browse page
     $this->session->set_userdata('current_filter', '');
 
-    // for mkt as indication the user is on the browse page
+    // for the top header as indication the user is on the browse page
     $data['current'] = 'browse';
 
     // data for function update

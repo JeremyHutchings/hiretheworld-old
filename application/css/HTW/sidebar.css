@@ -9,7 +9,8 @@
   border-right: 1px solid #dedede;
   display: inline-block;
   min-height: 700px;
-  margin-top: -19px;
+  margin: -19px 0 0 0;
+  padding-bottom: 2em;
   width: 100%;
 }
 
