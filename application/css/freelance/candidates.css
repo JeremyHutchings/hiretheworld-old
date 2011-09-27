@@ -7,8 +7,8 @@ div.rejected
 {
   position: relative;
   z-index: 10;
-  left: 60px;
-  top: -25px;
+  left: 65px;
+  top: -35px;
 }
 
 .approval_badge_tooltip
@@ -34,9 +34,3 @@ img.profile_avatar{
   max-width: 80px;
 }
 
-div.approval_badge_container {
-  display:inline-block;
-  height: 0px;
-  position: relative;
-  top: -10px;
-}

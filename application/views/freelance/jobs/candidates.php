@@ -54,6 +54,7 @@
         <strong class="header-sm"><?= $candidate->_html->title ?></strong>
       </div>
       <div class="span-8 last align-right header-lg">
+        <?= $application->lastActivity() ?>
         <?= $application->status() ?>
       </div>
       <div class="span-12 last prepend-top">
