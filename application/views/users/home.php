@@ -481,17 +481,13 @@
   </div>
 
   <div class="span-5 last">
-    <div class="widget">
-      <div class="widget-header">
-        <h4>&nbsp;Help stuff to go here</h4>
-        <br class="clear" />
-      </div>
-      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-      tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-      quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-      consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
-      cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-      proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    <div class="widget help">
+      <h4>Welcome to your new Dashboard and Navigation System</h4>
+      <p>We’ve been working hard to integrate creative contests and individual jobs into on seamless user interface.</p>
+      <p>We thank all of our community who helped give us feedback on the new system prior to it’s launch (in our <a href="/forum/">forum</a>).</p>
+      <p>For now we have put the product specs to our dashboard (<a href="#">here</a>) which described where all of your stuff is. We will be replacing this document with an instructional video for employers and contractors soon.</p>
+      <p>Thank you for your help!</p>
+      <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
     </div>
   </div>
 </div>

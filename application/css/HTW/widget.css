@@ -44,14 +44,16 @@
 
 }
 
-.widget h4 {
+.widget .widget-header h4 {
   float: left;
   display: inline-block;
   font-weight: bold;
   margin-top: 0.2em;
   margin-bottom: 0em;
+  padding: 0;
 }
-.widget p {
+.widget p,
+.widget h4 {
   padding: 0.4em;
 }
 
@@ -223,3 +225,38 @@
 }
 
 
+/*----------------------------------------
+ *
+ * Dashboard help widget
+ *
+ ----------------------------------------*/
+.widget.help {
+  background-color: #3A3130;
+  color: #fff;
+  padding: 0.5em 0.8em;
+  position: relative;
+
+  -webkit-border-radius: 0;
+  -khtml-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.widget.help h4 {
+  color: #fff;
+  font-weight: bold;
+}
+.widget.help h4,
+.widget.help p {
+  margin-bottom: 0;
+}
+
+.widget.help:before {
+  content: " ";
+  position: absolute;
+  display: inline-block;
+  width: 8px;
+  height: 19px;
+  top: 16px;
+  left: -8px;
+  background: #fff url('/application/images/dashboard/help-widget-arrow.png') no-repeat 100% 50%;
+}
