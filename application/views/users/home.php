@@ -435,7 +435,7 @@
           <tr><th colspan = '4'><hr></th></tr> 
           </thead>
           <tfoot>
-          <tr><td colspan = '4'><hr></td></tr>
+          <tr><th colspan = '4'><hr></th></tr>
           </tfoot>
           <tbody>
             <? $counter = 0 ?>
