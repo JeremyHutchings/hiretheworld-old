@@ -6,25 +6,6 @@
         <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= HTW.'employer-profile/'.$user->_html->user_name.'/overview' ?>">Overview</a></li>
       </ul>
     </div>
-    
-    <? // Toggle button if Employer is on his/her own profile ?>
-    <? if( $edit ): ?>
-      <div class="toggleBtn">
-        <? if( $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
-          <a href="<?= HTW.'users/setType/Provider/' ?>">
-            <img class="normal" src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
-            <img class="invert hide" src="<?= HTW.'application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
-            Switch to Contractor view
-          </a>
-        <? else: ?>
-          <a href="<?= HTW.'users/setType/Provider/' ?>">
-            <img class="normal" src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
-            <img class="invert hide" src="<?= HTW.'application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
-            Activate your Contractor account
-          </a>
-        <? endif ?>
-      </div>
-    <? endif ?>
   </div>
 </div>
 <div id="content" class="container">

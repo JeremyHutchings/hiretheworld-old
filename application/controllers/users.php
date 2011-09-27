@@ -1199,16 +1199,8 @@ class Users extends CI_Controller {
       redirect('users/login');
       return;
     }
-    if (!$username) $username = $this->auth_user->user_name;
-    if ($username === $this->auth_user->user_name)
-    { 
-      if (($this->auth_user->isClient() or $this->auth_user->isProvider()) and !is_null($profile_type))
-      {
-        redirect('profile/'.$this->auth_user->user_name.'/'.$page);
-      }
-      $this->history->clear();
-      $this->history->push($this->uri->uri_string());
-    }
+    if( !$username ) $username = $this->auth_user->user_name;
+
     if( $this->user->readFromUsername($username) )
     {
       if ($this->auth_user->id === $this->user->id)
@@ -1250,7 +1242,7 @@ class Users extends CI_Controller {
       $data['activities'] = $this->user->activities($profile_type);
 
       // Providers (Freelancers, Contractors, Workers, Talants, Contestants, Employees)
-      if ($this->user->isProvider())
+      if ($this->user->hasRole('provider'))
       {
         $this->load->model('portfolio', 'portfolio', true);
         $data['portfolioObject'] = $this->portfolio;
@@ -1312,6 +1304,7 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
       }
+
       if( $this->auth_user->user_name && $this->fr_user->numberOfJobs('active', true) > 0 )
       {
         $openJobs = $this->fr_user->jobs('active', true);
