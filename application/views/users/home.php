@@ -24,48 +24,46 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
   <div class="span-14">  
-    <? if ( $this->auth_user->isProvider() and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
-      <div class="span-14">
-        <div class="portalBlock span-14">
-          <div class="portalHeader">
-            <h3>Create your account!</h3>
-          </div>
-          <div class="portalContent">
-            <p class="span-13">Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
-            <div class="span-13 part">
-              <ul class="checklist">
-                <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
-                  <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
-                </li>
-                <li class="<?= $this->auth_user->confirmed ? 'done' : 'new' ?>">
-                  <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
-                </li>
-              </ul>
-              <a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
-            </div>
-            <hr class="span-13" />
-            <div class="span-13 part">
-              <ul class="checklist">
-                <li class="<?= $this->auth_user->minProfileCompleteness() ? 'done' : 'new' ?>">
-                  <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
-                </li>
-              </ul>
-              <div class="span-6 prepend-1">
-                <div class="completeness-bar thin">
-                  <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
-                </div>
-                <div class="small">
-                  Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
-                  Minimum 75% is required.
-                </div>
-              </div>
-              <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
-            </div>
-            <hr class="span-13" />
-          </div>
-        </div>
+  <? if ( $this->auth_user->isProvider() and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
+    <div class="portalBlock">
+      <div class="portalHeader">
+        <h3>Create your account!</h3>
       </div>
-    <? endif ?>
+      <div class="portalContent">
+        <p>Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
+        <div class="part">
+          <ul class="checklist">
+            <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
+              <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
+            </li>
+            <li class="<?= $this->auth_user->confirmed ? 'done' : 'new' ?>">
+              <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
+            </li>
+          </ul>
+          <a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
+        </div>
+        <hr />
+        <div class="part">
+          <ul class="checklist">
+            <li class="<?= $this->auth_user->minProfileCompleteness() ? 'done' : 'new' ?>">
+              <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
+            </li>
+          </ul>
+          <div class="span-6 prepend-1">
+            <div class="completeness-bar thin">
+              <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+            </div>
+            <div class="small">
+              Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
+              Minimum 75% is required.
+            </div>
+          </div>
+          <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
+        </div>
+        <hr />
+      </div>
+    </div>
+  <? endif ?>
   
 
     <? /****************** Widget *****************/ ?>
@@ -74,7 +72,7 @@
     <? // CLIENT - CONTESTS ?>
     <div class="widget">
       <div class="widget-header">
-        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
+        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" alt="" />
         <h4>Contests I Am Managing
         <span class="status">
           (
@@ -87,7 +85,7 @@
         </span>
         </h4>
         <? if( count($cl_contests) > 0 ): ?>
-          <span class ="down-arrow"></span>
+          <span class="down-arrow"></span>
         <? endif ?>
       </div>
   
@@ -176,14 +174,14 @@
       <div class="foot">
         <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All </a></span>
         <span class="divide">&nbsp;</span>
-        <span class="bluetext"><a class="bluelink" href="<?= site_url('designtourney/projects/new/') ?>" class="action last">Start a New Contest</a></span>
+        <span class="bluetext"><a href="<?= site_url('designtourney/projects/new/') ?>" class=" bluelink last">Start a New Contest</a></span>
       </div>
     </div>
   
     <? // CLIENT - JOBS ?>
     <div class="widget">
       <div class="widget-header">
-        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
+        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Jobs I Am Managing 
         <span class="status">
           (<?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
@@ -194,7 +192,7 @@
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
-          <span class ="down-arrow"></span>
+          <span class="down-arrow"></span>
         <? endif ?>
       </div>
   
@@ -246,9 +244,9 @@
               <div class="contract">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    <img src="<?= $person->avatar() ?>" class="avatar" />
+                    <img src="<?= $person->avatar() ?>" class="avatar" alt="" />
                     <? if( $badge ): ?>
-                      <img src="<?= $badge->small_url(); ?>" class="approval_badge" />
+                      <img src="<?= $badge->small_url(); ?>" class="approval_badge" alt="" />
                     <? endif ?>
                   </a>
                 </div>
@@ -294,7 +292,7 @@
     <? // PROVIDER - CONTESTS ?>
     <div class="widget">  
       <div class="widget-header">
-        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" />
+        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" alt="" />
         <h4>Contests Entries
         <span class="status">
           (<?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
@@ -305,7 +303,7 @@
         </span>
         </h4>
         <? if( count($pr_contests) > 0 ): ?>
-          <span class ="down-arrow"></span>
+          <span class="down-arrow"></span>
         <? endif ?>
       </div>
 
@@ -314,7 +312,7 @@
         <table>
           <thead>
           <tr>
-             <th class="title">Title</th>
+            <th class="title">Title</th>
             <th class="entries"><span class="icon-entries-small">entries</span></th>
             <th class="applicants"><span class="icon-comments-small">comments</span></th>
             <th class="time"><span class="icon-time-small">time remaining</span></th>
@@ -384,10 +382,10 @@
                   <? endif ?>
                 <? endif ?>
                 </td>
-                <td class = "status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
+                <td class="status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
               <? elseif ($contest->status('Complete')): ?>
                 <td> <?= dateShort($contest->end_date()) ?></td>
-                <td class = "status-icon"><span class="icon-status-red icon-left status">Closed</span></td>
+                <td class="status-icon"><span class="icon-status-red icon-left status">Closed</span></td>
               <? endif ?>
               </tr>
             <? endforeach ?>
@@ -399,14 +397,14 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All </a></div>
         <span class="divide">&nbsp;</span>
-        <div class="bluetext"><a class="bluelink" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="action last">Browse Contests</a></div>
+        <div class="bluetext"><a href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="bluelink last">Browse Contests</a></div>
       </div>
     </div>
     
     <? // PROVIDER - JOB APPLICATIONS ?>
     <div class="widget">
       <div class="widget-header">
-        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" />
+        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>My Work
         <span class="status">
           (
@@ -420,7 +418,7 @@
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>
-          <span class ="down-arrow"></span>
+          <span class="down-arrow"></span>
         <? endif ?>
       </div>
 
@@ -457,15 +455,15 @@
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class = "bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+                <a class="bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
               </td>
-              <td><a class = "bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
+              <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
               <? if($candidate->is('pending')): ?>
                 <a class="action yellow tiny" href="<?= $link ?>">accept offer!</a>
               <? endif ?>
               </td>
-              <td><span class = "<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status('posting') ?></span></td>
+              <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status('posting') ?></span></td>
             </tr>
             <? endforeach ?>
           </tbody>
@@ -484,7 +482,16 @@
 
   <div class="span-5 last">
     <div class="widget">
-      <p>Help stuff to go here</p>
+      <div class="widget-header">
+        <h4>&nbsp;Help stuff to go here</h4>
+        <br class="clear" />
+      </div>
+      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+      tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+      quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+      consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+      cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+      proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
     </div>
   </div>
 </div>

@@ -51,6 +51,9 @@
   margin-top: 0.2em;
   margin-bottom: 0em;
 }
+.widget p {
+  padding: 0.4em;
+}
 
 /* Status ( Open | Wrap Up | Closed ) */
 .widget .status{

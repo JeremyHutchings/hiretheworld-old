@@ -8,6 +8,7 @@
 #dashboard .part {
   position: relative;
   margin-bottom: 15px;
+  overflow: auto;
 }
 #dashboard .part .action {
   position: absolute;
