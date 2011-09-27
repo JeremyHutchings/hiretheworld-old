@@ -65,7 +65,8 @@
   <? endif ?>
   
     <? /****************** Notifictaions *****************/ ?>
-    <? if ( count( $notifications ) > 0 ): ?>
+    <? // Hidden for now ?>
+    <? if( false and count( $notifications ) > 0 ): ?>
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />

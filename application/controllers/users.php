@@ -1208,10 +1208,8 @@ class Users extends CI_Controller {
       else
         $data['edit'] = false;
 
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->load->model('dt_user', 'dt_user', true);
-      $this->fr_user->read($this->user->id);
-      $this->dt_user->read($this->user->id);
+      $this->fr_user = $this->user->childModel('fr_user');
+      $this->dt_user = $this->user->childModel('dt_user');
       $this->load->model('project', 'project', true);
       $this->load->model('job', 'job', true);
       $this->load->model('category', 'category', true);
@@ -1294,20 +1292,16 @@ class Users extends CI_Controller {
       // Employers
       else
       {
-        $this->load->model('fr_user', 'fr_user', true);
         $this->load->model('candidate');
-        $this->fr_user->read($this->auth_user->id);
-        $data['fr_user'] = $this->fr_user;
         $data['candidate'] = $this->candidate;
 
         $data['view'] = 'users/profile-employer';
-        $data['view_tab'] = "users/profile-employer-$page";
         $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
       }
 
-      if( $this->auth_user->user_name && $this->fr_user->numberOfJobs('active', true) > 0 )
+      if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 )
       {
-        $openJobs = $this->fr_user->jobs('active', true);
+        $openJobs = $this->childModel('fr_user')->jobs('active', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
@@ -1317,6 +1311,7 @@ class Users extends CI_Controller {
       $data['page_title'] = 'Profile of '.$this->user->user_name;
 
       $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+
       $this->load->view('includes/main', $data);
     }
     else

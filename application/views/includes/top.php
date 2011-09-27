@@ -2,7 +2,6 @@
 <?
   if ($this->auth_user->loggedIn())
   {
-
     $system_messages = $this->auth_user->systemMessages();
 
     // if logged in...

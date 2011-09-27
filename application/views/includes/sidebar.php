@@ -21,12 +21,12 @@
     <? endif ?>
   </div>
 
-  <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
-  <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
+  <? $auth_dt_user = $this->auth_user->childModel('dt_user'); ?>
+  <? $auth_fr_user = $this->auth_user->childModel('fr_user'); ?>
   
   <? // EMPLOYER SECTION ?>
-  <? $myContests = $dt_user->numberOfContests('client', 'all'); ?>
-  <? $myJobs =$fr_user->numberOfJobs('active', true); ?>
+  <? $myContests = $auth_dt_user->numberOfContests('client', 'all'); ?>
+  <? $myJobs =$auth_fr_user->numberOfJobs('active', true); ?>
   <div class="section">
     <div class="header">
       <h4>Employer Account</h4>
@@ -48,9 +48,9 @@
   </div>
 
   <? // CONTRACTOR SECTION ?>
-  <? $myContests = $dt_user->numberOfContests('provider', 'all'); ?>
-  <? $myApplications = $fr_user->numberOfApplications('active'); ?>
-  <? $myJobs = $fr_user->numberOfApplications('hired'); ?>
+  <? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?>
+  <? $myApplications = $auth_fr_user->numberOfApplications('active'); ?>
+  <? $myJobs = $auth_fr_user->numberOfApplications('hired'); ?>
   <div class="section">
     <div class="header">
       <h4>Contractor Account</h4>
@@ -58,7 +58,7 @@
     </div>
     <div class="list">
       <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
-      <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $dt_user->numberOfContests('provider', 'all'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
+      <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
       <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
       <? if( !$this->auth_user->hasRole('provider') ): ?>
       <div class="list-overlay">
