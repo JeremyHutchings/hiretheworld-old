@@ -1249,7 +1249,7 @@ class Users extends CI_Controller {
 
       $data['activities'] = $this->user->activities($profile_type);
 
-      // Providers (Freelancers, Contractors)
+      // Providers (Freelancers, Contractors, Workers, Talants, Contestants, Employees)
       if ($this->user->isProvider())
       {
         $this->load->model('portfolio', 'portfolio', true);
@@ -1310,7 +1310,7 @@ class Users extends CI_Controller {
 
         $data['view'] = 'users/profile-employer';
         $data['view_tab'] = "users/profile-employer-$page";
-        $data['assets'] = get_assets(($data['edit'])?'employer/profileEdit':'users/profile');
+        $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
       }
       if( $this->auth_user->user_name && $this->fr_user->numberOfJobs('active', true) > 0 )
       {

@@ -2332,23 +2332,11 @@ class HTW_User extends BaseModel
    */
   public function activities($usertype = null)
   {
-    if ( !isset($usertype) )
-    {
-      if ($this->isClient())
-      {
-        $usertype = "Client";
-      }
-      else if ($this->isProvider())
-      {
-        $usertype = "Provider";
-      }
-    }
-
     $index = '_activities_'.$this->id;
-    if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
+    if( !isset($this->_custom_vars[$index]) )
     {
       $index = $index.'_'.$usertype;
-      $this->$index = $this->db->query(
+      $this->_custom_vars[$index] = $this->db->query(
       "
       SELECT * FROM
       (SELECT 'contest' AS activity_type, dt_projects_winners.id AS `source_id`, dt_projects.id AS `project_id`, dt_projects_winners.entry_id, dt_projects.owner_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
@@ -2362,18 +2350,12 @@ class HTW_User extends BaseModel
       SELECT 'job' AS activity_type, fr_assignments.id AS `source_id`, fr_jobs.id AS `project_id`, 0 AS `entry_id`, fr_jobs.owner_id AS `user_id`, IFNULL(fr_assignments.start_date, fr_jobs.estimated_start_date) AS `start_date`, IFNULL( IFNULL(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) AS `end_date`, IFNULL(DATEDIFF(fr_assignments.end_date, fr_assignments.start_date), fr_jobs.duration) AS `duration_days`
       FROM fr_jobs
       LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
-      WHERE STATUS NOT IN (3, 5) AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
+      WHERE STATUS > 2 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
       WHERE user_id = $this->id
       GROUP BY project_id
-      ORDER BY end_date DESC;
-      "
-      )->result();
-    }
-    if( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]) )
-    {
-      $index = $index.'_'.$usertype;
-      $this->$index = $this->db->query(
-      "
+
+      UNION
+
       SELECT * FROM
       (SELECT 'contest' activity_type, dt_projects_winners.id AS `source_id`, dt_entries.project_id, dt_projects_winners.entry_id, dt_entries.designer_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
       FROM dt_projects_winners
@@ -2390,7 +2372,7 @@ class HTW_User extends BaseModel
       "
       )->result();
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   public function updateJobs()
