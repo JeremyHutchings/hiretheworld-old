@@ -40,3 +40,11 @@ th {
   border-bottom: 1px solid #515151;
   padding-left:10px;
 }
+
+a:visited.mdd-message-sender {
+  color: #21a8cf;
+}
+
+a.mdd-message-sender {
+  text-decoration: none;
+}

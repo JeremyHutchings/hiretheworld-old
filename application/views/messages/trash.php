@@ -11,8 +11,8 @@
     
 <? foreach($messages as $message): ?>     
     <tr class="<?= ( $message->read == 0  && $message->sender_id != $user->id )? "new" : "read"  ?>">
-      <td><div class="mdd-message-sender"><?= _htmltransform($message->sender) ?></div></td>
-      <td><div class="mdd-message-sender"><?= _htmltransform($message->receiver) ?></div></td>
+      <td ><a class="mdd-message-sender" href = " <?= site_url('profile/'._htmltransform($message->sender)) ?>"><?= _htmltransform($message->sender) ?></a></td>
+      <td><a class="mdd-message-sender" href = " <?= site_url('profile/'._htmltransform($message->receiver)) ?>"><?= _htmltransform($message->receiver) ?></a></td>
       <td><a href="<?= HTW.'messages/view/'.$message->id ?>" title="View Thread"><?= _htmltransform($message->subject) ?></a></td>
       <td><?= date('M d, Y g:i A', strtotime($message->date_sent)) ?></td>
     </tr>
