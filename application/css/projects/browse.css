@@ -113,6 +113,26 @@
 {
   border-right: 1px solid #DCDDDC;
 }
+#browse .featured .overlay
+{
+  background-image: url('/application/images/featured-project.png');
+  background-repeat: no-repeat;
+  font-size: 14px;
+  font-weight: bold;
+  padding-left: 14px;
+  padding-top: 2px;
+
+  position: absolute;
+  margin-left: 452px;
+  margin-top: 24px;
+  width: 82px;
+  height: 30px;
+}
+#browse .highlight
+{
+  background-color: #FFFFCC;
+  border-color: #FFE442;
+}
 #user-filters a
 {
   margin-bottom: 5px;

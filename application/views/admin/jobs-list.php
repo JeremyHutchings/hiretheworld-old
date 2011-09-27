@@ -19,21 +19,24 @@
     <? foreach( $jobs as $job ): $job = $jobObject->load($job) ?>
       <tr>
         <td class="first">
-          <a href="<?= HTW.'/freelance/jobs/view/'.$job->id ?>" title="View Job"><?= $job->_html->id ?></a>
+          <a href="<?= site_url('/freelance/jobs/view/'.$job->id) ?>" title="View Job"><?= $job->_html->id ?></a>
         </td>
         <td>
-          <a href="<?= HTW.'/freelance/jobs/view/'.$job->id ?>" title="View Job"><?= $job->_html->title ?></a><br />
+          <a href="<?= site_url('/freelance/jobs/view/'.$job->id) ?>" title="View Job"><?= $job->_html->title ?></a><br />
           Category: <?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?><br />
         </td>
         <td>
           <?= $job->visibility() ?>
         </td>
         <td>
-          <? if ($job->deleted): ?><strong class="red">[deleted]</strong><br /><? endif ?>
+          <? if ($job->deleted): ?>
+          <strong class="red">deleted</strong>
+          <? else: ?>
           <?= $job->status('short') ?>
+          <? endif ?>
         </td>      
         <td>
-          <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
+          <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
         </td>
         <td>
           <?= $job->type() ?><br />
@@ -43,7 +46,7 @@
         </td>      
         <td><? if ($job->publish_date) echo format($job->publish_date,'m/d/y g:ia'); ?></td>
         <td>
-          <a href="<?= HTW.'admin/loginAs/'.$job->owner_id.'/' ?>" target="_blank" title="Login as User">
+          <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
             <?= $job->owner()->_html->user_name ?>
           </a><br />
           <?= $job->owner()->_html->first_name.' '.$job->owner()->_html->last_name ?><br />
@@ -53,12 +56,12 @@
         <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active,'m/d/y g:ia') ?></td>
         <td>
           <? if ($job->deleted): ?>
-          <a href="<?= HTW.'/freelance/jobs/adminRestore/'.$job->id ?>" class="delete">[Restore]</a>
+          <a href="<?= site_url('/freelance/jobs/adminRestore/'.$job->id) ?>" class="delete">[Restore]</a>
           <? else: ?>
           <? if ($job->is('pending')): ?>
-          <a href="<?= HTW.'freelance/jobs/adminApprove/'.$job->id?>">[Approve]</a>
+          <a href="<?= site_url('freelance/jobs/adminApprove/'.$job->id) ?>">[Approve]</a>
           <? endif ?>
-          <a href="<?= HTW.'/freelance/jobs/adminDelete/'.$job->id ?>" class="delete">[Delete]</a>
+          <a href="<?= site_url('/freelance/jobs/adminDelete/'.$job->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
         </td>
       </tr>

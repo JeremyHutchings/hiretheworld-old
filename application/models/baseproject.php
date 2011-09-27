@@ -30,6 +30,12 @@ abstract class BaseProject extends BaseModel
   /** @var integer */
   protected $_project_deleted;
   /** @var integer */
+  protected $_project_featured;
+  /** @var integer */
+  protected $_project_rank;
+  /** @var integer */
+  protected $_project_display;
+  /** @var integer */
   protected $_project_global_status;
   /** @var date */
   protected $_project_modified;
@@ -154,6 +160,10 @@ abstract class BaseProject extends BaseModel
       $this->_project_deleted = $this->{$this->_project_field_deleted};
     }
 
+    $this->_project_featured = $this->project_get_featured();
+    $this->_project_rank = $this->project_get_rank();
+    $this->_project_display = $this->project_get_display();
+
     // $this->_project_global_status must be set before
     // self::project_get_visible is called.  See function notes.
     $this->_project_global_status = $this->project_get_global_status();
@@ -268,6 +278,57 @@ abstract class BaseProject extends BaseModel
   public function project_get_deleted()
   {
     return ($this->_project_field_deleted !== '') ? $this->{$this->_project_field_deleted} : 0;
+  }
+
+  /**
+   * return featured 'flag'
+   *
+   * The featured 'flag' is sorted descending, so the higher the
+   * featured value, the higher in the sort order it will be.  The
+   * intended range of this flag is 0|1, but this may be extended in the
+   * future (as long as all subclasses can agree on a range of featured
+   * values).
+   *
+   * If a job cannot be featured, fall back to the default of '0' for
+   * 'not featured'.
+   *
+   * @return int
+   */
+  public function project_get_featured()
+  {
+    return 0;
+  }
+
+  /**
+   * return rank value
+   *
+   * Within a 'featured' class, the rank value sorts jobs according to
+   * an arbitrary 'importance' criteria.  Jobs are sorted descending by
+   * 'featured', and then descending by 'rank'.  Higher ranked jobs are
+   * sorted before lower ranked jobs.
+   *
+   * If a job does not define a rank, fall back to the default of '0'.
+   *
+   * @return int
+   */
+  public function project_get_rank()
+  {
+    return 0;
+  }
+
+  /**
+   * return a display options bitfield
+   *
+   * Display options are stored as a bitfield within the project_display
+   * field.
+   *
+   * Display options are defined in SystemProject::$_DISPLAY_OPTIONS.
+   *
+   * @return int
+   */
+  public function project_get_display()
+  {
+    return 0;
   }
 
   /**
