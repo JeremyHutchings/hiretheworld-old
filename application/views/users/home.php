@@ -144,8 +144,11 @@
 
             <? if ( $contest->status('Open') ): ?>
               <td> <?= $timeRemaining ?>
-              <? if ($contest->numberOfEntries() > 0): ?>
-                <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
+              <? if ($contest->entriesSinceLastRated() > 0): ?>
+                
+
+                  <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
+                 
               <? endif ?>
               </td>              
               
