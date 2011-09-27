@@ -480,7 +480,7 @@
     <? endif ?>
   </div>
 
-  <div class="span-5 last">
+  <div class="span-4 last">
     <div class="widget help">
       <h4>Welcome to your new Dashboard and Navigation System</h4>
       <p>We’ve been working hard to integrate creative contests and individual jobs into on seamless user interface.</p>
