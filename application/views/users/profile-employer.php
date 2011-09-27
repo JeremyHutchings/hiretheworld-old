@@ -61,7 +61,7 @@
           <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">[change avatar]</a>
         <? endif ?>
       </div>
-      <div class="span-21">
+      <div class="span-21 last">
         <div class="span-15 profileNameTitle">
           <span class="profileName"><?= $user->_html->displayName() ?></span>
           <? if( $edit ): ?>
@@ -231,16 +231,15 @@
           case 'job':
             $jobObject->read($activity->project_id);
             $activityObject = $jobObject;
-            $activityObject->activity_type = 'job';
             $assignmentObject->read($activity->source_id);
-            $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type);
+            $ratings = rating::feedback($user, $assignmentObject, 'job');
 
             $class = 'job';
             $contest_type = 'Freelance Job';
-            if( isset($assignmentObject->reason_id) )
-              $status = "Closed";
-            else if( !isset($activity->source_id) or $activityObject->status == candidate::$_STATUS['hired'] or $activityObject->status == candidate::$_STATUS['pending'] )
+            if( $activityObject->is('active') )
               $status = 'Open';
+            else
+              $status = "Closed";
               
             if ($activityObject->type == 'f' )
               $activityObject->type = 'Fixed Budget';

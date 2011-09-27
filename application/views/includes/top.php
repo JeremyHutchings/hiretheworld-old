@@ -80,7 +80,7 @@
             <li><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
             <li id ="searchRow">
               <img id="searchLeft" src="<?= site_url('application/images/search-left.png') ?>" />
-              <div id="searchBg"><form id="searchForm"><input id="searchText"></form></div>
+              <div id="searchBg"><form id="searchForm"><input id="searchText" /></form></div>
               <a href="#" id="searchBtn"><img src="<?= site_url('application/images/search-button.png') ?>" /></a>
             </li>
           </ul>

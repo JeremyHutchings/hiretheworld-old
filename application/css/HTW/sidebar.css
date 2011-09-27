@@ -288,7 +288,7 @@
 }
 
 /* Profile image */
-.sidebar .profile img {
+.sidebar .profile img.avatar {
   float: left;
   min-width: 50px;
   max-width: 50px;
@@ -317,10 +317,18 @@
 /* Completeness bar container */
 .sidebar .profile .mini-completeness {
   width: 98%;
-  margin-top: 0.8em;
+  margin-top: 1em;
 }
 .sidebar .profile .mini-completeness p {
   font-size: 80%;
   line-height: 1.2;
   margin: 0.5em 0 0 0;
+}
+
+.profile-badge {
+  position: absolute;
+  z-index: 1;
+  left: 38px;
+  top: 48px;
+  cursor: help;
 }

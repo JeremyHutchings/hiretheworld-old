@@ -109,7 +109,7 @@
             $activityObject->budget = $activityObject->combinedPrizeAmounts();
             $ratings = rating::feedback($user, $activityObject, $activity->activity_type);
             
-            $status = 'Closed';
+            $status = '';
             $activityName = $activityObject->_html->name;
             $activityObject->activity_type = $activityObject->getContestType();
             switch($activityObject->activity_type)
