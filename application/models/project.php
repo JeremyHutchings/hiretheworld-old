@@ -175,6 +175,7 @@ class Project extends BaseProject
    */
   public function all($owner, $status = 'all')
   {
+    $this->db->where( 'deleted = 0' );
     if (is_object($owner))
     {
       if( $owner->exists() )
@@ -742,6 +743,7 @@ class Project extends BaseProject
     $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
     $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
     $this->db->join('categories', 'dt_project_types.category_id = categories.id');
+    $this->db->where('deleted', 0);
     $this->db->group_by('dt_projects.id');
     return parent::get( $conditions, $order_by, $return_type );
   }
@@ -1252,7 +1254,17 @@ class Project extends BaseProject
   {
     return strtotime( $this->end_date() ) < strtotime('now');
   }
-
+  
+  /**
+   * Returns 'true' if the project has been soft-deleted.
+   * 
+   * @return boolean
+   */
+  public function isDeleted()
+  {
+    return $this->deleted;
+  }
+   
   /**
    * Returns a boolean indicating whether $feature is in the project.
    *
