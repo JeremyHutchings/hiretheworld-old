@@ -110,6 +110,7 @@
         <p class = "plain-text">You have no notifications</p>
       <? endif ?>
     </div>
+    <? endif ?>
 
     <? /****************** Widget *****************/ ?>
     <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or ($this->auth_user->hasRole('client') and count($pr_contests) == 0 and count($pr_jobs) == 0 ) ): ?>
