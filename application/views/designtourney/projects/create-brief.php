@@ -135,7 +135,7 @@
           <p>We will use your email address to create you an account. You can skip this until the last step.</p>
           <?= form_label('Email Address', 'email_address') ?>
           <br />
-          <?= form_input( array('id'=>'email_address','name'=>'email_address') ); ?>
+          <?= form_input( array('id'=>'email_address','name'=>'email_address', 'class'=>'nosave') ); ?>
         </div>
       <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">

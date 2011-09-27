@@ -183,10 +183,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-start-contest']
     assert_true $driver[:class => 'error'].displayed?
 
-    #back home and start over ...
-    browse_to_new_project
-    click $driver[:link_text => 'Yes']
-
     form_fill_third_page 'bad_name'
     click $driver[:id => 'from-start-contest']
 
@@ -214,8 +210,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_third_page
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:class => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@class='notification-messages']/div/div"].text.include? "Congratulations"
 
     # add asserts here to check final output
   end
@@ -292,8 +288,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_third_page
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
   end
 
   def test_early_reg_bad_input
@@ -302,13 +298,14 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_logo_design
     form_fill_first_page
 
-    sendKeys $driver[:name => 'email_address'], 'wtf@somedomainthatdoesntexist.com'
-    click $driver[:id => 'copyright']
-    sleep 1
+
+    sendKeys $driver[:name => 'email_address'], 'wtf'
     assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
 
     $driver[:name => 'email_address'].clear
     sendKeys $driver[:name => 'email_address'], 'wtf'
+    sendKeys $driver[:name => 'email_address'], '@somedomainthatdoesntexist.com'
+    sleep 2
     assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
     
     $driver[:name => 'email_address'].clear
@@ -346,8 +343,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     sendKeys $driver[:name => 'email'], 'han_solo@mailinator.com'
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
   end
 

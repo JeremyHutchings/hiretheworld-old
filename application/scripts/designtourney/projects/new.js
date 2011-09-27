@@ -1,5 +1,7 @@
 var project_type_id;
 var timer;
+var validator;
+var active_element;
 
 function ordinal(n) {
   var rem = n % 10, str = "";
@@ -15,44 +17,48 @@ function ordinal(n) {
   return str;
 }
 
-function registerUser() {
-  var reg_url = $('#base_url').val()+'ajax/autoRegister/';
-  var type = 'email';
-  var registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>');
-  var email_address = $('input[name="email_address"]').clone(true);
-  email_address.attr('name', 'email');
+function registerUser( new_location ) {
+  if( $.trim( $('input[name="email_address"]').val() ) != '' ) {
+    var reg_url = $('#base_url').val()+'ajax/autoRegister/';
+    var type = 'email';
+    var registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>');
+    var email_address = $('input[name="email_address"]').clone(true);
+    email_address.attr('name', 'email');
 
-  var validator = $('#brief-form').validate();
-  registration_form.append(email_address);
-  var company = $('input[name="organization_name"]','#brief-form').clone(true);
-  registration_form.append(company);
-  $('body').append($(registration_form).hide());
-  if( $('input[name="email_address"]').valid() ) {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    registration_form.ajaxSubmit({
-      dataType: 'json',
-      success: function(data) {
-        $.modal.close();
-        registration_form.remove();
-        if( data.response === true ) {
-          $('#brief-form').ajaxSubmit();
+    registration_form.append(email_address);
+    var company = $('input[name="organization_name"]','#brief-form').clone(true);
+    registration_form.append(company);
+    $('body').append($(registration_form).hide());
+    if( $('input[name="email_address"]', '#brief-form').valid() ) {
+      registration_form.ajaxSubmit({
+        dataType: 'json',
+        success: function(data) {
+          registration_form.remove();
+          if( data.response === true ) {
+            window.location.href = new_location;
+          }
+          else {
+            validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
+          }
         }
-        else {
-          validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
-        }
-      }
-    });
-  } 
+      });
+    } 
+  }
+  else {
+    window.location.href = new_location; 
+  }
 }
 
-function saveBrief( element ) {
-  $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+function saveBrief( onsuccess ) {
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
     success: function(data) {
       updateViews( data );
-      $.modal.close();
-      element.focus();
+      if( $(active_element).length )
+        active_element.focus();
+      if( onsuccess !== null ) {
+        eval( onsuccess ); 
+      }
     }
   });
 }
@@ -114,7 +120,7 @@ function setup()
     }); 
   }
 
-  $('#brief-form').validate({
+  validator = $('#brief-form').validate({
     invalidHandler: function(form)
     {
       setTimeout(function()
@@ -136,14 +142,10 @@ function setup()
         value: $('input[name="'+id+'"]').val(),
         slide: function(event, ui) {
           $('input[name="'+id+'"]').val(ui.value);
+          active_element = undefined;
         },
         stop: function(event, ui) {
-          $('#brief-form').ajaxSubmit({
-            dataType: 'json',
-            success: function(data) {
-              updateViews( data ); 
-            }
-          });
+          $('input:first', '#brief-form').trigger('keyup');
         }
       });
     });
@@ -236,6 +238,9 @@ function setup()
 
 $(function()
 {
+  $('input, textarea, select').live('click', function(ev) {
+    active_element = $(this);
+  });
 
   $('#tab1').click(function(ev) { 
     if( $(this).parent().hasClass('future') ) {
@@ -299,17 +304,18 @@ $(function()
     showTab('project-type');
   });
 
-  $('input, textarea, select').live('keyup', function(ev) {
-    var element = $(this);
+  $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)').live('keyup', function(ev) {
     clearTimeout( timer );
     timer = setTimeout( function() {
-      console.log('changed');
-      saveBrief( element ); 
-    }, 750 );
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      saveBrief( "$.modal.close()" ); 
+    }, 2000 );
   });
 
   $('input[type="file"]').live('change', function(ev) {
-    saveBrief( $(this) ); 
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveBrief( "$.modal.close()" ); 
+    $.modal.close();
   })
       
  $('a.save').live('click', function(ev){
@@ -347,7 +353,7 @@ $(function()
   });
 
   $('input[name="name"]').live('blur', function(ev) {
-    $('#brief-form').valid();
+    $(this).valid();
   });
 
   $('#contest-details a.confirm').live('click', function(ev) {
@@ -362,7 +368,6 @@ $(function()
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
     $('input:first').change();
-    var validator = $('#brief-form').validate();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       var payment_form, registration_form, collection, i, new_element, email_address, type, company;
@@ -452,11 +457,6 @@ $(function()
     }
   });
 
-  $('input[name="email_address"]').live('keyup', function(ev) {
-    clearTimeout( timer );
-    timer = setTimeout( registerUser, 500 );
-  });
-
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
@@ -481,10 +481,10 @@ $(function()
   
   $('#create-brief a.confirm').live('click', function(ev){
     ev.preventDefault();
-    $('input:first').change();
-    if( $('form#brief-form').valid() ) {
+    if( $('#brief-form').valid() ) {
+      //save the brief, and then execute the code inside
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      window.location.href = $('#tab3').attr('href'); 
+      saveBrief( "registerUser( $('#tab3').attr('href') )" );
     }
   }); 
 

@@ -35,7 +35,7 @@
         <span class="contest-summary append-1"><?=  $project->_html->public_description ?></span>
       	<a href="#" id="edit-contest-summary" class="edit-contest-name">Edit?</a>
         <br />
-        <?= form_textarea('public_description', $project->_html->public_description, 'class="hidden span-15 required" maxlength="300"') ?>
+        <?= form_textarea('public_description', $project->public_description, 'class="hidden span-15 required" maxlength="300"') ?>
       </div>
       <hr class="append-bottom" />
       <? if( $balance_credit < $project->amount() ): ?>
