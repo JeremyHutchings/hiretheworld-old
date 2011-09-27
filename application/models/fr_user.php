@@ -157,7 +157,8 @@ class FR_User extends HTW_User
     if( !$this->exists() ) return 0;
     $CI = &get_instance();
     $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->count($filter);
+    $r = $CI->job->count($filter);
+    return $r;
   }
 
   /**
