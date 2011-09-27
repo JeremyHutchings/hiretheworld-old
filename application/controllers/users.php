@@ -1541,13 +1541,15 @@ class Users extends CI_Controller {
       $data['withdrawal_methods'] = prepare_for_dropdown($withdrawal_methods, 'name', 'type');
       $data['financials'] = $this->auth_user->financials($start_date, $end_date);
       $data['start_date'] = $start_date;
+      $data['filter_tab'] = 'activities';
+      $data['sidebar']    = '';
       $data['end_date'] = $end_date;
       $data['financialObject'] = $this->payment;
       $data['page_title'] = 'Financials &raquo; Activities';
       $data['page_description'] = '';
-      $data['page'] = 'activities';
       $data['assets'] = get_assets('users/financials');
       $data['view'] = 'users/financials';
+      $data['view_tab'] = 'users/financial-transactions';
       $this->load->view('includes/main', $data);
     }
     else
@@ -1570,16 +1572,21 @@ class Users extends CI_Controller {
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
+      
       for( $i = 0; $i <= 10; $i++ )
       {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
       }
+
       $data['page_title'] = 'Financials &raquo; Payment Methods';
       $data['page_description'] = '';
-      $data['page'] = 'payments';
+      $data['filter_tab'] = 'payments';
       $data['assets'] = get_assets('users/paymentMethods');
-      $data['view'] = 'users/payment-methods';
+      $data['sidebar']    = '';
+      $data['view'] = 'users/financials';
+      $data['view_tab'] = 'users/payment-methods';
+
       $this->load->view('includes/main', $data);
     }
     else
@@ -1737,11 +1744,14 @@ class Users extends CI_Controller {
       $data['methods'] = $this->auth_user->withdrawalMethods();
       $data['page_title'] = 'Financials &raquo; Withdrawal Methods';
       $data['page_description'] = '';
-      $data['page'] = 'withdrawals';
+      $data['filter_tab'] = 'withdrawals';
       $data['withdrawal_methods'] = prepare_for_dropdown(withdrawalMethod::$_TYPES, 'name', 'type');
       $data['types'] = withdrawalMethod::$_TYPES;
       $data['assets'] = get_assets('users/withdrawalMethods');
-      $data['view'] = 'users/withdrawal-methods';
+      $data['sidebar']    = '';
+      $data['view'] = 'users/financials';
+      $data['view_tab'] = 'users/withdrawal-methods';
+
       $this->load->view('includes/main', $data);
     }
     else

@@ -747,7 +747,7 @@ function get_assets($path)
 
      /* assets for financial controller */
     case 'users/financials':
-      $assets['style_sheets'] = array('users/financials.css','HTW/portal.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css','users/financials.css','HTW/portal.css');
       $assets['scripts'] = array('jquery/datepicker.js','jquery/draggable.js','users/financials.js','users/withdrawal-box.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
@@ -759,7 +759,7 @@ function get_assets($path)
       $assets['feedback_widget'] = true;
      break;
     case 'users/paymentMethods':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/portal.css','HTW/modal.css','HTW/tooltip.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/modal.css', 'HTW/tooltip.css', 'HTW/portal.css');
       $assets['scripts'] = array('jquery/tooltip.js','jquery/form.js','jquery/modal.js','users/payment-methods.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
