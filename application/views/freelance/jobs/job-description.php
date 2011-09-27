@@ -7,45 +7,60 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Job Title:', 'title') ?>
-          <?= form_input( array('id' => 'title', 'name' => 'title', 'class' => 'required job_field tip', 'maxlength' => 60, 'title' => 'The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.'), $job->title ) ?>
+          <?= form_input( array(
+            'id' => 'title',
+            'name' => 'title',
+            'class' => 'required job_field tip',
+            'maxlength' => 60,
+            'title' => 'The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.'
+          ), $job->title ) ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
-          <?= form_label('Category:','category_id') ?>
-          <?= form_dropdown('category_id',$categories,set_value('category_id',$job->subcategory()->category()->id),'class="required"') ?>
+          <?= form_label('Category:', 'category_id') ?>
+          <?= form_dropdown('category_id', $categories, set_value('category_id', $job->subcategory()->category()->id), 'class="required"') ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
-          <?= form_label('Subcategory:','subcategory_id') ?>
-          <?= form_hidden('selected_subcategory_id',set_value('subcategory_id',$job->subcategory_id)) ?>
+          <?= form_label('Subcategory:', 'subcategory_id') ?>
+          <?= form_hidden('selected_subcategory_id', set_value('subcategory_id', $job->subcategory_id)) ?>
           <select name="subcategory_id" class="required">
             <option>Select One</option>
           </select>
         </div>
 
-      </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-lg">
-          <?= form_label('Job Description:','description') ?>
-          </div>
-          <div class="span-10 last">
-          <?= form_textarea('description',set_value('description',$job->description),'class="help" id="description"') ?>
-          </div>
-          <div class="tooltip">
+        <div class="prepend-top append-bottom span-17 append-6">
+          <?= form_label('Specify the detailed job requirements. Be clear and concise about what kind of help you\'re looking for:','description') ?>
+          <?= form_textarea( array(
+            'id' => 'description',
+            'name' => 'description',
+            'class' => 'tip',
+            'title' => '
             <ul>
-              <li>Be clear and concise about what kind of help you're looking for.</li>
+              <li>Be clear and concise about what kind of help you\'re looking for.</li>
               <li>Specify detailed job responsibilities.</li>
               <li>Ask for portfolios and other work samples.</li>
               <li>Do not post your contact information.</li>
             </ul>
             <p>
             <strong>Job description template (example)</strong><br/><br/>
-            This job's needs and requirements are: ...<br/><br/>
+            This job\'s needs and requirements are: ...<br/><br/>
             Other scope or requirements that contractors will need to know include: ...<br/><br/>
             The specific expertise that I require for this project to be a success is/are: ...<br/><br/>
             My expected timeframe for delivery is: ...
-            </p>
+            </p>'
+          ), $job->description ) ?>
+        </div>
+
+      </div>
+
+        <div class="span-22 prepend-1 append-1 last append-bottom">
+          <div class="span-4 align-right header-lg">
+          </div>
+          <div class="span-10 last">
+          </div>
+          <div class="tooltip">
+            
           </div>
         </div>
 

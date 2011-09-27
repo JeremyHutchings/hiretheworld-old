@@ -259,11 +259,17 @@
 }
 
 #post-a-job input.job_field {
-  width: 400px;
+  width: 300px;
 }
 
 #post-a-job select {
-  width: 247px;
+  width: 185;
+}
+
+#post-a-job textarea {
+  width: 290px;
+  padding: 5px;
+  height: 120px;
 }
 
 
