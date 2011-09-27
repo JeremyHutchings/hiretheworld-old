@@ -654,7 +654,7 @@ function get_assets($path)
 
      /* assets for notifications controller */
     case 'notifications/index':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'messages/notifications.css','HTW/portal.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'messages/notifications.css');
       $assets['category'] = 'notifications';
       break;
     case 'notifications/settings':
