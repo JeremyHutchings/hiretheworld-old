@@ -1,11 +1,14 @@
-<table class="span-24">
-  <tbody>
+<table class="records-list span-24">
+  <thead class = "header">
     <tr>
       <th class="span-1 last">&nbsp;</th>
       <th class="span-4 last">To</th>
       <th class="span-15 last">Subject</th>
       <th class="span-4 last">Date</th>
     </tr>
+  </thead>
+  <tbody>
+  
 <? foreach($messages as $message): ?>     
     <tr class="<?= ( $message->read == 0  && $message->sender_id != $user->id )? "new" : "read"  ?>">
       <td title="Delete Message"><a href="<?= HTW.'messages/delete/'.$message->id ?>"><img src="<?= HTW.'application/images/icon/list-item-delete.png' ?>"></a></td>

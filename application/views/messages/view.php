@@ -1,5 +1,5 @@
 <div id="content" class="container prepend-top">
-  <h3><?= $subject ?></h3>
+  <h4 class = "span-24 align-left bold"><?= $subject ?></h4>
   <? foreach($messages as $message): ?>
     <? 
       if($message->sender_id != $user->id)

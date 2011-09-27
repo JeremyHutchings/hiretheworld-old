@@ -22,7 +22,7 @@
         </li>
       </ul>
     </div>
-    
+    <br />
     <? $this->load->view($view_tab) ?>
   </div>
 </div>

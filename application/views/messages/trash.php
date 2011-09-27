@@ -1,11 +1,14 @@
-<table class="span-24">
-  <tbody>
+<table class="records-list span-24">
+  <thead class = "header">
     <tr>
       <th class="span-4 last">From</th>
       <th class="span-4 last">To</th>
       <th class="span-12 last">Subject</th>
       <th class="span-4 last">Date</th>
     </tr>
+  </thead>
+  <tbody>
+    
 <? foreach($messages as $message): ?>     
     <tr class="<?= ( $message->read == 0  && $message->sender_id != $user->id )? "new" : "read"  ?>">
       <td><div class="mdd-message-sender"><?= _htmltransform($message->sender) ?></div></td>
