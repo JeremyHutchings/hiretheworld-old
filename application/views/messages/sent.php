@@ -1,9 +1,9 @@
-<table class="records-list span-24">
+<table class="records-list span-19">
   <thead class = "header">
     <tr>
       <th class="span-1 last">&nbsp;</th>
-      <th class="span-4 last">To</th>
-      <th class="span-15 last">Subject</th>
+      <th class="span-3 last">To</th>
+      <th class="span-12 last">Subject</th>
       <th class="span-4 last">Date</th>
     </tr>
   </thead>
