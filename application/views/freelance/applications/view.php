@@ -96,7 +96,7 @@
         <div class="span-4 last">Total Earned</div>
         <div class="span-3 last">&nbsp;<?= money($candidate->totalEarned()) ?></div>
         <div class="span-4 last">Hours Paid</div>
-        <div class="span-3 last">&nbsp;<?= format_number($candidate->hours(),2) ?></div>
+        <div class="span-3 last">&nbsp;<?= 0 ?></div>
       </div>
     </div>
     <? // RIGHT SECTION ?>

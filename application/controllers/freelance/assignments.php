@@ -18,34 +18,6 @@ class Assignments extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
   }
-  
-  function index()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $data['user'] = $this->auth_user;
-      $data['jobObject'] = $this->job;
-      $data['assignmentObject'] = $this->assignment;
-
-      $assignmentsWorking = $this->assignment->get(array('provider_id' => $this->auth_user), array('start_date' => 'DESC', 'end_date' => 'DESC'));
-      $assignmentsManaging = $this->assignment->get(array('owner_id' => $this->auth_user), array('start_date' => 'DESC', 'end_date' => 'DESC'));
-      $data['assignments'] = array_merge($assignmentsWorking, $assignmentsManaging);
-
-      $data['page'] = 'assignments';
-      $data['view'] = "assignments/list";
-
-      $data['page_title'] = 'My Contracts';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('freelance/list');
-
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before viewing your assignments.');
-      redirect('users/login');
-    }
-  }
 
   public function view($id)
   {

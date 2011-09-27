@@ -44,7 +44,6 @@ class Home extends CI_Controller {
       $data['contests'] = array();
 
       $data['now'] = date('Y-m-d H:i:s', now());
-      $data['assignments'] = $this->fr_user->recentActiveAssignments();
       $data['cl_contests'] = $this->project->get(array('status' => 'all', 'owner_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
       $data['pr_contests'] = $this->project->get(array('status' => 'all', 'provider_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
       $data['cl_jobs'] = $this->job->get(array('status' => 'all', 'owner_id' => $this->auth_user->id, 'deleted' => 0), null, 5);

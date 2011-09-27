@@ -54,11 +54,7 @@
 
         <? // Browse section ?>
         <li class="<?= ($assets['category'] == 'browse')? 'nav-active' : 'nav-inactive' ?>">
-          <? if ($this->auth_user->isProvider()): ?>
-            <a class="aTop" href="<?= site_url('browse/OPEN') ?>">Find Work</a>
-          <? else: ?>
-            <a class="aTop" href="<?= site_url('browse/ALL') ?>">Find Work</a>
-          <? endif ?>
+          <a class="aTop" href="<?= site_url('browse') ?>">Find Work</a>
           <ul>
             <li><a href="<?= site_url('browse/OPEN') ?>">Find Jobs &amp; Contests</a></li>
             <li><a href="<?= site_url('contractors/browse-by-category/') ?>">Find Contractors</a></li>
