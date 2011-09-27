@@ -249,6 +249,19 @@
   margin: 0;
 }
 
+/**
+ *
+ * Freelance Job Posting Page (path-to-hired only)
+ *
+ */
+#post-a-job label {
+  display: block;
+}
+
+#post-a-job input.job_field {
+  width: 400px;
+}
+
 
 /**
  *
@@ -263,7 +276,7 @@
   font-size: 130%;
 }
 
-#start-a-contest input.project_field{
+#start-a-contest input.project_field {
   width: 400px;
 }
 

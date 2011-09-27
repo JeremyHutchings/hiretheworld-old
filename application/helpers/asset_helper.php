@@ -77,13 +77,13 @@ function get_assets($path)
       $assets['category'] = 'projects';
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;
-      /*
-      case 'projects/pdf':
-        $assets['style_sheets'] = array('designtourney/view.css', 'HTW/tooltip.css'); 
-        $assets['scripts'] = array('jquery/tooltip.js','jquery/modal.js','jquery/validate.js','jquery/form.js','designtourney/projects/view.js'); 
-        $assets['category'] = 'projects';
-        $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
-      break;*/
+    /*
+    case 'projects/pdf':
+      $assets['style_sheets'] = array('designtourney/view.css', 'HTW/tooltip.css');
+      $assets['scripts'] = array('jquery/tooltip.js','jquery/modal.js','jquery/validate.js','jquery/form.js','designtourney/projects/view.js');
+      $assets['category'] = 'projects';
+      $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
+    break;*/
     case 'projects/mine':
       $assets['style_sheets'] = array('HTW/portal.css');
       $assets['category'] = 'mine';
@@ -775,22 +775,71 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array('HTW/header.css','HTW/tooltip.css','freelance/view.css');
-      $assets['scripts'] = array('jquery/tooltip.js','freelance/applications/create.js');
+      $assets['style_sheets'] = 
+        array(
+          'HTW/header.css',
+          'HTW/tooltip.css',
+          'freelance/view.css'
+        );
+      $assets['scripts'] = 
+        array(
+          'jquery/tooltip.js',
+          'freelance/applications/create.js'
+        );
       break;
     case 'freelance/applications/hire':
-      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css');
-      $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js','freelance/applications/hire.js');
+      $assets['style_sheets'] = 
+        array(
+          'HTW/header.css',
+          'users/profile.css',
+          'freelance/view.css'
+        );
+      $assets['scripts'] = 
+        array(
+          'jquery/form.js',
+          'freelance/applications/view.js',
+          'freelance/jobs/interview.js',
+          'freelance/applications/hire.js'
+        );
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css');
-      $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js');
+      $assets['style_sheets'] = 
+        array(
+          'HTW/header.css',
+          'users/profile.css',
+          'freelance/view.css'
+        );
+      $assets['scripts'] = 
+        array(
+          'jquery/form.js',
+          'freelance/applications/view.js',
+          'freelance/jobs/interview.js'
+        );
       break;
 
     /* assets for jobs controller */
     case 'freelance/jobs/create':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'path-to-x.css','HTW/tooltip.css', 'HTW/modal.css', 'HTW/autocomplete.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/datepicker.js', 'jquery/jquery.tipTip.min.js', 'freelance/jobs/tip-tip-run.js', 'freelance/jobs/create.js', 'freelance/jobs/tabs.js', 'freelance/jobs/tab.loader.js', 'jquery/ui.js', 'jquery/form.js', 'jquery/modal.js');
+      $assets['style_sheets'] = 
+        array(
+          'HTW/tooltip.css', 
+          'HTW/tooltip.css',
+          'HTW/modal.css', 
+          'HTW/autocomplete.css',
+          'path-to-x.css'
+        );
+      $assets['scripts'] = 
+        array(
+          'jquery/ui.js',
+          'jquery/tooltip.js',
+          'jquery/datepicker.js', 
+          'jquery/jquery.tipTip.min.js', 
+          'jquery/form.js',
+          'jquery/modal.js',
+          'designtourney/projects/tip-tip-run.js',
+          'freelance/jobs/create.js',
+          'freelance/jobs/tabs.js', 
+          'freelance/jobs/tab.loader.js'
+        );
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;

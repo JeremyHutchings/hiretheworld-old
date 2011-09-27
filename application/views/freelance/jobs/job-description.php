@@ -1,27 +1,23 @@
 
 <div id="job-description" class="container">
-  <div class="span-24-box">
+  <div class="span-24 box">
+    <div class="boxContent">
 
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-lg">
-          <?= form_label('Job Title:','title') ?>
-          </div>
-          <div class="span-10 last">
-          <?= form_input('title',set_value('title',$job->title),'class="span-10 required help" maxlength="60"') ?>
-          </div>
-          <div class="tooltip">
-            The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.
-          </div>
+      <div class="span-22 prepend-top append-bottom">
+
+        <div class="append-bottom span-13 append-10">
+          <?= form_label('Job Title:', 'title') ?>
+          <?= form_input( array('id' => 'title', 'name' => 'title', 'class' => 'required job_field', 'maxlength' => 60), $job->title ) ?>
+          <span class="tip-bottom" title="The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.">
         </div>
 
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-lg">
-          <?= form_label('Job Category:','category_id') ?>
-          </div>
-          <div class="span-10 last">
+        <div class="append-bottom span-13 append-10">
+          <?= form_label('Category:','category_id') ?>
           <?= form_dropdown('category_id',$categories,set_value('category_id',$job->subcategory()->category()->id),'class="required"') ?>
-          </div>
         </div>
+
+      </div>
+
 
         <div class="span-22 prepend-1 append-1 last append-bottom">
           <div class="span-4 align-right header-sm">
