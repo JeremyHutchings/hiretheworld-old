@@ -10,7 +10,7 @@
           <?= form_input( array(
             'id' => 'title',
             'name' => 'title',
-            'class' => 'required tip',
+            'class' => 'required description_field tip',
             'maxlength' => 60,
             'title' => 'The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.'
           ), $job->title ) ?>
@@ -57,7 +57,7 @@
           <?= form_textarea( array(
             'id' => 'deliverable',
             'name' => 'deliverable'
-          ), $job->description ) // need to create new field ?>
+          ), $job->description ) // TODO need to create new field ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
@@ -75,6 +75,9 @@
             <hr />
           <? endforeach */ ?>
           <?= form_upload('file_1', '', '') ?>
+          <div>
+            <a href="#">Add more</a>
+          </div>
         </div>
 
         <hr />
@@ -83,130 +86,77 @@
           <h2>Choose your job type:</h2>
         </div>
 
-        <ul class="job_types">
+        <ul class="job_types span-23 append-bottom">
           <li class="span-7">
             <?= form_radio( array(
               'id' => 'hourly',
               'name'=>'type'
             ), '1' ); ?>
             <?= form_label('Hourly Pricing', 'hourly') ?>
-            <div class="hint">Perfect for ongoing work and jobs with an evolving scope.</div>
+            <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
+
+            <?= form_label('How long will your job last?', 'duration', array('class'=>'lite')) ?>
+            <?= form_dropdown('duration', $duration_types, $job->duration) ?>
+
+            <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
+            <?= form_dropdown('workload', $workload_types, $job->workload) ?>
+
+            <?= form_label('What is the rate per hour?', 'budget_input', array('class'=>'lite')) ?>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
+            <? // TODO rating bar ?>
           </li>
+
           <li class="span-7">
-            <?= form_radio( array(
-              'id' => 'fixed',
-              'name'=>'type'
-            ), '0' ); ?>
+            <?= form_radio( array('id' => 'fixed', 'name'=>'type'), '0' ); ?>
             <?= form_label('Fixed Budget', 'fixed') ?>
-            <div class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</div>
+            <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
+
+            <?= form_label('What is your total budget?', 'budget_input', array('class'=>'lite')) ?>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
           </li>
+
           <li class="span-7 last">
-            <?= form_radio( array(
-              'id' => 'per_unit',
-              'name'=>'type'
-            ), '0' ); ?>
+            <?= form_radio( array('id' => 'per_unit','name'=>'type'), '0' ); ?>
             <?= form_label('Per Unit', 'per_unit') ?>
-            <div class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</div>
+            <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
+
+            <?= form_label('What is your per-unit price?', 'budget_input', array('class'=>'lite')) ?>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
           </li>
         </ul>
 
+        <hr />
+
+        <a href="#"><h2>Advanced Options</h2></a>
+
+        <div id="advanced_options">
+
+          <div class="prepend-top append-bottom span-12 append-10">
+            <h3>Start Date:</h3>
+
+            <?= form_radio( array('id' => 'immediate', 'name'=>'start_date'), '1' ); ?>
+            <?= form_label('Immediately after hiring', 'immediate') ?>
+
+            <?= form_radio( array('id' => 'choose', 'name'=>'start_date'), '0' ); ?>
+            <?= form_label('Choose start date.', 'choose') ?>
+          </div>
+
+          <div class="prepend-top append-bottom span-12 append-10">
+            <h3>Job Visibility:</h3>
+
+            <?= form_radio( array('id' => 'public', 'name'=>'visibility'), '1' ); ?>
+            <?= form_label('Public', 'immediate') ?>
+            <p class="hint">Everyone and search engines can see the posting.</p>
+            <?= form_label('Don\'t allow search engines to view?', 'no_search') ?>
+
+            <?= form_radio( array('id' => 'private', 'name'=>'start_date'), '0' ); ?>
+            <?= form_label('Private', 'choose') ?>
+            <p class="hint">Only contractors you invite to this job will see the posting.</p>
+          </div>
+        </div>
+
       </div>
 
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-lg">
-          <?= form_label('Payment Type:', 'type') ?>
-          </div>
-          <div class="span-10 last align-left">
-            <?= form_dropdown('type', $job_types, $job->type, 'id="job_type_dropdown"') ?>
-          </div>
-        </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-lg">
-          <label for="budget" id="budget_label">Estimated Budget:</label>
-          </div>
-          <div class="span-10 last align-left">
-            <strong>$</strong>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input"') ?> <strong>USD</strong>
-          </div>
-        </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom hidden hourly_form">
-          <div class="span-4 align-right header-lg">
-          <?= form_label('Estimated Delivery:', 'duration') ?>
-          </div>
-          <div class="span-10 last align-left">
-            <?= form_dropdown('duration', $duration_types, $job->duration) ?>
-          </div>
-        </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom hidden hourly_form">
-          <div class="span-4 align-right header-lg">
-          <?= form_label('Estimated Workload:', 'workload') ?>
-          </div>
-          <div class="span-10 last align-left">
-            <?= form_dropdown('workload', $workload_types, $job->workload) ?>
-          </div>
-        </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom fixed_form">
-          <div class="span-4 align-right header-lg">
-             <?= form_label('Estimated Duration:','duration') ?>
-          </div>
-          <div class="span-10 last dependancy align-right">
-            <div class="span-3 align-right header-sm">
-            <?= form_label('Start Date:&nbsp;','estimated_start_date') ?>
-            </div>
-            <div class="span-6 last align-left">
-            <?= form_input('estimated_start_date',set_value('estimated_start_date',format($job->estimated_start_date,'Y-m-d')),'class="dateISO estimated_start_date"') ?>
-            </div>
-            <div class="span-3 append-bottom align-right header-sm">
-            <?= form_label('End Date:&nbsp;','estimated_end_date') ?>
-            </div>
-            <div class="span-6 last append-bottom align-left">
-            <?= form_input('estimated_end_date',set_value('estimated_end_date',format($job->estimated_end_date,'Y-m-d')),'class="dateISO estimated_end_date"') ?>
-            </div>
-          </div>
-        </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom align-right header-sm">
-          <div class="span-4">
-          <?= form_label('Make job posting private:','private') ?>
-          </div>
-          <div class="span-10 last">
-          <?= form_checkbox(array('name'=>'private', 'id'=>'private','value'=>'1','checked'=>set_checkbox('private','1',$job->isPrivate()))) ?>
-          <label for="private" class="hint" style="font-weight:normal">When checked, only contractors you invite can view the job posting</label>
-          </div>
-        </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-sm">
-          <?= form_label('Attachment:','attachment') ?>
-          </div>
-          <div class="span-10 last">
-          <? if( isset($job->file) ): ?>
-            <div class="span-11 last" id="file-container">
-              <div class="span-9">
-                <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$job->file) ?>" title="file"><?= $job->file ?></a>
-              </div>
-              <div class="span-2 last">
-                <a href="<?= HTW.'freelance/jobs/deleteFile/'.$job->id ?>" title="delete file" id="delete-file">delete</a>
-              </div>
-            </div>
-          <? endif ?>
-          <?= form_upload('attachment') ?>
-          <span class="hint">&nbsp;Must be less than 4MB</span>
-          </div>
-        </div>
-
-        <? if ( !$this->auth_user->hasHeardSource() ): ?>
-          <div class="span-22 prepend-1 append-1 last append-bottom">
-            <div class="span-4 align-right header-sm">
-              <?= form_label('How did you hear about HireTheWorld?','heard-about-us') ?>
-            </div>
-            <div class="span-10 last">
-            <div class="span-5 heard-about-us"><?= form_dropdown( 'heard-about-us', $heard_about_us ); ?></div>
-            </div>
-          </div>
-        <? endif ?>
-      </div>
-      </div>
+    </div>
+  </div>
+</div>

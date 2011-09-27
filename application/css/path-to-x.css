@@ -258,7 +258,7 @@
   display: block;
 }
 
-#post-a-job input {
+#post-a-job input.description_field {
   width: 300px;
 }
 
@@ -286,9 +286,29 @@
 }
 
 #post-a-job ul.job_types li .hint {
+  margin-left: 30px;
   font-size: 12px;
   line-height: 12px;
+  padding-top: 4px;
+}
+
+#post-a-job ul.job_types li label.lite {
+  margin: 12px 0 0 30px;
+  font-weight: normal;
+}
+
+#post-a-job ul.job_types li select {
   margin-left: 30px;
+}
+
+#post-a-job ul.job_types li span.dollar {
+  margin-left: 30px;
+  float: left;
+}
+
+#post-a-job ul.job_types li input.price {
+  width: 50px;
+  margin-left: 5px;
 }
 
 /**
