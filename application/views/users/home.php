@@ -64,6 +64,36 @@
     </div>
   <? endif ?>
   
+    <? /****************** Notifictaion *****************/ ?>
+    <div class="portalBlock span-15">
+      <div class="portalHeader">
+        <h3>Latest Notifications</h3>
+      </div>
+      <div class="portalContent">
+        <? if ( count( $notifications ) > 0 ): ?>
+          <? foreach ( $notifications as $notification ): ?>
+            <div class="<?= $notification->read ? '' : 'bold' ?>">
+              <a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>" title="Delete Notification" class="span-1">
+                <img src="<?= site_url('application/images/icon/list-item-delete.png') ?>" />
+              </a>
+              <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification span-10"><?= _htmltransform($notification->body) ?></a>
+              <div class="span-3 align-right">
+                <?= dateShort( $notification->date ) ?>
+              </div>
+            </div>
+            <hr class="span-14 prepend-top" />
+          <? endforeach ?>
+        <? else: ?>
+          <p class="span-14">You have no new notifications.<p>
+        <? endif ?>
+        <div class="span-14 align-right append-bottom">
+          <a href="<?= site_url('notifications') ?>">All Notifications</a>
+          <span class="divider">|</span>
+          <a href="<?= site_url('messages') ?>">Inbox</a>
+        </div>
+      </div>
+    </div>
+    
 
     <? /****************** Widget *****************/ ?>
     <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or ($this->auth_user->hasRole('client') and count($pr_contests) == 0 and count($pr_jobs) == 0 ) ): ?>
