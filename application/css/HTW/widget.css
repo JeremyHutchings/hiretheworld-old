@@ -16,68 +16,10 @@
   border-radius: 5px;
 }
 
-/* Grey Text */
-.widget .widget-header {
-  background-color: #f2f5f4;
-  border: 0px;
-  -webkit-border-radius: 0px;
-  height: 24px;
-}
-
 /* Image properties */
 .widget img.type {
   float: left;
   padding: 0.2em 0.5em;
-}
-
-/* Blue Text */
-.widget .bluetext{
-  display: inline;
-  font-size: 110%;
-  color: #0978BE;
-  font-weight: bold;
-}
-
-/* Link Color */
-.widget a.bluelink {
-  color: #0987BE;
-
-}
-
-.widget .widget-header h4 {
-  float: left;
-  display: inline-block;
-  font-weight: bold;
-  margin-top: 0.2em;
-  margin-bottom: 0em;
-  padding: 0;
-}
-.widget p,
-.widget h4 {
-  padding: 0.4em;
-}
-
-/* Status ( Open | Wrap Up | Closed ) */
-.widget .status{
-  color: #8C8F94;
-  font-weight: bold;
-}
-
-/* divider between texts */
-.widget span.divide {
-  border-right: 1px solid #5c5c5c;
-  margin: 0px 5px 0px 5px;
-  padding: 0;
-  height: 17px;
-}
-
-/* Widget Description */
-.widget .header {
-  padding-top: 2px;
-  font-size: 120%;
-  font-weight: bold;
-  vertical-align: super;
-  display: inline-block;
 }
 
 /* properties of Arrow pointing down */
@@ -94,6 +36,54 @@
   background: url("/application/images/widget/dashboard-widgets-up.png") no-repeat left;
   width: 25px;
   height: 25px;
+}
+
+/* Blue Text */
+.widget .bluetext{
+  display: inline;
+  font-size: 110%;
+  color: #0978BE;
+  font-weight: bold;
+}
+
+/* Link Color */
+.widget a.bluelink {
+  color: #0987BE;
+}
+
+/* Grey Text */
+.widget .widget-header {
+  background-color: #f2f5f4;
+  border: 0px;
+  -webkit-border-radius: 0px;
+  height: 24px;
+}
+
+.widget .widget-header h4 {
+  float: left;
+  display: inline-block;
+  font-weight: bold;
+  margin-top: 0.2em;
+  margin-bottom: 0em;
+  padding: 0;
+}
+
+.widget p,
+.widget h4 {
+  padding: 0.4em;
+}
+
+/* Status ( Open | Wrap Up | Closed ) */
+.widget .status{
+  color: #8C8F94;
+}
+
+/* divider between texts */
+.widget span.divide {
+  border-right: 1px solid #5c5c5c;
+  margin: 0px 5px 0px 5px;
+  padding: 0;
+  height: 17px;
 }
 
 /* Footer of the widget */
@@ -118,11 +108,17 @@
   padding-right: 4px;
 }
 
+.widget .widget-dropdown table{
+  margin-bottom: 0px;
+}
+
 /* Table styles */
 .widget .widget-dropdown td {
   background-color: transparent;
   padding-left: 4px;
   padding-right: 4px;
+  height: 37px;
+  vertical-align: top;
 }
 
 .widget .widget-dropdown th {
@@ -162,19 +158,6 @@
   color: #8C8F94;
   font-size: 90%;
   vertical-align: middle;
-}
-
-
-
-/* overwrite the td of stripped colors */
-.widget .widget-dropdown tbody  td {
-  height: 37px;
-  vertical-align: top;
-}
-
-
-.widget .widget-dropdown table{
-  margin-bottom: 0px;
 }
 
 .widget .widget-dropdown a.number 
@@ -221,7 +204,6 @@
 
 .widget .widget-dropdown tbody .status-icon {
   font-size: 10px;
-  
 }
 
 

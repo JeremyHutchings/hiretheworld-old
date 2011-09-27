@@ -2430,9 +2430,9 @@ class Project extends BaseProject
       
       if( $date->hours > 0 )
         if( $date->hours == 1 )
-          return (( !empty($ret) ) ? ' ' : '').$ret.$date->hours.' hour';
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hour';
         else
-          return (( !empty($ret) ) ? ' ' : '').$ret.$date->hours.' hours';
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hours';
           
       elseif( $date->minutes > 0 )
         if( $date->minutes == 1 )
