@@ -1,0 +1,68 @@
+<div class="span-19 append-bottom last">
+  <div class="span-19 last append-bottom">
+    <form id="date-form" action="<?= site_url('financials') ?>" method="post">
+    <div class="span-2 last">
+      <?= form_label('From', 'start_date') ?>
+    </div>
+    <div class="span-4 last">
+      <?= form_input('start_date', format($start_date,'Y-m-d'), 'class="required dateISO span-3"') ?>
+    </div>
+    <div class="span-1 last">
+      <?= form_label('To', 'end_date') ?>
+    </div>
+    <div class="span-10 last">
+      <?= form_input('end_date', format($end_date,'Y-m-d'), 'class="required dateISO span-3"') ?>
+      <a href="#" class="action small date">Go</a>
+    </div>
+    <?= form_submit('submit_button','','class="hidden"') ?>
+    </form>
+  </div>
+  <table class="records-list">
+    <tr class="header">
+      <th class="span-4">Date</th>
+      <th class="span-2">Ref #</th>
+      <th class="span-10">Description</th>
+      <th class="span-3">Amount</th>
+    </tr>
+    <? foreach( $financials as $financial ): $financial = $financialObject->load($financial) ?>
+      <tr>
+        <td><?= format($financial->date) ?></td>
+        <td>
+          <? if ( $this->auth_user->getsDebitedFor( $financial ) and !$financial->is('withdrawal') ): ?>
+            <a href="<?= site_url('invoice/'.$financial->id) ?>"><?= $financial->id ?></a>
+          <? else: ?>
+            <?= $financial->id ?>
+          <? endif ?>
+        </td>
+        <td><?= financial_description( $financial,$this->auth_user ) ?></td>
+        <td class="<?= ($financial->funded)? '' : 'not-funded' ?>">
+          <?= money($financial->amount($this->auth_user)) ?>
+        </td> 
+      </tr>
+    <? endforeach ?>
+  </table>
+  <div class="span-19 last">
+    <div class="span-8 prepend-11 last text-right">
+      <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
+      <table class="statement">
+        <tr>
+          <th>Previous Balance</th>
+          <td><?= money($this->auth_user->balance($start_date)) ?></td>
+        </tr>
+        <tr>
+          <th>Credits</th>
+          <td><?= money($this->auth_user->totalCredits($start_date,$end_date)) ?></td>
+        </tr>
+        <tr>
+          <th>Debits</th>
+          <td><?= money($this->auth_user->totalDebits($start_date,$end_date)) ?></td>
+        </tr>
+        <tr>
+          <th>Balance</th>
+          <td><?= money($this->auth_user->balance($end_date, null)) ?></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+<? $this->load->view('users/withdrawal-box') ?>
