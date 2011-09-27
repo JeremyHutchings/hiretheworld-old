@@ -122,7 +122,7 @@ class FR_User extends HTW_User
     $CI = &get_instance();
     $CI->load->model('job', 'job', true);
     $filter = array(
-      'owner_id'  => $this->auth_user,
+      'owner_id'  => $this->id,
       'status'    => $status,
       'deleted'   => 0
     );
