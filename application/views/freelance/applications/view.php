@@ -25,7 +25,7 @@
         </div>
       <? endif ?>
     
-      <div class="span-3 comment-profile-box">
+      <div class="span-3 comment-profile-box last">
         <img src="<?= $candidate->avatar() ?>" alt="<?= $candidate->_html->displayName() ?>" />
         <? $badge = $candidate->htwApproved(); ?>
         <? if ($badge): ?>
