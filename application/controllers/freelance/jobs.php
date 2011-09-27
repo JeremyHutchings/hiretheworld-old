@@ -136,33 +136,24 @@ class Jobs extends CI_Controller {
   */
   function create($error = null)
   {
-    if( $this->auth_user->loggedIn() )
-    {
-      $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
-      $data['categories'] = $this->categories();
-      $data['durations'] = $this->durations();
-      $data['workloads'] = $this->workloads();
-      $data['skills'] = $this->skills();
-      $data['job'] = $this->job;
-      $data['error'] = $error;
-      $data['job_types'] = job:: $_TYPES;
-      $data['workload_types'] = job:: $_WORK_LOADS;
+    $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
+    $data['categories'] = $this->categories();
+    $data['durations'] = $this->durations();
+    $data['workloads'] = $this->workloads();
+    $data['skills'] = $this->skills();
+    $data['job'] = $this->job;
+    $data['error'] = $error;
+    $data['job_types'] = job:: $_TYPES;
+    $data['workload_types'] = job:: $_WORK_LOADS;
 
-      $this->load->model_only('candidate');
-      $data['duration_types'] = candidate:: $_DELIVERY;
-      $data['view'] = 'jobs/form';
+    $this->load->model_only('candidate');
+    $data['duration_types'] = candidate:: $_DELIVERY;
+    $data['view'] = 'jobs/form';
 
-      $data['assets'] = get_assets('freelance/jobs/create');
-      $data['page_title'] ='Post a New Job' ;
-      $data['page_description'] = '';
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->history->push('freelance/jobs/create/');
-      $this->session->set_usermsg(9, 'Please log in before posting a job.');
-      redirect('users/login');  // checked message and aware of problems
-    }
+    $data['assets'] = get_assets('freelance/jobs/create');
+    $data['page_title'] ='Post a New Job' ;
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
   }
 
   function edit($id)

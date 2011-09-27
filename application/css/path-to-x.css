@@ -3,30 +3,36 @@
  * Tabs
  *
  */
+#post-a-job ul#tabs,
 #start-a-contest ul#tabs {
   font-size: 100%;
   padding: 0;
   margin: 0;
 }
+#post-a-job #tabs.steps,
 #start-a-contest #tabs.steps {
   list-style-type: none;
 }
+#post-a-job ul#tabs.steps,
 #start-a-contest ul#tabs.steps {
   padding-left: 0;
   margin: 0 1.5em 1.5em 0;
 }
+#post-a-job #tabs.steps li,
 #start-a-contest #tabs.steps li {
   display: inline-block;
   margin-right: 2em;
   font-weight: bold;
   font-size: 1.4em;
 }
+#post-a-job #tabs.steps li a,
 #start-a-contest #tabs.steps li a {
   color: #8c8f94;
   background: white;
   text-decoration: underline;
   padding: 0;
 }
+#post-a-job #tabs.steps li span,
 #start-a-contest #tabs.steps li span {
   position: relative;
   display: inline-block;
@@ -46,6 +52,7 @@
   border-top-left-radius: 3px;
   border-top-right-radius: 3px;
 }
+#post-a-job #tabs.steps li span:after,
 #start-a-contest #tabs.steps li span:after {
   content: " ";
   position: absolute;
@@ -56,7 +63,8 @@
   left: 0;
   background: transparent url('/application/images/process-tab-point-inactive.png') no-repeat 50% 100%;
 }
-/*#start-a-contest #tabs.steps a.action {
+/*#post-a-job #tabs.steps a.action,
+#start-a-contest #tabs.steps a.action {
   background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
   text-decoration: none;
   color: #fff;
@@ -75,11 +83,13 @@
   -moz-border-radius: 5px;
   border-radius: 5px;
 }
+#post-a-job #tabs.steps li.future a.action,
 #start-a-contest #tabs.steps li.future a.action {
   background: #7f7f7f;
   color: #bfbfbf;
   border: none;
 }
+#post-a-job #tabs.steps a.right,
 #start-a-contest #tabs.steps a.right {
   position: relative;
   left: 7em;
@@ -90,51 +100,61 @@
  * Tabs Variant States
  *
  */
-
+#post-a-job #tabs.steps li.current a,
 #start-a-contest #tabs.steps li.current a {
   color: #0978be;
 }
+#post-a-job #tabs.steps li.current span,
 #start-a-contest #tabs.steps li.current span {
   background: #0978be;
 }
+#post-a-job #tabs.steps li.current span:after,
 #start-a-contest #tabs.steps li.current span:after {
   background: transparent url('/application/images/process-tab-point-active.png') no-repeat 50% 100%;
 }
 
+#post-a-job #tabs.steps li.future a,
 #start-a-contest #tabs.steps li.future a {
   text-decoration: none;
   cursor: default;
-}  
-  
+}
+
 
 /**
  *
  * Content
  *
  */
+#post-a-job div.tabContent,
 #start-a-contest div.tabContent {
   padding: 0;
 }
+#post-a-job h2,
 #start-a-contest h2 {
   text-align: left;
   margin: 0;
 }
+#post-a-job div.tabContent,
 #start-a-contest div.tabContent {
   background: white;
   border: none;
 }
+#post-a-job .tabContent div.box,
 #start-a-contest .tabContent div.box {
   border: 1px solid black;
   border-radius: 5px;
   padding: 20px 0 0 0;
 }
+#post-a-job .grey-box,
 #start-a-contest .grey-box {
   border: 1px solid lightgrey;
   padding: 5px;
 }
+#post-a-job .box div.boxContent,
 #start-a-contest .box div.boxContent {
   padding: 15px 30px;
 }
+#post-a-job .logo-style-box,
 #start-a-contest .logo-style-box {
   height: 200px;
   margin-right: 40px;
@@ -143,27 +163,34 @@
   width: 302px;
   height: auto;
 }
+#post-a-job .grey,
 #start-a-contest .grey {
   color: grey;
 }
+#post-a-job label span,
 #start-a-contest label span {
   font-weight: normal;
 }
+#post-a-job .satisfaction-guaranteed-banner img,
 #start-a-contest .satisfaction-guaranteed-banner img {
   position: relative;
   left: -13px;
 }
+#post-a-job .contact-us .center,
 #start-a-contest .contact-us .center {
   margin-right: 10px;
 }
+#post-a-job .contact-us a,
 #start-a-contest .contact-us a {
   color: black;
   text-decoration: none;
 }
 
+#post-a-job .budget-level th.first,
 #start-a-contest .budget-level th.first {
   font-size: 180%;
 }
+#post-a-job .silver,
 #start-a-contest .silver {
   background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
   border: 1px solid #ccc;
@@ -172,48 +199,60 @@
   -moz-border-radius: 5px;
   border-radius: 5px;
 }
+#post-a-job .button-container,
 #start-a-contest .button-container {
   padding: 15px 15px;
 }
+#post-a-job .button-container h5,
 #start-a-contest .button-container h5 {
   margin: 0;
 }
+#post-a-job .button-container p,
 #start-a-contest .button-container p {
   font-size: 110%;
   margin: 0;
 }
+#post-a-job .logo-style label,
 #start-a-contest .logo-style label {
   margin-top: -3px;
 }
+#post-a-job .text-right,
 #start-a-contest .text-right {
   text-align: right;
 }
+#post-a-job .center,
 #start-a-contest .center {
   text-align: center;
 }
+#post-a-job .contest-name,
 #start-a-contest .contest-name {
   font-size: 180%;
 }
+#post-a-job .edit-contest-name,
 #start-a-contest .edit-contest-name {
   font-size: 80%;
 }
+#post-a-job #new-card div.span-23,
 #start-a-contest #new-card div.span-23 {
   padding: 5px 0;
 }
+#post-a-job label img,
 #start-a-contest label img {
   margin: 0 1px;
 }
+#post-a-job .large,
 #start-a-contest .large {
   font-size: 180%;
 }
+#post-a-job .price-summary hr,
 #start-a-contest .price-summary hr {
   margin: 0;
 }
-  
-  
+
+
 /**
  *
- * Design Project Type Page
+ * Design Project Type Page (path-to-payment only)
  *
  */
 #start-a-contest div.design-item.center h2 {
@@ -230,7 +269,7 @@
 
 /**
  *
- * Blue ribbon header
+ * Blue ribbon header (path-to-payment only)
  *
  */
 #start-a-contest .ribbon-img {
@@ -252,7 +291,7 @@
   color: #fff;
 }
 #start-a-contest .ribbon-img.blue h1,
-#start-a-contest .ribbon-img.blue a, 
+#start-a-contest .ribbon-img.blue a,
 #start-a-contest .ribbon-img.blue p {
   color: #fff;
 }
@@ -264,7 +303,7 @@
 
 /**
  *
- * Images at either end of the blue ribbon-img
+ * Images at either end of the blue ribbon-img (path-to-payment only)
  *
  */
 #start-a-contest .ribbon-img.blue span.ribbon-img-left {
@@ -285,41 +324,35 @@
   right: -20px;
   top: 0;
 }
-#start-a-contest #create-brief a.file
-{
+#start-a-contest #create-brief a.file {
   width: 300px;
   float: left;
   margin-right: 10px;
   display: block;
 
 }
-#start-a-contest #create-brief .files hr
-{
-  height: 0; 
+#start-a-contest #create-brief .files hr {
+  height: 0;
   margin: 5px 0 0 0;
 }
 
-#start-a-contest #start-contest a.help
-{
+#start-a-contest #start-contest a.help {
   padding-top:5px;
   display:block;
 }
 
-#start-a-contest #num-pages label
-{
+#start-a-contest #num-pages label {
   display: block;
-  padding: 10px 0 0 0; 
+  padding: 10px 0 0 0;
   font-weight: normal;
 }
 
-#start-a-contest #num-pages input 
-{
-  vertical-align: top; 
+#start-a-contest #num-pages input {
+  vertical-align: top;
   margin-top: 2px;
   margin-right: 10px;
 }
 
-#start-a-contest textarea
-{
-  height: 100px; 
+#start-a-contest textarea {
+  height: 100px;
 }
