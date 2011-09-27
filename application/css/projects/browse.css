@@ -113,6 +113,11 @@
 {
   border-right: 1px solid #DCDDDC;
 }
+#browse .highlight-entry
+{
+  background-color: #FFFFCC;
+  border-color: #FFE442;
+}
 #user-filters a
 {
   margin-bottom: 5px;

@@ -80,6 +80,10 @@
       $resultClasses = array();
       $resultClasses[] = 'result';
       $resultClasses[] = $isOpen ? 'open' : 'closed';
+      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
+      {
+        $resultClasses[] = 'highlight-entry';
+      }
     ?>
     <div class="<?= implode(' ', $resultClasses) ?>">
       <? if ( $proj->project_type != $this->config->item('sites')->freelance ): ?>
