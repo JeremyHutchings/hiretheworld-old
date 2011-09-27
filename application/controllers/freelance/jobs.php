@@ -287,7 +287,7 @@ class Jobs extends CI_Controller {
           if( $this->job->is('draft') )
           {
             $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
-            $this->history->push('freelance/jobs/draft');
+            $this->history->push('freelance/jobs/mine/draft');
           }
           else
           {

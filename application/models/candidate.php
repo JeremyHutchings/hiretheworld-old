@@ -321,7 +321,7 @@ class Candidate extends BaseModel
     elseif($this->status == self::$_STATUS['pending'])
       return 'Pending';
 
-    elseif($this->job()->acceptsApplications())
+    elseif(!$this->job()->acceptsApplications())
       return 'Closed';
 
 
@@ -352,7 +352,7 @@ class Candidate extends BaseModel
     elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] )
       return 'icon-status-green';
 
-    elseif( $this->job()->acceptsApplications() )
+    elseif( !$this->job()->acceptsApplications() )
       return 'icon-status-red';
       
     elseif( $this->status == self::$_STATUS['applied'] or $this->status == self::$_STATUS['interviewing'] )
@@ -375,7 +375,7 @@ class Candidate extends BaseModel
     if( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->assignment()->start_date));
-      return 'Hired '.$diff;
+      return 'Work started '.$diff;
     }
     else
     {
@@ -481,14 +481,13 @@ class Candidate extends BaseModel
 
   /**
    * Checks if the bid for this application can be changed.
-   * Applied, pending, withdrawn, rejected and hired applications cannot be changed
+   * Pending, withdrawn, rejected and hired applications cannot be changed
    *
    * @return boolean
    */
   public function allowBidChange()
   {
-    return ($this->exists() and $this->job()->is('negotiation')
-        and $this->status != self::$_STATUS['applied']
+    return ($this->exists() and $this->job()->acceptsApplications()
         and $this->status != self::$_STATUS['pending']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
@@ -633,10 +632,10 @@ class Candidate extends BaseModel
     {
       $this->status = self::$_STATUS[$startStatus];
     }
-    // If the freelancer was previously invited for this job, the status changes straight to 'interviewing'
+    // If the freelancer was previously invited for this job, the status changes straight to 'applied'
     elseif( $previousStatus == self::$_STATUS['invited'] )
     {
-      $this->status = self::$_STATUS['interviewing'];
+      $this->status = self::$_STATUS['applied'];
     }
     // If the freelancer had withdraw this application before - reapply
     elseif( $previousStatus == self::$_STATUS['withdrawn'] )

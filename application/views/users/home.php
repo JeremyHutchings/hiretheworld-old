@@ -143,8 +143,11 @@
 
             <? if ( $contest->status('Open') ): ?>
               <td> <?= $timeRemaining ?>
-              <? if ($contest->numberOfEntries() > 0): ?>
-                <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
+              <? if ($contest->entriesSinceLastRated() > 0): ?>
+                
+
+                  <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
+                 
               <? endif ?>
               </td>              
               
@@ -434,7 +437,7 @@
           <tr><th colspan = '4'><hr></th></tr> 
           </thead>
           <tfoot>
-          <tr><td colspan = '4'><hr></td></tr>
+          <tr><th colspan = '4'><hr></th></tr>
           </tfoot>
           <tbody>
             <? $counter = 0 ?>
