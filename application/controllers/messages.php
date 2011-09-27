@@ -45,6 +45,7 @@ class Messages extends CI_Controller {
     $data['view_tab']   = "messages/$page";
     $data['page_title'] = "Messages &raquo; $pageName";
     $data['page_description'] = '';
+    $data['sidebar'] ='';
     $data['assets']     = get_assets('messages/index');
     $this->load->view('includes/main', $data);
   }
@@ -208,6 +209,7 @@ class Messages extends CI_Controller {
     $data['assets'] = get_assets('messages/view');
     $data['page_title'] ='Messages &raquo; '.$this->message->subject;
     $data['page_description'] = '';
+    $data['sidebar'] = '';
     $this->load->view('includes/main', $data);
   }
 }

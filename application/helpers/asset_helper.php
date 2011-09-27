@@ -642,12 +642,12 @@ function get_assets($path)
 
      /* assets for messages controller */
     case 'messages/index':
-      $assets['style_sheets'] = array('messages/messages.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'messages/messages.css');
       $assets['scripts'] = array('messages/messages.js');
       $assets['category'] = 'messages';
       break;
     case 'messages/view':
-      $assets['style_sheets'] = array('HTW/modal.css','messages/messages.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/modal.css','messages/messages.css');
       $assets['scripts'] = array('jquery/form.js','jquery/modal.js','messages/view.js');
       $assets['category'] = 'messages';
       break;
