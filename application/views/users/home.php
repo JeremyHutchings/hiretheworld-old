@@ -54,8 +54,7 @@
               <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
             </div>
             <div class="small">
-              Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%<br />
-              Minimum 75% is required.
+              Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%. A minimum of 75% is required to earn money on an hourly or contract basis.
             </div>
           </div>
           <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
@@ -486,10 +485,10 @@
   <div class="span-4 last">
     <div class="widget help">
       <h4>Welcome to your new Dashboard and Navigation System</h4>
-      <p>We’ve been working hard to integrate creative contests and individual jobs into on seamless user interface.</p>
-      <p>We thank all of our community who helped give us feedback on the new system prior to it’s launch (in our <a href="/forum/">forum</a>).</p>
-      <p>For now we have put the product specs to our dashboard (<a href="#">here</a>) which described where all of your stuff is. We will be replacing this document with an instructional video for employers and contractors soon.</p>
-      <p>Thank you for your help!</p>
+      <p>We’ve worked hard to integrate creative contests and individual jobs into one seamless user interface.</p>
+      <p>We thank all of our community members who helped give us feedback on the new system prior to it’s launch (in our <a href="/forum/">forum</a>).</p>
+      <p>For now we’ve put the <a href="#">product specs for the dashboard here</a> - these describe where all of your stuff is. We'll be replacing this document with an instructional video for employers and contractors soon.</p>
+      <p>Thank’s for your help!</p>
       <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
     </div>
   </div>

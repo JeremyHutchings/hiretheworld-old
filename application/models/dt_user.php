@@ -515,23 +515,6 @@ class DT_User extends HTW_User {
   {
     $this->db->delete('dt_projects_watchers', array('project_id'=>$project->id, 'designer_id'=>$this->id));
   }
-
-  /**
-   * returns an array of a user's five most recent project objects
-   *
-   * @return array: stdObject
-   */
-  public function recentProjects()
-  {
-    if( $this->isProvider() )
-    {
-      return $this->db->select('dt_projects.*')->join('dt_entries', 'dt_entries.project_id=dt_projects.id')->where('dt_entries.designer_id = '.$this->id)->group_by('dt_projects.id')->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
-    }
-    else
-    {
-      return $this->db->select('dt_projects.*')->where('dt_projects.owner_id = '.$this->id)->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
-    }
-  }
   
   public function rated($object, $type = 'user', $site = 'designtourney')
   {
@@ -545,8 +528,7 @@ class DT_User extends HTW_User {
    *
    * @params project object $project, bool $daily
    * @return int
-   */
-  
+   */  
   public function entriesPerProject($project, $daily = false)
   {
     if ( $daily ) 
