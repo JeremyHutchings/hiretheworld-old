@@ -10,7 +10,7 @@
           <?= form_input( array(
             'id' => 'title',
             'name' => 'title',
-            'class' => 'required job_field tip',
+            'class' => 'required tip',
             'maxlength' => 60,
             'title' => 'The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.'
           ), $job->title ) ?>
@@ -52,27 +52,65 @@
           ), $job->description ) ?>
         </div>
 
+        <div class="append-bottom span-17 append-6">
+          <?= form_label('Describe what the end deliverables are for your job:','deliverable') ?>
+          <?= form_textarea( array(
+            'id' => 'deliverable',
+            'name' => 'deliverable'
+          ), $job->description ) // need to create new field ?>
+        </div>
+
+        <div class="append-bottom span-13 append-10">
+          <?= form_label('Skills Required:', 'skills') ?>
+          <span>Separate with commas. E.g. Programming, Photoshop, HTML</span>
+          <?= form_input('skills', set_value('skills', commaDelimit($job->skills(), 'name'))) ?>
+        </div>
+
+        <div class="files span-13 append-10 last prepend-top append-bottom">
+          <?= form_label('Upload File(s)') ?>
+          <span>Upload any files you think would help your job posting.</span>
+          <? /* foreach($job->files() as $file): $file = $fileObj->load($file) ?>
+            <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->name ?></a>
+            <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
+            <hr />
+          <? endforeach */ ?>
+          <?= form_upload('file_1', '', '') ?>
+        </div>
+
+        <hr />
+
+        <div class="span-23 prepend-top append-bottom">
+          <h2>Choose your job type:</h2>
+        </div>
+
+        <ul class="job_types">
+          <li class="span-7">
+            <?= form_radio( array(
+              'id' => 'hourly',
+              'name'=>'type'
+            ), '1' ); ?>
+            <?= form_label('Hourly Pricing', 'hourly') ?>
+            <div class="hint">Perfect for ongoing work and jobs with an evolving scope.</div>
+          </li>
+          <li class="span-7">
+            <?= form_radio( array(
+              'id' => 'fixed',
+              'name'=>'type'
+            ), '0' ); ?>
+            <?= form_label('Fixed Budget', 'fixed') ?>
+            <div class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</div>
+          </li>
+          <li class="span-7 last">
+            <?= form_radio( array(
+              'id' => 'per_unit',
+              'name'=>'type'
+            ), '0' ); ?>
+            <?= form_label('Per Unit', 'per_unit') ?>
+            <div class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</div>
+          </li>
+        </ul>
+
       </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-lg">
-          </div>
-          <div class="span-10 last">
-          </div>
-          <div class="tooltip">
-            
-          </div>
-        </div>
-
-        <div class="span-22 prepend-1 append-1 last append-bottom">
-          <div class="span-4 align-right header-lg">
-          <?= form_label('Skills Required:','skills') ?>
-          </div>
-          <div class="span-10 last long-field">
-          <?= form_input('skills',set_value('skills',commaDelimit($job->skills(),'name'))) ?>
-          <br/><span class="hint">Separate with commas.<br/>Ex.: Programming, Photoshop, HTML</span>
-          </div>
-        </div>
 
         <div class="span-22 prepend-1 append-1 last append-bottom">
           <div class="span-4 align-right header-lg">

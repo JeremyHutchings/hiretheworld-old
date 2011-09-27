@@ -258,7 +258,7 @@
   display: block;
 }
 
-#post-a-job input.job_field {
+#post-a-job input {
   width: 300px;
 }
 
@@ -272,6 +272,24 @@
   height: 120px;
 }
 
+#post-a-job ul.job_types li {
+  list-style-type: none;
+}
+
+#post-a-job ul.job_types li input {
+  width: auto;
+  float: left;
+}
+
+#post-a-job ul.job_types li label {
+  margin-left: 30px;
+}
+
+#post-a-job ul.job_types li .hint {
+  font-size: 12px;
+  line-height: 12px;
+  margin-left: 30px;
+}
 
 /**
  *
