@@ -51,6 +51,7 @@
                     <? elseif( $project->status('Draft') and $dt_user->owns($project) ): ?>
                       <? if( $project->isType('dt_project') ): ?>
                         <a href="<?= site_url( 'designtourney/projects/new/'.$this->project->id ) ?>" title="View Brief"><?= $project->_html->name ?></a>
+                        <a href=""></a> <!--@todo fill in this link with delete link-->
                       <? else: ?>
                       <a href="<?= site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="View Brief"><?= $project->_html->name ?></a>
                       <? endif ?>
