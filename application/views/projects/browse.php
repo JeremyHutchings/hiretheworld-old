@@ -11,7 +11,7 @@
   $defaultTab = '';
   if ($this->auth_user->exists())
   {
-    $defaultTab = ($this->auth_user->isProvider()) ? 'OPEN' : 'ALL';
+    $defaultTab = ($this->auth_user->hasRole('provider')) ? 'OPEN' : 'ALL';
   }
 
   $tabs = array();

@@ -95,19 +95,6 @@ class FR_User extends HTW_User
   }
 
   /**
-   * returns the amount of hours the user has spent on a freelance assignment (and on a freelance job if s/he's not a provider)
-   *
-   * @return float
-   */
-  public function hours()
-  {
-    if( $this->isProvider() )
-      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->where('fr_assignments.provider_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->get('fr_hours')->row()->amount;
-    else
-      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->get('fr_hours')->row()->amount;
-  }
-
-  /**
    * returns an array of team member (i.e. users in the same team) objects, considering the status
    *
    * @param string $status
@@ -193,25 +180,10 @@ class FR_User extends HTW_User
    */
   public function recentAssignments()
   {
-    if( $this->isProvider() )
+    if( $this->hasRole('provider') )
       return $this->db->select('fr_assignments.*')->where('provider_id = '.$this->id.' AND start_date IS NOT null')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
     else
       return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
-  }
-
-  /**
-   * returns an array of the five most recent "active" assignment objects in a descending order of end dates:
-   * for a provider, the assignments are active and closed-(but provider has not given final feedback yet)
-   * for an employer, the assignments are active
-   *
-   * @return array: stdObject
-   */
-  public function recentActiveAssignments()
-  {
-    if( $this->isProvider() )
-      return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT null AND ((reason_id IS null) OR (reason_id <> 4 AND value IS null))')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
-    else
-      return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.reason_id IS null')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
   }
   
   /**
@@ -221,7 +193,7 @@ class FR_User extends HTW_User
    * @param integer $job_id
    * @return array: stdObject
    */
-  public function frFeedbackAssignments( $job_id )
+  public function frFeedbackAssignments($job_id)
   {
     return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT null AND (reason_id IS NOT null AND value IS null)')->where('job_id', $job_id)->get('fr_assignments')->row();
   }
@@ -232,7 +204,7 @@ class FR_User extends HTW_User
    * @param string $filter null (by default), 'completed', or 'in progress'
    * @return integer
    */
-  public function numberOfAssignments($filter=null)
+  public function numberOfAssignments($filter = null)
   {
     $index = '_number_of_assignments_'.$this->id.'_'.$filter;
     if( !isset($this->_custom_vars[$index]) )
