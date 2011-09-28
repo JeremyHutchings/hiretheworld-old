@@ -55,11 +55,10 @@
         <? if( is_numeric( $project->project_type_id ) ): ?>
           <li class="<?= $class[2] ?>"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=2', true) ?>" id="tab2"><span>2</span>Design Brief</a></li>
           <li class="<?= $class[3] ?>"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=3', true) ?>" id="tab3"><span>3</span>Design Contest Details</a></li>
-          <li class="<?= $class[4] ?>"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=4', true) ?>" id="tab4">Start Your Contest</a></li>
+          <li class="<?= $class[4] ?> hidden right"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=4', true) ?>" id="tab4">Pay &amp; Start Your Contest</a></li>
         <? else: ?>
           <li class="future"><a href="#" id="tab2"><span>2</span>Design Brief</a></li>
           <li class="future"><a href="#" id="tab3"><span>3</span>Design Contest Details</a></li>
-          <li class="future"><a href="#" id="tab4">Start Your Contest</a></li>
         <? endif ?>
       </ul>
     </div>

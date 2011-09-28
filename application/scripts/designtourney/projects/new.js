@@ -170,6 +170,7 @@ function setup()
   }
    
   else if( $('input[name="step"]').val() == 4 ) {
+    $('#tab4').closest('li').removeClass('hidden');
     if( $('select[name="countryCode"]').length ) {
       $('select[name="countryCode"]').change(); 
     }
