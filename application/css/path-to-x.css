@@ -254,6 +254,7 @@
  * Freelance Job Posting Page (path-to-hired only)
  *
  */
+#post-a-job h3,
 #post-a-job label {
   display: block;
 }
@@ -276,12 +277,14 @@
   list-style-type: none;
 }
 
-#post-a-job ul.job_types li input {
+#post-a-job ul.job_types li input,
+#post-a-job div#advanced_options input {
   width: auto;
   float: left;
 }
 
-#post-a-job ul.job_types li label {
+#post-a-job ul.job_types li label,
+#post-a-job div#advanced_options label {
   margin-left: 30px;
 }
 
