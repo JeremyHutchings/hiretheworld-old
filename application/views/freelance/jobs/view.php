@@ -141,16 +141,14 @@
     <? if ($filter == 'description'): ?>
     <? $this->load->view('freelance/jobs/description') ?>   
     <? endif ?>
+    
     <? if ($this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
       
       <? if($filter == 'applicants') :?>
         <? $this->load->view('freelance/jobs/candidates') ?>
-      <? endif ?>
 
-      <? if($filter == 'workroom') :?>
+      <? elseif($filter == 'workroom') :?>
         <? $this->load->view('freelance/jobs/workroom') ?>
-      <? else: ?>
-        <? $this->load->view('freelance/jobs/description') ?>
       <? endif ?>
 
     <? // FREELANCER APPLICATION VIEW ?>
