@@ -1,6 +1,7 @@
 ul.dropdown {
   position: relative;
   list-style-type: none;
+  z-index: 999;
 }
 ul.dropdown li:last-child a {
   border-right: none;
