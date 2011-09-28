@@ -28,7 +28,8 @@
                 <th class="span-3">Ends</a></th>
                 <th class="span-2">Prize</a></th>
                 <th class="span-2">Entries</a></th>
-                <th class="span-4 last">Status</th>
+                <th class="span-3 last">Status</th>
+                <th class="span-1 last"></th>
               </tr>
             </thead>
             <tbody>
@@ -100,13 +101,30 @@
                     else
                       $remaining_time = $project->status();
                   }
-
+                  switch ($project->getContestType())
+                  {
+                    case category::$_TYPES['dt_project']:
+                      $type_url = "designtourney";
+                      break;
+                    case category::$_TYPES['idea_contest']:
+                      $type_url = "idea-contests";
+                      break;
+                    default:
+                      $type_url = "";
+                  }
                   ?>
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo(format($project->start_date,'M j, Y')); endif ?></td>
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo($remaining_time); endif ?></td>
                   <td class="span-2">$<?= number_format($project->combinedPrizeAmounts(),2) ?></td>
                   <td class="span-2"><?= $project->numberOfEntries() ?></td>
-                  <td class="span-4 last"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
+                  <td class="span-3"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
+                  <td class="span-1">
+                    <? if(!$project->published()): ?>
+                      <a href="<?= site_url( $type_url.'/projects/delete/'.$this->project->id ) ?>" class="action narrow" title="Delete Draft">
+                        <img src="<?= site_url( 'application/images/icon/CTA-delete-icon.png' ) ?>" />
+                      </a> 
+                    <? endif ?>
+                  </td>
                 </tr>
                 <? $projectObject->clear($project) ?>
                 <? endif ?>
