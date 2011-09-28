@@ -22,13 +22,13 @@
       <div class="append-bottom span-13 append-10">
         <? $org_desc = $project->question( 'organization_description' ); ?>
         <?= form_label( $org_desc->question_text, $org_desc->id ); ?>
-        <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $org_desc->id), 'maxlength'=>$org_desc->max_length) ); ?>
+        <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $org_desc->id ), 'maxlength'=>$org_desc->max_length) ); ?>
       </div>
       <? if( strtolower( $project_type->name ) == 'web page'): ?>
         <div class="append-bottom span-13 append-10">
           <? $ex_web = $project->question( 'existing_website' ); ?>
           <?= form_label( $ex_web->question_text, $ex_web->id ); ?>
-          <?= form_input( array('name'=>'question_'.$ex_web->id,'id'=>$ex_web->id, 'class'=>'project_field contest_question','value'=>$project->getAnswer( $ex_web->id), 'maxlength'=>$ex_web->max_length) ) ?>
+          <?= form_input( array('name'=>'question_'.$ex_web->id,'id'=>$ex_web->id, 'class'=>'project_field contest_question','value'=>$project->getAnswer( $ex_web->id ), 'maxlength'=>$ex_web->max_length) ) ?>
         </div>
         <hr />
       <? endif ?>

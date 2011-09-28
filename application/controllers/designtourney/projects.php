@@ -249,6 +249,7 @@ class Projects extends CI_Controller {
     if( !$this->auth_user->loggedIn() )
       $this->session->set_userdata('project_id', $this->project->id);
     $data['project']['name'] = $this->project->_html->name;
+    $data['project']['public_description'] = $this->project->_html->public_description;
 
     // payment page
     if( $this->input->post('step') == 4 )
