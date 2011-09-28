@@ -26,6 +26,12 @@ class SystemProject extends BaseModel
   /** @var integer */
   var $project_deleted;
   /** @var integer */
+  var $project_featured;
+  /** @var integer */
+  var $project_rank;
+  /** @var integer */
+  var $project_display;
+  /** @var integer */
   var $project_global_status;
   /** @var date */
   var $project_modified;
@@ -71,6 +77,14 @@ class SystemProject extends BaseModel
       3 => 'job',
       4 => 'project',
       5 => 'vt_contest'
+    );
+
+  // display bitfield values
+  static $_DISPLAY_OPTIONS =
+    array
+    (
+      'unset'     => 0,  // undefined / unset - display normally
+      'highlight' => 1,  // highlight entry
     );
 
   // global project status states (goes in project_global_status)
@@ -563,15 +577,10 @@ class SystemProject extends BaseModel
     $this->createJobFilterQuery($filter);
 
     // process order
-    // TODO: may not want to "order by" if we combine filters?
     $sort_order = $filter->getSQLOrder();
     if ($sort_order)
     {
-      // The only reason we're ordering by project_type
-      // is because for now, we want design contests to show up
-      // on top of the list ( they have a project_type of 2 and jobs have a
-      // project type of 3)
-      $sort_order = 'project_global_status,' . $sort_order;
+      $sort_order = 'project_global_status,project_featured DESC,project_rank DESC,' . $sort_order;
       $this->db->order_by($sort_order);
 
       // if we order-by, we also want to calculate ts_diff
@@ -579,7 +588,7 @@ class SystemProject extends BaseModel
     }
     else
     {
-      $this->db->order_by('project_global_status');
+      $this->db->order_by('project_global_status,project_featured DESC,project_rank DESC');
     }
 
     // pass limits directly into query
