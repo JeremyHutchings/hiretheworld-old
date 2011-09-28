@@ -499,6 +499,8 @@ $(function()
   });
 
   $('select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveBrief( "$.modal.close();" );
     $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() ); 
   });
 	$('#pay-with-paypal').live('click',function(ev)
