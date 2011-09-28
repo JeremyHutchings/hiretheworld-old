@@ -117,8 +117,8 @@
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo($remaining_time); endif ?></td>
                   <td class="span-2">$<?= number_format($project->combinedPrizeAmounts(),2) ?></td>
                   <td class="span-2"><?= $project->numberOfEntries() ?></td>
-                  <td class="span-3 last"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
-                  <td class="span-1 last">
+                  <td class="span-3"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
+                  <td class="span-1">
                     <? if(!$project->published()): ?>
                       <a href="<?= site_url( $type_url.'/projects/delete/'.$this->project->id ) ?>" class="action narrow" title="Delete Draft">
                         <img src="<?= site_url( 'application/images/icon/CTA-delete-icon.png' ) ?>" />

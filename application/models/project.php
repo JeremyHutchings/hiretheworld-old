@@ -175,7 +175,7 @@ class Project extends BaseProject
    */
   public function all($owner, $status = 'all')
   {
-    $this->db->where( 'deleted = 0' );
+    $this->db->where( 'deleted', 0 );
     if (is_object($owner))
     {
       if( $owner->exists() )

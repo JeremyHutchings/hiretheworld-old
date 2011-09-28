@@ -207,7 +207,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-    exit;
+      exit;
     }
 
     $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
