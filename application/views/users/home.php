@@ -65,8 +65,7 @@
   <? endif ?>
   
     <? /****************** Notifictaions *****************/ ?>
-    <? // Hidden for now ?>
-    <? if( false ): ?>
+    <? if( count($notifications) > 0 ): ?>
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -81,23 +80,25 @@
           <table class = "notification">
           <thead>
             <tr>
-              <th class="span-12">Message</th>
+              <th colspan='2' class="span-12">Message</th>
               <th class = "span-3"><span class = "icon-time-small">Time</span></th>
             </tr>
-            <tr><th colspan='5'><hr /></th></tr>
+            <tr><th colspan='3'><hr /></th></tr>
           </thead>
           <tfoot>
-            <tr><th colspan='5'><hr /></th></tr>
+            <tr><th colspan='3'><hr /></th></tr>
           </tfoot>
             
           <? foreach ( $notifications as $notification ): ?>
             <tr>
               <td class="<?= $notification->read ? '' : 'bold' ?>">
                 <a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>" title="Delete Notification" class="icon-delete delete"></a>
-                <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= _htmltransform($notification->body) ?></a>
+              </td>
+              <td>
+                <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification bold"><?= _htmltransform($notification->body) ?></a>
               </td> 
               <td>
-                  <?= dateShort( $notification->date ) ?>
+                <?= dateShort( $notification->date ) ?>
               </td>
             </tr>
           <? endforeach ?>

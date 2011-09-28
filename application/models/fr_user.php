@@ -228,6 +228,8 @@ class FR_User extends HTW_User
    */
   public function numberOfContractors()
   {
+    if( !$this->exists() ) return 0;
+
     $index = '_number_of_contractors_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
