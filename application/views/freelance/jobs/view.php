@@ -138,7 +138,9 @@
   <div class="span-24 prepend-top append-bottom last"><hr /></div>
     <div class="span-24">
 
-    
+    <? if ($filter == 'description'): ?>
+    <? $this->load->view('freelance/jobs/description') ?>   
+    <? endif ?>
     <? if ($this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
       
       <? if($filter == 'applicants') :?>
@@ -155,10 +157,7 @@
     <? elseif( $this->auth_user->hasApplied($job) ): ?>
       <? if($filter == 'application') :?>
         <? $this->load->view('freelance/jobs/application') ?>
-      <? else: ?>
-        <? $this->load->view('freelance/jobs/description') ?>
-      <? endif ?>
-    <? $this->load->view('freelance/jobs/description') ?>    
+      <? endif ?> 
     <? endif ?>
 
   </div>
