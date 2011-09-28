@@ -109,7 +109,6 @@
             $activityObject->budget = $activityObject->combinedPrizeAmounts();
             $ratings = rating::feedback($user, $activityObject, $activity->activity_type);
             
-            $status = 'Closed';
             $activityName = $activityObject->_html->name;
             $activityObject->activity_type = $activityObject->getContestType();
             switch($activityObject->activity_type)
@@ -128,11 +127,11 @@
           break;
         }
         ?>
-        <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
+        <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="Closed" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
             <hr class="span-16 activity-separator"/>
           <div itemscope="itemscope" itemtype="http://schema.org/Event" class=       "instance-info span-8">
             <div itemprop="name" class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
-            <div itemtypeclass="instance-status <?=$status?> append-bottom"><?=$status.' '.$contest_type?></div>
+            <div itemtypeclass="instance-status-Closed append-bottom"><?=$contest_type?></div>
             <div class="instance-type span-7 last"><strong>Type: </strong><?= $activityObject->type ?></div>
             <div itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" class="instance-budget span-7 last"><strong>Budget: </strong><span itemprop="price"><?= money($activityObject->budget) ?></span></div>
             <meta itemprop="startDate"    content="<?= $activity->start_date ?>"/>
