@@ -77,9 +77,7 @@ class Tasks extends CI_Controller {
     }
               
     $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
+    $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Process Transaction Cron Complete';
     //sendEmail($data, false);
