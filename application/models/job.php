@@ -210,7 +210,10 @@ class Job extends BaseProject
       unset($conditions['provider_id']);
     }
     if ( isset($conditions['status']) )
-      $conditions['status'] = self::statusFilter($conditions['status']);
+    {
+      $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
+      unset($conditions['status']);
+    }
     if ( isset($conditions['date_from']) )
     {
       $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
@@ -469,6 +472,7 @@ class Job extends BaseProject
   public function status($format = 'full')
   {
     if( !$this->exists() ) return 'Undefined';
+    if( $this->deleted ) return 'Deleted';
     
     if( $this->status == self::$_STATUS['draft'] )
       return 'Draft';

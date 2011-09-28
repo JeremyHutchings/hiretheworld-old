@@ -26,8 +26,8 @@
   <? $auth_fr_user = $this->auth_user->childModel('fr_user'); ?>
   
   <? // EMPLOYER SECTION ?>
-  <? $myContests = $auth_dt_user->numberOfContests('client', 'all'); ?>
-  <? $myJobs =$auth_fr_user->numberOfJobs('active', true); ?>
+  <? $myContests = $auth_dt_user->numberOfContests('client', array('Open', 'Wrap Up', 'Draft')); ?>
+  <? $myJobs =$auth_fr_user->numberOfJobs(array('active', 'draft'), true); ?>
   <div class="section">
     <div class="header">
       <h4>Employer Account</h4>
