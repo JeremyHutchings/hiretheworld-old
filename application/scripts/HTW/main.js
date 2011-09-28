@@ -109,8 +109,12 @@ function displayNotificationMessage() {
         content_container = $('<div class="container"></div>');
         header_yellow_container.after(content_container);
       } else {
+        var dashboard_container = $('#dashboard');
         content_container = $('#content');
-        if ( content_container.length === 1 ) {
+
+        if (dashboard_container.length === 1) {
+          content_container = dashboard_container;
+        } else if (content_container.length === 1) {
           if (content_container.attr('class').split(/\s+/).indexOf('container') === -1) {
             content_container = $('.container', content_container).first();
           }
@@ -124,7 +128,7 @@ function displayNotificationMessage() {
         }
       }
 
-      $(content_container).prepend('<div id="notification-messages" class="span-24"></div>');
+      content_container.prepend('<div id="notification-messages" class="span-24"></div>');
       notification_message_container = $('#notification-messages');
     }
 
@@ -146,6 +150,7 @@ function displayNotificationMessage() {
     });
   }
 }
+
 function queueNotificationMessage(type, msg) {
   var global_message_class;
   switch (type) {
@@ -170,8 +175,6 @@ function setNotificationMessage(type, msg) {
   displayNotificationMessage();
 }
 
-
-
 function confirmDelete() {
   return confirm('Are you sure you want to delete this?');
 }
@@ -193,7 +196,7 @@ $(function() {
     hoverTimeoutObj = setTimeout(function() {
       liContext.addClass("hover");
       liContext.find("a:first").addClass("hover");
-      
+
       if( (!liContext.is('.nav-active') && !liContext.is('.emptyNav-active')) || (liContext.is('.nav-active')) || (liContext.is('.emptyNav-active')) ) {
         liContext.find('img.invert').removeClass('hide');
         liContext.find('img.normal').addClass('hide');
@@ -206,7 +209,7 @@ $(function() {
       var tabOffset = tabObj.offset();
 
       // Used to move the dropdown menu up by activeOffset pixels.
-      var activeOffset = 11; 
+      var activeOffset = 11;
       if (tabObj.hasClass('nav-active') || tabObj.hasClass('emptyNav-active')) {
         // If the hovered item has the arrow on the bottom, we need to move the menu up more, to compensate.
         activeOffset = 19;
