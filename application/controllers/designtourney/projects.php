@@ -859,12 +859,7 @@ class Projects extends CI_Controller {
   {
     $this->project->read($project_id);
 
-    if (($this->project()->isDeleted() and !$this->auth_user->isAdministrator()) or !$this->project->exists())
-    {
-      $this->session->set_usermsg(4, 'This contest does not exist.');
-      redirect('home');
-      exit;
-    }
+    $this->checkDeleted();
 
     $this->checkType();
     $data['rated_5'] = $this->project->numberOfEntries(5);
