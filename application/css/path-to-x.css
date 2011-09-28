@@ -273,45 +273,52 @@
   height: 120px;
 }
 
-#post-a-job ul.job_types li {
+#post-a-job div#job_types li {
   list-style-type: none;
 }
 
-#post-a-job ul.job_types li input,
+#post-a-job div#job_types input,
 #post-a-job div#advanced_options input {
   width: auto;
   float: left;
 }
 
-#post-a-job ul.job_types li label,
+#post-a-job div#job_types label,
 #post-a-job div#advanced_options label {
   margin-left: 30px;
 }
 
-#post-a-job ul.job_types li .hint {
+#post-a-job div#job_types .hint,
+#post-a-job div#advanced_options .hint {
   margin-left: 30px;
   font-size: 12px;
   line-height: 12px;
   padding-top: 4px;
 }
 
-#post-a-job ul.job_types li label.lite {
+#post-a-job div#job_types label.lite {
   margin: 12px 0 0 30px;
   font-weight: normal;
 }
 
-#post-a-job ul.job_types li select {
+#post-a-job div#job_types select,
+#post-a-job div#advanced_options input#estimated_start_date {
   margin-left: 30px;
 }
 
-#post-a-job ul.job_types li span.dollar {
+#post-a-job div#job_types span.dollar {
   margin-left: 30px;
   float: left;
 }
 
-#post-a-job ul.job_types li input.price {
+#post-a-job div#job_types input.price {
   width: 50px;
   margin-left: 5px;
+}
+
+#post-a-job h2#advanced_options_toggle {
+  font-size: 12px;
+  color: inherit;
 }
 
 /**

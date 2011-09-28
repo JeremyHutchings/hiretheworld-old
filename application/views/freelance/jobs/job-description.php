@@ -3,7 +3,7 @@
   <div class="span-24 box">
     <div class="boxContent">
 
-      <div class="span-22 prepend-top append-bottom">
+      <div class="span-22 append-bottom">
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Job Title:', 'title') ?>
@@ -79,10 +79,13 @@
             <a href="#">Add more</a>
           </div>
         </div>
+      </div>
 
-        <hr />
+      <hr />
 
-        <div class="span-23 prepend-top append-bottom">
+      <div id="job_types" class="span-22 prepend-top append-bottom">
+
+        <div class="span-22 append-bottom">
           <h2>Choose your job type:</h2>
         </div>
 
@@ -124,30 +127,43 @@
             <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
           </li>
         </ul>
+      </div>
+      <? // job_types ?>
 
-        <hr />
+      <hr />
 
-        <a href="#"><h2>Advanced Options</h2></a>
+      <div id="advanced_options">
 
-        <div id="advanced_options">
+        <a href="#"><h2 id="advanced_options_toggle">Advanced Options</h2></a> <? // TODO show/hide triangle ?>
+
+        <div>
 
           <div class="prepend-top append-bottom span-12 append-10">
             <h3>Start Date:</h3>
 
-            <?= form_radio( array('id' => 'immediate', 'name'=>'start_date'), '1' ); ?>
+            <?= form_radio( array('id' => 'immediate', 'name'=>'now_or_later'), '1' ); ?>
             <?= form_label('Immediately after hiring', 'immediate') ?>
 
-            <?= form_radio( array('id' => 'choose', 'name'=>'start_date'), '0' ); ?>
+            <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later'), '0' ); ?>
             <?= form_label('Choose start date.', 'choose') ?>
+            <?= form_input( array(
+              'id' => 'estimated_start_date', 
+              'value' => set_value('estimated_start_date', format($job->estimated_start_date,'Y-m-d')),
+              'extra' => 'class="dateISO"') ) ?>
           </div>
 
-          <div class="prepend-top append-bottom span-12 append-10">
+          <div class="append-bottom span-12 append-10">
             <h3>Job Visibility:</h3>
 
             <?= form_radio( array('id' => 'public', 'name'=>'visibility'), '1' ); ?>
             <?= form_label('Public', 'immediate') ?>
             <p class="hint">Everyone and search engines can see the posting.</p>
             <?= form_label('Don\'t allow search engines to view?', 'no_search') ?>
+            <?= form_checkbox(array(
+              'name'=>'no_search', 
+              'id'=>'no_search',
+              'value'=>'1',
+              'checked'=>set_checkbox('no_search','1',$job->isPrivate()))) // TODO set this to find no_search ?>
 
             <?= form_radio( array('id' => 'private', 'name'=>'start_date'), '0' ); ?>
             <?= form_label('Private', 'choose') ?>
@@ -158,5 +174,7 @@
       </div>
 
     </div>
+    <? // advanced_options ?>
+
   </div>
 </div>
