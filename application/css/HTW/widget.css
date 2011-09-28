@@ -88,9 +88,10 @@
 /* divider between texts */
 .widget span.divide {
   border-right: 1px solid #5c5c5c;
-  margin: 0px 5px 0px 5px;
+  margin: 0px 5px -3px 5px;
   padding: 0;
-  height: 17px;
+  display: inline-block;
+  height: 14px;
 }
 
 /* Footer of the widget */
@@ -243,6 +244,9 @@
   margin-bottom: 0;
   padding-left: 0.2em;
   padding-right: 0.2em;
+}
+.widget.help a {
+  color: #01A5E6;
 }
 
 .widget.help:before {

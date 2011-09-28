@@ -121,13 +121,11 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" alt="" />
         <h4>Contests I Am Managing
         <span class="status">
-          (
-          <?= $dt_user->numberOfContests('client', 'Open') ?> Open
-          <span class="divide">&nbsp;</span>
-          <?= $dt_user->numberOfContests('client', 'Wrap Up')  ?> Wrap Up
-          <span class="divide">&nbsp;</span>
-          <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed
-          )
+          ( <?= $dt_user->numberOfContests('client', 'Open') ?> Open
+          <span class="divide"></span>
+          <?= $dt_user->numberOfContests('client', 'Wrap Up') ?> Wrap Up
+          <span class="divide"></span>
+          <?= $dt_user->numberOfContests('client', 'Complete') ?> Closed )
         </span>
         </h4>
         <? if( count($cl_contests) > 0 ): ?>
@@ -221,8 +219,8 @@
       <? endif ?>
       
       <div class="foot">
-        <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All </a></span>
-        <span class="divide">&nbsp;</span>
+        <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All</a></span>
+        <span class="divide"></span>
         <span class="bluetext"><a href="<?= site_url('designtourney/projects/new/') ?>" class=" bluelink last">Start a New Contest</a></span>
       </div>
     </div>
@@ -234,9 +232,9 @@
         <h4>Jobs I Am Managing 
         <span class="status">
           (<?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
-          <span class="divide">&nbsp;</span>
+          <span class="divide"></span>
           <?= $fr_user->numberOfJobs('hired', true); ?> In Progress
-          <span class="divide">&nbsp;</span>
+          <span class="divide"></span>
           <?= $fr_user->numberOfJobs('archive', true); ?> in Archive)
         </span>
         </h4>
@@ -329,8 +327,8 @@
       <? endif ?>
   
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All </a></div>
-        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All</a></div>
+        <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Job</a></div>
       </div>
     </div>
@@ -345,9 +343,9 @@
         <h4>Contests Entries
         <span class="status">
           (<?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
-          <span class="divide">&nbsp;</span>
+          <span class="divide"></span>
           <?= $dt_user->numberOfContests('provider', 'Wrap Up') ?>  Wrap Up
-          <span class="divide">&nbsp;</span>
+          <span class="divide"></span>
           <?= $dt_user->numberOfContests('provider', 'Complete') ?>  Closed)
         </span>
         </h4>
@@ -444,8 +442,8 @@
       <? endif ?>
 
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All </a></div>
-        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All</a></div>
+        <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="bluelink last">Browse Contests</a></div>
       </div>
     </div>
@@ -459,9 +457,9 @@
           (
           <?= $hire = $this->fr_user->numberOfApplications('hired') ?> 
           <?= ($hire != 1)? 'Jobs' : 'Job' ?>
-          <span class="divide">&nbsp;</span>
+          <span class="divide"></span>
           <?= $applied = $this->fr_user->numberOfApplications('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
-          <span class="divide">&nbsp;</span>
+          <span class="divide"></span>
           <?= $this->fr_user->numberOfApplications('archive') ?> in Archive
           )
         </span>
@@ -521,8 +519,8 @@
       <? endif ?>
       
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All </a></div>
-        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All</a></div>
+        <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
       </div>
     </div>
