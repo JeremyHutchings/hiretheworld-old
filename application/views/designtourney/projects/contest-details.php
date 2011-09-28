@@ -174,7 +174,7 @@
         </div>
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
-          <?= form_label('Blind Mode ('.( $project->inBudgetType('ps')? 'FREE' : money($ps->price, true) ).')', 'feature['.$ps->id.']'); ?>
+          <?= form_label('Blind Mode ('.( $project->inBudgetType('ps')? 'FREE' : money($ps->price, true) ).')', $ps->code); ?>
           <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', $ps->code); ?>
         </div>
 

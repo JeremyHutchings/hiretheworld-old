@@ -50,6 +50,8 @@ function registerUser( new_location ) {
 }
 
 function saveBrief( onsuccess ) {
+  if( timer !== null )
+    clearInterval( timer );
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
     success: function(data) {
@@ -59,7 +61,9 @@ function saveBrief( onsuccess ) {
       }
     }
   });
+  timer = setInterval( saveBrief, 10000 );
 }
+
 function updateViews( data ) {
   if( data.file ) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
@@ -143,7 +147,7 @@ function setup()
           active_element = undefined;
         },
         stop: function(event, ui) {
-          $('input:first', '#brief-form').trigger('keyup');
+          saveBrief();
         }
       });
     });
@@ -210,12 +214,7 @@ function setup()
           $('input[name="length"]').val(ui.value);
         },
         stop: function(event, ui) {
-          $('#brief-form').ajaxSubmit({
-            dataType: 'json',
-            success: function(data) {
-              updateViews( data ); 
-            }
-          });
+          saveBrief(); 
         }
       }).sliderLabels();
     }, 0 );
@@ -307,6 +306,12 @@ $(function()
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       saveBrief( "$.modal.close(); alert('Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!');" ); 
   });
+
+ $('input[name="file_1"]').live('change', function(ev) {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveBrief( "$.modal.close();" ); 
+   
+ });
   
   $(".file-remover").live("click", function(ev) {
     ev.preventDefault();
@@ -346,7 +351,7 @@ $(function()
     $('input:first').change();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      window.location.href = $('#tab4').attr('href');
+      saveBrief( "window.location.href = $('#tab4').attr('href')" );
     }
   });
 
@@ -545,6 +550,11 @@ $(function()
     });
   });
 
+  $('input[name="promo_code"]').live('change', function(ev) {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveBrief( "$.modal.close();" );
+  });
+
   $('#cancel-promo, #ok-promo').live('click', function(ev) {
     ev.preventDefault();
     $('#promo-field').remove();
@@ -557,7 +567,12 @@ $(function()
     $(this).closest('form').submit();
   });
 
+  $('#contest-details input').live('change', function(ev) {
+    saveBrief();
+  });
+
   setup();
-  setTimeout( saveBrief, 5000 );
+  if( $('input[name="step"]').val() >= 2 )
+    saveBrief();
  
 });
