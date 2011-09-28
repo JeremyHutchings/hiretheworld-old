@@ -1239,7 +1239,7 @@ class Users extends CI_Controller {
 
       $data['activities'] = $this->user->activities($profile_type);
 
-      // Providers (Freelancers, Contractors, Workers, Talants, Contestants, Employees)
+      // Providers (Freelancers, Contractors, Workers, Talents, Contestants, Employees)
       if ($this->user->hasRole('provider'))
       {
         $this->load->model('portfolio', 'portfolio', true);
