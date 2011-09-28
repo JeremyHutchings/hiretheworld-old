@@ -73,10 +73,10 @@ class Jobs extends CI_Controller {
       {
         $data['candidates'] = $this->job->candidates($tab);
         $data['page'] = 'candidates';
-        $data['filter'] = $filter;
+        
         $data['tab'] = $tab;
       }
-
+      $data['filter'] = $filter;
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('file');

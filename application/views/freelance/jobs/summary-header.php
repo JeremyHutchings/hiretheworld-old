@@ -43,16 +43,22 @@
     <div id="page-header">
       <? // SUBNAVIGATION ?>
       <ul id="subnavigation" class="button-tabs">
-        <li class="">
+        <li class=" <?= ($filter == 'description')? 'current':'' ?>">
           <a href="<?= site_url('freelance/jobs/view/'. $job->id) ?>" title="Job Brief">Brief</a>
         </li>
-        <li class="">
-          <a href="<?= site_url('freelance/jobs/view/'. $job->id).'/applicants/active' ?>" title="Job Applicants">Applicants</a>
-        </li>
-        <li class="">
+        <? if( $this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
+          <li class="<?= ($filter == 'applicants')? 'current':'' ?>">
+            <a href="<?= site_url('freelance/jobs/view/'. $job->id).'/applicants/active' ?>" title="Job Applicants">Applicants</a>
+          </li>
+          <li class="<?= ($filter == 'workroom')? 'current':'' ?>">
 
-          <a href="<?= site_url('freelance/jobs/view/'. $job->id).'/workroom/hired' ?>" title="Work Room">Work Room</a>
-        </li>
+            <a href="<?= site_url('freelance/jobs/view/'. $job->id).'/workroom/hired' ?>" title="Work Room">Work Room</a>
+          </li>
+        <? elseif( $this->auth_user->hasApplied($job) ): ?>
+          <li class="<?= ($filter == 'application')? 'current':'' ?>">
+            <a href="<?= site_url('freelance/jobs/view/'. $job->id).'/application' ?>" title="Job Application">Application</a>
+          </li>
+        <? endif?>
       </ul>
     </div>
   
