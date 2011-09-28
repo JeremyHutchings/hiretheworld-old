@@ -72,9 +72,10 @@ class Jobs extends CI_Controller {
       if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
       {
         $data['candidates'] = $this->job->candidates($tab);
-        $data['page'] = 'candidates';
-        
+        $data['page'] = 'candidates';      
         $data['tab'] = $tab;
+      }
+      elseif( $this->auth_user->hasApplied($this->job) ){
       }
       $data['filter'] = $filter;
       $this->load->model('comment', 'comment', true);
