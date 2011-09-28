@@ -49,7 +49,9 @@
             <? if( $user->show_name ): ?>
               <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
             <? else: ?>
+              
               <a href="<?= site_url('users/toggleName') ?>" class="help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
+              
             <? endif ?>
           <? endif ?>
         </div>

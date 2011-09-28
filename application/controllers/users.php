@@ -25,6 +25,7 @@ class Users extends CI_Controller {
 
   function toggleName()
   {
+    $this->history->push($_SERVER['HTTP_REFERER']);
     if( $this->auth_user->show_name )
       $this->auth_user->show_name = 0;
     else
@@ -1239,7 +1240,7 @@ class Users extends CI_Controller {
 
       $data['activities'] = $this->user->activities($profile_type);
 
-      // Providers (Freelancers, Contractors, Workers, Talents, Contestants, Employees)
+      // Providers (Freelancers, Contractors, Workers, Talants, Contestants, Employees)
       if ($this->user->hasRole('provider'))
       {
         $this->load->model('portfolio', 'portfolio', true);

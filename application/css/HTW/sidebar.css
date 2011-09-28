@@ -305,7 +305,7 @@
 
 /* Container for the username and edit link */
 .sidebar .profile div.name {
-  display: inline-block;
+  padding-left: 50px;
   line-height: 10px;
   margin: 5px 5px 20px 5px;
 }
