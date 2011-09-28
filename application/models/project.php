@@ -69,6 +69,8 @@ class Project extends BaseProject
   var $promo_code_id;
   /** @var @todo not found in DB */
   var $refunded;
+  /** @var integer */
+  var $deleted;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -702,6 +704,15 @@ class Project extends BaseProject
       $this->db->update('dt_prizes', array('date'=>$date), array('project_id'=>$this->id));
     }
   }
+  
+  /**
+   * Sets this contest as deleted 
+   */
+  public function delete()
+  {
+    $this->deleted = 1;
+    return $this->save();
+  }
 
   /**
    * Returns 'true' if the prize with prize rank $prize_rank for this project is confirmed.
@@ -813,6 +824,7 @@ class Project extends BaseProject
         ->where('mkt_material', 1)
         ->like('dt_project_types.name', 'web page')
         ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.deleted', 0)
         ->order_by("start_date", "desc")
         ->limit($limit)
         ->get('dt_projects')
@@ -823,6 +835,7 @@ class Project extends BaseProject
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('mkt_material'=>1, 'dt_project_types.name'=>$projectType))
       ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
+      ->where('dt_projects.deleted', 0)
       ->order_by("start_date", "desc")
       ->limit($limit)
       ->get('dt_projects')
@@ -845,6 +858,7 @@ class Project extends BaseProject
         ->where('status', 4)
         ->like('dt_project_types.name', 'web page')
         ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.deleted', 0)
         ->having('entries > 50')
         ->order_by("start_date", "desc")
         ->limit($limit)
@@ -855,6 +869,7 @@ class Project extends BaseProject
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('status'=>4, 'dt_project_types.name'=>$projectType))
       ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.deleted', 0)
       ->having('entries > 100')
       ->order_by("start_date", "desc")
       ->limit($limit)
@@ -878,6 +893,7 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['start_date !='] = 'null';
+      $conditions['deleted'] = 0;
       if( is_numeric($page_number) )
         $this->db->limit(self::$_PER_PAGE, ($page_number -1 ) * self::$_PER_PAGE);
       if( is_numeric($project_type_id) )
@@ -909,6 +925,7 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['start_date !='] = 'null';
+      $conditions['deleted'] = 0;
       if( is_numeric($project_type_id) )
         $conditions['project_type_id'] = $project_type_id;
       if( $status == 'open' )
@@ -1301,7 +1318,17 @@ class Project extends BaseProject
   {
     return strtotime( $this->end_date() ) < strtotime('now');
   }
-
+  
+  /**
+   * Returns 'true' if the project has been soft-deleted.
+   * 
+   * @return boolean
+   */
+  public function isDeleted()
+  {
+    return $this->deleted;
+  }
+   
   /**
    * Returns a boolean indicating whether $feature is in the project.
    *

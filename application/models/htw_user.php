@@ -709,7 +709,7 @@ class HTW_User extends BaseModel
         return false;
       else
       { // Project owner can message designer, and designer can message project owner
-        $this->$index = $this->db->select('dt_entries.designer_id')->from('dt_entries')->join('dt_projects', 'dt_projects.id = dt_entries.project_id')->where('(dt_projects.owner_id = '.$this->id.' AND dt_entries.designer_id = '.$user->id.') OR (dt_projects.owner_id = '.$user->id.' AND dt_entries.designer_id = '.$this->id.')')->get()->num_rows() > 0;
+        $this->$index = $this->db->select('dt_entries.designer_id')->from('dt_entries')->join('dt_projects', 'dt_projects.id = dt_entries.project_id')->where('(dt_projects.owner_id = '.$this->id.' AND dt_entries.designer_id = '.$user->id.') OR (dt_projects.owner_id = '.$user->id.' AND dt_entries.designer_id = '.$this->id.')')->where('dt_projects.deleted', 0)->get()->num_rows() > 0;
       }
       $this->_custom_vars[$index] = true;
     }
@@ -2285,7 +2285,7 @@ class HTW_User extends BaseModel
     $index = '_number_of_tourneys_won_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id) )->get()->row()->nom;
+      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id, 'dt_projects.deleted'=>0))->get()->row()->nom;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
