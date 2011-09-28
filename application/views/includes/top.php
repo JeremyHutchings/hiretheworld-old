@@ -44,7 +44,7 @@
         </li>
         <? // My Contests section (for logged in users) ?>
         <li class="<?= ($assets['category'] == 'start-a-contest')? 'nav-active' : 'nav-inactive' ?>">
-          <a class="aTop" href="<?= site_url('start-a-contest/') ?>">Start a Contest</a>
+          <a class="aTop" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest</a>
           <ul>
             <li><a href="<?= site_url('/designtourney/projects/new/') ?>">Design Contests</a></li>
             <li><a href="<?= site_url('/idea-contests/projects/new/') ?>">Idea Contest</a></li>
