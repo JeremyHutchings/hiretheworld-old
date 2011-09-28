@@ -39,6 +39,23 @@
       <strong class="red big-text">This job is deleted</strong>
     </div>
     <? endif ?>
+
+    <div id="page-header">
+      <? // SUBNAVIGATION ?>
+      <ul id="subnavigation" class="button-tabs">
+        <li class="">
+          <a href="<?= site_url('freelance/jobs/view/'. $job->id) ?>" title="Job Brief">Brief</a>
+        </li>
+        <li class="">
+          <a href="<?= site_url('freelance/jobs/view/'. $job->id).'/applicants' ?>" title="Job Applicants">Applicants</a>
+        </li>
+        <li class="">
+
+          <a href="<?= site_url('freelance/jobs/view/'. $job->id).'/workroom' ?>" title="Work Room">Work Room</a>
+        </li>
+      </ul>
+    </div>
+  
     <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
     <? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
       <div id="notification-message-container">

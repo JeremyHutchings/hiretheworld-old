@@ -796,7 +796,7 @@ function get_assets($path)
       $assets['category'] = 'my jobs';
     break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/candidates.css');
+      $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/candidates.css', 'HTW/button-tabs.css');
       $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
     break;
     case 'freelance/jobs/browse':

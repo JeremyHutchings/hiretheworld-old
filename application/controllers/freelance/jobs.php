@@ -54,7 +54,7 @@ class Jobs extends CI_Controller {
     $this->mine('active');
   }
 
-  public function view($id, $filter = 'active')
+  public function view($id, $filter = 'description', $tab = 'active')
   {
     $this->job->read($id);
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -71,9 +71,10 @@ class Jobs extends CI_Controller {
 
       if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
       {
-        $data['candidates'] = $this->job->candidates( $filter );
+        $data['candidates'] = $this->job->candidates($tab);
         $data['page'] = 'candidates';
         $data['filter'] = $filter;
+        $data['tab'] = $tab;
       }
 
       $this->load->model('comment', 'comment', true);
