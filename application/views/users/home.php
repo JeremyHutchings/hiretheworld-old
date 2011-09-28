@@ -532,7 +532,7 @@
       <p>We’ve worked hard to integrate creative contests and individual jobs into one seamless user interface.</p>
       <p>We thank all of our community members who helped give us feedback on the new system prior to it’s launch (in our <a href="/forum/">forum</a>).</p>
       <p>For now we’ve put the <a href="#">product specs for the dashboard here</a> - these describe where all of your stuff is. We'll be replacing this document with an instructional video for employers and contractors soon.</p>
-      <p>Thank’s for your help!</p>
+      <p>Thanks for your help!</p>
       <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
     </div>
   </div>
