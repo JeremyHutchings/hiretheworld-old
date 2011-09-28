@@ -280,7 +280,7 @@ class Project extends BaseProject
     }
     return $this->$index;
   }
-  
+
   /**
    * Returns the budget type of the project, or the budget type associated with
    * the name parameter ( if one exists ).

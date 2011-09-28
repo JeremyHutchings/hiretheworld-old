@@ -57,7 +57,6 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'You have chosen an invalid contest type.');
       redirect('home');
-      exit;
     }
     elseif( !$this->auth_user->loggedIn() )
     {
@@ -77,6 +76,7 @@ class Projects extends CI_Controller
       {      
         $this->session->set_usermsg(4, 'This contest does not exist.');
         redirect('home');
+		exit;
       }
     
       if( !is_numeric($this->project->owner_id) )
@@ -339,13 +339,21 @@ class Projects extends CI_Controller
   function signNDA()
   {
     $this->project->read($this->input->post('id'));
+
+    if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
+    {      
+      $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
+			exit;
+    }
+
     $this->checkType();
     $this->project->signNDA($this->auth_user);
     redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
   }
 
   function viewEntries($id, $filter='all', $page_number=1, $rating=false)
-  {    
+  {
     $this->history->push($this->uri->uri_string());
     $this->project->read( $id );
     
