@@ -71,14 +71,14 @@ class Projects extends CI_Controller
       {
         $this->session->set_usermsg(4, 'Sorry, you do not have access to start this contest.');
         redirect('users/login');
-      }  
+      }
       if ($this->project->exists() and $this->project->isDeleted() and !$this->auth_user->isAdministrator())
-      {      
+      {
         $this->session->set_usermsg(4, 'This contest does not exist.');
         redirect('home');
-		exit;
+        exit;
       }
-    
+
       if( !is_numeric($this->project->owner_id) )
         $this->project->owner_id = $this->auth_user->id;
       $this->project->project_type_id = $project_type_id;
@@ -102,14 +102,14 @@ class Projects extends CI_Controller
   function vote($id, $code)
   {
     $this->project->read($id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if( $this->project->valid($code) )
       $this->session->set_userdata('canVote'.$id, '1');
@@ -126,14 +126,14 @@ class Projects extends CI_Controller
   function process()
   {
     $this->project->read( $this->input->post('id') );
-    
+
     if ($this->project->isDeleted() and !$this->auth_user->isAdministrator())
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->project->initializeProject($this->input->post('project_type_id'), $this->input->post('budget_type_id'));
 
     $this->load->model('budget_types');
@@ -274,14 +274,14 @@ class Projects extends CI_Controller
   function update()
   {
     $this->project->read( $this->input->post('id') );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     if( $this->auth_user->owns($this->project) )
     {
       $field = $this->input->post('field');
@@ -295,14 +295,14 @@ class Projects extends CI_Controller
   function nda($project_id)
   {
     $this->project->read($project_id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
     {
@@ -320,14 +320,14 @@ class Projects extends CI_Controller
   function viewNDA($project_id)
   {
     $this->project->read($project_id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     $data['project'] = $this->project;
     $data['designer'] = $this->auth_user;
@@ -341,7 +341,7 @@ class Projects extends CI_Controller
     $this->project->read($this->input->post('id'));
 
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
@@ -356,14 +356,14 @@ class Projects extends CI_Controller
   {
     $this->history->push($this->uri->uri_string());
     $this->project->read( $id );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     $this->load->model('projectWinner', 'projectWinner', true);
     if( !$this->auth_user->owns($this->project) && $rating )
@@ -449,14 +449,14 @@ class Projects extends CI_Controller
   function preview($id)
   {
     $this->project->read( $id );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if( !$this->auth_user->owns($this->project) )
     {
@@ -480,14 +480,14 @@ class Projects extends CI_Controller
   function addOns($id)
   {
     $this->project->read($id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if( $this->auth_user->owns($this->project) )
     {
@@ -516,14 +516,14 @@ class Projects extends CI_Controller
   function payment($id, $addons = false)
   {
     $this->project->read( $id );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
 
     if( !$this->auth_user->owns($this->project) )
@@ -654,14 +654,14 @@ class Projects extends CI_Controller
   function viewBrief($id)
   {
     $this->project->read( $id );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if( !$this->auth_user->canView($this->project) )
     {
@@ -702,14 +702,14 @@ class Projects extends CI_Controller
   function statistics($project_id)
   {
     $this->project->read($project_id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     $data['rated_5'] = $this->project->numberOfEntries(5);
     $data['rated_4'] = $this->project->numberOfEntries(4);
@@ -732,14 +732,14 @@ class Projects extends CI_Controller
   function pay($id, $type = "credit card", $purpose = 'publish')
   {
     $this->project->read($id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if( $this->auth_user->owns($this->project) or $type == "paypal" )
     {
@@ -930,14 +930,14 @@ class Projects extends CI_Controller
   function refundStart($id)
   {
     $this->project->read($id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if(
       $this->auth_user->isAdministrator()
@@ -965,14 +965,14 @@ class Projects extends CI_Controller
   {
     # change the refunded flag to true and change the projects status to Completed
     $this->project->read($id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if(
       $this->auth_user->isAdministrator()
@@ -1003,14 +1003,14 @@ class Projects extends CI_Controller
   function extend($id, $type=null)
   {
     $this->project->read( $id );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     if( is_null($type) )
     {
       if( !$this->auth_user->owns($this->project) )
@@ -1158,14 +1158,14 @@ class Projects extends CI_Controller
       redirect('users/login');
     }
     $this->project->read( $project_id );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->auth_user->watch($this->project);
 
     $this->session->set_usermsg(2, 'You are now watching this contest!');
@@ -1183,14 +1183,14 @@ class Projects extends CI_Controller
     $this->designer->read($designer_id);
 
     $this->project->read( $project_id );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
 
     if( !($this->auth_user->owns($this->project) or $this->auth_user->id == $designer_id) )
       redirect('users/login');
@@ -1218,15 +1218,15 @@ class Projects extends CI_Controller
 
     $this->comment->populate( $this->input );
     $this->project->read($project_id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
-    
+
+
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     $this->auth_user->setVisit($this->project);
@@ -1243,14 +1243,14 @@ class Projects extends CI_Controller
 
     $this->comment->populate( $this->input );
     $this->entry->read($entry_id);
-    
+
     if (!$this->entry->project()->exists() or ($this->entry->project()->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
 
     $this->comment->toWinner($this->entry);
 
@@ -1275,14 +1275,14 @@ class Projects extends CI_Controller
 
     $this->load->model('entry', 'entry', true);
     $this->entry->read($this->input->post('entry_id'));
-    
+
     if (($this->entry->project->isDeleted() and !$this->auth_user->isAdministrator()) or !$this->entry->project->exists())
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
 
     $this->upload->initialize($config) ;
     if ( $this->upload->do_upload('file') )
@@ -1309,15 +1309,15 @@ class Projects extends CI_Controller
   {
     //deprecated, redirect! cleaning this up later would be good
     $this->project->read($id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
-    
+
+
     $this->checkType();
     redirect( 'idea-contests/project/' . url_title($this->project->name) . '/entries/' . $this->project->id);
   }
@@ -1325,14 +1325,14 @@ class Projects extends CI_Controller
   function changePrizes($id)
   {
     $this->project->read($id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     $this->load->model('entry', 'entry', true);
     if( !$this->auth_user->owns($this->project) )
@@ -1357,14 +1357,14 @@ class Projects extends CI_Controller
   function confirm($id, $prize_rank)
   {
     $this->project->read( $id );
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     if($this->auth_user->owns($this->project) and !$this->project->isConfirmed($prize_rank))
     {
@@ -1404,15 +1404,15 @@ class Projects extends CI_Controller
     $this->load->model('entry', 'entry', true);
     $this->load->model('projectwinner', 'projectWinner', true);
     $this->entry->read($this->input->post('entry_id'));
-    
-    
+
+
     if (!$this->entry->project()->exists() or ($this->entry->project()->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
 
     if( !$this->auth_user->owns($this->entry->project()) )
     {
@@ -1449,14 +1449,14 @@ class Projects extends CI_Controller
     else
       $this->projectWinner = $projectWinner;
     $this->project = $this->projectWinner->project();
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->load->model('rating', 'rating', true);
 
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
@@ -1568,14 +1568,14 @@ class Projects extends CI_Controller
   function removeFile($project_id, $file_id = null)
   {
     $this->project->read($project_id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $data['data'] = true;
     if( !$this->auth_user->owns($this->project) and is_null($file_id) )
       $data['data'] = false;
@@ -1603,7 +1603,7 @@ class Projects extends CI_Controller
    * @access public
    * @return string
    */
-  public function getBudgetBox($new_project_type_id) 
+  public function getBudgetBox($new_project_type_id)
   {
     $this->project->project_type_id = $new_project_type_id;
     $this->project->initializeProject($new_project_type_id);
@@ -1695,14 +1695,14 @@ class Projects extends CI_Controller
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->project->read($project_id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     $this->checkType();
     $conditions = null;
     if( $page_number == 'null' )
@@ -1739,14 +1739,14 @@ class Projects extends CI_Controller
   function closeContest($project_id)
   {
     $this->project->read($project_id);
-    
+
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
-    {      
+    {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
 			exit;
     }
-    
+
     if( $this->auth_user->owns($this->project) )
     {
       $this->project->endContest();

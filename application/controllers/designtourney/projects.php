@@ -48,51 +48,6 @@ class Projects extends CI_Controller {
     }
   }
 
-  public function create($project_type_id, $budget_type_id, $project_id = null)
-  {
-    $this->project->initializeProject($project_type_id, $budget_type_id);
-    if (
-        is_null($this->project->projectTypeMinimumPrice($project_type_id)) ||
-        !$this->project->budgetTypeExists($budget_type_id)
-       )
-    {
-      $this->session->set_usermsg(4, 'You have chosen an invalid contest type.');
-      redirect('home');
-    }
-#    elseif( !$this->auth_user->loggedIn() )
-#    {
-#      $this->session->set_usermsg(9, 'Please log in before starting a contest.');
-#      redirect('users/login');  // checked message and aware of problems
-#    }
-    else
-    {
-      if( is_numeric($project_id) )
-        $this->project->read($project_id);
-      if( $this->project->exists() and !$this->auth_user->owns($this->project) )
-      {
-        $this->session->set_usermsg(4, 'Sorry, you do not have access to start this contest.');
-        redirect('users/login');
-      }
-      if( !is_numeric($this->project->owner_id) )
-        $this->project->owner_id = $this->auth_user->id;
-      $this->project->project_type_id = $project_type_id;
-      $this->project->budget_type_id = $budget_type_id;
-      $data['budgetType'] = $this->project->budgetType();
-      $data['project'] = $this->project;
-
-      $data['mandatory_questions'] = $this->project->questions( 'mandatory' );
-      $data['optional_questions'] = $this->project->questions( 'optional' );
-      $data['view'] = 'projects/default-form';
-      $data['styles'] = $this->getStyles();
-      $data['page'] = 'create';
-
-      $data['assets'] = get_assets('projects/create');
-      $data['page_title'] ='Contests &raquo; New Contest &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name;
-      $data['page_description'] = 'Fill out the design brief to start a new project and receive designs for your logo, website, stationery or any other design within hours.';
-      $this->load->view('includes/main', $data);
-    }
-  }
-
   function vote($id, $code)
   {
     $this->project->read($id);
@@ -100,6 +55,7 @@ class Projects extends CI_Controller {
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
     {      
       $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
       redirect('home');
 			exit;
     }
