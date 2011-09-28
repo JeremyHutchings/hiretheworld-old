@@ -207,7 +207,7 @@ class HTW_User extends BaseModel
       {
         $site_id = config_item("sites")->$site;
       }
-    
+
       $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
     }
   }
@@ -1860,13 +1860,13 @@ class HTW_User extends BaseModel
    * systemMessages : checks for whether user needs to see sticky system messages
    *
    * @access public
-   * @return {array} : array of 
+   * @return {array} : array of
    */
   public function systemMessages()
   {
     $ci = &get_instance();
     $ci->load->model('SystemMessage');
-    
+
     $system_msgs = '';
 
     // Hardcoded to return just email and payment method verfs for now
@@ -1891,7 +1891,7 @@ class HTW_User extends BaseModel
         }
       }
       elseif( $this->isInterestedIn('design') )
-	  {
+    {
         $ci->load->model('DT_User', 'dt_user', true);
         $ci->dt_user->read($this->id);
         if( $ci->dt_user->tourneysStarted() > 0 )
@@ -2590,7 +2590,8 @@ class HTW_User extends BaseModel
       // Add a number to the user name. Keep trying different numbers until the name becomes unique
       $i = 1;
       $username = substr( $baseUsername, 0, 25 );
-      $username = preg_replace('/([\w\.-_]+).*$/', '$1', $username);
+      $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
+      $username = (empty($username)) ? 'user' : $username;
       while( $this->checkUsernameExists($username) )
       {
         $username = $baseUsername.$i;
@@ -2715,8 +2716,8 @@ class HTW_User extends BaseModel
 
   /**
   * Returns 'true' if the user has subscribed to the User Filter.
-  * 
-  * 
+  *
+  *
   * @param string $section
   *
   * @return boolean
@@ -2727,13 +2728,13 @@ class HTW_User extends BaseModel
     $index = '_user_has_subscribed_'.$userFilter->id.'_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance(); 
+      $ci = & get_instance();
       $subscription = $ci->load->model_temp('subscription');
       $systemLog = $ci->load->model_temp('systemlog');
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
       $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
-      
+
       $subscription->read( $conditions );
       $this->_custom_vars[$index] = $subscription->exists();
     }
@@ -2741,9 +2742,9 @@ class HTW_User extends BaseModel
   }
 
   /**
-  * Creates a default filter for a user based on their categories of 
+  * Creates a default filter for a user based on their categories of
   * interest and subscribes to it to receive emails about it.
-  * 
+  *
   * @param string $filter_type : The type of the filter as described in userfilter's defaultFilter function
   * @param strgin $filter_name : The name that would show up for users
   *
@@ -2793,11 +2794,11 @@ class HTW_User extends BaseModel
       break;
       case 'FREELANCE':
         // creates a filter for freelance jobs that the user is an expert in
-        // That is defined by the categories where the user says they are 
-        // an expert in. 
+        // That is defined by the categories where the user says they are
+        // an expert in.
         foreach( $categories as $category )
         {
-          if( $category->fr_ready ) 
+          if( $category->fr_ready )
           {
             $fr_categories[ $category->id ] = $category->id;
           }
@@ -2809,11 +2810,11 @@ class HTW_User extends BaseModel
         }
       break;
     }
-    if( $save_filter ) 
+    if( $save_filter )
     {
       $filter->user_id = $this->id;
       $filter->name = $filter_name;
-      $filter->save(); 
+      $filter->save();
     }
 
     $objectClass = get_class( $filter );
