@@ -2,7 +2,7 @@
 <? if( $this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
 <div class="span-24 listFilter prepend-top append-bottom" name="applicants">
   <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/applicants/applied') . '#applicants' ?>" <?= ($tab == 'applied')? 'class="current"' : '' ?>>
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/applicants/active') . '#applicants' ?>" <?= ($tab == 'active')? 'class="current"' : '' ?>>
       Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
