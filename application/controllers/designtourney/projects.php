@@ -205,19 +205,12 @@ class Projects extends CI_Controller {
     if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
       $this->project->read( $contest_project->id );
 
-    if( !$this->project->exists() )
-    {
-      $this->session->set_usermsg(4, 'Your browser does not seem to allow cookies.');
-      redirect('designtourney/projects/new');
-      exit;
-    }
-    elseif ($this->project->isDeleted() and !$this->auth_user->isAdministrator())
+    if ( $this->project->exists() and $this->project->isDeleted() and !$this->auth_user->isAdministrator())
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
       exit;
     }
-    
 
     // First time we are saving a brand new project
     if( !$this->project->exists() and count( $this->input->post() ) )

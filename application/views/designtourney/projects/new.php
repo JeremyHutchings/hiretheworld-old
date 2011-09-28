@@ -1,4 +1,11 @@
 <div id="header-yellow"></div>
+<div class="hidden" id="save-content">
+  <? if( $this->auth_user->loggedIn() ): ?>
+    Your contest has been saved.
+  <? else: ?>
+    Your contest has been saved. Remember that without a <a href="<?= site_url('users/register') ?>">username</a> you can only retrieve your contest by using the same computer and the same browser. You can always <a href="<?= site_url('users/register') ?>">create an account here</a>.
+  <? endif ?>
+</div>
 <div id="start-a-contest">
   <div class="container">
     <div class="span-24 start-a-design append-bottom prepend-top">

@@ -66,14 +66,13 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     form_fill_first_page 
     click $driver[:class => 'save']
+    sleep 1.5
 
-    dialog = $driver.switch_to.alert
-    assert_equal 'Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!', dialog.text
-    dialog.accept
+    assert_true $driver[:id => 'fallr'].displayed?
 
     browse_to_new_project
 
-    assert_true $driver[:id => 'notification-message-content'].displayed?
+    assert_true $driver[:id => 'notification-messages'].displayed?
 
     click $driver[:link_text => 'Yes']
 
@@ -102,24 +101,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_second_page
         
     second_page_asserts
-
-    #Sweet, now let's go back and start over and make sure the prizes are still there.
-    browse_to_new_project
-    click $driver[:link_text => 'Yes']
-    
-    #OK cool the prizes are there, let's go back a step and make sure the 
-    #previous fields are still there
-
-    click $driver[:id => 'tab2']
-
-    first_page_asserts
-
-    # Now click on the tab that takes you to the third page, 
-    # and check again that the asserts exist
-    click $driver[:id => 'tab3']
-
-    second_page_asserts
-
   end
 
   def test_bad_inputs_first_page 
@@ -221,11 +202,15 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     click_logo_design
     form_fill_first_page 
+    click $driver[:class => 'save']
+    sleep 1.5
     
     # Go back to the first page, this time pick packaging design 
     browse_to_new_project
     click_print_design
     form_fill_first_page 'print'
+    click $driver[:class => 'save']
+    sleep 1.5
 
     click $driver[:id => 'from-create-brief']
     $wait.until { $driver[:id => 'standard'].displayed? }
@@ -371,6 +356,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
     click_logo_design
     form_fill_first_page
+    click $driver[:class => 'save']
+    sleep 1
 
     browse_to_register
     register_form_fill_hansolo
@@ -394,6 +381,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
     click_logo_design
     form_fill_first_page
+    click $driver[:id => 'from-create-brief']
 
     browse_to_login 
     login_form_fill_hansolo

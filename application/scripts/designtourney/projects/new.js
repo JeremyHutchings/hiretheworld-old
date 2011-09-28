@@ -302,9 +302,10 @@ $(function()
   });
 
  $('a.save').live('click', function(ev){
-      ev.preventDefault();
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      saveBrief( "$.modal.close(); alert('Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!');" ); 
+    ev.preventDefault();
+    var content = $('#save-content').html();
+    $.fallr('show', { content: content } );
+    saveBrief();
   });
 
  $('input[name="file_1"]').live('change', function(ev) {
