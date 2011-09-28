@@ -1301,7 +1301,7 @@ class Users extends CI_Controller {
 
       if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 )
       {
-        $openJobs = $this->childModel('fr_user')->jobs('active', true);
+        $openJobs = $this->auth_user->childModel('fr_user')->jobs('active', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
