@@ -81,7 +81,7 @@
           <thead>
             <tr>
               <th colspan='2' class="span-12">Message</th>
-              <th class = "span-3"><span class = "icon-time-small">Time</span></th>
+              <th class = "span-3"><span class = "icon-time-small">time</span></th>
             </tr>
             <tr><th colspan='3'><hr /></th></tr>
           </thead>
@@ -190,10 +190,7 @@
             <? if ( $contest->status('Open') ): ?>
               <td> <?= $timeRemaining ?>
               <? if ($contest->entriesSinceLastRated() > 0): ?>
-                
-
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>">rate your entries!</a>
-                 
               <? endif ?>
               </td>              
               
