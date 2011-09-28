@@ -107,7 +107,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -131,7 +131,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->project->initializeProject($this->input->post('project_type_id'), $this->input->post('budget_type_id'));
@@ -279,7 +279,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     if( $this->auth_user->owns($this->project) )
@@ -300,7 +300,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -325,7 +325,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -344,7 +344,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -361,7 +361,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -454,7 +454,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -485,7 +485,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -521,7 +521,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -659,7 +659,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -707,7 +707,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -737,7 +737,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -935,7 +935,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -970,7 +970,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -1008,7 +1008,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     if( is_null($type) )
@@ -1163,7 +1163,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->auth_user->watch($this->project);
@@ -1188,7 +1188,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
 
@@ -1223,7 +1223,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
 
@@ -1248,7 +1248,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
 
@@ -1280,7 +1280,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
 
@@ -1314,7 +1314,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
 
@@ -1330,7 +1330,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -1362,7 +1362,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -1410,7 +1410,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
 
@@ -1454,7 +1454,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->load->model('rating', 'rating', true);
@@ -1573,7 +1573,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $data['data'] = true;
@@ -1700,7 +1700,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     $this->checkType();
@@ -1744,7 +1744,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-			exit;
+      exit;
     }
 
     if( $this->auth_user->owns($this->project) )
