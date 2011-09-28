@@ -76,8 +76,23 @@
 
       $isOpen = $user_filter->inStatusGroup('OPEN', $proj->project_global_status);
       $icon_alt = ($isOpen ? 'Open ' : 'Close ') . $icon_alt;
+
+      $resultClasses = array();
+      $featuredOverlay = '';
+
+      $resultClasses[] = 'result';
+      $resultClasses[] = $isOpen ? 'open' : 'closed';
+      if ($proj->project_featured)
+      {
+        $resultClasses[] = 'featured';
+        $featuredOverlay = '<div class="overlay">Featured</div>';
+      }
+      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
+      {
+        $resultClasses[] = 'highlight';
+      }
     ?>
-    <div class="result <?= $isOpen ? 'open' : 'closed' ?>">
+    <div class="<?= implode(' ', $resultClasses) ?>"><?= $featuredOverlay ?>
       <? if ( $proj->project_type != $this->config->item('sites')->freelance ): ?>
         <div class="span-13">
           <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
