@@ -1684,7 +1684,7 @@ class Projects extends CI_Controller {
       if( $this->project->exists() and !$this->input->get('step') )
       {
         $link = '';
-        if( $contest_cookie->step == 2 or !isset( $contest_cookie->step ) )
+        if( $contest_cookie->step <= 2 or !isset( $contest_cookie->step ) )
           $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true).'" title="Design Brief" class="action">Yes</a>';
         elseif( $contest_cookie->step == 3 )
           $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true).'" title="Design Contest Details" class="action">Yes</a>';

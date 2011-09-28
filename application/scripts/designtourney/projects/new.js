@@ -54,8 +54,6 @@ function saveBrief( onsuccess ) {
     dataType: 'json',
     success: function(data) {
       updateViews( data );
-      if( $(active_element).length )
-        active_element.focus();
       if( onsuccess !== null ) {
         eval( onsuccess ); 
       }
@@ -238,7 +236,7 @@ function setup()
 
 $(function()
 {
-  $('input, textarea, select').live('click', function(ev) {
+  $('input, textarea, select').live('focus', function(ev) {
     active_element = $(this);
   });
 
@@ -304,23 +302,10 @@ $(function()
     showTab('project-type');
   });
 
-  $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)').live('keyup', function(ev) {
-    clearTimeout( timer );
-    timer = setTimeout( function() {
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      saveBrief( "$.modal.close()" ); 
-    }, 2000 );
-  });
-
-  $('input[type="file"]').live('change', function(ev) {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveBrief( "$.modal.close()" ); 
-    $.modal.close();
-  })
-      
  $('a.save').live('click', function(ev){
       ev.preventDefault();
-      alert('Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!');
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      saveBrief( "$.modal.close(); alert('Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!');" ); 
   });
   
   $(".file-remover").live("click", function(ev) {
@@ -573,5 +558,6 @@ $(function()
   });
 
   setup();
+  setTimeout( saveBrief, 5000 );
  
 });

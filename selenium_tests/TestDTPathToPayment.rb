@@ -73,7 +73,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_new_project
 
-    assert_true $driver[:class => 'notification-message-content'].displayed?
+    assert_true $driver[:id => 'notification-message-content'].displayed?
 
     click $driver[:link_text => 'Yes']
 
@@ -210,8 +210,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_third_page
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:class => "notification-messages"].displayed? }
-    assert_true $driver[:xpath => "//div[@class='notification-messages']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     # add asserts here to check final output
   end
@@ -298,14 +298,13 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_logo_design
     form_fill_first_page
 
-
-    sendKeys $driver[:name => 'email_address'], 'wtf'
+    sendKeys $driver[:name => 'email_address'], 'wtf@somedomainthatdoesntexist.com'
+    click $driver[:id => 'copyright']
+    sleep 1
     assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
 
     $driver[:name => 'email_address'].clear
     sendKeys $driver[:name => 'email_address'], 'wtf'
-    sendKeys $driver[:name => 'email_address'], '@somedomainthatdoesntexist.com'
-    sleep 2
     assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
     
     $driver[:name => 'email_address'].clear
