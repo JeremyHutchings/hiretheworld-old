@@ -9,6 +9,7 @@
       <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>"><span class="profileName" itemprop="name"><?= $this->auth_user->_html->displayName() ?></span></a><br />
       <a href="<?= site_url('users/contactInformation') ?>">Edit Your Profile</a>
     </div>
+    
     <? if ( $this->auth_user->hasRole('provider') and $this->auth_user->profileCompleteness() < 1 ): ?>
       <div class="mini-completeness">
         <div class="completeness-bar tiny">
