@@ -75,12 +75,11 @@ class Tasks extends CI_Controller {
       $data['paying_users'] = $users;
       sendEmail($data);
     }
-              
     $data['processed_objects'] = $processed_objects;
     $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Process Transaction Cron Complete';
-    //sendEmail($data, false);
+    sendEmail($data, false);
   }
 }
 ?>
