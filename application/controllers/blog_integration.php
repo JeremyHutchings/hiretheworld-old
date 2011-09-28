@@ -22,18 +22,14 @@ class Blog_Integration extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('project', 'project', true);
 
-      if( $this->auth_user->hasRole('client') )
-      {
-        $this->load->model('job', 'job', true);
-        $data['jobs'] = $this->fr_user->recentJobs('active', true);
-        $data['jobObject'] = $this->job;
-      }
-      else
-      {
-        $this->load->model('candidate', 'candidate', true);
-        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
-        $data['applicationObject'] = $this->candidate;
-      }
+      $this->load->model('job', 'job', true);
+      $data['jobs'] = $this->fr_user->recentJobs('active', true);
+      $data['jobObject'] = $this->job;
+
+      $this->load->model('candidate', 'candidate', true);
+      $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
+      $data['applicationObject'] = $this->candidate;
+
       $data['now'] = date('Y-m-d H:i:s', now());
       $data['assignments'] = $this->fr_user->recentAssignments();
       $data['contests'] = $this->dt_user->recentProjects();

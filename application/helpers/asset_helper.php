@@ -86,7 +86,7 @@ function get_assets($path)
       break;*/
       case 'projects/mine':
 	      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css');
-        $assets['category'] = 'mine';
+        $assets['category'] = 'start-a-contest';
       break;
       case 'projects/watched':
         $assets['style_sheets'] = array('designtourney/list.css');
