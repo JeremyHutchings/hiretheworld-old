@@ -575,15 +575,6 @@ class Projects extends CI_Controller {
         $data['mktBanner'] = true;
         $this->load->model('project', 'projectObject', true);
         $data['projectObject'] = $this->projectObject;
-        $data['mkt_logos'] = $this->project->mktProjects( 'logo' );
-        $data['featured_logos'] = $this->project->featuredProjects( 'logo' );
-        $data['mkt_stationeries'] = $this->project->mktProjects( 'stationery' );
-        $data['mkt_prints'] = $this->project->mktProjects( 'print' );
-        $data['mkt_bookCovers'] = $this->project->mktProjects( 'book cover' );
-        $data['mkt_iconsButtons'] = $this->project->mktProjects( 'icons and buttons' );
-        $data['mkt_packages'] = $this->project->mktProjects( 'package graphics' );
-        $data['mkt_websites'] = $this->project->mktProjects( 'website' );
-        $data['featured_websites'] = $this->project->featuredProjects( 'website' );
 
         $data['view'] = 'projects/view';
 
@@ -669,15 +660,6 @@ class Projects extends CI_Controller {
       $data['mktBanner'] = true;
       $this->load->model('project', 'projectObject', true);
       $data['projectObject'] = $this->projectObject;
-      $data['mkt_logos'] = $this->project->mktProjects( 'logo' );
-      $data['featured_logos'] = $this->project->featuredProjects( 'logo' );
-      $data['mkt_stationeries'] = $this->project->mktProjects( 'stationery' );
-      $data['mkt_prints'] = $this->project->mktProjects( 'print' );
-      $data['mkt_bookCovers'] = $this->project->mktProjects( 'book cover' );
-      $data['mkt_iconsButtons'] = $this->project->mktProjects( 'icons and buttons' );
-      $data['mkt_packages'] = $this->project->mktProjects( 'package graphics' );
-      $data['mkt_websites'] = $this->project->mktProjects( 'website' );
-      $data['featured_websites'] = $this->project->featuredProjects( 'website' );
 
       $data['view'] = 'projects/view';
 
