@@ -55,8 +55,7 @@
 
 /* Grey Text */
 .widget .widget-header {
-  background-color: #f2f5f4;
-  background-color: #ccc;
+  background-color: #dedede;
   border: 0px;
   -webkit-border-radius: 0px;
   height: 24px;
