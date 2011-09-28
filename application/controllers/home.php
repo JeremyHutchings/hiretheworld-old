@@ -52,7 +52,7 @@ class Home extends CI_Controller {
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
       $data['contestObject'] = $this->project;
-      $data['notifications'] = $this->notification->forUser( $this->auth_user, 5 );
+      $data['notifications'] = $this->notification->forUser( $this->auth_user, 5, true );
       $data['notificationObject'] = $this->notification;
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;

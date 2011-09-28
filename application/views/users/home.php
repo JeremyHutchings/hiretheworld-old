@@ -65,8 +65,7 @@
   <? endif ?>
   
     <? /****************** Notifictaions *****************/ ?>
-    <? // Hidden for now ?>
-    <? if( false ): ?>
+    <? if( count($notifications) > 0 ): ?>
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -81,23 +80,25 @@
           <table class = "notification">
           <thead>
             <tr>
-              <th class="span-12">Message</th>
+              <th colspan='2' class="span-12">Message</th>
               <th class = "span-3"><span class = "icon-time-small">Time</span></th>
             </tr>
-            <tr><th colspan='5'><hr /></th></tr>
+            <tr><th colspan='3'><hr /></th></tr>
           </thead>
           <tfoot>
-            <tr><th colspan='5'><hr /></th></tr>
+            <tr><th colspan='3'><hr /></th></tr>
           </tfoot>
             
           <? foreach ( $notifications as $notification ): ?>
             <tr>
               <td class="<?= $notification->read ? '' : 'bold' ?>">
                 <a href="<?= site_url('notifications/delete/'.$notification->id.'/home') ?>" title="Delete Notification" class="icon-delete delete"></a>
-                <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification"><?= _htmltransform($notification->body) ?></a>
+              </td>
+              <td>
+                <a href="<?= site_url('notification/'.$notification->id) ?>" title="view notification" class="notification bold"><?= _htmltransform($notification->body) ?></a>
               </td> 
               <td>
-                  <?= dateShort( $notification->date ) ?>
+                <?= dateShort( $notification->date ) ?>
               </td>
             </tr>
           <? endforeach ?>
@@ -121,13 +122,11 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" alt="" />
         <h4>Contests I Am Managing
         <span class="status">
-          (
-          <?= $dt_user->numberOfContests('client', 'Open') ?> Open
-          <span class="divide">&nbsp;</span>
-          <?= $dt_user->numberOfContests('client', 'Wrap Up')  ?> Wrap Up
-          <span class="divide">&nbsp;</span>
-          <?= $dt_user->numberOfContests('client', 'Complete')  ?> Closed
-          )
+          ( <?= $dt_user->numberOfContests('client', 'Open') ?> Open
+          <span class="divide"></span>
+          <?= $dt_user->numberOfContests('client', 'Wrap Up') ?> Wrap Up
+          <span class="divide"></span>
+          <?= $dt_user->numberOfContests('client', 'Complete') ?> Closed )
         </span>
         </h4>
         <? if( count($cl_contests) > 0 ): ?>
@@ -221,8 +220,8 @@
       <? endif ?>
       
       <div class="foot">
-        <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All </a></span>
-        <span class="divide">&nbsp;</span>
+        <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All</a></span>
+        <span class="divide"></span>
         <span class="bluetext"><a href="<?= site_url('designtourney/projects/new/') ?>" class=" bluelink last">Start a New Contest</a></span>
       </div>
     </div>
@@ -233,11 +232,11 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Jobs I Am Managing 
         <span class="status">
-          (<?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
-          <span class="divide">&nbsp;</span>
+          ( <?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
+          <span class="divide"></span>
           <?= $fr_user->numberOfJobs('hired', true); ?> In Progress
-          <span class="divide">&nbsp;</span>
-          <?= $fr_user->numberOfJobs('archive', true); ?> in Archive)
+          <span class="divide"></span>
+          <?= $fr_user->numberOfJobs('archive', true); ?> in Archive )
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
@@ -329,8 +328,8 @@
       <? endif ?>
   
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All </a></div>
-        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All</a></div>
+        <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Job</a></div>
       </div>
     </div>
@@ -344,11 +343,11 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" alt="" />
         <h4>Contests Entries
         <span class="status">
-          (<?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
-          <span class="divide">&nbsp;</span>
-          <?= $dt_user->numberOfContests('provider', 'Wrap Up') ?>  Wrap Up
-          <span class="divide">&nbsp;</span>
-          <?= $dt_user->numberOfContests('provider', 'Complete') ?>  Closed)
+          ( <?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
+          <span class="divide"></span>
+          <?= $dt_user->numberOfContests('provider', 'Wrap Up') ?> Wrap Up
+          <span class="divide"></span>
+          <?= $dt_user->numberOfContests('provider', 'Complete') ?> Closed )
         </span>
         </h4>
         <? if( count($pr_contests) > 0 ): ?>
@@ -444,8 +443,8 @@
       <? endif ?>
 
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All </a></div>
-        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All</a></div>
+        <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="bluelink last">Browse Contests</a></div>
       </div>
     </div>
@@ -456,14 +455,12 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>My Work
         <span class="status">
-          (
-          <?= $hire = $this->fr_user->numberOfApplications('hired') ?> 
+          ( <?= $hire = $this->fr_user->numberOfApplications('hired') ?> 
           <?= ($hire != 1)? 'Jobs' : 'Job' ?>
-          <span class="divide">&nbsp;</span>
+          <span class="divide"></span>
           <?= $applied = $this->fr_user->numberOfApplications('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
-          <span class="divide">&nbsp;</span>
-          <?= $this->fr_user->numberOfApplications('archive') ?> in Archive
-          )
+          <span class="divide"></span>
+          <?= $this->fr_user->numberOfApplications('archive') ?> in Archive )
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>
@@ -521,8 +518,8 @@
       <? endif ?>
       
       <div class="foot">
-        <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All </a></div>
-        <span class="divide">&nbsp;</span>
+        <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All</a></div>
+        <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
       </div>
     </div>
@@ -535,7 +532,7 @@
       <p>We’ve worked hard to integrate creative contests and individual jobs into one seamless user interface.</p>
       <p>We thank all of our community members who helped give us feedback on the new system prior to it’s launch (in our <a href="/forum/">forum</a>).</p>
       <p>For now we’ve put the <a href="#">product specs for the dashboard here</a> - these describe where all of your stuff is. We'll be replacing this document with an instructional video for employers and contractors soon.</p>
-      <p>Thank’s for your help!</p>
+      <p>Thanks for your help!</p>
       <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
     </div>
   </div>

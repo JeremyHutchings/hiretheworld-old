@@ -11,8 +11,8 @@
     <? // PAGE HEADER ?>
     <div id="page-header">
       <? // SUBNAVIGATION ?>
-      <ul id="subnavigation" class="button-tabs">
-        <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first <?= ($filter_tab == 'active') ? 'current' : '' ?>">
           <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="My Jobs In Progress">
             My Jobs<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
@@ -22,7 +22,7 @@
             Drafts<? $cnt = $this->auth_user->numberOfJobs('draft', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
-        <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+        <li class="last <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
           <a href="<?= site_url('freelance/jobs/mine/archive') ?>" title="Archive">
             Archive<? $cnt = $this->auth_user->numberOfJobs('archive', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>

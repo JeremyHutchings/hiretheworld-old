@@ -9,11 +9,11 @@
     <? // PAGE HEADER ?>
     <div id="page-header">
       <? // SUBNAVIGATION ?>
-      <ul id="subnavigation" class="button-tabs">
-        <li class="<?= ($filter_tab == 'inbox') ? 'current' : '' ?>">
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first <?= ($filter_tab == 'inbox') ? 'current' : '' ?>">
           <a href="<?= site_url('notifications/inbox') ?>" title="Notifications">Notifications</a>
         </li>
-        <li class="<?= ($filter_tab == 'settings') ? 'current' : '' ?>">
+        <li class="last <?= ($filter_tab == 'settings') ? 'current' : '' ?>">
           <a href="<?= site_url('notifications/settings') ?>" title="Notifications">Settings</a>
         </li>
       </ul>

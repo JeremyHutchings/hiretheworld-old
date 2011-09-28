@@ -11,8 +11,8 @@
     <? // PAGE HEADER ?>
     <div id="page-header">
       <? // SUBNAVIGATION ?>
-      <ul id="subnavigation" class="button-tabs">
-        <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
+      <ul id="tabs" class="buttons dark-grey dark-grey">
+        <li class="first <?= ($filter_tab == 'all') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/all') ?>" title="All Contests">
             All Contests<? if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
@@ -28,7 +28,7 @@
           </a>
         </li>
         <? if( $user_type == 'client' ): ?>
-        <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
+        <li class="last <?= ($filter_tab == 'draft') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/draft') ?>" title="Draft Contests">
             Drafts<? $cnt = $this->auth_user->numberOfContests($user_type, 'draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>

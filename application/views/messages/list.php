@@ -10,14 +10,14 @@
     <? // PAGE HEADER ?>
     <div id="page-header">
       <? // SUBNAVIGATION ?>
-      <ul id="subnavigation" class="button-tabs">
-        <li class="<?= ($page == 'inbox') ? 'current' : '' ?>">
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first <?= ($page == 'inbox') ? 'current' : '' ?>">
           <a href="<?= site_url('messages/inbox') ?>" title="Messages">Inbox</a>
         </li>
         <li class="<?= ($page == 'sent') ? 'current' : '' ?>">
           <a href="<?= site_url('messages/sent') ?>" title="Messages">Sent</a>
         </li>
-        <li class="<?= ($page == 'trash') ? 'current' : '' ?>">
+        <li class="last <?= ($page == 'trash') ? 'current' : '' ?>">
           <a href="<?= site_url('messages/trash') ?>" title="Messages">Trash</a>
         </li>
       </ul>
