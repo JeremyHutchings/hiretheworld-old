@@ -101,8 +101,7 @@ class Tasks extends CI_Controller {
     }
 
     $data['processed_objects'] = $number_of_users;
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
+    $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Batch Subscriptions Cron Complete';
     sendEmail($data, false);

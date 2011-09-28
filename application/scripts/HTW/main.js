@@ -216,8 +216,8 @@ $(function() {
       }
 
       // Position the dropdown menu under the hovered element:
-      // to the left for navIcons, to the right for normal menus
-      if (tabObj.hasClass('navIcon')) {
+      // to the right for menu items on the left, to the left for those on the right
+      if (tabObj.parent().attr('id') === 'navRight') {
         ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset, left: tabOffset.left - (215 - tabObj.outerWidth()) } );
       } else {
         ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset, left: tabOffset.left } );
