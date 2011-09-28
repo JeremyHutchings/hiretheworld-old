@@ -135,6 +135,15 @@ class Address extends BaseModel
   }
 
   /**
+   * initialize object with user id
+   */
+  public function initialize($user_id)
+  {
+    $this->user_id = $user_id;
+    $this->date = date('Y-m-d H:i:s');
+  }
+
+  /**
    * saves current address to the database
    *
    * @return boolean true if record exists in database
@@ -155,6 +164,7 @@ class Address extends BaseModel
           $active_address = $active_address->row();
           if( $this->country_id != $active_address->country_id or $this->state != $active_address->state )
           {
+            $this->date = (empty($this->date)) ? date('Y-m-d H:i:s') : $this->date;
             $this->create();
           }
           else

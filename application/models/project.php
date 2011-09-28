@@ -90,7 +90,7 @@ class Project extends BaseProject
   /** @var static double */
   static $_TOURNEY_PERCENT = 0.1;
   /** @var static array */
-  static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5);
+  static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5, 'Moderation'=>6);
   /** @var static array */
   static $_FEATURES = array();
   /** @var static array */
@@ -175,21 +175,28 @@ class Project extends BaseProject
    */
   public function all($owner, $status = 'all')
   {
-    $this->db->where( 'deleted', 0 );
+    $this->db->where('deleted', 0);
     if (is_object($owner))
     {
-      if( $owner->exists() )
-        $this->db->where( 'owner_id = '.$owner->id);
+      if ($owner->exists())
+        $this->db->where('owner_id', $owner->id);
       else
         return array();
     }
     else
-      $this->db->where( 'owner_id = '.$owner);
+      $this->db->where('owner_id', $owner);
 
-    if( isset( $status ) and ($status != 'all') )
+    if (isset($status) and ($status != 'all'))
     {
-      if (is_numeric($status)) $this->db->where('status = '.$status);
-      elseif (isset(self::$_STATUS[$status])) $this->db->where('status = '.self::$_STATUS[$status]);
+      if (is_numeric($status))
+      {
+        $this->db->where('status', $status);
+      }
+      elseif (isset(self::$_STATUS[$status]))
+      {
+        $this->db->where('status', self::$_STATUS[$status]);
+      }
+
     }
 
     $this->db->order_by('start_date', 'DESC');
@@ -626,9 +633,9 @@ class Project extends BaseProject
       $this->db->update('dt_prizes', array('date'=>$date), array('project_id'=>$this->id));
     }
   }
-  
+
   /**
-   * Sets this contest as deleted 
+   * Sets this contest as deleted
    */
   public function delete()
   {
@@ -1258,17 +1265,17 @@ class Project extends BaseProject
   {
     return strtotime( $this->end_date() ) < strtotime('now');
   }
-  
+
   /**
    * Returns 'true' if the project has been soft-deleted.
-   * 
+   *
    * @return boolean
    */
   public function isDeleted()
   {
     return $this->deleted;
   }
-   
+
   /**
    * Returns a boolean indicating whether $feature is in the project.
    *
@@ -2262,7 +2269,7 @@ class Project extends BaseProject
 
   /**
    * If $status is set, return 'true' if $status matches this project's status.
-   * If $status is null, return the status text.
+   * If $status is null, return the status text or null if not found.
    *
    * @param string $status : Default null
    *
@@ -2270,13 +2277,15 @@ class Project extends BaseProject
    */
   public function status( $status = null )
   {
-    if( is_null($status) )
+    if(is_null($status))
     {
-      foreach( self::$_STATUS as $status_text=>$status_value )
+      foreach (self::$_STATUS as $status_text=>$status_value)
       {
         if( $this->status == $status_value )
           return $status_text;
       }
+
+      return null;
     }
     else
       return self::$_STATUS[$status] == $this->status;
@@ -2321,6 +2330,54 @@ class Project extends BaseProject
   }
 
   /**
+   * Move contest into moderation
+   *
+   * Treat contests in moderation as draft.  If we try to go into
+   * moderation without a phone number, and a phone number does not
+   * already exist in the 'address' table, change status to 'draft'.
+   *
+   * If a phone number is supplied, then set the 'phone' field in the
+   * address table.
+   *
+   * Return true if the status was successfully set to moderation.
+   * Return false if status was set to draft, regardless of whether
+   * the 'save' succeeded.
+   *
+   * @return bool
+   */
+  public function moderation($phone = null)
+  {
+    if (!empty($phone))
+    {
+      $address = $this->owner()->address();
+      if (!$address->exists())
+      {
+        $address->initialize($this->owner_id);
+      }
+
+      $address->phone_number = $phone;
+      $address->save();
+    }
+
+    $this->status = ($this->canModeration()) ? self::$_STATUS['Moderation'] : self::$_STATUS['Draft'];
+    $this->save();
+  }
+
+  /**
+   * Can this contest go to moderation?
+   *
+   * Contests can go into moderation only if the current address has a
+   * phone number.
+   *
+   * @return bool
+   */
+  public function canModeration()
+  {
+    $address = $this->owner()->address();
+    return ($address->exists() && (!empty($address->phone_number)));
+  }
+
+  /**
    * Retrieves all entries (that haven't been deleted) for a given contest, regardless of query result size
    * This is used in Idea Contests as pagination there is done via jquery
    *
@@ -2334,8 +2391,8 @@ class Project extends BaseProject
     $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
     $this->db->select('dt_entries.*, users.user_name as designer');
-    $this->db->where('dt_entries.project_id = '.$this->id);
-    $this->db->where('dt_entries.deleted = 0');
+    $this->db->where('dt_entries.project_id', $this->id);
+    $this->db->where('dt_entries.deleted', 0);
 
     return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
@@ -2477,6 +2534,7 @@ class Project extends BaseProject
       case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
       case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
+      case self::$_STATUS['Moderation'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
