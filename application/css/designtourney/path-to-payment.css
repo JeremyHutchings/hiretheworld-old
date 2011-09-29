@@ -59,6 +59,8 @@
   left: 0;
   background: transparent url('/application/images/process-tab-point-inactive.png') no-repeat 50% 100%;
 }
+
+
 /*#start-a-contest #tabs.steps a.action {
   background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
   text-decoration: none;
@@ -126,13 +128,13 @@
   background: white;
   border: none;
 }
-#start-a-contest .tabContent div.box {
+#start-a-contest div.box {
   border: 1px solid black;
   border-radius: 5px;
   padding: 20px 0 0 0;
 }
 #start-a-contest .grey-box {
-  border: 1px solid lightgrey;
+  border: 1px solid #d3d3d3;
   padding: 5px;
 }
 #start-a-contest .box div.boxContent {
@@ -147,7 +149,7 @@
   height: auto;
 }
 #start-a-contest .grey {
-  color: grey;
+  color: #808080;
 }
 #start-a-contest label span {
   font-weight: normal;
@@ -172,6 +174,7 @@
   border: 1px solid #ccc;
 
   -webkit-border-radius: 5px;
+  -khtml-border-radius: 5px;
   -moz-border-radius: 5px;
   border-radius: 5px;
 }

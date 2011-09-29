@@ -62,7 +62,7 @@ class UserFilter extends BaseModel
     // need constants from the SystemProject class
     $ci = &get_instance();
     $ci->load->model_only(array('Category', 'SystemProject'));
-    $ci->load->helper('array');
+    $ci->load->helper(array('array', 'encoding'));
   }
 
   /**
@@ -653,14 +653,14 @@ class UserFilter extends BaseModel
       foreach ($subdata as $subcategory)
       {
         $subcategories[$subcategory->id] = (object)array(
-          'label' => $subcategory->name,
+          'label' => _htmltransform($subcategory->name),
           'state' => false,
           'description' => $subcategory->description
         );
       }
 
       $data[$category->id] = (object)array(
-        'label' => $category->name,
+        'label' => _htmltransform($category->name),
         'state' => false,
         'subcategories' => $subcategories
       );
@@ -800,13 +800,13 @@ class UserFilter extends BaseModel
       foreach ($subdata as $subcategory)
       {
         $subcategories[$subcategory->id] = (object)array(
-          'label' => $subcategory->name,
+          'label' => _htmltransform($subcategory->name),
           'state' => false
         );
       }
 
       $data[$category->id] = (object)array(
-        'label' => $category->name,
+        'label' => _htmltransform($category->name),
         'state' => false,
         'subcategories' => $subcategories
       );
@@ -1118,7 +1118,7 @@ class UserFilter extends BaseModel
           if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 0)))
           {
             $data[] = (object)array(
-              'text' => $tempSubcategory->name,
+              'text' => $tempSubcategory->_html->name,
               'auto' => url_title("{$tempSubcategory->name} {$type_data->text}") . ":(c{$tempSubcategory->id})"
             );
 
@@ -1154,12 +1154,12 @@ class UserFilter extends BaseModel
           if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 1)))
           {
             $data[] = (object)array(
-              'text' => $tempCategory->name,
+              'text' => $tempCategory->_html->name,
               'auto' => url_title($tempCategory->name) . ":(F{$tempCategory->id})"
             );
 
             $data[] = (object)array(
-              'text' => $tempSubcategory->name,
+              'text' => $tempSubcategory->_html->name,
               'auto' => url_title($tempSubcategory->name) . ":(f{$tempSubcategory->id})"
             );
 
@@ -1428,7 +1428,7 @@ class UserFilter extends BaseModel
     }
     else
     {
-      return "<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+      return "\"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
     }
 
   }
