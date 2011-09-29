@@ -67,7 +67,7 @@ class Candidate extends BaseModel
    *
    * @return {array}
    */
-  protected static function statusFilter( $status )
+  public static function statusFilter( $status )
   {
     if( $status == 'archive' )
       return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);

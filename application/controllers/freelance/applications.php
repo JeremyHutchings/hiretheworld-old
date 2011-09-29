@@ -26,8 +26,8 @@ class Applications extends CI_Controller {
     {
       $this->history->push('freelance/applications/mine/'.$tab.'/');
       
-      $data['applicationObject'] = $this->application;
-      $data['applications'] = $this->application->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
+      $data['jobObject'] = $this->job;
+      $data['jobs'] = $this->auth_user->jobsApplied($tab);
 
       $data['page'] = 'applications';
       $data['view'] = 'applications/list';

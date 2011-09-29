@@ -300,38 +300,86 @@ class FR_User extends HTW_User
   }
 
   /**
+   * generates a list of all jobs this user applied for
+   *
+   * @param {mixed} $status: an optional status filter
+   * @param {integer} $limit: an optional size of the resulting array
+   *
+   * @return {array: stdObject}
+   */
+  public function jobsApplied($status = null, $limit = null)
+  {
+    if( !$this->exists() ) return array();
+
+    $index = '_job_applied_'.$this->id.'_'.$status;
+
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $name = 'model'.$index;
+      $ci->load->model('job', $name, true);
+      if( $status == 'archive' )
+        $this->_custom_vars[$index] = array_merge( 
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 1) ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'archive') ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'application_status' => $status) )
+        );
+      elseif( $status == 'hired' )
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => $status), null, $limit );
+      elseif( $status == 'all' )
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), null, $limit );
+      else
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'deleted' => 0, 'application_status' => $status), null, $limit );
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * generates a list of 5 most recent job applications created by the given user
    *
-   * @param {mixed} $user
+   * @param {mixed} $status: an optional status filter
+   *
    * @return {array: stdObject}
    */
   public function recentApplications($status = null)
   {
     $index = '_recent_applications_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->get(array('provider_id' => $this->id, 'status' => $status), array('activity_date' => 'DESC'), 5);
-    }
+      $this->_custom_vars[$index] = $this->jobsApplied($status, 5);
     return $this->_custom_vars[$index];
   }
 
   /**
    * returns the number of applications a candidate has made with a specified filter
    *
-   * @param string $filter null by default
+   * @param {mixed} $status: an optional status filter
+   *
    * @return integer
    */
-  public function numberOfApplications($status = null)
+  public function numberOfJobsApplied($status = null)
   {
-    $index = '_number_of_applications_'.$this->id.'_'.$status;
+    if( !$this->exists() ) return array();
+
+    $index = '_cnt_job_applied_'.$this->id.'_'.$status;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->count(array('provider_id' => $this->id, 'status' => $status));
+      $ci->load->model('job', 'job', true);
+      if( $status == 'archive' )
+        $this->_custom_vars[$index] = 
+          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 1) ) +
+          $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'archive') ) +
+          $ci->job->count( array('provider_id' => $this->auth_user, 'application_status' => $status) );
+      elseif( $status == 'hired' )
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => $status) );
+      elseif( $status == 'all' )
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user) );
+      else
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'active', 'deleted' => 0, 'application_status' => $status) );
     }
+
     return $this->_custom_vars[$index];
   }
 

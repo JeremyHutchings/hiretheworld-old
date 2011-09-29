@@ -15,7 +15,7 @@
 
 <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
 <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
-<? $participated = $dt_user->numberOfContests('provider', 'all') > 0 || $fr_user->numberOfApplications() > 0 ?>
+<? $participated = $dt_user->numberOfContests('provider', 'all') > 0 || $fr_user->numberOfJobsApplied() > 0 ?>
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 
@@ -452,12 +452,12 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>My Work
         <span class="status">
-          ( <?= $hire = $this->fr_user->numberOfApplications('hired') ?> 
+          ( <?= $hire = $this->fr_user->numberOfJobsApplied('hired') ?> 
           <?= ($hire != 1)? 'Jobs' : 'Job' ?>
           <span class="divide"></span>
-          <?= $applied = $this->fr_user->numberOfApplications('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
+          <?= $applied = $this->fr_user->numberOfJobsApplied('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
           <span class="divide"></span>
-          <?= $this->fr_user->numberOfApplications('archive') ?> in Archive )
+          <?= $this->fr_user->numberOfJobsApplied('archive') ?> in Archive )
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>
