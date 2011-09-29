@@ -137,6 +137,10 @@ class File extends BaseModel
         return parent::save();
       }
     }
+    elseif ( $this->exists() )
+    {
+      return parent::save();
+    }  
     return false;
   }
 

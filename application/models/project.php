@@ -732,7 +732,7 @@ class Project extends BaseProject
       $ci = & get_instance();
       $ci->load->model('file');
       if( $this->exists() )
-        $this->_custom_vars[$index] = $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
       else
         $this->_custom_vars[$index] = array();
     }
@@ -2196,7 +2196,7 @@ class Project extends BaseProject
         INNER JOIN dt_project_types pt ON pt.category_id = c.id
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
           WHERE p.id = ' . $this->id ;
-
+          
     return $this->db->query($query)->row()->type;
   }
 

@@ -344,7 +344,7 @@ class Projects extends CI_Controller {
         {
           $this->file->clear();
           $this->file->type = $this->file->type('dcbf')->id;
-          $this->file->project_id = $this->project->id;
+          $this->file->source_id = $this->project->id;
           $this->file->save( $this->upload->data(), false );
           $data['file']['link'] = $this->file->link();
           $data['file']['name'] = $this->file->name;
