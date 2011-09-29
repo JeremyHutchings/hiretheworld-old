@@ -158,13 +158,12 @@ class Address extends BaseModel
       }
       else
       {
-        $active_address = $this->db->where( array('user_id'=>$this->user_id, 'date < '=>date('Y-m-d H:i:s')) )->order_by('date', 'desc')->limit(1)->get('addresses');
+        $active_address = $this->db->where( array('user_id' => $this->user_id, 'date <' => date('Y-m-d H:i:s')) )->order_by('date', 'desc')->limit(1)->get('addresses');
         if( $active_address->num_rows() == 1 )
         {
           $active_address = $active_address->row();
-          if( $this->country_id != $active_address->country_id or $this->state != $active_address->state )
+          if( ($this->country_id != $active_address->country_id) or ($this->state != $active_address->state) )
           {
-            $this->date = (empty($this->date)) ? date('Y-m-d H:i:s') : $this->date;
             $this->create();
           }
           else
@@ -179,6 +178,16 @@ class Address extends BaseModel
         }
       }
     }
+  }
+  /**
+   * See superclass documentation.
+   *
+   * @return boolean true
+   */
+  protected function create()
+  {
+    $this->date = (empty($this->date)) ? date('Y-m-d H:i:s') : $this->date;
+    return parent::create();
   }
 
   function validateChild()
