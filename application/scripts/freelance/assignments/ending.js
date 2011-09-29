@@ -1,9 +1,7 @@
 $(function(){
   $('input.rating').rating({required:true});
-  $('a.btn-submit').live('click',function(ev)
-  {
-    $('form#form').validate({
-      onkeyup: false,
+  var validator;
+  validator = $('form#form').validate({
       rules:
       {
         'password':
@@ -30,20 +28,27 @@ $(function(){
           min: 'Amount paid must be at least $0',
           max: 'Amount paid must not exceed $1,000,000'
         }
-      }
-    });
-    if ($('form#form').valid()){
-      ev.preventDefault();
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      $('form#form').submit();
-    }
+      },
+      invalidHandler: function(form) {
+        setTimeout(function() {
+          var top = $('input.error:first').offset.top;
+          $(document).scrollTop(top - 20);
+          }, 0);
+        }
+      });
+  
+  $('a.btn-submit').live('click',function(ev)
+  {
+    ev.preventDefault();
+    $('form#form').submit();
   });
-
-  $('input[name="amount"]').keyup(function(ev)
+  
+  $('input[name="amount_number"]').keyup(function(ev)
   {
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
-    var amount = $(this).val().replace(/,/g, '');
+    var amount = $(this).val().replace(/[,$]/g, '');
+    validator.element($('input[name="amount"]').val(amount)); 
     var tax    = amount * fee_rate * tax_rate;
     var total_charge = amount * 1 + tax;
     $('div#tax').html('$' + tax.toFixed(2));
@@ -51,5 +56,5 @@ $(function(){
   });
 
   $('input.rating').rating({required:true});
-  $('input[name="amount"]').keyup()
+  $('input[name="amount_number"]').keyup()
 });

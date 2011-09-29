@@ -518,9 +518,9 @@ class Job extends BaseProject
   {
     if( !$this->acceptsApplications() ) return false;
 
-    // The user should exist
+    // We should allow non-existing users to apply: they should be redirected to the login/registration page
     $user_id = self::checkUser($user);
-    if( !$user_id ) return false;
+    if( !$user_id ) return true;
 
     $candidate = $this->candidate($user_id);
     return( !$candidate->exists() or !$candidate->is('rejected') );
@@ -1134,6 +1134,10 @@ class Job extends BaseProject
   /**
    * See superclass documentation.
    *
+   * TODO: until we decide on a sorting order, we will continue to use
+   * publish_date instead of expiry_date so that we can implement an
+   * absolute difference with 'today' ordering.
+   *
    * @return date
    */
   public function project_get_date()
@@ -1142,10 +1146,10 @@ class Job extends BaseProject
     {
       return $this->close_date;
     }
-    elseif ($this->expiry_date)
-    {
-      return $this->expiry_date;
-    }
+    //elseif ($this->expiry_date)
+    //{
+    //  return $this->expiry_date;
+    //}
     elseif ($this->publish_date)
     {
       return $this->publish_date;

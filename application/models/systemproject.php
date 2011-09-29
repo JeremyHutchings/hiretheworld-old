@@ -26,6 +26,12 @@ class SystemProject extends BaseModel
   /** @var integer */
   var $project_deleted;
   /** @var integer */
+  var $project_featured;
+  /** @var integer */
+  var $project_rank;
+  /** @var integer */
+  var $project_display;
+  /** @var integer */
   var $project_global_status;
   /** @var date */
   var $project_modified;
@@ -71,6 +77,14 @@ class SystemProject extends BaseModel
       3 => 'job',
       4 => 'project',
       5 => 'vt_contest'
+    );
+
+  // display bitfield values
+  static $_DISPLAY_OPTIONS =
+    array
+    (
+      'unset'     => 0,  // undefined / unset - display normally
+      'highlight' => 1,  // highlight entry
     );
 
   // global project status states (goes in project_global_status)
@@ -510,13 +524,16 @@ class SystemProject extends BaseModel
       $this->db->where('project_modified <=', date('Y-m-d H:i:s', time() + $filter->modified_high));
     }
 
+    // sorting on calculated absolute time difference: original code below
+    //$this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
+    //$this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
     if ($filter->time_low != -1)
     {
-      $this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
+      $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) >=', $filter->time_low);
     }
     if ($filter->time_high != -1)
     {
-      $this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
+      $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) <=', $filter->time_high);
     }
 
     if ($filter->amount_low != -1)
@@ -560,20 +577,18 @@ class SystemProject extends BaseModel
     $this->createJobFilterQuery($filter);
 
     // process order
-    // TODO: may not want to "order by" if we combine filters?
     $sort_order = $filter->getSQLOrder();
     if ($sort_order)
     {
-      // The only reason we're ordering by project_type
-      // is because for now, we want design contests to show up
-      // on top of the list ( they have a project_type of 2 and jobs have a
-      // project type of 3)
-      $sort_order = 'project_global_status, project_type,' . $sort_order;
+      $sort_order = 'project_global_status,project_featured DESC,project_rank DESC,' . $sort_order;
       $this->db->order_by($sort_order);
+
+      // if we order-by, we also want to calculate ts_diff
+      $this->db->select('*, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
     }
     else
     {
-      $this->db->order_by('project_global_status');
+      $this->db->order_by('project_global_status,project_featured DESC,project_rank DESC');
     }
 
     // pass limits directly into query
@@ -598,7 +613,7 @@ class SystemProject extends BaseModel
   {
     $this->createJobFilterQuery($filter);
 
-    $this->db->select('COUNT(*) AS num_rows');
+    $this->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
 
     return (int)$this->db->get()->row()->num_rows;
   }

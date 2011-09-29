@@ -1,0 +1,512 @@
+- id: 2
+  name: Web Programming
+  category_id: 1
+  fr_ready: 1
+- id: 3
+  name: Ecommerce
+  category_id: 1
+  fr_ready: 1
+- id: 5
+  name: Testing & Quality Assurance
+  category_id: 1
+  fr_ready: 1
+- id: 6
+  name: Project Management
+  category_id: 1
+  fr_ready: 1
+- id: 7
+  name: Other - Web & Programming
+  category_id: 1
+  fr_ready: 1
+- id: 8
+  name: Technical Writing
+  category_id: 4
+  fr_ready: 0
+- id: 9
+  name: Web Content
+  category_id: 4
+  fr_ready: 0
+- id: 10
+  name: E-books and Blogs
+  category_id: 4
+  fr_ready: 0
+- id: 11
+  name: Copywriting
+  category_id: 4
+  fr_ready: 0
+- id: 12
+  name: Translation
+  category_id: 4
+  fr_ready: 0
+- id: 13
+  name: Creative Writing
+  category_id: 4
+  fr_ready: 0
+- id: 14
+  name: Other - Writing & Translation
+  category_id: 4
+  fr_ready: 0
+- id: 15
+  name: Customer Service & Support
+  category_id: 7
+  fr_ready: 0
+- id: 16
+  name: Technical Support
+  category_id: 7
+  fr_ready: 0
+- id: 17
+  name: Phone Support
+  category_id: 7
+  fr_ready: 0
+- id: 18
+  name: Order Processing
+  category_id: 7
+  fr_ready: 0
+- id: 19
+  name: Other - Customer Processing
+  category_id: 7
+  fr_ready: 0
+- id: 20
+  name: Data Entry
+  category_id: 5
+  fr_ready: 1
+- id: 21
+  name: Personal Assistant
+  category_id: 5
+  fr_ready: 1
+- id: 22
+  name: Web Research
+  category_id: 5
+  fr_ready: 1
+- id: 23
+  name: Email Response Handling
+  category_id: 5
+  fr_ready: 1
+- id: 24
+  name: Transcription
+  category_id: 5
+  fr_ready: 1
+- id: 25
+  name: Other - Administrative Support
+  category_id: 5
+  fr_ready: 1
+- id: 26
+  name: Desktop Applications
+  category_id: 1
+  fr_ready: 1
+- id: 27
+  name: Game Development
+  category_id: 1
+  fr_ready: 1
+- id: 28
+  name: Scripts & Utilities
+  category_id: 1
+  fr_ready: 1
+- id: 29
+  name: Software Plug-ins
+  category_id: 1
+  fr_ready: 1
+- id: 30
+  name: Mobile Applications
+  category_id: 1
+  fr_ready: 1
+- id: 146
+  name: Blog Programming
+  category_id: 1
+  fr_ready: 1
+- id: 34
+  name: VOIP
+  category_id: 1
+  fr_ready: 1
+- id: 147
+  name: Database Development
+  category_id: 1
+  fr_ready: 1
+- id: 36
+  name: Advertising
+  category_id: 8
+  fr_ready: 0
+- id: 37
+  name: Email Marketing
+  category_id: 8
+  fr_ready: 0
+- id: 38
+  name: SEO - Search Engine Optimization
+  category_id: 8
+  fr_ready: 0
+- id: 39
+  name: SEM - Search Engine Marketing
+  category_id: 8
+  fr_ready: 0
+- id: 40
+  name: SMM - Search Media Marketing
+  category_id: 8
+  fr_ready: 0
+- id: 41
+  name: PR - Public Relations
+  category_id: 8
+  fr_ready: 0
+- id: 42
+  name: Telemarketing & Telesales
+  category_id: 8
+  fr_ready: 0
+- id: 43
+  name: Business Plans & Marketing Strategy
+  category_id: 8
+  fr_ready: 0
+- id: 44
+  name: Market Research & Surveys
+  category_id: 8
+  fr_ready: 0
+- id: 45
+  name: Sales & Lead Generation
+  category_id: 8
+  fr_ready: 0
+- id: 46
+  name: Other - Sales & Marketing
+  category_id: 8
+  fr_ready: 0
+- id: 47
+  name: Network Administration
+  category_id: 3
+  fr_ready: 0
+- id: 48
+  name: DBA - Database Administration
+  category_id: 3
+  fr_ready: 0
+- id: 49
+  name: Server Administration
+  category_id: 3
+  fr_ready: 0
+- id: 50
+  name: ERP/CRM Implementation
+  category_id: 3
+  fr_ready: 0
+- id: 51
+  name: Other - Networking & Information Systems
+  category_id: 3
+  fr_ready: 0
+- id: 52
+  name: Other Misc Graphics
+  category_id: 33
+  fr_ready: 0
+- id: 53
+  name: Logo Design
+  category_id: 25
+  fr_ready: 1
+- id: 54
+  name: Website Design
+  category_id: 25
+  fr_ready: 1
+- id: 56
+  name: 3D Modeling
+  category_id: 6
+  fr_ready: 1
+- id: 57
+  name: Audio Production
+  category_id: 6
+  fr_ready: 1
+- id: 58
+  name: Video Production
+  category_id: 6
+  fr_ready: 1
+- id: 59
+  name: Voice Talent
+  category_id: 6
+  fr_ready: 1
+- id: 60
+  name: Animation
+  category_id: 6
+  fr_ready: 1
+- id: 129
+  name: Digital image editing
+  category_id: 6
+  fr_ready: 1
+- id: 62
+  name: CAD
+  category_id: 39
+  fr_ready: 0
+- id: 63
+  name: Other - Multimedia services
+  category_id: 6
+  fr_ready: 1
+- id: 98
+  name: Outsourcing Consulting
+  category_id: 9
+  fr_ready: 0
+- id: 74
+  name: Other - Finance & Mgmt
+  category_id: 9
+  fr_ready: 0
+- id: 71
+  name: Management Consulting
+  category_id: 9
+  fr_ready: 0
+- id: 72
+  name: HR Policies & Plans
+  category_id: 9
+  fr_ready: 0
+- id: 94
+  name: Financial Reporting
+  category_id: 9
+  fr_ready: 0
+- id: 67
+  name: Financial Planning
+  category_id: 9
+  fr_ready: 0
+- id: 92
+  name: Billing & Collections
+  category_id: 9
+  fr_ready: 0
+- id: 64
+  name: Accounting
+  category_id: 9
+  fr_ready: 0
+- id: 76
+  name: Stationery
+  category_id: 25
+  fr_ready: 1
+- id: 77
+  name: Illustration
+  category_id: 25
+  fr_ready: 1
+- id: 78
+  name: Print
+  category_id: 25
+  fr_ready: 1
+- id: 79
+  name: Presentations
+  category_id: 25
+  fr_ready: 1
+- id: 80
+  name: Graphic Design
+  category_id: 25
+  fr_ready: 1
+- id: 81
+  name: Banner Ad Design
+  category_id: 25
+  fr_ready: 1
+- id: 82
+  name: Brochure Design
+  category_id: 25
+  fr_ready: 1
+- id: 83
+  name: Cartoons and characters
+  category_id: 25
+  fr_ready: 1
+- id: 84
+  name: CD/DVD Cover
+  category_id: 25
+  fr_ready: 1
+- id: 85
+  name: Clothing Design
+  category_id: 25
+  fr_ready: 1
+- id: 86
+  name: Emails and Newsletters
+  category_id: 25
+  fr_ready: 1
+- id: 87
+  name: Label and Package Design
+  category_id: 25
+  fr_ready: 1
+- id: 88
+  name: Menu or Catalogue Design
+  category_id: 25
+  fr_ready: 1
+- id: 89
+  name: Page and Book Design
+  category_id: 25
+  fr_ready: 1
+- id: 90
+  name: User Interface Design
+  category_id: 25
+  fr_ready: 1
+- id: 99
+  name: Tax Services
+  category_id: 9
+  fr_ready: 0
+- id: 100
+  name: Family
+  category_id: 38
+  fr_ready: 0
+- id: 101
+  name: Bankruptcy
+  category_id: 38
+  fr_ready: 0
+- id: 102
+  name: Business and Corporate
+  category_id: 38
+  fr_ready: 0
+- id: 103
+  name: Contracts
+  category_id: 38
+  fr_ready: 0
+- id: 104
+  name: Criminal
+  category_id: 38
+  fr_ready: 0
+- id: 105
+  name: Immigration
+  category_id: 38
+  fr_ready: 0
+- id: 106
+  name: Incorporation
+  category_id: 38
+  fr_ready: 0
+- id: 107
+  name: Landlord and Tenant
+  category_id: 38
+  fr_ready: 0
+- id: 108
+  name: Litigation
+  category_id: 38
+  fr_ready: 0
+- id: 109
+  name: Negligence
+  category_id: 38
+  fr_ready: 0
+- id: 116
+  name: Academic Writing
+  category_id: 4
+  fr_ready: 0
+- id: 111
+  name: Patent, Copyright and Trademarks
+  category_id: 38
+  fr_ready: 0
+- id: 112
+  name: Personal Injury
+  category_id: 38
+  fr_ready: 0
+- id: 113
+  name: Real Estate
+  category_id: 38
+  fr_ready: 0
+- id: 114
+  name: Tax Law
+  category_id: 38
+  fr_ready: 0
+- id: 115
+  name: Wills, Trusts and Estates
+  category_id: 38
+  fr_ready: 0
+- id: 117
+  name: Article Writing
+  category_id: 4
+  fr_ready: 0
+- id: 118
+  name: Children's Writing
+  category_id: 4
+  fr_ready: 0
+- id: 119
+  name: Editing & Proofreading
+  category_id: 4
+  fr_ready: 0
+- id: 120
+  name: Ghost Writing
+  category_id: 4
+  fr_ready: 0
+- id: 121
+  name: Grant Writing
+  category_id: 4
+  fr_ready: 0
+- id: 122
+  name: Newsletters
+  category_id: 4
+  fr_ready: 0
+- id: 123
+  name: Press Releases
+  category_id: 4
+  fr_ready: 0
+- id: 124
+  name: Report Writing
+  category_id: 4
+  fr_ready: 0
+- id: 125
+  name: Resumes & Cover Letters
+  category_id: 4
+  fr_ready: 0
+- id: 126
+  name: Sales Writing
+  category_id: 4
+  fr_ready: 0
+- id: 127
+  name: Speeches
+  category_id: 4
+  fr_ready: 0
+- id: 128
+  name: User Guides & Manuals
+  category_id: 4
+  fr_ready: 0
+- id: 130
+  name: Documentary
+  category_id: 6
+  fr_ready: 1
+- id: 131
+  name: Film
+  category_id: 6
+  fr_ready: 1
+- id: 132
+  name: Film Editing
+  category_id: 6
+  fr_ready: 1
+- id: 133
+  name: Motion Typography
+  category_id: 6
+  fr_ready: 1
+- id: 134
+  name: Photography
+  category_id: 6
+  fr_ready: 1
+- id: 135
+  name: Screen Writing
+  category_id: 6
+  fr_ready: 1
+- id: 136
+  name: Press Releases
+  category_id: 6
+  fr_ready: 1
+- id: 137
+  name: Architecture
+  category_id: 39
+  fr_ready: 0
+- id: 139
+  name: Civil & Structural
+  category_id: 39
+  fr_ready: 0
+- id: 140
+  name: Contract Manufacturing
+  category_id: 39
+  fr_ready: 0
+- id: 141
+  name: Electrical
+  category_id: 39
+  fr_ready: 0
+- id: 142
+  name: Interior Design
+  category_id: 39
+  fr_ready: 0
+- id: 143
+  name: Mechanical
+  category_id: 39
+  fr_ready: 0
+- id: 144
+  name: Product Design
+  category_id: 39
+  fr_ready: 0
+- id: 145
+  name: Other - Engineering & Manufacturing
+  category_id: 39
+  fr_ready: 0
+- id: 148
+  name: Flash & Flex Animation
+  category_id: 1
+  fr_ready: 1
+- id: 149
+  name: Search engine optimization
+  category_id: 1
+  fr_ready: 1
+- id: 150
+  name: Other Legal Services
+  category_id: 38
+  fr_ready: 0
