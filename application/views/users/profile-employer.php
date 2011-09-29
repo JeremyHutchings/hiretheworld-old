@@ -22,7 +22,7 @@
         </a>
       </div>
       <? endif; ?>
-    
+
       <div class="span-3">
         <div class="span-3 approval-profile-box" id="profile-edit">
           <? if( $edit ): ?>
@@ -64,7 +64,7 @@
         </div>
       </div>
     </div>
-    
+
     <? // LEFT SECTION ?>
     <div class="span-7 container last">
     <div class="span-7 profileLeft">
@@ -106,9 +106,9 @@
                       <li>
                       <a href="<?= site_url('freelance/assignments/view/'.$relationship['currently_contracted'][$i]->assignment_id) ?>">
                         <? if ( strlen(_htmltransform($relationship['currently_contracted'][$i]->title)) > 13 ): ?>
-                          <?= substr(_htmltransform($relationship['currently_contracted'][$i]->title) , 0, 13)."..." ?> 
+                          <?= substr(_htmltransform($relationship['currently_contracted'][$i]->title) , 0, 13)."..." ?>
                         <? else: ?>
-                          <?= _htmltransform($relationship['currently_contracted'][$i]->title); ?>                    
+                          <?= _htmltransform($relationship['currently_contracted'][$i]->title); ?>
                         <? endif ?>
                       </a>
                       </li>
@@ -142,9 +142,9 @@
           </div>
         </div>
       <? endif ?>
-    
+
       <? // Feedback Summary Display ?>
-    
+
       <div id="profileLeft" class="span-7 container last">
         <div id="feedbackSummary" class="span-7 append-bottom">
           <div class="span-7 last header-lg">Feedback</div>
@@ -175,7 +175,7 @@
       </div>
     </div>
     </div>
-    
+
     <? // RIGHT SECTION ?>
     <div id="profileRight" class="span-17 last">
       <div id="categoriesView" class="span-17 portalBlock">
@@ -189,7 +189,7 @@
             <div class="span-5 last left font-dark">
               Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "oc"=>"Open Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "oj"=>"Open Jobs", "cj"=>"Closed Jobs")) ?>
             </div>
-    
+
             <div class="span-5 last left font-dark">
                 By <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First")) ?>
             </div>
@@ -223,7 +223,7 @@
               $status = 'Open';
             else
               $status = "Closed";
-              
+
             if ($activityObject->type == 'f' )
               $activityObject->type = 'Fixed Budget';
             else
@@ -236,11 +236,15 @@
 
           case 'contest':
             $projectObject->read($activity->project_id);
+            if ( empty($projectObject->project_type_id) )
+            {
+              continue 2;
+            }
             $activityObject = $projectObject;
             $activityObject->type = $activityObject->projectType()->name;
             $activityObject->budget = $activityObject->combinedPrizeAmounts();
             $ratings = rating::feedback($user, $activityObject, $activity->activity_type);
-            
+
             if( $activityObject->status == project::$_STATUS['Open'] )
               $status = 'Open';
             else
@@ -272,7 +276,7 @@
             <div class="instance-budget span-7 last"><strong>Budget: </strong><?= money($activityObject->budget) ?></div>
           </div>
           <div class="instance-details span-6">
-          
+
           <? foreach ($ratings as $rating): ?>
             <div class="rating"><?= starRating(round($rating->score)) ?>
             <? if ( $rating->score > 0 ): ?>

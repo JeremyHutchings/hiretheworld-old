@@ -1428,7 +1428,7 @@ class UserFilter extends BaseModel
     }
     else
     {
-      return "<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+      return "\"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
     }
 
   }

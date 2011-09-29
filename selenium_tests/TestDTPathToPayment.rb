@@ -176,6 +176,35 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'email'].attribute('class').include? "error"
   end
 
+  def test_delayed_save
+    browse_to_new_project
+
+    click_logo_design
+    sleep 30
+    form_fill_first_page 
+    sleep 20
+    $res = $dbh.query("SELECT * FROM dt_projects")
+    assert_equal 1, $res.num_rows, 'records expected in dt_projects table but was'
+
+    $res = $dbh.query("SELECT * FROM projects")
+    assert_equal 1, $res.num_rows, 'records expected in projects table but was'
+
+    click $driver[:id => 'from-create-brief']
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    click $driver[:id => 'from-contest-details']
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    form_fill_third_page
+    sleep 5
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    # add asserts here to check final output
+  end
+
   def test_start_logo_default
     browse_to_new_project
 

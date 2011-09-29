@@ -365,7 +365,10 @@ class Applications extends CI_Controller {
         {
           $this->application->createNew($job_id, $this->auth_user->id, $this->input);
           $this->load->model('notification', 'notification', true);
-  
+          if ($this->application->is('interviewing'))
+          { 
+            $this->notification->jobBidChange($this->job, $this->application);
+          }
           //$this->notification->updatedCandidate( $this->application );
           /* @todo: send an email to the job owner notififying him/her of bid change
           if( $this->application->job()->owner()->isClient() and $this->application->job()->owner()->prefers(2) )
