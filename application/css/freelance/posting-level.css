@@ -1,0 +1,67 @@
+/* tipTip override styles */
+body #tiptip_content {
+  font-size: 115%;
+}
+
+ul#posting-levels {
+  list-style-type: none;
+}
+
+ul#posting-levels li {
+  margin-right: 5px;
+}
+
+div.posting-type {
+  background: #000 url('/mkt/images/nav-bg.png') repeat-x 50% 100%;
+  color: #fff;
+  font-size: 140%;
+  text-align: center;
+  font-weight: bold;
+}
+
+div.posting-level-top {
+  background: #0a78be url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% top;
+  color: #fff;
+  text-align: center;
+  font-weight: bold;
+}
+
+li#basic div.posting-level-top,
+li#highlighted div.posting-level-top {
+  font-size: 400%;
+}
+li#verified div.posting-level-top {
+  font-size: 320%;
+}
+
+div.posting-level-top p.fine-print {
+  font-size: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+div.features {
+  background: #c8e9ff;
+  padding: 15px;
+}
+
+div.features p {
+  font-size: 110%;
+}
+
+div.features a.action {
+  width: 184px;
+  margin-left: 5px;
+}
+
+div.features ul {
+  list-style-type: none;
+  margin-bottom: 19px;
+}
+
+div.features ul li {
+  background: url('/application/images/checkmark.png') no-repeat center left;
+  font-size: 150%;
+  font-weight: bold;
+  padding: 10px 0 0 35px;
+}

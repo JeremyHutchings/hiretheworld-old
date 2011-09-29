@@ -825,7 +825,8 @@ function get_assets($path)
           'HTW/modal.css', 
           'HTW/autocomplete.css',
           'path-to-x.css',
-          'tipTip.css'
+          'tipTip.css',
+          'freelance/posting-level.css'
         );
       $assets['scripts'] = 
         array(
