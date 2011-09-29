@@ -1,4 +1,4 @@
-<? // POP-UP MESSAGE FORM ?>
+<? // POP-UP MESSAGE WINDOW ?>
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
   <div class="span-3">
@@ -24,14 +24,45 @@
 
 <? // PAGE HEADER ?>
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+
   <? // HIDDEN FIELDS ?>
   <input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
   <input type="hidden" name="project_id" value="<?= $project->id ?>" />
+  <? if( $page == 'entries' ): ?>
+    <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
+  <? elseif( $page == 'rating' ): ?>
+    <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
+      <?= form_hidden('rating','1') ?>
+  <? endif ?>
 
-  <? // MICROFORMAT METADATA ?>
+  <? //PROJECT MICRODATA  ?>
   <meta itemprop="startDate"    content="<?= $project->start_date ?>"/>
   <meta itemprop="endDate"      content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
   <meta itemprop="duration"     content="<?= $project->length?>"/>
+  
+  <? // TITLE ?>
+  <div id="page-title" class="container">
+    <!--  <a href="">< Back to wherever we came from</a> -->
+    <h1 itemprop="name"><?= $project->_html->name ?></h1>  
+    Held by 
+    <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
+      <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>">
+        <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span>
+      </a>
+    </span>
+    <? if( $this->auth_user->canMessage($project->owner()) ): ?>
+     ( <a href="#" id="send-message">Send Message</a> )
+    <? endif ?>
+     in 
+    <a href="<?= site_url('designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
+      <?= $project->projectType()->_html->name ?> Design
+    </a>
+    <? if( !$this->auth_user->loggedIn() ): ?>
+    <div class="span-24">
+      <a href="<?= site_url('designtourney/projects/new') ?>" class="action-right right">Start Your Contest Now!</a>
+    </div>
+    <? endif ?>
+  </div>
 
   <div id="header-yellow">
     <div class="container">
@@ -261,12 +292,6 @@
         <hr />
       </div>
 
-      <? if($page == 'entries'): ?>
-        <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
-      <? elseif( $page == 'rating' ): ?>
-        <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-          <?= form_hidden('rating','1') ?>
-      <? endif ?>
     <? endif ?>
     <div id="statsContainer"></div>
   </div>
