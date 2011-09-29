@@ -40,6 +40,11 @@ div.posting-level-top p.fine-print {
   padding: 0;
 }
 
+div.posting-level-bottom {
+  background: #c8e9ff url('/mkt/images/budget-level/new-freelance-pointy-bit.png') no-repeat 50% -4px;
+  padding: 40px 0 1em 0;
+}
+
 div.features {
   background: #c8e9ff;
   padding: 15px;
