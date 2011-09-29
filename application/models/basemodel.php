@@ -365,11 +365,13 @@ class BaseModel extends CI_Model
    */
   protected function getRelatedModel($modelClass, $propertyName)
   {
+    $className = get_class($this);
     $CI= & get_instance();
-    $index = '_'.$modelClass.'_'.$propertyName;
-    $CI->load->model($modelClass, $index, true);
-    $CI->{$index}->read( $this->$propertyName );
-    return $CI->$index;
+    $index = '_'.$className.'_'.$modelClass.'_'.$propertyName;
+    $index = $CI->load->model_temp($modelClass);
+    if( !$index->exists() )
+      $index->read( $this->$propertyName );
+    return $index;
   }
 
   /**
