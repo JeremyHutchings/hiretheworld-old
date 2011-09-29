@@ -15,7 +15,7 @@
   }
 
   $tabs = array();
-  $tabs[] = (object)array('text' => 'All Jobs & Contests', 'auto' => $defaultTab);
+  $tabs[] = (object)array('text' => 'All Jobs &amp; Contests', 'auto' => $defaultTab);
   $tabs[] = $auto_design[1];
   $tabs[] = $auto_freelance[0];
   $tabs[] = $auto_video[1];
