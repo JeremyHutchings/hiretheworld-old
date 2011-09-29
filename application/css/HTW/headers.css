@@ -1,0 +1,38 @@
+/*----------------------------------------
+ *
+ * Basic Page Header Styles
+ *
+ ----------------------------------------*/
+#page-title {
+	margin-bottom: 5px;
+	margin-top: 5px;
+}
+
+#page-title h1 {
+	font-size: 3em;
+	font-weight: bold;
+	margin-bottom: 15px;
+	margin-top: 5px;
+	display: block;
+}
+
+#page-title h3 {
+	font-size: 1.5em;
+	font-weight: bold;
+	display: block;
+}
+
+#page-header {
+	display: block;
+	float: left;
+	width: 100%;
+	margin-bottom: 24px;
+}
+
+h3 {
+  font: 19pt Arial, Helvetica, sans-serif;
+  font-weight: normal;
+  margin: 0 0 5px 0;
+  display: inline;
+  text-align: center;
+}
