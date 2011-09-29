@@ -202,6 +202,7 @@ class Projects extends CI_Controller {
 
   public function saveBrief ()
   {
+    $data = array();
     if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
       $this->project->read( $contest_project->id );
 
@@ -213,7 +214,7 @@ class Projects extends CI_Controller {
     }
 
     // First time we are saving a brand new project
-    if( !$this->project->exists() and count( $this->input->post() ) )
+    if( !$this->project->exists() and $this->input->post('save-brief') )
     {
       $this->project->saved = date('Y-m-d H:i:s');
       $this->project->project_type_id = $this->input->post('project_type_id');
@@ -235,10 +236,13 @@ class Projects extends CI_Controller {
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
       
+    if( $this->project->exists() ) 
+    {
     $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
     $this->project->populate( $this->input );
     $this->project->saved = date('Y-m-d H:i:s');
     $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name);
+      if( trim( $this->project->organization_name ) != '' )
     $project_name = str_replace('company_name', $this->project->organization_name, $project_name);
     $this->project->name = $project_name;
     $this->project->owner_id = $this->auth_user->id;
@@ -318,7 +322,7 @@ class Projects extends CI_Controller {
     }
 
     // create-brief page
-    if ( $this->input->post('step') == 2 )
+      elseif ( $this->input->post('step') == 2 )
     {
       $this->project->saveAnswers();
       $this->project->saveStyles( $this->input->post('style_id') );
@@ -328,7 +332,7 @@ class Projects extends CI_Controller {
       elseif( $this->input->post('prize') )
         $this->project->savePrizes( $this->input->post('prize') );
       $config['upload_path'] = './application/tmp/';
-      $config['max_size'] = '51200';
+        $config['max_size'] = '51200';
       $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload', $config);
@@ -355,7 +359,7 @@ class Projects extends CI_Controller {
 
       $data['step'] = 2;
     }
-
+    }
     $data['data'] = json_encode ( $data );
     $this->load->view('ajax-response', $data);
   }
@@ -1773,7 +1777,7 @@ class Projects extends CI_Controller {
 
       // If the project exists and it's published then let's just 
       // delete the cookie
-      if( $this->project->exists() and $this->project->published() )
+      if( $this->project->exists() and ( $this->project->published() or $this->project->isDeleted() ) )
       {
         redirect('designtourney/projects/new/?clear_old_contest=1');
         exit;
@@ -1796,6 +1800,7 @@ class Projects extends CI_Controller {
     if( $this->input->get('pti') and $this->project->project_type_id != $this->input->get('pti') )
     {
       $this->project->project_type_id = $this->input->get('pti');
+      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
       if( $this->project->exists() and !$this->project->isDeleted() )
       {
         $this->project->save();

@@ -2,6 +2,11 @@
 <?
   // synchronize local stage database from live
   // - should be run from cypress
+  //
+  // options:
+  // - nobackup: don't create local backup
+  // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
+  // - dumpnew: immediately dump a copy of the new database
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -28,6 +33,44 @@
   $BZIP = 'bzip2';
 
   //////////////////////////////////////////////////////////////////////
+
+  function dumpLocalDb($name)
+  {
+    global $backup_dir;
+    global $db_name_local;
+    global $MYSQLDUMP;
+    global $MYSQL_LOGIN;
+    global $BZIP;
+
+    $HOME = getenv("HOME");
+    if ($HOME)
+    {
+      $local_backup_dir = "$HOME/$backup_dir";
+      if (!is_dir($local_backup_dir))
+      {
+        mkdir($local_backup_dir);
+      }
+
+      $backup_file = "$local_backup_dir/" . date("Ymd_Hi") . "_{$name}.sql.bz2";
+      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | $BZIP > $backup_file");
+    }
+
+  }
+
+  // process parameters
+  $params = array(
+    'nobackup' => false,
+    'nosanitize' => false,
+    'dumpnew' => false,
+  );
+  foreach ($argv as $index => $value)
+  {
+    if ($index && array_key_exists($value, $params))
+    {
+      $params[$value] = true;
+    }
+
+  }
 
   // get configuration values for both local and remote groups
   define('ENVIRONMENT', 'dummy');
@@ -58,25 +101,26 @@
   }
 
   // backup before sync
-  $HOME = getenv("HOME");
-  if ($HOME)
+  if (!$params['nobackup'])
   {
-    $backup_dir = "$HOME/$backup_dir";
-    if (!is_dir($backup_dir))
-    {
-      mkdir($backup_dir);
-    }
-
-    $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_name_local}.sql.bz2";
-    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | $BZIP > $backup_file");
+    dumpLocalDb($db_name_local);
   }
 
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
   system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $MYSQL $MYSQL_LOGIN $db_name_local");
-  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
-  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234')\"");
-  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments;\"");
+
+  if (!$params['nosanitize'])
+  {
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments;\"");
+  }
 
   system("$MYSQL $MYSQL_LOGIN -e \"ALTER DATABASE $db_name_local CHARACTER SET utf8;\"");
+
+  if ($params['dumpnew'])
+  {
+    dumpLocalDb($db_name_remote);
+  }
 ?>
