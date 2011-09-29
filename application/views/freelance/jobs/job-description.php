@@ -62,7 +62,7 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Skills Required:', 'skills') ?>
-          <span>Separate with commas. E.g. Programming, Photoshop, HTML</span>
+          <div>Separate with commas. E.g. Programming, Photoshop, HTML</div>
           <?= form_input('skills', set_value('skills', commaDelimit($job->skills(), 'name'))) ?>
         </div>
 
@@ -150,7 +150,7 @@
               <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later'), '0' ); ?>
               <?= form_label('Choose start date.', 'choose') ?>
               <?= form_input( array(
-                'id' => 'estimated_start_date', 
+                'id' => 'estimated_start_date',
                 'value' => set_value('estimated_start_date', format($job->estimated_start_date,'Y-m-d')),
                 'extra' => 'class="dateISO"') ) //TODO attach date-picker ?>
             </div>
@@ -164,7 +164,7 @@
               <p class="hint">Everyone and search engines can see the posting.</p>
               <?= form_label('Don\'t allow search engines to view?', 'no_search', array('id' => "no_search_label")) ?>
               <?= form_checkbox(array(
-                'name'=>'no_search', 
+                'name'=>'no_search',
                 'id'=>'no_search',
                 'value'=>'1',
                 'checked'=>set_checkbox('no_search','1', $job->isPrivate()))) // TODO set this to find no_search ?>
@@ -181,12 +181,12 @@
       </div>
       <? // advanced_options ?>
 
-      <p>Jobs are closed automatically if there is no activity from you within 14 days. You can prevent this by logging in and you will be notified 3 days in advance.</p>
+      <p>Jobs are closed automatically if there is no activity from you within 14 days. You will be notified 3 days in advance, and you can prevent it by logging in.</p>
 
       <div class="span-24 align-left prepend-top append-bottom">
         <a href="#" class="action save silver cancel">Preview</a>
         <a href="#" id="from-create-brief" class="action confirm">Continue</a>
-        <span>Note: All this stuff can be edited later.</span>
+        <span>Note: You can always edit all this stuff later.</span>
       </div>
 
     </div>
