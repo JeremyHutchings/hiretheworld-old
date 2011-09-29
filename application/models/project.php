@@ -554,16 +554,22 @@ class Project extends BaseProject
     {
       $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
       $answer = $this->input->post('question_' . $question->id);
-      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
-      $this->db->insert('contest_answers', $values);
+      if( $answer !== false and trim($answer) != '' )
+      {
+        $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
+        $this->db->insert('contest_answers', $values);
+      }
     }
   }
 
   public function saveStyles($style_ids)
   {
-      $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
+    $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
+    if( $style_ids )
+    {
       foreach( $style_ids as $style_id )
         $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
+    }
   }
 
   /**
@@ -732,7 +738,10 @@ class Project extends BaseProject
     {
       $ci = & get_instance();
       $ci->load->model('file');
-      $this->_custom_vars[$index] = $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+      else
+        $this->_custom_vars[$index] = array();
     }
     return $this->_custom_vars[$index];
   }

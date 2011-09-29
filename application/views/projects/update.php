@@ -1,7 +1,9 @@
+<? if (!isset($embedded)): ?>
 <html>
   <head>
   </head>
 <body>
+<? endif ?>
 <?= form_hidden('expand-img', site_url('application/images/expand.png')) ?>
 <?= form_hidden('collapse-img', site_url('application/images/collapse.png')) ?>
 <!-- BEGIN CONTENT -->
@@ -276,5 +278,7 @@
   </div>
 <? endif ?>
 <!-- END CONTENT -->
+<? if (!isset($embedded)): ?>
 </body>
 </html>
+<? endif ?>

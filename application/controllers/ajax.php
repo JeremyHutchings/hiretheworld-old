@@ -108,21 +108,16 @@ class Ajax extends CI_Controller {
       
       if( $this->form_validation->email( $this->input->post('email') ) )
       {
-        // If there is a project_id in the session and the auth_user is not logged in, 
-        // that means there is a user who hasn't logged in that's starting the contest.
-        if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
+        if( $source == 'credit-card' )
         {
-          if( $source == 'credit-card' )
-          {
-            $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-            $this->auth_user->first_name = $name[0];
-            $this->auth_user->last_name = $name[1];
-          }
-          $this->auth_user->email_address = $this->input->post('email');
-          $this->auth_user->company_name = $this->input->post('organization_name');
-
-          $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
+          $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+          $this->auth_user->first_name = $name[0];
+          $this->auth_user->last_name = $name[1];
         }
+        $this->auth_user->email_address = $this->input->post('email');
+        $this->auth_user->company_name = $this->input->post('organization_name');
+
+        $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
       }
     }
 
