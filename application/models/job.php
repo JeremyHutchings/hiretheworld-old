@@ -518,9 +518,9 @@ class Job extends BaseProject
   {
     if( !$this->acceptsApplications() ) return false;
 
-    // The user should exist
+    // We should allow non-existing users to apply: they should be redirected to the login/registration page
     $user_id = self::checkUser($user);
-    if( !$user_id ) return false;
+    if( !$user_id ) return true;
 
     $candidate = $this->candidate($user_id);
     return( !$candidate->exists() or !$candidate->is('rejected') );
