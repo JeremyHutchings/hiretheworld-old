@@ -144,15 +144,15 @@
   background: white;
   border: none;
 }
-#post-a-job .tabContent div.box,
-#start-a-contest .tabContent div.box {
+#post-a-job div.box,
+#start-a-contest div.box {
   border: 1px solid black;
   border-radius: 5px;
   padding: 20px 0 0 0;
 }
 #post-a-job .grey-box,
 #start-a-contest .grey-box {
-  border: 1px solid lightgrey;
+  border: 1px solid #d3d3d3;
   padding: 5px;
 }
 #post-a-job .box div.boxContent,
@@ -170,7 +170,7 @@
 }
 #post-a-job .grey,
 #start-a-contest .grey {
-  color: grey;
+  color: #808080;
 }
 #post-a-job label span,
 #start-a-contest label span {
@@ -200,6 +200,7 @@
   border: 1px solid #ccc;
 
   -webkit-border-radius: 5px;
+  -khtml-border-radius: 5px;
   -moz-border-radius: 5px;
   border-radius: 5px;
 }
