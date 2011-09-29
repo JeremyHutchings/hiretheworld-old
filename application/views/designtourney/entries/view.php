@@ -5,7 +5,7 @@
 
     <? if( $this->auth_user->owns($entry->project()) ): ?>
       <div class="span-6 append-1 append-bottom">
-        <a href="#" id="message-designer" class="action">Send designer a message</a>
+        <a href="#" id="message-designer" class="action">Send Private Message</a>
         <?= form_hidden('receiver_id',$entry->designer()->id) ?>
         <?= form_hidden('receiver_name',$entry->designer()->displayName())  ?>
       </div>
