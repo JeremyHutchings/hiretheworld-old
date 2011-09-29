@@ -7,6 +7,7 @@
 /application/config/config.php
 /application/config/database.php
 /application/tmp
+/application/logs
 /phpunit_tests/artefacts/*
 /selenium_tests/config/dblogin.yml
 /selenium_tests/screenshots/*

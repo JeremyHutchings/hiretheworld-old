@@ -66,14 +66,13 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     form_fill_first_page 
     click $driver[:class => 'save']
+    sleep 1.5
 
-    dialog = $driver.switch_to.alert
-    assert_equal 'Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!', dialog.text
-    dialog.accept
+    assert_true $driver[:id => 'fallr'].displayed?
 
     browse_to_new_project
 
-    assert_true $driver[:class => 'notification-message-content'].displayed?
+    assert_true $driver[:id => 'notification-messages'].displayed?
 
     click $driver[:link_text => 'Yes']
 
@@ -102,24 +101,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_second_page
         
     second_page_asserts
-
-    #Sweet, now let's go back and start over and make sure the prizes are still there.
-    browse_to_new_project
-    click $driver[:link_text => 'Yes']
-    
-    #OK cool the prizes are there, let's go back a step and make sure the 
-    #previous fields are still there
-
-    click $driver[:id => 'tab2']
-
-    first_page_asserts
-
-    # Now click on the tab that takes you to the third page, 
-    # and check again that the asserts exist
-    click $driver[:id => 'tab3']
-
-    second_page_asserts
-
   end
 
   def test_bad_inputs_first_page 
@@ -183,10 +164,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-start-contest']
     assert_true $driver[:class => 'error'].displayed?
 
-    #back home and start over ...
-    browse_to_new_project
-    click $driver[:link_text => 'Yes']
-
     form_fill_third_page 'bad_name'
     click $driver[:id => 'from-start-contest']
 
@@ -197,6 +174,35 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'phone'].attribute('class').include? "error"
     assert_true $driver[:name => 'promo_code'].attribute('class').include? "error"
     assert_true $driver[:name => 'email'].attribute('class').include? "error"
+  end
+
+  def test_delayed_save
+    browse_to_new_project
+
+    click_logo_design
+    sleep 30
+    form_fill_first_page 
+    sleep 20
+    $res = $dbh.query("SELECT * FROM dt_projects")
+    assert_equal 1, $res.num_rows, 'records expected in dt_projects table but was'
+
+    $res = $dbh.query("SELECT * FROM projects")
+    assert_equal 1, $res.num_rows, 'records expected in projects table but was'
+
+    click $driver[:id => 'from-create-brief']
+    $wait.until { $driver[:id => 'standard'].displayed? }
+
+    click $driver[:id => 'from-contest-details']
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    form_fill_third_page
+    sleep 5
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    # add asserts here to check final output
   end
 
   def test_start_logo_default
@@ -214,8 +220,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_third_page
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     # add asserts here to check final output
   end
@@ -225,11 +231,15 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     click_logo_design
     form_fill_first_page 
+    click $driver[:class => 'save']
+    sleep 1.5
     
     # Go back to the first page, this time pick packaging design 
     browse_to_new_project
     click_print_design
     form_fill_first_page 'print'
+    click $driver[:class => 'save']
+    sleep 1.5
 
     click $driver[:id => 'from-create-brief']
     $wait.until { $driver[:id => 'standard'].displayed? }
@@ -292,8 +302,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_third_page
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
   end
 
   def test_early_reg_bad_input
@@ -346,8 +356,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     sendKeys $driver[:name => 'email'], 'han_solo@mailinator.com'
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
   end
 
@@ -375,6 +385,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
     click_logo_design
     form_fill_first_page
+    click $driver[:class => 'save']
+    sleep 1
 
     browse_to_register
     register_form_fill_hansolo
@@ -398,6 +410,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
     click_logo_design
     form_fill_first_page
+    click $driver[:id => 'from-create-brief']
 
     browse_to_login 
     login_form_fill_hansolo

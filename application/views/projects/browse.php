@@ -15,7 +15,7 @@
   }
 
   $tabs = array();
-  $tabs[] = (object)array('text' => 'All Jobs & Contests', 'auto' => $defaultTab);
+  $tabs[] = (object)array('text' => 'All Jobs &amp; Contests', 'auto' => $defaultTab);
   $tabs[] = $auto_design[1];
   $tabs[] = $auto_freelance[0];
   $tabs[] = $auto_video[1];
@@ -218,6 +218,7 @@
       <?
         // include the first page in the original render instead of
         // pulling it in through ajax
+        $update_data['embedded'] = true;
         $this->load->view($update_view, $update_data);
       ?>
     </div>
