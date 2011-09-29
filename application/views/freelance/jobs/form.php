@@ -22,7 +22,7 @@
           }
         ?>
         <li class="<?= $class[1] ?>"><a href="#job-description" id="tab1"><span>1</span>Job Description</a></li>
-        <li class="<?= $class[2] ?>"><a href="#job-type" id="tab2"><span>2</span>Select Job Type</a></li>
+        <li class="<?= $class[2] ?>"><a href="#posting-type" id="tab2"><span>2</span>Select Posting Type</a></li>
         <li class="<?= $class[3] ?>"><a href="#account-information" id="tab3"><span>3</span>Account Information</a></li>
         <li class="<?= $class[4] ?>"><a href="#post-job" id="tab4">Post My Job!</a></li>
       </ul>
@@ -33,6 +33,18 @@
 
       <div class="tabContent step-1" id="job-description">
         <? $this->load->view('freelance/jobs/job-description'); ?>
+      </div>
+
+      <div class="step-2" id="posting-type">
+        <? //if( $this->input->get('continue') >= 2 ): ?>
+          <? $this->load->view('freelance/jobs/posting-type'); ?>
+        <? //endif ?>
+      </div>
+
+      <div class="step-3" id="account-information">
+      </div>
+
+      <div class="step-4" id="post-job">
       </div>
 
       <?= form_hidden('publish_date') ?>

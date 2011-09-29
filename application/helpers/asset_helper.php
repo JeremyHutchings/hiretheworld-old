@@ -835,10 +835,10 @@ function get_assets($path)
           'jquery/jquery.tipTip.min.js', 
           'jquery/form.js',
           'jquery/modal.js',
+          'designtourney/projects/tabs.js', 
           'designtourney/projects/tip-tip-run.js',
-          'freelance/jobs/create.js',
-          'freelance/jobs/tabs.js', 
-          'freelance/jobs/tab.loader.js'
+          'designtourney/projects/tab.loader.js',
+          'freelance/jobs/create.js'
         );
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
