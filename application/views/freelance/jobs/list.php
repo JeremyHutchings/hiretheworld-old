@@ -12,9 +12,14 @@
     <div id="page-header">
       <? // SUBNAVIGATION ?>
       <ul id="tabs" class="buttons dark-grey">
-        <li class="first <?= ($filter_tab == 'active') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="My Jobs In Progress">
-            My Jobs<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+        <li class="first <?= ($filter_tab == 'all') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/jobs/mine/all') ?>" title="All Jobs">
+            All Jobs<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
+        <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="Jobs In Progress">
+            Active Jobs<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
@@ -93,7 +98,8 @@
                   <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
                 </div>
                 <div class="span-10 last">
-                  <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?>
+                  <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?><br />
+                  <strong>Status: </strong><?= $assignment->application()->lastActivity() ?>
                 </div>
               </div>
               <? endforeach ?>
