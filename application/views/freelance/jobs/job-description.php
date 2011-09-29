@@ -141,40 +141,56 @@
           <div class="prepend-top append-bottom span-12 append-10">
             <h3>Start Date:</h3>
 
-            <?= form_radio( array('id' => 'immediate', 'name'=>'now_or_later'), '1' ); ?>
-            <?= form_label('Immediately after hiring', 'immediate') ?>
+            <div class="span-12 append-bottom">
+              <?= form_radio( array('id' => 'immediate', 'name'=>'now_or_later'), '1' ); ?>
+              <?= form_label('Immediately after hiring.', 'immediate') ?>
+            </div>
 
-            <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later'), '0' ); ?>
-            <?= form_label('Choose start date.', 'choose') ?>
-            <?= form_input( array(
-              'id' => 'estimated_start_date', 
-              'value' => set_value('estimated_start_date', format($job->estimated_start_date,'Y-m-d')),
-              'extra' => 'class="dateISO"') ) ?>
+            <div>
+              <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later'), '0' ); ?>
+              <?= form_label('Choose start date.', 'choose') ?>
+              <?= form_input( array(
+                'id' => 'estimated_start_date', 
+                'value' => set_value('estimated_start_date', format($job->estimated_start_date,'Y-m-d')),
+                'extra' => 'class="dateISO"') ) //TODO attach date-picker ?>
+            </div>
           </div>
 
           <div class="append-bottom span-12 append-10">
             <h3>Job Visibility:</h3>
+            <div class="span-12 append-bottom">
+              <?= form_radio( array('id' => 'public', 'name'=>'visibility'), '1' ); ?>
+              <?= form_label('Public', 'immediate') ?>
+              <p class="hint">Everyone and search engines can see the posting.</p>
+              <?= form_label('Don\'t allow search engines to view?', 'no_search', array('id' => "no_search_label")) ?>
+              <?= form_checkbox(array(
+                'name'=>'no_search', 
+                'id'=>'no_search',
+                'value'=>'1',
+                'checked'=>set_checkbox('no_search','1', $job->isPrivate()))) // TODO set this to find no_search ?>
+            </div>
 
-            <?= form_radio( array('id' => 'public', 'name'=>'visibility'), '1' ); ?>
-            <?= form_label('Public', 'immediate') ?>
-            <p class="hint">Everyone and search engines can see the posting.</p>
-            <?= form_label('Don\'t allow search engines to view?', 'no_search') ?>
-            <?= form_checkbox(array(
-              'name'=>'no_search', 
-              'id'=>'no_search',
-              'value'=>'1',
-              'checked'=>set_checkbox('no_search','1',$job->isPrivate()))) // TODO set this to find no_search ?>
-
-            <?= form_radio( array('id' => 'private', 'name'=>'start_date'), '0' ); ?>
-            <?= form_label('Private', 'choose') ?>
-            <p class="hint">Only contractors you invite to this job will see the posting.</p>
+            <div class="clear">
+              <?= form_radio( array('id' => 'private', 'name'=>'start_date'), '0' ); ?>
+              <?= form_label('Private', 'choose') ?>
+              <p class="hint">Only contractors you invite to this job will see the posting.</p>
+            </div>
           </div>
         </div>
 
       </div>
+      <? // advanced_options ?>
+
+      <p>Jobs are closed automatically if there is no activity from you within 14 days. You can prevent this by logging in and you will be notified 3 days in advance.</p>
+
+      <div class="span-24 align-left prepend-top append-bottom">
+        <a href="#" class="action save silver cancel">Preview</a>
+        <a href="#" id="from-create-brief" class="action confirm">Continue</a>
+        <span>Note: All this stuff can be edited later.</span>
+      </div>
 
     </div>
-    <? // advanced_options ?>
+
 
   </div>
 </div>
