@@ -1,70 +1,8 @@
-#content .entries-list
-{
-  border-top: 1px solid #cfcfcf;
-  margin-top:0;
-  margin-bottom:20px;
-  padding-top:20px;
-  padding-bottom:20px;
-}
-#content .entries-list .span-24
-{
-  margin-top:20px;
-}
-#content .entries-list  .span-8,
-#content .entries-list  .space-left
-{
-  margin-left:20px;
-  margin-top:5px;
-}
-
-#content .entries-list label,
-#content .entries-list span
-{
-
-  display:block; 
-  text-align:left;
-
-}
-#content .entries-list .span-15
-{
-  text-align:left;
-  
-}
-#content .entries-list textarea
-{
-  width:560px;
-}
-#content .entries-list span
-{
-  font-size: 0.8em;
-}
-
-#content input[type="file"],
-#content input[type="text"]
-{
-  width: 540px;
-  position: relative;
-}
-
-#content input
-{
-	margin-top:8px;
-}
-
-#content input.input-tiny
-{
-	width: 215px;
-}
-#content input.tiny-radio
-{
-  margin-top:-10px; 
-}
-
-#content .entries-list .content-button
-{
-  position:relative;
-  right:40px;
-
+#entry-page h2 {
+  text-align: left;
+  font-size: 18px;
+  font-weight: normal;
+  margin-bottom: 20px;
 }
 
 

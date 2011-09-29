@@ -207,7 +207,7 @@ class HTW_User extends BaseModel
       {
         $site_id = config_item("sites")->$site;
       }
-    
+
       $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
     }
   }
@@ -769,7 +769,7 @@ class HTW_User extends BaseModel
         return false;
       else
       { // Project owner can message designer, and designer can message project owner
-        $this->$index = $this->db->select('dt_entries.designer_id')->from('dt_entries')->join('dt_projects', 'dt_projects.id = dt_entries.project_id')->where('(dt_projects.owner_id = '.$this->id.' AND dt_entries.designer_id = '.$user->id.') OR (dt_projects.owner_id = '.$user->id.' AND dt_entries.designer_id = '.$this->id.')')->get()->num_rows() > 0;
+        $this->$index = $this->db->select('dt_entries.designer_id')->from('dt_entries')->join('dt_projects', 'dt_projects.id = dt_entries.project_id')->where('(dt_projects.owner_id = '.$this->id.' AND dt_entries.designer_id = '.$user->id.') OR (dt_projects.owner_id = '.$user->id.' AND dt_entries.designer_id = '.$this->id.')')->where('dt_projects.deleted', 0)->get()->num_rows() > 0;
       }
       $this->_custom_vars[$index] = true;
     }
@@ -1860,13 +1860,13 @@ class HTW_User extends BaseModel
    * systemMessages : checks for whether user needs to see sticky system messages
    *
    * @access public
-   * @return {array} : array of 
+   * @return {array} : array of
    */
   public function systemMessages()
   {
     $ci = &get_instance();
     $ci->load->model('SystemMessage');
-    
+
     $system_msgs = '';
 
     // Hardcoded to return just email and payment method verfs for now
@@ -1891,7 +1891,7 @@ class HTW_User extends BaseModel
         }
       }
       elseif( $this->isInterestedIn('design') )
-	  {
+    {
         $ci->load->model('DT_User', 'dt_user', true);
         $ci->dt_user->read($this->id);
         if( $ci->dt_user->tourneysStarted() > 0 )
@@ -2347,7 +2347,7 @@ class HTW_User extends BaseModel
     $index = '_number_of_tourneys_won_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id) )->get()->row()->nom;
+      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id, 'dt_projects.deleted'=>0))->get()->row()->nom;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -2392,23 +2392,11 @@ class HTW_User extends BaseModel
    */
   public function activities($usertype = null)
   {
-    if ( !isset($usertype) )
-    {
-      if ($this->isClient())
-      {
-        $usertype = "Client";
-      }
-      else if ($this->isProvider())
-      {
-        $usertype = "Provider";
-      }
-    }
-
     $index = '_activities_'.$this->id;
-    if( $usertype == "Client" and !isset($this->_custom_vars[$index."_Client"]) )
+    if( !isset($this->_custom_vars[$index]) )
     {
       $index = $index.'_'.$usertype;
-      $this->$index = $this->db->query(
+      $this->_custom_vars[$index] = $this->db->query(
       "
       SELECT * FROM
       (SELECT 'contest' AS activity_type, dt_projects_winners.id AS `source_id`, dt_projects.id AS `project_id`, dt_projects_winners.entry_id, dt_projects.owner_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
@@ -2422,18 +2410,12 @@ class HTW_User extends BaseModel
       SELECT 'job' AS activity_type, fr_assignments.id AS `source_id`, fr_jobs.id AS `project_id`, 0 AS `entry_id`, fr_jobs.owner_id AS `user_id`, IFNULL(fr_assignments.start_date, fr_jobs.estimated_start_date) AS `start_date`, IFNULL( IFNULL(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) AS `end_date`, IFNULL(DATEDIFF(fr_assignments.end_date, fr_assignments.start_date), fr_jobs.duration) AS `duration_days`
       FROM fr_jobs
       LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
-      WHERE STATUS NOT IN (3, 5) AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
+      WHERE STATUS > 2 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
       WHERE user_id = $this->id
       GROUP BY project_id
-      ORDER BY end_date DESC;
-      "
-      )->result();
-    }
-    if( $usertype == "Provider" and !isset($this->_custom_vars[$index."_Provider"]) )
-    {
-      $index = $index.'_'.$usertype;
-      $this->$index = $this->db->query(
-      "
+
+      UNION
+
       SELECT * FROM
       (SELECT 'contest' activity_type, dt_projects_winners.id AS `source_id`, dt_entries.project_id, dt_projects_winners.entry_id, dt_entries.designer_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
       FROM dt_projects_winners
@@ -2450,7 +2432,7 @@ class HTW_User extends BaseModel
       "
       )->result();
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   public function updateJobs()
@@ -2608,7 +2590,8 @@ class HTW_User extends BaseModel
       // Add a number to the user name. Keep trying different numbers until the name becomes unique
       $i = 1;
       $username = substr( $baseUsername, 0, 25 );
-      $username = preg_replace('/([\w\.-_]+).*$/', '$1', $username);
+      $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
+      $username = (empty($username)) ? 'user' : $username;
       while( $this->checkUsernameExists($username) )
       {
         $username = $baseUsername.$i;
@@ -2733,8 +2716,8 @@ class HTW_User extends BaseModel
 
   /**
   * Returns 'true' if the user has subscribed to the User Filter.
-  * 
-  * 
+  *
+  *
   * @param string $section
   *
   * @return boolean
@@ -2745,13 +2728,13 @@ class HTW_User extends BaseModel
     $index = '_user_has_subscribed_'.$userFilter->id.'_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance(); 
+      $ci = & get_instance();
       $subscription = $ci->load->model_temp('subscription');
       $systemLog = $ci->load->model_temp('systemlog');
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
       $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
-      
+
       $subscription->read( $conditions );
       $this->_custom_vars[$index] = $subscription->exists();
     }
@@ -2759,9 +2742,9 @@ class HTW_User extends BaseModel
   }
 
   /**
-  * Creates a default filter for a user based on their categories of 
+  * Creates a default filter for a user based on their categories of
   * interest and subscribes to it to receive emails about it.
-  * 
+  *
   * @param string $filter_type : The type of the filter as described in userfilter's defaultFilter function
   * @param strgin $filter_name : The name that would show up for users
   *
@@ -2811,11 +2794,11 @@ class HTW_User extends BaseModel
       break;
       case 'FREELANCE':
         // creates a filter for freelance jobs that the user is an expert in
-        // That is defined by the categories where the user says they are 
-        // an expert in. 
+        // That is defined by the categories where the user says they are
+        // an expert in.
         foreach( $categories as $category )
         {
-          if( $category->fr_ready ) 
+          if( $category->fr_ready )
           {
             $fr_categories[ $category->id ] = $category->id;
           }
@@ -2827,11 +2810,11 @@ class HTW_User extends BaseModel
         }
       break;
     }
-    if( $save_filter ) 
+    if( $save_filter )
     {
       $filter->user_id = $this->id;
       $filter->name = $filter_name;
-      $filter->save(); 
+      $filter->save();
     }
 
     $objectClass = get_class( $filter );

@@ -69,20 +69,17 @@ class Tasks extends CI_Controller {
       }
     }
     if(!empty($users)){
-      $data['user']->email_address = 'dominic.renaud@hiretheworld.com';
+      $data['user']->email_address = 'payments@hiretheworld.com';
       $data['subject'] = 'ChiChing';
       $data['view'] = 'emails/admin/payment-received-admin';
       $data['paying_users'] = $users;
       sendEmail($data);
     }
-              
     $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
+    $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Process Transaction Cron Complete';
-    //sendEmail($data, false);
+    sendEmail($data, false);
   }
 }
 ?>

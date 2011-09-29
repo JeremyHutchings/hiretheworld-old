@@ -667,51 +667,62 @@ class CandidateTest extends CIUnit_TestCase
   {
     //Candidate is not from CA, taxRate = 0, let's make his bid = 1256.789
     global $candidate;
+
     $candidate->bid = 1256.789;
     $this->assertEquals(1256.79, $candidate->totalCharged(), "Total amount to be charged for non-canadian owner");
-
     //Candidate is from CA
-    $candidate->bid = 1256.789;
-    $candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->country()->code = 'CA';
-    $candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'YT';
-    if ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'AB')
-      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+    $candidate->id = 1;
+    $candidate->job_id = 1;
+    $this->dbfixt(array('fr_jobs' => 'CandidateTest/fr_jobs'));
+    $this->dbfixt(array('fr_assignments' => 'CandidateTest/fr_assignments'));
+    $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
+    $this->dbfixt(array('users' => 'CandidateTest/users'));
+    $this->dbfixt(array('addresses' => 'CandidateTest/addresses'));
+    $this->dbfixt(array('countries' => 'CandidateTest/countries'));
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'BC')
-      $this->assertEquals(1279.41, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+    if ($candidate->job()->owner()->address()->country()->code == 'CA')
+    {
+      if ($candidate->job()->owner()->address()->state == 'AB')
+        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'MB')
-      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->job()->owner()->address()->state == 'BC')
+        $this->assertEquals(1279.41, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NB')
-      $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'MB')
+        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NL')
-      $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NB')
+        $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NS')
-      $this->assertEquals(1285.07, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NL')
+        $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NT')
-      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NS')
+        $this->assertEquals(1285.07, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'NU')
-      $this->assertEquals(11266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NT')
+        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'ON')
-      $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NU')
+        $this->assertEquals(11266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'PE')
-      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'ON')
+        $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'QC')
-      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'PE')
+        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'SK')
-      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'QC')
+        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
 
-    elseif ($candidate->assignment()->job()->owner()->address($candidate->assignment()->start_date)->state = 'YT')
-      $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'SK')
+        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+
+      elseif ($candidate->assignment()->job()->owner()->address()->state == 'YT')
+        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
+      else
+        $this->assertEquals(1256.79, $candidate->totalCharged(), "Total amount to be charged for non-canadian owner");
+    }
   }
 
   /**

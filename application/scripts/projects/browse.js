@@ -2,14 +2,14 @@ function qtips() {
   $('#user-filters a[id]').each(function(){
     var id = $(this).attr('id');
     $(this).qtip({
-      content: $('.qtip-content-'+id).html(),
+      content: $('.qtip-content-' + id).html(),
       position: {
         my: 'right center',
         at: 'left center'
       },
       hide: {
         fixed: true,
-        delay: 333
+        delay: 100
       },
       events: {
         hide: function() {
@@ -33,7 +33,7 @@ function update(url) {
       url: url,
       success: function(data){
         // javascript doesn't support dots.  to catch all characters, we have to use a character class and its negation. DERP DERP DERP
-        //data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
+        data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
         $('#list').html(data);
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
@@ -98,7 +98,8 @@ $(function(){
             },
             function(data) {
               if (data === true) {
-                $('#' + id).remove();
+                $('#' + id).closest('span').remove();
+                $('div.qtip-content-' + id).remove();
               }
             });
 
@@ -155,11 +156,14 @@ $(function(){
 
     if (last_id)
     {
-      $('#' + last_id).show();
+      $('#' + last_id).closest('span').show();
     }
 
-    rename_filter.hide().after(rename_filter_block.attr('_id', id).show());
-    input.val(rename_filter.text()).removeData('previousValue').valid().focus();
+    rename_filter.closest('span').hide().after(rename_filter_block.attr('_id', id).show());
+    $('div.qtip').hide();
+
+    input.val(rename_filter.text()).removeData('previousValue').valid();
+    input.focus();
   });
 
   $('a.new-name-filter').live('click', function(ev){
@@ -176,8 +180,7 @@ $(function(){
       function(data) {
         if (data.response === true) {
           var rename_filter = $('#' + id);
-
-          rename_filter.html(input.val()).attr('href', data.new_url).show();
+          rename_filter.html(input.val()).attr('href', data.new_url).closest('span').show();
           parent.hide();
           qtips();
         }
@@ -193,7 +196,7 @@ $(function(){
     var id = parent.attr('_id');
     var rename_filter = $('#' + id);
 
-    rename_filter.show();
+    rename_filter.closest('span').show();
     parent.hide();
     qtips();
   });
@@ -206,7 +209,7 @@ $(function(){
       var rename_filter = $('#' + id);
 
       parent.hide();
-      rename_filter.show();
+      rename_filter.closest('span').show();
     }
     else if (ev.which == 13)
     {
@@ -322,7 +325,7 @@ $(function(){
     }
     else if (ui.value < 30)
     {
-      maxlbl = '< ' + ui.value + ' Days Left';
+      maxlbl = '< ' + ui.value + ' Days' // days left;
     }
     else
     {
@@ -335,7 +338,7 @@ $(function(){
     range: 'min',
     value: $('#end-date').attr('maxval'),
     min: 1,
-    max: 30,
+    max: 31, // 31 for ui leeway
     slide: function(event, ui) {
       $(this).data('updateUi')();
     },
@@ -366,7 +369,7 @@ $(function(){
     range: 'min',
     value: $('#posted-since').attr('maxval'),
     min: 1,
-    max: 30,
+    max: 31, // 31 for ui leeway
     slide: function(event, ui) {
       $(this).data('updateUi')();
     },
@@ -521,22 +524,31 @@ $(function(){
     ev.preventDefault();
 
     var subscribe_link = $(this);
+    var email_placeholder = $('.user-filter-email-icon-placeholder', subscribe_link);
     var url = subscribe_link.attr('href');
-    var new_url, new_text, current_text, next_src, id;
+    var new_url, new_text, new_email_class, current_text, next_src, id;
     id = $(this).attr('filter_id');
 
     $.getJSON( url, function( data ) {
       if( data.response === true ) {
         new_url = subscribe_link.attr('next_url');
         new_text = subscribe_link.attr('next_text');
-        next_src = $('img.sub-icon', '#'+id).attr('next_src');
+        container = $('#' + id).closest('span');
+        next_src = $('img.sub-icon', container).attr('next_src');
         current_text = $('.email-text', subscribe_link).text();
         subscribe_link.attr('next_url', subscribe_link.attr('href'));
-        subscribe_link.attr('href',new_url);
+        subscribe_link.attr('href', new_url);
         subscribe_link.attr('next_text', current_text);
-        $('img.sub-icon','#'+id).attr('next_src', $('img.sub-icon', '#'+id).attr('src')); 
-        $('img.sub-icon','#'+id).attr('src', next_src); 
-        $('.email-text', subscribe_link).text( new_text );
+        $('img.sub-icon', container).attr('next_src', $('img.sub-icon', container).attr('src'));
+        $('img.sub-icon', container).attr('src', next_src);
+        $('.email-text', subscribe_link).text(new_text);
+
+        current_email_class = email_placeholder.attr('current_email_class');
+        new_email_class = email_placeholder.attr('next_email_class');
+        email_placeholder.removeClass('email-on email-off');
+        email_placeholder.addClass(new_email_class);
+        email_placeholder.attr('current_email_class', new_email_class);
+        email_placeholder.attr('next_email_class', current_email_class);
       }
     });
   });
