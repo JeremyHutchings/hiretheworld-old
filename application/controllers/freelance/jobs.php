@@ -98,8 +98,8 @@ class Jobs extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('file');
       $application = $this->job->candidate( $this->auth_user->id );
-
-
+      $returnedFile = $this->file->read(array('source_id' => $this->job->id, 'type' => $this->file->type('fjpf')->id));
+      
       $data['job'] = $this->job;
       $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
