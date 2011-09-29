@@ -1,6 +1,6 @@
-<?
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
- * Projects
+ * The design contest projects controller
  *
  * @uses CI_Controller
  * @package Designtourney
