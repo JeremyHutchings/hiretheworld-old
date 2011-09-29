@@ -24,7 +24,7 @@
         <li class="<?= $class[1] ?>"><a href="#job-description" id="tab1"><span>1</span>Job Description</a></li>
         <li class="<?= $class[2] ?>"><a href="#posting-type" id="tab2"><span>2</span>Select Posting Type</a></li>
         <li class="<?= $class[3] ?>"><a href="#account-information" id="tab3"><span>3</span>Account Information</a></li>
-        <li class="<?= $class[4] ?>"><a href="#post-job" id="tab4">Post My Job!</a></li>
+        <a href="#" class="action-right right disabled">Post My Job!</a>
       </ul>
     </div>
 

@@ -11,13 +11,13 @@
       <p>Check out our <a href="#">Privacy Policy</a>.</p>
 
       <div class="span-12 append-bottom">
-        <?= form_label('First Name', 'first_name') ?>
+        <?= form_label('First Name', 'first_name') // TODO jquery to add asterisk if field is required ?>
         <?= form_input('first_name', '', 'class="required"') ?>
       </div>
 
       <div class="span-12 append-bottom">
         <?= form_label('Last Name', 'last_name') ?>
-        <?= form_input('last_name', '', 'class="required"') ?>
+        <?= form_input('last_name', '', '') ?>
       </div>
 
       <div class="span-12 append-bottom">
