@@ -3,12 +3,19 @@ body #tiptip_content {
   font-size: 115%;
 }
 
+div#post-a-job div#posting-type div.box {
+  padding-bottom: 100px;
+}
+
 ul#posting-levels {
   list-style-type: none;
 }
 
-ul#posting-levels li {
+ul#posting-levels li#basic,
+ul#posting-levels li#verified,
+ul#posting-levels li#highlighted {
   margin-right: 5px;
+  box-shadow: -3px 3px 5px #ccc;
 }
 
 div.posting-type {
@@ -51,7 +58,7 @@ div.features {
 }
 
 div.features p {
-  font-size: 110%;
+  font-size: 120%;
 }
 
 div.features a.action {

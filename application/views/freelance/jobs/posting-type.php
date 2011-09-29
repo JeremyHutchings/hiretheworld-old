@@ -1,7 +1,7 @@
 <div class="span-24 box container">
   <div class="boxContent">
 
-    <div class="span-22 append-bottom">
+    <div class="span-22">
       <div class="span-22 prepend-top append-bottom">
         <h2>Supercharge Your Job Posting and Get More Applications</h2>
       </div>
