@@ -218,6 +218,7 @@
       <?
         // include the first page in the original render instead of
         // pulling it in through ajax
+        $update_data['embedded'] = true;
         $this->load->view($update_view, $update_data);
       ?>
     </div>

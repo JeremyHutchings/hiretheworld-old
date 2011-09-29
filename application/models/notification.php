@@ -468,6 +468,13 @@ class Notification extends BaseModel
       'email' => 'emails/vt-entry-upload-failed',
       'user'  => 'p',
       'default' => true
+    ),
+    '58' => array(
+      'label' => 'Job Bid Changed',
+      'code' => 'j',
+      'email' => 'emails/job-bid-changed',
+      'user' => 'c',
+      'default' => true
     )
 
   );
@@ -825,6 +832,12 @@ class Notification extends BaseModel
       case '54':
         return site_url('freelance/jobs/browse-by-category/');
         break;
+      case '58':
+        $comment = $this->db->select('job_id')->where( array('provider_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
+        return site_url('freelance/applications/view/'.$comment->job_id .'/'. $this->source_id. '#profileRight', true);
+        
+      break;
+      
     }
   }
 
@@ -1465,6 +1478,17 @@ class Notification extends BaseModel
     $data['body'] = $project->name.' Has Ended Early';
     $data['subject'] = 'Contest Ended Early';
     $this->event('53', $project->site(), $data);
+  }
+
+  function jobBidChange($job, $application)
+  {
+    $data['user'] = $job->owner();
+    $data['job'] = $job;
+    $data['sender'] = $application->provider();
+    $data['source_id'] = $application->provider()->id;
+    $data['body'] = $application->provider()->displayName() . '\'s bid for job '.$job->title.' has been changed';
+    $data['subject'] = 'Job Bid Change';
+    $this->event('58', 'freelance', $data);
   }
 
   public function validateChild()
