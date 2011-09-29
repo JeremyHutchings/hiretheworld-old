@@ -92,6 +92,8 @@ class Applications extends CI_Controller {
     {
       $this->load->model('dt_user', 'dt_user', true);
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file');
+      
       $this->dt_user->read($provider_id);
       $data['application'] = $this->application;
       $data['candidate'] = $this->application->provider();
@@ -197,6 +199,7 @@ class Applications extends CI_Controller {
     if ($this->form_validation->run())
     {
       $this->load->model('candidate', 'candidate', true);
+      $this->load->model('file');
       $invited = $this->job->candidate($this->auth_user->id)->is('invited');
       //TODO: Make the file upload section correspond to P2P logic
       if( $_FILES['attachment']['name'] != '' )
@@ -211,15 +214,19 @@ class Applications extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          if( !$this->application->saveFile($data) )
-            $errors = 'Error uploading file. Please try again.';
-        }
+        }      
       }
       if( !$errors )
       {
         // $this->application->populate( $this->input );
         // $this->application->provider_id = $this->auth_user->id;
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
+        if ( isset($data) ) 
+        {
+          $this->file->type = $this->file->type('fjaf')->id;
+          $this->file->source_id = $this->application->id; 
+          $this->file->save($data, true);            
+        }
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
         if ($invited)
@@ -307,6 +314,7 @@ class Applications extends CI_Controller {
     {
       $this->application->read( array('provider_id' => $this->input->post('provider_id'), 'job_id' => $this->job->id) );
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file');
       
       $errors = false;
       if( trim($_FILES['attachment']['name']) !='' )
@@ -323,19 +331,22 @@ class Applications extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          if( !$this->comment->saveFile($data) )
-            $errors = true;
         }
       }
       
       if( !$errors )
-      {
+      {     
         $this->load->model('notification', 'notification', true);
         $this->comment->populate( $this->input );
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->toApplication($this->application);
-
+        if ( isset($data) ) 
+        {    
+          $this->file->type = $this->file->type('cf')->id;
+          $this->file->source_id = $this->comment->id;
+          $this->file->save($data, true);
+        }
         // Update last activity date of the application object and change application status to 'interviewing' if necessary
         $this->application->interview();
 

@@ -1378,14 +1378,22 @@ class Projects extends CI_Controller {
     $config['encrypt_name'] = true;
 
     $this->load->model('entry', 'entry', true);
+    $this->load->model('file');
     $this->entry->read($this->input->post('entry_id'));
+    
+    $this->load->model('projectwinner', 'projectwinner', true);
 
     $this->upload->initialize($config) ;
     if ( $this->upload->do_upload('file') )
     {
       $data = $this->upload->data();
+      $winners = $this->projectwinner->get(array('entry_id' => $this->input->post('entry_id')), NULL, 'array');
+      
+      $this->file->type = $this->file->type('dcwu')->id;
+      $this->file->source_id = $winners[0]['id'];
+      $this->file->save($data, true);
 
-      $this->entry->project()->uploadWinningFile($data, $this->entry);
+      //$this->entry->project()->uploadWinningFile($data, $this->entry);
 
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->entry);
@@ -1422,6 +1430,7 @@ class Projects extends CI_Controller {
       {
         $this->load->model('comment', 'comment', true);
         $this->load->model('rating', 'rating', true);
+        $this->load->model('file');
         $data['commentObject'] = $this->comment;
         if( $this->auth_user->owns($this->project) )
           $data['provider_ratings'] = $this->rating->provider();
@@ -1430,6 +1439,7 @@ class Projects extends CI_Controller {
         $data['site_ratings'] = $this->rating->site();
         $data['project'] = $this->project;
         $data['winners'] = $this->project->winners();
+        $data['fileObj'] = $this->file;
         $this->load->model('entry', 'entry', true);
         $data['projectWinnerObject'] = $this->projectWinner;
         $data['page'] = 'wrapup';

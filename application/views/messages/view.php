@@ -1,6 +1,6 @@
 <div id="content" class="container prepend-top">
   <h3><?= $subject ?></h3>
-  <? foreach($messages as $message): ?>
+  <? foreach($messages as $message): $messageObject->load( $message ) ?>
     <? 
       if($message->sender_id != $user->id)
       {
@@ -27,9 +27,9 @@
         <div class="span-24 last">
           <?= nl2br(_htmltransform($message->body)) ?>
         </div>
-      <? if( isset($message->file) ): ?>
+      <? if( $messageObject->file()->exists() ): ?>
         <div class="span-24 last">
-          <a href="<?= get_link($this->config->item('container_bucket'),message::$_FILE_BUCKET.'/'.$message->file) ?>" title="file"><?= $message->file ?></a>
+          <a href="<?= $messageObject->file()->link() ?>" title="file"><?= $messageObject->file()->name ?></a>
         </div>
       <? endif ?>
       <? if($message->sender_id != $user->id): ?>

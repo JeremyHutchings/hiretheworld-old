@@ -713,7 +713,7 @@ class Project extends BaseProject
     {
       $ci = & get_instance();
       $ci->load->model('file');
-      $this->_custom_vars[$index] = $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
     }
     return $this->_custom_vars[$index];
   }
@@ -1707,7 +1707,7 @@ class Project extends BaseProject
     $index = '_winning_files_'.$prize_rank.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_files.id as id, dt_files.name as file_name, dt_entries.designer_id')->from(array('dt_files', 'dt_projects_winners', 'dt_entries'))->where('`dt_files`.`projects_winners_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id)->get()->result();
+      $this->$index = $this->db->select('files.*, dt_entries.designer_id')->from(array('files', 'dt_projects_winners', 'dt_entries'))->where('`files`.`source_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id)->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

@@ -9,6 +9,7 @@ class File extends BaseModel
   var $type;
   var $date;
   var $deleted;
+  var $source_id;
 
   // Any NON-DB Attribute MUST start with _
   static $_TYPES = array(
@@ -41,7 +42,31 @@ class File extends BaseModel
       'purpose'=>'freelance_job_posting_files',
       'code'=>'fjpf',
       'bucket'=>'fr-jobs-files'
-    )
+    ),
+    array(
+      'id'=>6,
+      'purpose'=>'design_contest_wrap_up',
+      'code'=>'dcwu',
+      'bucket'=>'dt-projects-winning-files'
+    ),
+    array(
+      'id'=>7,
+      'purpose'=>'freelance_job_application_files',
+      'code'=>'fjaf',
+      'bucket'=>'fr-candidates-files'
+    ), 
+    array(
+      'id'=>8,
+      'purpose'=>'messages_files',
+      'code'=>'mf',
+      'bucket'=>'messages-files'
+    ),      
+      array(
+    'id'=>9,
+    'purpose'=>'comment_files',
+    'code'=>'cf',
+    'bucket'=>'comment-files'
+    )  
   );
 
   static $_HTW_FILES = array(
@@ -106,10 +131,13 @@ class File extends BaseModel
       $contents = file_get_contents($file_data['full_path']);
       $file_type = get_mime_by_extension($file_data['full_path']);
       if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true))
+      {
         unlink($file_data['full_path']);
+        $this->date = date('Y-m-d H:i:s');
+        return parent::save();
+      }
     }
-    $this->date = date('Y-m-d H:i:s');
-    return parent::save();
+    return false;
   }
 
   public function delete()

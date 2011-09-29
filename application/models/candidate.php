@@ -450,8 +450,26 @@ class Candidate extends BaseModel
     $CI->load->model('assignment', $name, true);
     return round($this->bid * (1 + $CI->$name->feeRate() * $CI->$name->taxRate()), 2);
   }
-
+  
   /**
+   * Returns the file corresponding to the job. @todo unverified
+   *
+   * @return $this->_custom_vars[$index] @todo unverified
+   */   
+  public function file()
+  {
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('fjaf')->id) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }  
+  
+    /**
    * returns the file
    *
    * @return string

@@ -15,55 +15,66 @@ class Scripts extends CI_Controller {
     $this->config->setSite('hiretheworld');
     // ini_set('memory_limit', '64M');
   }
-
-  function createFilters()
+  
+  function copyFilesWrapUp() 
   {
     set_time_limit( 300 );
     ini_set('memory_limit', '128M');
-    $this->load->model('htw_user', 'user');
-    $this->load->model('userfilter', 'filter');
-
-    // Get a list of all contractors
-    $dt_users = $this->db->select('users.*')
-      ->from('users')
-      ->join('dt_entries', 'dt_entries.designer_id = users.id')
-      ->where('dt_entries.extension IS NOT NULL', null)
-      ->group_by('users.id')
-      ->get()
-      ->result();
-
-    // Loop through the contractors and create a filter for them
-    foreach( $dt_users as $user )
-    {
-      $this->user->load( $user ); 
-      $this->user->addDefaultSubscription('DESIGN', 'Open Design Contests'); 
-    }
-
-    $fr_users = $this->db->select('users.*')
-      ->from('users')
-      ->join('fr_candidates', 'fr_candidates.provider_id = users.id')
-      ->group_by('users.id')
-      ->get()
-      ->result();
-
-    foreach( $fr_users as $user )
-    {
-      $this->user->load( $user );
-      $this->user->addDefaultSubscription('FREELANCE', 'Open Freelance Jobs'); 
-    }
     
-    $it_users = $this->db->select('users.*')
-      ->from('users')
-      ->join('dt_entries', 'dt_entries.designer_id = users.id')
-      ->where('dt_entries.extension IS NULL', null)
-      ->group_by('users.id')
-      ->get()
-      ->result();
-
-    foreach( $it_users as $user )
+    $result = 
+      $this->db
+      ->select('dt_files.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date', false)
+      ->join('dt_projects_winners', 'dt_projects_winners.id = dt_files.projects_winners_id')
+      ->join('dt_projects', 'dt_projects.id = dt_projects_winners.project_id')
+      ->where('dt_files.name IS NOT NULL', NULL)->where('dt_files.name !=', '')->get('dt_files')->result();
+      
+    foreach( $result as $project ) 
     {
-      $this->user->load( $user );
-      $this->user->addDefaultSubscription('IDEA', 'Open Idea Contests'); 
+      if ($project->end_date == NULL) 
+      {
+        $project->end_date = time();
+        $project->end_date = date('Y-m-d H:i:s');
+      }
+      $this->db->insert('files', array('name'=>$project->name, 'hashed_name'=>$project->name, 'source_id'=>$project->projects_winners_id, 'date'=>$project->end_date , 'type'=>6, 'deleted'=>0));
+    }
+  }
+  
+  function copyFilesCandidates()
+  {
+    set_time_limit( 300 );
+    ini_set('memory_limit', '128M');
+    
+    $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('fr_candidates')->result();
+    
+    foreach( $result as $candidate )
+    {
+      $this->db->insert('files', array('name'=>$candidate->file, 'hashed_name'=>$candidate->file, 'source_id'=>$candidate->id, 'date'=>$candidate->activity_date, 'type'=>7, 'deleted'=>0));
+    }
+  }
+  
+  function copyFilesMessages()
+  {
+    set_time_limit( 300 );
+    ini_set('memory_limit', '128M');
+  
+    $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('messages')->result();
+    
+    foreach ( $result as $message )
+    {
+      $this->db->insert('files', array('name'=>$message->file, 'hashed_name'=>$message->file, 'source_id'=>$message->id, 'date'=>$message->date_sent, 'type'=>8, 'deleted'=>0));
+    }
+  }
+  
+  function copyFilesComments()
+  {
+    set_time_limit( 300 );
+    ini_set('memory_limit', '128M');
+  
+    $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('comments')->result();
+    
+    foreach ( $result as $comment )
+    {
+      $this->db->insert('files', array('name'=>$comment->file, 'hashed_name'=>$comment->file, 'source_id'=>$comment->id, 'date'=>$comment->date, 'type'=>9, 'deleted'=>0));
     }
   }
   
