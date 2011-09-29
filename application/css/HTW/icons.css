@@ -1,84 +1,170 @@
 /*----------------------------------------
  *
- * Medium size icons for action links and header fields
+ * Medium size project type icons
  *
  ----------------------------------------*/
-.icon-mail {
-	background: url("/application/images/icon/mail.png") no-repeat;
-	padding-left: 24px;
+.icon-design-contest {
+	background: url("/application/images/project-types/design-contest.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
 }
-.icon-facebook {
-	background: url("/application/images/icon/toolbar/Toolbars-icons-facebook.png") no-repeat;
-	padding-left: 24px;
+
+.icon-idea-contest {
+	background: url("/application/images/project-types/idea-contest.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
 }
-.icon-twitter {
-	background: url("/application/images/icon/toolbar/Toolbars-icons-twitter.png") no-repeat;
-	padding-left: 24px;
+
+.icon-video-contest {
+	background: url("/application/images/project-types/video-contest.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
 }
-.icon-question {
-	background: url("/application/images/icon/question.png") no-repeat; 
-	padding-left: 24px;
+
+.icon-job-fixed {
+	background: url("/application/images/project-types/job-fixed.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
 }
-.icon-edit {
-	background: url("/application/images/icon/pencil.png") no-repeat; 
-	padding-left: 24px;
+
+.icon-job-hourly {
+	background: url("/application/images/project-types/job-hourly.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
 }
-.icon-delete {
-	background: url("/application/images/toolbar/Toolbars-icons-close.png") no-repeat;
-	background-position: left;
-	padding-left: 24px;
-}
-.icon-pdf {
-	background: url("/application/images/icon/pdf.png") no-repeat; 
-	padding-left: 24px;
-}
-.icon-statistics {
-	background: url("/application/images/toolbar/Toolbars-icons-statistics.png") no-repeat; 
-	padding-left: 24px;
-}
-.icon-colleagues {
-	background: url("/application/images/toolbar/Toolbars-icons-colleagues.png") no-repeat; 
-	padding-left: 24px;
-}
-.icon-private {
-	background: url("/application/images/icon/lock.png") no-repeat; 
-	padding-left: 24px;
-}
-.icon-repost {
-	background: url("/application/images/icon/repost.png") no-repeat; 
-	padding-left: 24px;
-}
-.icon-prize {
-	background: url("/application/images/toolbar/Toolbars-icons-prize.png") no-repeat; 
-	padding-left: 24px;
-}
-.icon-entries {
-	background: url("/application/images/toolbar/Toolbars-icons-entries.png") no-repeat; 
-	padding-left: 24px;
-}
-.icon-time {
-	background: url("/application/images/toolbar/Toolbars-icons-time.png") no-repeat; 
-	padding-left: 24px;
-}
-.icon-rated {
-	background: url("/application/images/toolbar/Toolbars-icons-rated.png") no-repeat; 
-	padding-left: 24px;
+
+.icon-job-per-unit {
+	background: url("/application/images/project-types/job-per-unit.png") no-repeat left;
+	padding-left: 56px !important;
+	display: inline-block;
+	min-height: 50px;
 }
 
 /*----------------------------------------
  *
- * Small icons for the browse page
+ * Medium size icons for action links and header fields
+ *
+ ----------------------------------------*/
+.icon-facebook {
+	background: url("/application/images/icon/toolbars-icons-facebook.png") no-repeat left;
+	padding-left: 24px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-twitter {
+	background: url("/application/images/icon/toolbars-icons-twitter.png") no-repeat left;
+	padding-left: 24px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-delete {
+	background: url("/application/images/icon/toolbars-icons-close.png") no-repeat left;
+	padding-left: 24px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-statistics {
+	background: url("/application/images/icon/toolbars-icons-statistics.png") no-repeat left;
+	padding-left: 24px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-colleagues {
+	background: url("/application/images/icon/toolbars-icons-colleagues.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+.icon-prize {
+	background: url("/application/images/icon/toolbars-icons-prize.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+.icon-entries {
+	background: url("/application/images/icon/toolbars-icons-entries.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+.icon-time {
+	background: url("/application/images/icon/toolbars-icons-time.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+.icon-rated {
+	background: url("/application/images/icon/toolbars-icons-rated.png") no-repeat left;
+	padding-left: 24px;
+	min-height: 20px;
+	display: inline-block;
+}
+
+/*----------------------------------------
+ *
+ * Small icons for browse and list pages
  *
  ----------------------------------------*/
 .icon-prize-small {
-	background: url("/application/images/icon/browse-icons-prize.png") no-repeat; 
-	padding-left: 10px;
+	background: url("/application/images/icon/browse-icons-prize.png") no-repeat left;
+	padding-left: 14px;
+	display: inline-block;
 }
 .icon-entries-small {
-	background: url("/application/images/icon/browse-icons-entries.png") no-repeat; 
-	padding-left: 10px;
+	background: url("/application/images/icon/browse-icons-entries.png") no-repeat left;
+	padding-left: 14px;
+	display: inline-block;
 }
 .icon-time-small {
-	background: url("/application/images/icon/browse-icons-time.png") no-repeat; 
-	padding-left: 10px;
+	background: url("/application/images/icon/browse-icons-time.png") no-repeat left;
+	padding-left: 14px;
+	display: inline-block;
+}
+.icon-bid-small {
+	background: url("/application/images/icon/browse-icons-bid.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+}
+
+.icon-comments-small {
+	background: url("/application/images/icon/browse-icons-comments.png") no-repeat left;
+	padding-left: 14px;
+	display: inline-block;
+}
+/*----------------------------------------
+ *
+ * Small status icons
+ *
+ ----------------------------------------*/
+.icon-status-green {
+	background: url("/application/images/icon/status-green.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+.icon-status-red {
+	background: url("/application/images/icon/status-red.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+.icon-status-white {
+	background: url("/application/images/icon/status-white.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+.icon-status-yellow {
+	background: url("/application/images/icon/status-yellow.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+
+.icon-right {
+	padding-right: 16px;
+	padding-left: 0px;
+	background-position: right;
+	text-align: right;
 }
