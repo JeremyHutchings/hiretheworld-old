@@ -78,7 +78,7 @@ function saveBrief( onsuccess ) {
 
 function updateViews( data ) {
   if( data.file ) {
-    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
+    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
   }
   $('input[type="file"]').each( function(index, element)
   {
@@ -362,7 +362,6 @@ $(function()
 
   $('#contest-details a.confirm').live('click', function(ev) {
     ev.preventDefault();
-    $('input:first').change();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       saveBrief( "window.location.href = $('#tab4').attr('href')" );
@@ -371,7 +370,6 @@ $(function()
 
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
-    $('input:first').change();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       var payment_form, registration_form, collection, i, new_element, email_address, type, company;
@@ -578,7 +576,7 @@ $(function()
     $(this).closest('form').submit();
   });
 
-  $('#contest-details input').live('change', function(ev) {
+  $('#contest-details input, #create-brief input[type="text"], #create-brief textarea').live('change', function(ev) {
     saveBrief();
   });
 
